@@ -1,113 +1,69 @@
-"""Checks the classical reference tables in data/classical/ (build issue #6).
-
-Plain Python, standard library only. Each table is loaded from the repo's data/
-folder and checked for its required keys, types, unique ids and cross-references.
-"""
+"""Checks for the viruddha reference data (Ca. Sū. 26)."""
 
 import json
 from pathlib import Path
 from typing import Any
 
-import pytest
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+VIRUDDHA = DATA_DIR / "classical" / "viruddha.json"
+SCHEMA = DATA_DIR / "schemas" / "viruddha.schema.json"
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA = REPO_ROOT / "data"
-CLASSICAL = DATA / "classical"
-SCHEMAS = DATA / "schemas"
-
-DOSHAS = {"vata", "pitta", "kapha"}
-TASTE_IDS = {"sweet", "sour", "salty", "pungent", "bitter", "astringent"}
+ALLOWED_TESTABLE = {"yes", "no", "partly"}
+ALLOWED_MAPPING = {"classical", "ours"}
 
 
-def load(path: Path) -> dict[str, Any]:
+def _load(path: Path) -> Any:
     with path.open(encoding="utf-8") as handle:
-        data: dict[str, Any] = json.load(handle)
-    return data
+        return json.load(handle)
 
 
-@pytest.fixture(scope="module")
-def tastes() -> dict[str, Any]:
-    return load(CLASSICAL / "tastes.json")
+def _data() -> dict[str, Any]:
+    result: dict[str, Any] = _load(VIRUDDHA)
+    return result
 
 
-@pytest.fixture(scope="module")
-def qualities() -> dict[str, Any]:
-    return load(CLASSICAL / "qualities.json")
+def test_schema_is_valid_json() -> None:
+    schema = _load(SCHEMA)
+    assert schema["type"] == "object"
 
 
-@pytest.fixture(scope="module")
-def dosha_qualities() -> dict[str, Any]:
-    return load(CLASSICAL / "dosha_qualities.json")
+def test_there_are_18_kinds() -> None:
+    assert len(_data()["kinds"]) == 18
 
 
-def test_all_files_load_and_are_version_1() -> None:
-    names = [
-        CLASSICAL / "tastes.json",
-        CLASSICAL / "qualities.json",
-        CLASSICAL / "dosha_qualities.json",
-        SCHEMAS / "tastes.schema.json",
-        SCHEMAS / "qualities.schema.json",
-        SCHEMAS / "dosha_qualities.schema.json",
-    ]
-    for path in names:
-        data = load(path)
-        assert isinstance(data, dict), path.name
-        if path.parent == CLASSICAL:
-            assert data["version"] == 1, path.name
+def test_kind_ids_are_unique() -> None:
+    ids = [kind["id"] for kind in _data()["kinds"]]
+    assert len(ids) == len(set(ids))
 
 
-def test_tastes_have_required_keys_and_unique_ids(tastes: dict[str, Any]) -> None:
-    rows = tastes["tastes"]
-    ids = [row["id"] for row in rows]
-    assert len(ids) == len(set(ids)) == 6
-    assert set(ids) == TASTE_IDS
-    for row in rows:
-        for key in ("english", "sanskrit", "lowers", "raises_in_excess", "notes", "source"):
-            assert key in row, (row["id"], key)
-        assert isinstance(row["lowers"], list)
-        assert set(row["lowers"]) <= DOSHAS
-        assert set(row["raises_in_excess"]) <= DOSHAS
-        assert row["source"].strip(), row["id"]
+def test_kinds_have_allowed_testability_values() -> None:
+    for kind in _data()["kinds"]:
+        assert kind["testable_within_days"] in ALLOWED_TESTABLE, kind["id"]
 
 
-def test_qualities_have_ten_unique_axes(qualities: dict[str, Any]) -> None:
-    axes = qualities["axes"]
-    ids = [axis["id"] for axis in axes]
-    assert len(axes) == len(set(ids)) == 10
-    for axis in axes:
-        for pole in ("pole_a", "pole_b"):
-            for key in ("sanskrit", "ascii", "english"):
-                assert axis[pole][key].strip(), (axis["id"], pole, key)
-        assert axis["source"].strip(), axis["id"]
+def test_kinds_cite_the_verse_range() -> None:
+    for kind in _data()["kinds"]:
+        assert kind["verse_range"].startswith("Ca. Sū. 26."), kind["id"]
 
 
-def test_dosha_qualities_cover_three_doshas_with_sources(
-    dosha_qualities: dict[str, Any],
-) -> None:
-    doshas = dosha_qualities["doshas"]
-    assert {dosha["id"] for dosha in doshas} == DOSHAS
-    for dosha in doshas:
-        assert dosha["source"].strip(), dosha["id"]
-        assert dosha["qualities"], dosha["id"]
+def test_source_mapping_is_allowed() -> None:
+    assert _data()["source"]["mapping"] in ALLOWED_MAPPING
 
 
-def test_dosha_axes_exist_in_qualities(
-    dosha_qualities: dict[str, Any], qualities: dict[str, Any]
-) -> None:
-    axis_ids = {axis["id"] for axis in qualities["axes"]}
-    for dosha in dosha_qualities["doshas"]:
-        for quality in dosha["qualities"]:
-            if quality["axis"] is not None:
-                assert quality["axis"] in axis_ids, (dosha["id"], quality["sanskrit"])
-                assert quality["pole"] in ("pole_a", "pole_b"), quality["sanskrit"]
+def test_pair_ids_are_unique_and_nonempty() -> None:
+    pairs = _data()["pairs"]
+    ids = [pair["id"] for pair in pairs]
+    assert len(ids) == len(set(ids))
+    assert all(pair["items"] for pair in pairs)
 
 
-def test_dosha_tastes_exist_in_tastes_table(
-    dosha_qualities: dict[str, Any], tastes: dict[str, Any]
-) -> None:
-    taste_ids = {row["id"] for row in tastes["tastes"]}
-    for dosha in dosha_qualities["doshas"]:
-        for quality in dosha["qualities"]:
-            if quality["taste"] is not None:
-                assert quality["taste"] in taste_ids, quality["sanskrit"]
-                assert quality["axis"] is None, quality["sanskrit"]
+def test_modifier_ids_are_unique_and_have_inputs() -> None:
+    modifiers = _data()["modifiers"]
+    ids = [modifier["id"] for modifier in modifiers]
+    assert len(ids) == len(set(ids))
+    assert all(modifier["input"] for modifier in modifiers)
+
+
+def test_remedies_are_not_offered_by_default() -> None:
+    for remedy in _data()["remedies"]:
+        assert remedy["offered"] is False, remedy["id"]

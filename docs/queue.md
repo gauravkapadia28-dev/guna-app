@@ -1,6 +1,6 @@
 # The build queue
 
-The queue is this repo's GitHub Issues. Three hourly scheduled runs work it: the Opus, Sonnet and Haiku lanes. A run does at most one issue, and a run that finds nothing to do ends without writing anything.
+The queue is this repo's GitHub Issues. Three scheduled runs work it: the Haiku lane every hour, the Sonnet lane every 2 hours and the Opus lane every 3 hours. A run checks GitHub for its lane's work first and does at most one item. A run that finds nothing to do stops at once, without cloning, reading files or writing anything.
 
 ## Labels
 
@@ -46,8 +46,8 @@ What each lane's issues must contain:
 
 `R=repos/gauravkapadia28-dev/guna-app` below. GitHub only through `gh api` (REST).
 
-1. **Gate and cap.** The task prompt covers these: stop if the Usage gate holds the lane or today's cap is used up.
-2. **Find work.**
+1. **Gate and cap: paused.** The Notion Usage gate, the daily caps and Task runs logging are paused (since 6 Dec 2026). Skip this step until this file says otherwise.
+2. **Find work.** Do this before cloning or reading anything; if there's nothing, stop.
    - List your lane's ready issues: `gh api "$R/issues?state=open&labels=lane:<lane>,status:ready&per_page=100"`. Drop items that have a `pull_request` key.
    - Skip any issue whose `Depends on` issues are still open.
    - Take the lowest stage, then the lowest number.
@@ -75,11 +75,17 @@ What each lane's issues must contain:
    - **Blocked:** set `status:blocked` and comment why and what would unblock it. If only Gaurav can unblock it, also add `needs:gaurav` and write one plain question.
    - **Beyond your lane:** comment why, move the lane label one step up, set `status:ready`.
 
+## Escalation
+
+- After two partial runs on an issue, a lane hands it one step up: Haiku to Sonnet, Sonnet to Opus. Comment what was tried and where it failed, move the lane label, set `status:ready`.
+- Opus reads the earlier comments and CI logs before trying again, and may split the issue or change the approach.
+- If it still fails after two Opus runs, Opus adds `needs:gaurav` and `status:blocked` with one plain question about what would unblock it, and stops retrying.
+
 ## Lanes
 
 - **Opus.** Each run takes the first of these that exists:
-  1. A ready `lane:opus` issue.
-  2. A PR or issue in `status:review`: review it, then merge or request changes.
+  1. A PR or issue in `status:review`: review it, then merge or request changes. Reviews come first because they unblock the other lanes.
+  2. A ready `lane:opus` issue (dependencies closed), or a stale `lane:opus` claim.
   3. Planning, when Sonnet or Haiku has fewer than 3 ready issues. Read the design doc and write the next issues: sized, self-contained, no personal data.
   4. An audit of merged PRs not yet labelled `audited`: read the diffs, check that CI ended green (`tools/wait-for-ci.sh <pr> 0`), file `type:fix` issues where needed, then add `audited`.
 
@@ -98,4 +104,4 @@ Read an outline first, then only the sections you need. The doc contains Gaurav'
 
 ## Budget
 
-Each lane's daily cap of working runs is in its line on the Notion Usage gate page, which Gaurav edits. Every working run adds one Task runs row there. Runs that are held, capped or idle write nothing.
+Paused since 6 Dec 2026: no Usage gate check, no daily caps, no Task runs rows. Lanes keep cost down by checking GitHub for work first and stopping cheaply when idle. When the gate returns, each lane's daily cap will again be in its line on the Notion Usage gate page, which Gaurav edits.
