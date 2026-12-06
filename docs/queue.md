@@ -1,0 +1,100 @@
+# The build queue
+
+The queue is this repo's GitHub Issues. Three hourly scheduled runs work it: the Opus, Sonnet and Haiku lanes. A run does at most one issue, and a run that finds nothing to do ends without writing anything.
+
+## Labels
+
+| Label | Meaning |
+| --- | --- |
+| `lane:opus`, `lane:sonnet`, `lane:haiku` | Which lane does it |
+| `status:ready` | Can be picked up once its dependencies are closed |
+| `status:claimed` | A run is working on it |
+| `status:review` | A PR waits for Opus |
+| `status:blocked` | Stuck; the issue says why |
+| `needs:gaurav` | Only Gaurav can unblock it; the issue asks one plain question |
+| `type:plan`, `type:build`, `type:data`, `type:test`, `type:docs`, `type:fix` | Kind of work |
+| `stage:0` to `stage:5` | Build stage (below) |
+| `audited` | On a merged PR Opus has checked |
+
+## Stages (from the design's build path)
+
+0. Foundations: repo, CI, engine and app skeletons, reference data.
+1. Private logger: entries with both clocks and edit history, Health Connect and phone collectors, drafts, encrypted storage, export, personal-pack import.
+2. Classical reading: quality ledger, kriyākāla signs, two-lows classifier, medicine curves.
+3. State estimation: phase model, change points, regularity scores.
+4. Option sets: measure library with gates, interaction cascades, safety layer, uptake model, menus varied among near-ties.
+5. Effect learning: monthly recalibration, falsification ledger.
+
+## What an issue contains
+
+Use the template in `.github/ISSUE_TEMPLATE/task.md`. Every issue states:
+
+- **Goal.**
+- **Spec**, in enough detail for its lane.
+- **Acceptance criteria**, as a testable checklist.
+- **Files** it may touch.
+- **Depends on**, as `Depends on: #3, #7` or `Depends on: none`.
+- **Size**: S or M. An L task gets split.
+
+What each lane's issues must contain:
+
+- **Haiku:** every value the work needs (tables, rules, wording). A Haiku run never reads the design doc.
+- **Sonnet:** the relevant spec excerpt.
+- **Opus:** may simply point at sections of the design doc.
+
+## A run, step by step
+
+`R=repos/gauravkapadia28-dev/guna-app` below. GitHub only through `gh api` (REST).
+
+1. **Gate and cap.** The task prompt covers these: stop if the Usage gate holds the lane or today's cap is used up.
+2. **Find work.**
+   - List your lane's ready issues: `gh api "$R/issues?state=open&labels=lane:<lane>,status:ready&per_page=100"`. Drop items that have a `pull_request` key.
+   - Skip any issue whose `Depends on` issues are still open.
+   - Take the lowest stage, then the lowest number.
+   - A `status:claimed` issue of your lane whose newest comment is over 3 hours old also counts as ready. Comment "Reclaimed a stale claim" when you take it.
+3. **Claim.** Add `status:claimed` (`gh api -X POST $R/issues/N/labels -f "labels[]=status:claimed"`) and remove `status:ready` (`gh api -X DELETE $R/issues/N/labels/status:ready`). Then comment `Claimed by <lane> lane, <UTC time>` (`gh api $R/issues/N/comments -f body='...'`).
+4. **Work** on a branch `<lane>/<N>-<short-slug>` cut from the latest `main`. Stay inside the issue's files unless the issue says otherwise.
+5. **Check.**
+   - Engine tests pass locally (`pytest -q engine`).
+   - If the PR touches `app/`, `.github/` or Gradle files, wait for CI: poll `gh api $R/commits/<sha>/check-runs` every 60 seconds, for up to 25 minutes.
+   - On failure, read the log comment CI posts on the PR, fix, and push again. Make at most three attempts per run.
+6. **Open the PR.**
+   - Command: `gh api $R/pulls -f title='#N: <summary>' -f head='<branch>' -f base=main -f body='Closes #N ...'`.
+   - The body says what changed, how it was checked, and what's left.
+7. **Merge, or hand over.**
+   - Squash-merge your own PR (`gh api -X PUT $R/pulls/<pr>/merge -f merge_method=squash`) when the checks pass, the acceptance criteria are met and the PR stays in scope.
+   - Hand it to Opus instead (`status:review` on the PR and on the issue) in these cases:
+     - it changes the event-store schema, the architecture, the safety rules or CI;
+     - it touches the hard rules in `CLAUDE.md`;
+     - you're unsure.
+   - If `main` moved and the PR conflicts, rebase once and retry. If that fails, treat it as partial.
+8. **Close the loop.**
+   - A merged PR closes its issue.
+   - **Partial:** push the branch, comment what's done and what's left, set `status:ready`.
+   - **Blocked:** set `status:blocked` and comment why and what would unblock it. If only Gaurav can unblock it, also add `needs:gaurav` and write one plain question.
+   - **Beyond your lane:** comment why, move the lane label one step up, set `status:ready`.
+
+## Lanes
+
+- **Opus.** Each run takes the first of these that exists:
+  1. A ready `lane:opus` issue.
+  2. A PR or issue in `status:review`: review it, then merge or request changes.
+  3. Planning, when Sonnet or Haiku has fewer than 3 ready issues. Read the design doc and write the next issues: sized, self-contained, no personal data.
+  4. An audit of merged PRs not yet labelled `audited`: read the diffs, file `type:fix` issues where needed, then add `audited`.
+
+  Opus also keeps this file and `CLAUDE.md` current. It is the only lane that messages Gaurav, and only when an issue gets `needs:gaurav` or a stage ends with an installable APK.
+- **Sonnet:** engine modules, Kotlin features, CI, harder tests.
+- **Haiku:** fully specified work. That means data files from tables given in the issue, tests with listed cases, docs, small exact refactors, and reading CI failures to file `type:fix` issues. If an issue lacks something it needs, Haiku doesn't guess: it hands the issue up to Sonnet.
+
+## Where the design lives
+
+The design is a Claude Doc, which Opus reads through the Claude Docs connector:
+
+- container: `{"kind":"project","id":"e63c8fc7-fe73-46c9-a8fc-7b22cff09d6d"}`
+- tab bodies (read with engine `prose`): main `d8f5299f-e07e`, Food `532d33a3-9978`, Measures `dfaca4eb-e366`
+
+Read an outline first, then only the sections you need. The doc contains Gaurav's personal details: they stay out of everything written to GitHub.
+
+## Budget
+
+Each lane's daily cap of working runs is in its line on the Notion Usage gate page, which Gaurav edits. Every working run adds one Task runs row there. Runs that are held, capped or idle write nothing.

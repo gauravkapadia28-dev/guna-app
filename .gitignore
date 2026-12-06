@@ -1,0 +1,30 @@
+# Personal data never enters the repo
+personal/
+*.personal.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
+
+# OS
+.DS_Store
+ci.log
