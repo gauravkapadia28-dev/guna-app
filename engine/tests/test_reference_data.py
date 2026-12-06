@@ -1,4 +1,4 @@
-"""Checks for the viruddha reference data (Ca. Sū. 26)."""
+"""Checks for the reference data: viruddha (Ca. Sū. 26) and food and cooking rules (Ca. Sū. 27)."""
 
 import json
 from pathlib import Path
@@ -67,3 +67,82 @@ def test_modifier_ids_are_unique_and_have_inputs() -> None:
 def test_remedies_are_not_offered_by_default() -> None:
     for remedy in _data()["remedies"]:
         assert remedy["offered"] is False, remedy["id"]
+
+
+# --- Ca. Sū. 27 food and cooking data -------------------------------------
+
+FOODS = DATA_DIR / "classical" / "foods_ca_su_27.json"
+FOODS_SCHEMA = DATA_DIR / "schemas" / "foods_ca_su_27.schema.json"
+COOKING = DATA_DIR / "classical" / "cooking_rules_ca_su_27.json"
+COOKING_SCHEMA = DATA_DIR / "schemas" / "cooking_rules_ca_su_27.schema.json"
+QUALITIES = DATA_DIR / "classical" / "qualities.json"
+TASTES = DATA_DIR / "classical" / "tastes.json"
+
+
+def _axis_poles() -> dict[str, set[str]]:
+    axes = _load(QUALITIES)["axes"]
+    return {axis["id"]: {axis["pole_a"]["english"], axis["pole_b"]["english"]} for axis in axes}
+
+
+def _taste_ids() -> set[str]:
+    return {taste["id"] for taste in _load(TASTES)["tastes"]}
+
+
+def _foods() -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = _load(FOODS)["foods"]
+    return result
+
+
+def _cooking_rules() -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = _load(COOKING)["rules"]
+    return result
+
+
+def test_food_and_cooking_schemas_are_valid_json() -> None:
+    assert _load(FOODS_SCHEMA)["type"] == "object"
+    assert _load(COOKING_SCHEMA)["type"] == "object"
+
+
+def test_there_are_17_foods() -> None:
+    assert len(_foods()) == 17
+
+
+def test_food_ids_are_unique() -> None:
+    ids = [food["id"] for food in _foods()]
+    assert len(ids) == len(set(ids))
+
+
+def test_foods_cite_a_verse_and_low_confidence() -> None:
+    for food in _foods():
+        assert food["verse"].startswith("27."), food["id"]
+        assert food["mapping_confidence"] == "low", food["id"]
+
+
+def test_food_qualities_use_known_axes_and_poles() -> None:
+    poles = _axis_poles()
+    for food in _foods():
+        for quality in food["qualities"]:
+            assert quality["axis"] in poles, food["id"]
+            assert quality["pole"] in poles[quality["axis"]], food["id"]
+
+
+def test_food_tastes_exist_in_tastes_table() -> None:
+    known = _taste_ids()
+    for food in _foods():
+        assert set(food["tastes"]) <= known, food["id"]
+
+
+def test_cooking_rule_ids_are_unique_and_cite_verses() -> None:
+    rules = _cooking_rules()
+    ids = [rule["id"] for rule in rules]
+    assert len(ids) == len(set(ids))
+    for rule in rules:
+        assert rule["verse"].startswith("27."), rule["id"]
+
+
+def test_cooking_rule_axis_effects_use_known_poles() -> None:
+    poles = _axis_poles()
+    for rule in _cooking_rules():
+        effect = rule["effect"]
+        if isinstance(effect, dict):
+            assert effect["pole"] in poles[effect["axis"]], rule["id"]

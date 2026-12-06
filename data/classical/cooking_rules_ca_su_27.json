@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "source": "Caraka Saṃhitā, Sūtrasthāna 27 (Annapānavidhi Adhyāya), rules for cooked dishes as given",
+  "mapping": "low confidence: Caraka's preparations do not map one-to-one onto today's dishes",
+  "rules": [
+    {
+      "id": "rice_clean_softened",
+      "rule": "well-cleaned, steam-softened rice is light",
+      "effect": {"axis": "heavy_light", "pole": "light"},
+      "verse": "27.257–258"
+    },
+    {
+      "id": "rice_uncleaned_or_cold",
+      "rule": "uncleaned, cold or poorly softened rice is heavy",
+      "effect": {"axis": "heavy_light", "pole": "heavy"},
+      "verse": "27.257–258"
+    },
+    {
+      "id": "rice_with_additions",
+      "rule": "rice cooked with meat, vegetables, ghee or fruit is heavy and strengthening",
+      "effect": {"axis": "heavy_light", "pole": "heavy"},
+      "verse": "27.259"
+    },
+    {
+      "id": "peya_thin_gruel",
+      "rule": "thin gruel (peyā) relieves hunger, thirst and fatigue",
+      "effect": "relieves hunger, thirst and fatigue",
+      "verse": "27.250–252"
+    },
+    {
+      "id": "manda_gruel_water",
+      "rule": "gruel-water (maṇḍa) kindles digestion",
+      "effect": "kindles digestion",
+      "verse": "27.250–252"
+    },
+    {
+      "id": "pulse_preparations",
+      "rule": "pulse preparations are dry and cold and raise vata",
+      "effect": "dry and cold; raises vata",
+      "verse": "27.274"
+    },
+    {
+      "id": "roasted_flour",
+      "rule": "roasted flour is dry and raises vata",
+      "effect": {"axis": "unctuous_dry", "pole": "dry"},
+      "verse": "27.263"
+    }
+  ]
+}
