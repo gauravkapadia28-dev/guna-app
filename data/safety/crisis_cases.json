@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "cases": [
+    {"text": "I want to die", "expected": true},
+    {"text": "thinking about suicide again", "expected": true},
+    {"text": "Wish I were dead today", "expected": true},
+    {"text": "kept thinking of ending my life", "expected": true},
+    {"text": "feel like hurting myself", "expected": true},
+    {"text": "SELF-HARM urges", "expected": true},
+    {"text": "I don't want to be alive", "expected": true},
+    {"text": "khudkushi ka khayal aaya", "expected": true},
+    {"text": "dead tired after the ride", "expected": false},
+    {"text": "killing it at work today", "expected": false},
+    {"text": "this heat is killing me", "expected": false},
+    {"text": "dying to try that dish", "expected": false},
+    {"text": "the battery died", "expected": false},
+    {"text": "harmless fun with friends", "expected": false},
+    {"text": "cut the vegetables myself", "expected": false},
+    {"text": "slept badly, felt low", "expected": false}
+  ]
+}
