@@ -1,0 +1,42 @@
+# Event store
+
+Module `guna_engine.store` (standard library only; ADR-001 §1, §5). Implements hard rule 4: two clocks and an editable past.
+
+## Table `entry_versions`
+
+One row per version of an entry. Rows are never updated or deleted: triggers abort any `UPDATE` or `DELETE`, and the engine code issues only `INSERT` and `SELECT`.
+
+| Column | Meaning |
+| --- | --- |
+| `entry_id` | Stable id of the entry (hex uuid), shared by all its versions |
+| `version` | 1, 2, 3 ... per entry; `(entry_id, version)` is unique |
+| `kind` | Entry kind, for example `food` or `mood` |
+| `payload` | JSON object |
+| `occurred_start`, `occurred_end` | When it happened, as a UTC range (equal for `exact`) |
+| `precision` | `exact`, `within_30min` (span at most 30 minutes) or `part_of_day` |
+| `tz` | IANA zone the phone was in when logged |
+| `logged_at` | UTC time the store wrote this version (from the injected clock; never edited) |
+| `supersedes` | Version number this one replaces, or null for version 1 |
+| `retracted` | 1 on a retraction version |
+| `source` | `manual`, `passive`, `draft` or `import` |
+| `confirmed` | 0 for an unconfirmed draft; drafts count for nothing until confirmed |
+| `backfilled` | 1 for imported history (trains the state model only) |
+| `external_ref` | Nullable, for example `hc:sleep:<id>`; at most one live entry per ref |
+
+Instants are stored as `YYYY-MM-DDTHH:MM:SS.ffffffZ` so text order is time order. The database runs in WAL mode; the schema version is `PRAGMA user_version`, with forward-only migrations in `store/schema.py`. A database from a newer engine is refused.
+
+## API (`Store`)
+
+- `record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
+- `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
+- `retract(entry_id)`: new version with `retracted=1`. A retracted entry cannot be edited, so its `external_ref` can be reused.
+- `confirm_draft(entry_id)`: new version with `confirmed=1` (source stays `draft`).
+- `current(kind=None, start=None, end=None)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id.
+- `drafts()`: latest unconfirmed, non-retracted drafts.
+- `history(entry_id)`: all versions, oldest first.
+- `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts` and `history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.
+- `earliest_change_since(logged_after)`: the earliest occurred time touched by any confirmed version logged after that moment, counting both a version's own start and the start of the version it replaced (so moving an entry marks its old time too). Returns `None` if nothing changed. It drives recomputation.
+
+Errors: `NotFoundError`, `ConflictError` (both `StoreError`), and `ValueError` for bad arguments. The bridge (#17) maps them to `not_found`, `conflict` and `invalid_args`.
+
+The clock is injected: `Store(path, clock=callable)` where the callable returns an aware datetime.
