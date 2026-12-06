@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Viruddha (incompatibility) reference data",
+  "type": "object",
+  "required": ["source", "kinds", "pairs", "modifiers", "remedies"],
+  "properties": {
+    "source": {
+      "type": "object",
+      "required": ["text", "verse_range", "checked_against", "mapping", "note"],
+      "properties": {
+        "text": {"type": "string"},
+        "verse_range": {"type": "string"},
+        "checked_against": {"type": "string"},
+        "mapping": {"enum": ["classical", "ours"]},
+        "note": {"type": "string"}
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "sanskrit", "caraka_example", "app_rule", "testable_within_days", "verse_range"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "kind": {"type": "string"},
+          "sanskrit": {"type": "string"},
+          "caraka_example": {"type": "string"},
+          "app_rule": {"type": "string"},
+          "testable_within_days": {"enum": ["yes", "no", "partly"]},
+          "verse_range": {"type": "string"}
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "items", "note", "verse"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "items": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "note": {"type": "string"},
+          "verse": {"type": "string"}
+        }
+      }
+    },
+    "modifiers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "input", "verse"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "name": {"type": "string"},
+          "input": {"type": "string", "pattern": "^[a-z_]+$"},
+          "verse": {"type": "string"}
+        }
+      }
+    },
+    "remedies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "offered", "note"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "name": {"type": "string"},
+          "offered": {"type": "boolean"},
+          "note": {"type": "string"}
+        }
+      }
+    }
+  }
+}
