@@ -11,8 +11,7 @@
     "created": {"type": "string", "format": "date"},
     "medicines": {"type": "array", "items": {"$ref": "#/$defs/medicine"}},
     "phase_history": {"type": "array", "items": {"$ref": "#/$defs/phase_row"}},
-    "dishes": {"type": "array", "items": {"$ref": "#/$defs/dish"}},
-    "safety_contacts": {"type": "array", "items": {"$ref": "#/$defs/contact"}}
+    "dishes": {"type": "array", "items": {"$ref": "#/$defs/dish"}}
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
@@ -95,17 +94,6 @@
           "items": {"enum": ["boiled", "fried", "roasted", "fermented", "raw", "reheated", "packaged"]}
         },
         "tags": {"type": "array", "items": {"type": "string"}}
-      }
-    },
-    "contact": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "name", "phone"],
-      "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "name": {"type": "string"},
-        "phone": {"type": "string"},
-        "relation": {"type": "string"}
       }
     }
   }

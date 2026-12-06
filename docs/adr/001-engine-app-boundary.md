@@ -86,15 +86,14 @@ Three sources of entries, all through the same store:
 
 ### 6. Personal pack import
 
-His medicine profile, phase history, dish seeds and safety contacts reach the phone in one JSON file that never enters the repo.
+His medicine profile, phase history, dish seeds reach the phone in one JSON file that never enters the repo.
 
 - File: any name, conventionally `*.personal.json` (git-ignored). He picks it with Android's file picker; the app reads it into memory, passes it to `pack.import`, and keeps no copy of the file.
 - Schema: `data/schemas/personal_pack.schema.json` (committed). Example: `data/examples/personal_pack.example.json`, synthetic only ("Medicine A", "Dish 1").
-- Top-level keys: `pack_version` (1), `created` (date), and optional sections `medicines`, `phase_history`, `dishes`, `safety_contacts`. Every item has a stable `id` chosen by him.
+- Top-level keys: `pack_version` (1), `created` (date), and optional sections `medicines`, `phase_history`, `dishes`. Every item has a stable `id` chosen by him.
 - Import is idempotent: an item whose `id` was imported before becomes a new version only if it changed. Items missing from a later pack are left alone (no silent deletes); removing one is an explicit retraction in the app.
 - Phase-history rows are stored with `source="import"` and `backfilled=true`. Back-filled rows train the state model only, never effect estimates, because no menus stood behind them.
 - Medicines are stored as profile data for interpreting signals (timing curves, known effects). The engine never changes, skips or retimes a medicine and never suggests it (G3).
-- Safety contacts are what the app shows if an entry mentions thoughts of death or self-harm.
 - Tests and fixtures use synthetic packs only.
 
 ## Consequences
