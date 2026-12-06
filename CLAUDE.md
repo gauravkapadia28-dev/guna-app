@@ -1,0 +1,49 @@
+# guna-app: operating manual for build runs
+
+Read this file and `docs/queue.md` before touching anything. Three hourly scheduled runs (the Opus, Sonnet and Haiku lanes) build this app from the issue queue; Gaurav steers through issues and labels.
+
+## What we're building
+
+A private, self-correcting guṇa–doṣa tracker for Gaurav's Android phone (Samsung Galaxy S23). It records inputs (sleep, food, light, medicines, mood, body signs, environment), estimates his state on three timescales, offers small menus of coherent corrective measures ("option sets"), and learns from what he actually does. Everything runs and stays on the phone.
+
+The full design is a Claude Doc, "Self-Correcting Guṇa–Doṣa Tracker on Android: Feasibility Study", with three tabs: main, Food and Measures. Only the Opus lane reads it (Claude Docs connector; ids in `docs/queue.md`). Issues carry everything the other lanes need.
+
+## Hard rules
+
+These change only with Gaurav's yes. Propose a change in an issue labelled `needs:gaurav`.
+
+1. **On-device only.** The app declares no `INTERNET` permission. No analytics, crash reporting, ads, cloud backup or sync SDKs. Android auto-backup is off (`android:allowBackup="false"`, data extraction rules that exclude everything). Data leaves the phone only when Gaurav exports a file himself.
+2. **No personal data in this repo.** That covers code, data files, tests, fixtures, issues, PRs and commit messages. Leave out his medicine names and doses, health or phase history, his foods, routines, places and dates. Use synthetic examples. His personal setup (medicine profile, phase history, dish seeds) is imported on the phone from a file that never enters the repo. `personal/` and `*.personal.*` are git-ignored as a guard.
+3. **Entries always start with him.** No timed prompts, reminders or notifications that ask for input. Passive capture (Health Connect, phone sensors, Bluetooth sensors) is allowed. Anything detected, such as a sleep a band recorded or a delivery order, becomes an unconfirmed draft that counts for nothing until he confirms it.
+4. **Two clocks, editable past.** Every entry stores `occurred_at` with a precision (exact, within 30 minutes, or part of day) and `logged_at` (set automatically, never edited). Edits create new versions; nothing is overwritten or silently deleted. A change to the past marks everything after it for recomputation. What the engine offered at each moment (menus, scores, randomisation) is frozen and never rewritten.
+5. **Safety gates for measures.**
+   - G0: offered freely.
+   - G1: offered only with a 7-day watch for hypomania signs afterwards.
+   - G2: never offered; listed only as a question for his psychiatrist.
+   - G3: never offered or listed. That covers changing, skipping or retiming a medicine; alcohol or cannabis as a regulator; fasting or skipped meals; classical purification procedures; more than one night of reduced sleep in a row.
+   - The engine never changes medicines.
+   - If an entry mentions thoughts of death or self-harm, the app shows the contacts he set in advance and offers no measures.
+6. **Classical rules are priors to test.** Each rule carries its source (text and verse) and whether the mapping is classical or ours. The app shows evidence counts and never presents a classical claim as established.
+
+## Architecture (baseline; change it only through an ADR in `docs/adr/`)
+
+- `engine/`: Python package `guna_engine` (Python 3.10 or later, standard library plus numpy unless an ADR adds more). It owns the event store (SQLite), the quality ledger, state estimation, option-set building, the safety layer and learning. It runs on the phone through Chaquopy and is tested here with pytest.
+- `app/`: Android app in Kotlin with Jetpack Compose. Entry screens, Health Connect and sensor collectors, WorkManager jobs, and the bridge to the engine (JSON in, JSON out).
+- `data/`: generic reference data (classical tables, nutrient tables, rule sets) as JSON or CSV. Each file names its source and has a schema in `data/schemas/`.
+- `docs/`: the queue protocol, ADRs and the glossary.
+
+## Building and checking
+
+- **Engine:** `pip install --break-system-packages -e "engine[dev]"`, then `pytest -q engine`. It must pass before you open a PR.
+- **App:** it can't be built in these sessions, because they can't reach the Android SDK or Maven. GitHub Actions builds and tests it on every PR, and uploads a debug APK on success.
+  - Read results with REST: `gh api repos/gauravkapadia28-dev/guna-app/commits/<sha>/check-runs`.
+  - The Actions API is blocked from these sessions. Instead, CI posts the tail of a failing log as a PR comment: `gh api repos/gauravkapadia28-dev/guna-app/issues/<pr>/comments`.
+- **GitHub from these sessions: REST only** (`gh api ...`). GraphQL is blocked, so `gh issue list`, `gh pr create` and similar fail. Recipes are in `docs/queue.md`.
+- **Pushing:** `git -c push.negotiate=true push -u origin <branch>`.
+
+## Style
+
+- **Python:** type hints; small, pure functions; ruff-clean. Every public function has a test. Docstrings cite the spec section or verse for any classical rule.
+- **Kotlin:** official style; UI state in ViewModels; no networking libraries.
+- **Sanskrit terms:** use the ASCII identifiers in `docs/glossary.md` (once it exists).
+- **Commit messages:** `#<issue>: <summary>`, followed by the attribution lines your session gives you.
