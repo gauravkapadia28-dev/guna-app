@@ -1,6 +1,6 @@
 # guna-app: operating manual for build runs
 
-Read this file and `docs/queue.md` before touching anything. Three hourly scheduled runs (the Opus, Sonnet and Haiku lanes) build this app from the issue queue; Gaurav steers through issues and labels.
+Read this file and `docs/queue.md` before touching anything. Three scheduled runs build this app from the issue queue (Haiku every hour, Sonnet every 2 hours, Opus every 3 hours); Gaurav steers through issues and labels.
 
 ## What we're building
 
