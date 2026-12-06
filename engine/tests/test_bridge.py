@@ -9,6 +9,7 @@ import pytest
 
 from guna_engine import bridge
 from guna_engine.bridge import handle
+from guna_engine.store import SCHEMA_VERSION
 
 OCC = {
     "start": "2030-01-02T08:10:00Z",
@@ -90,7 +91,7 @@ def test_not_open_before_open() -> None:
 def test_info_works_before_open() -> None:
     info = ok("engine.info")
     assert info["bridge_versions"] == [1]
-    assert info["schema_version"] == 1
+    assert info["schema_version"] == SCHEMA_VERSION
     assert info["python"].startswith("3.")
     assert info["numpy"] is None or isinstance(info["numpy"], str)
 

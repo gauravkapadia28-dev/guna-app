@@ -13,7 +13,8 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -259,7 +260,10 @@ class Store(StoreView):
         now = self._clock()
         _fmt(now)
         now = now.astimezone(UTC)
-        row = self._conn.execute("SELECT MAX(logged_at) FROM entry_versions").fetchone()
+        row = self._conn.execute(
+            "SELECT MAX(logged_at) FROM (SELECT logged_at FROM entry_versions"
+            " UNION ALL SELECT logged_at FROM profile_items)"
+        ).fetchone()
         if row[0] is not None:
             last = _parse(row[0])
             if now <= last:
@@ -391,6 +395,64 @@ class Store(StoreView):
                 logged_at=self._now(),
             )
         )
+
+    # -- profile items (ADR-001 §6) --------------------------------------------
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """Make the writes inside all land, or none of them. Do not nest."""
+        self._conn.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self._conn.execute("COMMIT")
+        except BaseException:
+            self._conn.execute("ROLLBACK")
+            raise
+
+    def put_profile_item(self, section: str, item_id: str, data: dict[str, Any]) -> str:
+        """Append a version of a profile item if ``data`` differs from the latest one.
+
+        Returns ``added``, ``updated`` or ``unchanged``.
+        """
+        row = self._conn.execute(
+            "SELECT version, data FROM profile_items WHERE section = ? AND item_id = ?"
+            " ORDER BY version DESC LIMIT 1",
+            (section, item_id),
+        ).fetchone()
+        if row is not None and json.loads(row[1]) == data:
+            return "unchanged"
+        self._conn.execute(
+            "INSERT INTO profile_items (section, item_id, version, data, logged_at, retracted)"
+            " VALUES (?,?,?,?,?,0)",
+            (
+                section,
+                item_id,
+                1 if row is None else row[0] + 1,
+                json.dumps(data, sort_keys=True, separators=(",", ":")),
+                _fmt(self._now()),
+            ),
+        )
+        return "added" if row is None else "updated"
+
+    def profile_history(self, section: str, item_id: str) -> list[dict[str, Any]]:
+        """Every version of a profile item's data, oldest first (empty if unknown)."""
+        rows = self._conn.execute(
+            "SELECT data FROM profile_items WHERE section = ? AND item_id = ? ORDER BY version",
+            (section, item_id),
+        ).fetchall()
+        return [json.loads(r[0]) for r in rows]
+
+    def profile_items(self, section: str) -> list[dict[str, Any]]:
+        """Latest data of each non-retracted item in ``section``, in first-import order."""
+        rows = self._conn.execute(
+            "SELECT p.data FROM profile_items p WHERE p.section = ? AND p.retracted = 0"
+            " AND p.version = (SELECT MAX(version) FROM profile_items"
+            " WHERE section = p.section AND item_id = p.item_id)"
+            " ORDER BY (SELECT MIN(row_id) FROM profile_items"
+            " WHERE section = p.section AND item_id = p.item_id)",
+            (section,),
+        ).fetchall()
+        return [json.loads(r[0]) for r in rows]
 
     # -- time travel and recomputation -----------------------------------------
 

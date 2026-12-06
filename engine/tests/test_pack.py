@@ -1,0 +1,208 @@
+"""Personal-pack import tests. Synthetic data only."""
+
+import copy
+import json
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from guna_engine import bridge, pack
+from guna_engine.pack import PackError, import_pack, validate_pack
+from guna_engine.store import SCHEMA_VERSION, Store
+from guna_engine.store.schema import MIGRATIONS
+
+REPO = Path(__file__).resolve().parents[2]
+EXAMPLE = json.loads(
+    (REPO / "data" / "examples" / "personal_pack.example.json").read_text(encoding="utf-8")
+)
+
+
+def example() -> dict[str, Any]:
+    return copy.deepcopy(EXAMPLE)
+
+
+@pytest.fixture
+def store() -> Store:
+    return Store(":memory:")
+
+
+def counts(store: Store) -> tuple[int, int]:
+    one = "SELECT COUNT(*) FROM "
+    return tuple(
+        store._conn.execute(one + table).fetchone()[0]
+        for table in ("profile_items", "entry_versions")
+    )
+
+
+def test_packaged_schema_matches_the_repo_copy() -> None:
+    packaged = Path(pack.__file__).parent / "data" / "personal_pack.schema.json"
+    repo = REPO / "data" / "schemas" / "personal_pack.schema.json"
+    assert packaged.read_bytes() == repo.read_bytes()
+
+
+def test_first_import_then_identical_import(store: Store) -> None:
+    first = import_pack(store, example())
+    assert (first["added"], first["updated"], first["unchanged"]) == (7, 0, 0)
+    assert first["by_section"]["medicines"] == {"added": 2, "updated": 0, "unchanged": 0}
+    before = counts(store)
+    again = import_pack(store, example())
+    assert (again["added"], again["updated"], again["unchanged"]) == (0, 0, 7)
+    assert counts(store) == before == (7, 3)
+
+
+def test_changed_dose_makes_version_two(store: Store) -> None:
+    import_pack(store, example())
+    changed = example()
+    changed["medicines"][0]["doses"][0]["amount"] = 20
+    assert import_pack(store, changed)["updated"] == 1
+    history = store.profile_history("medicines", "med-a")
+    assert [v["doses"][0]["amount"] for v in history] == [10, 20]
+    assert [m["id"] for m in store.profile_items("medicines")] == ["med-a", "med-b"]
+    assert store.profile_items("medicines")[0]["doses"][0]["amount"] == 20
+
+
+def test_items_absent_from_a_later_pack_stay(store: Store) -> None:
+    import_pack(store, example())
+    import_pack(store, {"pack_version": 1, "created": "2020-02-01"})
+    assert len(store.profile_items("dishes")) == 2
+    assert len(store.current("phase_rating")) == 3
+
+
+def test_phase_rows_become_backfilled_entries(store: Store) -> None:
+    import_pack(store, example())
+    entries = store.current("phase_rating")
+    assert [e.payload["phase"] for e in entries] == [-2, 2, 0]
+    for entry in entries:
+        assert (entry.source, entry.backfilled, entry.confirmed) == ("import", True, True)
+        assert (entry.precision, entry.tz) == ("part_of_day", "Etc/UTC")
+    assert entries[0].occurred_start == datetime(2019, 1, 1, tzinfo=UTC)
+    assert entries[0].occurred_end == datetime(2019, 3, 31, 23, 59, 59, 999999, tzinfo=UTC)
+    # An open end covers the start day only.
+    assert entries[2].occurred_end.date() == entries[2].occurred_start.date()
+
+
+def test_changed_phase_row_versions_its_entry(store: Store) -> None:
+    import_pack(store, example())
+    changed = example()
+    changed["phase_history"][0]["phase"] = -1
+    import_pack(store, changed)
+    entry = store.current("phase_rating")[0]
+    assert (entry.version, entry.payload) == (2, {"phase": -1})
+    assert [e.payload["phase"] for e in store.history(entry.entry_id)] == [-2, -1]
+
+
+def test_note_only_change_keeps_a_correction_made_in_the_app(store: Store) -> None:
+    import_pack(store, example())
+    entry = store.current("phase_rating")[0]
+    store.edit(entry.entry_id, {"payload": {"phase": -3}})
+    changed = example()
+    changed["phase_history"][0]["note"] = "synthetic"
+    assert import_pack(store, changed)["updated"] == 1
+    assert store.current("phase_rating")[0].payload == {"phase": -3}
+
+
+def test_retracted_entry_returns_only_when_its_row_changes(store: Store) -> None:
+    import_pack(store, example())
+    store.retract(store.current("phase_rating")[0].entry_id)
+    import_pack(store, example())
+    assert len(store.current("phase_rating")) == 2
+    changed = example()
+    changed["phase_history"][0]["phase"] = 1
+    import_pack(store, changed)
+    assert len(store.current("phase_rating")) == 3
+
+
+@pytest.mark.parametrize(
+    ("mutate", "path"),
+    [
+        (lambda p: p["medicines"][1]["doses"][0].update(amount=0), "medicines[1].doses[0].amount"),
+        (lambda p: p["medicines"][0].pop("classes"), "medicines[0].classes"),
+        (lambda p: p["medicines"][0].update(classes=[]), "medicines[0].classes"),
+        (lambda p: p["medicines"][0].update(classes=["x"]), "medicines[0].classes[0]"),
+        (lambda p: p["medicines"][0].update(extra=1), "medicines[0].extra"),
+        (lambda p: p["medicines"][0].update(started="2019-13-01"), "medicines[0].started"),
+        (lambda p: p["medicines"][0].update(id="Med A"), "medicines[0].id"),
+        (lambda p: p["medicines"][1].update(id="med-a"), "medicines[1].id"),
+        (lambda p: p["phase_history"][0].update(phase=5), "phase_history[0].phase"),
+        (lambda p: p["phase_history"][0].update(phase=True), "phase_history[0].phase"),
+        (lambda p: p["phase_history"][1].update(end="2018-01-01"), "phase_history[1].end"),
+        (
+            lambda p: p["dishes"][1]["ingredients"][0].update(share=float("inf")),
+            "dishes[1].ingredients[0].share",
+        ),
+        (lambda p: p.update(pack_version=True), "pack_version"),
+        (lambda p: p.pop("created"), "created"),
+        (lambda p: p.update(dishes={}), "dishes"),
+    ],
+)
+def test_invalid_pack_imports_nothing(store: Store, mutate, path: str) -> None:
+    data = example()
+    mutate(data)
+    with pytest.raises(PackError) as caught:
+        import_pack(store, data)
+    assert caught.value.path == path
+    assert counts(store) == (0, 0)
+
+
+def test_validate_pack_refuses_a_non_object() -> None:
+    validate_pack(example())
+    with pytest.raises(PackError) as caught:
+        validate_pack([])
+    assert caught.value.path == "pack"
+
+
+def test_a_failure_while_writing_rolls_everything_back(
+    store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("synthetic")
+
+    monkeypatch.setattr(store, "record", boom)
+    with pytest.raises(RuntimeError):
+        import_pack(store, example())
+    assert counts(store) == (0, 0)
+
+
+def test_profile_items_are_append_only(store: Store) -> None:
+    import_pack(store, example())
+    for sql in ("UPDATE profile_items SET retracted = 1", "DELETE FROM profile_items"):
+        with pytest.raises(sqlite3.IntegrityError):
+            store._conn.execute(sql)
+
+
+def test_a_schema_one_database_upgrades(tmp_path: Path) -> None:
+    path = str(tmp_path / "old.db")
+    raw = sqlite3.connect(path)
+    raw.executescript(MIGRATIONS[0] + "\nPRAGMA user_version = 1;")
+    raw.close()
+    upgraded = Store(path)
+    assert upgraded._conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    assert import_pack(upgraded, example())["added"] == 7
+    upgraded.close()
+
+
+def call(op: str, args: dict[str, Any]) -> dict[str, Any]:
+    return json.loads(bridge.handle(json.dumps({"v": 1, "id": None, "op": op, "args": args})))
+
+
+def test_bridge_ops(tmp_path: Path) -> None:
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
+        bad = example()
+        bad["medicines"][1]["doses"][0]["amount"] = -1
+        error = call("pack.import", {"pack": bad})["error"]
+        assert error["code"] == "invalid_args"
+        assert error["detail"] == {"field": "medicines[1].doses[0].amount"}
+        assert call("pack.medicines", {})["result"] == {"items": []}
+        assert call("pack.import", {})["error"]["code"] == "invalid_args"
+        assert call("pack.import", {"pack": example()})["result"]["added"] == 7
+        assert call("pack.medicines", {})["result"]["items"] == EXAMPLE["medicines"]
+        assert call("pack.dishes", {})["result"]["items"] == EXAMPLE["dishes"]
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store = None
+        bridge._engine.path = None

@@ -41,7 +41,25 @@ CREATE TRIGGER entry_versions_no_delete BEFORE DELETE ON entry_versions
 BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1,)
+_V2 = """
+CREATE TABLE profile_items (
+    row_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    section     TEXT    NOT NULL,
+    item_id     TEXT    NOT NULL,
+    version     INTEGER NOT NULL CHECK (version >= 1),
+    data        TEXT    NOT NULL,
+    logged_at   TEXT    NOT NULL,
+    retracted   INTEGER NOT NULL CHECK (retracted IN (0, 1)),
+    UNIQUE (section, item_id, version)
+);
+CREATE INDEX profile_items_logged ON profile_items (logged_at);
+CREATE TRIGGER profile_items_no_update BEFORE UPDATE ON profile_items
+BEGIN SELECT RAISE(ABORT, 'profile_items is append-only'); END;
+CREATE TRIGGER profile_items_no_delete BEFORE DELETE ON profile_items
+BEGIN SELECT RAISE(ABORT, 'profile_items is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

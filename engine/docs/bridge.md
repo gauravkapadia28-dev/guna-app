@@ -39,3 +39,5 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.current` `{kind?, start?, end?}`: `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
 - `store.history` `{entry_id}`: `{versions: [...]}` oldest first.
 - `store.drafts` `{}`: `{entries: [...]}` unconfirmed, non-retracted drafts.
+- `pack.import` `{pack}`: imports a personal pack (the parsed JSON; ADR-001 §6). Returns `{added, updated, unchanged, by_section: {medicines, phase_history, dishes: {added, updated, unchanged}}}`. On any error nothing is imported and the response is `invalid_args` with `detail.field` naming the first bad field, for example `medicines[1].doses[0].amount`.
+- `pack.medicines`, `pack.dishes` `{}`: `{items: [...]}` the latest data of each item, in first-import order.
