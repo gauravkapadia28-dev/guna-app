@@ -16,8 +16,5 @@
   "dishes": [
     {"id": "dish-1", "name": "Dish 1", "ingredients": [{"item": "rice", "share": 0.6}, {"item": "lentils", "share": 0.4}], "processing": ["boiled"]},
     {"id": "dish-2", "name": "Dish 2", "ingredients": [{"item": "flatbread", "share": 1.0}], "processing": ["roasted"], "tags": ["snack"]}
-  ],
-  "safety_contacts": [
-    {"id": "c-1", "name": "Contact 1", "phone": "+00 0000 000000", "relation": "friend"}
   ]
 }

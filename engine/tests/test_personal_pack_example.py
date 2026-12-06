@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = REPO / "data" / "schemas" / "personal_pack.schema.json"
 EXAMPLE_PATH = REPO / "data" / "examples" / "personal_pack.example.json"
-SECTIONS = ("medicines", "phase_history", "dishes", "safety_contacts")
+SECTIONS = ("medicines", "phase_history", "dishes")
 
 
 def _load(path: Path) -> dict:

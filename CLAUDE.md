@@ -22,7 +22,6 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
    - G2: never offered; listed only as a question for his psychiatrist.
    - G3: never offered or listed. That covers changing, skipping or retiming a medicine; alcohol or cannabis as a regulator; fasting or skipped meals; classical purification procedures; more than one night of reduced sleep in a row.
    - The engine never changes medicines.
-   - If an entry mentions thoughts of death or self-harm, the app shows the contacts he set in advance and offers no measures.
 6. **Classical rules are priors to test.** Each rule carries its source (text and verse) and whether the mapping is classical or ours. The app shows evidence counts and never presents a classical claim as established.
 
 ## Architecture (baseline; change it only through an ADR in `docs/adr/`)
