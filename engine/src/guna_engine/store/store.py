@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, validate
 from .schema import migrate
 
 PRECISIONS = ("exact", "within_30min", "part_of_day")
@@ -240,6 +241,15 @@ class Store(StoreView):
 
     # -- writes -------------------------------------------------------------
 
+    def _check_payload(self, kind: str, payload: dict[str, Any], source: str) -> None:
+        """Refuse a payload that doesn't match its kind. Passive signals are exempt."""
+        if source == "passive" or kind in PASSIVE_KINDS:
+            return
+        validate(kind, payload)
+        for field, entry_id in entry_refs(kind, payload):
+            if self._latest(entry_id) is None:
+                raise PayloadError(field, f"{field} names no existing entry")
+
     def _now(self) -> datetime:
         """The clock's time, but never earlier than the last ``logged_at`` written.
 
@@ -304,6 +314,7 @@ class Store(StoreView):
         if not kind:
             raise ValueError("kind is required")
         start, end = _range(occurred, precision)
+        self._check_payload(kind, payload, source)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
         entry = Entry(
@@ -338,11 +349,13 @@ class Store(StoreView):
             start, end = _range((prev.occurred_start, prev.occurred_end), precision)
         else:
             start, end = prev.occurred_start, prev.occurred_end
+        payload = changes.get("payload", prev.payload)
+        self._check_payload(prev.kind, payload, prev.source)
         new = replace(
             prev,
             version=prev.version + 1,
             supersedes=prev.version,
-            payload=dict(changes["payload"]) if "payload" in changes else prev.payload,
+            payload=dict(payload),
             occurred_start=start,
             occurred_end=end,
             precision=precision,

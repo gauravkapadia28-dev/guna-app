@@ -38,6 +38,8 @@ Instants are stored as `YYYY-MM-DDTHH:MM:SS.ffffffZ` so text order is time order
 - `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts` and `history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.
 - `earliest_change_since(logged_after)`: the earliest occurred time touched by any confirmed version logged after that moment, counting both a version's own start and the start of the version it replaced (so moving an entry marks its old time too). Returns `None` if nothing changed. It drives recomputation.
 
+`record` and `edit` check the payload against `data/kinds/entry_kinds.json` (`guna_engine.kinds`) and raise `PayloadError(field, message)`, a `ValueError`; an `entry_ref` must name an existing entry. `source="passive"` and kinds in `kinds.PASSIVE_KINDS` are not checked.
+
 Errors: `NotFoundError`, `ConflictError` (both `StoreError`), and `ValueError` for bad arguments. The bridge (#17) maps them to `not_found`, `conflict` and `invalid_args`.
 
 The clock is injected: `Store(path, clock=callable)` where the callable returns an aware datetime. `logged_at` never goes backwards: if the clock reads at or before the last `logged_at` written (a phone clock set back), the store uses that last value plus one microsecond.

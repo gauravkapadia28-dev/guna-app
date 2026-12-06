@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from . import __version__
+from .kinds import PayloadError
 from .store import (
     SCHEMA_VERSION,
     ConflictError,
@@ -336,6 +337,8 @@ def _dispatch(request: Any) -> dict[str, Any]:
         return _fail(rid, "not_found", f"not found: {err}")
     except ConflictError as err:
         return _fail(rid, "conflict", str(err))
+    except PayloadError as err:
+        return _fail(rid, "invalid_payload", err.message, {"field": err.field})
     except ValueError as err:
         return _fail(rid, "invalid_args", str(err))
     except SchemaTooNewError as err:
