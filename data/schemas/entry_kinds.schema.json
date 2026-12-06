@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "entry_kinds.schema.json",
+  "title": "Manual entry kinds",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "kinds"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "drafts_from", "min_fields", "fields"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "label": {"type": "string", "minLength": 1},
+          "drafts_from": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"enum": ["health_connect", "delivery_notification"]}
+          },
+          "min_fields": {"type": "integer", "minimum": 0, "maximum": 1},
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "required"],
+              "properties": {
+                "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "type": {"enum": ["int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref"]},
+                "required": {"type": "boolean"},
+                "min": {"type": "number"},
+                "max": {"type": "number"},
+                "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+                "help": {"type": "string", "minLength": 1}
+              },
+              "allOf": [
+                {
+                  "if": {"properties": {"type": {"enum": ["int", "number"]}}, "required": ["type"]},
+                  "then": {"required": ["min", "max"]}
+                },
+                {
+                  "if": {"properties": {"type": {"enum": ["enum", "enum_list"]}}, "required": ["type"]},
+                  "then": {"required": ["values"]}
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

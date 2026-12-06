@@ -1,0 +1,104 @@
+"""Checks the manual entry kinds in data/kinds/ (build issue #14).
+
+Plain Python, standard library only. The file is loaded from the repo's data/
+folder and checked against the rules in data/schemas/entry_kinds.schema.json.
+"""
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA = REPO_ROOT / "data"
+KINDS_FILE = DATA / "kinds" / "entry_kinds.json"
+
+FIELD_TYPES = {"int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref"}
+PASSIVE_SOURCES = {"health_connect", "delivery_notification"}
+ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+@pytest.fixture(scope="module")
+def doc() -> dict[str, Any]:
+    with KINDS_FILE.open(encoding="utf-8") as handle:
+        data: dict[str, Any] = json.load(handle)
+    return data
+
+
+def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
+    assert doc["version"] == 1
+    assert isinstance(doc["source"], str) and doc["source"]
+
+
+def test_exactly_eighteen_unique_kinds(doc: dict[str, Any]) -> None:
+    ids = [kind["id"] for kind in doc["kinds"]]
+    assert len(ids) == 18
+    assert len(set(ids)) == 18
+
+
+def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        assert ID_PATTERN.match(kind["id"]), kind["id"]
+
+
+def test_kinds_have_label_and_valid_min_fields_and_sources(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        assert kind["label"], kind["id"]
+        assert kind["min_fields"] in (0, 1), kind["id"]
+        assert set(kind["drafts_from"]) <= PASSIVE_SOURCES, kind["id"]
+
+
+def test_field_names_unique_within_kind(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        names = [field["name"] for field in kind["fields"]]
+        assert len(names) == len(set(names)), kind["id"]
+
+
+def test_every_field_has_name_type_and_required(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        for field in kind["fields"]:
+            assert field["name"], kind["id"]
+            assert "type" in field, (kind["id"], field.get("name"))
+            assert "required" in field, (kind["id"], field.get("name"))
+            assert isinstance(field["required"], bool), (kind["id"], field["name"])
+
+
+def test_field_types_are_known(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        for field in kind["fields"]:
+            assert field["type"] in FIELD_TYPES, (kind["id"], field["name"])
+
+
+def test_numeric_fields_have_ordered_bounds(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        for field in kind["fields"]:
+            if field["type"] in ("int", "number"):
+                assert "min" in field and "max" in field, (kind["id"], field["name"])
+                assert field["min"] <= field["max"], (kind["id"], field["name"])
+
+
+def test_enum_fields_have_unique_nonempty_values(doc: dict[str, Any]) -> None:
+    for kind in doc["kinds"]:
+        for field in kind["fields"]:
+            if field["type"] in ("enum", "enum_list"):
+                values = field.get("values")
+                assert isinstance(values, list) and values, (kind["id"], field["name"])
+                assert len(values) == len(set(values)), (kind["id"], field["name"])
+
+
+def test_known_kind_order_and_spot_values(doc: dict[str, Any]) -> None:
+    ids = [kind["id"] for kind in doc["kinds"]]
+    assert ids[0] == "mood_moment"
+    assert ids[-1] == "note"
+    bowel = next(kind for kind in doc["kinds"] if kind["id"] == "bowel")
+    bristol = next(field for field in bowel["fields"] if field["name"] == "bristol")
+    assert (bristol["type"], bristol["min"], bristol["max"], bristol["required"]) == (
+        "int",
+        1,
+        7,
+        True,
+    )
+    food = next(kind for kind in doc["kinds"] if kind["id"] == "food")
+    assert food["drafts_from"] == ["delivery_notification"]
