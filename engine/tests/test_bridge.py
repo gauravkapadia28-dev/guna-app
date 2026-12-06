@@ -148,7 +148,7 @@ def test_draft_flow(opened: Path) -> None:
         "store.record",
         {
             "kind": "sleep",
-            "payload": {"hours": 7},
+            "payload": {"quality": 4},
             "occurred": OCC,
             "source": "draft",
             "external_ref": "hc:sleep:1",
@@ -168,7 +168,7 @@ def test_store_errors_map_to_codes(opened: Path) -> None:
     assert err(call("store.retract", {"entry_id": "missing"})) == "not_found"
     rec = ok(
         "store.record",
-        {"kind": "note", "payload": {}, "occurred": OCC, "source": "manual"},
+        {"kind": "note", "payload": {"text": "x"}, "occurred": OCC, "source": "manual"},
     )
     ok("store.retract", {"entry_id": rec["entry_id"]})
     assert err(call("store.edit", {"entry_id": rec["entry_id"], "changes": {}})) == "conflict"
@@ -176,7 +176,7 @@ def test_store_errors_map_to_codes(opened: Path) -> None:
 
 
 def test_invalid_args(opened: Path) -> None:
-    base = {"kind": "note", "payload": {}, "occurred": OCC, "source": "manual"}
+    base = {"kind": "note", "payload": {"text": "x"}, "occurred": OCC, "source": "manual"}
     assert err(call("store.record", {**base, "source": "bogus"})) == "invalid_args"
     assert err(call("store.record", {**base, "kind": 3})) == "invalid_args"
     assert err(call("store.record", {**base, "occurred": {"start": "x", "end": "y"}})) == (
@@ -250,3 +250,15 @@ def test_every_registered_op_is_documented() -> None:
         if name.startswith("test."):
             continue
         assert f"`{name}`" in doc, name
+
+
+def test_invalid_payload_maps_to_its_own_code(opened: Path) -> None:
+    base = {"kind": "bowel", "occurred": OCC, "source": "manual"}
+    resp = call("store.record", {**base, "payload": {"bristol": 9}})
+    assert err(resp) == "invalid_payload"
+    assert resp["error"]["detail"] == {"field": "bristol"}
+    eid = ok("store.record", {**base, "payload": {"bristol": 4}})["entry_id"]
+    resp = call("store.edit", {"entry_id": eid, "changes": {"payload": {"bristol": 4, "x": 1}}})
+    assert err(resp) == "invalid_payload"
+    assert resp["error"]["detail"] == {"field": "x"}
+    assert len(ok("store.history", {"entry_id": eid})["versions"]) == 1

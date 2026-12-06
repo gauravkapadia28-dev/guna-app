@@ -16,7 +16,7 @@ Failure: `{"v": 1, "id": <echoed>, "ok": false, "error": {"code", "message", "de
 | `unsupported_version` | `v` is an integer the engine doesn't speak; `detail.bridge_versions` lists the ones it does |
 | `unknown_op` | No such op |
 | `invalid_args` | An argument is missing or malformed (`detail.field` when known), or the store rejected a value |
-| `invalid_payload` | An entry payload doesn't match its kind (arrives with the catalogue validation issue) |
+| `invalid_payload` | An entry payload doesn't match its kind (`detail.field` names the field, `kind` for an unknown kind, or `payload` for too few fields) |
 | `not_found` | No such entry |
 | `conflict` | The entry's state forbids it (retracted, or not an unconfirmed draft) |
 | `not_open` | A store op before `engine.open` |

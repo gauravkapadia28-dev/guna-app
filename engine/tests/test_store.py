@@ -42,9 +42,9 @@ def db(clock: FakeClock) -> Store:
     return Store(":memory:", clock=clock)
 
 
-def rec(db: Store, kind: str = "mood", when: datetime | None = None, **kw):
+def rec(db: Store, kind: str = "phase_rating", when: datetime | None = None, **kw):
     args = {
-        "payload": {"score": 3},
+        "payload": {"phase": 3},
         "occurred": when or t(1),
         "precision": "exact",
         "source": "manual",
@@ -72,12 +72,12 @@ def test_backdated_entry_keeps_logged_at(db: Store, clock: FakeClock) -> None:
 def test_edit_keeps_history(db: Store, clock: FakeClock) -> None:
     e1 = rec(db)
     clock.set(t(11))
-    e2 = db.edit(e1.entry_id, {"payload": {"score": 5}})
-    assert (e2.version, e2.supersedes, e2.payload) == (2, 1, {"score": 5})
+    e2 = db.edit(e1.entry_id, {"payload": {"phase": 4}})
+    assert (e2.version, e2.supersedes, e2.payload) == (2, 1, {"phase": 4})
     assert e2.occurred_start == e1.occurred_start
     hist = db.history(e1.entry_id)
     assert [h.version for h in hist] == [1, 2]
-    assert hist[0].payload == {"score": 3} and hist[0].logged_at == t(10)
+    assert hist[0].payload == {"phase": 3} and hist[0].logged_at == t(10)
     assert db.current() == [e2]
 
 
@@ -92,7 +92,7 @@ def test_edit_time_and_precision(db: Store) -> None:
 def test_edit_rejects_unknown_fields_and_bad_times(db: Store) -> None:
     e = rec(db)
     with pytest.raises(ValueError):
-        db.edit(e.entry_id, {"kind": "food"})
+        db.edit(e.entry_id, {"kind": "note"})
     with pytest.raises(ValueError):
         db.edit(e.entry_id, {"occurred": (t(2), t(1)), "precision": "part_of_day"})
     with pytest.raises(NotFoundError):
@@ -113,7 +113,7 @@ def test_retract(db: Store, clock: FakeClock) -> None:
 
 
 def test_drafts_hidden_until_confirmed(db: Store, clock: FakeClock) -> None:
-    d = rec(db, "sleep", source="draft")
+    d = rec(db, "sleep", source="draft", payload={})
     assert not d.confirmed
     assert db.current() == [] and db.drafts() == [d]
     clock.set(t(11))
@@ -134,11 +134,11 @@ def test_dismissed_draft_never_counts(db: Store, clock: FakeClock) -> None:
 
 
 def test_current_filters_and_order(db: Store) -> None:
-    a = rec(db, "food", t(3))
-    b = rec(db, "mood", t(1))
-    c = rec(db, "mood", t(2), precision="part_of_day", occurred=(t(2, 6), t(2, 11)))
+    a = rec(db, "note", t(3), payload={"text": "a"})
+    b = rec(db, "phase_rating", t(1))
+    c = rec(db, "phase_rating", t(2), precision="part_of_day", occurred=(t(2, 6), t(2, 11)))
     assert db.current() == [b, c, a]
-    assert db.current(kind="mood") == [b, c]
+    assert db.current(kind="phase_rating") == [b, c]
     assert db.current(start=t(2, 10), end=t(2, 20)) == [c]
     assert db.current(start=t(3, 13)) == []
 
@@ -146,7 +146,7 @@ def test_current_filters_and_order(db: Store) -> None:
 def test_as_of_reproduces_the_past(db: Store, clock: FakeClock) -> None:
     e = rec(db)  # logged day 10
     clock.set(t(12))
-    e2 = db.edit(e.entry_id, {"payload": {"score": 1}})
+    e2 = db.edit(e.entry_id, {"payload": {"phase": 1}})
     clock.set(t(14))
     late = rec(db, when=t(2))
     clock.set(t(15))
@@ -171,7 +171,7 @@ def test_earliest_change_since(db: Store, clock: FakeClock) -> None:
     rec(db, when=t(7))
     assert db.earliest_change_since(t(20)) == t(7)
     clock.set(t(22))
-    db.edit(old.entry_id, {"payload": {"score": 4}})
+    db.edit(old.entry_id, {"payload": {"phase": 4}})
     assert db.earliest_change_since(t(20)) == t(1)
     assert db.earliest_change_since(t(21, 12)) == t(1)
     assert db.earliest_change_since(t(22)) is None
@@ -274,7 +274,7 @@ def test_logged_at_never_goes_backwards(db: Store, clock: FakeClock) -> None:
 
 def test_live_by_external_ref(db: Store, clock: FakeClock) -> None:
     assert db.live_by_external_ref("hc:sleep:9") is None
-    d = rec(db, kind="sleep", source="draft", external_ref="hc:sleep:9")
+    d = rec(db, kind="sleep", payload={}, source="draft", external_ref="hc:sleep:9")
     assert db.live_by_external_ref("hc:sleep:9") == d
     clock.set(t(11))
     e2 = db.edit(d.entry_id, {"occurred": t(3)})
