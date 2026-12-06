@@ -54,21 +54,22 @@ What each lane's issues must contain:
    - A `status:claimed` issue of your lane whose newest comment is over 3 hours old also counts as ready. Comment "Reclaimed a stale claim" when you take it.
 3. **Claim.** Add `status:claimed` (`gh api -X POST $R/issues/N/labels -f "labels[]=status:claimed"`) and remove `status:ready` (`gh api -X DELETE $R/issues/N/labels/status:ready`). Then comment `Claimed by <lane> lane, <UTC time>` (`gh api $R/issues/N/comments -f body='...'`).
 4. **Work** on a branch `<lane>/<N>-<short-slug>` cut from the latest `main`. Stay inside the issue's files unless the issue says otherwise.
-5. **Check.**
-   - Engine tests pass locally (`pytest -q engine`).
-   - If the PR touches `app/`, `.github/` or Gradle files, wait for CI: poll `gh api $R/commits/<sha>/check-runs` every 60 seconds, for up to 25 minutes.
-   - On failure, read the log comment CI posts on the PR, fix, and push again. Make at most three attempts per run.
+5. **Check.** Engine tests pass locally (`pytest -q engine`).
 6. **Open the PR.**
    - Command: `gh api $R/pulls -f title='#N: <summary>' -f head='<branch>' -f base=main -f body='Closes #N ...'`.
    - The body says what changed, how it was checked, and what's left.
-7. **Merge, or hand over.**
-   - Squash-merge your own PR (`gh api -X PUT $R/pulls/<pr>/merge -f merge_method=squash`) when the checks pass, the acceptance criteria are met and the PR stays in scope.
+7. **Wait for CI**, unless the PR changes only Markdown files.
+   - Run `tools/wait-for-ci.sh <pr>`. CI starts only once the PR exists. The script polls every 30 seconds for up to 25 minutes and prints `green`, `red: <jobs>` or `not finished`.
+   - On red, read the log comment CI posts on the PR, fix, push, and run the script again. Make at most three attempts per run; after that, treat it as partial.
+   - Never merge while CI is still running: a local pass doesn't cover CI's Python version or the Android build.
+8. **Merge, or hand over.**
+   - Squash-merge your own PR (`gh api -X PUT $R/pulls/<pr>/merge -f merge_method=squash`) when CI is green (or the PR is Markdown-only), the acceptance criteria are met and the PR stays in scope.
    - Hand it to Opus instead (`status:review` on the PR and on the issue) in these cases:
      - it changes the event-store schema, the architecture, the safety rules or CI;
      - it touches the hard rules in `CLAUDE.md`;
      - you're unsure.
    - If `main` moved and the PR conflicts, rebase once and retry. If that fails, treat it as partial.
-8. **Close the loop.**
+9. **Close the loop.**
    - A merged PR closes its issue.
    - **Partial:** push the branch, comment what's done and what's left, set `status:ready`.
    - **Blocked:** set `status:blocked` and comment why and what would unblock it. If only Gaurav can unblock it, also add `needs:gaurav` and write one plain question.
@@ -80,7 +81,7 @@ What each lane's issues must contain:
   1. A ready `lane:opus` issue.
   2. A PR or issue in `status:review`: review it, then merge or request changes.
   3. Planning, when Sonnet or Haiku has fewer than 3 ready issues. Read the design doc and write the next issues: sized, self-contained, no personal data.
-  4. An audit of merged PRs not yet labelled `audited`: read the diffs, file `type:fix` issues where needed, then add `audited`.
+  4. An audit of merged PRs not yet labelled `audited`: read the diffs, check that CI ended green (`tools/wait-for-ci.sh <pr> 0`), file `type:fix` issues where needed, then add `audited`.
 
   Opus also keeps this file and `CLAUDE.md` current. It is the only lane that messages Gaurav, and only when an issue gets `needs:gaurav` or a stage ends with an installable APK.
 - **Sonnet:** engine modules, Kotlin features, CI, harder tests.

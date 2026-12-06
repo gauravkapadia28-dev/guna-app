@@ -36,7 +36,7 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
 
 - **Engine:** `pip install --break-system-packages -e "engine[dev]"`, then `pytest -q engine`. It must pass before you open a PR.
 - **App:** it can't be built in these sessions, because they can't reach the Android SDK or Maven. GitHub Actions builds and tests it on every PR, and uploads a debug APK on success.
-  - Read results with REST: `gh api repos/gauravkapadia28-dev/guna-app/commits/<sha>/check-runs`.
+  - Wait for the result with `tools/wait-for-ci.sh <pr>` (REST underneath: `gh api repos/gauravkapadia28-dev/guna-app/commits/<sha>/check-runs`).
   - The Actions API is blocked from these sessions. Instead, CI posts the tail of a failing log as a PR comment: `gh api repos/gauravkapadia28-dev/guna-app/issues/<pr>/comments`.
 - **GitHub from these sessions: REST only** (`gh api ...`). GraphQL is blocked, so `gh issue list`, `gh pr create` and similar fail. Recipes are in `docs/queue.md`.
 - **Pushing:** `git -c push.negotiate=true push -u origin <branch>`.
