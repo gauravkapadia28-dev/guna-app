@@ -39,7 +39,7 @@ jobs:
       - name: Test engine
         run: |
           set -o pipefail
-          { pip install -e "engine[dev]" && pytest -q engine; } 2>&1 | tee ci.log
+          { pip install -e "engine[dev]" && ruff check engine && ruff format --check engine && pytest -q engine; } 2>&1 | tee ci.log
       - name: Post failure log on the PR
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
