@@ -1,0 +1,94 @@
+import com.android.build.api.artifact.SingleArtifact
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.chaquo.python")
+}
+
+android {
+    namespace = "app.guna.tracker"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "app.guna.tracker"
+        minSdk = 28
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk {
+            // The target phone is arm64.
+            abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    sourceSets {
+        getByName("main").java.srcDir("src/main/kotlin")
+        getByName("test").java.srcDir("src/test/kotlin")
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        pip {
+            install("numpy==1.26.2")
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir("../engine/src")
+        }
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+
+    testImplementation("junit:junit:4.13.2")
+}
+
+// Hard rule 1: the app never declares INTERNET. Fail the build if the merged manifest does.
+abstract class CheckNoInternet : DefaultTask() {
+    @get:InputFile
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        if (manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
+            throw GradleException(
+                "The merged manifest declares android.permission.INTERNET (hard rule 1 forbids it)."
+            )
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val cap = variant.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<CheckNoInternet>("check${cap}NoInternet") {
+            manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        }
+        tasks.configureEach {
+            if (name == "assemble$cap") dependsOn(check)
+        }
+    }
+}
