@@ -75,6 +75,10 @@ What each lane's issues must contain:
    - **Blocked:** set `status:blocked` and comment why and what would unblock it. If only Gaurav can unblock it, also add `needs:gaurav` and write one plain question.
    - **Beyond your lane:** comment why, move the lane label one step up, set `status:ready`.
 
+## Debug signing
+
+- The signing certificate digest that CI prints must stay the same across builds. If it ever changes, tell Gaurav before merging, because the update would not install over the app on his phone.
+
 ## Escalation
 
 - After two partial runs on an issue, a lane hands it one step up: Haiku to Sonnet, Sonnet to Opus. Comment what was tried and where it failed, move the lane label, set `status:ready`.

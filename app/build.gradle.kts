@@ -23,6 +23,17 @@ android {
         }
     }
 
+    // One fixed debug key, so each CI build installs over the previous one and keeps its data.
+    // A debug key is not a secret; see docs/queue.md.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "guna-debug"
+            keyPassword = "android"
+        }
+    }
+
     buildFeatures {
         compose = true
     }
