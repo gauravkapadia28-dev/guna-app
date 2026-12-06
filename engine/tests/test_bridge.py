@@ -1,0 +1,252 @@
+"""Bridge tests. Synthetic data only."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from guna_engine import bridge
+from guna_engine.bridge import handle
+
+OCC = {
+    "start": "2030-01-02T08:10:00Z",
+    "end": "2030-01-02T08:10:00Z",
+    "precision": "exact",
+    "tz": "Europe/Lisbon",
+}
+
+
+def call(op: str, args: dict | None = None, rid: str | None = "r1") -> dict:
+    out = handle(json.dumps({"v": 1, "id": rid, "op": op, "args": args or {}}))
+    return json.loads(out)
+
+
+def ok(op: str, args: dict | None = None) -> dict:
+    resp = call(op, args)
+    assert resp["ok"], resp
+    return resp["result"]
+
+
+@pytest.fixture(autouse=True)
+def fresh_engine(tmp_path: Path):
+    if bridge._engine.store is not None:
+        bridge._engine.store.close()
+    bridge._engine.store = None
+    bridge._engine.path = None
+    bridge._engine.debug = False
+    yield tmp_path / "guna.db"
+    if bridge._engine.store is not None:
+        bridge._engine.store.close()
+    bridge._engine.store = None
+    bridge._engine.path = None
+
+
+@pytest.fixture
+def opened(fresh_engine: Path) -> Path:
+    ok("engine.open", {"path": str(fresh_engine)})
+    return fresh_engine
+
+
+def err(resp: dict) -> str:
+    assert resp["ok"] is False
+    return resp["error"]["code"]
+
+
+def test_malformed_json() -> None:
+    assert err(json.loads(handle("{nope"))) == "bad_request"
+    assert err(json.loads(handle("[1]"))) == "bad_request"
+
+
+def test_unknown_op_and_echoed_id() -> None:
+    resp = call("nope.nothing", rid="abc")
+    assert err(resp) == "unknown_op"
+    assert resp["id"] == "abc"
+
+
+def test_wrong_version() -> None:
+    resp = json.loads(handle(json.dumps({"v": 2, "id": "x", "op": "engine.info"})))
+    assert err(resp) == "unsupported_version"
+    assert resp["error"]["detail"] == {"bridge_versions": [1]}
+    assert err(json.loads(handle(json.dumps({"op": "engine.info"})))) == "bad_request"
+
+
+def test_bad_envelope_fields() -> None:
+    assert err(json.loads(handle(json.dumps({"v": 1, "op": 3})))) == "bad_request"
+    assert err(json.loads(handle(json.dumps({"v": 1, "op": "engine.info", "args": 5})))) == (
+        "bad_request"
+    )
+    assert err(json.loads(handle(json.dumps({"v": 1, "id": 7, "op": "engine.info"})))) == (
+        "bad_request"
+    )
+
+
+def test_not_open_before_open() -> None:
+    assert err(call("store.current")) == "not_open"
+    assert err(call("store.record", {})) == "not_open"
+
+
+def test_info_works_before_open() -> None:
+    info = ok("engine.info")
+    assert info["bridge_versions"] == [1]
+    assert info["schema_version"] == 1
+    assert info["python"].startswith("3.")
+    assert info["numpy"] is None or isinstance(info["numpy"], str)
+
+
+def test_open_is_idempotent_and_switches(fresh_engine: Path, tmp_path: Path) -> None:
+    ok("engine.open", {"path": str(fresh_engine)})
+    first = bridge._engine.store
+    ok("engine.open", {"path": str(fresh_engine)})
+    assert bridge._engine.store is first
+    ok("engine.open", {"path": str(tmp_path / "other.db")})
+    assert bridge._engine.store is not first
+    assert err(call("engine.open", {})) == "invalid_args"
+
+
+def test_record_edit_history_round_trip(opened: Path) -> None:
+    rec = ok(
+        "store.record",
+        {"kind": "bowel", "payload": {"bristol": 4}, "occurred": OCC, "source": "manual"},
+    )
+    assert rec["version"] == 1 and rec["confirmed"] is True
+    assert rec["occurred"]["start"].endswith("Z")
+    eid = rec["entry_id"]
+    edited = ok("store.edit", {"entry_id": eid, "changes": {"payload": {"bristol": 5}}})
+    assert edited["version"] == 2 and edited["supersedes"] == 1
+    hist = ok("store.history", {"entry_id": eid})["versions"]
+    assert [v["version"] for v in hist] == [1, 2]
+    assert hist[0]["payload"] == {"bristol": 4}
+    cur = ok("store.current", {"kind": "bowel"})["entries"]
+    assert [e["payload"] for e in cur] == [{"bristol": 5}]
+    ok("store.retract", {"entry_id": eid})
+    assert ok("store.current")["entries"] == []
+    assert len(ok("store.history", {"entry_id": eid})["versions"]) == 3
+
+
+def test_edit_occurred_and_range_query(opened: Path) -> None:
+    eid = ok(
+        "store.record",
+        {"kind": "note", "payload": {"text": "x"}, "occurred": OCC, "source": "manual"},
+    )["entry_id"]
+    moved = {
+        "start": "2030-01-05T00:00:00Z",
+        "end": "2030-01-05T04:00:00Z",
+        "precision": "part_of_day",
+    }
+    out = ok("store.edit", {"entry_id": eid, "changes": {"occurred": moved}})
+    assert out["occurred"]["precision"] == "part_of_day"
+    hit = ok("store.current", {"start": "2030-01-05T01:00:00Z", "end": "2030-01-05T02:00:00Z"})
+    assert len(hit["entries"]) == 1
+    miss = ok("store.current", {"start": "2030-01-02T00:00:00Z", "end": "2030-01-03T00:00:00Z"})
+    assert miss["entries"] == []
+
+
+def test_draft_flow(opened: Path) -> None:
+    rec = ok(
+        "store.record",
+        {
+            "kind": "sleep",
+            "payload": {"hours": 7},
+            "occurred": OCC,
+            "source": "draft",
+            "external_ref": "hc:sleep:1",
+        },
+    )
+    assert rec["confirmed"] is False
+    assert ok("store.current")["entries"] == []
+    assert len(ok("store.drafts")["entries"]) == 1
+    conf = ok("store.confirm_draft", {"entry_id": rec["entry_id"]})
+    assert conf["confirmed"] is True
+    assert ok("store.drafts")["entries"] == []
+    assert len(ok("store.current")["entries"]) == 1
+
+
+def test_store_errors_map_to_codes(opened: Path) -> None:
+    assert err(call("store.history", {"entry_id": "missing"})) == "not_found"
+    assert err(call("store.retract", {"entry_id": "missing"})) == "not_found"
+    rec = ok(
+        "store.record",
+        {"kind": "note", "payload": {}, "occurred": OCC, "source": "manual"},
+    )
+    ok("store.retract", {"entry_id": rec["entry_id"]})
+    assert err(call("store.edit", {"entry_id": rec["entry_id"], "changes": {}})) == "conflict"
+    assert err(call("store.confirm_draft", {"entry_id": "zz"})) == "not_found"
+
+
+def test_invalid_args(opened: Path) -> None:
+    base = {"kind": "note", "payload": {}, "occurred": OCC, "source": "manual"}
+    assert err(call("store.record", {**base, "source": "bogus"})) == "invalid_args"
+    assert err(call("store.record", {**base, "kind": 3})) == "invalid_args"
+    assert err(call("store.record", {**base, "occurred": {"start": "x", "end": "y"}})) == (
+        "invalid_args"
+    )
+    naive = {**OCC, "start": "2030-01-02T08:10:00", "end": "2030-01-02T08:10:00"}
+    assert err(call("store.record", {**base, "occurred": naive})) == "invalid_args"
+    assert err(call("store.edit", {"entry_id": "a", "changes": {"kind": "x"}})) == "invalid_args"
+    assert err(call("store.current", {"start": "nope"})) == "invalid_args"
+
+
+def test_internal_error_traceback_only_in_debug(
+    fresh_engine: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(args: dict) -> None:
+        raise RuntimeError("kaboom")
+
+    monkeypatch.setitem(bridge._REGISTRY, "test.boom", boom)
+    ok("engine.open", {"path": str(fresh_engine)})
+    resp = call("test.boom")
+    assert err(resp) == "internal" and resp["error"]["detail"] is None
+    ok("engine.open", {"path": str(fresh_engine), "debug": True})
+    resp = call("test.boom")
+    assert "kaboom" in resp["error"]["detail"]["traceback"]
+
+
+def test_handle_returns_json_for_any_string() -> None:
+    for text in ["", "null", "123", '"s"', "{}", '{"v":1}', "\x00", "[]", "{" * 50]:
+        assert isinstance(json.loads(handle(text)), dict)
+    assert json.loads(handle(None))["ok"] is False  # type: ignore[arg-type]
+
+
+def _strict(text: str) -> dict:
+    def reject(name: str) -> None:
+        raise AssertionError(f"non-standard JSON constant {name}")
+
+    return json.loads(text, parse_constant=reject)
+
+
+def test_non_finite_numbers_are_rejected(opened: Path) -> None:
+    for const in ["NaN", "Infinity", "-Infinity"]:
+        request = (
+            '{"v":1,"id":"n","op":"store.record","args":{"kind":"x","payload":{"a":'
+            + const
+            + '},"source":"manual","occurred":{"start":"2026-01-02T08:10:00Z",'
+            '"end":"2026-01-02T08:10:00Z","precision":"exact","tz":"UTC"}}}'
+        )
+        resp = _strict(handle(request))
+        assert resp["ok"] is False and resp["error"]["code"] == "bad_request"
+    assert ok("store.current")["entries"] == []
+
+
+def test_deep_nesting_is_bad_request() -> None:
+    resp = _strict(handle("[" * 100_000))
+    assert resp["error"]["code"] == "bad_request"
+
+
+def test_import_without_numpy() -> None:
+    code = (
+        "import sys; sys.modules['numpy'] = None\n"
+        "import guna_engine.bridge as b, json\n"
+        "r = json.loads(b.handle(json.dumps({'v':1,'id':None,'op':'engine.info'})))\n"
+        "assert r['ok'] and r['result']['numpy'] is None, r\n"
+    )
+    subprocess.run([sys.executable, "-I", "-c", code], check=True)
+
+
+def test_every_registered_op_is_documented() -> None:
+    doc = (Path(__file__).parents[1] / "docs" / "bridge.md").read_text()
+    for name in bridge._REGISTRY:
+        if name.startswith("test."):
+            continue
+        assert f"`{name}`" in doc, name
