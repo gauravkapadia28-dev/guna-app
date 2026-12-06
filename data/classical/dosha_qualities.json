@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Caraka, Sūtrasthāna 1.59–61 (qualities of vāta, pitta and kapha), as listed in build issue #6; to be checked against the text (see PR)",
+  "source": "Caraka, Sūtrasthāna 1.59–61 (qualities of vāta, pitta and kapha); checked against carakasamhitaonline.com, Deerghanjiviteeya Adhyaya, verses 59–61: lists match",
   "doshas": [
     {
       "id": "vata",
