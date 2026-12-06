@@ -73,6 +73,10 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest 2>&1 | tee ci.log
+      - name: Print signing certificate digest
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs app/build/outputs/apk/debug/*.apk | grep -i 'certificate SHA-256 digest'
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
