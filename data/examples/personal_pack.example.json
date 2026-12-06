@@ -1,0 +1,23 @@
+{
+  "pack_version": 1,
+  "created": "2020-01-01",
+  "medicines": [
+    {"id": "med-a", "name": "Medicine A", "classes": ["stimulant"], "form": "tablet",
+     "doses": [{"amount": 10, "unit": "mg", "usual_time": "08:00", "part_of_day": "morning"}],
+     "curve": {"onset_min": 30, "peak_min": 90, "duration_min": 360}, "started": "2019-06-01"},
+    {"id": "med-b", "name": "Medicine B", "classes": ["hypnotic"], "form": "spray",
+     "doses": [{"amount": 1, "unit": "spray", "part_of_day": "night"}]}
+  ],
+  "phase_history": [
+    {"id": "ph-1", "start": "2019-01-01", "end": "2019-03-31", "phase": -2, "confidence": "medium"},
+    {"id": "ph-2", "start": "2019-04-01", "end": "2019-05-15", "phase": 2, "confidence": "low"},
+    {"id": "ph-3", "start": "2019-05-16", "phase": 0}
+  ],
+  "dishes": [
+    {"id": "dish-1", "name": "Dish 1", "ingredients": [{"item": "rice", "share": 0.6}, {"item": "lentils", "share": 0.4}], "processing": ["boiled"]},
+    {"id": "dish-2", "name": "Dish 2", "ingredients": [{"item": "flatbread", "share": 1.0}], "processing": ["roasted"], "tags": ["snack"]}
+  ],
+  "safety_contacts": [
+    {"id": "c-1", "name": "Contact 1", "phone": "+00 0000 000000", "relation": "friend"}
+  ]
+}
