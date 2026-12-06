@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "source": "Caraka, Sūtrasthāna 1.59–61 (qualities of vāta, pitta and kapha), as listed in build issue #6; to be checked against the text (see PR)",
+  "doshas": [
+    {
+      "id": "vata",
+      "sanskrit": "vāta",
+      "source": "Caraka, Sūtrasthāna 1.59",
+      "qualities": [
+        {"sanskrit": "rūkṣa", "english": "dry", "axis": "unctuous_dry", "pole": "pole_b", "taste": null},
+        {"sanskrit": "śīta", "english": "cold", "axis": "cold_hot", "pole": "pole_a", "taste": null},
+        {"sanskrit": "laghu", "english": "light", "axis": "heavy_light", "pole": "pole_b", "taste": null},
+        {"sanskrit": "sūkṣma", "english": "subtle", "axis": "subtle_gross", "pole": "pole_a", "taste": null},
+        {"sanskrit": "cala", "english": "mobile", "axis": "stable_mobile", "pole": "pole_b", "taste": null},
+        {"sanskrit": "viśada", "english": "clear", "axis": "clear_slimy", "pole": "pole_a", "taste": null},
+        {"sanskrit": "khara", "english": "rough", "axis": "smooth_rough", "pole": "pole_b", "taste": null}
+      ]
+    },
+    {
+      "id": "pitta",
+      "sanskrit": "pitta",
+      "source": "Caraka, Sūtrasthāna 1.60",
+      "qualities": [
+        {"sanskrit": "sasneha", "english": "slightly unctuous", "axis": "unctuous_dry", "pole": "pole_a", "taste": null},
+        {"sanskrit": "uṣṇa", "english": "hot", "axis": "cold_hot", "pole": "pole_b", "taste": null},
+        {"sanskrit": "tīkṣṇa", "english": "sharp", "axis": "slow_sharp", "pole": "pole_b", "taste": null},
+        {"sanskrit": "drava", "english": "liquid", "axis": "liquid_dense", "pole": "pole_a", "taste": null},
+        {"sanskrit": "amla", "english": "sour", "axis": null, "pole": null, "taste": "sour"},
+        {"sanskrit": "sara", "english": "mobile", "axis": "stable_mobile", "pole": "pole_b", "taste": null},
+        {"sanskrit": "kaṭu", "english": "pungent", "axis": null, "pole": null, "taste": "pungent"}
+      ]
+    },
+    {
+      "id": "kapha",
+      "sanskrit": "kapha",
+      "source": "Caraka, Sūtrasthāna 1.61",
+      "qualities": [
+        {"sanskrit": "guru", "english": "heavy", "axis": "heavy_light", "pole": "pole_a", "taste": null},
+        {"sanskrit": "śīta", "english": "cold", "axis": "cold_hot", "pole": "pole_a", "taste": null},
+        {"sanskrit": "mṛdu", "english": "soft", "axis": "soft_hard", "pole": "pole_a", "taste": null},
+        {"sanskrit": "snigdha", "english": "unctuous", "axis": "unctuous_dry", "pole": "pole_a", "taste": null},
+        {"sanskrit": "madhura", "english": "sweet", "axis": null, "pole": null, "taste": "sweet"},
+        {"sanskrit": "sthira", "english": "stable", "axis": "stable_mobile", "pole": "pole_a", "taste": null},
+        {"sanskrit": "picchila", "english": "slimy", "axis": "clear_slimy", "pole": "pole_b", "taste": null}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "source": "Caraka, Sūtrasthāna 26.43 (taste effects on doṣas, as tabulated in the build issue #6)",
+  "tastes": [
+    {
+      "id": "sweet",
+      "english": "Sweet",
+      "sanskrit": "madhura",
+      "lowers": ["vata", "pitta"],
+      "raises_in_excess": ["kapha"],
+      "notes": "",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    },
+    {
+      "id": "sour",
+      "english": "Sour",
+      "sanskrit": "amla",
+      "lowers": ["vata"],
+      "raises_in_excess": ["pitta"],
+      "notes": "liquefies kapha",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    },
+    {
+      "id": "salty",
+      "english": "Salty",
+      "sanskrit": "lavaṇa",
+      "lowers": ["vata"],
+      "raises_in_excess": ["pitta"],
+      "notes": "liquefies kapha",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    },
+    {
+      "id": "pungent",
+      "english": "Pungent",
+      "sanskrit": "kaṭu",
+      "lowers": ["kapha"],
+      "raises_in_excess": ["vata"],
+      "notes": "",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    },
+    {
+      "id": "bitter",
+      "english": "Bitter",
+      "sanskrit": "tikta",
+      "lowers": ["pitta", "kapha"],
+      "raises_in_excess": ["vata"],
+      "notes": "",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    },
+    {
+      "id": "astringent",
+      "english": "Astringent",
+      "sanskrit": "kaṣāya",
+      "lowers": ["kapha", "pitta"],
+      "raises_in_excess": ["vata"],
+      "notes": "",
+      "source": "Caraka, Sūtrasthāna 26.43"
+    }
+  ]
+}

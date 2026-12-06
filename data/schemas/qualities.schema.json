@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "qualities.schema.json",
+  "title": "Quality axes (guṇa pairs)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "axes"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "axes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "pole_a", "pole_b", "source"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z]+_[a-z]+$"},
+          "pole_a": {"$ref": "#/$defs/pole"},
+          "pole_b": {"$ref": "#/$defs/pole"},
+          "source": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sanskrit", "ascii", "english"],
+      "properties": {
+        "sanskrit": {"type": "string", "minLength": 1},
+        "ascii": {"type": "string", "minLength": 1},
+        "english": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
