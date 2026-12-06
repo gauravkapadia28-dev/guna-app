@@ -27,7 +27,9 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
 
 ## Architecture (baseline; change it only through an ADR in `docs/adr/`)
 
-- `engine/`: Python package `guna_engine` (Python 3.10 or later, standard library plus numpy unless an ADR adds more). It owns the event store (SQLite), the quality ledger, state estimation, option-set building, the safety layer and learning. It runs on the phone through Chaquopy and is tested here with pytest.
+Decided so far: [ADR-001](docs/adr/001-engine-app-boundary.md) (engine owns storage, the JSON bridge, Python 3.13, encryption at rest, passive data and drafts, the personal pack).
+
+- `engine/`: Python package `guna_engine` (Python 3.13, the version Chaquopy runs on the phone; standard library plus numpy unless an ADR adds more; the core modules use the standard library only, per ADR-001). It owns the event store (SQLite), the quality ledger, state estimation, option-set building, the safety layer and learning. It runs on the phone through Chaquopy and is tested here with pytest.
 - `app/`: Android app in Kotlin with Jetpack Compose. Entry screens, Health Connect and sensor collectors, WorkManager jobs, and the bridge to the engine (JSON in, JSON out).
 - `data/`: generic reference data (classical tables, nutrient tables, rule sets) as JSON or CSV. Each file names its source and has a schema in `data/schemas/`.
 - `docs/`: the queue protocol, ADRs and the glossary.
