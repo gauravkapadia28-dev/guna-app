@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "source": "Design doc: Inputs table (main tab) and The food entry (Food tab). Field ranges are this app's own.",
+  "kinds": [
+    {
+      "id": "mood_moment",
+      "label": "Mood now",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "mood",
+          "type": "int",
+          "required": true,
+          "min": -3,
+          "max": 3
+        },
+        {
+          "name": "energy",
+          "type": "int",
+          "required": true,
+          "min": -3,
+          "max": 3
+        },
+        {
+          "name": "anxiety",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "phase_rating",
+      "label": "Phase today",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "phase",
+          "type": "int",
+          "required": true,
+          "min": -4,
+          "max": 4
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "label": "Sleep",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "awakenings",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 20
+        },
+        {
+          "name": "quality",
+          "type": "int",
+          "required": false,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "name": "sleep_aid",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "nap",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "label": "Exercise",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "type",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "walk",
+            "run",
+            "cycle",
+            "yoga",
+            "strength",
+            "sport",
+            "other"
+          ]
+        },
+        {
+          "name": "intensity",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "light",
+            "moderate",
+            "vigorous"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "label": "Food",
+      "drafts_from": [
+        "delivery_notification"
+      ],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "items",
+          "type": "string_list",
+          "required": true
+        },
+        {
+          "name": "portion",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "small",
+            "usual",
+            "large",
+            "overfull"
+          ]
+        },
+        {
+          "name": "temperature",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "hot",
+            "warm",
+            "room",
+            "cold"
+          ]
+        },
+        {
+          "name": "hunger_before",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "previous_digested",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "yes",
+            "not_yet",
+            "unsure"
+          ]
+        },
+        {
+          "name": "processing",
+          "type": "enum_list",
+          "required": false,
+          "values": [
+            "boiled",
+            "fried",
+            "roasted",
+            "fermented",
+            "raw",
+            "reheated",
+            "packaged"
+          ]
+        },
+        {
+          "name": "place",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "home",
+            "office",
+            "outside"
+          ]
+        },
+        {
+          "name": "company",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "alone",
+            "with_people"
+          ]
+        },
+        {
+          "name": "liking",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "food_after",
+      "label": "After a meal",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "meal",
+          "type": "entry_ref",
+          "required": true
+        },
+        {
+          "name": "effects",
+          "type": "enum_list",
+          "required": true,
+          "values": [
+            "light",
+            "fine",
+            "heavy",
+            "bloated",
+            "sleepy",
+            "wired"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bowel",
+      "label": "Bowel",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "bristol",
+          "type": "int",
+          "required": true,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "name": "strain",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "gas",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "urge_held",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "sexual_activity",
+      "label": "Sexual activity",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "min_fields": 0,
+      "fields": []
+    },
+    {
+      "id": "libido",
+      "label": "Libido",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "level",
+          "type": "int",
+          "required": true,
+          "min": 0,
+          "max": 4
+        }
+      ]
+    },
+    {
+      "id": "substance",
+      "label": "Substance",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "substance",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "caffeine",
+            "alcohol",
+            "nicotine",
+            "cannabis",
+            "other"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "medicine_dose",
+      "label": "Medicine taken",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "medicine_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "body_signs",
+      "label": "Body signs",
+      "drafts_from": [],
+      "min_fields": 1,
+      "fields": [
+        {
+          "name": "dryness",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "stiffness",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "heaviness",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "thermal",
+          "type": "int",
+          "required": false,
+          "min": -3,
+          "max": 3,
+          "help": "−3 chilled, +3 hot"
+        },
+        {
+          "name": "appetite",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "thirst",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "bloating",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "cravings",
+      "label": "Cravings",
+      "drafts_from": [],
+      "min_fields": 1,
+      "fields": [
+        {
+          "name": "warm_cool",
+          "type": "int",
+          "required": false,
+          "min": -2,
+          "max": 2,
+          "help": "negative = warm, positive = cool"
+        },
+        {
+          "name": "heavy_light",
+          "type": "int",
+          "required": false,
+          "min": -2,
+          "max": 2,
+          "help": "negative = heavy, positive = light"
+        },
+        {
+          "name": "oily_dry",
+          "type": "int",
+          "required": false,
+          "min": -2,
+          "max": 2,
+          "help": "negative = oily, positive = dry"
+        },
+        {
+          "name": "still_moving",
+          "type": "int",
+          "required": false,
+          "min": -2,
+          "max": 2,
+          "help": "negative = still, positive = moving"
+        },
+        {
+          "name": "company_solitude",
+          "type": "int",
+          "required": false,
+          "min": -2,
+          "max": 2,
+          "help": "negative = company, positive = solitude"
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "label": "Mind",
+      "drafts_from": [],
+      "min_fields": 1,
+      "fields": [
+        {
+          "name": "immersed_hours",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 24
+        },
+        {
+          "name": "overthinking_no_output",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "crying_release",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "laughing",
+      "label": "Laughed in conversation",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": []
+    },
+    {
+      "id": "fresh_air",
+      "label": "Fresh air",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "source",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "window",
+            "walk",
+            "ride"
+          ]
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 1440
+        }
+      ]
+    },
+    {
+      "id": "ac_fan",
+      "label": "AC or fan",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "device",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "ac",
+            "fan"
+          ]
+        },
+        {
+          "name": "setting_c",
+          "type": "int",
+          "required": false,
+          "min": 16,
+          "max": 30
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "label": "Note",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true
+        }
+      ]
+    }
+  ]
+}
