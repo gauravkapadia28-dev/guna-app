@@ -209,6 +209,31 @@ def test_handle_returns_json_for_any_string() -> None:
     assert json.loads(handle(None))["ok"] is False  # type: ignore[arg-type]
 
 
+def _strict(text: str) -> dict:
+    def reject(name: str) -> None:
+        raise AssertionError(f"non-standard JSON constant {name}")
+
+    return json.loads(text, parse_constant=reject)
+
+
+def test_non_finite_numbers_are_rejected(opened: Path) -> None:
+    for const in ["NaN", "Infinity", "-Infinity"]:
+        request = (
+            '{"v":1,"id":"n","op":"store.record","args":{"kind":"x","payload":{"a":'
+            + const
+            + '},"source":"manual","occurred":{"start":"2026-01-02T08:10:00Z",'
+            '"end":"2026-01-02T08:10:00Z","precision":"exact","tz":"UTC"}}}'
+        )
+        resp = _strict(handle(request))
+        assert resp["ok"] is False and resp["error"]["code"] == "bad_request"
+    assert ok("store.current")["entries"] == []
+
+
+def test_deep_nesting_is_bad_request() -> None:
+    resp = _strict(handle("[" * 100_000))
+    assert resp["error"]["code"] == "bad_request"
+
+
 def test_import_without_numpy() -> None:
     code = (
         "import sys; sys.modules['numpy'] = None\n"

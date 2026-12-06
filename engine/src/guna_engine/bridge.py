@@ -288,12 +288,17 @@ def _fail(
     }
 
 
+def _reject_constant(name: str) -> Any:
+    raise ValueError(f"{name} is not valid JSON")
+
+
 def _dispatch(request: Any) -> dict[str, Any]:
     if not isinstance(request, str):
         return _fail(None, "bad_request", "request must be a JSON string")
     try:
-        env = json.loads(request)
-    except ValueError:
+        # Strict JSON only: NaN/Infinity would be stored for good and break the app's parser.
+        env = json.loads(request, parse_constant=_reject_constant)
+    except (ValueError, RecursionError):
         return _fail(None, "bad_request", "request is not valid JSON")
     if not isinstance(env, dict):
         return _fail(None, "bad_request", "request must be a JSON object")
@@ -344,7 +349,7 @@ def _dispatch(request: Any) -> dict[str, Any]:
 def handle(request: str) -> str:
     """Run one bridge request and return the JSON response. Never raises."""
     try:
-        return json.dumps(_dispatch(request), separators=(",", ":"))
+        return json.dumps(_dispatch(request), separators=(",", ":"), allow_nan=False)
     except Exception:  # noqa: BLE001 - last resort, e.g. an unserialisable result
         fallback = _fail(None, "internal", "response could not be built")
-        return json.dumps(fallback, separators=(",", ":"))
+        return json.dumps(fallback, separators=(",", ":"), allow_nan=False)

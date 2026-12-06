@@ -12,7 +12,7 @@ Failure: `{"v": 1, "id": <echoed>, "ok": false, "error": {"code", "message", "de
 
 | Code | When |
 | --- | --- |
-| `bad_request` | Not JSON, not an object, or `v`, `id`, `op`, `args` have the wrong type |
+| `bad_request` | Not strict JSON (`NaN` and `Infinity` are refused), not an object, or `v`, `id`, `op`, `args` have the wrong type |
 | `unsupported_version` | `v` is an integer the engine doesn't speak; `detail.bridge_versions` lists the ones it does |
 | `unknown_op` | No such op |
 | `invalid_args` | An argument is missing or malformed (`detail.field` when known), or the store rejected a value |
