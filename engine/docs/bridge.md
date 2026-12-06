@@ -1,0 +1,41 @@
+# Bridge
+
+Module `guna_engine.bridge` (standard library only; ADR-001 §2). One entry point: `handle(request: str) -> str`. It never raises.
+
+## Envelope
+
+Request: `{"v": 1, "id": <string or null>, "op": "<area>.<verb>", "args": {...}}`.
+Success: `{"v": 1, "id": <echoed>, "ok": true, "result": ...}`.
+Failure: `{"v": 1, "id": <echoed>, "ok": false, "error": {"code", "message", "detail"}}`.
+
+`id` is echoed when the request parsed far enough to read it, otherwise `null`. Instants are ISO-8601 UTC strings ending in `Z`; requests may use any offset but must include one.
+
+| Code | When |
+| --- | --- |
+| `bad_request` | Not JSON, not an object, or `v`, `id`, `op`, `args` have the wrong type |
+| `unsupported_version` | `v` is an integer the engine doesn't speak; `detail.bridge_versions` lists the ones it does |
+| `unknown_op` | No such op |
+| `invalid_args` | An argument is missing or malformed (`detail.field` when known), or the store rejected a value |
+| `invalid_payload` | An entry payload doesn't match its kind (arrives with the catalogue validation issue) |
+| `not_found` | No such entry |
+| `conflict` | The entry's state forbids it (retracted, or not an unconfirmed draft) |
+| `not_open` | A store op before `engine.open` |
+| `internal` | Anything else; `detail.traceback` is set only when opened with `debug: true` |
+
+Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops without touching dispatch.
+
+## Entry JSON
+
+`{entry_id, version, kind, payload, occurred: {start, end, precision, tz}, logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref}`.
+
+## Ops
+
+- `engine.info` (works before open): `{engine, bridge_versions: [1], schema_version, python, numpy}`; `numpy` is the version string or `null`.
+- `engine.open` `{path, debug?}`: opens or creates the store and runs migrations. The same path again is a no-op; a different path closes the old store first. Returns `{schema_version, path}`.
+- `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry.
+- `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
+- `store.retract` `{entry_id}`: returns the retraction version.
+- `store.confirm_draft` `{entry_id}`: returns the confirmed version.
+- `store.current` `{kind?, start?, end?}`: `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
+- `store.history` `{entry_id}`: `{versions: [...]}` oldest first.
+- `store.drafts` `{}`: `{entries: [...]}` unconfirmed, non-retracted drafts.

@@ -1,0 +1,350 @@
+"""The one contract between the app and the engine (ADR-001 §2).
+
+``handle(request: str) -> str`` takes a JSON request and returns a JSON response.
+It never raises. Later issues add ops with the ``op`` decorator; dispatch needs no edits.
+
+Standard library only: neither this module nor anything it imports at module level
+may import numpy (ADR-001 §3). ``engine.info`` imports it lazily.
+"""
+
+from __future__ import annotations
+
+import json
+import platform
+import traceback
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
+
+from . import __version__
+from .store import (
+    SCHEMA_VERSION,
+    ConflictError,
+    Entry,
+    NotFoundError,
+    SchemaTooNewError,
+    Store,
+)
+
+BRIDGE_VERSIONS = [1]
+
+Args = dict[str, Any]
+Handler = Callable[[Args], Any]
+
+
+class BridgeError(Exception):
+    """An error with a bridge code, raised by ops and turned into ``ok: false``."""
+
+    def __init__(self, code: str, message: str, detail: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.detail = detail
+
+
+class _Engine:
+    """Module-level engine state: the open store and the debug flag."""
+
+    def __init__(self) -> None:
+        self.store: Store | None = None
+        self.path: str | None = None
+        self.debug = False
+
+
+_engine = _Engine()
+_REGISTRY: dict[str, Handler] = {}
+_NO_STORE_NEEDED = {"engine.info", "engine.open"}
+
+
+def op(name: str) -> Callable[[Handler], Handler]:
+    """Register ``fn`` as the handler of bridge op ``name`` (``<area>.<verb>``)."""
+
+    def register(fn: Handler) -> Handler:
+        _REGISTRY[name] = fn
+        return fn
+
+    return register
+
+
+# -- argument helpers ----------------------------------------------------------
+
+
+def _bad(message: str, field: str | None = None) -> BridgeError:
+    return BridgeError("invalid_args", message, {"field": field} if field else None)
+
+
+def _need(args: Args, key: str, kind: type | tuple[type, ...], label: str) -> Any:
+    if key not in args:
+        raise _bad(f"{key} is required", key)
+    value = args[key]
+    if isinstance(value, bool) and kind is not bool:
+        raise _bad(f"{key} must be {label}", key)
+    if not isinstance(value, kind):
+        raise _bad(f"{key} must be {label}", key)
+    return value
+
+
+def _opt(args: Args, key: str, kind: type | tuple[type, ...], label: str) -> Any:
+    if args.get(key) is None:
+        return None
+    return _need(args, key, kind, label)
+
+
+def _instant(value: Any, field: str) -> datetime:
+    if not isinstance(value, str):
+        raise _bad(f"{field} must be an ISO-8601 UTC instant ending in Z", field)
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        raise _bad(f"{field} is not an ISO-8601 instant", field) from None
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise _bad(f"{field} needs a UTC offset (use Z)", field)
+    return moment.astimezone(UTC)
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
+
+
+def _occurred(raw: Any, field: str) -> tuple[tuple[datetime, datetime], str | None, str | None]:
+    """Parse ``{start, end, precision?, tz?}`` into ((start, end), precision, tz)."""
+    if not isinstance(raw, dict):
+        raise _bad(f"{field} must be an object {{start, end, precision, tz}}", field)
+    start = _instant(raw.get("start"), f"{field}.start")
+    end = _instant(raw.get("end"), f"{field}.end")
+    precision = raw.get("precision")
+    tz = raw.get("tz")
+    if precision is not None and not isinstance(precision, str):
+        raise _bad("precision must be a string", f"{field}.precision")
+    if tz is not None and not isinstance(tz, str):
+        raise _bad("tz must be a string", f"{field}.tz")
+    return (start, end), precision, tz
+
+
+def entry_json(entry: Entry) -> dict[str, Any]:
+    """Serialise one entry version to plain JSON (instants as UTC text ending in Z)."""
+    return {
+        "entry_id": entry.entry_id,
+        "version": entry.version,
+        "kind": entry.kind,
+        "payload": entry.payload,
+        "occurred": {
+            "start": _iso(entry.occurred_start),
+            "end": _iso(entry.occurred_end),
+            "precision": entry.precision,
+            "tz": entry.tz,
+        },
+        "logged_at": _iso(entry.logged_at),
+        "supersedes": entry.supersedes,
+        "retracted": entry.retracted,
+        "source": entry.source,
+        "confirmed": entry.confirmed,
+        "backfilled": entry.backfilled,
+        "external_ref": entry.external_ref,
+    }
+
+
+def _store() -> Store:
+    if _engine.store is None:
+        raise BridgeError("not_open", "engine.open has not been called")
+    return _engine.store
+
+
+# -- engine ops -----------------------------------------------------------------
+
+
+@op("engine.info")
+def _info(args: Args) -> Any:
+    try:
+        import numpy
+
+        numpy_version: str | None = str(numpy.__version__)
+    except Exception:  # noqa: BLE001 - any import failure means "not available"
+        numpy_version = None
+    return {
+        "engine": __version__,
+        "bridge_versions": BRIDGE_VERSIONS,
+        "schema_version": SCHEMA_VERSION,
+        "python": platform.python_version(),
+        "numpy": numpy_version,
+    }
+
+
+@op("engine.open")
+def _open(args: Args) -> Any:
+    path = _need(args, "path", str, "a path string")
+    if not path:
+        raise _bad("path must not be empty", "path")
+    debug = _opt(args, "debug", bool, "a boolean")
+    _engine.debug = bool(debug)
+    if _engine.store is not None and _engine.path == path:
+        return {"schema_version": SCHEMA_VERSION, "path": path}
+    if _engine.store is not None:
+        _engine.store.close()
+        _engine.store = None
+        _engine.path = None
+    _engine.store = Store(path)
+    _engine.path = path
+    return {"schema_version": SCHEMA_VERSION, "path": path}
+
+
+# -- store ops ------------------------------------------------------------------
+
+
+@op("store.record")
+def _record(args: Args) -> Any:
+    kind = _need(args, "kind", str, "a string")
+    payload = _need(args, "payload", dict, "an object")
+    source = _need(args, "source", str, "a string")
+    (start, end), precision, tz = _occurred(args.get("occurred"), "occurred")
+    if precision is None:
+        raise _bad("precision is required", "occurred.precision")
+    if tz is None:
+        raise _bad("tz is required", "occurred.tz")
+    external_ref = _opt(args, "external_ref", str, "a string")
+    backfilled = _opt(args, "backfilled", bool, "a boolean") or False
+    entry = _store().record(
+        kind,
+        payload,
+        (start, end),
+        precision,
+        source,
+        tz,
+        external_ref=external_ref,
+        backfilled=backfilled,
+    )
+    return entry_json(entry)
+
+
+@op("store.edit")
+def _edit(args: Args) -> Any:
+    entry_id = _need(args, "entry_id", str, "a string")
+    raw = _need(args, "changes", dict, "an object")
+    changes: dict[str, Any] = {}
+    if "payload" in raw:
+        changes["payload"] = _need(raw, "payload", dict, "an object")
+    if "occurred" in raw:
+        rng, precision, tz = _occurred(raw["occurred"], "changes.occurred")
+        changes["occurred"] = rng
+        if precision is not None:
+            changes["precision"] = precision
+        if tz is not None:
+            changes["tz"] = tz
+    if "precision" in raw:
+        changes["precision"] = _need(raw, "precision", str, "a string")
+    if "tz" in raw:
+        changes["tz"] = _need(raw, "tz", str, "a string")
+    unknown = set(raw) - {"payload", "occurred", "precision", "tz"}
+    if unknown:
+        raise _bad(f"cannot edit {sorted(unknown)}", "changes")
+    return entry_json(_store().edit(entry_id, changes))
+
+
+@op("store.retract")
+def _retract(args: Args) -> Any:
+    return entry_json(_store().retract(_need(args, "entry_id", str, "a string")))
+
+
+@op("store.confirm_draft")
+def _confirm(args: Args) -> Any:
+    return entry_json(_store().confirm_draft(_need(args, "entry_id", str, "a string")))
+
+
+@op("store.current")
+def _current(args: Args) -> Any:
+    kind = _opt(args, "kind", str, "a string")
+    start = args.get("start")
+    end = args.get("end")
+    entries = _store().current(
+        kind,
+        None if start is None else _instant(start, "start"),
+        None if end is None else _instant(end, "end"),
+    )
+    return {"entries": [entry_json(e) for e in entries]}
+
+
+@op("store.history")
+def _history(args: Args) -> Any:
+    versions = _store().history(_need(args, "entry_id", str, "a string"))
+    return {"versions": [entry_json(e) for e in versions]}
+
+
+@op("store.drafts")
+def _drafts(args: Args) -> Any:
+    return {"entries": [entry_json(e) for e in _store().drafts()]}
+
+
+# -- envelope -------------------------------------------------------------------
+
+
+def _fail(
+    rid: Any, code: str, message: str, detail: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    return {
+        "v": 1,
+        "id": rid,
+        "ok": False,
+        "error": {"code": code, "message": message, "detail": detail},
+    }
+
+
+def _dispatch(request: Any) -> dict[str, Any]:
+    if not isinstance(request, str):
+        return _fail(None, "bad_request", "request must be a JSON string")
+    try:
+        env = json.loads(request)
+    except ValueError:
+        return _fail(None, "bad_request", "request is not valid JSON")
+    if not isinstance(env, dict):
+        return _fail(None, "bad_request", "request must be a JSON object")
+    rid = env.get("id")
+    if rid is not None and not isinstance(rid, str):
+        return _fail(None, "bad_request", "id must be a string or null")
+    version = env.get("v")
+    if isinstance(version, bool) or not isinstance(version, int):
+        return _fail(rid, "bad_request", "v must be an integer")
+    if version not in BRIDGE_VERSIONS:
+        return _fail(
+            rid,
+            "unsupported_version",
+            f"bridge version {version} is not supported",
+            {"bridge_versions": BRIDGE_VERSIONS},
+        )
+    name = env.get("op")
+    if not isinstance(name, str):
+        return _fail(rid, "bad_request", "op must be a string")
+    args = env.get("args", {})
+    if args is None:
+        args = {}
+    if not isinstance(args, dict):
+        return _fail(rid, "bad_request", "args must be an object")
+    handler = _REGISTRY.get(name)
+    if handler is None:
+        return _fail(rid, "unknown_op", f"unknown op {name!r}")
+    try:
+        if name not in _NO_STORE_NEEDED:
+            _store()
+        result = handler(args)
+    except BridgeError as err:
+        return _fail(rid, err.code, err.message, err.detail)
+    except NotFoundError as err:
+        return _fail(rid, "not_found", f"not found: {err}")
+    except ConflictError as err:
+        return _fail(rid, "conflict", str(err))
+    except ValueError as err:
+        return _fail(rid, "invalid_args", str(err))
+    except SchemaTooNewError as err:
+        return _fail(rid, "internal", str(err))
+    except Exception as err:  # noqa: BLE001 - handle never raises
+        detail = {"traceback": traceback.format_exc(limit=8)} if _engine.debug else None
+        return _fail(rid, "internal", f"{type(err).__name__}: {err}", detail)
+    return {"v": 1, "id": rid, "ok": True, "result": result}
+
+
+def handle(request: str) -> str:
+    """Run one bridge request and return the JSON response. Never raises."""
+    try:
+        return json.dumps(_dispatch(request), separators=(",", ":"))
+    except Exception:  # noqa: BLE001 - last resort, e.g. an unserialisable result
+        fallback = _fail(None, "internal", "response could not be built")
+        return json.dumps(fallback, separators=(",", ":"))
