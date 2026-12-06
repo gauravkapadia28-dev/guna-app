@@ -193,6 +193,24 @@ class StoreView:
         args = {} if self._cutoff is None else {"cut": self._cutoff}
         return [_entry(r) for r in self._conn.execute(sql, args).fetchall()]
 
+    def live_by_external_ref(self, external_ref: str) -> Entry | None:
+        """The latest version of the live (not retracted) entry with this ref, if any.
+
+        Drafts are included: collectors use this to version or retract the entry
+        when the source record changes or disappears (ADR-001 §5).
+        """
+        cut = "" if self._cutoff is None else " AND logged_at <= :cut"
+        sql = (
+            f"SELECT {_COLUMNS} FROM entry_versions v WHERE external_ref = :ref"
+            " AND version = (SELECT MAX(version) FROM entry_versions"
+            f" WHERE entry_id = v.entry_id{cut}) AND retracted = 0"
+        )
+        args: dict[str, Any] = {"ref": external_ref}
+        if self._cutoff is not None:
+            args["cut"] = self._cutoff
+        row = self._conn.execute(sql, args).fetchone()
+        return None if row is None else _entry(row)
+
     def history(self, entry_id: str) -> list[Entry]:
         """Every version of an entry, oldest first."""
         sql = f"SELECT {_COLUMNS} FROM entry_versions WHERE entry_id = ?"
@@ -223,9 +241,20 @@ class Store(StoreView):
     # -- writes -------------------------------------------------------------
 
     def _now(self) -> datetime:
+        """The clock's time, but never earlier than the last ``logged_at`` written.
+
+        Phone clocks can jump backwards (manual change, network time). ``logged_at``
+        must stay monotonic, or a frozen ``as_of`` view could gain rows after the fact.
+        """
         now = self._clock()
         _fmt(now)
-        return now.astimezone(UTC)
+        now = now.astimezone(UTC)
+        row = self._conn.execute("SELECT MAX(logged_at) FROM entry_versions").fetchone()
+        if row[0] is not None:
+            last = _parse(row[0])
+            if now <= last:
+                now = last + timedelta(microseconds=1)
+        return now
 
     def _append(self, entry: Entry) -> Entry:
         self._conn.execute(
@@ -275,14 +304,8 @@ class Store(StoreView):
         if not kind:
             raise ValueError("kind is required")
         start, end = _range(occurred, precision)
-        if external_ref is not None:
-            row = self._conn.execute(
-                "SELECT entry_id FROM entry_versions v WHERE external_ref = ? AND retracted = 0"
-                " AND version = (SELECT MAX(version) FROM entry_versions WHERE entry_id = v.entry_id)",
-                (external_ref,),
-            ).fetchone()
-            if row is not None:
-                raise ConflictError(f"external_ref {external_ref} already has a live entry")
+        if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
+            raise ConflictError(f"external_ref {external_ref} already has a live entry")
         entry = Entry(
             entry_id=uuid.uuid4().hex,
             version=1,

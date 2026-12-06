@@ -34,9 +34,10 @@ Instants are stored as `YYYY-MM-DDTHH:MM:SS.ffffffZ` so text order is time order
 - `current(kind=None, start=None, end=None)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id.
 - `drafts()`: latest unconfirmed, non-retracted drafts.
 - `history(entry_id)`: all versions, oldest first.
+- `live_by_external_ref(ref)`: the latest version of the live entry with that ref (drafts included), or `None`. Collectors use it to version or retract an entry when its source record changes or disappears.
 - `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts` and `history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.
 - `earliest_change_since(logged_after)`: the earliest occurred time touched by any confirmed version logged after that moment, counting both a version's own start and the start of the version it replaced (so moving an entry marks its old time too). Returns `None` if nothing changed. It drives recomputation.
 
 Errors: `NotFoundError`, `ConflictError` (both `StoreError`), and `ValueError` for bad arguments. The bridge (#17) maps them to `not_found`, `conflict` and `invalid_args`.
 
-The clock is injected: `Store(path, clock=callable)` where the callable returns an aware datetime.
+The clock is injected: `Store(path, clock=callable)` where the callable returns an aware datetime. `logged_at` never goes backwards: if the clock reads at or before the last `logged_at` written (a phone clock set back), the store uses that last value plus one microsecond.

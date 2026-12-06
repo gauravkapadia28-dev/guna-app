@@ -260,3 +260,26 @@ def test_newer_schema_is_refused(tmp_path: Path) -> None:
     raw.close()
     with pytest.raises(SchemaTooNewError):
         Store(path)
+
+
+def test_logged_at_never_goes_backwards(db: Store, clock: FakeClock) -> None:
+    a = rec(db)
+    view = db.as_of(t(10))
+    before = [e.entry_id for e in view.current()]
+    clock.set(t(5))  # phone clock set back
+    b = rec(db, when=t(2))
+    assert b.logged_at > a.logged_at
+    assert [e.entry_id for e in db.as_of(t(10)).current()] == before
+
+
+def test_live_by_external_ref(db: Store, clock: FakeClock) -> None:
+    assert db.live_by_external_ref("hc:sleep:9") is None
+    d = rec(db, kind="sleep", source="draft", external_ref="hc:sleep:9")
+    assert db.live_by_external_ref("hc:sleep:9") == d
+    clock.set(t(11))
+    e2 = db.edit(d.entry_id, {"occurred": t(3)})
+    assert db.live_by_external_ref("hc:sleep:9") == e2
+    assert db.as_of(t(10)).live_by_external_ref("hc:sleep:9") == d
+    clock.set(t(12))
+    db.retract(d.entry_id)
+    assert db.live_by_external_ref("hc:sleep:9") is None
