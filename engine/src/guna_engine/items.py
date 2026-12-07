@@ -17,6 +17,7 @@ from importlib import resources
 from typing import Any
 
 from guna_engine.fade_prior import from_record, wide_default_problems
+from guna_engine.rules import RuleSet
 
 ITEM_CLASSES = ("food", "drink", "applied", "measure", "action", "environment", "substance")
 EATEN = ("food", "drink")
@@ -25,6 +26,16 @@ DOSHAS = ("vata", "pitta", "kapha")
 SOURCE_KINDS = ("classical", "other_text", "study", "own")
 OPERATIONS = ("langhana", "brmhana", "ruksana", "snehana", "svedana", "stambhana")
 EATEN_FADE = ("taste", "potency", "post_digestive")
+#: The fade class of each action-channel property of an eaten item (ADR-005 §5).
+ACTION_FADE_CLASS = {
+    "rasa": "taste",
+    "vipaka": "post_digestive",
+    "virya": "potency",
+    "prabhava": "potency",
+}
+#: Median τ in hours when an item gives none for a class (ADR-005 §5; ours).
+CLASS_DEFAULT_HOURS = {"taste": 3.0, "potency": 24.0, "post_digestive": 48.0, "effect": 12.0}
+_SIGN = {"lowers": -1.0, "raises": 1.0}
 #: Which classes may carry each property (ADR-005 §1).
 ALLOWED_ON = {
     "rasa": EATEN,
@@ -100,6 +111,99 @@ def item_by_id(items: Sequence[Item], item_id: str) -> Item:
         if item.id == item_id:
             return item
     raise KeyError(item_id)
+
+
+# --- The doṣa-action channel --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Push:
+    """One signed push on a doṣa from one property: positive raises, negative lowers."""
+
+    prop: str
+    dosha: str
+    push: float
+    fade_class: str
+
+
+@dataclass(frozen=True)
+class ActionProfile:
+    """An item's action-channel pushes and the rules that were not there to give one."""
+
+    pushes: tuple[Push, ...]
+    missing_rules: tuple[str, ...]
+
+
+def _mapped(rules: RuleSet | None, kind: str, value: str) -> list[Mapping[str, str]] | None:
+    """The pushes of the ``kind`` rule for ``value``, or ``None`` if there is no such rule."""
+    for rule in rules.of_kind(kind) if rules else ():
+        if rule.data["value"] == value:
+            return rule.data["pushes"]
+    return None
+
+
+def action_profile(item: Item, rules: RuleSet | None) -> ActionProfile:
+    """The item's pushes on the doṣas (ADR-005 §§2-3), unfaded and per unit of amount.
+
+    Taste is read through Ca. Vi. 1.6 (``taste_dosha``), post-digestive effect through
+    Ca. Sū. 26.61-62 (``vipaka_dosha``), potency through our ``virya_dosha`` rules, and
+    ``dosha_action`` and ``prabhava`` push directly. The weights are our numbers for the
+    override order of Ca. Sū. 26.72, read from the ``override_order`` rule;
+    ``dominant_property`` multiplies its property's weight. ``prabhava`` replaces every
+    other push on each doṣa it names (26.72) and counts at its stated strength. A property
+    the item lacks gives nothing, and so does one whose rule is missing, which is listed
+    (ADR-003).
+    """
+    order = next(iter(rules.of_kind("override_order")), None) if rules else None
+    weights = order.data["starting_weights"] if order else {}
+    multiplier = order.data.get("dominant_multiplier", 1.0) if order else 1.0
+    missing: list[str] = [] if order else ["override_order"]
+    pushes: list[Push] = []
+
+    def add(prop: str, dosha: str, direction: str, size: float) -> None:
+        if direction not in _SIGN:  # "raises_in_excess": the amount that is excess is unknown
+            return
+        if item.dominant_property == prop:
+            size *= multiplier
+        cls = ACTION_FADE_CLASS.get(prop, "effect") if item.item_class in EATEN else "effect"
+        pushes.append(Push(prop, dosha, _SIGN[direction] * size, cls))
+
+    def through_rule(prop: str, kind: str, value: str, strength: float) -> None:
+        if prop not in weights:
+            return
+        mapped = _mapped(rules, kind, value)
+        if mapped is None:
+            missing.append(f"{kind}:{value}")
+            return
+        for push in mapped:
+            add(prop, push["dosha"], push["direction"], weights[prop] * strength)
+
+    properties = item.properties
+    for taste in properties.get("rasa", {}).get("tastes", ()):
+        through_rule("rasa", "taste_dosha", taste["taste"], taste["strength"])
+    if vipaka := properties.get("vipaka"):
+        through_rule("vipaka", "vipaka_dosha", vipaka["value"], 1.0)
+    if virya := properties.get("virya"):
+        through_rule("virya", "virya_dosha", virya["value"], virya["strength"])
+    if "dosha_action" in weights:
+        for action in properties.get("dosha_action", {}).get("actions", ()):
+            size = weights["dosha_action"] * action["strength"]
+            add("dosha_action", action["dosha"], action["direction"], size)
+
+    special = properties.get("prabhava", {}).get("actions", ())
+    named = {action["dosha"] for action in special}
+    pushes = [push for push in pushes if push.dosha not in named]
+    for action in special:
+        add("prabhava", action["dosha"], action["direction"], action["strength"])
+    return ActionProfile(tuple(pushes), tuple(dict.fromkeys(missing)))
+
+
+def fade_of(item: Item, fade_class: str) -> tuple[float, str]:
+    """``(τ in hours, basis)`` of one fade class: the prior's median until stage 5."""
+    prior = item.fade.get(fade_class)
+    if prior is None:
+        return CLASS_DEFAULT_HOURS[fade_class], "wide_default"
+    return from_record(prior).median_hours, prior["basis"]
 
 
 # --- Checking -----------------------------------------------------------------------------

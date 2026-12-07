@@ -1,24 +1,51 @@
 # The quality ledger
 
-`guna_engine.quality_ledger.quality_reading(view, at, axis_weights=None)` sums what was
+`guna_engine.quality_ledger.quality_reading(view, at, axis_weights=None, beta=1.0)` sums what was
 logged before `at` on Vāgbhaṭa's ten axes and reads each doṣa's load from the sum.
 It is a classical prior under test, not a diagnosis.
 
 ## Formula
 
-`L_d(t) = Σ_i w_i · exp(−(t − t_i)/τ_i) · (q_i · s_d)`
+`L_d(t) = Σ_i w_i · exp(−(t − t_i)/τ_i) · (q_i · s_d) + β · A_d(t)`
+
+The first term is the quality channel; `A_d` is the action channel (below).
 
 | Symbol | Meaning |
 | --- | --- |
 | `q_i` | The input's profile on the ten axes |
 | `s_d` | The doṣa's signature, scaled to unit length |
 | `w_i` | Amount |
-| `τ_i` | Fade time (`fade_hours`; 24 h for food items) |
+| `τ_i` | Fade time (`fade_hours`, or the modern prior below; 24 h for food items) |
 | `t_i` | The entry's `occurred_end` |
 
 An input counts while `t_i ≤ t` and `t − t_i ≤ 5 τ_i`. `ledger` is the sum of
 `w e^{…} q` before weighting; `axis_weights` (default 1.0) multiplies it axis by axis
 before the dot product with `s_d`.
+
+Caffeine, alcohol and late-night waking (as sleep loss) take `τ` from the median in
+`fade_priors.json` (modern, not yet learned). Each contribution reports its `fade_basis`.
+
+## Action channel (ADR-005)
+
+`A_d = Σ share · portion · push · exp(−(t − t_i)/τ_class)`, over the catalogue foods in
+food entries. A positive push raises the doṣa, a negative one lowers it.
+
+| Property | Read through | Starting weight | Fade class (median) |
+| --- | --- | --- | --- |
+| `rasa` | `taste_dosha` (Ca. Vi. 1.6) | 1.0 | taste (3 h) |
+| `vipaka` | `vipaka_dosha` (Ca. Sū. 26.61–62) | 1.5 | post-digestive (48 h) |
+| `virya` | `virya_dosha` (ours) | 2.0 | potency (24 h) |
+| `prabhava` | direct | its strength; replaces the others | potency (24 h) |
+| `dosha_action` | direct | 1.0 | effect |
+
+Weights come from the `override_order` rule; `dominant_property` doubles one. Non-food
+items fade as `effect`; no ledger input carries an action property for them yet. The
+taste exceptions are not applied yet. `axis_weights` don't touch this channel.
+
+The reading adds `action` (the sum before `β`), the ten largest `action_contributions`,
+`missing_properties` (food → rasa, vipaka or virya it has no entry for) and
+`missing_rules` (absent rules or fade priors). A food with no quality on the ten axes is
+still `unprofiled` there, but its action properties count here.
 
 ## Sign convention
 
@@ -61,4 +88,4 @@ weight in that window (1.0 when there is no food weight), halved when no food wa
 - **Classical:** the ten pairs (A.H. Sū. 1.18), the doṣa qualities (Ca. Sū. 1.59–61),
   the food descriptions (Ca. Sū. 27) and the sources named in `input_qualities.json`.
 - **Ours:** every number, the profiles marked `mapping: "ours"`, 0.5 for "slightly",
-  unit-length signatures, leaving out tastes, and matching today's foods to Caraka's.
+  unit-length signatures, leaving tastes out of the signatures, `β`, and matching today's foods to Caraka's.
