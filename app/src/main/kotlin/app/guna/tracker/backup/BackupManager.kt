@@ -28,7 +28,8 @@ const val KEEP_NEWEST = 5
 private val NAME = Regex("""guna-backup-(\d{8}T\d{9}Z)(-keep)?\.gunabak""")
 private val STAMP = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmssSSS'Z'").withZone(ZoneOffset.UTC)
 
-fun backupName(at: Instant): String = "guna-backup-${STAMP.format(at)}.gunabak"
+fun backupName(at: Instant, kept: Boolean = false): String =
+    "guna-backup-${STAMP.format(at)}${if (kept) "-keep" else ""}.gunabak"
 
 /** One backup in the folder. [kept] ones are never removed by the app. */
 data class BackupFile(val name: String, val taken: Instant, val kept: Boolean)
@@ -201,7 +202,9 @@ class BackupManager(
         if (!opened.exists()) throw BackupException("Open the backup again.")
         // A new phone has no key yet: the passphrase he just gave becomes it.
         withContext(io) { if (vault.load() == null) vault.save(preview.key) }
-        snapshot(null)
+        // Marked to keep: it may be the only copy of entries the restore replaces, so the
+        // keep-newest rule must never remove it (hard rule 4: nothing silently deleted).
+        snapshot(null, kept = true)
         try {
             call("backup.restore", opened)
         } finally {
@@ -218,7 +221,7 @@ class BackupManager(
         }
     }
 
-    private suspend fun snapshot(source: String?): String {
+    private suspend fun snapshot(source: String?, kept: Boolean = false): String {
         val (key, target) = withContext(io) {
             val key = vault.load() ?: throw BackupException("Set a backup passphrase first.")
             staging.mkdirs()
@@ -228,7 +231,7 @@ class BackupManager(
         try {
             call("backup.snapshot", copy, source)
             return withContext(io) {
-                val name = backupName(clock())
+                val name = backupName(clock(), kept)
                 val blob = BackupCrypto.encrypt(copy.readBytes(), key, random)
                 try {
                     target.write(name, blob)

@@ -155,6 +155,23 @@ class BackupManagerTest {
     }
 
     @Test
+    fun theBackupTakenBeforeARestoreIsNeverRotatedAway() = runBlocking {
+        manager.setPassphrase("synthetic")
+        engine.data = "old"
+        val old = manager.backUp()
+        engine.data = "only here"
+        manager.restore((manager.open(old) as Opened.Ready).preview)
+        repeat(KEEP_NEWEST + 2) { manager.backUp() }
+
+        val before = manager.list().filter { it.kept }
+        assertEquals(1, before.size)
+        assertEquals(
+            "only here",
+            BackupCrypto.decrypt(folder.files.getValue(before.single().name), vault.key!!).decodeToString(),
+        )
+    }
+
+    @Test
     fun anotherPhoneNeedsThePassphraseAndThenKeepsTheKey() = runBlocking {
         manager.setPassphrase("synthetic")
         val file = manager.backUp()
