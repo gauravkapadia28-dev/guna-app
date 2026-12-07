@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "source": "Modern fade-time priors (ADR-005 §5). Medians and ranges are e-folding times tau in hours for the ledger's exp(-dt/tau); half-life = tau x ln 2. Shown in the app as modern priors, then fitted from entries.",
+  "approved": "Gaurav, 2026-12-07: modern starting values for caffeine, alcohol logged as an input, sleep loss and bright light only",
+  "priors": [
+    {
+      "input": "caffeine",
+      "fade_class": "effect",
+      "basis": "modern",
+      "median_hours": 7,
+      "low_hours": 2,
+      "high_hours": 14,
+      "derivation": "Plasma half-life about 5 h (range 1.5-9.5 h), first-order elimination; tau = half-life / ln 2",
+      "sources": [
+        {"study": "Institute of Medicine (2001), Caffeine for the Sustainment of Mental Task Performance, ch. 2", "url": "https://www.ncbi.nlm.nih.gov/books/NBK223808/"}
+      ]
+    },
+    {
+      "input": "alcohol",
+      "fade_class": "effect",
+      "basis": "modern",
+      "median_hours": 6,
+      "low_hours": 3,
+      "high_hours": 12,
+      "derivation": "Elimination roughly constant at about 0.015 g/dL per hour (0.010-0.020); a moderate dose clears in hours. The exponential is an approximation. Alcohol is an input only, never a measure (G3)",
+      "sources": [
+        {"study": "Bowling Green State University, Alcohol metabolism", "url": "https://www.bgsu.edu/recwell/wellness-connection/alcohol-education/alcohol-metabolism.html"}
+      ]
+    },
+    {
+      "input": "sleep_loss",
+      "fade_class": "effect",
+      "basis": "modern",
+      "median_hours": 48,
+      "low_hours": 24,
+      "high_hours": 120,
+      "derivation": "One recovery night, even 10 h, leaves some deficits after five restricted nights; residual deficits after several recovery nights",
+      "sources": [
+        {"study": "Banks S. et al. (2010), Sleep 33:1013-1026", "url": "https://pubmed.ncbi.nlm.nih.gov/20815182/"},
+        {"study": "Yamazaki E.M. et al. (2021), residual deficits after multiple recovery nights", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8274462"}
+      ]
+    },
+    {
+      "input": "bright_light",
+      "fade_class": "effect",
+      "basis": "modern",
+      "median_hours": 24,
+      "low_hours": 12,
+      "high_hours": 72,
+      "derivation": "A light-induced phase shift persists to the next night and beyond; a 1 h bright pulse gives a peak-to-trough response of about 2.2 h",
+      "sources": [
+        {"study": "St Hilaire M.A. et al. (2012), J Physiol 590:3035-3045", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3406389"}
+      ]
+    }
+  ]
+}
