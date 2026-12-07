@@ -14,6 +14,7 @@ import platform
 import traceback
 from collections.abc import Callable
 from datetime import UTC, datetime
+from importlib import resources
 from typing import Any
 
 from . import __version__
@@ -54,7 +55,7 @@ class _Engine:
 
 _engine = _Engine()
 _REGISTRY: dict[str, Handler] = {}
-_NO_STORE_NEEDED = {"engine.info", "engine.open"}
+_NO_STORE_NEEDED = {"engine.info", "engine.open", "kinds.list"}
 
 
 def op(name: str) -> Callable[[Handler], Handler]:
@@ -187,6 +188,16 @@ def _open(args: Args) -> Any:
     _engine.store = Store(path)
     _engine.path = path
     return {"schema_version": SCHEMA_VERSION, "path": path}
+
+
+# -- kinds ops ------------------------------------------------------------------
+
+
+@op("kinds.list")
+def _kinds_list(args: Args) -> Any:
+    source = resources.files("guna_engine.data").joinpath("entry_kinds.json")
+    catalogue = json.loads(source.read_text(encoding="utf-8"))
+    return {"version": catalogue["version"], "kinds": catalogue["kinds"]}
 
 
 # -- store ops ------------------------------------------------------------------

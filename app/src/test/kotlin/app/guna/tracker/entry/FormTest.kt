@@ -1,0 +1,79 @@
+package app.guna.tracker.entry
+
+import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.parseResponse
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FormTest {
+    private val kinds = parseKinds((parseResponse(Fixtures.kinds) as EngineResult.Ok).result)!!
+
+    private fun kind(id: String) = kinds.first { it.id == id }
+
+    private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
+
+    @Test
+    fun theCatalogueHasOnlyKnownFieldTypesApartFromReferences() {
+        val unknown = kinds.flatMap { it.fields }.filter { it.type == FieldType.OTHER }
+        assertEquals(listOf("meal"), unknown.map { it.name })
+        assertTrue(kind("phase_rating").fields.single().segmented)
+        assertTrue(kind("sleep").fields.first { it.name == "awakenings" }.typed)
+    }
+
+    @Test
+    fun requiredFieldsHoldBackSaving() {
+        val mood = kind("mood_moment")
+        val half = FormInput().withValue("mood", JsonPrimitive(1))
+
+        assertEquals(setOf("energy"), checkPayload(mood, half).missing)
+        val full = checkPayload(mood, half.withValue("energy", JsonPrimitive(-2)))
+        assertTrue(full.ok)
+        assertEquals(json("""{"mood":1,"energy":-2}"""), full.payload)
+    }
+
+    @Test
+    fun aKindWithAMinimumNeedsOneField() {
+        assertTrue(checkPayload(kind("body_signs"), FormInput()).tooFew)
+        assertFalse(checkPayload(kind("laughing"), FormInput()).tooFew)
+    }
+
+    @Test
+    fun typedNumbersAreParsedAndRangeChecked() {
+        val air = kind("fresh_air")
+        val base = FormInput().withValue("source", JsonPrimitive("walk"))
+
+        assertEquals(
+            json("""{"source":"walk","minutes":20}"""),
+            checkPayload(air, base.withText("minutes", " 20 ")).payload,
+        )
+        for (bad in listOf("1441", "2.5", "NaN", "x")) {
+            assertFalse(bad, checkPayload(air, base.withText("minutes", bad)).ok)
+        }
+    }
+
+    @Test
+    fun anUnaddedListItemIsNotLost() {
+        val input = FormInput()
+            .withText("items", "Dish 2")
+            .withValue("items", json("""{"l":["Dish 1"]}""")["l"])
+            .withValue("portion", JsonPrimitive("usual"))
+
+        assertEquals(
+            json("""{"items":["Dish 1","Dish 2"],"portion":"usual"}"""),
+            checkPayload(kind("food"), input).payload,
+        )
+    }
+
+    @Test
+    fun anExistingPayloadRoundTrips() {
+        val payload = json("""{"substance":"other","amount":1.5,"unit":"cup"}""")
+        val substance = kind("substance")
+
+        assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
+    }
+}
