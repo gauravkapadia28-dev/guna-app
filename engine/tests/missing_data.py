@@ -13,6 +13,8 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
+from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
+from guna_engine.analysis.targets import target
 from guna_engine.store import StoreView
 
 Tolerant = Callable[[StoreView, datetime, datetime], Any]
@@ -35,3 +37,25 @@ def tolerates_missing(*inputs: str) -> Callable[[Tolerant], Tolerant]:
         return function
 
     return register
+
+
+# -- registered engine functions ---------------------------------------------------------
+# Each is wrapped to the harness signature: a forecast made at ``end`` from what ``view`` holds.
+
+
+def _forecaster(method: Any, target_id: str) -> Tolerant:
+    tgt = target(target_id)
+
+    def forecast(view: StoreView, start: datetime, end: datetime) -> Any:
+        return method.forecast(view, end, tgt)
+
+    forecast.__name__ = f"{method.name}_{target_id.replace('.', '_')}"
+    return forecast
+
+
+# Targets the synthetic week holds; phase ratings aren't in it, so phase would only test
+# the prior.
+for _method in (CLIMATOLOGY, PERSISTENCE):
+    tolerates_missing("mood_moment")(_forecaster(_method, "mood.next_day"))
+    tolerates_missing("sleep")(_forecaster(_method, "sleep_quality.night"))
+    tolerates_missing("sleep")(_forecaster(_method, "sleep_hours.night"))
