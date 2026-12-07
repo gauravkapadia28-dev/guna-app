@@ -35,6 +35,7 @@ Use the template in `.github/ISSUE_TEMPLATE/task.md`. Every issue states:
 - **Files** it may touch.
 - **Depends on**, as `Depends on: #3, #7` or `Depends on: none`.
 - **Size**: S or M. An L task gets split.
+- For collectors, estimators, menus and learning: how it meets [ADR-003](adr/003-missing-data.md) (works with any signal missing, reads gaps as unknown, returns an input report).
 
 What each lane's issues must contain:
 
