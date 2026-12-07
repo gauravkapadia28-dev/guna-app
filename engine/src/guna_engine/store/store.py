@@ -661,8 +661,9 @@ class Store(StoreView):
         count for nothing, so they are ignored.
 
         A medicine profile version touches 00:00 UTC of its ``started`` date (the
-        earlier of its own and the replaced version's). With neither, it can affect
-        everything, so it touches the earliest entry in the store. Other profile
+        earlier of its own and the replaced version's). If it or the version it
+        replaced has no start, it can affect everything, so it touches the earliest
+        entry in the store. A first version with a start touches its start day. Other profile
         sections touch nothing here: phase rows arrive as ``phase_rating`` entries,
         and dishes are lookup data.
 
@@ -695,9 +696,10 @@ class Store(StoreView):
         times: list[str] = []
         for pair in rows:
             started = [json.loads(d).get("started") for d in pair if d is not None]
-            dates = [s for s in started if s is not None]
-            if dates:
-                day = date.fromisoformat(min(dates))
+            # A version without a start may have applied to all time, so only a start on
+            # every existing version bounds the change (hard rule 4).
+            if None not in started:
+                day = date.fromisoformat(min(started))
                 times.append(_fmt(datetime(day.year, day.month, day.day, tzinfo=UTC)))
             elif first is not None:
                 times.append(first)
