@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kriyākāla (stages of doṣa accumulation) reference data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "stages", "sanchaya_signs"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string"},
+    "stages": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "id", "sanskrit", "english", "source", "mapping"],
+        "properties": {
+          "order": {"type": "integer", "minimum": 1, "maximum": 6},
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "sanskrit": {"type": "string"},
+          "english": {"type": "string"},
+          "source": {"type": "string"},
+          "mapping": {"const": "classical"}
+        }
+      }
+    },
+    "sanchaya_signs": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sanskrit", "english", "dosha", "dosha_mapping", "source"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z_]+$"},
+          "sanskrit": {"type": "string"},
+          "english": {"type": "string"},
+          "dosha": {"enum": ["vata", "pitta", "kapha", null]},
+          "dosha_mapping": {"enum": ["classical", "ours"]},
+          "source": {"type": "string"}
+        }
+      }
+    }
+  }
+}
