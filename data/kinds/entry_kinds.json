@@ -181,6 +181,67 @@
           ]
         },
         {
+          "name": "ingredient_tags",
+          "type": "enum_list",
+          "required": false,
+          "values": [
+            "milk",
+            "curd",
+            "buttermilk",
+            "ghee",
+            "honey",
+            "jaggery",
+            "sugar",
+            "sugarcane_juice",
+            "salt",
+            "fish",
+            "meat_domestic",
+            "meat_marsh",
+            "meat_water",
+            "meat_dryland",
+            "pork",
+            "black_gram",
+            "horse_gram",
+            "moth_bean",
+            "foxtail_millet",
+            "sprouted_grain",
+            "sesame",
+            "lotus_stalk",
+            "radish",
+            "garlic",
+            "drumstick",
+            "basil",
+            "banana",
+            "sour_fruit",
+            "black_nightshade",
+            "hot_water"
+          ],
+          "help": "Pick everything on this list that is in it. Leave all unpicked if unsure."
+        },
+        {
+          "name": "eaten_with",
+          "type": "string_list",
+          "required": false,
+          "help": "Anything taken alongside that isn't listed above."
+        },
+        {
+          "name": "amount",
+          "type": "string",
+          "required": false,
+          "help": "How much, in your own measure."
+        },
+        {
+          "name": "since_last_meal",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "under_1h",
+            "1h_to_3h",
+            "3h_to_6h",
+            "over_6h"
+          ]
+        },
+        {
           "name": "place",
           "type": "enum",
           "required": false,

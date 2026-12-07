@@ -1,5 +1,6 @@
 """Payload validation tests, one per rule. Synthetic data only."""
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -76,6 +77,52 @@ def test_enum(value: Any) -> None:
 @pytest.mark.parametrize("value", ["fried", ["steamed"], ["fried", "fried"], [["fried"]]])
 def test_enum_list(value: Any) -> None:
     refused("food", {"items": ["Dish 1"], "portion": "usual", "processing": value}, "processing")
+
+
+MEAL = {"items": ["Dish 1"], "portion": "usual"}
+
+
+def test_food_meal_factors_are_optional() -> None:
+    """Ca. Vi. 1.21: combination, quantity and time can be recorded; none is required."""
+    validate("food", MEAL)
+    validate(
+        "food",
+        MEAL
+        | {
+            "ingredient_tags": ["milk", "honey"],
+            "eaten_with": ["Dish 2"],
+            "amount": "one bowl",
+            "since_last_meal": "3h_to_6h",
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("ingredient_tags", ["moon_dust"]),
+        ("ingredient_tags", ["heated"]),
+        ("ingredient_tags", ["chilled"]),
+        ("eaten_with", []),
+        ("amount", " "),
+        ("since_last_meal", "yesterday"),
+    ],
+)
+def test_food_meal_factors_are_checked(field: str, value: Any) -> None:
+    refused("food", MEAL | {field: value}, field)
+
+
+def test_typed_ingredient_tags_are_the_rule_vocabulary_without_derived_ones() -> None:
+    """ADR-005 §6: ``heated`` and ``chilled`` are derived, never typed."""
+    rules = json.loads(
+        (REPO_ROOT / "data" / "classical" / "rules_incompatibility.json").read_text()
+    )
+    catalogue = json.loads((REPO_ROOT / "data" / "kinds" / "entry_kinds.json").read_text())
+    food = next(kind for kind in catalogue["kinds"] if kind["id"] == "food")
+    field = next(f for f in food["fields"] if f["name"] == "ingredient_tags")
+    assert field["values"] == [
+        tag for tag in rules["tag_vocabulary"] if tag not in {"heated", "chilled"}
+    ]
 
 
 @pytest.mark.parametrize("value", ["", "   ", "x" * (MAX_STRING + 1), 5])

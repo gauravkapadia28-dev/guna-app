@@ -58,6 +58,8 @@ private val scaleEnds: Map<Pair<String, String>, Pair<String, String>> = mapOf(
 private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
     ("food" to "previous_digested") to "Previous meal digested?",
     ("food" to "processing") to "How it was made",
+    ("food" to "ingredient_tags") to "What is in it",
+    ("food" to "since_last_meal") to "Time since the last meal",
     ("food" to "place") to "Where",
     ("food" to "company") to "With whom",
     ("food_after" to "effects") to "How did it sit?",

@@ -18,7 +18,19 @@ const val MAX_SUGGESTIONS = 8
 enum class FoodLevel(val fields: Set<String>) {
     MINIMAL(setOf("items", "portion")),
     STANDARD(setOf("hunger_before", "previous_digested")),
-    FULL(setOf("temperature", "processing", "place", "company", "liking")),
+    FULL(
+        setOf(
+            "temperature",
+            "processing",
+            "ingredient_tags",
+            "eaten_with",
+            "amount",
+            "since_last_meal",
+            "place",
+            "company",
+            "liking",
+        ),
+    ),
 }
 
 /** Remembers the level last chosen. */
@@ -38,7 +50,9 @@ class MemoryLevelStore(private var level: FoodLevel = FoodLevel.MINIMAL) : Level
 /** The fields to show at [level]; a field that already has an answer is never hidden. */
 fun foodFields(kind: KindSpec, level: FoodLevel, input: FormInput): List<FieldSpec> {
     val asked = FoodLevel.entries.take(level.ordinal + 1).flatMap { it.fields }.toSet()
-    return kind.fields.filter { it.name in asked || it.name in input.values }
+    return kind.fields.filter {
+        it.name in asked || it.name in input.values || !input.texts[it.name].isNullOrBlank()
+    }
 }
 
 /** Items from [all] that match what is typed and aren't picked yet. */

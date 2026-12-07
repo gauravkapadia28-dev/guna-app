@@ -91,6 +91,25 @@ class FoodTest {
     }
 
     @Test
+    fun theMealFactorsShowOnlyInTheFullLevelUntilAnswered() {
+        val factors = listOf("ingredient_tags", "eaten_with", "amount", "since_last_meal")
+        val model = form(fake())
+        fun shown() = model.state.value.let { state ->
+            foodFields(state.kind!!, state.level, state.input).map { it.name }
+        }
+
+        model.setLevel(FoodLevel.STANDARD)
+        assertTrue(shown().none { it in factors })
+        model.setLevel(FoodLevel.FULL)
+        assertTrue(shown().containsAll(factors))
+
+        model.change("amount") { it.withText("amount", "one bowl") }
+        model.change("eaten_with") { it.withText("eaten_with", "item two") }
+        model.setLevel(FoodLevel.MINIMAL)
+        assertEquals(listOf("items", "portion", "eaten_with", "amount"), shown())
+    }
+
+    @Test
     fun suggestionsJoinEarlierItemsAndDishes() {
         val all = form(fake()).state.value.foodItems
 
