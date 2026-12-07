@@ -17,11 +17,11 @@ import kotlinx.serialization.json.put
 
 const val MAX_RECENT = 20
 
-/** The kind that is logged by tapping its tile, with no form. */
-const val ONE_TAP_KIND = "laughing"
+/** The kinds that are logged by tapping their tile, with no form. */
+val ONE_TAP_KINDS = setOf("laughing", "sexual_activity")
 
 /** Kinds that need a picker the generic form doesn't have; they get their own screens later. */
-val KINDS_WITHOUT_TILE = setOf("food_after", "medicine_dose")
+val KINDS_WITHOUT_TILE = setOf("food_after")
 
 data class Tile(val kind: String, val label: String)
 
@@ -59,14 +59,14 @@ class HomeViewModel(
         viewModelScope.launch { mutableState.value = load() }
     }
 
-    /** Records one [ONE_TAP_KIND] entry, now. */
-    fun logOneTap() {
-        if (logging) return
+    /** Records one entry of a kind in [ONE_TAP_KINDS], now. */
+    fun logOneTap(kind: String) {
+        if (kind !in ONE_TAP_KINDS || logging) return
         logging = true
         viewModelScope.launch {
             val now = occurred(WhenChoice.Now, zone(), clock()) ?: return@launch
             val args = buildJsonObject {
-                put("kind", ONE_TAP_KIND)
+                put("kind", kind)
                 put("payload", JsonObject(emptyMap()))
                 put("occurred", now.toJson())
                 put("source", "manual")

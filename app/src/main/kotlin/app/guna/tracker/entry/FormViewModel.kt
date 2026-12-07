@@ -33,6 +33,9 @@ data class FormState(
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    /** The pack's medicines; only loaded for a [MEDICINE_KIND] form. */
+    val medicines: List<Medicine> = emptyList(),
+    val medicinesError: String? = null,
 ) {
     val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
     val canSave: Boolean get() = check?.ok == true && whenError == null && !saving && !saved
@@ -50,7 +53,30 @@ class FormViewModel(
     val state: StateFlow<FormState> = mutableState.asStateFlow()
 
     init {
-        viewModelScope.launch { mutableState.value = load() }
+        viewModelScope.launch {
+            val loaded = load()
+            mutableState.value =
+                if (kindId == MEDICINE_KIND && loaded.kind != null) withMedicines(loaded) else loaded
+        }
+    }
+
+    private suspend fun withMedicines(state: FormState): FormState =
+        when (val answer = engine.call("pack.medicines")) {
+            is EngineResult.Ok -> parseMedicines(answer.result)?.let { state.copy(medicines = it) }
+                ?: state.copy(medicinesError = "The medicine list could not be read")
+            // An engine without pack import has no medicines yet.
+            is EngineResult.Err ->
+                if (answer.code == "unknown_op") state else state.copy(medicinesError = answer.message)
+        }
+
+    fun pickMedicine(medicine: Medicine) {
+        mutableState.update {
+            it.copy(
+                input = it.input.withMedicine(medicine),
+                engineErrors = emptyMap(),
+                error = null,
+            )
+        }
     }
 
     private suspend fun load(): FormState {

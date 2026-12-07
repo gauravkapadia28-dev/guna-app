@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
-import app.guna.tracker.entry.ONE_TAP_KIND
+import app.guna.tracker.entry.ONE_TAP_KINDS
 
 @Composable
 fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
@@ -51,8 +51,8 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
             items(current.tiles) { tile ->
                 FilledTonalButton(
                     onClick = {
-                        if (tile.kind == ONE_TAP_KIND) {
-                            model.logOneTap()
+                        if (tile.kind in ONE_TAP_KINDS) {
+                            model.logOneTap(tile.kind)
                         } else {
                             open(Screen.Form(tile.kind))
                         }

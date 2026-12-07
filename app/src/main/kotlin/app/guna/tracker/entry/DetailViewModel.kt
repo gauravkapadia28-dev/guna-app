@@ -21,6 +21,8 @@ sealed interface DetailState {
         val versions: List<EntryVersion>,
         val editable: Boolean,
         val error: String? = null,
+        /** Medicine names by id, for a [MEDICINE_KIND] entry. */
+        val medicineNames: Map<String, String> = emptyMap(),
     ) : DetailState {
         val current: EntryVersion get() = versions.last()
     }
@@ -57,10 +59,16 @@ class DetailViewModel(private val engine: Engine, private val entryId: String) :
         if (versions.isNullOrEmpty()) return DetailState.Failed("The entry could not be read")
         val kinds = (engine.call("kinds.list") as? EngineResult.Ok)?.let { parseKinds(it.result) }
         val kind = kinds?.firstOrNull { it.id == versions.last().kind }
+        val medicines = if (versions.last().kind == MEDICINE_KIND) {
+            (engine.call("pack.medicines") as? EngineResult.Ok)?.let { parseMedicines(it.result) }
+        } else {
+            null
+        }
         return DetailState.Ready(
             label = kind?.label ?: versions.last().kind,
             versions = versions,
             editable = kind != null && !versions.last().retracted,
+            medicineNames = medicines.orEmpty().associate { it.id to it.name },
         )
     }
 }
