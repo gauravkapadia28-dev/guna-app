@@ -1,0 +1,174 @@
+"""Which data exists, and what a result rested on (ADR-003 §3-4; engine/docs/coverage.md).
+
+Absence is derived when read; nothing here writes to the store.
+
+Standard library only: this module must not import numpy (ADR-001 §3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime, timedelta
+from itertools import pairwise
+from typing import Any
+
+from .kinds import PASSIVE_KINDS
+from .store.store import Heartbeat, StoreView
+
+#: How long after a heartbeat the app counts as running.
+HEARTBEAT_SPAN = timedelta(minutes=20)
+
+#: Why a stretch is unknown. The order breaks ties in ``InputReport.build``.
+REASONS = ("app_not_running", "source_off", "no_data", "not_logged")
+
+
+@dataclass(frozen=True)
+class Interval:
+    """A half-open stretch ``[start, end)`` in UTC. ``reason`` is None when known."""
+
+    start: datetime
+    end: datetime
+    status: str
+    reason: str | None = None
+
+
+def _utc(moment: datetime) -> datetime:
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError("datetimes must be timezone-aware")
+    return moment.astimezone(UTC)
+
+
+def _reason(signal: str, at: datetime, beats: Sequence[Heartbeat]) -> str:
+    """Why a passive signal has nothing from ``at``; ``beats`` are oldest first."""
+    if not any(b.at <= at < b.at + HEARTBEAT_SPAN for b in beats):
+        return "app_not_running"
+    reports = [b for b in beats if b.signals and signal in b.signals]
+    if reports:
+        nearest = min(reports, key=lambda b: abs(b.at - at))
+        if nearest.signals[signal] != "ok":
+            return "source_off"
+    return "no_data"
+
+
+def coverage(
+    view: StoreView,
+    signal: str,
+    start: datetime,
+    end: datetime,
+    heartbeats: Sequence[Heartbeat],
+) -> list[Interval]:
+    """Tile ``[start, end)`` with known and unknown intervals for one entry kind.
+
+    Known means inside the occurred range of a live, confirmed entry of that kind.
+    ``heartbeats`` only matter for passive kinds; include those from at least
+    ``HEARTBEAT_SPAN`` before ``start``.
+    """
+    start, end = _utc(start), _utc(end)
+    if end < start:
+        raise ValueError("end is before start")
+    if end == start:
+        return []
+    spans = [
+        (max(e.occurred_start, start), min(e.occurred_end, end))
+        for e in view.current(signal, start, end)
+    ]
+    spans = [(a, b) for a, b in spans if a < b]
+    passive = signal in PASSIVE_KINDS
+    beats = sorted(heartbeats, key=lambda b: b.at) if passive else []
+
+    cuts = {start, end}
+    cuts.update(moment for span in spans for moment in span)
+    for beat in beats:
+        cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
+    edges = sorted(cuts)
+
+    found: list[Interval] = []
+    for a, b in pairwise(edges):
+        if any(s <= a and b <= e for s, e in spans):
+            status, reason = "known", None
+        else:
+            status = "unknown"
+            reason = _reason(signal, a, beats) if passive else "not_logged"
+        if found and (found[-1].status, found[-1].reason) == (status, reason):
+            found[-1] = Interval(found[-1].start, b, status, reason)
+        else:
+            found.append(Interval(a, b, status, reason))
+    return found
+
+
+def covered_fraction(intervals: Sequence[Interval]) -> float:
+    """The known share of the intervals' total length, 0 if they have none."""
+    total = sum((i.end - i.start for i in intervals), timedelta())
+    if not total:
+        return 0.0
+    known = sum((i.end - i.start for i in intervals if i.status == "known"), timedelta())
+    return known / total
+
+
+def unknown_hours(intervals: Sequence[Interval]) -> float:
+    """Total length of the unknown intervals, in hours."""
+    gaps = sum((i.end - i.start for i in intervals if i.status == "unknown"), timedelta())
+    return gaps / timedelta(hours=1)
+
+
+@dataclass(frozen=True)
+class UsedInput:
+    """A signal a result used, and the share of the range it covered."""
+
+    signal: str
+    sources: list[str]
+    coverage: float
+
+
+@dataclass(frozen=True)
+class MissingInput:
+    """A signal with gaps: the main reason and the total unknown hours."""
+
+    signal: str
+    reason: str
+    unknown_hours: float
+
+
+@dataclass(frozen=True)
+class InputReport:
+    """The input report every derived result carries (ADR-003 §4)."""
+
+    used: list[UsedInput]
+    missing: list[MissingInput]
+    confidence: float
+    basis: str
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.confidence <= 1:
+            raise ValueError("confidence must be between 0 and 1")
+        if self.basis not in ("data", "prior"):
+            raise ValueError("basis must be data or prior")
+
+    def to_json(self) -> dict[str, Any]:
+        """The JSON shape of ADR-003 §4."""
+        return asdict(self)
+
+    @classmethod
+    def build(
+        cls,
+        per_signal: Mapping[str, Sequence[Interval]],
+        sources: Mapping[str, list[str]],
+        confidence: float,
+    ) -> InputReport:
+        """Report from each signal's coverage. A partly covered signal is in both lists."""
+        used: list[UsedInput] = []
+        missing: list[MissingInput] = []
+        for signal, intervals in per_signal.items():
+            if any(i.status == "known" for i in intervals):
+                used.append(
+                    UsedInput(signal, list(sources.get(signal, [])), covered_fraction(intervals))
+                )
+            hours = {
+                reason: unknown_hours([i for i in intervals if i.reason == reason])
+                for reason in REASONS
+            }
+            if any(hours.values()):
+                main = max(REASONS, key=hours.__getitem__)
+                missing.append(MissingInput(signal, main, unknown_hours(intervals)))
+        return cls(used, missing, confidence, "data" if used else "prior")
