@@ -77,7 +77,8 @@ What each lane's issues must contain:
 
 ## Debug signing
 
-- The signing certificate digest that CI prints must stay the same across builds. If it ever changes, tell Gaurav before merging, because the update would not install over the app on his phone.
+- CI fails if the debug APK's signing certificate SHA-256 digest is not `92667e1acd99f8623821d2bbba47ab22d2b4715b52dcf7e1da48dace95c68f69`. Never change the expected value in `ci.yml` without Gaurav's yes: an APK signed with another key won't install over the app on his phone, and uninstalling erases its data.
+- CI also fails if the APK requests `android.permission.INTERNET` (hard rule 1).
 
 ## Escalation
 
