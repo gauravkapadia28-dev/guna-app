@@ -1,0 +1,224 @@
+package app.guna.tracker.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.FieldSpec
+import app.guna.tracker.entry.FieldType
+import app.guna.tracker.entry.FormState
+import app.guna.tracker.entry.FormViewModel
+import app.guna.tracker.entry.KindSpec
+import app.guna.tracker.entry.MEDICINE_KIND
+import app.guna.tracker.entry.humanise
+import kotlin.math.roundToInt
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+
+/** The Bristol stool scale, types 1 to 7. */
+private val bristolTypes = listOf(
+    "Separate hard lumps",
+    "Lumpy sausage",
+    "Sausage with cracks",
+    "Smooth soft sausage",
+    "Soft blobs",
+    "Mushy",
+    "Watery",
+)
+
+/** The two ends of each craving slider: the negative end, then the positive one. */
+private val cravingEnds = mapOf(
+    "warm_cool" to ("Warm" to "Cool"),
+    "heavy_light" to ("Heavy" to "Light"),
+    "oily_dry" to ("Oily" to "Dry"),
+    "still_moving" to ("Still" to "Moving"),
+    "company_solitude" to ("Company" to "Solitude"),
+)
+
+/** The fields of one kind: hand-made layouts where a tap should do, the generic ones elsewhere. */
+@Composable
+fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
+    if (kind.id == MEDICINE_KIND) {
+        MedicineFields(model, state, kind)
+        return
+    }
+    if (kind.id == "body_signs") {
+        Text("0 none, 3 strong", style = MaterialTheme.typography.bodySmall)
+    }
+    val (flags, others) = kind.fields.partition { it.type == FieldType.BOOL }
+    others.forEach { field ->
+        when {
+            kind.id == "bowel" && field.name == "bristol" -> BristolTiles(model, state)
+            kind.id == "body_signs" && field.segmented && field.min == 0.0 ->
+                CompactScale(model, state, field)
+            kind.id == "cravings" && field.name in cravingEnds -> BipolarSlider(model, state, field)
+            else -> Field(model, state, kind.id, field)
+        }
+    }
+    if (flags.isNotEmpty()) Flags(model, state, flags)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BristolTiles(model: FormViewModel, state: FormState) {
+    val selected = (state.input.values["bristol"] as? JsonPrimitive)?.intOrNull
+    Column {
+        Text("Bristol type *", style = MaterialTheme.typography.titleSmall)
+        bristolTypes.forEachIndexed { index, words ->
+            val type = index + 1
+            FilterChip(
+                selected = selected == type,
+                onClick = {
+                    model.change("bristol") {
+                        it.withValue("bristol", if (selected == type) null else JsonPrimitive(type))
+                    }
+                },
+                label = { Text("$type   $words") },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            )
+        }
+        state.engineErrors["bristol"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+/** One row of a grid: the name, then a segment for each value. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactScale(model: FormViewModel, state: FormState, field: FieldSpec) {
+    val name = field.name
+    val options = (field.min!!.toInt()..field.max!!.toInt()).toList()
+    val selected = (state.input.values[name] as? JsonPrimitive)?.intOrNull
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                humanise(name),
+                Modifier.width(96.dp),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                options.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = selected == option,
+                        onClick = {
+                            model.change(name) {
+                                it.withValue(name, if (selected == option) null else JsonPrimitive(option))
+                            }
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                        icon = {},
+                    ) {
+                        Text(option.toString())
+                    }
+                }
+            }
+        }
+        state.engineErrors[name]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+/** A slider between two words. It counts only once touched; Clear takes it out again. */
+@Composable
+private fun BipolarSlider(model: FormViewModel, state: FormState, field: FieldSpec) {
+    val name = field.name
+    val (low, high) = cravingEnds.getValue(name)
+    val min = field.min?.toFloat() ?: -2f
+    val max = field.max?.toFloat() ?: 2f
+    val value = (state.input.values[name] as? JsonPrimitive)?.intOrNull
+    Column {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(low, style = MaterialTheme.typography.titleSmall)
+            Text(value?.toString() ?: "not set", style = MaterialTheme.typography.bodySmall)
+            Text(high, style = MaterialTheme.typography.titleSmall)
+        }
+        Slider(
+            value = value?.toFloat() ?: 0f,
+            onValueChange = { moved ->
+                model.change(name) { it.withValue(name, JsonPrimitive(moved.roundToInt())) }
+            },
+            // A tap on the middle of an unset slider moves nothing, but still means 0.
+            onValueChangeFinished = {
+                model.change(name) {
+                    if (name in it.values) it else it.withValue(name, JsonPrimitive(0))
+                }
+            },
+            valueRange = min..max,
+            steps = (max - min).toInt() - 1,
+        )
+        if (value != null) {
+            TextButton(onClick = { model.change(name) { it.withValue(name, null) } }) {
+                Text("Clear")
+            }
+        }
+        state.engineErrors[name]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+/** Yes-only flags side by side; an unpicked flag is left out of the entry. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun Flags(model: FormViewModel, state: FormState, flags: List<FieldSpec>) {
+    Column {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            flags.forEach { field ->
+                val name = field.name
+                val on = (state.input.values[name] as? JsonPrimitive)?.booleanOrNull == true
+                FilterChip(
+                    selected = on,
+                    onClick = {
+                        model.change(name) {
+                            it.withValue(name, if (on) null else JsonPrimitive(true))
+                        }
+                    },
+                    label = { Text(humanise(name)) },
+                )
+            }
+        }
+        flags.mapNotNull { state.engineErrors[it.name] }.forEach {
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
+    }
+}
+
+/** Pick a medicine of the pack; amount and unit arrive filled in from its first dose. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun MedicineFields(model: FormViewModel, state: FormState, kind: KindSpec) {
+    val picked = state.input.texts["medicine_id"].orEmpty()
+    state.medicinesError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    if (state.medicines.isEmpty() && state.original == null) {
+        if (state.medicinesError == null) {
+            Text("Logging a medicine needs your personal pack. It has no medicines on this phone yet.")
+        }
+        return
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.medicines.forEach { medicine ->
+            FilterChip(
+                selected = picked == medicine.id,
+                onClick = { model.pickMedicine(medicine) },
+                label = { Text(medicine.name) },
+            )
+        }
+    }
+    if (picked.isNotEmpty() && state.medicines.none { it.id == picked }) Text("Medicine: $picked")
+    state.engineErrors["medicine_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    kind.fields.filter { it.name != "medicine_id" }.forEach { Field(model, state, kind.id, it) }
+}

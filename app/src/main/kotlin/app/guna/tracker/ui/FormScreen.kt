@@ -20,7 +20,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +38,6 @@ import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 
 /** Words for the two ends of a scale, for the layouts tuned by hand. */
@@ -48,6 +46,9 @@ private val scaleEnds: Map<Pair<String, String>, Pair<String, String>> = mapOf(
     ("mood_moment" to "energy") to ("Drained" to "Full"),
     ("mood_moment" to "anxiety") to ("None" to "Strong"),
     ("phase_rating" to "phase") to ("Deep low" to "Very high"),
+    ("sleep" to "quality") to ("Poor" to "Good"),
+    ("libido" to "level") to ("None" to "Very high"),
+    ("body_signs" to "thermal") to ("Chilled" to "Hot"),
 )
 
 @Composable
@@ -64,7 +65,7 @@ fun FormScreen(model: FormViewModel, done: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(kind.label, style = MaterialTheme.typography.headlineSmall)
-        kind.fields.forEach { Field(model, state, kind.id, it) }
+        KindFields(model, state, kind)
         if (state.check?.tooFew == true) Text("Fill in at least ${kind.minFields}")
         WhenControl(
             choice = state.choice,
@@ -82,7 +83,7 @@ fun FormScreen(model: FormViewModel, done: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec) {
+fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec) {
     val name = field.name
     val input = state.input
     val error = state.engineErrors[name] ?: state.check?.invalid?.get(name)
@@ -126,16 +127,12 @@ private fun Field(model: FormViewModel, state: FormState, kind: String, field: F
                 modifier = Modifier.fillMaxWidth(),
                 isError = error != null,
                 minLines = if (kind == "note") 5 else 1,
-                singleLine = field.type != FieldType.STRING,
+                singleLine = kind != "note",
                 keyboardOptions = if (field.type == FieldType.STRING) {
                     KeyboardOptions.Default
                 } else {
                     KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 },
-            )
-            field.type == FieldType.BOOL -> Switch(
-                checked = (input.values[name] as? JsonPrimitive)?.booleanOrNull == true,
-                onCheckedChange = { on -> model.change(name) { it.withValue(name, JsonPrimitive(on)) } },
             )
             field.type == FieldType.ENUM || field.type == FieldType.ENUM_LIST -> {
                 val many = field.type == FieldType.ENUM_LIST

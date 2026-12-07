@@ -51,7 +51,7 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
     ) {
         Text(state.label, style = MaterialTheme.typography.headlineSmall)
         if (state.current.retracted) Text("Retracted")
-        Version(state.current)
+        Version(state.current, state.medicineNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (!state.current.retracted) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -67,7 +67,7 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
         state.versions.asReversed().forEach {
             HorizontalDivider()
             Text("Version ${it.version}" + if (it.retracted) " (retraction)" else "")
-            Version(it)
+            Version(it, state.medicineNames)
         }
     }
     if (confirming) {
@@ -89,9 +89,9 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
 }
 
 @Composable
-private fun Version(version: EntryVersion) {
+private fun Version(version: EntryVersion, medicineNames: Map<String, String>) {
     Column {
-        describePayload(version.payload).forEach { Text(it) }
+        describePayload(version.payload, medicineNames).forEach { Text(it) }
         Text("Happened: ${describeOccurred(version.occurred)}")
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
     }
