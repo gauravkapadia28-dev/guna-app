@@ -104,7 +104,7 @@ What each lane's issues must contain:
 The design is a Claude Doc, which Opus reads through the Claude Docs connector:
 
 - container: `{"kind":"project","id":"e63c8fc7-fe73-46c9-a8fc-7b22cff09d6d"}`
-- tab bodies (read with engine `prose`): main `d8f5299f-e07e`, Food `532d33a3-9978`, Measures `dfaca4eb-e366`
+- tab bodies (read with engine `prose`): main `d8f5299f-e07e`, Food `532d33a3-9978`, Measures `dfaca4eb-e366`, Engine plan `2bf38a29-abf8`
 
 Read an outline first, then only the sections you need. The doc contains Gaurav's personal details: they stay out of everything written to GitHub.
 
