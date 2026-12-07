@@ -32,10 +32,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_nineteen_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 19
-    assert len(set(ids)) == 19
+    assert len(ids) == 20
+    assert len(set(ids)) == 20
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -102,3 +102,12 @@ def test_known_kind_order_and_spot_values(doc: dict[str, Any]) -> None:
     )
     food = next(kind for kind in doc["kinds"] if kind["id"] == "food")
     assert food["drafts_from"] == ["delivery_notification"]
+
+
+def test_low_signs_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "low_signs")
+    names = [f["name"] for f in kind["fields"]]
+    assert names == ["fear", "weakness", "brooding", "dejection", "tired_but_wired", "fog", "slow_start"]
+    assert kind["min_fields"] == 1 and kind["drafts_from"] == []
+    for field in kind["fields"]:
+        assert (field["type"], field["required"], field["min"], field["max"]) == ("int", False, 0, 3)
