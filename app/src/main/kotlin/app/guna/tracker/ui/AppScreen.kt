@@ -1,0 +1,98 @@
+package app.guna.tracker.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.guna.tracker.GunaApp
+import app.guna.tracker.debug.DebugScreen
+import app.guna.tracker.entry.DetailViewModel
+import app.guna.tracker.entry.FormViewModel
+import app.guna.tracker.entry.HomeViewModel
+
+sealed interface Screen {
+    data object Home : Screen
+    data object EngineDetails : Screen
+    data class Form(val kind: String, val entryId: String? = null) : Screen
+    data class Detail(val entryId: String) : Screen
+}
+
+/** A screen on the back stack, with ViewModels that live exactly as long as it does. */
+class StackEntry(val screen: Screen) : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+}
+
+/** The back stack; it survives configuration changes. */
+class NavViewModel : ViewModel() {
+    val stack = mutableStateListOf(StackEntry(Screen.Home))
+
+    fun open(screen: Screen) {
+        stack.add(StackEntry(screen))
+    }
+
+    /** Leaves [entry] if it is still on top, so a repeated call does nothing. */
+    fun close(entry: StackEntry) {
+        if (stack.size > 1 && stack.last() === entry) {
+            stack.removeAt(stack.lastIndex).viewModelStore.clear()
+        }
+    }
+
+    override fun onCleared() {
+        stack.forEach { it.viewModelStore.clear() }
+    }
+}
+
+@Composable
+fun AppScreen() {
+    val app = LocalContext.current.applicationContext as GunaApp
+    val nav: NavViewModel = viewModel()
+    val top = nav.stack.last()
+    BackHandler(enabled = nav.stack.size > 1) { nav.close(top) }
+    Surface(Modifier.fillMaxSize()) {
+        Surface(Modifier.safeDrawingPadding()) {
+            key(top) {
+                when (val screen = top.screen) {
+                    Screen.Home -> HomeScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { HomeViewModel(app.engine, { app.startup.await() }) }
+                            },
+                        ),
+                        open = nav::open,
+                    )
+                    Screen.EngineDetails -> DebugScreen()
+                    is Screen.Form -> FormScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { FormViewModel(app.engine, screen.kind, screen.entryId) }
+                            },
+                        ),
+                        done = { nav.close(top) },
+                    )
+                    is Screen.Detail -> DetailScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { DetailViewModel(app.engine, screen.entryId) }
+                            },
+                        ),
+                        edit = { kind -> nav.open(Screen.Form(kind, screen.entryId)) },
+                    )
+                }
+            }
+        }
+    }
+}

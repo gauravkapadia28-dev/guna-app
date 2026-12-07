@@ -32,6 +32,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 
 - `engine.info` (works before open): `{engine, bridge_versions: [1], schema_version, python, numpy}`; `numpy` is the version string or `null`.
 - `engine.open` `{path, debug?}`: opens or creates the store and runs migrations. The same path again is a no-op; a different path closes the old store first. Returns `{schema_version, path}`.
+- `kinds.list` `{}` (works before open): `{version, kinds: [...]}`, the entry-kinds catalogue as in `data/kinds/entry_kinds.json`; the app builds its forms from it.
 - `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry.
 - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
 - `store.retract` `{entry_id}`: returns the retraction version.
