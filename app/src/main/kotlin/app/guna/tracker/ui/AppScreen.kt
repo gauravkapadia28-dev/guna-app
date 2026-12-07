@@ -18,15 +18,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.entry.DetailViewModel
+import app.guna.tracker.entry.FOOD_AFTER_KIND
+import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
+import app.guna.tracker.entry.RecapViewModel
+import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 
 sealed interface Screen {
     data object Home : Screen
     data object EngineDetails : Screen
     data object HealthConnectCheck : Screen
-    data class Form(val kind: String, val entryId: String? = null) : Screen
+    data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
+    data object Recap : Screen
     data class Detail(val entryId: String) : Screen
 }
 
@@ -41,6 +46,14 @@ class NavViewModel : ViewModel() {
 
     fun open(screen: Screen) {
         stack.add(StackEntry(screen))
+    }
+
+    /** Opens [screen] in place of [entry], if that is still on top. */
+    fun replace(entry: StackEntry, screen: Screen) {
+        if (stack.size > 1 && stack.last() === entry) {
+            close(entry)
+            open(screen)
+        }
     }
 
     /** Leaves [entry] if it is still on top, so a repeated call does nothing. */
@@ -80,7 +93,25 @@ fun AppScreen() {
                         model = viewModel(
                             viewModelStoreOwner = top,
                             factory = viewModelFactory {
-                                initializer { FormViewModel(app.engine, screen.kind, screen.entryId) }
+                                initializer {
+                                    FormViewModel(
+                                        app.engine,
+                                        screen.kind,
+                                        screen.entryId,
+                                        preset = screen.meal?.let { aboutMeal(it) } ?: FormInput(),
+                                        levels = PreferenceLevelStore(app),
+                                    )
+                                }
+                            },
+                        ),
+                        done = { nav.close(top) },
+                        recap = { nav.replace(top, Screen.Recap) },
+                    )
+                    Screen.Recap -> RecapScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { RecapViewModel(app.engine) }
                             },
                         ),
                         done = { nav.close(top) },
@@ -93,6 +124,9 @@ fun AppScreen() {
                             },
                         ),
                         edit = { kind -> nav.open(Screen.Form(kind, screen.entryId)) },
+                        howDidItSit = {
+                            nav.open(Screen.Form(FOOD_AFTER_KIND, meal = screen.entryId))
+                        },
                     )
                 }
             }

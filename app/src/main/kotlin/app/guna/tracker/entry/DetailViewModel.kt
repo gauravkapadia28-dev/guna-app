@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.string
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,8 @@ sealed interface DetailState {
         val error: String? = null,
         /** Medicine names by id, for a [MEDICINE_KIND] entry. */
         val medicineNames: Map<String, String> = emptyMap(),
+        /** What was eaten, by meal entry id, for a [FOOD_AFTER_KIND] entry. */
+        val mealNames: Map<String, String> = emptyMap(),
     ) : DetailState {
         val current: EntryVersion get() = versions.last()
     }
@@ -69,6 +72,18 @@ class DetailViewModel(private val engine: Engine, private val entryId: String) :
             versions = versions,
             editable = kind != null && !versions.last().retracted,
             medicineNames = medicines.orEmpty().associate { it.id to it.name },
+            mealNames = mealNames(versions),
         )
+    }
+
+    private suspend fun mealNames(versions: List<EntryVersion>): Map<String, String> {
+        if (versions.last().kind != FOOD_AFTER_KIND) return emptyMap()
+        val meals = versions.mapNotNull { it.payload.string("meal") }.toSet()
+        return meals.mapNotNull { id ->
+            val args = buildJsonObject { put("entry_id", id) }
+            val answer = engine.call("store.history", args) as? EngineResult.Ok
+            val meal = answer?.let { parseEntries(it.result, "versions") }?.lastOrNull()
+            meal?.let { id to describeMeal(it) }
+        }.toMap()
     }
 }
