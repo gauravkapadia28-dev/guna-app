@@ -10,7 +10,7 @@ No stored entry is changed by either.
 ``stale INTEGER NOT NULL DEFAULT 0`` (1: recompute). A restore marks the rows of
 other engine versions stale and leaves the rest to be reused. Records that are
 frozen (what was offered at a moment, hard rule 4) must not have a ``stale``
-column, so they are never touched. The schema has no derived table yet.
+column, so they are never touched. Since schema v5, ``forecast_scores`` is the derived table.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
 """
