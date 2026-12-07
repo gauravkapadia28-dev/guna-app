@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "measures.schema.json",
+  "title": "Measure catalogue: ADR-005 items with item_class measure, plus gate, states, mechanism, evidence and season rules (#110)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "measures"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "measures": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/measure"}}
+  },
+  "$defs": {
+    "state": {
+      "description": "The states a measure targets (design doc, Measures tab): a low by depletion or by obstruction, rising, high, sliding.",
+      "enum": ["low_depletion", "low_obstruction", "rising", "high", "sliding"]
+    },
+    "season": {"enum": ["hemanta", "shishira", "vasanta", "grishma", "varsha", "sharad"]},
+    "source_ref": {"$ref": "item_profile.schema.json#/$defs/source_ref"},
+    "season_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seasons", "rule", "source"],
+      "properties": {
+        "seasons": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/season"}},
+        "rule": {"enum": ["do", "avoid"]},
+        "reading": {"type": "string", "minLength": 1},
+        "source": {"$ref": "#/$defs/source_ref"}
+      }
+    },
+    "caution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "source"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item", "gate", "offered_in", "mechanism", "evidence"],
+      "properties": {
+        "item": {
+          "allOf": [
+            {"$ref": "item_profile.schema.json#/$defs/item"},
+            {"properties": {"item_class": {"const": "measure"}, "source_kind": {"enum": ["classical", "other_text", "study"]}}}
+          ]
+        },
+        "gate": {
+          "description": "G0 offered freely; G1 offered with a 7-day watch for hypomania signs; G2 never offered, a question for the psychiatrist; G3 never offered or listed (CLAUDE.md hard rule 5). G2 and G3 entries exist only so a self-started instance is recognised.",
+          "enum": ["G0", "G1", "G2", "G3"]
+        },
+        "offered_in": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/state"}},
+        "when": {"type": "string", "minLength": 1, "description": "A condition on top of the state, such as hot weather or after a short night"},
+        "mechanism": {
+          "enum": ["light", "darkness", "sleep_timing", "food", "movement", "breath", "social", "environment", "sight", "sound", "smell", "touch", "daily_care", "natural_urges", "mind"]
+        },
+        "sense_kind": {"enum": ["add", "cut_back", "swap"], "description": "For sense measures: add (for none), cut back (for too much), swap (for the wrong kind), Ca. Sū. 11.37"},
+        "evidence": {
+          "description": "Shown for reference and used by the gates; it doesn't rank measures (ADR-005 §7)",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["trial_bipolar_depression", "trial_other_depression", "trial_other_groups", "lab_mechanism", "classical_text_only", "living_tradition_only"]}
+        },
+        "season_rules": {"type": "array", "items": {"$ref": "#/$defs/season_rule"}},
+        "touch_ceiling": {"type": "boolean", "description": "Frequent oiling, massage and bathing count as too much touch (Ca. Sū. 11.37); the habituation counter (#114) watches the frequency"},
+        "watch_days": {"const": 7},
+        "variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "cautions": {"type": "array", "items": {"$ref": "#/$defs/caution"}},
+        "note": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"gate": {"enum": ["G0", "G1"]}}},
+          "then": {"properties": {"offered_in": {"minItems": 1}}},
+          "else": {"properties": {"offered_in": {"maxItems": 0}}}
+        },
+        {
+          "if": {"properties": {"gate": {"const": "G1"}}},
+          "then": {"required": ["watch_days"]},
+          "else": {"not": {"required": ["watch_days"]}}
+        }
+      ]
+    }
+  }
+}
