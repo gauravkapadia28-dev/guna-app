@@ -75,6 +75,13 @@ def _manual_rows(rng: random.Random, day: datetime, number: int) -> list[Row]:
     return rows
 
 
+def _dose_row(seed: int, day: datetime, number: int) -> Row:
+    """One dose of a synthetic medicine. Its own stream leaves the other rows unchanged."""
+    rng = random.Random(f"{seed}:dose:{number}")
+    at = day + timedelta(hours=8, minutes=rng.randrange(120))
+    return Row("medicine_dose", {"medicine_id": "med-a"}, at, at, passive=False)
+
+
 def _passive_rows(rng: random.Random, day: datetime) -> list[Row]:
     def entry(kind: str, payload: dict[str, Any], start: datetime, length: timedelta) -> Row:
         return Row(kind, payload, start, start + length, passive=True)
@@ -106,6 +113,7 @@ def week_rows(seed: int, *, manual: bool, passive: bool, start: datetime) -> lis
         day = start + timedelta(days=number)
         if manual:
             rows += _manual_rows(by_hand, day, number)
+            rows.append(_dose_row(seed, day, number))
         if passive:
             rows += _passive_rows(sensed, day)
     return rows

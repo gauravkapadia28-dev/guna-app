@@ -10,12 +10,13 @@ Register every public estimation or menu function here, naming the entry kinds i
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.kriyakala import sanchaya_signs
+from guna_engine.medicine import medicine_state
 from guna_engine.quality_ledger import quality_reading
 from guna_engine.store import StoreView
 
@@ -103,3 +104,15 @@ def quality_ledger(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")(quality_ledger)
+
+
+def medicine_exposure(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``medicine_state`` at the last day of the synthetic week.
+
+    ``end`` is a day past the week and the report only looks back 24 hours, so read one
+    day earlier.
+    """
+    return medicine_state(view, end - timedelta(days=1))
+
+
+tolerates_missing("medicine_dose")(medicine_exposure)
