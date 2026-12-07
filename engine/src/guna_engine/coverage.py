@@ -97,6 +97,21 @@ def coverage(
     return found
 
 
+def entry_count(view: StoreView, signal: str, start: datetime, end: datetime) -> int:
+    """Live, confirmed entries of a kind that fall in ``[start, end)``.
+
+    Counts point readings too (an ``exact`` mood rating, an HRV sample), which
+    cover no length in ``coverage``. Pass the result to ``InputReport.build`` so a
+    signal made only of points still counts as used (ADR-003 §4).
+    """
+    start, end = _utc(start), _utc(end)
+    return sum(
+        1
+        for e in view.current(signal, start, end)
+        if e.occurred_start < end and (e.occurred_end > start or e.occurred_start >= start)
+    )
+
+
 def covered_fraction(intervals: Sequence[Interval]) -> float:
     """The known share of the intervals' total length, 0 if they have none."""
     total = sum((i.end - i.start for i in intervals), timedelta())
@@ -155,12 +170,20 @@ class InputReport:
         per_signal: Mapping[str, Sequence[Interval]],
         sources: Mapping[str, list[str]],
         confidence: float,
+        entries: Mapping[str, int] | None = None,
     ) -> InputReport:
-        """Report from each signal's coverage. A partly covered signal is in both lists."""
+        """Report from each signal's coverage. A partly covered signal is in both lists.
+
+        A signal counts as used when it has a known interval or, per ``entries``
+        (from ``entry_count``), at least one entry. Point readings cover no length,
+        so a signal made only of them is used with coverage 0 and still listed
+        in ``missing``.
+        """
+        counts = entries or {}
         used: list[UsedInput] = []
         missing: list[MissingInput] = []
         for signal, intervals in per_signal.items():
-            if any(i.status == "known" for i in intervals):
+            if counts.get(signal, 0) > 0 or any(i.status == "known" for i in intervals):
                 used.append(
                     UsedInput(signal, list(sources.get(signal, [])), covered_fraction(intervals))
                 )

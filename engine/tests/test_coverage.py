@@ -18,6 +18,7 @@ from guna_engine.coverage import (
     UsedInput,
     coverage,
     covered_fraction,
+    entry_count,
     unknown_hours,
 )
 from guna_engine.store import Store
@@ -122,6 +123,34 @@ def test_imprecise_entries_cover_their_stored_range(store):
         (45, 75, None),
         (75, 120, "not_logged"),
     ]
+
+
+def test_a_point_entry_covers_nothing_but_is_counted(store):
+    payload = {"mood": 0, "energy": 0}
+    store.record("mood_moment", payload, T0 + HOUR, "exact", "manual", "Etc/UTC")
+    store.record("mood_moment", payload, T0, "exact", "manual", "Etc/UTC")
+    store.record("mood_moment", payload, END, "exact", "manual", "Etc/UTC")
+    assert shape(run(store, "mood_moment")) == [(0, 120, "not_logged")]
+    assert entry_count(store, "mood_moment", T0, END) == 2
+
+
+def test_entry_count_skips_drafts_and_ranges_that_only_touch(store):
+    store.record_passive("sleep", {}, (T0, END), "d", END, "Etc/UTC", "draft")
+    steps(store, T0 - HOUR, T0)
+    steps(store, T0 + HOUR, END + HOUR, "s2")
+    assert entry_count(store, "sleep", T0, END) == 0
+    assert entry_count(store, "steps", T0, END) == 1
+
+
+def test_points_only_signal_counts_as_used():
+    gap = [Interval(T0, END, "unknown", "not_logged")]
+    report = InputReport.build(
+        {"mood_moment": gap}, {"mood_moment": ["manual"]}, 0.3, {"mood_moment": 2}
+    )
+    assert report.basis == "data"
+    assert report.used == [UsedInput("mood_moment", ["manual"], 0.0)]
+    assert report.missing == [MissingInput("mood_moment", "not_logged", 2.0)]
+    assert InputReport.build({"mood_moment": gap}, {}, 0.3, {"mood_moment": 0}).basis == "prior"
 
 
 def test_intervals_always_tile_the_range(store):

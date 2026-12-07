@@ -6,7 +6,7 @@
 
 `coverage(view, signal, start, end, heartbeats)` returns intervals that tile `[start, end)` exactly. A signal is an entry kind.
 
-An interval is `known` inside the occurred range of a live, confirmed entry. Unconfirmed drafts don't count. An `exact` entry at a single instant has no length, so it covers nothing.
+An interval is `known` inside the occurred range of a live, confirmed entry. Unconfirmed drafts don't count. An `exact` entry at a single instant has no length, so it covers nothing; one reading says nothing about the hours around it. `entry_count(view, signal, start, end)` counts such points (and every other live, confirmed entry in the range), and `InputReport.build` takes those counts so a signal made only of points still counts as used.
 
 Otherwise it is `unknown`, with a reason:
 
@@ -23,7 +23,7 @@ Pass heartbeats from at least `HEARTBEAT_SPAN` before `start`. "Nearest" is chos
 
 ## Input report
 
-`InputReport.build(per_signal, sources, confidence)`, then `to_json()`:
+`InputReport.build(per_signal, sources, confidence, entries=None)`, then `to_json()`:
 
 ```json
 {
@@ -34,4 +34,8 @@ Pass heartbeats from at least `HEARTBEAT_SPAN` before `start`. "Nearest" is chos
 }
 ```
 
-A partly covered signal appears in both lists. `missing` gives the reason with the most unknown hours and the total unknown hours. `basis` is `prior` when no signal has any known interval. A `confidence` outside [0, 1] raises `ValueError`.
+A partly covered signal appears in both lists. `missing` gives the reason with the most unknown hours and the total unknown hours. A signal is used when it has a known interval or, per `entries`, at least one entry; a points-only signal is used with coverage 0. `basis` is `prior` when no signal is used. A `confidence` outside [0, 1] raises `ValueError`.
+
+## Day totals
+
+A day-total row (steps, screen time) covers its whole day as `known` here. Its `covered_minutes` field can be lower; an estimator that uses day totals must read that field and say how it scales (ADR-003 §3).
