@@ -19,6 +19,7 @@ from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.medicine import medicine_state
 from guna_engine.quality_ledger import quality_reading
 from guna_engine.store import StoreView
+from guna_engine.two_lows import classify_low
 
 Tolerant = Callable[[StoreView, datetime, datetime], Any]
 
@@ -116,3 +117,11 @@ def medicine_exposure(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("medicine_dose")(medicine_exposure)
+
+
+def low_kind(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``classify_low`` as read at the end of the range."""
+    return classify_low(view, end)
+
+
+tolerates_missing("low_signs", "body_signs", "sleep")(low_kind)
