@@ -29,6 +29,8 @@ import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 import app.guna.tracker.health.HealthPermissionsScreen
 import app.guna.tracker.phone.PhoneSignalsScreen
+import app.guna.tracker.settings.SettingsScreen
+import app.guna.tracker.settings.SettingsViewModel
 
 sealed interface Screen {
     data object Home : Screen
@@ -37,6 +39,7 @@ sealed interface Screen {
     data object HealthPermissions : Screen
     data object Drafts : Screen
     data object PhoneSignals : Screen
+    data object Settings : Screen
     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
@@ -107,6 +110,14 @@ fun AppScreen(explainHealth: Boolean = false) {
                     Screen.HealthConnectCheck -> HealthConnectCheckScreen()
                     Screen.HealthPermissions -> HealthPermissionsScreen()
                     Screen.PhoneSignals -> PhoneSignalsScreen()
+                    Screen.Settings -> SettingsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { SettingsViewModel(app.engine) }
+                            },
+                        ),
+                    )
                     Screen.Drafts -> DraftsScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,

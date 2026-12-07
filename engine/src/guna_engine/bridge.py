@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, food, pack
+from . import __version__, export, food, pack
 from .kinds import PayloadError
 from .pack import PackError
 from .store import (
@@ -390,6 +390,14 @@ def _pack_medicines(args: Args) -> Any:
 @op("pack.dishes")
 def _pack_dishes(args: Args) -> Any:
     return {"items": _store().profile_items("dishes")}
+
+
+# -- export ops -----------------------------------------------------------------
+
+
+@op("export.dump")
+def _export_dump(args: Args) -> Any:
+    return export.dump(_store(), _info({}))
 
 
 # -- envelope -------------------------------------------------------------------

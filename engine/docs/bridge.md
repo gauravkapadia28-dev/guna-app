@@ -48,4 +48,5 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.heartbeats` `{start, end}`: `{heartbeats: [{what, at, signals?}]}` with `at` in the range, oldest first.
 - `food.recent_items` `{}`: `{items: [...]}` the 50 most-used item strings of current food entries, most used first (ties: eaten most recently).
 - `pack.import` `{pack}`: imports a personal pack (the parsed JSON; ADR-001 §6). Returns `{added, updated, unchanged, by_section: {medicines, phase_history, dishes: {added, updated, unchanged}}}`. On any error nothing is imported and the response is `invalid_args` with `detail.field` naming the first bad field, for example `medicines[1].doses[0].amount`.
+- `export.dump` `{}`: `{format: "guna-export", format_version: 1, exported_at, engine, tables}`; `engine` is the `engine.info` answer and `tables` maps every table to all its rows as stored (retracted versions and unconfirmed drafts included). The result is his whole data in plain text: the app encrypts it before writing it (ADR-001 §4).
 - `pack.medicines`, `pack.dishes` `{}`: `{items: [...]}` the latest data of each item, in first-import order.
