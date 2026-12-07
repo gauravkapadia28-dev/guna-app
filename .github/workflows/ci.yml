@@ -92,6 +92,10 @@ jobs:
               echo "FAIL: the APK requests android.permission.INTERNET (hard rule 1)."
               exit 1
             fi
+            if grep -q 'android.permission.FOREGROUND_SERVICE' <<<"$perms"; then
+              echo "FAIL: the APK requests a foreground-service permission (ADR-004 section 5)."
+              exit 1
+            fi
             echo "signing key and permissions OK"
           } 2>&1 | tee -a ci.log
       - name: Upload debug APK

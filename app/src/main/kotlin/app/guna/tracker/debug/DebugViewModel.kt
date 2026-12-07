@@ -2,6 +2,7 @@ package app.guna.tracker.debug
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.guna.tracker.analysis.backlogLine
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineInfo
 import app.guna.tracker.engine.EngineResult
@@ -29,13 +30,19 @@ sealed interface DebugState {
     /** The engine could not start; nothing else in the app can work. */
     data class Blocked(val message: String) : DebugState
 
-    data class Ready(val info: EngineInfo, val entries: List<EntryRow>, val entriesError: String? = null) :
-        DebugState
+    data class Ready(
+        val info: EngineInfo,
+        val entries: List<EntryRow>,
+        val entriesError: String? = null,
+        /** The analysis backlog from the last background run (ADR-004 section 5). */
+        val analysis: String? = null,
+    ) : DebugState
 }
 
 class DebugViewModel(
     private val engine: Engine,
     private val startup: suspend () -> StartupState,
+    private val lastAnalysis: () -> String? = { null },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<DebugState>(DebugState.Loading)
     val state: StateFlow<DebugState> = mutableState.asStateFlow()
@@ -49,15 +56,16 @@ class DebugViewModel(
             is StartupState.Failed -> return DebugState.Blocked(started.message)
             is StartupState.Ready -> started.info
         }
+        val analysis = lastAnalysis()?.let { backlogLine(it) ?: "Last analysis report unreadable" }
         return when (val answer = engine.call("store.current")) {
             is EngineResult.Err ->
-                DebugState.Ready(info, emptyList(), "${answer.code}: ${answer.message}")
+                DebugState.Ready(info, emptyList(), "${answer.code}: ${answer.message}", analysis)
             is EngineResult.Ok -> {
                 val rows = latestEntries(answer.result)
                 if (rows == null) {
-                    DebugState.Ready(info, emptyList(), "store.current gave no entry list")
+                    DebugState.Ready(info, emptyList(), "store.current gave no entry list", analysis)
                 } else {
-                    DebugState.Ready(info, rows)
+                    DebugState.Ready(info, rows, analysis = analysis)
                 }
             }
         }
