@@ -452,6 +452,66 @@
       ]
     },
     {
+      "id": "low_signs",
+      "label": "Low signs",
+      "drafts_from": [],
+      "min_fields": 1,
+      "fields": [
+        {
+          "name": "fear",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "weakness",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "brooding",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "dejection",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "name": "tired_but_wired",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "exhausted yet unable to settle"
+        },
+        {
+          "name": "fog",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "mental fog"
+        },
+        {
+          "name": "slow_start",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "slow to get going this morning"
+        }
+      ]
+    },
+    {
       "id": "mind",
       "label": "Mind",
       "drafts_from": [],
