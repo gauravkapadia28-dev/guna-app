@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guna-app.local/schemas/personal_pack.schema.json",
+  "title": "Personal pack",
+  "description": "Schema for the personal pack imported on the phone (ADR-001 section 6). The real pack never enters the repo; the example is synthetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack_version", "created"],
+  "properties": {
+    "pack_version": {"const": 1},
+    "created": {"type": "string", "format": "date"},
+    "medicines": {"type": "array", "items": {"$ref": "#/$defs/medicine"}},
+    "phase_history": {"type": "array", "items": {"$ref": "#/$defs/phase_row"}},
+    "dishes": {"type": "array", "items": {"$ref": "#/$defs/dish"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$"},
+    "medicine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "classes"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "classes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"enum": ["stimulant", "beta_blocker", "antidepressant", "antipsychotic", "mood_stabiliser", "dopamine_agonist", "hypnotic", "anxiolytic", "supplement", "other"]}
+        },
+        "form": {"enum": ["tablet", "capsule", "liquid", "spray", "injection", "patch", "other"]},
+        "doses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["amount", "unit"],
+            "properties": {
+              "amount": {"type": "number", "exclusiveMinimum": 0},
+              "unit": {"type": "string"},
+              "usual_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+              "part_of_day": {"enum": ["morning", "midday", "evening", "night"]}
+            }
+          }
+        },
+        "curve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["onset_min", "peak_min", "duration_min"],
+          "properties": {
+            "onset_min": {"type": "integer", "minimum": 0},
+            "peak_min": {"type": "integer", "minimum": 0},
+            "duration_min": {"type": "integer", "minimum": 1}
+          }
+        },
+        "started": {"type": "string", "format": "date"},
+        "ended": {"type": "string", "format": "date"}
+      }
+    },
+    "phase_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "phase"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "start": {"type": "string", "format": "date"},
+        "end": {"type": "string", "format": "date"},
+        "phase": {"type": "integer", "minimum": -4, "maximum": 4},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "note": {"type": "string"}
+      }
+    },
+    "dish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "ingredients"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "ingredients": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item", "share"],
+            "properties": {
+              "item": {"type": "string"},
+              "share": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+            }
+          }
+        },
+        "processing": {
+          "type": "array",
+          "items": {"enum": ["boiled", "fried", "roasted", "fermented", "raw", "reheated", "packaged"]}
+        },
+        "tags": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

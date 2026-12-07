@@ -17,8 +17,9 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__
+from . import __version__, pack
 from .kinds import PayloadError
+from .pack import PackError
 from .store import (
     SCHEMA_VERSION,
     ConflictError,
@@ -284,6 +285,28 @@ def _history(args: Args) -> Any:
 @op("store.drafts")
 def _drafts(args: Args) -> Any:
     return {"entries": [entry_json(e) for e in _store().drafts()]}
+
+
+# -- pack ops -------------------------------------------------------------------
+
+
+@op("pack.import")
+def _pack_import(args: Args) -> Any:
+    data = _need(args, "pack", dict, "an object")
+    try:
+        return pack.import_pack(_store(), data)
+    except PackError as err:
+        raise _bad(err.message, err.path) from None
+
+
+@op("pack.medicines")
+def _pack_medicines(args: Args) -> Any:
+    return {"items": _store().profile_items("medicines")}
+
+
+@op("pack.dishes")
+def _pack_dishes(args: Args) -> Any:
+    return {"items": _store().profile_items("dishes")}
 
 
 # -- envelope -------------------------------------------------------------------

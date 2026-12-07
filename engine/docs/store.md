@@ -25,8 +25,17 @@ One row per version of an entry. Rows are never updated or deleted: triggers abo
 
 Instants are stored as `YYYY-MM-DDTHH:MM:SS.ffffffZ` so text order is time order. The database runs in WAL mode; the schema version is `PRAGMA user_version`, with forward-only migrations in `store/schema.py`. A database from a newer engine is refused.
 
+## Table `profile_items` (schema 2)
+
+Personal-pack items (ADR-001 §6). Append-only like `entry_versions`, with the same triggers. Columns: `section` (`medicines`, `phase_history`, `dishes`), `item_id`, `version` (1, 2, 3 ... per section and id), `data` (the item as JSON), `logged_at` (shares the monotonic clock with entries), `retracted` (always 0 for now). Medicines are profile data only: nothing changes, skips or retimes a medicine (G3).
+
+Import (`guna_engine.pack`) validates the whole pack against `personal_pack.schema.json`, also refusing repeated ids in a section and a phase row that ends before it starts, then writes in one transaction. Identical data is unchanged; different data is a new version; items missing from a later pack stay.
+
+Each phase-history row is also an entry: kind `phase_rating`, `source=import`, `backfilled=1`, `external_ref=pack:phase:<id>`, precision `part_of_day`. Pack dates have no zone, so they are read as UTC calendar days (`tz=Etc/UTC`), from 00:00 on `start` to the last microsecond of `end` (or of `start` if `end` is absent). The entry gets a new version only when a re-import changes the row's `phase`, `start` or `end`, so a note-only change doesn't overwrite a correction made in the app. `confidence` and `note` live in the profile item.
+
 ## API (`Store`)
 
+- `transaction()`, `put_profile_item(section, item_id, data)`, `profile_items(section)`, `profile_history(section, item_id)`: profile storage; see above.
 - `record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
 - `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
 - `retract(entry_id)`: new version with `retracted=1`. A retracted entry cannot be edited, so its `external_ref` can be reused.
