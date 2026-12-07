@@ -7,7 +7,7 @@ name = "guna_engine"
 version = "0.1.0"
 description = "On-device engine for the guna-dosa tracker"
 requires-python = ">=3.13"
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=1.26", "tzdata>=2026.6"]
 
 [project.optional-dependencies]
 # cryptography is only for testing tools/decrypt_export.py; the engine never imports it.

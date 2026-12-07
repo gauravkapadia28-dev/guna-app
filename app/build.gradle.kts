@@ -59,6 +59,7 @@ chaquopy {
         version = "3.13"
         pip {
             install("numpy==1.26.2")
+            install("tzdata==2026.6")
         }
     }
     sourceSets {

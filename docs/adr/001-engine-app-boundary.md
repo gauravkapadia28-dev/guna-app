@@ -62,6 +62,8 @@ Rules:
 - **The core never imports numpy.** `store`, `bridge`, `pack`, `kinds`, `safety` and `export` use the standard library only, so logging keeps working if numpy fails to load. Estimation modules (stage 2 on) import numpy lazily. `engine.info` reports `numpy: null` when it isn't importable.
 - Known issue: Chaquopy's numpy dependencies are not 16 KB-aligned (chaquo/chaquopy#1464). The target phone uses 4 KB pages, so this doesn't block us; revisit when official Android numpy wheels appear.
 
+> **Amendment (Dec 2026, #92 review).** The engine also depends on `tzdata`, a data-only package that `zoneinfo` falls back to when the system has no zone files, which is the case on Android. Core modules still import only the standard library: `tzdata` is never imported directly, only read by `zoneinfo`. It is installed on the phone through Chaquopy's `pip` block, pinned like numpy.
+
 ### 4. Encryption at rest
 
 - **Stage 1:** the database lives in credential-encrypted app storage. Android's file-based encryption protects it with a key bound to the lock screen, and other apps can't read it. Combined with no internet, `allowBackup="false"` and data extraction rules that exclude everything, nothing leaves the phone except an export he makes.
