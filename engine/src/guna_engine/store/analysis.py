@@ -14,7 +14,7 @@ import json
 import sqlite3
 import uuid
 from collections.abc import Callable, Sequence
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -272,8 +272,13 @@ class AnalysisWrites:
         return version
 
     def add_comparison_units(self, comparison_id: str, units: Sequence[ComparisonUnitIn]) -> None:
-        """Freeze drawn units, all or none. A ``unit_index`` can be drawn only once."""
-        with self.transaction():
+        """Freeze drawn units, all or none. A ``unit_index`` can be drawn only once.
+
+        Inside a caller's ``transaction()`` it joins that one (so a registration, its
+        first version and its units can land together); otherwise it opens its own.
+        """
+        own = not self._conn.in_transaction
+        with self.transaction() if own else nullcontext():
             taken = {u.unit_index for u in self.comparison_units(comparison_id)}
             drawn_at = fmt(self._now())
             for unit in units:

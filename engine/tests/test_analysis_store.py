@@ -172,6 +172,19 @@ def test_a_drawn_unit_index_is_refused_and_nothing_is_written(store, batch):
     assert [u.unit_index for u in store.comparison_units("c")] == [0]
 
 
+def test_units_join_an_open_transaction_all_or_none(store):
+    with store.transaction():
+        store.put_comparison("c", {"arms": ["a", "b"]}, "active")
+        store.add_comparison_units("c", [unit(0), unit(1, "b")])
+    assert [u.unit_index for u in store.comparison_units("c")] == [0, 1]
+    with pytest.raises(ValueError, match="already drawn"), store.transaction():
+        store.put_comparison("d", {"arms": ["a", "b"]}, "active")
+        store.add_comparison_units("d", [unit(0), unit(0)])
+    with pytest.raises(NotFoundError):
+        store.comparison("d")
+    assert store.comparison_units("d") == []
+
+
 def test_forecasts_round_trip_and_filter(store):
     one = forecast(store)
     two = forecast(store, target="t.two", method="n", mode="backtest", day=3)
