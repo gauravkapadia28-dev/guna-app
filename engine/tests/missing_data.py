@@ -16,6 +16,7 @@ from typing import Any
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.kriyakala import sanchaya_signs
+from guna_engine.quality_ledger import quality_reading
 from guna_engine.store import StoreView
 
 Tolerant = Callable[[StoreView, datetime, datetime], Any]
@@ -94,3 +95,11 @@ def accumulation_signs(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("body_signs", "mood_moment", "cravings")(accumulation_signs)
+
+
+def quality_ledger(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``quality_reading`` as read at the end of the range."""
+    return quality_reading(view, end)
+
+
+tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")(quality_ledger)

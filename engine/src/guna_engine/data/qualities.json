@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18 (the ten pairs of qualities)",
+  "axes": [
+    {
+      "id": "heavy_light",
+      "pole_a": {"sanskrit": "guru", "ascii": "guru", "english": "heavy"},
+      "pole_b": {"sanskrit": "laghu", "ascii": "laghu", "english": "light"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "cold_hot",
+      "pole_a": {"sanskrit": "śīta", "ascii": "shita", "english": "cold"},
+      "pole_b": {"sanskrit": "uṣṇa", "ascii": "ushna", "english": "hot"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "unctuous_dry",
+      "pole_a": {"sanskrit": "snigdha", "ascii": "snigdha", "english": "unctuous"},
+      "pole_b": {"sanskrit": "rūkṣa", "ascii": "ruksha", "english": "dry"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "slow_sharp",
+      "pole_a": {"sanskrit": "manda", "ascii": "manda", "english": "slow"},
+      "pole_b": {"sanskrit": "tīkṣṇa", "ascii": "tikshna", "english": "sharp"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "stable_mobile",
+      "pole_a": {"sanskrit": "sthira", "ascii": "sthira", "english": "stable"},
+      "pole_b": {"sanskrit": "sara or cala", "ascii": "sara", "english": "mobile"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "soft_hard",
+      "pole_a": {"sanskrit": "mṛdu", "ascii": "mridu", "english": "soft"},
+      "pole_b": {"sanskrit": "kaṭhina", "ascii": "kathina", "english": "hard"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "clear_slimy",
+      "pole_a": {"sanskrit": "viśada", "ascii": "vishada", "english": "clear"},
+      "pole_b": {"sanskrit": "picchila", "ascii": "picchila", "english": "slimy"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "smooth_rough",
+      "pole_a": {"sanskrit": "ślakṣṇa", "ascii": "shlakshna", "english": "smooth"},
+      "pole_b": {"sanskrit": "khara", "ascii": "khara", "english": "rough"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "subtle_gross",
+      "pole_a": {"sanskrit": "sūkṣma", "ascii": "sukshma", "english": "subtle"},
+      "pole_b": {"sanskrit": "sthūla", "ascii": "sthula", "english": "gross"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    },
+    {
+      "id": "liquid_dense",
+      "pole_a": {"sanskrit": "drava", "ascii": "drava", "english": "liquid"},
+      "pole_b": {"sanskrit": "sāndra", "ascii": "sandra", "english": "dense"},
+      "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18"
+    }
+  ]
+}
