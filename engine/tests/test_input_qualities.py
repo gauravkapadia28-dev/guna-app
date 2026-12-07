@@ -73,13 +73,17 @@ def test_portion_weights_are_exact(data: dict[str, Any]) -> None:
     assert data["portion_weights"] == {"small": 0.5, "usual": 1.0, "large": 1.5, "overfull": 2.0}
 
 
-def test_every_profile_axis_and_pole_exists(data: dict[str, Any], axes: dict[str, dict[str, Any]]) -> None:
+def test_every_profile_axis_and_pole_exists(
+    data: dict[str, Any], axes: dict[str, dict[str, Any]]
+) -> None:
     for item in data["inputs"]:
         for entry in item["profile"]:
             assert entry["axis"] in axes, f"{item['id']}: unknown axis {entry['axis']}"
             axis = axes[entry["axis"]]
             poles = {axis["pole_a"]["english"], axis["pole_b"]["english"]}
-            assert entry["pole"] in poles, f"{item['id']}: {entry['pole']} is not a pole of {entry['axis']}"
+            assert entry["pole"] in poles, (
+                f"{item['id']}: {entry['pole']} is not a pole of {entry['axis']}"
+            )
 
 
 def test_no_input_names_the_same_axis_twice(data: dict[str, Any]) -> None:
@@ -100,7 +104,9 @@ def test_every_kind_exists(data: dict[str, Any], kinds: dict[str, dict[str, Any]
         assert item["kind"] in kinds, f"{item['id']}: unknown kind {item['kind']}"
 
 
-def test_every_field_belongs_to_the_kind(data: dict[str, Any], kinds: dict[str, dict[str, Any]]) -> None:
+def test_every_field_belongs_to_the_kind(
+    data: dict[str, Any], kinds: dict[str, dict[str, Any]]
+) -> None:
     for item in data["inputs"]:
         fields = _fields_of(kinds[item["kind"]])
         when = item["when"]
@@ -111,7 +117,9 @@ def test_every_field_belongs_to_the_kind(data: dict[str, Any], kinds: dict[str, 
             assert amount["field"] in fields, f"{item['id']}: amount.field {amount['field']}"
 
 
-def test_when_values_are_possible_for_their_field(data: dict[str, Any], kinds: dict[str, dict[str, Any]]) -> None:
+def test_when_values_are_possible_for_their_field(
+    data: dict[str, Any], kinds: dict[str, dict[str, Any]]
+) -> None:
     for item in data["inputs"]:
         when = item["when"]
         if when is None:
@@ -147,5 +155,10 @@ def test_spot_checks(data: dict[str, Any]) -> None:
     by_id = {item["id"]: item for item in data["inputs"]}
     assert by_id["ac_air"]["profile"][0] == {"axis": "cold_hot", "pole": "cold", "strength": 1.0}
     assert {"axis": "unctuous_dry", "pole": "dry", "strength": 0.5} in by_id["ac_air"]["profile"]
-    assert {"axis": "stable_mobile", "pole": "mobile", "strength": 0.5} in by_id["ac_air"]["profile"]
-    assert by_id["late_night_awake"]["amount"] == {"type": "hours_awake_after", "local_time": "22:00"}
+    assert {"axis": "stable_mobile", "pole": "mobile", "strength": 0.5} in by_id["ac_air"][
+        "profile"
+    ]
+    assert by_id["late_night_awake"]["amount"] == {
+        "type": "hours_awake_after",
+        "local_time": "22:00",
+    }
