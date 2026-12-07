@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "source": "Caraka, Cikitsāsthāna 28.59 (Vāta provoked by depletion or by obstruction of its pathway)",
+  "lows": [
+    {
+      "id": "dhatu_kshaya",
+      "sanskrit": "dhātukṣaya",
+      "english": "depletion",
+      "classical_treatment": {
+        "text": "Nourishing oil, warmth and diet",
+        "source": "Caraka, Cikitsāsthāna 28.75–82",
+        "mapping": "classical"
+      },
+      "signs": [
+        {"id": "fear", "english": "fear", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
+        {"id": "weakness", "english": "weakness", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
+        {"id": "brooding", "english": "brooding", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
+        {"id": "dryness", "english": "dryness", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
+        {"id": "dejection", "english": "dejection", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
+        {"id": "tired_but_wired", "english": "tired but wired", "source": null, "mapping": "ours"}
+      ],
+      "correction_class": {
+        "id": "nourish_rest",
+        "english": "Nourish and rest",
+        "items": ["oil", "heavy warm food", "rest", "permission to indulge"],
+        "mapping": "ours"
+      },
+      "misread_cost": "Stimulation deepens it"
+    },
+    {
+      "id": "avarana",
+      "sanskrit": "āvaraṇa",
+      "english": "obstruction",
+      "classical_treatment": {
+        "text": "Clear the blockage and move Vāta downward",
+        "source": "Caraka, Cikitsāsthāna 28.85",
+        "mapping": "classical"
+      },
+      "signs": [
+        {"id": "heaviness", "english": "heaviness", "source": null, "mapping": "ours"},
+        {"id": "fog", "english": "mental fog", "source": null, "mapping": "ours"},
+        {"id": "oversleeping", "english": "oversleeping", "source": null, "mapping": "ours"},
+        {"id": "slow_start", "english": "a slow start to the day", "source": null, "mapping": "ours"}
+      ],
+      "correction_class": {
+        "id": "lighten_stimulate",
+        "english": "Lighten and stimulate",
+        "items": ["bright light", "movement", "lighter food", "no day sleep"],
+        "mapping": "ours"
+      },
+      "misread_cost": "Rest and heavy food deepen it"
+    }
+  ]
+}
