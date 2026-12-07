@@ -1,0 +1,1174 @@
+{
+  "version": 1,
+  "source": "Item profiles (ADR-005, #124) converted from data/classical/foods_ca_su_27.json (Caraka Saṃhitā, Sūtrasthāna 27). Qualities become guna, tastes become rasa, and an after-digestion phrase becomes vipāka. Hot and cold stay qualities, because no description names potency (vīrya) explicitly. A word qualified by 'slightly' has strength 0.5, every other strength is 1.0 (ours). Rock salt gains salty taste, since the text calls it the best of salts. Varieties don't map one-to-one onto today's foods; the source table's other notes and doṣa effects stay there.",
+  "items": [
+    {
+      "id": "shali_rice",
+      "english": "Śāli rice",
+      "sanskrit": "śāli",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.8–11",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            }
+          ]
+        },
+        "vipaka": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.8–11",
+          "mapping": "classical",
+          "value": "sweet"
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.8–11"
+        }
+      ]
+    },
+    {
+      "id": "shashtika_rice",
+      "english": "Ṣaṣṭika rice",
+      "sanskrit": "ṣaṣṭika",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.13",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.13",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.13"
+        }
+      ]
+    },
+    {
+      "id": "wheat",
+      "english": "Wheat",
+      "sanskrit": "godhūma",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.21",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "heavy",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.21",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.21"
+        }
+      ]
+    },
+    {
+      "id": "barley",
+      "english": "Barley",
+      "sanskrit": "yava",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.19",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "unctuous_dry",
+              "pole": "dry",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.19",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            },
+            {
+              "taste": "astringent",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.19"
+        }
+      ]
+    },
+    {
+      "id": "green_gram",
+      "english": "Green gram (mung)",
+      "sanskrit": "mudga",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.23",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "unctuous_dry",
+              "pole": "dry",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "light",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.23",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "astringent",
+              "strength": 1.0
+            },
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        },
+        "vipaka": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.23",
+          "mapping": "classical",
+          "value": "pungent"
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.23"
+        }
+      ]
+    },
+    {
+      "id": "black_gram",
+      "english": "Black gram (urad)",
+      "sanskrit": "māṣa",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.24",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "hot",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "heavy",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.24",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "black_gram"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.24"
+        }
+      ]
+    },
+    {
+      "id": "lentil",
+      "english": "Lentil",
+      "sanskrit": "masūra",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.28–29",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "heavy_light",
+              "pole": "light",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.28–29",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            },
+            {
+              "taste": "astringent",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.28–29"
+        }
+      ]
+    },
+    {
+      "id": "chickpea",
+      "english": "Chickpea",
+      "sanskrit": "caṇaka",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.28–29",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "heavy_light",
+              "pole": "light",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "dry",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.28–29",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            },
+            {
+              "taste": "astringent",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.28–29"
+        }
+      ]
+    },
+    {
+      "id": "cow_milk",
+      "english": "Cow's milk",
+      "sanskrit": "go-kṣīra",
+      "item_class": "drink",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.217–218",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "soft_hard",
+              "pole": "soft",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "heavy",
+              "strength": 1.0
+            },
+            {
+              "axis": "slow_sharp",
+              "pole": "slow",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.217–218",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "milk"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.217–218"
+        }
+      ]
+    },
+    {
+      "id": "curd",
+      "english": "Curd",
+      "sanskrit": "dadhi",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.225–228",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "hot",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            }
+          ]
+        },
+        "vipaka": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.225–228",
+          "mapping": "classical",
+          "value": "sour"
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "curd"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.225–228"
+        }
+      ]
+    },
+    {
+      "id": "ghee",
+      "english": "Ghee",
+      "sanskrit": "ghṛta",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.231–233",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.231–233",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "ghee"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.231–233"
+        }
+      ]
+    },
+    {
+      "id": "honey",
+      "english": "Honey",
+      "sanskrit": "madhu",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.245–248",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "heavy_light",
+              "pole": "heavy",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "dry",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.245–248",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "astringent",
+              "strength": 1.0
+            },
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "honey"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.245–248"
+        }
+      ]
+    },
+    {
+      "id": "dry_ginger",
+      "english": "Dry ginger",
+      "sanskrit": "śuṇṭhī",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.296",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "hot",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 0.5
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.296"
+        }
+      ]
+    },
+    {
+      "id": "asafoetida",
+      "english": "Asafoetida (hing)",
+      "sanskrit": "hiṅgu",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.299",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "cold_hot",
+              "pole": "hot",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "light",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.299",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "pungent",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.299"
+        }
+      ]
+    },
+    {
+      "id": "black_pepper",
+      "english": "Black pepper",
+      "sanskrit": "marica",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.298",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "heavy_light",
+              "pole": "light",
+              "strength": 1.0
+            },
+            {
+              "axis": "unctuous_dry",
+              "pole": "dry",
+              "strength": 1.0
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.298"
+        }
+      ]
+    },
+    {
+      "id": "rock_salt",
+      "english": "Rock salt",
+      "sanskrit": "saindhava",
+      "item_class": "food",
+      "properties": {
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.300",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "salty",
+              "strength": 1.0
+            },
+            {
+              "taste": "sweet",
+              "strength": 0.5
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "salt"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.300"
+        }
+      ]
+    },
+    {
+      "id": "banana",
+      "english": "Banana",
+      "sanskrit": "kadalī",
+      "item_class": "food",
+      "properties": {
+        "guna": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.143",
+          "mapping": "classical",
+          "profile": [
+            {
+              "axis": "unctuous_dry",
+              "pole": "unctuous",
+              "strength": 1.0
+            },
+            {
+              "axis": "cold_hot",
+              "pole": "cold",
+              "strength": 1.0
+            },
+            {
+              "axis": "heavy_light",
+              "pole": "heavy",
+              "strength": 1.0
+            }
+          ]
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.143",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            },
+            {
+              "taste": "astringent",
+              "strength": 0.5
+            }
+          ]
+        }
+      },
+      "dominant_property": null,
+      "fade": {
+        "taste": {
+          "basis": "wide_default",
+          "median_hours": 3,
+          "low_hours": 0.75,
+          "high_hours": 12,
+          "source": "ADR-005 §5 class default"
+        },
+        "potency": {
+          "basis": "wide_default",
+          "median_hours": 24,
+          "low_hours": 6.0,
+          "high_hours": 96,
+          "source": "ADR-005 §5 class default"
+        },
+        "post_digestive": {
+          "basis": "wide_default",
+          "median_hours": 48,
+          "low_hours": 12.0,
+          "high_hours": 192,
+          "source": "ADR-005 §5 class default"
+        }
+      },
+      "ingredient_tags": [
+        "banana"
+      ],
+      "source_kind": "classical",
+      "sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 27",
+          "verse": "27.143"
+        }
+      ]
+    }
+  ]
+}
