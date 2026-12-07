@@ -18,6 +18,8 @@ from importlib import resources
 from typing import Any
 
 from . import __version__, backup, comparisons, comparisons_analysis, export, food, pack
+from .analysis import ledger as analysis_ledger
+from .analysis import rotation
 from .comparisons import SpecError
 from .kinds import PayloadError
 from .pack import PackError
@@ -493,6 +495,35 @@ def _comparison_result(args: Args) -> Any:
         for index, outcome in enumerate(result.outcomes)
     ]
     return {"result": result.to_json(), "plain_words": words}
+
+
+# -- analysis ops -----------------------------------------------------------------
+
+
+def _now_arg(args: Args) -> datetime:
+    now = args.get("now")
+    return datetime.now(UTC) if now is None else _instant(now, "now")
+
+
+@op("analysis.ledger")
+def _analysis_ledger(args: Args) -> Any:
+    return {"methods": rotation.summary(_store(), _now_arg(args))}
+
+
+@op("analysis.forecast_today")
+def _analysis_forecast_today(args: Args) -> Any:
+    found = analysis_ledger.ensemble_today(_store(), _now_arg(args))
+    return {
+        "forecasts": [
+            {
+                **f,
+                "origin": _iso(f["origin"]),
+                "window_start": _iso(f["window_start"]),
+                "window_end": _iso(f["window_end"]),
+            }
+            for f in found
+        ]
+    }
 
 
 # -- export ops -----------------------------------------------------------------

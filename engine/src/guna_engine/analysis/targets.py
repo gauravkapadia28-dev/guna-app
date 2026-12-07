@@ -102,13 +102,15 @@ def _aware(moment: datetime) -> datetime:
     return moment
 
 
-def local_zone(view: StoreView, before: datetime) -> tzinfo:
+def local_zone(view: StoreView, before: datetime, kind: str | None = None) -> tzinfo:
     """The zone of his latest entry that occurred before ``before``; UTC if none.
 
-    A zone the phone can't load (no tz database yet) also falls back to UTC.
+    ``kind`` limits the search to one entry kind, which is much cheaper than reading
+    every passive sample. A zone the phone can't load (no tz database yet) falls back
+    to UTC.
     """
     _aware(before)
-    recent = view.current(None, before - timedelta(days=HISTORY_DAYS), before)
+    recent = view.current(kind, before - timedelta(days=HISTORY_DAYS), before)
     recent = [e for e in recent if e.occurred_start <= before]
     if not recent:
         return UTC
@@ -233,7 +235,7 @@ def history(view: StoreView, tgt: Target, origin: datetime, days: int = HISTORY_
     ``view`` should already be frozen at the origin (``store.as_of(origin)``), so only
     what had been logged by then is read.
     """
-    zone = local_zone(view, origin)
+    zone = local_zone(view, origin, tgt.kind)
     first = origin_day(origin, zone) - timedelta(days=days)
     span_start = day_window(tgt, first, zone)[0]
     entries = view.current(tgt.kind, span_start, origin)

@@ -8,6 +8,10 @@
   corrections count. A changed observation adds a new score row; old rows stay. A
   window with nothing known stays unscored, never scored as a miss (ADR-003).
 - ``backtest`` replays daily origins for one method with ``mode="backtest"``.
+- After the methods, ``make_forecasts`` records the ``ensemble``: the weighted mixture of
+  the active methods' forecasts (``rotation.current_weights``). It is scored like any
+  method but never takes part in the weights (ADR-004 §3).
+- Retired methods forecast once a week, so they can earn their way back (#79).
 
 Standard library only: this module must not import numpy (ADR-001 §3).
 """
@@ -22,9 +26,12 @@ from .. import __version__ as ENGINE_VERSION
 from ..store import Store
 from . import scoring
 from .methods import Method, get_method, methods
-from .targets import Target, observe, target
+from .rotation import ENSEMBLE, current_weights
+from .targets import DAY_START, Target, local_zone, observe, origin_day, target
 
 MODES = ("prospective", "backtest")
+ENSEMBLE_VERSION = "1"
+RETIRED_EVERY = timedelta(days=7)
 _TINY = timedelta(microseconds=1)
 
 
@@ -43,7 +50,30 @@ def _existing(store: Store, origin: datetime, mode: str) -> set[tuple[str, str, 
     }
 
 
-def _forecast_at(store: Store, origin: datetime, mode: str, roster: Iterable[Method]) -> list[str]:
+def _resting(store: Store, origin: datetime) -> set[tuple[str, str, str]]:
+    """Retired (method, version, target) that already forecast in the week before origin."""
+    found = set()
+    for state in store.latest_method_states():
+        if state.state != "retired":
+            continue
+        recent = [
+            f
+            for f in store.forecasts(target=state.target, method=state.method, mode="prospective")
+            if f.method_version == state.method_version
+            and origin - RETIRED_EVERY < f.origin <= origin
+        ]
+        if recent:
+            found.add((state.method, state.method_version, state.target))
+    return found
+
+
+def _forecast_at(
+    store: Store,
+    origin: datetime,
+    mode: str,
+    roster: Iterable[Method],
+    with_ensemble: bool = False,
+) -> list[str]:
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     _aware(origin)
@@ -52,11 +82,13 @@ def _forecast_at(store: Store, origin: datetime, mode: str, roster: Iterable[Met
         raise ValueError("an origin can't be in the future")
     view = store.as_of(origin)
     done = _existing(store, origin, mode)
+    resting = _resting(store, origin) if mode == "prospective" else set()
     made: list[str] = []
     with store.transaction():
         for method in roster:
             for target_id in method.targets:
-                if (method.name, method.version, target_id) in done:
+                key = (method.name, method.version, target_id)
+                if key in done or key in resting:
                     continue
                 result = method.forecast(view, origin, target(target_id))
                 # A prospective forecast must exist before its window opens.
@@ -75,6 +107,8 @@ def _forecast_at(store: Store, origin: datetime, mode: str, roster: Iterable[Met
                         result.input_report.to_json(),
                     )
                 )
+        if with_ensemble:
+            made += _ensemble(store, origin, mode, now)
     return made
 
 
@@ -85,7 +119,7 @@ def make_forecasts(store: Store, origin: datetime, mode: str = "prospective") ->
     skipped. A prospective forecast whose window has already opened is not made: that
     would be a backtest, which ``backtest`` labels as one.
     """
-    return _forecast_at(store, origin, mode, methods())
+    return _forecast_at(store, origin, mode, methods(), with_ensemble=True)
 
 
 def backtest(store: Store, method: Method | str, start: datetime, end: datetime) -> list[str]:
@@ -105,6 +139,85 @@ def backtest(store: Store, method: Method | str, start: datetime, end: datetime)
     return made
 
 
+def _combine(tgt: Target, parts: list[tuple[float, dict[str, Any]]]) -> dict[str, Any]:
+    """The weighted mixture (gaussian) or average (categorical) of component forecasts."""
+    if tgt.dist == "categorical":
+        probs = dict.fromkeys(tgt.labels, 0.0)
+        for w, dist in parts:
+            for label, p in dist["probs"].items():
+                probs[label] = probs.get(label, 0.0) + w * p
+        return {"type": "categorical", "probs": probs}
+    components = [{"w": w, "mu": d["mu"], "sigma": d["sigma"]} for w, d in parts]
+    return {"type": "mixture", "components": components}
+
+
+def _ensemble_report(parts: list[tuple[float, dict[str, Any]]]) -> dict[str, Any]:
+    """The heaviest component's report, with confidence averaged by weight."""
+    heaviest = max(parts, key=lambda p: p[0])[1]
+    confidence = sum(w * r["confidence"] for w, r in parts)
+    basis = "data" if any(r["basis"] == "data" for _, r in parts) else "prior"
+    return {**heaviest, "confidence": min(max(confidence, 0.0), 1.0), "basis": basis}
+
+
+def _ensemble(store: Store, origin: datetime, mode: str, now: datetime) -> list[str]:
+    """Record the ensemble for each target at ``origin`` from the stored component forecasts."""
+    registered = {m.name: m.version for m in methods()}
+    at_origin = [f for f in store.forecasts(mode=mode) if f.origin == origin]
+    made: list[str] = []
+    for tgt_id in sorted({f.target for f in at_origin}):
+        tgt = target(tgt_id)
+        if any(f.method == ENSEMBLE and f.target == tgt_id for f in at_origin):
+            continue
+        weights = current_weights(store, tgt_id)
+        chosen = {
+            f.method: f
+            for f in at_origin
+            if f.target == tgt_id
+            and f.method in weights
+            and registered.get(f.method) == f.method_version
+        }
+        if not chosen:
+            continue
+        total = sum(weights[m] for m in chosen)
+        parts = [(weights[m] / total, f) for m, f in sorted(chosen.items())]
+        first = parts[0][1]
+        if mode == "prospective" and first.window_start <= now:
+            continue
+        made.append(
+            store.put_forecast(
+                ENSEMBLE,
+                ENSEMBLE_VERSION,
+                tgt_id,
+                first.window_start,
+                first.window_end,
+                origin,
+                mode,
+                _combine(tgt, [(w, f.distribution) for w, f in parts]),
+                _ensemble_report([(w, f.input_report) for w, f in parts]),
+            )
+        )
+    return made
+
+
+def ensemble_today(store: Store, now: datetime) -> list[dict[str, Any]]:
+    """The ensemble forecast of each target at today's origin (04:00 local), as stored."""
+    zone = local_zone(store, now)
+    day = origin_day(now, zone)
+    origin = datetime.combine(day, DAY_START, zone)
+    found = [f for f in store.forecasts(method=ENSEMBLE, mode="prospective") if f.origin == origin]
+    return [
+        {
+            "target": f.target,
+            "origin": f.origin,
+            "window_start": f.window_start,
+            "window_end": f.window_end,
+            "distribution": f.distribution,
+            "input_report": f.input_report,
+        }
+        for f in found
+    ]
+
+
 def _scores(tgt: Target, distribution: dict[str, Any], observed: float | str) -> dict[str, Any]:
     if distribution["type"] == "gaussian":
         mu, sigma, y = distribution["mu"], distribution["sigma"], float(observed)
@@ -113,6 +226,8 @@ def _scores(tgt: Target, distribution: dict[str, Any], observed: float | str) ->
             "crps": scoring.gaussian_crps(mu, sigma, y),
             "pit": scoring.gaussian_pit(mu, sigma, y),
         }
+    if distribution["type"] == "mixture":
+        return {"log_score": scoring.mixture_log_score(distribution["components"], float(observed))}
     if distribution["type"] == "categorical":
         return {"log_score": scoring.categorical_log_score(distribution["probs"], str(observed))}
     raise ValueError(f"unknown distribution type {distribution['type']!r} for {tgt.id}")

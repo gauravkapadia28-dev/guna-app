@@ -7,7 +7,7 @@ scoring rules, prediction and estimation, JASA 102:359-378.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 _SQRT2 = math.sqrt(2.0)
 _SQRT_PI = math.sqrt(math.pi)
@@ -81,3 +81,23 @@ def categorical_log_score(probs: Mapping[str, float], y: str) -> float:
     if abs(total - 1.0) > _SUM_TOL:
         raise ValueError("probabilities must sum to 1")
     return math.log(max(probs.get(y, 0.0), _P_FLOOR))
+
+
+def mixture_log_score(components: Sequence[Mapping[str, float]], y: float) -> float:
+    """Log density of y under a Gaussian mixture ``[{w, mu, sigma}, ...]`` (Gneiting & Raftery 2007).
+
+    Computed in log space (log-sum-exp), so far-off components never underflow to log(0).
+    Weights must be non-negative and sum to 1.
+    """
+    if not components:
+        raise ValueError("a mixture needs at least one component")
+    weights = [c["w"] for c in components]
+    if any(not math.isfinite(w) or w < 0 for w in weights) or abs(sum(weights) - 1.0) > _SUM_TOL:
+        raise ValueError("mixture weights must be non-negative and sum to 1")
+    terms = [
+        math.log(c["w"]) + gaussian_log_score(c["mu"], c["sigma"], y)
+        for c in components
+        if c["w"] > 0
+    ]
+    top = max(terms)
+    return top + math.log(sum(math.exp(t - top) for t in terms))

@@ -149,6 +149,20 @@ def _unit(row: tuple[Any, ...]) -> ComparisonUnit:
     )
 
 
+def _score(row: tuple[Any, ...]) -> ForecastScore:
+    return ForecastScore(
+        forecast_id=row[0],
+        observed=json.loads(row[1]),
+        log_score=row[2],
+        crps=row[3],
+        brier=row[4],
+        pit=row[5],
+        engine_version=row[6],
+        computed_at=parse(row[7]),
+        stale=bool(row[8]),
+    )
+
+
 def _forecast(row: tuple[Any, ...]) -> Forecast:
     return Forecast(
         forecast_id=row[0],
@@ -374,19 +388,15 @@ class AnalysisWrites:
             " ORDER BY row_id DESC LIMIT 1",
             (forecast_id,),
         ).fetchone()
-        if row is None:
-            return None
-        return ForecastScore(
-            forecast_id=row[0],
-            observed=json.loads(row[1]),
-            log_score=row[2],
-            crps=row[3],
-            brier=row[4],
-            pit=row[5],
-            engine_version=row[6],
-            computed_at=parse(row[7]),
-            stale=bool(row[8]),
+        return None if row is None else _score(row)
+
+    def latest_scores(self) -> dict[str, ForecastScore]:
+        """The newest score of every scored forecast, by ``forecast_id``."""
+        rows = self._conn.execute(
+            f"SELECT {_SCORE} FROM forecast_scores WHERE row_id IN"
+            " (SELECT MAX(row_id) FROM forecast_scores GROUP BY forecast_id)"
         )
+        return {r[0]: _score(r) for r in rows}
 
     def put_method_state(
         self,

@@ -69,7 +69,7 @@ class _Baseline:
             report = replace(report, basis="prior")
         else:
             distribution = self._distribution(target, past)
-        start, end = window_for(target, origin, local_zone(view, origin))
+        start, end = window_for(target, origin, local_zone(view, origin, target.kind))
         return Forecast(
             self.name, self.version, target.id, start, end, origin, distribution, report
         )
