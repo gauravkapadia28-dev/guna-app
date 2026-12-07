@@ -623,6 +623,25 @@ class Store(StoreView):
             for what, at, signals in rows
         ]
 
+    # -- export (ADR-001 §6) ------------------------------------------------------
+
+    def dump_tables(self) -> dict[str, list[dict[str, Any]]]:
+        """Every row of every table, in insertion order, keyed by table name."""
+        names = [
+            r[0]
+            for r in self._conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+                " AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name"
+            )
+        ]
+        tables: dict[str, list[dict[str, Any]]] = {}
+        for name in names:
+            quoted = name.replace('"', '""')
+            cursor = self._conn.execute(f'SELECT * FROM "{quoted}" ORDER BY rowid')
+            columns = [d[0] for d in cursor.description]
+            tables[name] = [dict(zip(columns, row, strict=True)) for row in cursor]
+        return tables
+
     # -- time travel and recomputation -----------------------------------------
 
     def as_of(self, logged_before: datetime) -> StoreView:

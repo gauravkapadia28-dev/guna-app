@@ -10,7 +10,8 @@ requires-python = ">=3.13"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+# cryptography is only for testing tools/decrypt_export.py; the engine never imports it.
+dev = ["pytest", "ruff", "cryptography"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
