@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Doṣa clock reference data (Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.8)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "order", "order_mapping", "split", "split_mapping", "cycles"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string"},
+    "order": {"const": ["kapha", "pitta", "vata"]},
+    "order_mapping": {"const": "classical"},
+    "split": {"const": "equal_thirds"},
+    "split_mapping": {"const": "ours"},
+    "cycles": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "english"],
+        "properties": {
+          "id": {"enum": ["day", "night", "digestion", "life"]},
+          "english": {"type": "string"}
+        }
+      }
+    }
+  }
+}
