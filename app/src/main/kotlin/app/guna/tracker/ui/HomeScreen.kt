@@ -3,10 +3,11 @@ package app.guna.tracker.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -29,6 +30,7 @@ import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
 import app.guna.tracker.entry.ONE_TAP_KINDS
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
     val state by model.state.collectAsState()
@@ -46,6 +48,11 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
                 Column(Modifier.padding(top = 16.dp)) {
                     Text("Log", style = MaterialTheme.typography.headlineSmall)
                     current.message?.let { Text(it) }
+                    if (current.draftCount > 0) {
+                        TextButton(onClick = { open(Screen.Drafts) }) {
+                            Text("Drafts (${current.draftCount})")
+                        }
+                    }
                 }
             }
             items(current.tiles) { tile ->
@@ -79,7 +86,9 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Row {
+                FlowRow {
+                    TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
+                    TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
                     TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
                     TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
                 }

@@ -63,6 +63,8 @@ class Entry:
     confirmed: bool
     backfilled: bool
     external_ref: str | None
+    #: The source record's last-modified time, set only on versions a collector wrote.
+    source_modified_at: datetime | None = None
 
 
 def _fmt(moment: datetime) -> str:
@@ -76,12 +78,15 @@ def _parse(text: str) -> datetime:
     return datetime.strptime(text, _TS_FORMAT).replace(tzinfo=UTC)
 
 
-def _range(occurred: Occurred, precision: str) -> tuple[datetime, datetime]:
+def _range(occurred: Occurred, precision: str, measured: bool = False) -> tuple[datetime, datetime]:
     """Turn ``occurred`` into a validated (start, end) range for ``precision``.
 
     A single datetime is a point for ``exact`` and is centred (+/- 15 minutes) for
     ``within_30min``. ``part_of_day`` needs an explicit (start, end) range, which the
     app works out in the phone's local time.
+
+    ``measured`` marks a sensed interval (a ``passive`` or ``draft`` entry), whose
+    ``exact`` time may be a range: a sleep or a step count has an exact start and end.
     """
     if precision not in PRECISIONS:
         raise ValueError(f"precision must be one of {PRECISIONS}")
@@ -97,7 +102,7 @@ def _range(occurred: Occurred, precision: str) -> tuple[datetime, datetime]:
     _fmt(end)
     if end < start:
         raise ValueError("occurred end is before start")
-    if precision == "exact" and start != end:
+    if precision == "exact" and start != end and not measured:
         raise ValueError("an exact time is a single instant")
     if precision == "within_30min" and end - start > timedelta(minutes=30):
         raise ValueError("within_30min spans at most 30 minutes")
@@ -112,7 +117,8 @@ def _check_tz(tz: str) -> str:
 
 _COLUMNS = (
     "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
-    "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref"
+    "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+    "source_modified_at"
 )
 
 
@@ -133,6 +139,7 @@ def _entry(row: sqlite3.Row | tuple[Any, ...]) -> Entry:
         confirmed=bool(row[12]),
         backfilled=bool(row[13]),
         external_ref=row[14],
+        source_modified_at=None if row[15] is None else _parse(row[15]),
     )
 
 
@@ -272,7 +279,7 @@ class Store(StoreView):
 
     def _append(self, entry: Entry) -> Entry:
         self._conn.execute(
-            f"INSERT INTO entry_versions ({_COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            f"INSERT INTO entry_versions ({_COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 entry.entry_id,
                 entry.version,
@@ -289,6 +296,7 @@ class Store(StoreView):
                 int(entry.confirmed),
                 int(entry.backfilled),
                 entry.external_ref,
+                None if entry.source_modified_at is None else _fmt(entry.source_modified_at),
             ),
         )
         return entry
@@ -347,10 +355,11 @@ class Store(StoreView):
             raise ValueError(f"cannot edit {sorted(unknown)}; editable: {list(EDITABLE)}")
         prev = self._live(entry_id)
         precision = changes.get("precision", prev.precision)
+        measured = prev.source in ("passive", "draft")
         if "occurred" in changes:
-            start, end = _range(changes["occurred"], precision)
+            start, end = _range(changes["occurred"], precision, measured)
         elif "precision" in changes:
-            start, end = _range((prev.occurred_start, prev.occurred_end), precision)
+            start, end = _range((prev.occurred_start, prev.occurred_end), precision, measured)
         else:
             start, end = prev.occurred_start, prev.occurred_end
         payload = changes.get("payload", prev.payload)
@@ -365,6 +374,7 @@ class Store(StoreView):
             precision=precision,
             tz=_check_tz(changes["tz"]) if "tz" in changes else prev.tz,
             logged_at=self._now(),
+            source_modified_at=None,
         )
         return self._append(new)
 
@@ -378,6 +388,7 @@ class Store(StoreView):
                 supersedes=prev.version,
                 retracted=True,
                 logged_at=self._now(),
+                source_modified_at=None,
             )
         )
 
@@ -393,8 +404,121 @@ class Store(StoreView):
                 supersedes=prev.version,
                 confirmed=True,
                 logged_at=self._now(),
+                source_modified_at=None,
             )
         )
+
+    # -- collectors and drafts (ADR-001 §5, ADR-003 §7) -----------------------
+
+    def record_passive(
+        self,
+        kind: str,
+        payload: dict[str, Any],
+        occurred: Occurred,
+        external_ref: str,
+        modified_at: datetime,
+        tz: str,
+        source: str = "passive",
+    ) -> tuple[str, Entry]:
+        """Mirror one source record. Returns ``(status, latest version)``.
+
+        ``added``: the ref was never seen. ``updated``: the source record is newer and
+        its payload or time differs. ``unchanged``: anything else, including every ref
+        he has since edited, confirmed or dismissed, so his values are never overwritten
+        and a dismissed draft never comes back. ``source`` is ``passive`` for a
+        measurement (a kind in ``PASSIVE_KINDS``) or ``draft`` for a detected event.
+        """
+        if source not in ("passive", "draft"):
+            raise ValueError("source must be passive or draft")
+        if (source == "passive") != (kind in PASSIVE_KINDS):
+            raise ValueError(f"{kind} cannot be recorded as {source}")
+        if not external_ref:
+            raise ValueError("external_ref is required")
+        _fmt(modified_at)
+        start, end = _range(occurred, "exact", measured=True)
+        row = self._conn.execute(
+            f"SELECT {_COLUMNS} FROM entry_versions WHERE external_ref = ?"
+            " ORDER BY row_id DESC LIMIT 1",
+            (external_ref,),
+        ).fetchone()
+        prev = None if row is None else _entry(row)
+        if prev is not None and (
+            prev.retracted
+            or prev.source_modified_at is None
+            or modified_at <= prev.source_modified_at
+            or (prev.payload, prev.occurred_start, prev.occurred_end) == (payload, start, end)
+        ):
+            return "unchanged", prev
+        self._check_payload(kind, payload, source)
+        entry = Entry(
+            entry_id=uuid.uuid4().hex if prev is None else prev.entry_id,
+            version=1 if prev is None else prev.version + 1,
+            kind=kind,
+            payload=dict(payload),
+            occurred_start=start,
+            occurred_end=end,
+            precision="exact",
+            tz=_check_tz(tz),
+            logged_at=self._now(),
+            supersedes=None if prev is None else prev.version,
+            retracted=False,
+            source=source,
+            confirmed=source == "passive",
+            backfilled=False,
+            external_ref=external_ref,
+            source_modified_at=modified_at.astimezone(UTC),
+        )
+        return ("added" if prev is None else "updated"), self._append(entry)
+
+    def retract_external(self, external_ref: str, keep: tuple[str, ...] = ()) -> int:
+        """Retract what a deleted source record left behind. Returns how many entries.
+
+        Covers the ref itself and its parts (``<ref>:<part>``, for a record split into
+        time buckets), except those in ``keep``. A draft he has confirmed is his entry
+        and stays.
+        """
+        if not external_ref:
+            raise ValueError("external_ref is required")
+        rows = self._conn.execute(
+            f"SELECT {_COLUMNS} FROM entry_versions v WHERE"
+            " (external_ref = ? OR (external_ref >= ? AND external_ref < ?))"
+            " AND version = (SELECT MAX(version) FROM entry_versions"
+            " WHERE entry_id = v.entry_id) AND retracted = 0",
+            (external_ref, external_ref + ":", external_ref + ";"),
+        ).fetchall()
+        count = 0
+        for entry in map(_entry, rows):
+            if entry.external_ref in keep or (entry.source == "draft" and entry.confirmed):
+                continue
+            self.retract(entry.entry_id)
+            count += 1
+        return count
+
+    def draft_duplicates(self) -> dict[str, list[Entry]]:
+        """For each draft, the live confirmed entries of its kind that overlap it."""
+        found = {
+            draft.entry_id: self.current(draft.kind, draft.occurred_start, draft.occurred_end)
+            for draft in self.drafts()
+        }
+        return {draft_id: entries for draft_id, entries in found.items() if entries}
+
+    def merge_draft(self, draft_id: str, entry_id: str) -> Entry:
+        """Give his entry the payload fields it lacks from a draft, then dismiss the draft.
+
+        His values and time are never overwritten. Returns the entry's latest version.
+        """
+        with self.transaction():
+            draft = self._live(draft_id)
+            if draft.source != "draft" or draft.confirmed:
+                raise ConflictError(f"entry {draft_id} is not an unconfirmed draft")
+            target = self._live(entry_id)
+            if not target.confirmed or target.kind != draft.kind:
+                raise ConflictError(f"entry {entry_id} cannot take this draft")
+            extra = {k: v for k, v in draft.payload.items() if k not in target.payload}
+            if extra:
+                target = self.edit(entry_id, {"payload": {**target.payload, **extra}})
+            self.retract(draft_id)
+        return target
 
     # -- profile items (ADR-001 §6) --------------------------------------------
 

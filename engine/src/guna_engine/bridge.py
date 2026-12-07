@@ -268,11 +268,14 @@ def _current(args: Args) -> Any:
     kind = _opt(args, "kind", str, "a string")
     start = args.get("start")
     end = args.get("end")
+    exclude_passive = _opt(args, "exclude_passive", bool, "a boolean")
     entries = _store().current(
         kind,
         None if start is None else _instant(start, "start"),
         None if end is None else _instant(end, "end"),
     )
+    if exclude_passive:
+        entries = [e for e in entries if e.source != "passive"]
     return {"entries": [entry_json(e) for e in entries]}
 
 
@@ -285,6 +288,51 @@ def _history(args: Args) -> Any:
 @op("store.drafts")
 def _drafts(args: Args) -> Any:
     return {"entries": [entry_json(e) for e in _store().drafts()]}
+
+
+@op("store.record_passive")
+def _record_passive(args: Args) -> Any:
+    kind = _need(args, "kind", str, "a string")
+    payload = _need(args, "payload", dict, "an object")
+    external_ref = _need(args, "external_ref", str, "a string")
+    source = _opt(args, "source", str, "a string") or "passive"
+    (start, end), _, tz = _occurred(args.get("occurred"), "occurred")
+    if tz is None:
+        raise _bad("tz is required", "occurred.tz")
+    status, entry = _store().record_passive(
+        kind,
+        payload,
+        (start, end),
+        external_ref,
+        _instant(args.get("modified_at"), "modified_at"),
+        tz,
+        source=source,
+    )
+    return {"status": status, "entry_id": entry.entry_id, "version": entry.version}
+
+
+@op("store.retract_external")
+def _retract_external(args: Args) -> Any:
+    external_ref = _need(args, "external_ref", str, "a string")
+    keep = _opt(args, "keep", list, "a list of strings") or []
+    if not all(isinstance(k, str) for k in keep):
+        raise _bad("keep must be a list of strings", "keep")
+    return {"retracted": _store().retract_external(external_ref, tuple(keep))}
+
+
+@op("store.draft_duplicates")
+def _draft_duplicates(args: Args) -> Any:
+    found = _store().draft_duplicates()
+    return {"duplicates": {k: [entry_json(e) for e in v] for k, v in found.items()}}
+
+
+@op("store.merge_draft")
+def _merge_draft(args: Args) -> Any:
+    return entry_json(
+        _store().merge_draft(
+            _need(args, "draft_id", str, "a string"), _need(args, "entry_id", str, "a string")
+        )
+    )
 
 
 # -- food ops -------------------------------------------------------------------

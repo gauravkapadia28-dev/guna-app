@@ -1,0 +1,147 @@
+package app.guna.tracker.health
+
+import android.content.Context
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.changes.DeletionChange
+import androidx.health.connect.client.changes.UpsertionChange
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SexualActivityRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.ChangesTokenRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import java.time.Instant
+import kotlin.reflect.KClass
+
+/** Lets the collector read while the app is closed. */
+const val BACKGROUND_READ = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+
+private fun recordType(signal: Signal): KClass<out Record> = when (signal) {
+    Signal.SLEEP -> SleepSessionRecord::class
+    Signal.EXERCISE -> ExerciseSessionRecord::class
+    Signal.SEXUAL_ACTIVITY -> SexualActivityRecord::class
+    Signal.STEPS -> StepsRecord::class
+    Signal.HEART_RATE -> HeartRateRecord::class
+    Signal.HRV -> HeartRateVariabilityRmssdRecord::class
+    Signal.SKIN_TEMP -> SkinTemperatureRecord::class
+}
+
+fun readPermission(signal: Signal): String = HealthPermission.getReadPermission(recordType(signal))
+
+/** Every permission the app asks for; each one may be refused. */
+val COLLECTOR_PERMISSIONS: Set<String> = Signal.entries.map { readPermission(it) }.toSet() + BACKGROUND_READ
+
+private fun exerciseType(type: Int): ExerciseType = when (type) {
+    ExerciseSessionRecord.EXERCISE_TYPE_WALKING,
+    ExerciseSessionRecord.EXERCISE_TYPE_HIKING,
+    -> ExerciseType.WALK
+    ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+    ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL,
+    -> ExerciseType.RUN
+    ExerciseSessionRecord.EXERCISE_TYPE_BIKING,
+    ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
+    -> ExerciseType.CYCLE
+    ExerciseSessionRecord.EXERCISE_TYPE_YOGA -> ExerciseType.YOGA
+    ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+    ExerciseSessionRecord.EXERCISE_TYPE_WEIGHTLIFTING,
+    -> ExerciseType.STRENGTH
+    ExerciseSessionRecord.EXERCISE_TYPE_BADMINTON,
+    ExerciseSessionRecord.EXERCISE_TYPE_BASEBALL,
+    ExerciseSessionRecord.EXERCISE_TYPE_BASKETBALL,
+    ExerciseSessionRecord.EXERCISE_TYPE_CRICKET,
+    ExerciseSessionRecord.EXERCISE_TYPE_FOOTBALL_AMERICAN,
+    ExerciseSessionRecord.EXERCISE_TYPE_GOLF,
+    ExerciseSessionRecord.EXERCISE_TYPE_SOCCER,
+    ExerciseSessionRecord.EXERCISE_TYPE_SQUASH,
+    ExerciseSessionRecord.EXERCISE_TYPE_TABLE_TENNIS,
+    ExerciseSessionRecord.EXERCISE_TYPE_TENNIS,
+    ExerciseSessionRecord.EXERCISE_TYPE_VOLLEYBALL,
+    -> ExerciseType.SPORT
+    else -> ExerciseType.OTHER
+}
+
+private fun awake(stage: Int): Boolean? = when (stage) {
+    SleepSessionRecord.STAGE_TYPE_AWAKE,
+    SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED,
+    SleepSessionRecord.STAGE_TYPE_OUT_OF_BED,
+    -> true
+    SleepSessionRecord.STAGE_TYPE_SLEEPING,
+    SleepSessionRecord.STAGE_TYPE_LIGHT,
+    SleepSessionRecord.STAGE_TYPE_DEEP,
+    SleepSessionRecord.STAGE_TYPE_REM,
+    -> false
+    else -> null
+}
+
+private fun reduce(record: Record): HcRecord? {
+    val id = record.metadata.id
+    val modified = record.metadata.lastModifiedTime
+    return when (record) {
+        is SleepSessionRecord -> HcRecord.Sleep(
+            id, modified, record.startTime, record.endTime,
+            record.stages.map { HcStage(it.startTime, awake(it.stage)) },
+        )
+        is ExerciseSessionRecord -> HcRecord.Exercise(
+            id, modified, record.startTime, record.endTime, exerciseType(record.exerciseType),
+        )
+        is SexualActivityRecord -> HcRecord.SexualActivity(id, modified, record.time)
+        is StepsRecord -> HcRecord.Steps(id, modified, record.startTime, record.endTime, record.count)
+        is HeartRateRecord -> HcRecord.HeartRate(
+            id, modified, record.samples.map { it.time to it.beatsPerMinute },
+        )
+        is HeartRateVariabilityRmssdRecord ->
+            HcRecord.Hrv(id, modified, record.time, record.heartRateVariabilityMillis)
+        is SkinTemperatureRecord -> HcRecord.SkinTemperature(
+            id, modified, record.deltas.map { it.time to it.delta.inCelsius },
+        )
+        else -> null
+    }
+}
+
+/** The real Health Connect. Reads whatever any app or band wrote; it knows no brand. */
+class HealthConnectSource(private val context: Context) : HealthSource {
+    private val client by lazy { HealthConnectClient.getOrCreate(context) }
+
+    override fun available(): Boolean =
+        HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
+
+    override suspend fun granted(): Set<Signal> {
+        val granted = client.permissionController.getGrantedPermissions()
+        return Signal.entries.filter { readPermission(it) in granted }.toSet()
+    }
+
+    override suspend fun changesToken(signal: Signal): String =
+        client.getChangesToken(ChangesTokenRequest(setOf(recordType(signal))))
+
+    override suspend fun read(signal: Signal, from: Instant, to: Instant): List<HcRecord> =
+        readAll(recordType(signal), TimeRangeFilter.between(from, to)).mapNotNull { reduce(it) }
+
+    private suspend fun <R : Record> readAll(type: KClass<R>, range: TimeRangeFilter): List<R> {
+        val all = mutableListOf<R>()
+        var page: String? = null
+        do {
+            val response = client.readRecords(ReadRecordsRequest(type, range, pageToken = page))
+            all += response.records
+            page = response.pageToken
+        } while (page != null)
+        return all
+    }
+
+    override suspend fun changes(signal: Signal, token: String): ChangesPage {
+        val response = client.getChanges(token)
+        val changes = response.changes.mapNotNull { change ->
+            when (change) {
+                is UpsertionChange -> reduce(change.record)?.let { HcChange.Upsert(it) }
+                is DeletionChange -> HcChange.Delete(change.recordId)
+                else -> null
+            }
+        }
+        return ChangesPage(changes, response.nextChangesToken, response.hasMore, response.changesTokenExpired)
+    }
+}

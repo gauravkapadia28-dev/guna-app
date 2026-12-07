@@ -1,0 +1,182 @@
+package app.guna.tracker.health
+
+import java.time.Instant
+import java.time.ZoneId
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** The data types the collector reads, each on its own (ADR-003 section 2). */
+enum class Signal(val kind: String, val draft: Boolean, val label: String, val why: String) {
+    SLEEP("sleep", true, "Sleep", "A recorded sleep becomes a draft for you to confirm."),
+    EXERCISE("exercise", true, "Exercise", "A recorded workout becomes a draft for you to confirm."),
+    SEXUAL_ACTIVITY(
+        "sexual_activity", true, "Sexual activity", "A record becomes a draft for you to confirm.",
+    ),
+    STEPS("steps", false, "Steps", "Step counts show how much you moved."),
+    HEART_RATE("heart_rate", false, "Heart rate", "Kept as lowest, average and highest per 15 minutes."),
+    HRV("hrv", false, "Heart rate variability", "A body signal for later estimates."),
+    SKIN_TEMP("skin_temp_delta", false, "Skin temperature", "Change from your baseline, per 15 minutes."),
+}
+
+/** What a heartbeat says about one signal (ADR-003 section 3). */
+object SignalStatus {
+    const val OK = "ok"
+    const val NO_PERMISSION = "no_permission"
+    const val NO_SOURCE = "no_source"
+    const val ERROR = "error"
+}
+
+/** A stage of a sleep session: awake (true), asleep (false) or not saying (null). */
+data class HcStage(val start: Instant, val awake: Boolean?)
+
+enum class ExerciseType(val value: String) {
+    WALK("walk"), RUN("run"), CYCLE("cycle"), YOGA("yoga"), STRENGTH("strength"), SPORT("sport"), OTHER("other"),
+}
+
+/** A Health Connect record reduced to what the app keeps. No Android types, so mapping tests on the JVM. */
+sealed interface HcRecord {
+    val id: String
+    val modified: Instant
+
+    data class Sleep(
+        override val id: String,
+        override val modified: Instant,
+        val start: Instant,
+        val end: Instant,
+        val stages: List<HcStage> = emptyList(),
+    ) : HcRecord
+
+    data class Exercise(
+        override val id: String,
+        override val modified: Instant,
+        val start: Instant,
+        val end: Instant,
+        val type: ExerciseType,
+    ) : HcRecord
+
+    data class SexualActivity(
+        override val id: String,
+        override val modified: Instant,
+        val at: Instant,
+    ) : HcRecord
+
+    data class Steps(
+        override val id: String,
+        override val modified: Instant,
+        val start: Instant,
+        val end: Instant,
+        val count: Long,
+    ) : HcRecord
+
+    data class HeartRate(
+        override val id: String,
+        override val modified: Instant,
+        val samples: List<Pair<Instant, Long>>,
+    ) : HcRecord
+
+    data class Hrv(
+        override val id: String,
+        override val modified: Instant,
+        val at: Instant,
+        val rmssdMs: Double,
+    ) : HcRecord
+
+    data class SkinTemperature(
+        override val id: String,
+        override val modified: Instant,
+        val deltas: List<Pair<Instant, Double>>,
+    ) : HcRecord
+}
+
+/** The `external_ref` of a record (ADR-001 section 5). */
+fun externalRef(signal: Signal, id: String): String = "hc:${signal.kind}:$id"
+
+/** The arguments of one `store.record_passive` call. */
+data class PassiveWrite(val externalRef: String, val args: JsonObject)
+
+private const val BUCKET_SECONDS = 900L
+private const val MAX_AWAKENINGS = 20
+
+/**
+ * Awake spells with sleep on both sides, or null when the stages can't say: unknown, not zero
+ * (ADR-003 section 3).
+ */
+fun awakenings(stages: List<HcStage>): Int? {
+    val known = stages.sortedBy { it.start }.mapNotNull { it.awake }
+    if (false !in known) return null
+    val inside = known.subList(known.indexOf(false), known.lastIndexOf(false) + 1)
+    return inside.zipWithNext().count { (before, after) -> !before && after }.coerceAtMost(MAX_AWAKENINGS)
+}
+
+/** The writes one record turns into; [signal] must match the record's type. */
+fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveWrite> {
+    val ref = externalRef(signal, record.id)
+
+    fun write(externalRef: String, start: Instant, end: Instant, payload: JsonObject) = PassiveWrite(
+        externalRef,
+        buildJsonObject {
+            put("kind", signal.kind)
+            put("payload", payload)
+            put(
+                "occurred",
+                buildJsonObject {
+                    put("start", start.toString())
+                    put("end", end.toString())
+                    put("tz", zone.id)
+                },
+            )
+            put("external_ref", externalRef)
+            put("modified_at", record.modified.toString())
+            put("source", if (signal.draft) "draft" else "passive")
+        },
+    )
+
+    fun <T> buckets(samples: List<Pair<Instant, T>>, payload: (List<T>) -> JsonObject) =
+        samples.groupBy { Math.floorDiv(it.first.epochSecond, BUCKET_SECONDS) * BUCKET_SECONDS }
+            .toSortedMap()
+            .map { (from, inBucket) ->
+                write(
+                    "$ref:$from",
+                    Instant.ofEpochSecond(from),
+                    Instant.ofEpochSecond(from + BUCKET_SECONDS),
+                    payload(inBucket.map { it.second }),
+                )
+            }
+
+    return when (record) {
+        is HcRecord.Sleep -> listOf(
+            write(
+                ref, record.start, record.end,
+                buildJsonObject { awakenings(record.stages)?.let { put("awakenings", it) } },
+            ),
+        )
+        is HcRecord.Exercise -> listOf(
+            write(
+                ref, record.start, record.end,
+                buildJsonObject {
+                    put("type", record.type.value)
+                    // A placeholder for him to fix; Health Connect gives no intensity.
+                    put("intensity", "moderate")
+                },
+            ),
+        )
+        is HcRecord.SexualActivity -> listOf(write(ref, record.at, record.at, JsonObject(emptyMap())))
+        is HcRecord.Steps -> listOf(
+            write(ref, record.start, record.end, buildJsonObject { put("count", record.count) }),
+        )
+        is HcRecord.HeartRate -> buckets(record.samples) { bpm ->
+            buildJsonObject {
+                put("bpm_min", bpm.min())
+                put("bpm_avg", Math.round(bpm.average()))
+                put("bpm_max", bpm.max())
+            }
+        }
+        is HcRecord.Hrv -> listOf(
+            write(ref, record.at, record.at, buildJsonObject { put("rmssd_ms", record.rmssdMs) }),
+        )
+        is HcRecord.SkinTemperature -> buckets(record.deltas) { deltas ->
+            buildJsonObject { put("celsius", deltas.average()) }
+        }
+    }
+}

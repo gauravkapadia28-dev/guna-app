@@ -37,9 +37,13 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
 - `store.retract` `{entry_id}`: returns the retraction version.
 - `store.confirm_draft` `{entry_id}`: returns the confirmed version.
-- `store.current` `{kind?, start?, end?}`: `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
+- `store.current` `{kind?, start?, end?, exclude_passive?}` (`exclude_passive` drops `source=passive` rows): `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
 - `store.history` `{entry_id}`: `{versions: [...]}` oldest first.
 - `store.drafts` `{}`: `{entries: [...]}` unconfirmed, non-retracted drafts.
+- `store.record_passive` `{kind, payload, occurred: {start, end, tz}, external_ref, modified_at, source?}` (`source` is `passive`, the default, or `draft`): `{status: "added"|"updated"|"unchanged", entry_id, version}`.
+- `store.retract_external` `{external_ref, keep?}`: retracts the ref and its `<ref>:<part>` entries except those in `keep`; confirmed drafts stay. `{retracted: <n>}`.
+- `store.draft_duplicates` `{}`: `{duplicates: {<draft entry_id>: [entry, ...]}}`.
+- `store.merge_draft` `{draft_id, entry_id}`: adds the draft's payload fields the entry lacks, retracts the draft; returns the entry.
 - `food.recent_items` `{}`: `{items: [...]}` the 50 most-used item strings of current food entries, most used first (ties: eaten most recently).
 - `pack.import` `{pack}`: imports a personal pack (the parsed JSON; ADR-001 §6). Returns `{added, updated, unchanged, by_section: {medicines, phase_history, dishes: {added, updated, unchanged}}}`. On any error nothing is imported and the response is `invalid_args` with `detail.field` naming the first bad field, for example `medicines[1].doses[0].amount`.
 - `pack.medicines`, `pack.dishes` `{}`: `{items: [...]}` the latest data of each item, in first-import order.

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
@@ -18,6 +19,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.entry.DetailViewModel
+import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
@@ -25,11 +27,14 @@ import app.guna.tracker.entry.HomeViewModel
 import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
+import app.guna.tracker.health.HealthPermissionsScreen
 
 sealed interface Screen {
     data object Home : Screen
     data object EngineDetails : Screen
     data object HealthConnectCheck : Screen
+    data object HealthPermissions : Screen
+    data object Drafts : Screen
     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
@@ -43,6 +48,9 @@ class StackEntry(val screen: Screen) : ViewModelStoreOwner {
 /** The back stack; it survives configuration changes. */
 class NavViewModel : ViewModel() {
     val stack = mutableStateListOf(StackEntry(Screen.Home))
+
+    /** True once the permission explanation Health Connect asked for has been opened. */
+    var explainedHealth = false
 
     fun open(screen: Screen) {
         stack.add(StackEntry(screen))
@@ -69,9 +77,15 @@ class NavViewModel : ViewModel() {
 }
 
 @Composable
-fun AppScreen() {
+fun AppScreen(explainHealth: Boolean = false) {
     val app = LocalContext.current.applicationContext as GunaApp
     val nav: NavViewModel = viewModel()
+    LaunchedEffect(explainHealth) {
+        if (explainHealth && !nav.explainedHealth) {
+            nav.explainedHealth = true
+            nav.open(Screen.HealthPermissions)
+        }
+    }
     val top = nav.stack.last()
     BackHandler(enabled = nav.stack.size > 1) { nav.close(top) }
     Surface(Modifier.fillMaxSize()) {
@@ -89,6 +103,16 @@ fun AppScreen() {
                     )
                     Screen.EngineDetails -> DebugScreen()
                     Screen.HealthConnectCheck -> HealthConnectCheckScreen()
+                    Screen.HealthPermissions -> HealthPermissionsScreen()
+                    Screen.Drafts -> DraftsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { DraftsViewModel(app.engine) }
+                            },
+                        ),
+                        edit = { kind, entryId -> nav.open(Screen.Form(kind, entryId)) },
+                    )
                     is Screen.Form -> FormScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,

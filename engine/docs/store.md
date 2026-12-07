@@ -22,6 +22,7 @@ One row per version of an entry. Rows are never updated or deleted: triggers abo
 | `confirmed` | 0 for an unconfirmed draft; drafts count for nothing until confirmed |
 | `backfilled` | 1 for imported history (trains the state model only) |
 | `external_ref` | Nullable, for example `hc:sleep:<id>`; at most one live entry per ref |
+| `source_modified_at` | (schema 3) The source record's last-modified time, set only on versions a collector wrote; null once he edits, confirms or retracts |
 
 Instants are stored as `YYYY-MM-DDTHH:MM:SS.ffffffZ` so text order is time order. The database runs in WAL mode; the schema version is `PRAGMA user_version`, with forward-only migrations in `store/schema.py`. A database from a newer engine is refused.
 
@@ -44,6 +45,9 @@ Each phase-history row is also an entry: kind `phase_rating`, `source=import`, `
 - `drafts()`: latest unconfirmed, non-retracted drafts.
 - `history(entry_id)`: all versions, oldest first.
 - `live_by_external_ref(ref)`: the latest version of the live entry with that ref (drafts included), or `None`. Collectors use it to version or retract an entry when its source record changes or disappears.
+- `record_passive(kind, payload, occurred, external_ref, modified_at, tz, source="passive")`: mirrors one source record. `added` for a ref never seen; `updated` (new version) if the record is newer and its payload or time differs; otherwise `unchanged`, including any ref he edited, confirmed or dismissed. Precision is `exact`, and for `passive` and `draft` entries an exact time may be a range (a sensed interval). Passive kinds (`kinds.PASSIVE_KINDS`): `steps` {count}, `heart_rate` {bpm_min, bpm_avg, bpm_max}, `hrv` {rmssd_ms}, `skin_temp_delta` {celsius}.
+- `retract_external(external_ref, keep=())`: retracts the ref and its `<ref>:<part>` entries (a record split into 15-minute buckets). Confirmed drafts stay.
+- `draft_duplicates()`, `merge_draft(draft_id, entry_id)`: ADR-003 §7.
 - `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts` and `history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.
 - `earliest_change_since(logged_after)`: the earliest occurred time touched by any confirmed version logged after that moment, counting both a version's own start and the start of the version it replaced (so moving an entry marks its old time too). Returns `None` if nothing changed. It drives recomputation.
 

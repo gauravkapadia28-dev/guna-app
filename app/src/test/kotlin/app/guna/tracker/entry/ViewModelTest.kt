@@ -38,7 +38,9 @@ class ViewModelTest {
     private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
 
     private fun fake(vararg answers: Pair<String, String>) =
-        EngineFake(mapOf("kinds.list" to Fixtures.kinds, *answers))
+        EngineFake(
+            mapOf("kinds.list" to Fixtures.kinds, "store.drafts" to Fixtures.entries("entries"), *answers),
+        )
 
     private fun form(engine: EngineFake, kind: String, entryId: String? = null) =
         FormViewModel(engine, kind, entryId, zone, clock)
