@@ -183,8 +183,8 @@
     },
     "properties": {
       "type": "object",
+      "description": "Only the properties the item has (ADR-005 §1). Empty only for a measure whose texts state neither qualities nor a doṣa action; its effect is then learned from trials.",
       "additionalProperties": false,
-      "minProperties": 1,
       "properties": {
         "rasa": {
           "allOf": [
@@ -505,6 +505,22 @@
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "item_class": {
+                "const": "measure"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "properties": {
+                "minProperties": 1
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {

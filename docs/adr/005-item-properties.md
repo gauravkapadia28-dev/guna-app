@@ -35,7 +35,7 @@ Every catalogued thing is an **item** (`data/schemas/item_profile.schema.json`).
 | `prabhava` | `{actions: [{dosha, direction, strength}], note}` | any class, only with a named source |
 | `dosha_action` | list of `{dosha, direction: lowers \| raises, strength}` as the text states it | `measure`, `action`, `environment` |
 
-  A property the item doesn't have is absent, never empty or zero. A property the texts don't give for an item is absent too, and the ledger's input report lists it as missing (ADR-003).
+  A property the item doesn't have is absent, never empty or zero. A property the texts don't give for an item is absent too, and the ledger's input report lists it as missing (ADR-003). A measure whose texts state neither qualities nor a doṣa action (most conduct and sense cut-back measures) has an empty `properties`; its effect is learned from trials (amended by #110; every other class still needs at least one property).
 - `dominant_property`: `rasa`, `guna`, `virya`, `vipaka`, `prabhava` or `null`. Set only where the text names it (foods mostly act through taste, medicines through potency, 26.71). `null` means the override order of §3 applies.
 - `operation`: one of the six operations of Ca. Sū. 22 (`langhana`, `brmhana`, `ruksana`, `snehana`, `svedana`, `stambhana`) or `null`. One tag per measure; the overshoot signs of that operation are read from his entries only.
 - `layers`: properties the classical texts don't supply, each labelled (§4).
@@ -164,6 +164,7 @@ Reference rules live in data files validated by `data/schemas/rule.schema.json`.
   - item files from `foods_ca_su_27.json` and `input_qualities.json`, with a loader and validator (Sonnet);
   - `data/modern/fade_priors.json` with the values in §5 (Haiku);
   - the ledger's doṣa-action channel, fade classes and fade priors (Sonnet), after the rule tables of #111.
+- The measure catalogue (#110) is `data/measures.json` under `data/schemas/measures.schema.json`: each entry wraps an item with `item_class: measure` and adds its gate, states, mechanism, evidence and season rules; `guna_engine.measures` loads it.
 - Existing issues follow this ADR: #110 (catalogue entries are items with `item_class: measure`, plus gate and states), #111 (rule kinds and the pair record), #114 (habituation per item `id`), #115 (food entries carry `ingredient_tags` and processing), #116 (`source_kind` values), #117 (fitting `τ`, `β` and property weights).
 - The ledger's numbers don't change until those issues land, and then only for inputs that gain a property.
 
