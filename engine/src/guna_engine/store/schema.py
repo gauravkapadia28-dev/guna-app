@@ -81,7 +81,115 @@ CREATE TRIGGER heartbeats_no_delete BEFORE DELETE ON heartbeats
 BEGIN SELECT RAISE(ABORT, 'heartbeats is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4)
+# The analysis engine's records (ADR-004 §6). ``forecast_scores`` can be recomputed, so
+# it has a ``stale`` flag that may only go from 0 to 1 (``backup.mark_stale``); the others
+# are frozen records (hard rule 4).
+_V5 = """
+CREATE TABLE registrations (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reg_id         TEXT NOT NULL UNIQUE,
+    subject        TEXT NOT NULL CHECK (subject IN ('comparison', 'method', 'claim')),
+    subject_id     TEXT NOT NULL,
+    spec           TEXT NOT NULL,
+    registered_at  TEXT NOT NULL
+);
+CREATE TRIGGER registrations_no_update BEFORE UPDATE ON registrations
+BEGIN SELECT RAISE(ABORT, 'registrations is append-only'); END;
+CREATE TRIGGER registrations_no_delete BEFORE DELETE ON registrations
+BEGIN SELECT RAISE(ABORT, 'registrations is append-only'); END;
+CREATE TABLE comparisons (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    comparison_id  TEXT    NOT NULL,
+    version        INTEGER NOT NULL CHECK (version >= 1),
+    spec           TEXT    NOT NULL,
+    status         TEXT    NOT NULL CHECK (status IN ('active', 'stopped', 'completed')),
+    logged_at      TEXT    NOT NULL,
+    UNIQUE (comparison_id, version)
+);
+CREATE TRIGGER comparisons_no_update BEFORE UPDATE ON comparisons
+BEGIN SELECT RAISE(ABORT, 'comparisons is append-only'); END;
+CREATE TRIGGER comparisons_no_delete BEFORE DELETE ON comparisons
+BEGIN SELECT RAISE(ABORT, 'comparisons is append-only'); END;
+CREATE TABLE comparison_units (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    comparison_id  TEXT    NOT NULL,
+    unit_index     INTEGER NOT NULL CHECK (unit_index >= 0),
+    block_index    INTEGER NOT NULL,
+    unit_start     TEXT    NOT NULL,
+    unit_end       TEXT    NOT NULL,
+    arm            TEXT    NOT NULL,
+    drawn_at       TEXT    NOT NULL,
+    UNIQUE (comparison_id, unit_index),
+    CHECK (unit_end > unit_start)
+);
+CREATE TRIGGER comparison_units_no_update BEFORE UPDATE ON comparison_units
+BEGIN SELECT RAISE(ABORT, 'comparison_units is append-only'); END;
+CREATE TRIGGER comparison_units_no_delete BEFORE DELETE ON comparison_units
+BEGIN SELECT RAISE(ABORT, 'comparison_units is append-only'); END;
+CREATE TABLE forecasts (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    forecast_id     TEXT NOT NULL UNIQUE,
+    method          TEXT NOT NULL,
+    method_version  TEXT NOT NULL,
+    target          TEXT NOT NULL,
+    window_start    TEXT NOT NULL,
+    window_end      TEXT NOT NULL,
+    origin          TEXT NOT NULL,
+    mode            TEXT NOT NULL CHECK (mode IN ('prospective', 'backtest')),
+    distribution    TEXT NOT NULL,
+    input_report    TEXT NOT NULL,
+    made_at         TEXT NOT NULL
+);
+CREATE INDEX forecasts_target_window ON forecasts (target, window_start);
+CREATE TRIGGER forecasts_no_update BEFORE UPDATE ON forecasts
+BEGIN SELECT RAISE(ABORT, 'forecasts is append-only'); END;
+CREATE TRIGGER forecasts_no_delete BEFORE DELETE ON forecasts
+BEGIN SELECT RAISE(ABORT, 'forecasts is append-only'); END;
+CREATE TABLE forecast_scores (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    forecast_id     TEXT    NOT NULL,
+    observed        TEXT    NOT NULL,
+    log_score       REAL    NOT NULL,
+    crps            REAL,
+    brier           REAL,
+    pit             REAL,
+    engine_version  TEXT    NOT NULL,
+    computed_at     TEXT    NOT NULL,
+    stale           INTEGER NOT NULL DEFAULT 0 CHECK (stale IN (0, 1))
+);
+CREATE INDEX forecast_scores_forecast ON forecast_scores (forecast_id);
+CREATE TRIGGER forecast_scores_no_update BEFORE UPDATE ON forecast_scores
+WHEN NOT (OLD.stale = 0 AND NEW.stale = 1
+    AND NEW.row_id IS OLD.row_id
+    AND NEW.forecast_id IS OLD.forecast_id
+    AND NEW.observed IS OLD.observed
+    AND NEW.log_score IS OLD.log_score
+    AND NEW.crps IS OLD.crps
+    AND NEW.brier IS OLD.brier
+    AND NEW.pit IS OLD.pit
+    AND NEW.engine_version IS OLD.engine_version
+    AND NEW.computed_at IS OLD.computed_at)
+BEGIN SELECT RAISE(ABORT, 'forecast_scores is append-only'); END;
+CREATE TRIGGER forecast_scores_no_delete BEFORE DELETE ON forecast_scores
+BEGIN SELECT RAISE(ABORT, 'forecast_scores is append-only'); END;
+CREATE TABLE method_states (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    method          TEXT NOT NULL,
+    method_version  TEXT NOT NULL,
+    target          TEXT NOT NULL,
+    state           TEXT NOT NULL CHECK (state IN ('shadow', 'active', 'retired')),
+    weight          REAL NOT NULL CHECK (weight >= 0 AND weight <= 1),
+    reason          TEXT NOT NULL,
+    engine_version  TEXT NOT NULL,
+    computed_at     TEXT NOT NULL
+);
+CREATE TRIGGER method_states_no_update BEFORE UPDATE ON method_states
+BEGIN SELECT RAISE(ABORT, 'method_states is append-only'); END;
+CREATE TRIGGER method_states_no_delete BEFORE DELETE ON method_states
+BEGIN SELECT RAISE(ABORT, 'method_states is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

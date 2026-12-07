@@ -1,22 +1,31 @@
 """Bitemporal, append-only event store. Standard library only."""
 
-from .schema import SCHEMA_VERSION, SchemaTooNewError
-from .store import (
-    ConflictError,
-    Entry,
-    Heartbeat,
-    NotFoundError,
-    Store,
-    StoreError,
-    StoreView,
+from .analysis import (
+    Comparison,
+    ComparisonUnit,
+    ComparisonUnitIn,
+    Forecast,
+    ForecastScore,
+    MethodState,
+    Registration,
 )
+from .common import ConflictError, NotFoundError, StoreError
+from .schema import SCHEMA_VERSION, SchemaTooNewError
+from .store import Entry, Heartbeat, Store, StoreView
 
 __all__ = [
     "SCHEMA_VERSION",
+    "Comparison",
+    "ComparisonUnit",
+    "ComparisonUnitIn",
     "ConflictError",
     "Entry",
+    "Forecast",
+    "ForecastScore",
     "Heartbeat",
+    "MethodState",
     "NotFoundError",
+    "Registration",
     "SchemaTooNewError",
     "Store",
     "StoreError",

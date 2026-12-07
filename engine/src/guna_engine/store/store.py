@@ -20,6 +20,10 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, validate
+from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
+from .common import ConflictError, NotFoundError
+from .common import fmt as _fmt
+from .common import parse as _parse
 from .schema import migrate
 
 PRECISIONS = ("exact", "within_30min", "part_of_day")
@@ -28,22 +32,8 @@ EDITABLE = ("payload", "occurred", "precision", "tz")
 #: What a heartbeat may say about one signal (ADR-003 §3).
 SIGNAL_STATUSES = ("ok", "no_permission", "no_sensor", "no_source", "error")
 
-_TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
-
 Occurred = datetime | tuple[datetime, datetime]
 Clock = Callable[[], datetime]
-
-
-class StoreError(Exception):
-    """Base class for store errors."""
-
-
-class NotFoundError(StoreError):
-    """No entry with that id (or none visible at that moment)."""
-
-
-class ConflictError(StoreError):
-    """The request clashes with the entry's current state."""
 
 
 @dataclass(frozen=True)
@@ -67,17 +57,6 @@ class Entry:
     external_ref: str | None
     #: The source record's last-modified time, set only on versions a collector wrote.
     source_modified_at: datetime | None = None
-
-
-def _fmt(moment: datetime) -> str:
-    """Canonical, lexically sortable UTC text for an aware datetime."""
-    if moment.tzinfo is None or moment.utcoffset() is None:
-        raise ValueError("datetimes must be timezone-aware")
-    return moment.astimezone(UTC).strftime(_TS_FORMAT)
-
-
-def _parse(text: str) -> datetime:
-    return datetime.strptime(text, _TS_FORMAT).replace(tzinfo=UTC)
 
 
 def _range(occurred: Occurred, precision: str, measured: bool = False) -> tuple[datetime, datetime]:
@@ -154,7 +133,7 @@ class Heartbeat:
     signals: dict[str, str] | None = None
 
 
-class StoreView:
+class StoreView(AnalysisReads):
     """Read-only view of the store, optionally frozen at a ``logged_at`` cutoff."""
 
     def __init__(self, conn: sqlite3.Connection, cutoff: datetime | None = None) -> None:
@@ -269,7 +248,7 @@ class StoreView:
         return [json.loads(r[0]) for r in self._conn.execute(sql, args).fetchall()]
 
 
-class Store(StoreView):
+class Store(AnalysisWrites, StoreView):
     """The writable store. One instance per process (ADR-001 §1)."""
 
     def __init__(self, path: str, clock: Clock | None = None) -> None:
@@ -301,18 +280,21 @@ class Store(StoreView):
                 raise PayloadError(field, f"{field} names no existing entry")
 
     def _now(self) -> datetime:
-        """The clock's time, but never earlier than the last ``logged_at`` written.
+        """The clock's time, but always later than the last time the store stamped.
 
         Phone clocks can jump backwards (manual change, network time). ``logged_at``
-        must stay monotonic, or a frozen ``as_of`` view could gain rows after the fact.
+        and the other stamps must stay monotonic, or a frozen ``as_of`` view could gain
+        rows after the fact.
         """
         now = self._clock()
         _fmt(now)
         now = now.astimezone(UTC)
-        row = self._conn.execute(
-            "SELECT MAX(logged_at) FROM (SELECT logged_at FROM entry_versions"
-            " UNION ALL SELECT logged_at FROM profile_items)"
-        ).fetchone()
+        stamped = (("entry_versions", "logged_at"), ("profile_items", "logged_at"))
+        union = " UNION ALL ".join(
+            f"SELECT MAX({column}) AS at FROM {table}"
+            for table, column in stamped + TIMESTAMP_COLUMNS
+        )
+        row = self._conn.execute(f"SELECT MAX(at) FROM ({union})").fetchone()
         if row[0] is not None:
             last = _parse(row[0])
             if now <= last:
@@ -656,7 +638,7 @@ class Store(StoreView):
     # -- time travel and recomputation -----------------------------------------
 
     def as_of(self, logged_before: datetime) -> StoreView:
-        """The store exactly as it stood at ``logged_before`` (versions logged at or before it)."""
+        """The store exactly as it stood at ``logged_before`` (rows stamped at or before it)."""
         return StoreView(self._conn, logged_before)
 
     def earliest_change_since(self, logged_after: datetime) -> datetime | None:
