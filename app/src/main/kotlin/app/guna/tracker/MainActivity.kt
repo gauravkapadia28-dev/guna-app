@@ -23,6 +23,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        (application as GunaApp).collectHealthSoon()
+        (application as GunaApp).appOpened()
     }
 }

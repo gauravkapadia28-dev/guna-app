@@ -24,6 +24,7 @@ from .store import (
     SCHEMA_VERSION,
     ConflictError,
     Entry,
+    Heartbeat,
     NotFoundError,
     SchemaTooNewError,
     Store,
@@ -333,6 +334,32 @@ def _merge_draft(args: Args) -> Any:
             _need(args, "draft_id", str, "a string"), _need(args, "entry_id", str, "a string")
         )
     )
+
+
+# -- heartbeat ops ---------------------------------------------------------------
+
+
+def _heartbeat_json(beat: Heartbeat) -> dict[str, Any]:
+    out: dict[str, Any] = {"what": beat.what, "at": _iso(beat.at)}
+    if beat.signals is not None:
+        out["signals"] = beat.signals
+    return out
+
+
+@op("store.heartbeat")
+def _heartbeat(args: Args) -> Any:
+    what = _need(args, "what", str, "a string")
+    at = _instant(args.get("at"), "at")
+    signals = _opt(args, "signals", dict, "an object")
+    return _heartbeat_json(_store().heartbeat(what, at, signals))
+
+
+@op("store.heartbeats")
+def _heartbeats(args: Args) -> Any:
+    beats = _store().heartbeats(
+        _instant(args.get("start"), "start"), _instant(args.get("end"), "end")
+    )
+    return {"heartbeats": [_heartbeat_json(b) for b in beats]}
 
 
 # -- food ops -------------------------------------------------------------------

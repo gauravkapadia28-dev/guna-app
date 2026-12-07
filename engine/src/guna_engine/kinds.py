@@ -18,7 +18,22 @@ MAX_STRING = 2000
 
 #: Kinds measured by the phone that are not in the catalogue and are not validated.
 #: Collector issues add theirs here.
-PASSIVE_KINDS: frozenset[str] = frozenset({"steps", "heart_rate", "hrv", "skin_temp_delta"})
+PASSIVE_KINDS: frozenset[str] = frozenset(
+    {
+        # Health Connect
+        "steps",
+        "heart_rate",
+        "hrv",
+        "skin_temp_delta",
+        # Phone signals
+        "screen_session",
+        "app_use_day",
+        "media_minutes_day",
+        "barometer",
+        "calendar_day",
+        "calls_day",
+    }
+)
 
 
 class PayloadError(ValueError):
