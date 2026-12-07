@@ -1,0 +1,67 @@
+# Reference rules
+
+`guna_engine.rules` loads and checks the rule files of ADR-005 §6 and evaluates pair rules.
+Every rule is a prior to test, with its text and verse (hard rule 6).
+
+| File | Holds |
+| --- | --- |
+| `rules_dosha_mapping.json` | Taste to doṣa (Ca. Vi. 1.6), post-digestive effect to doṣa (Ca. Sū. 26.61–62), potency to doṣa (ours, from Ca. Sū. 1.44 and 1.59–61), the override order (Ca. Sū. 26.72–73) |
+| `rules_incompatibility.json` | The eighteen kinds of incompatible food (Ca. Sū. 26.86–101), named pairs (Ca. Sū. 26.82–84, 26.98; Su. Sū. 20.8, 20.13–15), taste clashes (Su. Sū. 20.16), the ingredient-tag vocabulary |
+
+Both live in `data/classical/` with byte-identical packaged copies in
+`engine/src/guna_engine/data/`, and follow `data/schemas/rule.schema.json`.
+
+## API
+
+- `load_rules(name) -> RuleSet`: reads the packaged file and refuses it if `validate_rules`
+  finds problems. `RuleSet.of_kind(kind)`, `RuleSet.by_id(id)`, `RuleSet.tag_vocabulary`.
+- `validate_rules(data) -> list[str]`: plain-language problems, standard library only.
+- `evaluate_pair(rule, items, available_inputs) -> PairResult(verdict, missing, matched)`.
+
+## Pair evaluation (ADR-003)
+
+`items` are `MealItem(tags, position)` for one sitting. `tags=None` marks an item with no
+ingredient tags.
+
+| Situation | Verdict |
+| --- | --- |
+| Tags match and every other required input is present | `conflict` |
+| Tags match but another required input is missing (amounts for honey and ghee) | `unknown`, listing it |
+| No match, and some item has no tags | `unknown`, listing `ingredient_tags` |
+| No match, every item tagged | `clear` |
+
+`together` matches two items of the sitting or one dish carrying both tags. `after` matches an
+item tagged `tags_b` taken after one tagged `tags_a`; one dish carrying both doesn't count.
+The sitting window is a setting and is ours. The caller adds the derived tags: `heated` (the
+dish is served hot or warm, or was boiled, fried, roasted or reheated) and `chilled` (it is
+cold). Pairs with `severity_note: true` are cautions only, never trial arms or menu items.
+
+## Input names
+
+`inputs_required` names what a check needs. A name the engine can't supply yet makes the
+check `unknown`, never `clear`.
+
+| Input | Comes from | Available now |
+| --- | --- | --- |
+| `ingredient_tags` | Dish and item tags (#115, #124) | No |
+| `ingredient_amounts` | Per-ingredient amounts | No |
+| `item_rasa`, `item_vipaka`, `item_virya`, `item_properties` | Item profiles (#124) | No |
+| `meal_guna_profile`, `meal_rasa`, `meal_dosha_push` | The meal's items through the ledger (#125) | Partly (`guna`) |
+| `food.portion`, `food.temperature`, `food.hunger_before`, `food.previous_digested`, `food.processing`, `food.place`, `food.company`, `food.liking` | Food entry fields | Yes |
+| `food.freshness`, `cooking_quality` | New food entry fields | No |
+| `meal_sequence` | Order of items within and across food entries of a sitting | Partly |
+| `local_humidity`, `local_temperature` | Measured or entered weather | No |
+| `agni_estimate`, `state_estimate` | State estimation (stage 3) | No |
+| `eating_history` | Past food entries | Yes |
+| `bowel_history`, `bowel_log` | Bowel entries | Yes |
+| `exercise_log`, `sleep_log` | Exercise and sleep entries | Yes |
+
+## What the rules don't cover
+
+- **Combination exceptions.** Ca. Vi. 1.10–11 says some combinations don't follow their parts
+  but names none, so no `combination_exception` rule exists. Learned pair effects (#117) carry
+  the principle.
+- **Named pairs without a usable tag** (rare greens, game birds, archaic preparations) are
+  listed in the file's `source` text, to be added with a tag when needed.
+- **Taste exceptions**: foods whose taste doesn't act as the mapping says (for example sweet
+  foods that don't raise kapha) are not encoded yet.

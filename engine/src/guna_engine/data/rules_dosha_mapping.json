@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "source": "Doṣa-action mappings and the override order (ADR-005 §§2–3, #111): taste to doṣa (Caraka Saṃhitā, Vimānasthāna 1.6), post-digestive effect to doṣa (Ca. Sū. 26.61–62), potency to doṣa (ours, from Ca. Sū. 1.44 and 1.59–61) and the override order (Ca. Sū. 26.72–73). Each rule is a prior to test (hard rule 6).",
+  "rules": [
+    {
+      "id": "taste_dosha_sweet",
+      "kind": "taste_dosha",
+      "value": "sweet",
+      "pushes": [
+        {
+          "dosha": "vata",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "pitta",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "taste_dosha_sour",
+      "kind": "taste_dosha",
+      "value": "sour",
+      "pushes": [
+        {
+          "dosha": "vata",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "pitta",
+          "direction": "raises"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "taste_dosha_salty",
+      "kind": "taste_dosha",
+      "value": "salty",
+      "pushes": [
+        {
+          "dosha": "vata",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "pitta",
+          "direction": "raises"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "taste_dosha_pungent",
+      "kind": "taste_dosha",
+      "value": "pungent",
+      "pushes": [
+        {
+          "dosha": "kapha",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "vata",
+          "direction": "raises"
+        },
+        {
+          "dosha": "pitta",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "taste_dosha_bitter",
+      "kind": "taste_dosha",
+      "value": "bitter",
+      "pushes": [
+        {
+          "dosha": "pitta",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "vata",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "taste_dosha_astringent",
+      "kind": "taste_dosha",
+      "value": "astringent",
+      "pushes": [
+        {
+          "dosha": "pitta",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "vata",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Vimānasthāna 1",
+        "verse": "Ca. Vi. 1.6",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Rasa Vimana) and the transliteration on easyayurveda.com, checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "Three tastes raise and three lower each doṣa. Ca. Sū. 26.43 describes the same tastes by their actions and by the harms of excess use; its wording (for example sour liquefying kapha) is kept in data/classical/tastes.json."
+    },
+    {
+      "id": "vipaka_dosha_pungent",
+      "kind": "vipaka_dosha",
+      "value": "pungent",
+      "pushes": [
+        {
+          "dosha": "vata",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.61–62",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_vipaka"
+      ],
+      "note": "Pungent post-digestive effect raises vāta, binds stool and urine and harms semen (26.61). The text names only the doṣa each effect raises, so no lowering push is stored."
+    },
+    {
+      "id": "vipaka_dosha_sweet",
+      "kind": "vipaka_dosha",
+      "value": "sweet",
+      "pushes": [
+        {
+          "dosha": "kapha",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.61–62",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_vipaka"
+      ],
+      "note": "Sweet post-digestive effect raises kapha and semen and eases stool and urine (26.61). The text names only the doṣa each effect raises, so no lowering push is stored."
+    },
+    {
+      "id": "vipaka_dosha_sour",
+      "kind": "vipaka_dosha",
+      "value": "sour",
+      "pushes": [
+        {
+          "dosha": "pitta",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.61–62",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_vipaka"
+      ],
+      "note": "Sour post-digestive effect raises pitta, eases stool and urine and harms semen (26.62). The text names only the doṣa each effect raises, so no lowering push is stored."
+    },
+    {
+      "id": "virya_dosha_hot",
+      "kind": "virya_dosha",
+      "value": "hot",
+      "pushes": [
+        {
+          "dosha": "vata",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "pitta",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 1 (like increases like; doṣa qualities)",
+        "verse": "Ca. Sū. 1.44, 1.59–61"
+      },
+      "mapping": "ours",
+      "inputs_required": [
+        "item_virya"
+      ],
+      "note": "Ca. Sū. 26.64–65 names the two potencies (hot, cold) but not their doṣa actions. This mapping is ours: pitta is hot and vāta and kapha are cold (Ca. Sū. 1.59–61), and like increases like (1.44). Aṣṭāṅga Hṛdaya Sū. 9 is reported to state that hot potency pacifies vāta and kapha; not yet checked."
+    },
+    {
+      "id": "virya_dosha_cold",
+      "kind": "virya_dosha",
+      "value": "cold",
+      "pushes": [
+        {
+          "dosha": "pitta",
+          "direction": "lowers"
+        },
+        {
+          "dosha": "vata",
+          "direction": "raises"
+        },
+        {
+          "dosha": "kapha",
+          "direction": "raises"
+        }
+      ],
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 1 (like increases like; doṣa qualities)",
+        "verse": "Ca. Sū. 1.44, 1.59–61"
+      },
+      "mapping": "ours",
+      "inputs_required": [
+        "item_virya"
+      ],
+      "note": "Ca. Sū. 26.64–65 names the two potencies (hot, cold) but not their doṣa actions. This mapping is ours: pitta is hot and vāta and kapha are cold (Ca. Sū. 1.59–61), and like increases like (1.44). Aṣṭāṅga Hṛdaya Sū. 9 is reported to state that hot potency pacifies vāta and kapha; not yet checked."
+    },
+    {
+      "id": "override_order",
+      "kind": "override_order",
+      "order": [
+        "rasa",
+        "vipaka",
+        "virya",
+        "prabhava"
+      ],
+      "starting_weights": {
+        "rasa": 1.0,
+        "vipaka": 1.5,
+        "virya": 2.0,
+        "dosha_action": 1.0
+      },
+      "dominant_multiplier": 2.0,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.72–73",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "ours",
+      "inputs_required": [
+        "item_properties"
+      ],
+      "note": "The order is classical: when strengths are equal, post-digestive effect overrides taste, potency overrides both and special action overrides all three (rasaṃ vipākas tau vīryaṃ prabhāvas tān apohati, 26.72; balasāmye, 26.73). The numbers are ours (ADR-005 §3): prabhāva has no weight because it replaces the other action-channel pushes for each doṣa it names; dominant_multiplier doubles an item's dominant_property. Stage 5 fits the weights."
+    }
+  ]
+}
