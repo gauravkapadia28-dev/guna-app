@@ -4,9 +4,11 @@
   "medicines": [
     {"id": "med-a", "name": "Medicine A", "classes": ["stimulant"], "form": "tablet",
      "doses": [{"amount": 10, "unit": "mg", "usual_time": "08:00", "part_of_day": "morning"}],
-     "curve": {"onset_min": 30, "peak_min": 90, "duration_min": 360}, "started": "2019-06-01"},
+     "curve": {"onset_min": 30, "peak_min": 90, "duration_min": 360},
+     "effects": [{"signal": "appetite", "direction": "down", "size": "medium"}, {"signal": "heart_rate", "direction": "up", "size": "small"}], "started": "2019-06-01"},
     {"id": "med-b", "name": "Medicine B", "classes": ["hypnotic"], "form": "spray",
-     "doses": [{"amount": 1, "unit": "spray", "part_of_day": "night"}]}
+     "doses": [{"amount": 1, "unit": "spray", "part_of_day": "night"}],
+     "effects": [{"signal": "sleepiness", "direction": "up"}]}
   ],
   "phase_history": [
     {"id": "ph-1", "start": "2019-01-01", "end": "2019-03-31", "phase": -2, "confidence": "medium"},
