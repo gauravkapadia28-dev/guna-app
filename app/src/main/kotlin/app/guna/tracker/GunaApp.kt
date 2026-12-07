@@ -1,6 +1,8 @@
 package app.guna.tracker
 
 import android.app.Application
+import app.guna.tracker.backup.BackupManager
+import app.guna.tracker.backup.BackupPreferences
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineClient
 import app.guna.tracker.engine.StartupState
@@ -45,6 +47,18 @@ class GunaApp : Application() {
         PhoneCollector(AndroidPhoneSource(this), engine, PreferenceWatermark(this))
     }
 
+    val backupPreferences: BackupPreferences by lazy { BackupPreferences(this) }
+
+    val backups: BackupManager by lazy {
+        BackupManager(
+            engine,
+            backupPreferences,
+            backupPreferences::folder,
+            staging = File(filesDir, "engine/staging"),
+            afterRestore = ::rereadSources,
+        )
+    }
+
     lateinit var startup: Deferred<StartupState>
         private set
 
@@ -53,7 +67,12 @@ class GunaApp : Application() {
         startup = scope.async {
             try {
                 val folder = File(filesDir, "engine").apply { mkdirs() }
-                startEngine(engine, File(folder, "guna.db").absolutePath, BuildConfig.DEBUG)
+                val database = File(folder, "guna.db")
+                // A plain-text copy left by an interrupted backup or restore.
+                File(folder, "staging").deleteRecursively()
+                // Before engine.open, so before an update's migrations touch the database.
+                backups.backUpBeforeUpdate(database, installedBuild(), backupPreferences)
+                startEngine(engine, database.absolutePath, BuildConfig.DEBUG)
             } catch (e: Exception) {
                 StartupState.Failed(e.message ?: e.javaClass.simpleName)
             }
@@ -96,6 +115,20 @@ class GunaApp : Application() {
             if (startup.await() is StartupState.Ready) heartbeat(engine, BEAT_APP_OPEN, at)
             collect()
         }
+    }
+
+    // versionCode alone does not change between CI builds; the install time does.
+    private fun installedBuild(): String {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        return "${info.longVersionCode}:${info.lastUpdateTime}"
+    }
+
+    // A restored database is older than what the collectors have read: read again. Records
+    // already stored are recognised by their external_ref.
+    private fun rereadSources() {
+        val tokens = PreferenceTokenStore(this)
+        Signal.entries.forEach { tokens.set(it, null) }
+        PreferenceWatermark(this).screen = null
     }
 
     // Runs on the engine thread, so Python starts there too and the main thread never waits.

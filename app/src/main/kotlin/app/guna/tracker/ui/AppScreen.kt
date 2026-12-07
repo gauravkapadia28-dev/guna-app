@@ -17,7 +17,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
+import app.guna.tracker.backup.BackupSection
+import app.guna.tracker.backup.BackupViewModel
 import app.guna.tracker.debug.DebugScreen
+import app.guna.tracker.engine.StartupState
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.FOOD_AFTER_KIND
@@ -117,7 +120,19 @@ fun AppScreen(explainHealth: Boolean = false) {
                                 initializer { SettingsViewModel(app.engine) }
                             },
                         ),
-                    )
+                    ) {
+                        BackupSection(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        BackupViewModel(app.backups) { app.startup.await() is StartupState.Ready }
+                                    }
+                                },
+                            ),
+                            preferences = app.backupPreferences,
+                        )
+                    }
                     Screen.Drafts -> DraftsScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,

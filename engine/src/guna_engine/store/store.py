@@ -253,10 +253,16 @@ class Store(StoreView):
         conn.execute("PRAGMA foreign_keys = ON")
         migrate(conn)
         super().__init__(conn)
+        self.path = path
         self._clock: Clock = clock or (lambda: datetime.now(UTC))
 
     def close(self) -> None:
         self._conn.close()
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """The open connection, for whole-database copies (``backup``)."""
+        return self._conn
 
     # -- writes -------------------------------------------------------------
 
