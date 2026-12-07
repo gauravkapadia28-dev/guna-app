@@ -15,6 +15,7 @@ from typing import Any
 
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
+from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.store import StoreView
 
 Tolerant = Callable[[StoreView, datetime, datetime], Any]
@@ -85,3 +86,11 @@ def comparison_analysis(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("mood_moment", "steps", "measure_log")(comparison_analysis)
+
+
+def accumulation_signs(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``sanchaya_signs`` as read at the end of the range."""
+    return sanchaya_signs(view, end)
+
+
+tolerates_missing("body_signs", "mood_moment", "cravings")(accumulation_signs)
