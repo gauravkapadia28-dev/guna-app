@@ -11,6 +11,7 @@ import pytest
 from guna_engine.rules import (
     TASTES,
     MealItem,
+    cancelled_taste_pushes,
     evaluate_pair,
     load_rules,
     taste_pairs,
@@ -284,3 +285,178 @@ def test_evaluate_pair_refuses_other_kinds(mapping) -> None:
 def test_by_id_raises_for_an_unknown_rule(incompat) -> None:
     with pytest.raises(KeyError):
         incompat.by_id("pair_durian_milk")
+
+
+# --- Taste exceptions (A.H. Sū. 10.33–35½; Ca. Sū. 26.48–51; #140) --------------------------
+
+
+def _exceptions(mapping) -> dict:
+    return {r.id: r.data for r in mapping.of_kind("taste_exception")}
+
+
+def test_every_dosha_cancel_names_a_push_of_its_taste(mapping) -> None:
+    pushes = {r.data["value"]: r.data["pushes"] for r in mapping.of_kind("taste_dosha")}
+    for rule_id, rule in _exceptions(mapping).items():
+        for cancel in rule["cancels"]:
+            if cancel["channel"] != "dosha":
+                continue
+            push = {"dosha": cancel["dosha"], "direction": cancel["direction"]}
+            for taste in rule["tastes"]:
+                assert push in pushes[taste], (rule_id, taste)
+
+
+def test_exception_item_ids_are_catalogued(mapping) -> None:
+    items = json.loads(
+        (ROOT / "data" / "classical" / "items_ca_su_27.json").read_text(encoding="utf-8")
+    )
+    ids = {item["id"] for item in items["items"]}
+    for rule_id, rule in _exceptions(mapping).items():
+        for entry in rule["applies_to"]:
+            if "item_id" in entry:
+                assert entry["item_id"] in ids, (rule_id, entry["item_id"])
+
+
+def test_exception_tags_are_in_the_shared_vocabulary(mapping, incompat) -> None:
+    for rule_id, rule in _exceptions(mapping).items():
+        for entry in rule["applies_to"]:
+            if "tag" in entry:
+                assert entry["tag"] in incompat.tag_vocabulary, (rule_id, entry["tag"])
+
+
+def test_ashtanga_hridaya_exceptions_are_encoded(mapping) -> None:
+    rules = _exceptions(mapping)
+    sweet = rules["taste_exception_sweet_kapha"]
+    assert sweet["cancels"] == [{"channel": "dosha", "dosha": "kapha", "direction": "raises"}]
+    assert [e["sanskrit"] for e in sweet["applies_to"]] == [
+        "jīrṇa śāli",
+        "jīrṇa yava",
+        "mudga",
+        "godhūma",
+        "kṣaudra",
+        "sitā",
+        "jāṅgala āmiṣa",
+    ]
+    sour = rules["taste_exception_sour_pitta"]
+    assert [e["sanskrit"] for e in sour["applies_to"]] == ["dāḍima", "āmalaka"]
+    bitter = rules["taste_exception_bitter_pungent_vata"]
+    assert bitter["tastes"] == ["bitter", "pungent"]
+    assert len(bitter["applies_to"]) == 5
+    assert rules["taste_exception_astringent_cold_binding"]["applies_to"][0]["sanskrit"] == "abhayā"
+    for rule in rules.values():
+        assert rule["source"]["checked_against"]
+
+
+def test_only_aha_10_cancels_dosha_pushes(mapping) -> None:
+    with_dosha = {
+        rule_id
+        for rule_id, rule in _exceptions(mapping).items()
+        if any(c["channel"] == "dosha" for c in rule["cancels"])
+    }
+    assert with_dosha == {
+        "taste_exception_sweet_kapha",
+        "taste_exception_sour_pitta",
+        "taste_exception_bitter_pungent_vata",
+    }
+
+
+def test_wheat_drops_the_sweet_kapha_push(mapping) -> None:
+    result = cancelled_taste_pushes(mapping, ["sweet"], item_id="wheat")
+    assert result.cancelled == (("sweet", "kapha", "raises"),)
+    assert result.rule_ids == ("taste_exception_sweet_kapha",)
+    assert result.missing == ()
+
+
+def test_a_tag_matches_an_exception(mapping) -> None:
+    result = cancelled_taste_pushes(mapping, ["sweet"], tags=frozenset({"meat_dryland"}))
+    assert result.cancelled == (("sweet", "kapha", "raises"),)
+
+
+def test_old_rice_needs_its_age(mapping) -> None:
+    unknown = cancelled_taste_pushes(mapping, ["sweet"], item_id="shali_rice")
+    assert unknown.cancelled == ()
+    assert unknown.missing == ("item_aged",)
+    old = cancelled_taste_pushes(
+        mapping, ["sweet"], item_id="shali_rice", conditions={"aged": True}
+    )
+    assert old.cancelled == (("sweet", "kapha", "raises"),)
+    new = cancelled_taste_pushes(
+        mapping, ["sweet"], item_id="shali_rice", conditions={"aged": False}
+    )
+    assert new.cancelled == () and new.missing == ()
+
+
+def test_an_unidentified_item_reports_its_identity_missing(mapping) -> None:
+    result = cancelled_taste_pushes(mapping, ["sweet"])
+    assert result.cancelled == ()
+    assert result.missing == ("item_identity",)
+
+
+def test_an_unlisted_item_keeps_every_push(mapping) -> None:
+    result = cancelled_taste_pushes(
+        mapping, ["sweet"], item_id="cow_milk", tags=frozenset({"milk"})
+    )
+    assert result == type(result)((), (), ())
+
+
+def test_only_the_shared_taste_is_cancelled(mapping) -> None:
+    result = cancelled_taste_pushes(mapping, ["pungent", "sweet"], item_id="dry_ginger")
+    assert result.cancelled == (("pungent", "vata", "raises"),)
+
+
+def test_descriptive_cancels_change_no_push(mapping) -> None:
+    result = cancelled_taste_pushes(mapping, ["salty", "astringent"], item_id="rock_salt")
+    assert result.cancelled == ()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda r: r.update(tastes=["umami"]), "distinct tastes"),
+        (lambda r: r.update(cancels=[]), "non-empty"),
+        (lambda r: r.update(cancels=[{"channel": "mood"}]), "needs a channel"),
+        (
+            lambda r: r.update(
+                cancels=[{"channel": "dosha", "dosha": "ether", "direction": "raises"}]
+            ),
+            "known doṣa",
+        ),
+        (lambda r: r.update(cancels=[{"channel": "potency", "value": "warm"}]), "hot or cold"),
+        (
+            lambda r: r.update(cancels=[{"channel": "action", "action": "laxative"}]),
+            "action cancel",
+        ),
+        (lambda r: r.update(applies_to=[]), "at least one item"),
+        (lambda r: r["applies_to"].append({"english": "Mango"}), "english and sanskrit"),
+        (
+            lambda r: r["applies_to"].append(
+                {"english": "X", "sanskrit": "x", "item_id": "Bad Id"}
+            ),
+            "not an item id",
+        ),
+        (
+            lambda r: r["applies_to"].append(
+                {"english": "X", "sanskrit": "x", "condition": "fresh"}
+            ),
+            "condition must be",
+        ),
+        (
+            lambda r: r["applies_to"].append(
+                {"english": "X", "sanskrit": "x", "condition": "aged"}
+            ),
+            "needs an item_id or tag",
+        ),
+        (lambda r: r.update(inputs_required=["item_rasa"]), "item_identity"),
+    ],
+)
+def test_validate_rules_refuses_a_broken_taste_exception(change, message: str) -> None:
+    data = copy.deepcopy(_raw("rules_dosha_mapping"))
+    change(_first(data, "taste_exception"))
+    problems = validate_rules(data)
+    assert any(message in p for p in problems), problems
+
+
+def test_validate_rules_checks_exception_tags_against_a_vocabulary() -> None:
+    data = copy.deepcopy(_raw("rules_dosha_mapping"))
+    data["tag_vocabulary"] = {"honey": "Honey"}
+    problems = validate_rules(data)
+    assert any("not in the vocabulary: sugar" in p for p in problems), problems
