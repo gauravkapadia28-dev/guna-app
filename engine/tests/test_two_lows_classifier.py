@@ -217,4 +217,4 @@ def test_drafts_and_retractions_are_ignored(store: Store) -> None:
 
 def test_at_must_be_aware(store: Store) -> None:
     with pytest.raises(ValueError):
-        classify_low(store, datetime(2026, 3, 1))  # noqa: DTZ001
+        classify_low(store, AT.replace(tzinfo=None))
