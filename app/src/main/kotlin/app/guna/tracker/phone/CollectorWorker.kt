@@ -8,9 +8,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.guna.tracker.GunaApp
 import java.time.Instant
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
-/** The screen-session watermark, in app preferences. */
+/** The collector's watermarks, in app preferences. */
 class PreferenceWatermark(context: Context) : Watermark {
     private val preferences = context.getSharedPreferences("phone_signals", Context.MODE_PRIVATE)
 
@@ -19,6 +20,13 @@ class PreferenceWatermark(context: Context) : Watermark {
         set(value) {
             preferences.edit().putLong("screen_ms", value?.toEpochMilli() ?: -1L).apply()
         }
+
+    override fun day(signal: PhoneSignal): LocalDate? =
+        preferences.getString("day_${signal.kind}", null)?.let(LocalDate::parse)
+
+    override fun setDay(signal: PhoneSignal, date: LocalDate) {
+        preferences.edit().putString("day_${signal.kind}", date.toString()).apply()
+    }
 }
 
 /**
