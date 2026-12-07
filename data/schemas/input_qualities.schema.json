@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Quality profiles of non-dish inputs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "portion_weights", "inputs"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "portion_weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["small", "usual", "large", "overfull"],
+      "properties": {
+        "small": {"type": "number", "exclusiveMinimum": 0},
+        "usual": {"type": "number", "exclusiveMinimum": 0},
+        "large": {"type": "number", "exclusiveMinimum": 0},
+        "overfull": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "english", "kind", "when", "amount", "profile", "fade_hours", "source", "mapping"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "english": {"type": "string"},
+          "kind": {"type": "string"},
+          "when": {
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["field"],
+                "properties": {
+                  "field": {"type": "string"},
+                  "equals": {},
+                  "not_equals": {},
+                  "contains": {}
+                },
+                "oneOf": [
+                  {"required": ["equals"]},
+                  {"required": ["not_equals"]},
+                  {"required": ["contains"]}
+                ]
+              }
+            ]
+          },
+          "amount": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": {"enum": ["per_entry", "hours", "minutes_field", "portion", "hours_awake_after"]},
+              "field": {"type": "string"},
+              "default_minutes": {"type": "number", "exclusiveMinimum": 0},
+              "local_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"type": {"const": "minutes_field"}}, "required": ["type"]},
+                "then": {"required": ["field", "default_minutes"]}
+              },
+              {
+                "if": {"properties": {"type": {"const": "hours_awake_after"}}, "required": ["type"]},
+                "then": {"required": ["local_time"]}
+              }
+            ]
+          },
+          "profile": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["axis", "pole", "strength"],
+              "properties": {
+                "axis": {"type": "string"},
+                "pole": {"type": "string"},
+                "strength": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+              }
+            }
+          },
+          "fade_hours": {"type": "number", "exclusiveMinimum": 0},
+          "source": {"type": ["string", "null"]},
+          "mapping": {"enum": ["classical", "ours"]}
+        }
+      }
+    }
+  }
+}
