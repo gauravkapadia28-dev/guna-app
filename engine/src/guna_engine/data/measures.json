@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Measure catalogue v1 (#110): the measure tables of the design doc's Measures tab as ADR-005 items with item_class measure, plus each measure's gate, the states it is offered in, its mechanism, evidence and season rules. Classical sources were checked against the Sanskrit where checked_against says so; other verse numbers follow carakasamhitaonline.com and wait for a check. Every number is ours unless a source gives it. Left out at curation: items whose claimed action needs a supernatural route (gems, amulets, worn herbs, offerings, oblations, astrological timing; Ca. Sū. 5.97, 8.18–20, 11.54; A.H. Sū. 2.31; Su. Utt. 60–61); fright and worry (A.H. Sū. 13), restraint, threats and deliberate shock (Ca. Ci. 9; Su. Utt. 62.11), which are not self-applied or harm; sexual activity, an optional input that is never suggested; rāga by time of day, which has no verse or study to cite; and personal practices, which belong in the personal pack (source_kind own).",
+  "source": "Measure catalogue v1 (#110): the measure tables of the design doc's Measures tab as ADR-005 items with item_class measure, plus each measure's gate, the states it is offered in, its mechanism, evidence and season rules. Classical sources were checked against the Sanskrit where checked_against says so; other verse numbers follow carakasamhitaonline.com and wait for a check. Every number is ours unless a source gives it. Left out at curation: items whose claimed action needs a supernatural route (gems, amulets, worn herbs, offerings, oblations, astrological timing; Ca. Sū. 5.97, 8.18–20, 11.54; A.H. Sū. 2.31; Su. Utt. 60–61); fright and worry (A.H. Sū. 13), restraint, threats and deliberate shock (Ca. Ci. 9; Su. Utt. 62.11), which are not self-applied or harm; sexual activity, an optional input that is never suggested; rāga by time of day, which has no verse or study to cite; and personal practices, which belong in the personal pack (source_kind own). Fresh air is already an input kind rather than a catalogue row.",
   "measures": [
     {
       "item": {
@@ -259,12 +259,8 @@
             "source": "ADR-005 §5 wide default for a measure under trial"
           }
         },
-        "source_kind": "study",
+        "source_kind": "classical",
         "sources": [
-          {
-            "study": "Sleep phase advance protocol, ClinicalTrials.gov NCT03405493",
-            "url": "https://clinicaltrials.gov/study/NCT03405493"
-          },
           {
             "text": "Caraka Saṃhitā",
             "verse": "Ca. Sū. 7.36–38"
@@ -281,10 +277,10 @@
       ],
       "mechanism": "sleep_timing",
       "evidence": [
-        "trial_bipolar_depression"
+        "classical_text_only"
       ],
       "when": "When sleep onset drifts later",
-      "note": "Evening timings that depend on bedtime, such as dinner, move with it. Gradual change follows the quarter-step rule of Ca. Sū. 7.36–38 (pace limit, #114)."
+      "note": "Our mapping of the text's gradual pace for changing a habit (pace limit, #114) to bedtime. Evening timings that depend on bedtime, such as dinner, move with it. The large one-step advance is the chronotherapy form, at G1."
     },
     {
       "item": {
@@ -805,6 +801,61 @@
     },
     {
       "item": {
+        "id": "fast_breathwork",
+        "english": "Fast, activating breathwork",
+        "sanskrit": "kapālabhāti",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "H.Y.P. 2.35: kapālabhāti dries up kapha disorders",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "kapha",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "other_text",
+        "sources": [
+          {
+            "text": "Haṭha Yoga Pradīpikā",
+            "verse": "H.Y.P. 2.35"
+          }
+        ]
+      },
+      "gate": "G1",
+      "offered_in": [
+        "low_obstruction"
+      ],
+      "mechanism": "breath",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "watch_days": 7,
+      "cautions": [
+        {
+          "text": "Stop if dizzy or lightheaded.",
+          "source": "ours"
+        }
+      ],
+      "note": "Never offered in rising or high states."
+    },
+    {
+      "item": {
         "id": "bhramari",
         "english": "Humming breath, 5 minutes",
         "sanskrit": "bhrāmarī",
@@ -1321,7 +1372,7 @@
         "Listening",
         "Singing along"
       ],
-      "note": "The trial evidence is therapist-led music therapy, with a short-term benefit in depression."
+      "note": "The Pitta regimen's pleasant music lowers pitta; lively music in a low by obstruction is our mapping. The trial evidence is therapist-led music therapy, with a short-term benefit in depression."
     },
     {
       "item": {
@@ -1369,7 +1420,7 @@
       "item": {
         "id": "cooling_fragrance",
         "english": "Cooling fragrance: sandalwood, vetiver or camphor, as paste on the skin or room fumigation",
-        "sanskrit": "dhūpana",
+        "sanskrit": "anulepana, dhūpana",
         "item_class": "measure",
         "properties": {
           "dosha_action": {
