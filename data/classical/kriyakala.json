@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "source": "Suśruta, Sūtrasthāna 21",
+  "stages": [
+    {"order": 1, "id": "sanchaya", "sanskrit": "sañcaya", "english": "accumulation", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"},
+    {"order": 2, "id": "prakopa", "sanskrit": "prakopa", "english": "aggravation", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"},
+    {"order": 3, "id": "prasara", "sanskrit": "prasara", "english": "spread", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"},
+    {"order": 4, "id": "sthana_samshraya", "sanskrit": "sthāna-saṃśraya", "english": "localisation", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"},
+    {"order": 5, "id": "vyakti", "sanskrit": "vyakti", "english": "manifestation", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"},
+    {"order": 6, "id": "bheda", "sanskrit": "bheda", "english": "differentiation (complication)", "source": "Suśruta, Sūtrasthāna 21.36", "mapping": "classical"}
+  ],
+  "sanchaya_signs": [
+    {"id": "stiff_full_abdomen", "sanskrit": "stabdha-pūrṇa-koṣṭhatā", "english": "stiffness and fullness of the abdomen", "dosha": "vata", "dosha_mapping": "ours", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"},
+    {"id": "yellowish_tinge", "sanskrit": "pītāvabhāsatā", "english": "a yellowish tinge", "dosha": "pitta", "dosha_mapping": "ours", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"},
+    {"id": "low_warmth", "sanskrit": "mandoṣmatā", "english": "low body warmth", "dosha": "pitta", "dosha_mapping": "ours", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"},
+    {"id": "heavy_limbs", "sanskrit": "aṅga-gaurava", "english": "heaviness of the limbs", "dosha": "kapha", "dosha_mapping": "ours", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"},
+    {"id": "lassitude", "sanskrit": "ālasya", "english": "lassitude", "dosha": "kapha", "dosha_mapping": "ours", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"},
+    {"id": "aversion_to_causes", "sanskrit": "caya-kāraṇa-vidveṣa", "english": "a new aversion to whatever caused the accumulation", "dosha": null, "dosha_mapping": "classical", "source": "Suśruta, Sūtrasthāna 21 (signs of sañcaya)"}
+  ]
+}
