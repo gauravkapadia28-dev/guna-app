@@ -87,7 +87,15 @@ The ledger fades each contribution as `exp(−Δt / τ)` (`quality_ledger.py`), 
 - Every other item has one class, `effect`.
 - The five-day tissue figure (Su. Sū. 14.14, from one page's gloss) is beyond the three-day lags of ADR-004's regression. It stays a caution, not a test target and not a washout.
 
-**Priors.** Every fade class has `fade_prior = {basis, median_hours, low_hours, high_hours, source}`, read as a log-normal whose 5th and 95th percentiles are `low_hours` and `high_hours`.
+**Priors.** Every fade class has `fade_prior = {basis, median_hours, low_hours, high_hours, source}`. The three numbers are exactly the median and the 5th and 95th percentiles of `τ`, and together they define the prior (amended by #134):
+
+- **Form: a two-piece log-normal.** `ln τ` is normal with mean `μ = ln(median_hours)`, with spread `σ_low` below the median and `σ_high` above it, each half holding half the mass:
+  - `σ_low = ln(median_hours / low_hours) / z₀.₉₅`
+  - `σ_high = ln(high_hours / median_hours) / z₀.₉₅`, with `z₀.₉₅ ≈ 1.645`.
+- **Why not a plain log-normal.** It has two parameters, so it holds all three numbers only when the median is the geometric mean of the range (`median² = low × high`). The wide default and the alcohol row satisfy that, and for them the two halves share one `σ`: the ordinary log-normal. The caffeine, sleep-loss and bright-light rows don't, because their sources are skewed: caffeine's range runs further below its typical value than above, and sleep loss and bright light have long upper tails. Deriving the median from the range, or taking one `σ` from the wider tail, would change numbers Gaurav agreed; this form keeps all of them.
+- **Validity.** A prior needs `0 < low_hours < median_hours < high_hours`. A `wide_default` prior also needs `low_hours = median_hours / 4` and `high_hours = 4 × median_hours`.
+- **Fitting.** The density of `ln τ` steps at the median when `σ_low ≠ σ_high`, so a fit evaluates it on a grid over `ln τ` (one dimension per fade class) and doesn't follow gradients across the median.
+- **Reference code.** `engine/src/guna_engine/fade_prior.py` (`FadePrior`: `quantile`, `cdf`, `log_density_log_tau`; `wide_default`); `engine/tests/test_fade_prior.py` checks every fade prior stored under `data/` against these rules.
 
 - `basis: "wide_default"` for everything except the four inputs below: foods by taste, potency and post-digestive effect, sensory and conduct measures, seasonal rules and every measure under trial. The median is the item's current value (the `fade_hours` in `input_qualities.json`, or the class default below) and the interval runs from a quarter of it to four times it. A measure's fade is part of what its trial tests, so it starts uninformed.
 

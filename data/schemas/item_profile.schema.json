@@ -104,6 +104,7 @@
     },
     "fade_prior": {
       "type": "object",
+      "description": "Fade-time prior for one fade class (ADR-005 §5). median_hours, low_hours and high_hours are the median and the 5th and 95th percentiles of tau, the e-folding time in hours, and define a two-piece log-normal: ln tau has mean ln(median), sigma_low = ln(median/low)/1.645 below the median and sigma_high = ln(high/median)/1.645 above it, each half holding half the mass. Needs low_hours < median_hours < high_hours; a wide_default prior has low = median/4 and high = 4 x median.",
       "additionalProperties": false,
       "required": [
         "basis",
