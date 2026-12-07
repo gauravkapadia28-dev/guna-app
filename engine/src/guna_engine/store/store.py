@@ -16,7 +16,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, validate
@@ -242,6 +242,31 @@ class StoreView:
         if not rows:
             raise NotFoundError(entry_id)
         return [_entry(r) for r in rows]
+
+    def profile_history(self, section: str, item_id: str) -> list[dict[str, Any]]:
+        """Every version of a profile item's data, oldest first (empty if unknown)."""
+        sql = "SELECT data FROM profile_items WHERE section = ? AND item_id = ?"
+        args: list[Any] = [section, item_id]
+        if self._cutoff is not None:
+            sql += " AND logged_at <= ?"
+            args.append(self._cutoff)
+        rows = self._conn.execute(sql + " ORDER BY version", args).fetchall()
+        return [json.loads(r[0]) for r in rows]
+
+    def profile_items(self, section: str) -> list[dict[str, Any]]:
+        """Latest data of each non-retracted item in ``section``, in first-import order."""
+        cut = "" if self._cutoff is None else " AND logged_at <= :cut"
+        sql = (
+            "SELECT p.data FROM profile_items p WHERE p.section = :section AND p.retracted = 0"
+            " AND p.version = (SELECT MAX(version) FROM profile_items"
+            f" WHERE section = p.section AND item_id = p.item_id{cut})"
+            " ORDER BY (SELECT MIN(row_id) FROM profile_items"
+            " WHERE section = p.section AND item_id = p.item_id)"
+        )
+        args = {"section": section}
+        if self._cutoff is not None:
+            args["cut"] = self._cutoff
+        return [json.loads(r[0]) for r in self._conn.execute(sql, args).fetchall()]
 
 
 class Store(StoreView):
@@ -575,26 +600,6 @@ class Store(StoreView):
         )
         return "added" if row is None else "updated"
 
-    def profile_history(self, section: str, item_id: str) -> list[dict[str, Any]]:
-        """Every version of a profile item's data, oldest first (empty if unknown)."""
-        rows = self._conn.execute(
-            "SELECT data FROM profile_items WHERE section = ? AND item_id = ? ORDER BY version",
-            (section, item_id),
-        ).fetchall()
-        return [json.loads(r[0]) for r in rows]
-
-    def profile_items(self, section: str) -> list[dict[str, Any]]:
-        """Latest data of each non-retracted item in ``section``, in first-import order."""
-        rows = self._conn.execute(
-            "SELECT p.data FROM profile_items p WHERE p.section = ? AND p.retracted = 0"
-            " AND p.version = (SELECT MAX(version) FROM profile_items"
-            " WHERE section = p.section AND item_id = p.item_id)"
-            " ORDER BY (SELECT MIN(row_id) FROM profile_items"
-            " WHERE section = p.section AND item_id = p.item_id)",
-            (section,),
-        ).fetchall()
-        return [json.loads(r[0]) for r in rows]
-
     # -- heartbeats (ADR-001 §5, ADR-003 §3) -------------------------------------
 
     def heartbeat(
@@ -655,11 +660,20 @@ class Store(StoreView):
         return StoreView(self._conn, logged_before)
 
     def earliest_change_since(self, logged_after: datetime) -> datetime | None:
-        """Earliest occurred time touched by any counting version logged after the moment.
+        """Earliest occurred time touched by anything counting logged after the moment.
 
-        A version touches its own occurred start and, when an edit moved the entry,
-        the start of the version it replaced. Versions of unconfirmed drafts count for
-        nothing, so they are ignored. Returns None when nothing changed.
+        An entry version touches its own occurred start and, when an edit moved the
+        entry, the start of the version it replaced. Versions of unconfirmed drafts
+        count for nothing, so they are ignored.
+
+        A medicine profile version touches 00:00 UTC of its ``started`` date (the
+        earlier of its own and the replaced version's). If it or the version it
+        replaced has no start, it can affect everything, so it touches the earliest
+        entry in the store. A first version with a start touches its start day. Other profile
+        sections touch nothing here: phase rows arrive as ``phase_rating`` entries,
+        and dishes are lookup data.
+
+        Returns None when nothing changed.
         """
         rows = self._conn.execute(
             "SELECT v.occurred_start, p.occurred_start, p.confirmed"
@@ -673,4 +687,26 @@ class Store(StoreView):
             times.append(own)
             if prev is not None and prev_confirmed:
                 times.append(prev)
+        times.extend(self._medicine_changes_since(logged_after))
         return _parse(min(times)) if times else None
+
+    def _medicine_changes_since(self, logged_after: datetime) -> list[str]:
+        """Stored-format times touched by medicine versions logged after the moment."""
+        rows = self._conn.execute(
+            "SELECT v.data, p.data FROM profile_items v LEFT JOIN profile_items p"
+            " ON p.section = v.section AND p.item_id = v.item_id AND p.version = v.version - 1"
+            " WHERE v.section = 'medicines' AND v.logged_at > ?",
+            (_fmt(logged_after),),
+        ).fetchall()
+        first = self._conn.execute("SELECT MIN(occurred_start) FROM entry_versions").fetchone()[0]
+        times: list[str] = []
+        for pair in rows:
+            started = [json.loads(d).get("started") for d in pair if d is not None]
+            # A version without a start may have applied to all time, so only a start on
+            # every existing version bounds the change (hard rule 4).
+            if None not in started:
+                day = date.fromisoformat(min(started))
+                times.append(_fmt(datetime(day.year, day.month, day.day, tzinfo=UTC)))
+            elif first is not None:
+                times.append(first)
+        return times
