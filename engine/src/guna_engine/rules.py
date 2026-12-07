@@ -1,7 +1,7 @@
 """Reference rules (ADR-005 §6): loading, checking, and evaluating pair rules.
 
 The rule files are ``rules_dosha_mapping.json`` (taste, post-digestive effect and potency to
-doṣa, and the override order) and ``rules_incompatibility.json`` (the eighteen kinds of
+doṣa, the override order and the exceptions to taste) and ``rules_incompatibility.json`` (the eighteen kinds of
 incompatible food, named pairs and taste clashes). Both follow
 ``data/schemas/rule.schema.json``. Every rule is a prior to test, with its text and verse
 (hard rule 6).
@@ -34,6 +34,7 @@ KINDS = (
     "pair",
     "taste_clash",
     "combination_exception",
+    "taste_exception",
 )
 TASTES = ("sweet", "sour", "salty", "pungent", "bitter", "astringent")
 DOSHAS = ("vata", "pitta", "kapha")
@@ -45,6 +46,9 @@ MAPPING_VALUES = {
 }
 ORDER_PROPERTIES = ("rasa", "vipaka", "virya", "prabhava")
 RESPECTS = ("rasa", "virya", "vipaka")
+EXCEPTION_CHANNELS = ("dosha", "potency", "action")
+EXCEPTION_ACTIONS = ("avrsya", "stambhana", "eye_harm")
+EXCEPTION_CONDITIONS = ("aged",)
 _ID = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -194,11 +198,86 @@ def _kind_problems(where: str, rule: Mapping[str, Any], vocabulary: Mapping[str,
             problems.append(f"{where}: respects must list one to three of rasa, virya, vipaka")
         if rule.get("starting_weight") != 0:
             problems.append(f"{where}: a taste clash starts at weight 0")
+    elif kind == "taste_exception":
+        problems += _taste_exception_problems(where, rule, vocabulary)
     elif kind == "combination_exception":
         if not _tag_list(rule.get("tags")) or len(rule["tags"]) < 2:
             problems.append(f"{where}: tags must list at least two distinct tags")
         if not _text(rule.get("effect")):
             problems.append(f"{where}: effect is missing")
+    return problems
+
+
+def _cancel_problems(where: str, cancel: object) -> list[str]:
+    if not isinstance(cancel, dict) or cancel.get("channel") not in EXCEPTION_CHANNELS:
+        return [f"{where}: each cancel needs a channel: dosha, potency or action"]
+    channel = cancel["channel"]
+    if channel == "dosha":
+        ok = (
+            set(cancel) == {"channel", "dosha", "direction"}
+            and cancel["dosha"] in DOSHAS
+            and cancel["direction"] in DIRECTIONS
+        )
+        return [] if ok else [f"{where}: a dosha cancel has exactly a known doṣa and direction"]
+    if channel == "potency":
+        ok = set(cancel) == {"channel", "value"} and cancel["value"] in ("hot", "cold")
+        return [] if ok else [f"{where}: a potency cancel has exactly a value, hot or cold"]
+    ok = set(cancel) == {"channel", "action"} and cancel["action"] in EXCEPTION_ACTIONS
+    actions = ", ".join(EXCEPTION_ACTIONS)
+    return [] if ok else [f"{where}: an action cancel has exactly an action: {actions}"]
+
+
+def _taste_exception_problems(
+    where: str, rule: Mapping[str, Any], vocabulary: Mapping[str, str]
+) -> list[str]:
+    problems: list[str] = []
+    tastes = rule.get("tastes")
+    if (
+        not isinstance(tastes, list)
+        or not tastes
+        or len(set(tastes)) != len(tastes)
+        or not set(tastes) <= set(TASTES)
+    ):
+        problems.append(f"{where}: tastes must list one or more distinct tastes")
+    cancels = rule.get("cancels")
+    if not isinstance(cancels, list) or not cancels:
+        problems.append(f"{where}: cancels must be a non-empty list")
+    else:
+        for cancel in cancels:
+            problems += _cancel_problems(where, cancel)
+    entries = rule.get("applies_to")
+    if not isinstance(entries, list) or not entries:
+        problems.append(f"{where}: applies_to must name at least one item")
+        entries = []
+    allowed = {"english", "sanskrit", "item_id", "tag", "condition"}
+    for entry in entries:
+        if (
+            not isinstance(entry, dict)
+            or not set(entry) <= allowed
+            or not _text(entry.get("english"))
+            or not _text(entry.get("sanskrit"))
+        ):
+            problems.append(f"{where}: each applies_to entry has english and sanskrit names")
+            continue
+        if "item_id" in entry and not (
+            isinstance(entry["item_id"], str) and _ID.match(entry["item_id"])
+        ):
+            problems.append(f"{where}: item_id {entry['item_id']!r} is not an item id")
+        if "tag" in entry:
+            tag = entry["tag"]
+            if not (isinstance(tag, str) and _ID.match(tag)):
+                problems.append(f"{where}: tag {tag!r} is not a tag")
+            elif vocabulary and tag not in vocabulary:
+                problems.append(f"{where}: tags not in the vocabulary: {tag}")
+        if "condition" in entry:
+            if entry["condition"] not in EXCEPTION_CONDITIONS:
+                problems.append(
+                    f"{where}: condition must be one of {', '.join(EXCEPTION_CONDITIONS)}"
+                )
+            elif "item_id" not in entry and "tag" not in entry:
+                problems.append(f"{where}: a condition needs an item_id or tag to qualify")
+    if "item_identity" not in rule["inputs_required"]:
+        problems.append(f"{where}: a taste exception needs item_identity among its inputs")
     return problems
 
 
@@ -335,3 +414,83 @@ def evaluate_pair(
 def taste_pairs() -> tuple[tuple[str, str], ...]:
     """Every unordered pair of the six tastes, in the text's order (Su. Sū. 20.16)."""
     return tuple(combinations(TASTES, 2))
+
+
+# --- Applying taste exceptions ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class CancelledPushes:
+    """The taste-to-doṣa pushes the exceptions drop for one item (ADR-005 §6, ADR-003).
+
+    ``cancelled`` holds ``(taste, dosha, direction)`` triples, ``rule_ids`` the exceptions
+    that applied, and ``missing`` the inputs that could have changed the answer (the item's
+    identity, or a condition such as ``aged``). With an input missing, the general push
+    stands and the caller reports the input as missing.
+    """
+
+    cancelled: tuple[tuple[str, str, str], ...]
+    rule_ids: tuple[str, ...]
+    missing: tuple[str, ...]
+
+
+def _entry_applies(
+    entry: Mapping[str, Any],
+    item_id: str | None,
+    tags: frozenset[str] | None,
+    conditions: Mapping[str, bool],
+) -> tuple[bool, tuple[str, ...]]:
+    named = ("item_id" in entry and entry["item_id"] == item_id) or (
+        "tag" in entry and tags is not None and entry["tag"] in tags
+    )
+    if not named:
+        return False, ()
+    condition = entry.get("condition")
+    if condition is None:
+        return True, ()
+    if condition not in conditions:
+        return False, (f"item_{condition}",)
+    return bool(conditions[condition]), ()
+
+
+def cancelled_taste_pushes(
+    rules: RuleSet,
+    tastes: Sequence[str],
+    item_id: str | None = None,
+    tags: frozenset[str] | None = None,
+    conditions: Mapping[str, bool] | None = None,
+) -> CancelledPushes:
+    """The doṣa pushes of ``tastes`` that a ``taste_exception`` rule drops for this item.
+
+    An exception names items by catalogue id or ingredient tag (A.H. Sū. 10.33–35½;
+    Ca. Sū. 26.48–51). Only ``dosha`` cancels are returned; ``potency`` and ``action``
+    cancels are descriptive. A cancelled push is dropped, never reversed: the texts say
+    the item does not act as its taste generally does, not that it acts the other way.
+    An item with neither an id nor tags matches nothing and reports ``item_identity`` as
+    missing; a matched entry whose condition is unrecorded reports that condition.
+    """
+    conditions = conditions or {}
+    cancelled: list[tuple[str, str, str]] = []
+    rule_ids: list[str] = []
+    missing: list[str] = []
+    for rule in rules.of_kind("taste_exception"):
+        shared = [t for t in rule.data["tastes"] if t in tastes]
+        dosha_cancels = [c for c in rule.data["cancels"] if c["channel"] == "dosha"]
+        if not shared or not dosha_cancels:
+            continue
+        if item_id is None and tags is None:
+            missing.append("item_identity")
+            continue
+        applies = False
+        for entry in rule.data["applies_to"]:
+            hit, lacking = _entry_applies(entry, item_id, tags, conditions)
+            missing.extend(lacking)
+            applies = applies or hit
+        if applies:
+            rule_ids.append(rule.id)
+            for taste in shared:
+                for cancel in dosha_cancels:
+                    triple = (taste, cancel["dosha"], cancel["direction"])
+                    if triple not in cancelled:
+                        cancelled.append(triple)
+    return CancelledPushes(tuple(cancelled), tuple(rule_ids), tuple(dict.fromkeys(missing)))

@@ -133,6 +133,19 @@ Reference rules live in data files validated by `data/schemas/rule.schema.json`.
 - `pair`: two tag sets, `relation` (`together` or `after`), `pair_kind` (`combination`, `order`, `dose`, `processing`) and `severity_note`. A pair the text ties to death or grave harm has `severity_note: true` and is a caution only: never a trial arm and never on a menu. The time window for "together" and "after" is a setting and is shown as ours.
 - `taste_clash`: Su. Sū. 20's clashes between tastes in one, two or three respects. Read literally, every pair of the six tastes clashes, so the starting weight is 0 and scales with the number of respects that clash.
 - `combination_exception`: the non-additive cases of Ca. Vi. 1 (vikṛti-viṣama-samaveta), as named combinations with the effect the text gives.
+- `taste_exception` (amended by #140): items whose taste doesn't act as the taste's general rule says. Fields: `tastes`, `cancels` (what the taste generally does that these items don't) and `applies_to` (the named items). Details below.
+
+**Taste exceptions (#140).** The texts state general rules of taste with "generally" (*prāyaḥ*) and then name the items they don't hold for.
+
+- **Representation.** A rule kind in `rules_dosha_mapping.json`, next to the `taste_dosha` mappings it qualifies, not a per-item `prabhava`. The texts give the exceptions as departures from a taste rule, in one passage with one source; several named items (pomegranate, āmalaka, guḍūcī) aren't catalogued yet, and a per-item field would scatter one verse across item files and lose the link to the rule it qualifies. A `prabhava` an item record states still applies on top (§3).
+- **`cancels`** has three channels. `dosha` names a push of the taste's `taste_dosha` rule (a test checks it exists). `potency` (the taste's usual potency) and `action` (`avrsya`, `stambhana`, `eye_harm`) are descriptive: the action channel doesn't read them, since potency comes only from the item record (§1) and is never inferred from taste.
+- **Dropped, not reversed.** A `dosha` cancel removes that push for the item. The texts say these items don't raise kapha (say), not that they lower it.
+- **`applies_to`** entries carry `english` and `sanskrit`, and match by catalogue `item_id` or by ingredient `tag` (the shared vocabulary in `rules_incompatibility.json`; #140 added `meat_dryland`). An entry with neither matches nothing until the item is catalogued. An optional `condition` (`aged`, for old rice and barley) must be recorded for the exception to hold.
+- **Missing data (ADR-003).** With the item's identity or a condition unrecorded, the general push stands and the result lists `item_identity` or `item_aged` as missing. Reference code: `guna_engine.rules.cancelled_taste_pushes`.
+- **What the texts gave (checked against the Sanskrit on 7 Dec 2026).**
+  - A.H. Sū. 10.33–35½ (the issue's guess of 10.23–26 was off): sweet generally raises kapha, except old śāli rice and barley, green gram, wheat, honey, sugar and the meat of dry-land animals; sour generally causes pitta, except pomegranate and āmalaka; salty is generally bad for the eyes, except rock salt; bitter and pungent are generally not aphrodisiac and provoke vāta, except guḍūcī, paṭola, dry ginger, long pepper and garlic; astringent is generally cold and binding, except harītakī. Reading "old" as qualifying barley as well as rice is ours. The bitter–pungent verse lists its five items for both statements without assigning them to a taste, so the rule applies all five to both.
+  - Ca. Sū. 26.48–51 gives potency and action exceptions only: some sweet, astringent and bitter things are hot (the greater five roots, meat of water and marsh animals; arka, aguru and guḍūcī among the bitter); rock salt and āmalaka are not hot; long pepper and dry ginger are aphrodisiac though pungent; harītakī is the astringent that is neither cold nor binding. No doṣa push, so all are descriptive.
+  - Ca. Sū. 26.50 (some sour things bind, such as kapittha, others loosen, such as āmalaka) names no general rule to depart from and isn't encoded.
 
 **Evaluation (ADR-003).** A rule returns `conflict`, `clear` or `unknown`. It returns `unknown` whenever a missing input in `inputs_required` could change the answer; for example, a dish with no `ingredient_tags` matches no pair and the result says the tags were missing, and honey with ghee is `unknown` until amounts are recorded. `unknown` is never `clear`. Reference code: `guna_engine.rules.evaluate_pair` (#111).
 
@@ -177,7 +190,8 @@ Reference rules live in data files validated by `data/schemas/rule.schema.json`.
 
 ## Sources
 
-- Caraka Saṃhitā, Sūtrasthāna 26.43, 26.61–73, 26.82–106; Sūtrasthāna 22; Vimānasthāna 1.6, 1.10–11. Verse numbers follow carakasamhitaonline.com, which prints the Sanskrit; checked for 26.61–62, 26.64–65, 26.72–73, 26.82–106 and Vi. 1.6 on 7 Dec 2026 (#111).
+- Aṣṭāṅga Hṛdaya, Sūtrasthāna 10.33–35½: Devanagari on ahsutrasthana.blogspot.com (Rasabhedīya), verse numbers per ayurveda-origin.pages.dev; checked 7 Dec 2026 (#140).
+- Caraka Saṃhitā, Sūtrasthāna 26.43, 26.48–52 (checked 7 Dec 2026, #140), 26.61–73, 26.82–106; Sūtrasthāna 22; Vimānasthāna 1.6, 1.10–11. Verse numbers follow carakasamhitaonline.com, which prints the Sanskrit; checked for 26.61–62, 26.64–65, 26.72–73, 26.82–106 and Vi. 1.6 on 7 Dec 2026 (#111).
 - Suśruta Saṃhitā, Sūtrasthāna 14.14 and 20. Su. Sū. 20.8, 20.13–17 and 20.22 checked against the Sanskrit of the Ācārya 1938 edition on 7 Dec 2026 (#111).
 - Institute of Medicine (2001), *Caffeine for the Sustainment of Mental Task Performance*, ch. 2: https://www.ncbi.nlm.nih.gov/books/NBK223808/
 - Banks S. et al. (2010), Neurobehavioral dynamics following chronic sleep restriction: dose-response effects of one night for recovery, Sleep 33:1013–1026: https://pubmed.ncbi.nlm.nih.gov/20815182/
