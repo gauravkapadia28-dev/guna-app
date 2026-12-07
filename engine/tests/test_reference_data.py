@@ -64,9 +64,31 @@ def test_modifier_ids_are_unique_and_have_inputs() -> None:
     assert all(modifier["input"] for modifier in modifiers)
 
 
-def test_remedies_are_not_offered_by_default() -> None:
+ALLOWED_GATES = {"G0", "G1", "G2", "G3"}
+
+
+def test_every_kind_marks_its_app_rule_as_ours() -> None:
+    for kind in _data()["kinds"]:
+        assert kind["app_rule_mapping"] == "ours", kind["id"]
+
+
+def test_remedies_carry_an_allowed_gate() -> None:
     for remedy in _data()["remedies"]:
-        assert remedy["offered"] is False, remedy["id"]
+        assert remedy["gate"] in ALLOWED_GATES, remedy["id"]
+
+
+def test_no_g3_remedy_mentions_the_psychiatrist() -> None:
+    for remedy in _data()["remedies"]:
+        if remedy["gate"] == "G3":
+            assert "psychiatrist" not in remedy["note"].lower(), remedy["id"]
+
+
+def test_purification_remedies_are_g3() -> None:
+    gates = {remedy["id"]: remedy["gate"] for remedy in _data()["remedies"]}
+    assert gates["vamana"] == "G3"
+    assert gates["virechana"] == "G3"
+    assert gates["samshamana"] == "G3"
+    assert gates["virodhi_dravya"] == "G2"
 
 
 # --- Ca. Sū. 27 food and cooking data -------------------------------------

@@ -21,13 +21,14 @@
       "maxItems": 18,
       "items": {
         "type": "object",
-        "required": ["id", "kind", "sanskrit", "caraka_example", "app_rule", "testable_within_days", "verse_range"],
+        "required": ["id", "kind", "sanskrit", "caraka_example", "app_rule", "app_rule_mapping", "testable_within_days", "verse_range"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z_]+$"},
           "kind": {"type": "string"},
           "sanskrit": {"type": "string"},
           "caraka_example": {"type": "string"},
           "app_rule": {"type": "string"},
+          "app_rule_mapping": {"enum": ["classical", "ours"]},
           "testable_within_days": {"enum": ["yes", "no", "partly"]},
           "verse_range": {"type": "string"}
         }
@@ -63,11 +64,11 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "offered", "note"],
+        "required": ["id", "name", "gate", "note"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z_]+$"},
           "name": {"type": "string"},
-          "offered": {"type": "boolean"},
+          "gate": {"enum": ["G0", "G1", "G2", "G3"]},
           "note": {"type": "string"}
         }
       }
