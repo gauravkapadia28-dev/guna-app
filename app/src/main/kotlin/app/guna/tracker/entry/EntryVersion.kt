@@ -1,0 +1,83 @@
+package app.guna.tracker.entry
+
+import app.guna.tracker.engine.string
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
+
+/** One version of an entry, as the bridge sends it. */
+data class EntryVersion(
+    val entryId: String,
+    val version: Int,
+    val kind: String,
+    val payload: JsonObject,
+    val occurred: Occurred,
+    val loggedAt: Instant,
+    val retracted: Boolean,
+    val source: String,
+)
+
+/** Reads one entry object, or null if it isn't one. */
+fun parseEntry(element: JsonElement): EntryVersion? {
+    val entry = element as? JsonObject ?: return null
+    val occurred = entry["occurred"] as? JsonObject ?: return null
+    fun instant(text: String?) = text?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    return EntryVersion(
+        entryId = entry.string("entry_id") ?: return null,
+        version = (entry["version"] as? JsonPrimitive)?.intOrNull ?: return null,
+        kind = entry.string("kind") ?: return null,
+        payload = entry["payload"] as? JsonObject ?: return null,
+        occurred = Occurred(
+            start = instant(occurred.string("start")) ?: return null,
+            end = instant(occurred.string("end")) ?: return null,
+            precision = occurred.string("precision") ?: return null,
+            tz = occurred.string("tz") ?: return null,
+        ),
+        loggedAt = instant(entry.string("logged_at")) ?: return null,
+        retracted = (entry["retracted"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        source = entry.string("source") ?: return null,
+    )
+}
+
+/** The entries under [key] of a bridge result, or null if there is no such list. */
+fun parseEntries(result: JsonElement, key: String): List<EntryVersion>? {
+    val list = (result as? JsonObject)?.get(key) as? JsonArray ?: return null
+    return list.mapNotNull { parseEntry(it) }
+}
+
+private val dateTime: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+private val time: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+/** When it happened, in local time of the entry's own zone, showing the precision. */
+fun describeOccurred(occurred: Occurred): String {
+    val zone = runCatching { ZoneId.of(occurred.tz) }.getOrDefault(ZoneId.of("UTC"))
+    val start = occurred.start.atZone(zone)
+    val end = occurred.end.atZone(zone)
+    return when (occurred.precision) {
+        "within_30min" -> {
+            val middle = occurred.start.plusMillis((occurred.end.toEpochMilli() - occurred.start.toEpochMilli()) / 2)
+            "around ${dateTime.format(middle.atZone(zone))}"
+        }
+        "part_of_day" -> "${dateTime.format(start)} to ${time.format(end)}"
+        else -> dateTime.format(start)
+    }
+}
+
+/** When it was logged, in [zone]. */
+fun describeLogged(loggedAt: Instant, zone: ZoneId): String = dateTime.format(loggedAt.atZone(zone))
+
+/** The payload as short lines such as `Mood: 2`. */
+fun describePayload(payload: JsonObject): List<String> = payload.entries.map { (name, value) ->
+    val text = when (value) {
+        is JsonArray -> value.joinToString(", ") { (it as? JsonPrimitive)?.content ?: it.toString() }
+        is JsonPrimitive -> value.content
+        else -> value.toString()
+    }
+    "${humanise(name)}: $text"
+}

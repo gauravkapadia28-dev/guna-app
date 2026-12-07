@@ -1,0 +1,153 @@
+package app.guna.tracker.entry
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.guna.tracker.engine.Engine
+import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.string
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+data class FormState(
+    val kind: KindSpec? = null,
+    val loadError: String? = null,
+    val input: FormInput = FormInput(),
+    val choice: WhenChoice = WhenChoice.Now,
+    /** The entry being edited, or null for a new one. */
+    val original: EntryVersion? = null,
+    /** Where the date and time pickers start. */
+    val reference: LocalDateTime? = null,
+    val whenError: String? = null,
+    /** Errors the engine reported, by field name. */
+    val engineErrors: Map<String, String> = emptyMap(),
+    val error: String? = null,
+    val saving: Boolean = false,
+    val saved: Boolean = false,
+) {
+    val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
+    val canSave: Boolean get() = check?.ok == true && whenError == null && !saving && !saved
+}
+
+/** One entry form: a new entry of [kindId], or a new version of [entryId]. */
+class FormViewModel(
+    private val engine: Engine,
+    private val kindId: String,
+    private val entryId: String? = null,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val clock: () -> Instant = Instant::now,
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(FormState())
+    val state: StateFlow<FormState> = mutableState.asStateFlow()
+
+    init {
+        viewModelScope.launch { mutableState.value = load() }
+    }
+
+    private suspend fun load(): FormState {
+        val kinds = when (val answer = engine.call("kinds.list")) {
+            is EngineResult.Err -> return FormState(loadError = answer.message)
+            is EngineResult.Ok -> parseKinds(answer.result)
+        }
+        val kind = kinds?.firstOrNull { it.id == kindId }
+            ?: return FormState(loadError = "No form for $kindId")
+        val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
+        if (entryId == null) return FormState(kind = kind, reference = now)
+
+        val args = buildJsonObject { put("entry_id", entryId) }
+        val latest = when (val answer = engine.call("store.history", args)) {
+            is EngineResult.Err -> return FormState(loadError = answer.message)
+            is EngineResult.Ok -> parseEntries(answer.result, "versions")?.lastOrNull()
+        } ?: return FormState(loadError = "The entry could not be read")
+        return FormState(
+            kind = kind,
+            input = inputFrom(kind, latest.payload),
+            choice = WhenChoice.Unchanged,
+            original = latest,
+            reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
+                .truncatedTo(ChronoUnit.MINUTES),
+        )
+    }
+
+    /** Changes the input of [field], clearing any error the engine gave for it. */
+    fun change(field: String, input: (FormInput) -> FormInput) {
+        mutableState.update {
+            it.copy(input = input(it.input), engineErrors = it.engineErrors - field, error = null)
+        }
+    }
+
+    fun setWhen(choice: WhenChoice) {
+        val future = isInFuture(choice, zone(), clock())
+        mutableState.update {
+            it.copy(
+                choice = choice,
+                whenError = if (future) "That time is in the future" else null,
+                error = null,
+            )
+        }
+    }
+
+    fun save() {
+        val current = mutableState.value
+        val check = current.check ?: return
+        if (!current.canSave) return
+        val original = current.original
+        val time = occurred(current.choice, zone(), clock())
+        if (original != null && time == null && check.payload == original.payload) {
+            mutableState.value = current.copy(saved = true)
+            return
+        }
+        mutableState.value = current.copy(saving = true, error = null, engineErrors = emptyMap())
+        viewModelScope.launch {
+            val answer = if (original == null) {
+                engine.call("store.record", recordArgs(check.payload, time ?: return@launch))
+            } else {
+                engine.call("store.edit", editArgs(original.entryId, check.payload, time))
+            }
+            mutableState.update {
+                when (answer) {
+                    is EngineResult.Ok -> it.copy(saving = false, saved = true)
+                    is EngineResult.Err -> failed(it, answer)
+                }
+            }
+        }
+    }
+
+    private fun recordArgs(payload: JsonObject, time: Occurred) = buildJsonObject {
+        put("kind", kindId)
+        put("payload", payload)
+        put("occurred", time.toJson())
+        put("source", "manual")
+    }
+
+    private fun editArgs(id: String, payload: JsonObject, time: Occurred?) = buildJsonObject {
+        put("entry_id", id)
+        put(
+            "changes",
+            buildJsonObject {
+                put("payload", payload)
+                if (time != null) put("occurred", time.toJson())
+            },
+        )
+    }
+
+    private fun failed(state: FormState, error: EngineResult.Err): FormState {
+        val field = error.detail?.string("field")
+        val onField = error.code == "invalid_payload" &&
+            state.kind?.fields.orEmpty().any { it.name == field }
+        return if (onField && field != null) {
+            state.copy(saving = false, engineErrors = mapOf(field to error.message))
+        } else {
+            state.copy(saving = false, error = "Not saved: ${error.message}")
+        }
+    }
+}

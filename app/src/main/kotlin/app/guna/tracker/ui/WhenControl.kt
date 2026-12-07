@@ -1,0 +1,170 @@
+package app.guna.tracker.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.DayPart
+import app.guna.tracker.entry.WhenChoice
+import app.guna.tracker.entry.humanise
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneOffset
+
+/**
+ * The "when" of an entry. [unchanged] describes the stored time when editing, else it is null.
+ * [reference] is where the pickers start.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WhenControl(
+    choice: WhenChoice,
+    reference: LocalDateTime?,
+    unchanged: String?,
+    error: String?,
+    onChange: (WhenChoice) -> Unit,
+) {
+    val start = reference ?: LocalDateTime.now()
+    val date = when (choice) {
+        is WhenChoice.Exact -> choice.at.toLocalDate()
+        is WhenChoice.Around -> choice.at.toLocalDate()
+        is WhenChoice.Part -> choice.date
+        else -> start.toLocalDate()
+    }
+    val time = when (choice) {
+        is WhenChoice.Exact -> choice.at.toLocalTime()
+        is WhenChoice.Around -> choice.at.toLocalTime()
+        else -> start.toLocalTime()
+    }
+    var pickDate by rememberSaveable { mutableStateOf(false) }
+    var pickTime by rememberSaveable { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("When", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (unchanged == null) {
+                Chip("Now", choice == WhenChoice.Now) { onChange(WhenChoice.Now) }
+            } else {
+                Chip("Keep $unchanged", choice == WhenChoice.Unchanged) { onChange(WhenChoice.Unchanged) }
+            }
+            Chip("Exact", choice is WhenChoice.Exact) { onChange(WhenChoice.Exact(date.atTime(time))) }
+            Chip("Within 30 minutes", choice is WhenChoice.Around) {
+                onChange(WhenChoice.Around(date.atTime(time)))
+            }
+            Chip("Part of day", choice is WhenChoice.Part) {
+                onChange(WhenChoice.Part(date, DayPart.MORNING))
+            }
+        }
+        if (choice is WhenChoice.Exact || choice is WhenChoice.Around || choice is WhenChoice.Part) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { pickDate = true }) { Text(date.toString()) }
+                if (choice !is WhenChoice.Part) {
+                    OutlinedButton(onClick = { pickTime = true }) {
+                        Text("%02d:%02d".format(time.hour, time.minute))
+                    }
+                }
+            }
+        }
+        if (choice is WhenChoice.Part) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DayPart.entries.forEach { part ->
+                    Chip(humanise(part.name.lowercase()), choice.part == part) {
+                        onChange(choice.copy(part = part))
+                    }
+                }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+
+    fun withDate(newDate: LocalDate) = when (choice) {
+        is WhenChoice.Exact -> WhenChoice.Exact(newDate.atTime(time))
+        is WhenChoice.Around -> WhenChoice.Around(newDate.atTime(time))
+        is WhenChoice.Part -> choice.copy(date = newDate)
+        else -> choice
+    }
+    if (pickDate) {
+        PickDate(date, { pickDate = false }) { onChange(withDate(it)) }
+    }
+    if (pickTime) {
+        PickTime(time, { pickTime = false }) {
+            onChange(
+                if (choice is WhenChoice.Around) {
+                    WhenChoice.Around(date.atTime(it))
+                } else {
+                    WhenChoice.Exact(date.atTime(it))
+                },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickDate(initial: LocalDate, close: () -> Unit, picked: (LocalDate) -> Unit) {
+    // The picker speaks in UTC midnights.
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+    )
+    DatePickerDialog(
+        onDismissRequest = close,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let {
+                    picked(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
+                }
+                close()
+            }) {
+                Text("OK")
+            }
+        },
+        dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+    ) {
+        DatePicker(state)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickTime(initial: LocalTime, close: () -> Unit, picked: (LocalTime) -> Unit) {
+    val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
+    AlertDialog(
+        onDismissRequest = close,
+        confirmButton = {
+            TextButton(onClick = {
+                picked(LocalTime.of(state.hour, state.minute))
+                close()
+            }) {
+                Text("OK")
+            }
+        },
+        dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+        text = { TimePicker(state) },
+    )
+}

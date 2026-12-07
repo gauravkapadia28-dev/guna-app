@@ -1,0 +1,96 @@
+package app.guna.tracker.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.HomeState
+import app.guna.tracker.entry.HomeViewModel
+import app.guna.tracker.entry.ONE_TAP_KIND
+
+@Composable
+fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
+    val state by model.state.collectAsState()
+    LaunchedEffect(Unit) { model.refresh() }
+    when (val current = state) {
+        HomeState.Loading -> Message("Starting engine...")
+        is HomeState.Blocked -> Message("The engine could not start.\n\n${current.message}")
+        is HomeState.Ready -> LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(Modifier.padding(top = 16.dp)) {
+                    Text("Log", style = MaterialTheme.typography.headlineSmall)
+                    current.message?.let { Text(it) }
+                }
+            }
+            items(current.tiles) { tile ->
+                FilledTonalButton(
+                    onClick = {
+                        if (tile.kind == ONE_TAP_KIND) {
+                            model.logOneTap()
+                        } else {
+                            open(Screen.Form(tile.kind))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(72.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text(tile.label, textAlign = TextAlign.Center)
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    "Recent entries",
+                    Modifier.padding(top = 16.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            items(current.recent, span = { GridItemSpan(maxLineSpan) }) { row ->
+                Card(onClick = { open(Screen.Detail(row.entryId)) }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(row.label)
+                        Text(row.occurred, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row {
+                    TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
+                    TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Message(text: String) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+    }
+}
