@@ -31,6 +31,9 @@ SOURCES = ("manual", "passive", "draft", "import")
 EDITABLE = ("payload", "occurred", "precision", "tz")
 #: What a heartbeat may say about one signal (ADR-003 §3).
 SIGNAL_STATUSES = ("ok", "no_permission", "no_sensor", "no_source", "error")
+# The earliest local midnight anywhere (UTC+14) falls 14 hours before 00:00 UTC of the same
+# date. Marking from that bound may over-mark but never under-mark (hard rule 4).
+EARLIEST_LOCAL_MIDNIGHT_OFFSET = timedelta(hours=14)
 
 Occurred = datetime | tuple[datetime, datetime]
 Clock = Callable[[], datetime]
@@ -688,7 +691,8 @@ class Store(AnalysisWrites, StoreView):
             # every existing version bounds the change (hard rule 4).
             if None not in started:
                 day = date.fromisoformat(min(started))
-                times.append(_fmt(datetime(day.year, day.month, day.day, tzinfo=UTC)))
+                midnight = datetime(day.year, day.month, day.day, tzinfo=UTC)
+                times.append(_fmt(midnight - EARLIEST_LOCAL_MIDNIGHT_OFFSET))
             elif first is not None:
                 times.append(first)
         return times

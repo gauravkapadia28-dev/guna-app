@@ -68,9 +68,10 @@ def test_as_of_shows_the_profile_as_it_stood(store: Store, clock: Clock) -> None
 @pytest.mark.parametrize(
     ("before", "after", "expected"),
     [
-        ("2019-06-01", "2019-06-01", datetime(2019, 6, 1, tzinfo=UTC)),
-        ("2019-06-01", "2019-08-01", datetime(2019, 6, 1, tzinfo=UTC)),
-        ("2019-08-01", "2019-06-01", datetime(2019, 6, 1, tzinfo=UTC)),
+        # Start days are local dates; the bound is 14 hours before their UTC midnight.
+        ("2019-06-01", "2019-06-01", datetime(2019, 5, 31, 10, tzinfo=UTC)),
+        ("2019-06-01", "2019-08-01", datetime(2019, 5, 31, 10, tzinfo=UTC)),
+        ("2019-08-01", "2019-06-01", datetime(2019, 5, 31, 10, tzinfo=UTC)),
         # A version without a start may have applied to all time: earliest entry.
         (None, "2019-08-01", datetime(2019, 1, 1, tzinfo=UTC)),
         ("2019-08-01", None, datetime(2019, 1, 1, tzinfo=UTC)),
@@ -110,7 +111,24 @@ def test_new_medicine_with_start_touches_its_start_day(store: Store, clock: Cloc
     added["started"] = "2019-09-01"
     changed["medicines"].append(added)
     between = reimport(store, clock, changed)
-    assert store.earliest_change_since(between) == datetime(2019, 9, 1, tzinfo=UTC)
+    assert store.earliest_change_since(between) == datetime(2019, 8, 31, 10, tzinfo=UTC)
+
+
+def test_change_marks_entries_before_utc_midnight_east_of_utc(store: Store, clock: Clock) -> None:
+    # Local day D in UTC+05:00 starts at 19:00 UTC on D-1; an entry at 23:00 UTC on D-1 is
+    # on local day D, so the change must reach it.
+    def pack(started: str | None, amount: int) -> dict[str, Any]:
+        data = example()
+        med = data["medicines"][0]
+        med["doses"][0]["amount"] = amount
+        med["started"] = started
+        return data
+
+    import_pack(store, pack("2019-06-01", 10))
+    between = reimport(store, clock, pack("2019-06-02", 20))
+    marked = store.earliest_change_since(between)
+    assert marked is not None
+    assert marked <= datetime(2019, 5, 31, 23, tzinfo=UTC)
 
 
 def test_empty_store_has_no_change(store: Store) -> None:
