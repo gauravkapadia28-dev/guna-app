@@ -29,7 +29,7 @@ fun DebugScreen() {
     val model: DebugViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                DebugViewModel(app.engine, { app.startup.await() }) { lastAnalysisReport(app) }
+                DebugViewModel(app.engine, { lastAnalysisReport(app) }) { app.startup.await() }
             }
         },
     )

@@ -82,7 +82,7 @@ class DebugViewModelTest {
         val fake = EngineFake(mapOf("store.current" to answer()))
         val report = """{"done":{},"backlog":{"recompute":0,"forecasts_due":0,"unscored":2,"backtests":0},""" +
             """"elapsed_ms":300,"stopped_by_budget":false}"""
-        val model = DebugViewModel(fake, { StartupState.Ready(info) }) { report }
+        val model = DebugViewModel(fake, { report }) { StartupState.Ready(info) }
 
         val ready = model.state.value as DebugState.Ready
         assertEquals(

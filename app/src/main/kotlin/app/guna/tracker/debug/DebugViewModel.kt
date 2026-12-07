@@ -41,8 +41,8 @@ sealed interface DebugState {
 
 class DebugViewModel(
     private val engine: Engine,
-    private val startup: suspend () -> StartupState,
     private val lastAnalysis: () -> String? = { null },
+    private val startup: suspend () -> StartupState,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<DebugState>(DebugState.Loading)
     val state: StateFlow<DebugState> = mutableState.asStateFlow()
