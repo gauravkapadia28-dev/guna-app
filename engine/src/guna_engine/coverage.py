@@ -7,6 +7,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
@@ -39,15 +40,42 @@ def _utc(moment: datetime) -> datetime:
     return moment.astimezone(UTC)
 
 
-def _reason(signal: str, at: datetime, beats: Sequence[Heartbeat]) -> str:
-    """Why a passive signal has nothing from ``at``; ``beats`` are oldest first."""
-    if not any(b.at <= at < b.at + HEARTBEAT_SPAN for b in beats):
+class _Beats:
+    """Heartbeats sorted by time, with lookups that bisect instead of scanning."""
+
+    def __init__(self, signal: str, beats: Sequence[Heartbeat]) -> None:
+        self.times = [b.at for b in beats]
+        self.reports = [b for b in beats if b.signals and signal in b.signals]
+        self.report_times = [b.at for b in self.reports]
+        self.signal = signal
+
+    def running(self, at: datetime) -> bool:
+        """A beat at or before ``at`` within ``HEARTBEAT_SPAN``; the latest one decides."""
+        i = bisect_right(self.times, at)
+        return i > 0 and at < self.times[i - 1] + HEARTBEAT_SPAN
+
+    def nearest_report(self, at: datetime) -> Heartbeat | None:
+        """The report nearest ``at``; on a tie, the earliest (as ``min`` would pick)."""
+        times = self.report_times
+        if not times:
+            return None
+        i = bisect_left(times, at)
+        candidates = []
+        if i > 0:
+            candidates.append(bisect_left(times, times[i - 1]))
+        if i < len(times):
+            candidates.append(i)
+        best = min(candidates, key=lambda k: (abs(times[k] - at), k))
+        return self.reports[best]
+
+
+def _reason(at: datetime, beats: _Beats) -> str:
+    """Why a passive signal has nothing from ``at``."""
+    if not beats.running(at):
         return "app_not_running"
-    reports = [b for b in beats if b.signals and signal in b.signals]
-    if reports:
-        nearest = min(reports, key=lambda b: abs(b.at - at))
-        if nearest.signals[signal] != "ok":
-            return "source_off"
+    nearest = beats.nearest_report(at)
+    if nearest is not None and nearest.signals[beats.signal] != "ok":
+        return "source_off"
     return "no_data"
 
 
@@ -76,6 +104,7 @@ def coverage(
     spans = [(a, b) for a, b in spans if a < b]
     passive = signal in PASSIVE_KINDS
     beats = sorted(heartbeats, key=lambda b: b.at) if passive else []
+    lookup = _Beats(signal, beats)
 
     cuts = {start, end}
     cuts.update(moment for span in spans for moment in span)
@@ -83,13 +112,20 @@ def coverage(
         cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
     edges = sorted(cuts)
 
+    # Every span end is an edge, so [a, b) lies in a span exactly when one covers a:
+    # sweep the spans by start and keep the furthest end reached.
+    by_start = sorted(spans)
+    reach, nxt = start, 0
     found: list[Interval] = []
     for a, b in pairwise(edges):
-        if any(s <= a and b <= e for s, e in spans):
+        while nxt < len(by_start) and by_start[nxt][0] <= a:
+            reach = max(reach, by_start[nxt][1])
+            nxt += 1
+        if reach > a:
             status, reason = "known", None
         else:
             status = "unknown"
-            reason = _reason(signal, a, beats) if passive else "not_logged"
+            reason = _reason(a, lookup) if passive else "not_logged"
         if found and (found[-1].status, found[-1].reason) == (status, reason):
             found[-1] = Interval(found[-1].start, b, status, reason)
         else:
