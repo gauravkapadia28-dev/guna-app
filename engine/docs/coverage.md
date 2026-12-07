@@ -39,3 +39,7 @@ A partly covered signal appears in both lists. `missing` gives the reason with t
 ## Day totals
 
 A day-total row (steps, screen time) covers its whole day as `known` here. Its `covered_minutes` field can be lower; an estimator that uses day totals must read that field and say how it scales (ADR-003 §3).
+
+## Missing-data harness
+
+Every new public estimation or menu function must be registered with `tolerates_missing` in `engine/tests/missing_data.py`, naming the entry kinds it reads; `test_missing_data.py` then runs it against full, gappy, manual-only, passive-only and empty weeks.
