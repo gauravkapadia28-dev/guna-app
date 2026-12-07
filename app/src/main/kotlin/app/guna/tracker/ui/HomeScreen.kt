@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -78,7 +79,10 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
+                Row {
+                    TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
+                    TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
+                }
             }
         }
     }

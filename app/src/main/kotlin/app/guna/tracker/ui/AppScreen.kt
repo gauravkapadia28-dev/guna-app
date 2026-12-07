@@ -20,10 +20,12 @@ import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
+import app.guna.tracker.health.HealthConnectCheckScreen
 
 sealed interface Screen {
     data object Home : Screen
     data object EngineDetails : Screen
+    data object HealthConnectCheck : Screen
     data class Form(val kind: String, val entryId: String? = null) : Screen
     data class Detail(val entryId: String) : Screen
 }
@@ -73,6 +75,7 @@ fun AppScreen() {
                         open = nav::open,
                     )
                     Screen.EngineDetails -> DebugScreen()
+                    Screen.HealthConnectCheck -> HealthConnectCheckScreen()
                     is Screen.Form -> FormScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,
