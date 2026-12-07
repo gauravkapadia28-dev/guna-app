@@ -59,3 +59,29 @@ for _method in (CLIMATOLOGY, PERSISTENCE):
     tolerates_missing("mood_moment")(_forecaster(_method, "mood.next_day"))
     tolerates_missing("sleep")(_forecaster(_method, "sleep_quality.night"))
     tolerates_missing("sleep")(_forecaster(_method, "sleep_hours.night"))
+
+
+def comparison_analysis(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``analyse_schedule`` on a synthetic day-unit comparison laid over the range."""
+    from guna_engine.comparisons import MeasureRef, draw_schedule, validate_spec
+    from guna_engine.comparisons_analysis import analyse_schedule
+
+    catalogue = {m: MeasureRef(m, "G0") for m in ("measure-a", "measure-b")}
+    raw = {
+        "arms": ["measure-a", "measure-b"],
+        "unit": {"type": "day"},
+        "start": start.date().isoformat(),
+        "tz": "UTC",
+        "outcomes": [
+            {"kind": "mood_moment", "field": "energy", "better": "higher", "role": "primary"},
+            {"kind": "steps", "agg": "sum", "better": "higher", "role": "secondary"},
+        ],
+        "target_blocks": 4,
+    }
+    spec = validate_spec(raw, catalogue)
+    units = draw_schedule(spec, 7, 0, spec.target_blocks)
+    stored = {**spec.to_dict(), "seed": 7}
+    return analyse_schedule(view, "synthetic", stored, "active", units, end, draws=200)
+
+
+tolerates_missing("mood_moment", "steps", "measure_log")(comparison_analysis)

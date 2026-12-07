@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, backup, comparisons, export, food, pack
+from . import __version__, backup, comparisons, comparisons_analysis, export, food, pack
 from .comparisons import SpecError
 from .kinds import PayloadError
 from .pack import PackError
@@ -474,6 +474,25 @@ def _comparison_today(args: Args) -> Any:
     if unit is not None:
         unit = {**unit, "start": _iso(unit["start"]), "end": _iso(unit["end"])}
     return {"unit": unit}
+
+
+def _outcome_label(outcome: dict[str, Any]) -> str:
+    if outcome.get("field"):
+        return str(outcome["field"]).replace("_", " ")
+    return f"{outcome['kind'].replace('_', ' ')} ({outcome.get('agg')})"
+
+
+@op("comparison.result")
+def _comparison_result(args: Args) -> Any:
+    comparison_id = _need(args, "comparison_id", str, "a string")
+    now = args.get("now")
+    moment = datetime.now(UTC) if now is None else _instant(now, "now")
+    result = comparisons_analysis.analyse(_store(), comparison_id, moment)
+    words = [
+        comparisons_analysis.plain_words(result, _outcome_label(outcome.outcome), index)
+        for index, outcome in enumerate(result.outcomes)
+    ]
+    return {"result": result.to_json(), "plain_words": words}
 
 
 # -- export ops -----------------------------------------------------------------
