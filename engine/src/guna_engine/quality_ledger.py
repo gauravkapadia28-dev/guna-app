@@ -1,0 +1,349 @@
+"""The quality ledger: what recent inputs add up to on Vāgbhaṭa's ten axes.
+
+The axes are the ten opposed pairs of Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.18; each doṣa's
+signature is Caraka, Sūtrasthāna 1.59-61; food profiles are Caraka, Sūtrasthāna 27.
+Everything numeric is our mapping: strengths, fade times, amounts, the 0.5 for
+"slightly" and normalising each signature to unit length so the three loads can be
+compared. These are classical priors under test (CLAUDE.md hard rule 6), never a
+diagnosis. See ``engine/docs/quality_ledger.md``.
+
+Standard library only: this module must not import numpy (ADR-001 §3).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import unicodedata
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime, time, timedelta
+from functools import cache
+from importlib import resources
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from .coverage import InputReport, coverage, entry_count
+from .store.store import Entry, StoreView
+
+DOSHAS = ("vata", "pitta", "kapha")
+#: The entry kinds the ledger reads.
+INPUT_KINDS = ("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")
+#: The input report covers ``[at - REPORT_WINDOW, at)``.
+REPORT_WINDOW = timedelta(hours=24)
+#: Fade time of a food item, in hours.
+FOOD_FADE_HOURS = 24.0
+#: An input counts until this many fade times have passed.
+CUTOFF_FADES = 5
+#: Shortest stretch an ``hours`` amount counts as.
+MIN_HOURS = 0.25
+#: Strength of a doṣa quality given as "slightly ...".
+SLIGHT_STRENGTH = 0.5
+MAX_CONTRIBUTIONS = 10
+#: Confidence factor when no food at all was logged in the report window.
+NO_FOOD_FACTOR = 0.5
+
+
+@dataclass(frozen=True)
+class QualityReading:
+    """The ledger and doṣa loads at one moment, and what they rested on."""
+
+    at: datetime
+    ledger: dict[str, float]
+    loads: dict[str, float]
+    contributions: list[dict[str, Any]]
+    unprofiled: dict[str, int]
+    input_report: InputReport
+
+    def to_json(self) -> dict[str, Any]:
+        """A JSON-ready copy."""
+        data = asdict(self)
+        data["at"] = self.at.isoformat()
+        return data
+
+
+@dataclass(frozen=True)
+class _Tables:
+    axes: tuple[str, ...]
+    #: English pole -> (axis id, +1 for pole_a or -1 for pole_b).
+    poles: Mapping[str, tuple[str, int]]
+    doshas: Mapping[str, Sequence[Mapping[str, Any]]]
+    inputs: Sequence[Mapping[str, Any]]
+    portion_weights: Mapping[str, float]
+    foods: Sequence[Mapping[str, Any]]
+
+
+def _load(name: str) -> Any:
+    return json.loads(resources.files("guna_engine.data").joinpath(name).read_text("utf-8"))
+
+
+@cache
+def _tables() -> _Tables:
+    axes = _load("qualities.json")["axes"]
+    poles: dict[str, tuple[str, int]] = {}
+    for axis in axes:
+        poles[axis["pole_a"]["english"]] = (axis["id"], 1)
+        poles[axis["pole_b"]["english"]] = (axis["id"], -1)
+    inputs = _load("input_qualities.json")
+    return _Tables(
+        tuple(a["id"] for a in axes),
+        poles,
+        {d["id"]: d["qualities"] for d in _load("dosha_qualities.json")["doshas"]},
+        inputs["inputs"],
+        inputs["portion_weights"],
+        _load("foods_ca_su_27.json")["foods"],
+    )
+
+
+def _vector(profile: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+    """A profile as axis -> signed strength: ``pole_a`` is positive, ``pole_b`` negative."""
+    vector: dict[str, float] = {}
+    for part in profile:
+        axis, sign = _tables().poles[part["pole"]]
+        vector[axis] = vector.get(axis, 0.0) + sign * part.get("strength", 1.0)
+    return vector
+
+
+def _raw_signature(dosha: str) -> dict[str, float]:
+    """A doṣa's qualities on the axes (Ca. Sū. 1.59-61). Tastes have no axis: skipped."""
+    signature: dict[str, float] = {}
+    for quality in _tables().doshas[dosha]:
+        if quality["axis"] is None:
+            continue
+        strength = SLIGHT_STRENGTH if quality["english"].startswith("slightly") else 1.0
+        sign = 1 if quality["pole"] == "pole_a" else -1
+        signature[quality["axis"]] = signature.get(quality["axis"], 0.0) + sign * strength
+    return signature
+
+
+def _signature(dosha: str) -> dict[str, float]:
+    """The signature scaled to unit length (our mapping)."""
+    raw = _raw_signature(dosha)
+    length = math.hypot(*raw.values())
+    return {axis: value / length for axis, value in raw.items()}
+
+
+def _matches(when: Mapping[str, Any] | None, payload: Mapping[str, Any]) -> bool:
+    """An absent field never matches ``equals``/``contains``, always ``not_equals``."""
+    if when is None:
+        return True
+    value = payload.get(when["field"])
+    if "not_equals" in when:
+        return value is None or value != when["not_equals"]
+    if value is None:
+        return False
+    if "contains" in when:
+        return when["contains"] in value
+    return bool(value == when["equals"])
+
+
+def _portion_weight(payload: Mapping[str, Any]) -> float:
+    """``portion`` is required on food; without one the meal is taken as usual."""
+    weights = _tables().portion_weights
+    return weights.get(payload.get("portion", "usual"), weights["usual"])
+
+
+def _hours_awake_after(entry: Entry, local_time: str) -> float:
+    """Hours from ``local_time`` on the evening before the sleep to its start.
+
+    A sleep starting before local noon belongs to the previous date's evening (our
+    mapping). With an unreadable time zone the hours are unknown and nothing is added.
+    """
+    try:
+        zone = ZoneInfo(entry.tz)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return 0.0
+    local = entry.occurred_start.astimezone(zone)
+    evening = local.date() if local.hour >= 12 else local.date() - timedelta(days=1)
+    from_ = datetime.combine(evening, time.fromisoformat(local_time), tzinfo=zone)
+    return max((entry.occurred_start - from_.astimezone(UTC)) / timedelta(hours=1), 0.0)
+
+
+def _amount(amount: Mapping[str, Any], entry: Entry) -> float:
+    kind = amount["type"]
+    if kind == "per_entry":
+        return 1.0
+    if kind == "hours":
+        hours = (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
+        return max(hours, MIN_HOURS)
+    if kind == "minutes_field":
+        minutes = entry.payload.get(amount["field"])
+        return (amount["default_minutes"] if minutes is None else minutes) / 60
+    if kind == "portion":
+        return _portion_weight(entry.payload)
+    if kind == "hours_awake_after":
+        return _hours_awake_after(entry, amount["local_time"])
+    raise ValueError(f"unknown amount type {kind}")
+
+
+def _exact(name: str) -> str:
+    return name.strip().casefold()
+
+
+def _plain(name: str) -> str:
+    """Case-folded with diacritics removed, so "sali" finds "śāli"."""
+    decomposed = unicodedata.normalize("NFKD", _exact(name))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _find(
+    name: str, rows: Sequence[Mapping[str, Any]], keys: tuple[str, ...]
+) -> Mapping[str, Any] | None:
+    """The first row with a matching name; an exact match beats a diacritic-free one."""
+    for fold in (_exact, _plain):
+        wanted = fold(name)
+        for row in rows:
+            if any(fold(row[key]) == wanted for key in keys):
+                return row
+    return None
+
+
+def _food(name: str) -> Mapping[str, Any] | None:
+    """The Caraka food of that name, if it says anything about the ten axes."""
+    food = _find(name, _tables().foods, ("id", "english", "sanskrit"))
+    return food if food and food["qualities"] else None
+
+
+def _resolve_item(
+    item: str, dishes: Sequence[Mapping[str, Any]]
+) -> tuple[list[tuple[str, float, Mapping[str, Any]]], list[str], float]:
+    """Split one item string into foods.
+
+    Returns ``(input id, share of the item, food)`` for what resolved, the names that did
+    not, and the share of the item that is profiled. A dish whose shares add up to less
+    than 1 leaves the rest unknown.
+    """
+    dish = _find(item, dishes, ("name",))
+    if dish is None:
+        food = _food(item)
+        return ([(food["id"], 1.0, food)], [], 1.0) if food else ([], [item], 0.0)
+    found: list[tuple[str, float, Mapping[str, Any]]] = []
+    unresolved: list[str] = []
+    for part in dish["ingredients"]:
+        food = _food(part["item"])
+        if food:
+            found.append((f"dish:{dish['id']}/{food['id']}", part["share"], food))
+        else:
+            unresolved.append(part["item"].strip())
+    total = sum(part["share"] for part in dish["ingredients"])
+    return found, unresolved, sum(share for _, share, _ in found) / max(total, 1.0)
+
+
+def _items(entry: Entry) -> list[str]:
+    return [s for i in entry.payload.get("items") or [] if (s := i.strip())]
+
+
+def _counted(view: StoreView, kind: str, at: datetime, fade_hours: float) -> Iterator[Entry]:
+    """Entries of a kind that ended by ``at`` and no more than ``5 τ`` before it."""
+    oldest = at - timedelta(hours=CUTOFF_FADES * fade_hours)
+    for entry in view.current(kind, oldest, at):
+        if oldest <= entry.occurred_end <= at:
+            yield entry
+
+
+def _decay(entry: Entry, at: datetime, fade_hours: float) -> float:
+    return math.exp(-((at - entry.occurred_end) / timedelta(hours=fade_hours)))
+
+
+def _in_report_window(view: StoreView, kind: str, at: datetime) -> list[Entry]:
+    """The entries ``entry_count`` counts in the report window."""
+    start = at - REPORT_WINDOW
+    return [
+        e
+        for e in view.current(kind, start, at)
+        if e.occurred_start < at and (e.occurred_end > start or e.occurred_start >= start)
+    ]
+
+
+def _report(view: StoreView, at: datetime) -> InputReport:
+    start = at - REPORT_WINDOW
+    window = {kind: _in_report_window(view, kind, at) for kind in INPUT_KINDS}
+    dishes = view.profile_items("dishes")
+    total = profiled = 0.0
+    for entry in window["food"]:
+        items = _items(entry)
+        for item in items:
+            weight = _portion_weight(entry.payload) / len(items)
+            total += weight
+            profiled += weight * _resolve_item(item, dishes)[2]
+    confidence = min(profiled / total, 1.0) if total else 1.0
+    if not window["food"]:
+        confidence *= NO_FOOD_FACTOR
+    return InputReport.build(
+        {kind: coverage(view, kind, start, at, []) for kind in INPUT_KINDS},
+        {kind: sorted({e.source for e in entries}) for kind, entries in window.items()},
+        confidence=confidence,
+        entries={kind: entry_count(view, kind, start, at) for kind in INPUT_KINDS},
+    )
+
+
+def quality_reading(
+    view: StoreView, at: datetime, axis_weights: Mapping[str, float] | None = None
+) -> QualityReading:
+    """The quality ledger and doṣa loads at ``at``.
+
+    ``L_d = Σ w_i · exp(−(at − t_i)/τ_i) · (q_i · s_d)``: ``q`` an input's profile on the
+    ten axes (A.H. Sū. 1.18), ``s`` the doṣa's signature (Ca. Sū. 1.59-61), ``w`` the
+    amount, ``τ`` the fade time and ``t`` the end of the entry. ``axis_weights``
+    multiplies the ledger axis by axis before the dot product (default 1.0 each).
+    Items with no profile add nothing and are counted in ``unprofiled`` (ADR-003).
+    """
+    if at.tzinfo is None or at.utcoffset() is None:
+        raise ValueError("at must be timezone-aware")
+    at = at.astimezone(UTC)
+    tables = _tables()
+    weights = dict(axis_weights or {})
+    if unknown := set(weights) - set(tables.axes):
+        raise ValueError(f"unknown axes: {sorted(unknown)}")
+
+    ledger = dict.fromkeys(tables.axes, 0.0)
+    contributions: dict[tuple[str, str], float] = {}
+    unprofiled: dict[str, int] = {}
+
+    def add(entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float]) -> None:
+        if not weight_now:
+            return
+        key = entry.entry_id, input_id
+        contributions[key] = contributions.get(key, 0.0) + weight_now
+        for axis, value in vector.items():
+            ledger[axis] += weight_now * value
+
+    for spec in tables.inputs:
+        fade = spec["fade_hours"]
+        vector = _vector(spec["profile"])
+        for entry in _counted(view, spec["kind"], at, fade):
+            if _matches(spec["when"], entry.payload):
+                weight = _amount(spec["amount"], entry) * _decay(entry, at, fade)
+                add(entry, spec["id"], weight, vector)
+
+    dishes = view.profile_items("dishes")
+    for entry in _counted(view, "food", at, FOOD_FADE_HOURS):
+        items = _items(entry)
+        for item in items:
+            weight = _portion_weight(entry.payload) / len(items)
+            found, unresolved, _ = _resolve_item(item, dishes)
+            for name in unresolved:
+                unprofiled[name] = unprofiled.get(name, 0) + 1
+            for input_id, share, food in found:
+                now = weight * share * _decay(entry, at, FOOD_FADE_HOURS)
+                add(entry, input_id, now, _vector(food["qualities"]))
+
+    loads = {}
+    for dosha in DOSHAS:
+        signature = _signature(dosha)
+        loads[dosha] = sum(
+            (ledger[axis] * weights.get(axis, 1.0) * value for axis, value in signature.items()),
+            0.0,
+        )
+    ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
+    return QualityReading(
+        at,
+        ledger,
+        loads,
+        [
+            {"entry_id": entry_id, "input": input_id, "weight_now": weight}
+            for (entry_id, input_id), weight in ranked[:MAX_CONTRIBUTIONS]
+        ],
+        unprofiled,
+        _report(view, at),
+    )
