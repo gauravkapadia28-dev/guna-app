@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item_profile.schema.json",
+  "title": "Item profiles: properties by the texts, layers, fade priors (ADR-005)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "source",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "strength": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "dosha": {
+      "enum": [
+        "vata",
+        "pitta",
+        "kapha"
+      ]
+    },
+    "mapping": {
+      "enum": [
+        "classical",
+        "ours"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source",
+        "mapping"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping": {
+          "$ref": "#/$defs/mapping"
+        }
+      }
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "study": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "checked_against": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "study"
+          ]
+        }
+      ]
+    },
+    "fade_prior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "median_hours",
+        "low_hours",
+        "high_hours",
+        "source"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "wide_default",
+            "modern",
+            "profile"
+          ]
+        },
+        "median_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "low_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "high_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "fade": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "taste": {
+          "$ref": "#/$defs/fade_prior"
+        },
+        "potency": {
+          "$ref": "#/$defs/fade_prior"
+        },
+        "post_digestive": {
+          "$ref": "#/$defs/fade_prior"
+        },
+        "effect": {
+          "$ref": "#/$defs/fade_prior"
+        }
+      }
+    },
+    "push": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dosha",
+        "direction",
+        "strength"
+      ],
+      "properties": {
+        "dosha": {
+          "$ref": "#/$defs/dosha"
+        },
+        "direction": {
+          "enum": [
+            "lowers",
+            "raises"
+          ]
+        },
+        "strength": {
+          "$ref": "#/$defs/strength"
+        }
+      }
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "rasa": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "tastes"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "tastes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "taste",
+                  "strength"
+                ],
+                "properties": {
+                  "taste": {
+                    "enum": [
+                      "sweet",
+                      "sour",
+                      "salty",
+                      "pungent",
+                      "bitter",
+                      "astringent"
+                    ]
+                  },
+                  "strength": {
+                    "$ref": "#/$defs/strength"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "guna": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "profile"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "profile": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "axis",
+                  "pole",
+                  "strength"
+                ],
+                "properties": {
+                  "axis": {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[a-z]+$"
+                  },
+                  "pole": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "strength": {
+                    "$ref": "#/$defs/strength"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "virya": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "value",
+            "strength"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "value": {
+              "enum": [
+                "hot",
+                "cold"
+              ]
+            },
+            "strength": {
+              "$ref": "#/$defs/strength"
+            }
+          }
+        },
+        "vipaka": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "value": {
+              "enum": [
+                "sweet",
+                "sour",
+                "pungent"
+              ]
+            }
+          }
+        },
+        "prabhava": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "actions",
+            "note"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/push"
+              }
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "dosha_action": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "actions"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/push"
+              }
+            }
+          }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "value",
+        "source_kind",
+        "source",
+        "mapping"
+      ],
+      "properties": {
+        "layer": {
+          "enum": [
+            "mental_guna",
+            "body_clock",
+            "arousal",
+            "medicine_link"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "enum": [
+            "other_text",
+            "study"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping": {
+          "$ref": "#/$defs/mapping"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "english",
+        "item_class",
+        "properties",
+        "dominant_property",
+        "fade",
+        "source_kind",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "english": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sanskrit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_class": {
+          "enum": [
+            "food",
+            "drink",
+            "applied",
+            "measure",
+            "action",
+            "environment",
+            "substance"
+          ]
+        },
+        "properties": {
+          "$ref": "#/$defs/properties"
+        },
+        "dominant_property": {
+          "enum": [
+            "rasa",
+            "guna",
+            "virya",
+            "vipaka",
+            "prabhava",
+            null
+          ]
+        },
+        "operation": {
+          "enum": [
+            "langhana",
+            "brmhana",
+            "ruksana",
+            "snehana",
+            "svedana",
+            "stambhana",
+            null
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "fade": {
+          "$ref": "#/$defs/fade"
+        },
+        "ingredient_tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "source_kind": {
+          "enum": [
+            "classical",
+            "other_text",
+            "study",
+            "own"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "item_class": {
+                "enum": [
+                  "food",
+                  "drink"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fade": {
+                "not": {
+                  "required": [
+                    "effect"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "properties": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "rasa"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "vipaka"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "fade": {
+                "required": [
+                  "effect"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "taste"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "potency"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "post_digestive"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "item_class": {
+                "enum": [
+                  "food",
+                  "drink",
+                  "applied",
+                  "substance"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "properties": {
+                "not": {
+                  "required": [
+                    "virya"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "item_class": {
+                "enum": [
+                  "measure",
+                  "action",
+                  "environment"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "properties": {
+                "not": {
+                  "required": [
+                    "dosha_action"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

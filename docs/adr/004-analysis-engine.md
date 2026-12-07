@@ -1,6 +1,6 @@
 # ADR-004: Analysis engine: personal randomised comparisons, a scored portfolio of methods, background compute
 
-- Status: accepted
+- Status: accepted; amended by [ADR-005](005-item-properties.md) §7 (tier D wording, comparison priors)
 - Date: 2026-12-07
 - Issue: #45
 - Binds: every comparison, forecast, effect estimate and learning method from stage 3 on, and the menus of stage 4 where they feed learning
@@ -22,7 +22,7 @@ Every effect claim the engine shows carries one tier, shown in words next to the
 | A | A randomised comparison he set up (§2), primary outcome, registered before data | "Tested: randomised comparison" |
 | B | Menu randomisation among near-ties (encouragement design, stage 4) | "Partly tested: menu varied at random" |
 | C | Observational models adjusted for phase and other inputs (§3) | "Observed, not tested" |
-| D | Classical rule or population evidence only | "Prior only: not yet checked on you" |
+| D | Classical rule only, or a study only (ADR-005 §7) | "Prior only: classical rule, not yet checked on you" or "Study only: not yet checked on you" |
 
 A higher tier never borrows a lower tier's label. A tier-C result that disagrees with a tier-A result for the same measure and outcome is shown as a disagreement, never averaged away. Hard rule 6 applies to every tier: results are shown with size, uncertainty and the number of units behind them, never as established.
 
@@ -49,7 +49,7 @@ A higher tier never borrows a lower tier's label. A tier-C result that disagrees
 **Analysis.** Standard library only, so it runs if numpy fails to load.
 
 - **Intention-to-treat** (by assigned arm) is the headline. **Per-protocol** (units with `followed` adherence only) is shown beside it. Both list their units used and missing.
-- **Effect:** for each arm against the reference arm (`none`, or the first arm), the difference in unit means. Its posterior is Normal, combining a prior `Normal(0, s)` with the data. `s` is the outcome's own standard deviation across all units, or a classical or modern prior from the catalogue once stage 5 has them. The data's standard error is inflated by `sqrt((1 + r) / (1 - r))`, where `r` is the lag-1 autocorrelation of unit residuals, clipped to [0, 0.8]. Intervals use Student's t with `n - 2` degrees of freedom.
+- **Effect:** for each arm against the reference arm (`none`, or the first arm), the difference in unit means. Its posterior is Normal, combining a prior `Normal(0, s)` with the data. `s` is the outcome's own standard deviation across all units, or a classical prior from the catalogue once stage 5 has them. A study's effect size never sets it (ADR-005 §7). The data's standard error is inflated by `sqrt((1 + r) / (1 - r))`, where `r` is the lag-1 autocorrelation of unit residuals, clipped to [0, 0.8]. Intervals use Student's t with `n - 2` degrees of freedom.
 - **Reported:** the difference in the outcome's units, 80% and 95% intervals, the probability the difference goes in the `better` direction, units per arm, and units missing. With fewer than two known units per arm the result is the prior, with `basis: "prior"` (ADR-003 §4).
 - **Randomisation check:** re-draw 2,000 schedules from the same block design (seeded from the comparison seed) and report how often a random schedule gives a difference at least as large. This is a design-based check that needs no model.
 - **Carry-over check:** refit with the previous unit's arm as a covariate. If its coefficient's 80% interval excludes zero, flag "possible carry-over; consider longer units or a washout".

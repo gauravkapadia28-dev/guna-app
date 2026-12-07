@@ -6,7 +6,7 @@ Read this file and `docs/queue.md` before touching anything. Three scheduled run
 
 A private, self-correcting guṇa–doṣa tracker for Gaurav's Android phone (Samsung Galaxy S23). It records inputs (sleep, food, light, medicines, mood, body signs, environment), estimates his state on three timescales, offers small menus of coherent corrective measures ("option sets"), and learns from what he actually does. Everything runs and stays on the phone.
 
-The full design is a Claude Doc, "Self-Correcting Guṇa–Doṣa Tracker on Android: Feasibility Study", with three tabs: main, Food and Measures. Only the Opus lane reads it (Claude Docs connector; ids in `docs/queue.md`). Issues carry everything the other lanes need.
+The full design is a Claude Doc, "Self-Correcting Guṇa–Doṣa Tracker on Android: Feasibility Study", with four tabs: main, Food, Measures and Engine plan. Only the Opus lane reads it (Claude Docs connector; ids in `docs/queue.md`). Issues carry everything the other lanes need.
 
 ## Hard rules
 
@@ -20,7 +20,7 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
    - G0: offered freely.
    - G1: offered only with a 7-day watch for hypomania signs afterwards.
    - G2: never offered; listed only as a question for his psychiatrist.
-   - G3: never offered or listed. That covers changing, skipping or retiming a medicine; alcohol or cannabis as a regulator; fasting or skipped meals; classical purification procedures; more than one night of reduced sleep in a row.
+   - G3: never offered or listed. That covers changing, skipping or retiming a medicine; alcohol or cannabis as a regulator; fasting, skipped meals or withstanding thirst; classical purification procedures; more than one night of reduced sleep in a row.
    - The engine never changes medicines, but it never ignores them either. Doses taken and the profile (class, timing curve, known effects) are inputs: state estimation, signal reading and effect learning account for them. Menus never recommend medicine changes.
    - No crisis-phrase detection or safety-contacts screen: Gaurav dropped that feature (Dec 2026). Don't plan it from the design doc.
 6. **Classical rules are priors to test.** Each rule carries its source (text and verse) and whether the mapping is classical or ours. The app shows evidence counts and never presents a classical claim as established.
@@ -29,7 +29,7 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
 
 ## Architecture (baseline; change it only through an ADR in `docs/adr/`)
 
-Decided so far: [ADR-001](docs/adr/001-engine-app-boundary.md) (engine owns storage, the JSON bridge, Python 3.13, encryption at rest, passive data and drafts, the personal pack), [ADR-002](docs/adr/002-database-encryption.md) (stage 1 stays on file-based encryption; SQLCipher deferred), [ADR-003](docs/adr/003-missing-data.md) (passive sources optional, missing data read as unknown, input reports on every result), [ADR-004](docs/adr/004-analysis-engine.md) (randomised comparisons of G0 measures, a scored and rotating portfolio of forecasting methods, evidence tiers, background analysis through WorkManager).
+Decided so far: [ADR-001](docs/adr/001-engine-app-boundary.md) (engine owns storage, the JSON bridge, Python 3.13, encryption at rest, passive data and drafts, the personal pack), [ADR-002](docs/adr/002-database-encryption.md) (stage 1 stays on file-based encryption; SQLCipher deferred), [ADR-003](docs/adr/003-missing-data.md) (passive sources optional, missing data read as unknown, input reports on every result), [ADR-004](docs/adr/004-analysis-engine.md) (randomised comparisons of G0 measures, a scored and rotating portfolio of forecasting methods, evidence tiers, background analysis through WorkManager), [ADR-005](docs/adr/005-item-properties.md) (item properties by the texts, two channels into the doṣa loads, rule kinds, fade classes and fade priors; modern research sets safety gates and four agreed fade priors, never effect priors).
 
 - `engine/`: Python package `guna_engine` (Python 3.13, the version Chaquopy runs on the phone; standard library plus numpy unless an ADR adds more; the core modules use the standard library only, per ADR-001). It owns the event store (SQLite), the quality ledger, state estimation, option-set building, the safety layer and learning. It runs on the phone through Chaquopy and is tested here with pytest.
 - `app/`: Android app in Kotlin with Jetpack Compose. Entry screens, Health Connect and sensor collectors, WorkManager jobs, and the bridge to the engine (JSON in, JSON out).

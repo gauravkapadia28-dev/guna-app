@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rule.schema.json",
+  "title": "Reference rules: taste and property mappings, override order, incompatibility kinds, pairs, taste clashes, combination exceptions (ADR-005 §6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "source", "rules"],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rule"}}
+  },
+  "$defs": {
+    "dosha": {"enum": ["vata", "pitta", "kapha"]},
+    "tag": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "verse"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "verse": {"type": "string", "minLength": 1},
+        "checked_against": {"type": "string", "minLength": 1}
+      }
+    },
+    "pushes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dosha", "direction"],
+        "properties": {
+          "dosha": {"$ref": "#/$defs/dosha"},
+          "direction": {"enum": ["lowers", "raises", "raises_in_excess"]}
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "kind", "source", "mapping", "inputs_required"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "kind": {
+          "enum": [
+            "taste_dosha",
+            "vipaka_dosha",
+            "virya_dosha",
+            "override_order",
+            "incompatibility_kind",
+            "pair",
+            "taste_clash",
+            "combination_exception"
+          ]
+        },
+        "source": {"$ref": "#/$defs/source"},
+        "mapping": {"enum": ["classical", "ours"]},
+        "inputs_required": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"enum": ["taste_dosha", "vipaka_dosha", "virya_dosha"]}}},
+          "then": {
+            "required": ["value", "pushes"],
+            "properties": {
+              "value": {"enum": ["sweet", "sour", "salty", "pungent", "bitter", "astringent", "hot", "cold"]},
+              "pushes": {"$ref": "#/$defs/pushes"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "override_order"}}},
+          "then": {
+            "required": ["order", "starting_weights"],
+            "properties": {
+              "order": {
+                "type": "array",
+                "items": {"enum": ["rasa", "vipaka", "virya", "prabhava"]},
+                "minItems": 4,
+                "maxItems": 4,
+                "uniqueItems": true
+              },
+              "starting_weights": {
+                "type": "object",
+                "additionalProperties": {"type": "number", "minimum": 0}
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "incompatibility_kind"}}},
+          "then": {
+            "required": ["compares", "examples", "testable_within_days"],
+            "properties": {
+              "compares": {"type": "string", "minLength": 1},
+              "examples": {"type": "array", "items": {"type": "string", "minLength": 1}},
+              "testable_within_days": {"enum": ["yes", "no", "partly"]},
+              "inputs_required": {"minItems": 1}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "pair"}}},
+          "then": {
+            "required": ["tags_a", "tags_b", "relation", "pair_kind", "severity_note"],
+            "properties": {
+              "tags_a": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/tag"}},
+              "tags_b": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/tag"}},
+              "relation": {"enum": ["together", "after"]},
+              "pair_kind": {"enum": ["combination", "order", "dose", "processing"]},
+              "severity_note": {"type": "boolean"},
+              "inputs_required": {"contains": {"const": "ingredient_tags"}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "taste_clash"}}},
+          "then": {
+            "required": ["tastes", "respects", "starting_weight"],
+            "properties": {
+              "tastes": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {"enum": ["sweet", "sour", "salty", "pungent", "bitter", "astringent"]}
+              },
+              "respects": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {"enum": ["rasa", "virya", "vipaka"]}
+              },
+              "starting_weight": {"const": 0}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"const": "combination_exception"}}},
+          "then": {
+            "required": ["tags", "effect"],
+            "properties": {
+              "tags": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/tag"}},
+              "effect": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ]
+    }
+  }
+}
