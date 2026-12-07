@@ -56,7 +56,7 @@ def test_heartbeat_refuses_bad_values(store):
     with pytest.raises(ValueError):
         store.heartbeat("collector", T0, {"barometer": "fine"})
     with pytest.raises(ValueError):
-        store.heartbeat("collector", datetime(2026, 1, 2))  # noqa: DTZ001 - naive on purpose
+        store.heartbeat("collector", T0.replace(tzinfo=None))
     assert store.heartbeats(*DAY) == []
 
 
