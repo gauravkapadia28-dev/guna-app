@@ -21,13 +21,13 @@ These change only with Gaurav's yes. Propose a change in an issue labelled `need
    - G1: offered only with a 7-day watch for hypomania signs afterwards.
    - G2: never offered; listed only as a question for his psychiatrist.
    - G3: never offered or listed. That covers changing, skipping or retiming a medicine; alcohol or cannabis as a regulator; fasting or skipped meals; classical purification procedures; more than one night of reduced sleep in a row.
-   - The engine never changes medicines.
+   - The engine never changes medicines, but it never ignores them either. Doses taken and the profile (class, timing curve, known effects) are inputs: state estimation, signal reading and effect learning account for them. Menus never recommend medicine changes.
    - No crisis-phrase detection or safety-contacts screen: Gaurav dropped that feature (Dec 2026). Don't plan it from the design doc.
 6. **Classical rules are priors to test.** Each rule carries its source (text and verse) and whether the mapping is classical or ours. The app shows evidence counts and never presents a classical claim as established.
 
 ## Architecture (baseline; change it only through an ADR in `docs/adr/`)
 
-Decided so far: [ADR-001](docs/adr/001-engine-app-boundary.md) (engine owns storage, the JSON bridge, Python 3.13, encryption at rest, passive data and drafts, the personal pack).
+Decided so far: [ADR-001](docs/adr/001-engine-app-boundary.md) (engine owns storage, the JSON bridge, Python 3.13, encryption at rest, passive data and drafts, the personal pack), [ADR-002](docs/adr/002-database-encryption.md) (stage 1 stays on file-based encryption; SQLCipher deferred).
 
 - `engine/`: Python package `guna_engine` (Python 3.13, the version Chaquopy runs on the phone; standard library plus numpy unless an ADR adds more; the core modules use the standard library only, per ADR-001). It owns the event store (SQLite), the quality ledger, state estimation, option-set building, the safety layer and learning. It runs on the phone through Chaquopy and is tested here with pytest.
 - `app/`: Android app in Kotlin with Jetpack Compose. Entry screens, Health Connect and sensor collectors, WorkManager jobs, and the bridge to the engine (JSON in, JSON out).
