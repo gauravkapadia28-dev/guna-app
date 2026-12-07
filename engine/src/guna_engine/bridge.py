@@ -17,11 +17,13 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, backup, export, food, pack
+from . import __version__, backup, comparisons, export, food, pack
+from .comparisons import SpecError
 from .kinds import PayloadError
 from .pack import PackError
 from .store import (
     SCHEMA_VERSION,
+    Comparison,
     ConflictError,
     Entry,
     Heartbeat,
@@ -397,6 +399,81 @@ def _pack_medicines(args: Args) -> Any:
 @op("pack.dishes")
 def _pack_dishes(args: Args) -> Any:
     return {"items": _store().profile_items("dishes")}
+
+
+# -- comparison ops (ADR-004 §2) ------------------------------------------------
+
+
+def _comparison_json(comparison: Comparison) -> dict[str, Any]:
+    # The seed is an unsigned 64-bit number, which a signed Long can't hold.
+    return {
+        "comparison_id": comparison.comparison_id,
+        "version": comparison.version,
+        "status": comparison.status,
+        "spec": {**comparison.spec, "seed": str(comparison.spec["seed"])},
+    }
+
+
+@op("comparison.register")
+def _comparison_register(args: Args) -> Any:
+    spec = _need(args, "spec", dict, "an object")
+    try:
+        return {"comparison_id": comparisons.register(_store(), spec, comparisons.catalogue())}
+    except SpecError as err:
+        raise _bad(err.message, err.field) from None
+
+
+@op("comparison.extend")
+def _comparison_extend(args: Args) -> Any:
+    comparison_id = _need(args, "comparison_id", str, "a string")
+    extra = _need(args, "extra_blocks", int, "a whole number")
+    try:
+        version = comparisons.extend(_store(), comparison_id, extra)
+    except SpecError as err:
+        raise _bad(err.message, err.field) from None
+    return {"comparison_id": comparison_id, "version": version}
+
+
+@op("comparison.stop")
+def _comparison_stop(args: Args) -> Any:
+    comparison_id = _need(args, "comparison_id", str, "a string")
+    return {"comparison_id": comparison_id, "version": comparisons.stop(_store(), comparison_id)}
+
+
+@op("comparison.get")
+def _comparison_get(args: Args) -> Any:
+    comparison = _store().comparison(_need(args, "comparison_id", str, "a string"))
+    units = [
+        {
+            "unit_index": u.unit_index,
+            "block_index": u.block_index,
+            "start": _iso(u.unit_start),
+            "end": _iso(u.unit_end),
+            "arm": u.arm,
+            "drawn_at": _iso(u.drawn_at),
+        }
+        for u in _store().comparison_units(comparison.comparison_id)
+    ]
+    return {**_comparison_json(comparison), "units": units}
+
+
+@op("comparison.list")
+def _comparison_list(args: Args) -> Any:
+    status = _opt(args, "status", str, "a string")
+    if status not in (None, "active", "stopped", "completed"):
+        raise _bad("status is active, stopped or completed", "status")
+    return {"comparisons": [_comparison_json(c) for c in _store().comparisons(status)]}
+
+
+@op("comparison.today")
+def _comparison_today(args: Args) -> Any:
+    comparison_id = _need(args, "comparison_id", str, "a string")
+    now = args.get("now")
+    moment = datetime.now(UTC) if now is None else _instant(now, "now")
+    unit = comparisons.today(_store(), comparison_id, moment)
+    if unit is not None:
+        unit = {**unit, "start": _iso(unit["start"]), "end": _iso(unit["end"])}
+    return {"unit": unit}
 
 
 # -- export ops -----------------------------------------------------------------
