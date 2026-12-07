@@ -52,6 +52,19 @@
             "duration_min": {"type": "integer", "minimum": 1}
           }
         },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["signal", "direction"],
+            "properties": {
+              "signal": {"enum": ["sleepiness", "sleep_duration", "sleep_latency", "appetite", "heart_rate", "hrv", "energy", "anxiety", "mood", "thirst", "dryness", "heaviness", "thermal", "bowel"]},
+              "direction": {"enum": ["up", "down"]},
+              "size": {"enum": ["small", "medium", "large"]}
+            }
+          }
+        },
         "started": {"type": "string", "format": "date"},
         "ended": {"type": "string", "format": "date"}
       }

@@ -206,3 +206,56 @@ def test_bridge_ops(tmp_path: Path) -> None:
             bridge._engine.store.close()
         bridge._engine.store = None
         bridge._engine.path = None
+
+
+def test_example_with_medicine_effects_is_valid() -> None:
+    validate_pack(example())
+    assert EXAMPLE["medicines"][0]["effects"][0] == {
+        "signal": "appetite",
+        "direction": "down",
+        "size": "medium",
+    }
+
+
+def one_medicine_with_effects(effects: list[dict[str, Any]]) -> dict[str, Any]:
+    data = example()
+    data["medicines"] = [{**data["medicines"][0], "effects": effects}]
+    return data
+
+
+@pytest.mark.parametrize(
+    ("effects", "path"),
+    [
+        ([{"signal": "appetite"}], "medicines[0].effects[0].direction"),
+        (
+            [{"signal": "appetite", "direction": "sideways"}],
+            "medicines[0].effects[0].direction",
+        ),
+        ([{"signal": "luck", "direction": "up"}], "medicines[0].effects[0].signal"),
+        (
+            [{"signal": "appetite", "direction": "up", "why": "x"}],
+            "medicines[0].effects[0].why",
+        ),
+    ],
+)
+def test_invalid_medicine_effect_imports_nothing(
+    store: Store, effects: list[dict[str, Any]], path: str
+) -> None:
+    with pytest.raises(PackError) as caught:
+        import_pack(store, one_medicine_with_effects(effects))
+    assert caught.value.path == path
+    assert counts(store) == (0, 0)
+
+
+def test_changed_medicine_effect_makes_version_two(store: Store) -> None:
+    import_pack(store, example())
+    changed = example()
+    changed["medicines"][0]["effects"][0]["size"] = "large"
+    assert import_pack(store, changed)["updated"] == 1
+    history = store.profile_history("medicines", "med-a")
+    assert [len(v["effects"]) for v in history] == [2, 2]
+    assert history[-1]["effects"][0] == {
+        "signal": "appetite",
+        "direction": "down",
+        "size": "large",
+    }
