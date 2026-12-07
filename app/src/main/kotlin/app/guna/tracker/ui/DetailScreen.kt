@@ -26,24 +26,31 @@ import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.DetailState
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.EntryVersion
+import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.describeLogged
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
 import java.time.ZoneId
 
 @Composable
-fun DetailScreen(model: DetailViewModel, edit: (kind: String) -> Unit) {
+fun DetailScreen(model: DetailViewModel, edit: (kind: String) -> Unit, howDidItSit: () -> Unit) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
     when (val current = state) {
         DetailState.Loading -> Message("Loading...")
         is DetailState.Failed -> Message(current.message)
-        is DetailState.Ready -> Details(current, model::retract) { edit(current.current.kind) }
+        is DetailState.Ready ->
+            Details(current, model::retract, howDidItSit) { edit(current.current.kind) }
     }
 }
 
 @Composable
-private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> Unit) {
+private fun Details(
+    state: DetailState.Ready,
+    retract: () -> Unit,
+    howDidItSit: () -> Unit,
+    edit: () -> Unit,
+) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -51,9 +58,12 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
     ) {
         Text(state.label, style = MaterialTheme.typography.headlineSmall)
         if (state.current.retracted) Text("Retracted")
-        Version(state.current, state.medicineNames)
+        Version(state.current, state.medicineNames, state.mealNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (!state.current.retracted) {
+            if (state.current.kind == FOOD_KIND) {
+                Button(onClick = howDidItSit) { Text("How did it sit?") }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.editable) Button(onClick = edit) { Text("Edit") }
                 OutlinedButton(onClick = { confirming = true }) { Text("Retract") }
@@ -67,7 +77,7 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
         state.versions.asReversed().forEach {
             HorizontalDivider()
             Text("Version ${it.version}" + if (it.retracted) " (retraction)" else "")
-            Version(it, state.medicineNames)
+            Version(it, state.medicineNames, state.mealNames)
         }
     }
     if (confirming) {
@@ -89,9 +99,13 @@ private fun Details(state: DetailState.Ready, retract: () -> Unit, edit: () -> U
 }
 
 @Composable
-private fun Version(version: EntryVersion, medicineNames: Map<String, String>) {
+private fun Version(
+    version: EntryVersion,
+    medicineNames: Map<String, String>,
+    mealNames: Map<String, String>,
+) {
     Column {
-        describePayload(version.payload, medicineNames).forEach { Text(it) }
+        describePayload(version.payload, medicineNames, mealNames).forEach { Text(it) }
         Text("Happened: ${describeOccurred(version.occurred)}")
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
     }

@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
@@ -49,10 +50,21 @@ private val scaleEnds: Map<Pair<String, String>, Pair<String, String>> = mapOf(
     ("sleep" to "quality") to ("Poor" to "Good"),
     ("libido" to "level") to ("None" to "Very high"),
     ("body_signs" to "thermal") to ("Chilled" to "Hot"),
+    ("food" to "hunger_before") to ("None" to "Very hungry"),
+    ("food" to "liking") to ("Not at all" to "Loved it"),
+)
+
+/** Headings that say more than the field's name. */
+private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
+    ("food" to "previous_digested") to "Previous meal digested?",
+    ("food" to "processing") to "How it was made",
+    ("food" to "place") to "Where",
+    ("food" to "company") to "With whom",
+    ("food_after" to "effects") to "How did it sit?",
 )
 
 @Composable
-fun FormScreen(model: FormViewModel, done: () -> Unit) {
+fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
     val state by model.state.collectAsState()
     LaunchedEffect(state.saved) { if (state.saved) done() }
     val kind = state.kind
@@ -65,6 +77,9 @@ fun FormScreen(model: FormViewModel, done: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(kind.label, style = MaterialTheme.typography.headlineSmall)
+        if (kind.id == FOOD_KIND && state.original == null) {
+            TextButton(onClick = recap) { Text("Recap a past meal or day") }
+        }
         KindFields(model, state, kind)
         if (state.check?.tooFew == true) Text("Fill in at least ${kind.minFields}")
         WhenControl(
@@ -89,7 +104,7 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
     val error = state.engineErrors[name] ?: state.check?.invalid?.get(name)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            humanise(name) + if (field.required) " *" else "",
+            (fieldTitles[kind to name] ?: humanise(name)) + if (field.required) " *" else "",
             style = MaterialTheme.typography.titleSmall,
         )
         field.help?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

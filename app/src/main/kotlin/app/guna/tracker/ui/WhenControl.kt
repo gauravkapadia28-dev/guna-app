@@ -127,7 +127,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PickDate(initial: LocalDate, close: () -> Unit, picked: (LocalDate) -> Unit) {
+internal fun PickDate(initial: LocalDate, close: () -> Unit, picked: (LocalDate) -> Unit) {
     // The picker speaks in UTC midnights.
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
@@ -152,7 +152,7 @@ private fun PickDate(initial: LocalDate, close: () -> Unit, picked: (LocalDate) 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PickTime(initial: LocalTime, close: () -> Unit, picked: (LocalTime) -> Unit) {
+internal fun PickTime(initial: LocalTime, close: () -> Unit, picked: (LocalTime) -> Unit) {
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
     AlertDialog(
         onDismissRequest = close,

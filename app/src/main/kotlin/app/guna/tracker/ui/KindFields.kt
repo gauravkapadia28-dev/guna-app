@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.FieldSpec
+import app.guna.tracker.entry.FOOD_AFTER_KIND
+import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
@@ -58,6 +60,15 @@ private val cravingEnds = mapOf(
 fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     if (kind.id == MEDICINE_KIND) {
         MedicineFields(model, state, kind)
+        return
+    }
+    if (kind.id == FOOD_KIND) {
+        FoodFields(model, state, kind)
+        return
+    }
+    // The meal a `food_after` is about is set when the form is opened.
+    if (kind.id == FOOD_AFTER_KIND) {
+        kind.fields.filter { it.name != "meal" }.forEach { Field(model, state, kind.id, it) }
         return
     }
     if (kind.id == "body_signs") {

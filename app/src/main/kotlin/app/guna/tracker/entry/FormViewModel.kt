@@ -36,18 +36,27 @@ data class FormState(
     /** The pack's medicines; only loaded for a [MEDICINE_KIND] form. */
     val medicines: List<Medicine> = emptyList(),
     val medicinesError: String? = null,
+    /** How much a [FOOD_KIND] form asks. */
+    val level: FoodLevel = FoodLevel.MINIMAL,
+    /** Dishes and earlier items; only loaded for a [FOOD_KIND] form. */
+    val foodItems: List<String> = emptyList(),
 ) {
     val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
     val canSave: Boolean get() = check?.ok == true && whenError == null && !saving && !saved
 }
 
-/** One entry form: a new entry of [kindId], or a new version of [entryId]. */
+/**
+ * One entry form: a new entry of [kindId], or a new version of [entryId].
+ * [preset] is what a new entry starts with, such as the meal a `food_after` is about.
+ */
 class FormViewModel(
     private val engine: Engine,
     private val kindId: String,
     private val entryId: String? = null,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Instant = Instant::now,
+    private val preset: FormInput = FormInput(),
+    private val levels: LevelStore = MemoryLevelStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
@@ -55,9 +64,20 @@ class FormViewModel(
     init {
         viewModelScope.launch {
             val loaded = load()
-            mutableState.value =
-                if (kindId == MEDICINE_KIND && loaded.kind != null) withMedicines(loaded) else loaded
+            mutableState.value = when {
+                loaded.kind == null -> loaded
+                kindId == MEDICINE_KIND -> withMedicines(loaded)
+                kindId == FOOD_KIND ->
+                    loaded.copy(level = levels.load(), foodItems = loadFoodItems(engine))
+                else -> loaded
+            }
         }
+    }
+
+    /** Changes how much the food form asks, and remembers it. */
+    fun setLevel(level: FoodLevel) {
+        levels.save(level)
+        mutableState.update { it.copy(level = level) }
     }
 
     private suspend fun withMedicines(state: FormState): FormState =
@@ -87,7 +107,7 @@ class FormViewModel(
         val kind = kinds?.firstOrNull { it.id == kindId }
             ?: return FormState(loadError = "No form for $kindId")
         val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
-        if (entryId == null) return FormState(kind = kind, reference = now)
+        if (entryId == null) return FormState(kind = kind, input = preset, reference = now)
 
         val args = buildJsonObject { put("entry_id", entryId) }
         val latest = when (val answer = engine.call("store.history", args)) {

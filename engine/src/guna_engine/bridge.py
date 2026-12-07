@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, pack
+from . import __version__, food, pack
 from .kinds import PayloadError
 from .pack import PackError
 from .store import (
@@ -285,6 +285,14 @@ def _history(args: Args) -> Any:
 @op("store.drafts")
 def _drafts(args: Args) -> Any:
     return {"entries": [entry_json(e) for e in _store().drafts()]}
+
+
+# -- food ops -------------------------------------------------------------------
+
+
+@op("food.recent_items")
+def _food_recent_items(args: Args) -> Any:
+    return {"items": food.recent_items(_store().current("food"))}
 
 
 # -- pack ops -------------------------------------------------------------------
