@@ -23,6 +23,7 @@ enum class Signal(val kind: String, val draft: Boolean, val label: String, val w
 object SignalStatus {
     const val OK = "ok"
     const val NO_PERMISSION = "no_permission"
+    const val NO_SENSOR = "no_sensor"
     const val NO_SOURCE = "no_source"
     const val ERROR = "error"
 }

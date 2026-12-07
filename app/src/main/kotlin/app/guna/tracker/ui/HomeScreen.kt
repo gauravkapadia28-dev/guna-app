@@ -89,6 +89,7 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
                 FlowRow {
                     TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
                     TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
+                    TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
                     TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
                     TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
                 }

@@ -25,6 +25,8 @@ from .schema import migrate
 PRECISIONS = ("exact", "within_30min", "part_of_day")
 SOURCES = ("manual", "passive", "draft", "import")
 EDITABLE = ("payload", "occurred", "precision", "tz")
+#: What a heartbeat may say about one signal (ADR-003 §3).
+SIGNAL_STATUSES = ("ok", "no_permission", "no_sensor", "no_source", "error")
 
 _TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
@@ -141,6 +143,15 @@ def _entry(row: sqlite3.Row | tuple[Any, ...]) -> Entry:
         external_ref=row[14],
         source_modified_at=None if row[15] is None else _parse(row[15]),
     )
+
+
+@dataclass(frozen=True)
+class Heartbeat:
+    """One sign of life. ``signals`` is None when the beat tried no signal."""
+
+    what: str
+    at: datetime
+    signals: dict[str, str] | None = None
 
 
 class StoreView:
@@ -577,6 +588,40 @@ class Store(StoreView):
             (section,),
         ).fetchall()
         return [json.loads(r[0]) for r in rows]
+
+    # -- heartbeats (ADR-001 §5, ADR-003 §3) -------------------------------------
+
+    def heartbeat(
+        self, what: str, at: datetime, signals: dict[str, str] | None = None
+    ) -> Heartbeat:
+        """Append a heartbeat. It is not an entry and is never edited or removed."""
+        if not isinstance(what, str) or not what:
+            raise ValueError("what must be a non-empty string")
+        if signals is not None and not all(
+            isinstance(k, str) and k and v in SIGNAL_STATUSES for k, v in signals.items()
+        ):
+            raise ValueError(f"signals must map signal names to one of {SIGNAL_STATUSES}")
+        self._conn.execute(
+            "INSERT INTO heartbeats (what, at, signals) VALUES (?,?,?)",
+            (
+                what,
+                _fmt(at),
+                None if signals is None else json.dumps(signals, sort_keys=True),
+            ),
+        )
+        return Heartbeat(what, at.astimezone(UTC), None if signals is None else dict(signals))
+
+    def heartbeats(self, start: datetime, end: datetime) -> list[Heartbeat]:
+        """Heartbeats with ``start <= at <= end``, oldest first."""
+        rows = self._conn.execute(
+            "SELECT what, at, signals FROM heartbeats WHERE at >= ? AND at <= ?"
+            " ORDER BY at, row_id",
+            (_fmt(start), _fmt(end)),
+        ).fetchall()
+        return [
+            Heartbeat(what, _parse(at), None if signals is None else json.loads(signals))
+            for what, at, signals in rows
+        ]
 
     # -- time travel and recomputation -----------------------------------------
 

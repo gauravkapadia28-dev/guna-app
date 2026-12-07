@@ -44,6 +44,8 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.retract_external` `{external_ref, keep?}`: retracts the ref and its `<ref>:<part>` entries except those in `keep`; confirmed drafts stay. `{retracted: <n>}`.
 - `store.draft_duplicates` `{}`: `{duplicates: {<draft entry_id>: [entry, ...]}}`.
 - `store.merge_draft` `{draft_id, entry_id}`: adds the draft's payload fields the entry lacks, retracts the draft; returns the entry.
+- `store.heartbeat` `{what, at, signals?}`: appends a heartbeat (see `store.md`) and returns it.
+- `store.heartbeats` `{start, end}`: `{heartbeats: [{what, at, signals?}]}` with `at` in the range, oldest first.
 - `food.recent_items` `{}`: `{items: [...]}` the 50 most-used item strings of current food entries, most used first (ties: eaten most recently).
 - `pack.import` `{pack}`: imports a personal pack (the parsed JSON; ADR-001 §6). Returns `{added, updated, unchanged, by_section: {medicines, phase_history, dishes: {added, updated, unchanged}}}`. On any error nothing is imported and the response is `invalid_args` with `detail.field` naming the first bad field, for example `medicines[1].doses[0].amount`.
 - `pack.medicines`, `pack.dishes` `{}`: `{items: [...]}` the latest data of each item, in first-import order.

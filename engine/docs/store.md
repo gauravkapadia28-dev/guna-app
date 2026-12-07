@@ -34,8 +34,13 @@ Import (`guna_engine.pack`) validates the whole pack against `personal_pack.sche
 
 Each phase-history row is also an entry: kind `phase_rating`, `source=import`, `backfilled=1`, `external_ref=pack:phase:<id>`, precision `part_of_day`. Pack dates have no zone, so they are read as UTC calendar days (`tz=Etc/UTC`), from 00:00 on `start` to the last microsecond of `end` (or of `start` if `end` is absent). The entry gets a new version only when a re-import changes the row's `phase`, `start` or `end`, so a note-only change doesn't overwrite a correction made in the app. `confidence` and `note` live in the profile item.
 
+## Table `heartbeats` (schema 4)
+
+Signs of life from the app, so coverage can tell "app not running" and "source off" from "no data" (ADR-003 §3). Not entries. Append-only, with the same triggers. Columns: `what` (`collector` or `app_open`), `at` (the phone's time of the beat), `signals` (JSON `{<signal>: "ok"|"no_permission"|"no_sensor"|"no_source"|"error"}` for a collector run, else null). Signal names are the entry kinds they feed.
+
 ## API (`Store`)
 
+- `heartbeat(what, at, signals=None)`, `heartbeats(start, end)`: append and list heartbeats.
 - `transaction()`, `put_profile_item(section, item_id, data)`, `profile_items(section)`, `profile_history(section, item_id)`: profile storage; see above.
 - `record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
 - `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
@@ -45,7 +50,7 @@ Each phase-history row is also an entry: kind `phase_rating`, `source=import`, `
 - `drafts()`: latest unconfirmed, non-retracted drafts.
 - `history(entry_id)`: all versions, oldest first.
 - `live_by_external_ref(ref)`: the latest version of the live entry with that ref (drafts included), or `None`. Collectors use it to version or retract an entry when its source record changes or disappears.
-- `record_passive(kind, payload, occurred, external_ref, modified_at, tz, source="passive")`: mirrors one source record. `added` for a ref never seen; `updated` (new version) if the record is newer and its payload or time differs; otherwise `unchanged`, including any ref he edited, confirmed or dismissed. Precision is `exact`, and for `passive` and `draft` entries an exact time may be a range (a sensed interval). Passive kinds (`kinds.PASSIVE_KINDS`): `steps` {count}, `heart_rate` {bpm_min, bpm_avg, bpm_max}, `hrv` {rmssd_ms}, `skin_temp_delta` {celsius}.
+- `record_passive(kind, payload, occurred, external_ref, modified_at, tz, source="passive")`: mirrors one source record. `added` for a ref never seen; `updated` (new version) if the record is newer and its payload or time differs; otherwise `unchanged`, including any ref he edited, confirmed or dismissed. Precision is `exact`, and for `passive` and `draft` entries an exact time may be a range (a sensed interval). Passive kinds (`kinds.PASSIVE_KINDS`): `steps` {count}, `heart_rate` {bpm_min, bpm_avg, bpm_max}, `hrv` {rmssd_ms}, `skin_temp_delta` {celsius}, and the phone signals `screen_session` {seconds}, `app_use_day` {total_minutes, by_category, covered_minutes}, `media_minutes_day` {minutes, covered_minutes}, `barometer` {hpa}, `calendar_day` {events, busy_minutes, covered_minutes}, `calls_day` {calls, minutes, covered_minutes}. A day total covers one local calendar day (midnight to midnight, as UTC instants), has ref `phone:<kind>:<yyyy-mm-dd>` and carries `covered_minutes`, so a partly seen day is never read as a full one. A missing signal writes nothing.
 - `retract_external(external_ref, keep=())`: retracts the ref and its `<ref>:<part>` entries (a record split into 15-minute buckets). Confirmed drafts stay.
 - `draft_duplicates()`, `merge_draft(draft_id, entry_id)`: ADR-003 §7.
 - `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts` and `history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.

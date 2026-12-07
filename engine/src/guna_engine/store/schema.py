@@ -65,7 +65,23 @@ _V3 = """
 ALTER TABLE entry_versions ADD COLUMN source_modified_at TEXT;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3)
+# What the app and its collectors were doing, and which signals they could see
+# (ADR-001 §5, ADR-003 §3). Not entries; append-only.
+_V4 = """
+CREATE TABLE heartbeats (
+    row_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    what     TEXT NOT NULL,
+    at       TEXT NOT NULL,
+    signals  TEXT
+);
+CREATE INDEX heartbeats_at ON heartbeats (at);
+CREATE TRIGGER heartbeats_no_update BEFORE UPDATE ON heartbeats
+BEGIN SELECT RAISE(ABORT, 'heartbeats is append-only'); END;
+CREATE TRIGGER heartbeats_no_delete BEFORE DELETE ON heartbeats
+BEGIN SELECT RAISE(ABORT, 'heartbeats is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 
