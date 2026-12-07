@@ -19,6 +19,7 @@ import app.guna.tracker.phone.BEAT_COLLECTOR
 import app.guna.tracker.phone.PhoneCollector
 import app.guna.tracker.phone.PreferenceWatermark
 import app.guna.tracker.phone.heartbeat
+import app.guna.tracker.phone.rewind
 import app.guna.tracker.phone.scheduleCollector
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
@@ -128,7 +129,7 @@ class GunaApp : Application() {
     private fun rereadSources() {
         val tokens = PreferenceTokenStore(this)
         Signal.entries.forEach { tokens.set(it, null) }
-        PreferenceWatermark(this).screen = null
+        PreferenceWatermark(this).rewind()
     }
 
     // Runs on the engine thread, so Python starts there too and the main thread never waits.

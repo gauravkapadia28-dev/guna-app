@@ -14,10 +14,26 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** How far screen sessions have been stored. */
+/** How far screen sessions and each kind of day total have been stored. */
 interface Watermark {
     var screen: Instant?
+
+    /** The last local date whose total of this kind was written. */
+    fun day(signal: PhoneSignal): LocalDate?
+    fun setDay(signal: PhoneSignal, date: LocalDate)
 }
+
+private val DAY_TOTALS =
+    listOf(PhoneSignal.APP_USE, PhoneSignal.MEDIA, PhoneSignal.CALENDAR, PhoneSignal.CALLS)
+
+/** Makes the next run read again as far back as it can, for a restored (older) database. */
+fun Watermark.rewind() {
+    screen = null
+    DAY_TOTALS.forEach { setDay(it, LocalDate.ofEpochDay(0)) }
+}
+
+/** Missed days are filled in this far back; Android keeps usage events for about this long. */
+private const val BACKFILL_DAYS = 7L
 
 /** The first run looks this far back for screen sessions. */
 private val FIRST_SCREEN_READ: Duration = Duration.ofDays(2)
@@ -33,7 +49,8 @@ private val BAD_RECORD = setOf("invalid_args", "invalid_payload")
 /**
  * Copies phone signals into the engine as passive rows. Each signal is read on its own, so
  * one refusal or failure never stops the others, and a signal that can't be read writes
- * nothing. Day totals are for yesterday and are written once (the engine keeps the first).
+ * nothing. Day totals cover each finished day since the last one written, at most
+ * [BACKFILL_DAYS] back, oldest first; the first run starts at yesterday.
  */
 class PhoneCollector(
     private val source: PhoneSource,
@@ -49,16 +66,15 @@ class PhoneCollector(
         val now = clock()
         val zone = zone()
         val today = now.atZone(zone).toLocalDate()
-        val yesterday = Day.of(today.minusDays(1), zone)
         val statuses = mutableMapOf<String, String>()
         statuses.apply {
             put(PhoneSignal.SCREEN.kind, status { screen(now, zone) })
-            val usage = usageTotals(yesterday, zone)
+            val usage = usageTotals(today, zone)
             put(PhoneSignal.APP_USE.kind, usage)
             put(PhoneSignal.MEDIA.kind, usage)
             put(PhoneSignal.BAROMETER.kind, status { barometer(now, zone) })
             put(PhoneSignal.CALENDAR.kind, status { calendar(today, now, zone) })
-            put(PhoneSignal.CALLS.kind, status { calls(yesterday, zone) })
+            put(PhoneSignal.CALLS.kind, status { calls(today, zone) })
         }
         statuses
     }
@@ -96,28 +112,55 @@ class PhoneCollector(
         return SignalStatus.OK
     }
 
+    /** The finished days still to be written for this kind, oldest first. */
+    private fun pending(signal: PhoneSignal, today: LocalDate): List<LocalDate> {
+        // A mark after today can only come from a wrong clock; it must not stop the totals.
+        val last = watermark.day(signal)?.takeIf { it <= today }
+        val first = last?.plusDays(1) ?: today.minusDays(1)
+        return generateSequence(maxOf(first, today.minusDays(BACKFILL_DAYS))) { it.plusDays(1) }
+            .takeWhile { it < today }
+            .toList()
+    }
+
     /** App use and media come from the same events, so they share a status. */
-    private suspend fun usageTotals(day: Day, zone: ZoneId): String = status {
-        val events = when (val read = source.usage(day.span.start.minus(LEAD), day.span.end)) {
-            is PhoneRead.Off -> return@status read.status
-            is PhoneRead.Data -> read.value
+    private suspend fun usageTotals(today: LocalDate, zone: ZoneId): String = status {
+        val use = pending(PhoneSignal.APP_USE, today)
+        val media = pending(PhoneSignal.MEDIA, today)
+        // With nothing to write, yesterday is still read, for the heartbeat's status.
+        val dates = (use + media).distinct().sorted().ifEmpty { listOf(today.minusDays(1)) }
+        for (date in dates) {
+            val day = Day.of(date, zone)
+            val events = when (val read = source.usage(day.span.start.minus(LEAD), day.span.end)) {
+                is PhoneRead.Off -> return@status read.status
+                is PhoneRead.Data -> read.value
+            }
+            // No events: unknown, not zero. Nothing is written and the mark stays.
+            val total = appUse(events, day, source::category) ?: continue
+            if (date in use) {
+                writeDay(
+                    PhoneSignal.APP_USE, day, day.span.end, zone,
+                    buildJsonObject {
+                        put("total_minutes", total.totalMinutes)
+                        put(
+                            "by_category",
+                            buildJsonObject { total.byCategory.forEach { (k, v) -> put(k, v) } },
+                        )
+                        put("covered_minutes", total.coveredMinutes)
+                    },
+                )
+                watermark.setDay(PhoneSignal.APP_USE, date)
+            }
+            if (date in media) {
+                writeDay(
+                    PhoneSignal.MEDIA, day, day.span.end, zone,
+                    buildJsonObject {
+                        put("minutes", total.mediaMinutes)
+                        put("covered_minutes", total.coveredMinutes)
+                    },
+                )
+                watermark.setDay(PhoneSignal.MEDIA, date)
+            }
         }
-        val use = appUse(events, day, source::category) ?: return@status SignalStatus.OK
-        writeDay(
-            PhoneSignal.APP_USE, day, day.span.end, zone,
-            buildJsonObject {
-                put("total_minutes", use.totalMinutes)
-                put("by_category", buildJsonObject { use.byCategory.forEach { (k, v) -> put(k, v) } })
-                put("covered_minutes", use.coveredMinutes)
-            },
-        )
-        writeDay(
-            PhoneSignal.MEDIA, day, day.span.end, zone,
-            buildJsonObject {
-                put("minutes", use.mediaMinutes)
-                put("covered_minutes", use.coveredMinutes)
-            },
-        )
         SignalStatus.OK
     }
 
@@ -138,9 +181,10 @@ class PhoneCollector(
         return SignalStatus.OK
     }
 
-    // Today's total follows the calendar; once the day is over, one last write settles it.
+    // Today's total follows the calendar; once a day is over, one last write settles it.
     private suspend fun calendar(today: LocalDate, now: Instant, zone: ZoneId): String {
-        for (day in listOf(Day.of(today.minusDays(1), zone), Day.of(today, zone))) {
+        for (date in pending(PhoneSignal.CALENDAR, today) + today) {
+            val day = Day.of(date, zone)
             val instances = when (val read = source.calendar(day.span.start, day.span.end)) {
                 is PhoneRead.Off -> return read.status
                 is PhoneRead.Data -> read.value
@@ -154,24 +198,31 @@ class PhoneCollector(
                     put("covered_minutes", day.minutes)
                 },
             )
+            if (date < today) watermark.setDay(PhoneSignal.CALENDAR, date)
         }
         return SignalStatus.OK
     }
 
-    private suspend fun calls(day: Day, zone: ZoneId): String {
-        val rows = when (val read = source.calls(day.span.start, day.span.end)) {
-            is PhoneRead.Off -> return read.status
-            is PhoneRead.Data -> read.value
+    private suspend fun calls(today: LocalDate, zone: ZoneId): String {
+        val pending = pending(PhoneSignal.CALLS, today)
+        for (date in pending.ifEmpty { listOf(today.minusDays(1)) }) {
+            val day = Day.of(date, zone)
+            val rows = when (val read = source.calls(day.span.start, day.span.end)) {
+                is PhoneRead.Off -> return read.status
+                is PhoneRead.Data -> read.value
+            }
+            if (date !in pending) continue
+            val total = callTotal(rows, day)
+            writeDay(
+                PhoneSignal.CALLS, day, day.span.end, zone,
+                buildJsonObject {
+                    put("calls", total.calls)
+                    put("minutes", total.minutes)
+                    put("covered_minutes", day.minutes)
+                },
+            )
+            watermark.setDay(PhoneSignal.CALLS, date)
         }
-        val total = callTotal(rows, day)
-        writeDay(
-            PhoneSignal.CALLS, day, day.span.end, zone,
-            buildJsonObject {
-                put("calls", total.calls)
-                put("minutes", total.minutes)
-                put("covered_minutes", day.minutes)
-            },
-        )
         return SignalStatus.OK
     }
 
