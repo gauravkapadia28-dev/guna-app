@@ -533,6 +533,40 @@
       ]
     },
     {
+      "id": "measure_log",
+      "label": "Measure done or skipped",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "measure_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "done",
+            "not_done"
+          ]
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
       "id": "note",
       "label": "Note",
       "drafts_from": [],
