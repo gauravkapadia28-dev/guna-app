@@ -76,4 +76,18 @@ class DebugViewModelTest {
         assertEquals("k59", rows.first().kind)
         assertEquals("k10", rows.last().kind)
     }
+
+    @Test
+    fun showsTheLastAnalysisBacklog() {
+        val fake = EngineFake(mapOf("store.current" to answer()))
+        val report = """{"done":{},"backlog":{"recompute":0,"forecasts_due":0,"unscored":2,"backtests":0},""" +
+            """"elapsed_ms":300,"stopped_by_budget":false}"""
+        val model = DebugViewModel(fake, { report }) { StartupState.Ready(info) }
+
+        val ready = model.state.value as DebugState.Ready
+        assertEquals(
+            "Backlog: recompute 0, forecasts due 0, unscored 2, backtests 0 (last run 300 ms)",
+            ready.analysis,
+        )
+    }
 }

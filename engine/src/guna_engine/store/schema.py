@@ -189,7 +189,23 @@ CREATE TRIGGER method_states_no_delete BEFORE DELETE ON method_states
 BEGIN SELECT RAISE(ABORT, 'method_states is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5)
+# The background analysis runs (ADR-004 §5, #80): when each started and finished and what it
+# did. Append-only; the newest row's ``started_at`` is where the next run looks for changes.
+_V6 = """
+CREATE TABLE analysis_runs (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at   TEXT NOT NULL,
+    finished_at  TEXT NOT NULL,
+    report       TEXT NOT NULL,
+    CHECK (finished_at >= started_at)
+);
+CREATE TRIGGER analysis_runs_no_update BEFORE UPDATE ON analysis_runs
+BEGIN SELECT RAISE(ABORT, 'analysis_runs is append-only'); END;
+CREATE TRIGGER analysis_runs_no_delete BEFORE DELETE ON analysis_runs
+BEGIN SELECT RAISE(ABORT, 'analysis_runs is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

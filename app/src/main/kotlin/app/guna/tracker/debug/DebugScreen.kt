@@ -20,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
+import app.guna.tracker.analysis.lastAnalysisReport
 
 /** Engine versions and the latest entries; a blocking error screen if the engine can't start. */
 @Composable
@@ -27,7 +28,9 @@ fun DebugScreen() {
     val app = LocalContext.current.applicationContext as GunaApp
     val model: DebugViewModel = viewModel(
         factory = viewModelFactory {
-            initializer { DebugViewModel(app.engine) { app.startup.await() } }
+            initializer {
+                DebugViewModel(app.engine, { lastAnalysisReport(app) }) { app.startup.await() }
+            }
         },
     )
     val state by model.state.collectAsState()
@@ -56,6 +59,12 @@ private fun Details(state: DebugState.Ready) {
             Text("Engine ${state.info.engine}", style = MaterialTheme.typography.titleMedium)
             Text("Python ${state.info.python}")
             Text("numpy ${state.info.numpy ?: "not loaded"}")
+            Text(
+                "Background analysis",
+                Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(state.analysis ?: "No analysis run yet")
             Text(
                 "Latest entries",
                 Modifier.padding(top = 16.dp),

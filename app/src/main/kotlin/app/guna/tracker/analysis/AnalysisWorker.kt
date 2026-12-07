@@ -1,0 +1,118 @@
+package app.guna.tracker.analysis
+
+import android.content.Context
+import android.os.BatteryManager
+import android.os.Build
+import android.os.SystemClock
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import app.guna.tracker.GunaApp
+import app.guna.tracker.engine.StartupState
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
+
+const val WORK_ANALYSIS_OPEN = "analysis-open"
+const val WORK_ANALYSIS_PERIODIC = "analysis-periodic"
+const val WORK_ANALYSIS_NIGHTLY = "analysis-nightly"
+
+/** Every unique work name the analysis uses; each trigger has its own, so jobs never pile up. */
+val ANALYSIS_WORK_NAMES = listOf(WORK_ANALYSIS_OPEN, WORK_ANALYSIS_PERIODIC, WORK_ANALYSIS_NIGHTLY)
+
+private const val KEY_MODE = "mode"
+private const val PREFERENCES = "analysis"
+private const val KEY_LAST_REPORT = "last_report"
+
+/** Off-charger milliseconds for one day at a time, in app preferences. */
+class PreferenceDailyMs(context: Context) : DailyMs {
+    private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+
+    override fun get(day: LocalDate): Long =
+        if (preferences.getString("cap_day", null) == day.toString()) preferences.getLong("cap_ms", 0) else 0
+
+    override fun set(day: LocalDate, ms: Long) {
+        preferences.edit().putString("cap_day", day.toString()).putLong("cap_ms", ms).apply()
+    }
+}
+
+/** The last analysis report, as JSON, for the debug screen. */
+fun lastAnalysisReport(context: Context): String? =
+    context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(KEY_LAST_REPORT, null)
+
+/**
+ * Runs the analysis queue within one trigger's budget. Silent: no notification, no foreground
+ * service, nothing asked of him (hard rule 3; ADR-004 section 5).
+ */
+class AnalysisWorker(context: Context, parameters: WorkerParameters) :
+    CoroutineWorker(context, parameters) {
+    override suspend fun doWork(): Result {
+        val app = applicationContext as GunaApp
+        if (app.startup.await() !is StartupState.Ready) return Result.success()
+        val mode = inputData.getString(KEY_MODE)
+            ?.let { name -> AnalysisMode.entries.firstOrNull { it.name == name } }
+            ?: AnalysisMode.PERIODIC
+        val battery = applicationContext.getSystemService(BatteryManager::class.java)
+        val result = runAnalysis(
+            app.engine,
+            mode,
+            charging = battery?.isCharging == true,
+            today = LocalDate.now(),
+            cap = OffChargerCap(PreferenceDailyMs(applicationContext)),
+            elapsedMs = SystemClock::elapsedRealtime,
+        )
+        result?.lastJson?.let { json ->
+            applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+                .edit().putString(KEY_LAST_REPORT, json).apply()
+        }
+        // A failed run is retried by the next trigger.
+        return Result.success()
+    }
+}
+
+private fun modeData(mode: AnalysisMode) = workDataOf(KEY_MODE to mode.name)
+
+/** The periodic (every 6 hours) and nightly (charging and idle) jobs. */
+fun scheduleAnalysis(context: Context) {
+    val work = WorkManager.getInstance(context)
+    work.enqueueUniquePeriodicWork(
+        WORK_ANALYSIS_PERIODIC,
+        ExistingPeriodicWorkPolicy.KEEP,
+        PeriodicWorkRequestBuilder<AnalysisWorker>(6, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            .setInputData(modeData(AnalysisMode.PERIODIC))
+            .build(),
+    )
+    work.enqueueUniquePeriodicWork(
+        WORK_ANALYSIS_NIGHTLY,
+        ExistingPeriodicWorkPolicy.KEEP,
+        PeriodicWorkRequestBuilder<AnalysisWorker>(24, TimeUnit.HOURS)
+            .setConstraints(
+                Constraints.Builder().setRequiresCharging(true).setRequiresDeviceIdle(true).build(),
+            )
+            .setInputData(modeData(AnalysisMode.NIGHTLY))
+            .build(),
+    )
+}
+
+/**
+ * A short run when the app opens. Expedited only on Android 12 and later, where an expedited
+ * job needs no foreground service; earlier versions run it as ordinary work.
+ */
+fun runAnalysisOnOpen(context: Context) {
+    val request = OneTimeWorkRequestBuilder<AnalysisWorker>()
+        .setInputData(modeData(AnalysisMode.OPEN))
+        .apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+            }
+        }
+        .build()
+    WorkManager.getInstance(context).enqueueUniqueWork(WORK_ANALYSIS_OPEN, ExistingWorkPolicy.KEEP, request)
+}

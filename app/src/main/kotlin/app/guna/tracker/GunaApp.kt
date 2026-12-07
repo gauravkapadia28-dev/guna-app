@@ -1,6 +1,8 @@
 package app.guna.tracker
 
 import android.app.Application
+import app.guna.tracker.analysis.runAnalysisOnOpen
+import app.guna.tracker.analysis.scheduleAnalysis
 import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
 import app.guna.tracker.engine.Engine
@@ -79,6 +81,7 @@ class GunaApp : Application() {
             }
         }
         scheduleCollector(this)
+        scheduleAnalysis(this)
     }
 
     /** Reads Health Connect once; null if the engine or the run failed. */
@@ -109,12 +112,16 @@ class GunaApp : Application() {
         null
     }
 
-    /** For when the app comes to the front: notes the opening, then collects, without waiting. */
+    /**
+     * For when the app comes to the front: notes the opening, then collects, without waiting.
+     * A short analysis run follows as its own job (ADR-004 section 5).
+     */
     fun appOpened() {
         val at = Instant.now()
         scope.launch {
             if (startup.await() is StartupState.Ready) heartbeat(engine, BEAT_APP_OPEN, at)
             collect()
+            runAnalysisOnOpen(this@GunaApp)
         }
     }
 

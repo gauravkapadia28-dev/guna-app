@@ -1,0 +1,247 @@
+"""The background analysis run: a priority queue worked in short steps (ADR-004 §5).
+
+``run(store, now, budget_ms, allow_heavy)`` does as much as fits in ``budget_ms``, in
+this order:
+
+1. recompute what an edit to the past marked: forecasts whose windows end after the
+   earliest change since the last run are rescored (new rows; old ones stay);
+2. make today's forecasts (04:00 local origin), if not made;
+3. score resolved forecasts, then update weights and states;
+4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later);
+5. only with ``allow_heavy``: backtests for shadow methods with fewer than 15 backtest
+   scores, in 30-day slices, with climatology replayed on the same days.
+
+Each step is small (a batch of forecasts, one origin, one slice). A step is started only
+if the time spent plus that kind of step's last duration fits the budget. Every run is
+recorded in ``analysis_runs``. Prospective forecasts, comparison units and menus are never
+rewritten (hard rule 4). Nothing here prompts or notifies (hard rule 3), and a missing
+signal never stops a run (ADR-003).
+
+Standard library only: this module must not import numpy (ADR-001 §3).
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+
+from ..store import Forecast as StoredForecast
+from ..store import Store, StoreView
+from ..store.common import fmt, parse
+from . import ledger, rotation
+from .methods import get_method, methods
+from .targets import DAY_START, local_zone, origin_day
+
+#: Forecasts scored per step.
+BATCH = 40
+#: The most one step should take; the app calls with budgets of this size.
+STEP_MS = 500
+BACKTEST_SLICE = timedelta(days=30)
+BACKTEST_HORIZON = timedelta(days=180)
+NEEDED_BACKTESTS = rotation.MAX_BACKTEST
+
+
+@dataclass
+class RunReport:
+    """What a run did, what is left, and how long it took."""
+
+    done: dict[str, int] = field(default_factory=dict)
+    backlog: dict[str, int] = field(default_factory=dict)
+    elapsed_ms: int = 0
+    stopped_by_budget: bool = False
+
+    def to_json(self) -> dict[str, Any]:
+        """JSON for the bridge and the ``analysis_runs`` table."""
+        return asdict(self)
+
+
+class _Budget:
+    """Time spent so far, and whether the next step of a kind still fits."""
+
+    def __init__(self, budget_ms: int, clock: Callable[[], float]) -> None:
+        self.budget = budget_ms / 1000.0
+        self.clock = clock
+        self.start = clock()
+        self.last: dict[str, float] = {}
+        self.stopped = False
+
+    def spent(self) -> float:
+        return self.clock() - self.start
+
+    def allows(self, kind: str) -> bool:
+        spent = self.spent()
+        fits = spent < self.budget and spent + self.last.get(kind, 0.0) <= self.budget
+        if not fits:
+            self.stopped = True
+        return fits
+
+    def step(self, kind: str, work: Callable[[], Any]) -> Any:
+        began = self.clock()
+        result = work()
+        self.last[kind] = self.clock() - began
+        return result
+
+
+def today_origin(view: StoreView, now: datetime) -> datetime:
+    """Today's forecast origin: 04:00 local on the forecasting day ``now`` falls in."""
+    zone = local_zone(view, now)
+    return datetime.combine(origin_day(now, zone), DAY_START, zone)
+
+
+def _earliest_change(store: Store) -> datetime | None:
+    last = store.last_run()
+    if last is None:
+        return None
+    marks = [store.earliest_change_since(last.started_at)]
+    pending = last.report.get("pending_since")
+    if pending:
+        marks.append(parse(pending))
+    found = [m for m in marks if m is not None]
+    return min(found) if found else None
+
+
+def _scored_through(store: Store) -> datetime | None:
+    last = store.last_run()
+    if last is None or not last.report.get("scored_through"):
+        return None
+    return parse(last.report["scored_through"])
+
+
+def _batches(
+    store: Store, budget: _Budget, kind: str, items: list[StoredForecast]
+) -> tuple[int, int]:
+    """Score ``items`` in batches while the budget allows; (rows written, items left)."""
+    written, index = 0, 0
+    while index < len(items) and budget.allows(kind):
+        chunk = items[index : index + BATCH]
+        written += budget.step(kind, lambda c=chunk: ledger.score_forecasts(store, c))
+        index += len(chunk)
+    return written, len(items) - index
+
+
+def _needs_backtests(store: Store) -> list[str]:
+    """Shadow methods (current version) with fewer than 15 scored backtests on any target."""
+    registered = {m.name: m.version for m in methods()}
+    scores = store.latest_scores()
+    needing: list[str] = []
+    for state in store.latest_method_states():
+        name = state.method
+        if state.state != "shadow" or registered.get(name) != state.method_version:
+            continue
+        if name in needing:
+            continue
+        scored = sum(
+            1
+            for f in store.forecasts(target=state.target, method=name, mode="backtest")
+            if f.method_version == state.method_version and f.forecast_id in scores
+        )
+        if scored < NEEDED_BACKTESTS:
+            needing.append(name)
+    return needing
+
+
+def _backtest_slice(store: Store, name: str, now: datetime) -> int:
+    """Replay the next 30 days back for one method and climatology; score them."""
+    method = get_method(name)
+    earlier = [f.origin for f in store.forecasts(method=name, mode="backtest")]
+    end = (min(earlier) if earlier else today_origin(store, now)) - timedelta(days=1)
+    if end < now - BACKTEST_HORIZON:
+        return 0
+    start = end - BACKTEST_SLICE + timedelta(days=1)
+    made = ledger.backtest(store, method, start, end)
+    if name != rotation.REFERENCE:
+        made += ledger.backtest(store, get_method(rotation.REFERENCE), start, end)
+    replayed = [f for f in store.forecasts(mode="backtest") if f.forecast_id in set(made)]
+    ledger.score_forecasts(store, replayed)
+    return len(made)
+
+
+def run(
+    store: Store,
+    now: datetime,
+    budget_ms: int,
+    allow_heavy: bool = False,
+    clock: Callable[[], float] = time.monotonic,
+) -> RunReport:
+    """Work through the priorities within ``budget_ms`` and record the run."""
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now must be timezone-aware")
+    if budget_ms <= 0:
+        raise ValueError("budget_ms must be positive")
+    budget = _Budget(budget_ms, clock)
+    started_at = store._now()
+    done = dict.fromkeys(
+        ("recomputed", "forecasts_made", "scored", "states_written", "refits", "backtests"), 0
+    )
+    backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
+
+    # 1. Edits to the past.
+    earliest = _earliest_change(store)
+    resolved = ledger.resolved(store, now)
+    pending_since = None
+    if earliest is not None:
+        marked = [f for f in resolved if f.window_end > earliest]
+        done["recomputed"], backlog["recompute"] = _batches(store, budget, "recompute", marked)
+        if backlog["recompute"]:
+            pending_since = earliest
+
+    # 2. Today's forecasts.
+    origin = today_origin(store, now)
+    if origin > started_at:
+        pass  # the store clock is behind ``now``; today's origin hasn't come for it yet
+    elif budget.allows("forecast"):
+        made = budget.step("forecast", lambda: ledger.make_forecasts(store, origin))
+        done["forecasts_made"] = len(made)
+    else:
+        backlog["forecasts_due"] = 1
+
+    # 3. Score what resolved, then weights and states.
+    through = _scored_through(store)
+    scores = store.latest_scores()
+    unscored = [
+        f
+        for f in resolved
+        if (through is None or f.window_end > through)
+        and (f.forecast_id not in scores or scores[f.forecast_id].stale)
+    ]
+    done["scored"], backlog["unscored"] = _batches(store, budget, "score", unscored)
+    scored_through = through if backlog["unscored"] else now
+    if budget.allows("rotation"):
+        done["states_written"] = len(budget.step("rotation", lambda: rotation.update(store, now)))
+
+    # 4. Refits (no method caches a fit yet).
+    for method in methods():
+        refit = getattr(method, "refit", None)
+        if refit is not None and budget.allows("refit"):
+            budget.step("refit", lambda r=refit: r(store, earliest))
+            done["refits"] += 1
+
+    # 5. Heavy work, only when allowed (nightly, on the charger).
+    needing = _needs_backtests(store)
+    if allow_heavy:
+        for name in list(needing):
+            if not budget.allows("backtest"):
+                break
+            replayed = budget.step("backtest", lambda n=name: _backtest_slice(store, n, now))
+            done["backtests"] += replayed
+            if replayed == 0:
+                needing.remove(name)  # nothing left to replay within the horizon
+    backlog["backtests"] = len(needing)
+
+    report = RunReport(
+        done=done,
+        backlog=backlog,
+        elapsed_ms=round(budget.spent() * 1000),
+        stopped_by_budget=budget.stopped,
+    )
+    stored = {
+        **report.to_json(),
+        "pending_since": fmt(pending_since) if pending_since else None,
+        "scored_through": fmt(scored_through) if scored_through else None,
+    }
+    with store.transaction():
+        store.put_run(started_at, stored)
+    return report
