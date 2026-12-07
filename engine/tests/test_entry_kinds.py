@@ -107,7 +107,20 @@ def test_known_kind_order_and_spot_values(doc: dict[str, Any]) -> None:
 def test_low_signs_fields(doc: dict[str, Any]) -> None:
     kind = next(k for k in doc["kinds"] if k["id"] == "low_signs")
     names = [f["name"] for f in kind["fields"]]
-    assert names == ["fear", "weakness", "brooding", "dejection", "tired_but_wired", "fog", "slow_start"]
+    assert names == [
+        "fear",
+        "weakness",
+        "brooding",
+        "dejection",
+        "tired_but_wired",
+        "fog",
+        "slow_start",
+    ]
     assert kind["min_fields"] == 1 and kind["drafts_from"] == []
     for field in kind["fields"]:
-        assert (field["type"], field["required"], field["min"], field["max"]) == ("int", False, 0, 3)
+        assert (field["type"], field["required"], field["min"], field["max"]) == (
+            "int",
+            False,
+            0,
+            3,
+        )
