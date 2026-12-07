@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from .. import __version__ as ENGINE_VERSION
+from ..store import Forecast as StoredForecast
 from ..store import Store
 from . import scoring
 from .methods import Method, get_method, methods
@@ -233,15 +234,21 @@ def _scores(tgt: Target, distribution: dict[str, Any], observed: float | str) ->
     raise ValueError(f"unknown distribution type {distribution['type']!r} for {tgt.id}")
 
 
-def score_due(store: Store, now: datetime) -> int:
-    """Score every resolved forecast that is unscored, stale or whose outcome changed.
-
-    Returns the number of score rows written.
-    """
+def resolved(store: Store, now: datetime) -> list[StoredForecast]:
+    """Forecasts whose window had ended by ``now``, in the order they were made."""
     _aware(now)
+    return store.forecasts(window_end_before=now + _TINY)
+
+
+def score_forecasts(store: Store, forecasts: Iterable[StoredForecast]) -> int:
+    """Score each forecast that is unscored, stale or whose outcome changed.
+
+    Observations come from the current view, so corrections count. Returns the number
+    of score rows written.
+    """
     written = 0
     with store.transaction():
-        for forecast in store.forecasts(window_end_before=now + _TINY):
+        for forecast in forecasts:
             try:
                 tgt = target(forecast.target)
             except KeyError:
@@ -260,3 +267,11 @@ def score_due(store: Store, now: datetime) -> int:
             )
             written += 1
     return written
+
+
+def score_due(store: Store, now: datetime) -> int:
+    """Score every resolved forecast that is unscored, stale or whose outcome changed.
+
+    Returns the number of score rows written.
+    """
+    return score_forecasts(store, resolved(store, now))

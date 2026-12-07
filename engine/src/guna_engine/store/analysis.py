@@ -29,6 +29,7 @@ TIMESTAMP_COLUMNS = (
     ("forecasts", "made_at"),
     ("forecast_scores", "computed_at"),
     ("method_states", "computed_at"),
+    ("analysis_runs", "finished_at"),
 )
 
 
@@ -108,6 +109,15 @@ class ForecastScore:
     engine_version: str
     computed_at: datetime
     stale: bool
+
+
+@dataclass(frozen=True)
+class AnalysisRun:
+    """One background analysis run (#80)."""
+
+    started_at: datetime
+    finished_at: datetime
+    report: dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -424,3 +434,22 @@ class AnalysisWrites:
             args.append(target)
         rows = self._conn.execute(sql + " ORDER BY method, method_version, target", args)
         return [MethodState(*r[:7], computed_at=parse(r[7])) for r in rows]
+
+    def put_run(self, started_at: datetime, report: dict[str, Any]) -> AnalysisRun:
+        """Record a finished analysis run; ``finished_at`` is stamped by the store clock."""
+        finished_at = self._now()
+        self._insert(
+            "analysis_runs",
+            "started_at, finished_at, report",
+            (fmt(started_at), fmt(finished_at), _dump(report)),
+        )
+        return AnalysisRun(started_at, finished_at, report)
+
+    def last_run(self) -> AnalysisRun | None:
+        """The newest analysis run, or None before the first."""
+        row = self._conn.execute(
+            "SELECT started_at, finished_at, report FROM analysis_runs ORDER BY row_id DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            return None
+        return AnalysisRun(parse(row[0]), parse(row[1]), json.loads(row[2]))

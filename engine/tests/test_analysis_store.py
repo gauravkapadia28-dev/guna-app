@@ -70,9 +70,9 @@ def fill(store):
     return forecast_id
 
 
-def test_a_fresh_database_is_at_version_5(store):
-    assert SCHEMA_VERSION == 5
-    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 5
+def test_a_fresh_database_is_at_the_current_version(store):
+    assert SCHEMA_VERSION == 6
+    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert set(store.dump_tables()) >= set(NEW_TABLES)
 
 
@@ -95,7 +95,7 @@ def test_a_version_4_database_migrates_with_its_rows_untouched(tmp_path):
     }
     raw.close()
     store = Store(path)
-    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 5
+    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     for name, rows in before.items():
         assert store.connection.execute(f"SELECT * FROM {name}").fetchall() == rows
     store.close()

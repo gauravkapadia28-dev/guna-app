@@ -19,7 +19,7 @@ from typing import Any
 
 from . import __version__, backup, comparisons, comparisons_analysis, export, food, pack
 from .analysis import ledger as analysis_ledger
-from .analysis import rotation
+from .analysis import rotation, runner
 from .comparisons import SpecError
 from .kinds import PayloadError
 from .pack import PackError
@@ -508,6 +508,15 @@ def _now_arg(args: Args) -> datetime:
 @op("analysis.ledger")
 def _analysis_ledger(args: Args) -> Any:
     return {"methods": rotation.summary(_store(), _now_arg(args))}
+
+
+@op("analysis.run")
+def _analysis_run(args: Args) -> Any:
+    budget = _need(args, "budget_ms", int, "a whole number of milliseconds")
+    if isinstance(budget, bool) or not 1 <= budget <= 600_000:
+        raise _bad("budget_ms is a whole number from 1 to 600000", "budget_ms")
+    heavy = _opt(args, "allow_heavy", bool, "true or false") or False
+    return runner.run(_store(), _now_arg(args), budget, allow_heavy=heavy).to_json()
 
 
 @op("analysis.forecast_today")

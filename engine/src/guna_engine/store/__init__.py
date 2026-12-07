@@ -1,6 +1,7 @@
 """Bitemporal, append-only event store. Standard library only."""
 
 from .analysis import (
+    AnalysisRun,
     Comparison,
     ComparisonUnit,
     ComparisonUnitIn,
@@ -15,6 +16,7 @@ from .store import Entry, Heartbeat, Store, StoreView
 
 __all__ = [
     "SCHEMA_VERSION",
+    "AnalysisRun",
     "Comparison",
     "ComparisonUnit",
     "ComparisonUnitIn",
