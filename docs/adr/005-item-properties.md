@@ -134,11 +134,22 @@ Reference rules live in data files validated by `data/schemas/rule.schema.json`.
 - `taste_clash`: Su. Sū. 20's clashes between tastes in one, two or three respects. Read literally, every pair of the six tastes clashes, so the starting weight is 0 and scales with the number of respects that clash.
 - `combination_exception`: the non-additive cases of Ca. Vi. 1 (vikṛti-viṣama-samaveta), as named combinations with the effect the text gives.
 
-**Evaluation (ADR-003).** A rule returns `conflict`, `clear` or `unknown`. It returns `unknown` whenever an input in `inputs_required` is missing; for example, a dish with no `ingredient_tags` matches no pair and the result says the tags were missing. `unknown` is never `clear`.
+**Evaluation (ADR-003).** A rule returns `conflict`, `clear` or `unknown`. It returns `unknown` whenever a missing input in `inputs_required` could change the answer; for example, a dish with no `ingredient_tags` matches no pair and the result says the tags were missing, and honey with ghee is `unknown` until amounts are recorded. `unknown` is never `clear`. Reference code: `guna_engine.rules.evaluate_pair` (#111).
+
+**Pair relations (#111).** `together`: items tagged `tags_a` and `tags_b` in one sitting, or one dish carrying both. `after`: an item tagged `tags_b` taken after one tagged `tags_a`. The sitting window is a setting and is ours.
 
 **Combination.** Effects are additive through the shared profile by default. Explicit rules are kept only where effects don't simply add: incompatibilities, combination exceptions, medicine labels, the body clock and his own constraints. A pair effect learned from his data needs repeated co-occurrence and starts at zero (#117).
 
-**Ingredient tags.** The starting vocabulary, from the named pairs (Food tab, "The named pairs"): `milk`, `curd`, `buttermilk`, `fish`, `meat_domestic`, `meat_marsh`, `meat_water`, `pork`, `honey`, `jaggery`, `radish`, `banana`, `sour_fruit`, `black_gram`, `sprouted_grain`, `ghee`, `hot_water`. A new tag is added with the rule that needs it.
+**Ingredient tags.** The starting vocabulary, from the named pairs (Food tab, "The named pairs"): `milk`, `curd`, `buttermilk`, `fish`, `meat_domestic`, `meat_marsh`, `meat_water`, `pork`, `honey`, `jaggery`, `radish`, `banana`, `sour_fruit`, `black_gram`, `sprouted_grain`, `ghee`, `hot_water`. A new tag is added with the rule that needs it. The vocabulary lives in `tag_vocabulary` of `data/classical/rules_incompatibility.json`, which #111 extended for its pairs. Two tags are derived on the phone and never typed: `heated` (served hot or warm, or boiled, fried, roasted or reheated) and `chilled` (served cold).
+
+**What the texts gave the first rule files (#111, checked against the Sanskrit on 7 Dec 2026).**
+
+- `taste_dosha` follows Ca. Vi. 1.6: three tastes raise and three lower each doṣa. It differs from `data/classical/tastes.json` (Ca. Sū. 26.43), which describes tastes by their actions and the harms of excess (pungent not listed as raising pitta; sour and salty "liquefy" kapha). That table stays as descriptive data; the action channel reads the rules.
+- `vipaka_dosha` has raising pushes only: Ca. Sū. 26.61–62 names the doṣa each post-digestive effect raises and none that it lowers.
+- `virya_dosha` is ours: Ca. Sū. 26.64–65 names hot and cold potency without their doṣa actions, so the mapping comes from the doṣa qualities (Ca. Sū. 1.59–61) and like increasing like (1.44).
+- Several pairs earlier attributed to Caraka are Suśruta's (Su. Sū. 20.8, 20.13): banana with milk, curd or buttermilk; pork with milk, jaggery or honey; fish with sugarcane products.
+- `taste_clash` respects follow Su. Sū. 20.16 word by word; every pair includes taste itself, and two pairs (sour and salty, bitter and astringent) clash in taste alone.
+- No `combination_exception` rule: Ca. Vi. 1.10–11 states that some combinations don't follow their parts but names none.
 
 ### 7. Modern research and the priors (amends ADR-004)
 
@@ -165,8 +176,8 @@ Reference rules live in data files validated by `data/schemas/rule.schema.json`.
 
 ## Sources
 
-- Caraka Saṃhitā, Sūtrasthāna 26.43, 26.66–72, 26.86–106; Sūtrasthāna 22; Vimānasthāna 1. Verse numbers follow carakasamhitaonline.com; the Sanskrit check is still to do.
-- Suśruta Saṃhitā, Sūtrasthāna 14.14 and 20.
+- Caraka Saṃhitā, Sūtrasthāna 26.43, 26.61–73, 26.82–106; Sūtrasthāna 22; Vimānasthāna 1.6, 1.10–11. Verse numbers follow carakasamhitaonline.com, which prints the Sanskrit; checked for 26.61–62, 26.64–65, 26.72–73, 26.82–106 and Vi. 1.6 on 7 Dec 2026 (#111).
+- Suśruta Saṃhitā, Sūtrasthāna 14.14 and 20. Su. Sū. 20.8, 20.13–17 and 20.22 checked against the Sanskrit of the Ācārya 1938 edition on 7 Dec 2026 (#111).
 - Institute of Medicine (2001), *Caffeine for the Sustainment of Mental Task Performance*, ch. 2: https://www.ncbi.nlm.nih.gov/books/NBK223808/
 - Banks S. et al. (2010), Neurobehavioral dynamics following chronic sleep restriction: dose-response effects of one night for recovery, Sleep 33:1013–1026: https://pubmed.ncbi.nlm.nih.gov/20815182/
 - Yamazaki E.M. et al. (2021), Residual, differential neurobehavioral deficits linger after multiple recovery nights: https://pmc.ncbi.nlm.nih.gov/articles/PMC8274462
