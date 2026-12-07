@@ -6,6 +6,7 @@ import json
 import math
 from collections.abc import Iterator
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,9 @@ from typing import Any
 import pytest
 
 from guna_engine import quality_ledger as ledger_module
+from guna_engine.items import Item, action_profile, fade_of
 from guna_engine.quality_ledger import quality_reading
+from guna_engine.rules import RuleSet, load_rules
 from guna_engine.store import Store
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -191,3 +194,134 @@ def test_empty_store_is_the_prior(store: Store) -> None:
 def test_at_must_be_aware(store: Store) -> None:
     with pytest.raises(ValueError):
         quality_reading(store, AT.replace(tzinfo=None))
+
+
+# --- The doṣa-action channel (ADR-005) ----------------------------------------------------
+
+
+def synthetic_item(dominant: str | None = None, item_class: str = "food", **props: Any) -> Item:
+    return Item("wheat", "Synthetic", item_class, props, dominant, {}, "own", ())
+
+
+def tastes(*names: str) -> dict[str, Any]:
+    return {"tastes": [{"taste": name, "strength": 1.0} for name in names]}
+
+
+def push(dosha: str, direction: str) -> dict[str, Any]:
+    return {"actions": [{"dosha": dosha, "direction": direction, "strength": 1.0}]}
+
+
+def pushes(item: Item, rules: RuleSet | None = None) -> dict[tuple[str, str], float]:
+    profile = action_profile(item, rules or load_rules("rules_dosha_mapping"))
+    return {(p.prop, p.dosha): p.push for p in profile.pushes}
+
+
+def use_item(monkeypatch: pytest.MonkeyPatch, item: Item | None = None, **tables: Any) -> None:
+    changed = replace(ledger_module._tables(), **tables)
+    if item:
+        changed = replace(changed, items={item.id: item})
+    monkeypatch.setattr(ledger_module, "_tables", lambda: changed)
+
+
+def test_sweet_food_lowers_vata_and_pitta_and_raises_kapha(store: Store) -> None:
+    eat(store, "wheat")  # sweet; the taste exceptions are applied separately
+    reading = quality_reading(store, AT)
+    assert reading.action == {"vata": -1.0, "pitta": -1.0, "kapha": 1.0}
+    quality_only = quality_reading(store, AT, beta=0.0).loads
+    for dosha, value in reading.action.items():
+        assert reading.loads[dosha] == pytest.approx(quality_only[dosha] + value)
+    assert {r["fade_class"] for r in reading.action_contributions} == {"taste"}
+    assert {r["fade_basis"] for r in reading.action_contributions} == {"wide_default"}
+    assert [c["fade_basis"] for c in reading.contributions] == ["wide_default"]
+
+
+def test_starting_weights_come_from_the_override_order() -> None:
+    item = synthetic_item(
+        rasa=tastes("sweet"),
+        vipaka={"value": "sweet"},
+        virya={"value": "hot", "strength": 0.5},
+    )
+    got = pushes(item)
+    assert got["rasa", "kapha"] == 1.0
+    assert got["vipaka", "kapha"] == 1.5
+    assert got["virya", "pitta"] == 1.0  # 2.0 at strength 0.5
+    measure = synthetic_item(item_class="measure", dosha_action=push("vata", "lowers"))
+    (only,) = action_profile(measure, load_rules("rules_dosha_mapping")).pushes
+    assert (only.push, only.fade_class) == (-1.0, "effect")
+
+
+def test_prabhava_replaces_other_pushes_on_the_doshas_it_names() -> None:
+    item = synthetic_item(rasa=tastes("sweet"), prabhava=push("kapha", "lowers"))
+    assert pushes(item) == {
+        ("rasa", "vata"): -1.0,
+        ("rasa", "pitta"): -1.0,
+        ("prabhava", "kapha"): -1.0,
+    }
+
+
+def test_dominant_property_doubles_its_weight() -> None:
+    item = synthetic_item("rasa", rasa=tastes("sweet"), vipaka={"value": "sweet"})
+    assert pushes(item)["rasa", "kapha"] == 2.0
+    assert pushes(item)["vipaka", "kapha"] == 1.5
+
+
+def test_vipaka_fades_slower_than_rasa(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
+    use_item(monkeypatch, synthetic_item(rasa=tastes("sweet"), vipaka={"value": "sweet"}))
+    eat(store, "wheat")
+    now = quality_reading(store, AT).action["kapha"]
+    assert now == pytest.approx(2.5)
+    later = quality_reading(store, AT + 12 * HOUR).action["kapha"]
+    assert later == pytest.approx(math.exp(-4) + 1.5 * math.exp(-0.25))
+    # Taste stops counting after 15 h; the post-digestive effect lasts to 240 h.
+    last = quality_reading(store, AT + 240 * HOUR)
+    assert [r["property"] for r in last.action_contributions] == ["vipaka"]
+    assert quality_reading(store, AT + 241 * HOUR).action["kapha"] == 0.0
+
+
+def test_fade_of_uses_the_prior_median_or_the_class_default() -> None:
+    assert fade_of(synthetic_item(), "taste") == (3.0, "wide_default")
+    prior = {"basis": "modern", "median_hours": 7, "low_hours": 2, "high_hours": 14}
+    assert fade_of(replace(synthetic_item(), fade={"taste": prior}), "taste") == (7.0, "modern")
+
+
+def test_food_without_ten_axis_qualities_can_still_push(store: Store) -> None:
+    eat(store, "rock salt")
+    reading = quality_reading(store, AT)
+    assert reading.unprofiled == {"rock salt": 1}
+    assert reading.action["pitta"] > 0
+
+
+def test_missing_properties_are_listed(store: Store) -> None:
+    eat(store, "wheat", "moon dust")
+    reading = quality_reading(store, AT)
+    assert reading.missing_properties == {"wheat": ["vipaka", "virya"]}
+    assert reading.missing_rules == []
+    assert "moon dust" in reading.unprofiled
+
+
+def test_missing_rules_are_listed_not_zeroed(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
+    eat(store, "wheat")
+    log(store, "substance", substance="caffeine")
+    full = load_rules("rules_dosha_mapping")
+    no_taste = replace(full, rules=tuple(r for r in full.rules if r.kind != "taste_dosha"))
+    use_item(monkeypatch, rules=no_taste, priors={})
+    reading = quality_reading(store, AT)
+    assert reading.missing_rules == ["fade_prior:caffeine", "taste_dosha:sweet"]
+    assert reading.action_contributions == []
+    use_item(monkeypatch, rules=None)
+    assert "override_order" in quality_reading(store, AT).missing_rules
+
+
+@pytest.mark.parametrize(("substance", "tau"), [("caffeine", 7), ("alcohol", 6)])
+def test_substances_fade_by_the_modern_prior(store: Store, substance: str, tau: float) -> None:
+    log(store, "substance", substance=substance)
+    (row,) = quality_reading(store, AT + tau * HOUR).contributions
+    assert row["weight_now"] == pytest.approx(math.exp(-1))
+    assert row["fade_basis"] == "modern"
+
+
+def test_late_night_fades_as_sleep_loss(store: Store) -> None:
+    span(store, "sleep", AT - 8 * HOUR, AT)  # starts 04:00 UTC: six hours past 22:00
+    (row,) = quality_reading(store, AT + 48 * HOUR).contributions
+    assert row["weight_now"] == pytest.approx(6 * math.exp(-1))
+    assert row["fade_basis"] == "modern"

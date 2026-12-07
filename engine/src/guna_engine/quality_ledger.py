@@ -5,7 +5,11 @@ signature is Caraka, Sūtrasthāna 1.59-61; food profiles are Caraka, Sūtrasth�
 Everything numeric is our mapping: strengths, fade times, amounts, the 0.5 for
 "slightly" and normalising each signature to unit length so the three loads can be
 compared. These are classical priors under test (CLAUDE.md hard rule 6), never a
-diagnosis. See ``engine/docs/quality_ledger.md``.
+diagnosis.
+
+ADR-005 adds a second channel: an eaten item's taste, post-digestive effect, potency and
+special action push the doṣas directly (see ``items.action_profile``), each fading with
+its own class (Ca. Sū. 26.66 gives the order; the hours are ours). See ``engine/docs/quality_ledger.md``.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
 """
@@ -15,7 +19,7 @@ from __future__ import annotations
 import json
 import math
 import unicodedata
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, time, timedelta
 from functools import cache
@@ -24,6 +28,9 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, coverage, entry_count
+from .fade_prior import from_record
+from .items import CLASS_DEFAULT_HOURS, EATEN, Item, action_profile, fade_of, load_items
+from .rules import RuleSet, load_rules
 from .store.store import Entry, StoreView
 
 DOSHAS = ("vata", "pitta", "kapha")
@@ -40,6 +47,12 @@ MIN_HOURS = 0.25
 #: Strength of a doṣa quality given as "slightly ...".
 SLIGHT_STRENGTH = 0.5
 MAX_CONTRIBUTIONS = 10
+#: Weight of the action channel in a load (ADR-005 §2; ours, fitted at stage 5).
+ACTION_BETA = 1.0
+#: Ledger input -> its row in ``fade_priors.json`` (ADR-005 §5).
+MODERN_PRIORS = {"caffeine": "caffeine", "alcohol": "alcohol", "late_night_awake": "sleep_loss"}
+#: The properties an eaten item is expected to carry; ``prabhava`` is an exception, so not one.
+EXPECTED_ACTIONS = ("rasa", "vipaka", "virya")
 #: Confidence factor when no food at all was logged in the report window.
 NO_FOOD_FACTOR = 0.5
 
@@ -54,6 +67,13 @@ class QualityReading:
     contributions: list[dict[str, Any]]
     unprofiled: dict[str, int]
     input_report: InputReport
+    #: The action channel's sum per doṣa, before ``β``.
+    action: dict[str, float]
+    action_contributions: list[dict[str, Any]]
+    #: Catalogue food -> the action properties the texts don't give it (ADR-003).
+    missing_properties: dict[str, list[str]]
+    #: Rules, tables and fade priors that were needed and absent.
+    missing_rules: list[str]
 
     def to_json(self) -> dict[str, Any]:
         """A JSON-ready copy."""
@@ -71,10 +91,23 @@ class _Tables:
     inputs: Sequence[Mapping[str, Any]]
     portion_weights: Mapping[str, float]
     foods: Sequence[Mapping[str, Any]]
+    #: Catalogue id -> item profile, for the action channel.
+    items: Mapping[str, Item]
+    rules: RuleSet | None
+    #: ``fade_priors.json`` input -> its record.
+    priors: Mapping[str, Mapping[str, Any]]
 
 
 def _load(name: str) -> Any:
     return json.loads(resources.files("guna_engine.data").joinpath(name).read_text("utf-8"))
+
+
+def _optional[T](load: Callable[[], T]) -> T | None:
+    """What ``load`` returns, or ``None`` when its file isn't packaged (ADR-003)."""
+    try:
+        return load()
+    except FileNotFoundError:
+        return None
 
 
 @cache
@@ -92,6 +125,12 @@ def _tables() -> _Tables:
         inputs["inputs"],
         inputs["portion_weights"],
         _load("foods_ca_su_27.json")["foods"],
+        {i.id: i for i in _optional(lambda: load_items("items_ca_su_27")) or ()},
+        _optional(lambda: load_rules("rules_dosha_mapping")),
+        {
+            p["input"]: p
+            for p in (_optional(lambda: _load("fade_priors.json")) or {}).get("priors", ())
+        },
     )
 
 
@@ -229,6 +268,43 @@ def _resolve_item(
     return found, unresolved, sum(share for _, share, _ in found) / max(total, 1.0)
 
 
+def _eaten(item: str, dishes: Sequence[Mapping[str, Any]]) -> list[tuple[str, float, str]]:
+    """``(input id, share of the item, catalogue id)`` for the action channel.
+
+    Unlike ``_resolve_item`` this keeps a food with no quality on the ten axes: its taste
+    or potency can still be known.
+    """
+    dish = _find(item, dishes, ("name",))
+    parts = (
+        [(item, 1.0)] if dish is None else [(p["item"], p["share"]) for p in dish["ingredients"]]
+    )
+    prefix = "" if dish is None else f"dish:{dish['id']}/"
+    return [
+        (f"{prefix}{food['id']}", share, food["id"])
+        for name, share in parts
+        if (food := _find(name, _tables().foods, ("id", "english", "sanskrit")))
+    ]
+
+
+def _fade(spec: Mapping[str, Any]) -> tuple[float, str, str | None]:
+    """``(τ, basis, missing)`` of a non-food input: the prior's median (ADR-005 §5)."""
+    name = MODERN_PRIORS.get(spec["id"])
+    if name is None:
+        return spec["fade_hours"], "wide_default", None
+    prior = _tables().priors.get(name)
+    if prior is None:
+        return spec["fade_hours"], "wide_default", f"fade_prior:{name}"
+    return from_record(prior).median_hours, prior["basis"], None
+
+
+def _action_horizon() -> float:
+    """The longest fade time an eaten item's push can have."""
+    hours = [*CLASS_DEFAULT_HOURS.values()]
+    for item in _tables().items.values():
+        hours += [fade_of(item, cls)[0] for cls in item.fade]
+    return max(hours)
+
+
 def _items(entry: Entry) -> list[str]:
     return [s for i in entry.payload.get("items") or [] if (s := i.strip())]
 
@@ -278,15 +354,21 @@ def _report(view: StoreView, at: datetime) -> InputReport:
 
 
 def quality_reading(
-    view: StoreView, at: datetime, axis_weights: Mapping[str, float] | None = None
+    view: StoreView,
+    at: datetime,
+    axis_weights: Mapping[str, float] | None = None,
+    beta: float = ACTION_BETA,
 ) -> QualityReading:
     """The quality ledger and doṣa loads at ``at``.
 
-    ``L_d = Σ w_i · exp(−(at − t_i)/τ_i) · (q_i · s_d)``: ``q`` an input's profile on the
+    ``L_d = Σ w_i · exp(−(at − t_i)/τ_i) · (q_i · s_d) + β · A_d``, where ``A_d`` sums
+    the faded pushes of the action channel (ADR-005 §2): ``q`` an input's profile on the
     ten axes (A.H. Sū. 1.18), ``s`` the doṣa's signature (Ca. Sū. 1.59-61), ``w`` the
     amount, ``τ`` the fade time and ``t`` the end of the entry. ``axis_weights``
     multiplies the ledger axis by axis before the dot product (default 1.0 each).
-    Items with no profile add nothing and are counted in ``unprofiled`` (ADR-003).
+    Items with no quality profile add nothing to the ledger and are counted in
+    ``unprofiled``; a property or rule that is absent is listed in ``missing_properties``
+    or ``missing_rules`` (ADR-003).
     """
     if at.tzinfo is None or at.utcoffset() is None:
         raise ValueError("at must be timezone-aware")
@@ -300,21 +382,29 @@ def quality_reading(
     contributions: dict[tuple[str, str], float] = {}
     unprofiled: dict[str, int] = {}
 
-    def add(entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float]) -> None:
+    bases: dict[tuple[str, str], str] = {}
+    missing_rules: set[str] = set()
+
+    def add(
+        entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float], basis: str
+    ) -> None:
         if not weight_now:
             return
         key = entry.entry_id, input_id
         contributions[key] = contributions.get(key, 0.0) + weight_now
+        bases[key] = basis
         for axis, value in vector.items():
             ledger[axis] += weight_now * value
 
     for spec in tables.inputs:
-        fade = spec["fade_hours"]
+        fade, basis, lacking = _fade(spec)
         vector = _vector(spec["profile"])
         for entry in _counted(view, spec["kind"], at, fade):
             if _matches(spec["when"], entry.payload):
                 weight = _amount(spec["amount"], entry) * _decay(entry, at, fade)
-                add(entry, spec["id"], weight, vector)
+                add(entry, spec["id"], weight, vector, basis)
+                if lacking:
+                    missing_rules.add(lacking)
 
     dishes = view.profile_items("dishes")
     for entry in _counted(view, "food", at, FOOD_FADE_HOURS):
@@ -326,24 +416,72 @@ def quality_reading(
                 unprofiled[name] = unprofiled.get(name, 0) + 1
             for input_id, share, food in found:
                 now = weight * share * _decay(entry, at, FOOD_FADE_HOURS)
-                add(entry, input_id, now, _vector(food["qualities"]))
+                add(entry, input_id, now, _vector(food["qualities"]), "wide_default")
+
+    action = dict.fromkeys(DOSHAS, 0.0)
+    pushed: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    missing_properties: dict[str, list[str]] = {}
+    for entry in _counted(view, "food", at, _action_horizon()):
+        items = _items(entry)
+        for item in items:
+            weight = _portion_weight(entry.payload) / len(items)
+            for input_id, share, food_id in _eaten(item, dishes):
+                record = tables.items.get(food_id)
+                if absent := [p for p in EXPECTED_ACTIONS if not (record and record.has(p))]:
+                    missing_properties[food_id] = absent
+                if record is None or record.item_class not in EATEN:
+                    continue
+                profile = action_profile(record, tables.rules)
+                missing_rules.update(profile.missing_rules)
+                for push in profile.pushes:
+                    fade, basis = fade_of(record, push.fade_class)
+                    if at - entry.occurred_end > timedelta(hours=CUTOFF_FADES * fade):
+                        continue
+                    now = weight * share * push.push * _decay(entry, at, fade)
+                    action[push.dosha] += now
+                    key = entry.entry_id, input_id, push.prop, push.dosha
+                    row = pushed.setdefault(
+                        key,
+                        {
+                            "entry_id": entry.entry_id,
+                            "input": input_id,
+                            "property": push.prop,
+                            "dosha": push.dosha,
+                            "push_now": 0.0,
+                            "fade_class": push.fade_class,
+                            "fade_basis": basis,
+                        },
+                    )
+                    row["push_now"] += now
 
     loads = {}
     for dosha in DOSHAS:
         signature = _signature(dosha)
-        loads[dosha] = sum(
+        quality = sum(
             (ledger[axis] * weights.get(axis, 1.0) * value for axis, value in signature.items()),
             0.0,
         )
+        loads[dosha] = quality + beta * action[dosha]
     ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
     return QualityReading(
         at,
         ledger,
         loads,
         [
-            {"entry_id": entry_id, "input": input_id, "weight_now": weight}
+            {
+                "entry_id": entry_id,
+                "input": input_id,
+                "weight_now": weight,
+                "fade_basis": bases[entry_id, input_id],
+            }
             for (entry_id, input_id), weight in ranked[:MAX_CONTRIBUTIONS]
         ],
         unprofiled,
         _report(view, at),
+        action,
+        [row for _, row in sorted(pushed.items(), key=lambda p: (-abs(p[1]["push_now"]), p[0]))][
+            :MAX_CONTRIBUTIONS
+        ],
+        dict(sorted(missing_properties.items())),
+        sorted(missing_rules),
     )
