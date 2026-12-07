@@ -32,10 +32,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_eighteen_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_nineteen_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 18
-    assert len(set(ids)) == 18
+    assert len(ids) == 19
+    assert len(set(ids)) == 19
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:

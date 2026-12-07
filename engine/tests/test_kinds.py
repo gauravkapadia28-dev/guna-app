@@ -147,3 +147,27 @@ def test_passive_source_and_passive_kinds_are_not_checked(
     db.edit(entry.entry_id, {"payload": {"value": 2}})
     monkeypatch.setattr("guna_engine.store.store.PASSIVE_KINDS", frozenset({"synthetic_kind"}))
     record(db, "synthetic_kind", {"value": 1}, "import")
+
+
+def test_measure_log_accepts_done_and_not_done() -> None:
+    validate("measure_log", {"measure_id": "measure-a", "status": "done"})
+    validate(
+        "measure_log",
+        {"measure_id": "measure-a", "status": "not_done", "amount": 10, "unit": "min"},
+    )
+
+
+def test_measure_log_requires_measure_id() -> None:
+    refused("measure_log", {"status": "done"}, "measure_id")
+
+
+def test_measure_log_requires_status() -> None:
+    refused("measure_log", {"measure_id": "measure-a"}, "status")
+
+
+def test_measure_log_status_must_be_a_listed_value() -> None:
+    refused("measure_log", {"measure_id": "measure-a", "status": "maybe"}, "status")
+
+
+def test_measure_log_amount_cannot_be_negative() -> None:
+    refused("measure_log", {"measure_id": "measure-a", "status": "done", "amount": -1}, "amount")
