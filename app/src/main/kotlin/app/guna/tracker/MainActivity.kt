@@ -9,10 +9,20 @@ import app.guna.tracker.ui.AppScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Health Connect opens the app with these to ask why it wants each permission.
+        val explainHealth = intent?.action in setOf(
+            "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE",
+            "android.intent.action.VIEW_PERMISSION_USAGE",
+        )
         setContent {
             MaterialTheme {
-                AppScreen()
+                AppScreen(explainHealth)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        (application as GunaApp).collectHealthSoon()
     }
 }

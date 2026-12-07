@@ -65,7 +65,13 @@ fun describeOccurred(occurred: Occurred): String {
             "around ${dateTime.format(middle.atZone(zone))}"
         }
         "part_of_day" -> "${dateTime.format(start)} to ${time.format(end)}"
-        else -> dateTime.format(start)
+        // A measured interval, such as a recorded sleep, has an exact start and end.
+        else -> if (occurred.end == occurred.start) {
+            dateTime.format(start)
+        } else {
+            val until = if (end.toLocalDate() == start.toLocalDate()) time else dateTime
+            "${dateTime.format(start)} to ${until.format(end)}"
+        }
     }
 }
 

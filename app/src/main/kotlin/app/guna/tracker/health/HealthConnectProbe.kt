@@ -6,7 +6,6 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.Record
-import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -16,7 +15,7 @@ import kotlin.reflect.KClass
 
 /**
  * Read-only Health Connect reader. Reads whatever any app or band wrote; it knows no brand.
- * Nothing is stored. Issue #26's collector reuses this class.
+ * Nothing is stored: this backs the check screen, not the collector.
  */
 class HealthConnectProbe(private val context: Context) {
 
@@ -24,7 +23,6 @@ class HealthConnectProbe(private val context: Context) {
         HealthPermission.getReadPermission(SleepSessionRecord::class),
         HealthPermission.getReadPermission(HeartRateRecord::class),
         HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
-        HealthPermission.getReadPermission(RestingHeartRateRecord::class),
     )
 
     fun availability(): HcAvailability = when (HealthConnectClient.getSdkStatus(context)) {
@@ -64,7 +62,6 @@ class HealthConnectProbe(private val context: Context) {
             sleep = sleep,
             heartRateCount = readType(HeartRateRecord::class) { it.sumOf { r -> r.samples.size } },
             hrvCount = readType(HeartRateVariabilityRmssdRecord::class) { it.size },
-            restingHeartRateCount = readType(RestingHeartRateRecord::class) { it.size },
         )
     }
 

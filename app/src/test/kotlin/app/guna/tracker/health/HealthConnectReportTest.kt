@@ -35,14 +35,12 @@ class HealthConnectReportTest {
         val report = ProbeReport(
             sleep = TypeResult.NoPermission,
             heartRateCount = TypeResult.Found(listOf(120)),
-            hrvCount = TypeResult.Found(listOf(0)),
-            restingHeartRateCount = TypeResult.Failed("boom"),
+            hrvCount = TypeResult.Failed("boom"),
         )
         val lines = describeReport(report, utc).lines()
         assertEquals("Sleep: no permission granted", lines[0])
         assertEquals("Heart rate: 120 record(s)", lines[1])
-        assertEquals("Heart rate variability: 0 record(s)", lines[2])
-        assertEquals("Resting heart rate: could not read (boom)", lines[3])
+        assertEquals("Heart rate variability: could not read (boom)", lines[2])
     }
 
     @Test

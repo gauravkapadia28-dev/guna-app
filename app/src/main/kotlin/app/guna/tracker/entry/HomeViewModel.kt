@@ -34,6 +34,8 @@ sealed interface HomeState {
         val tiles: List<Tile>,
         val recent: List<RecentRow>,
         val message: String? = null,
+        /** Detected events waiting to be confirmed. */
+        val draftCount: Int = 0,
     ) : HomeState
 }
 
@@ -89,7 +91,8 @@ class HomeViewModel(
             is EngineResult.Err -> return HomeState.Blocked("kinds.list: ${answer.message}")
             is EngineResult.Ok -> parseKinds(answer.result)
         } ?: return HomeState.Blocked("kinds.list gave no catalogue")
-        val entries = when (val answer = engine.call("store.current")) {
+        val noPassive = buildJsonObject { put("exclude_passive", true) }
+        val entries = when (val answer = engine.call("store.current", noPassive)) {
             is EngineResult.Err -> null
             is EngineResult.Ok -> parseEntries(answer.result, "entries")
         } ?: return HomeState.Ready(tiles(kinds, emptyList()), emptyList(), "Could not read entries")
@@ -98,6 +101,8 @@ class HomeViewModel(
             .sortedByDescending { it.occurred.start }
             .take(MAX_RECENT)
             .map { RecentRow(it.entryId, labels[it.kind] ?: it.kind, describeOccurred(it.occurred)) }
-        return HomeState.Ready(tiles(kinds, entries), recent)
+        val drafts = (engine.call("store.drafts") as? EngineResult.Ok)
+            ?.let { parseEntries(it.result, "entries") }
+        return HomeState.Ready(tiles(kinds, entries), recent, draftCount = drafts?.size ?: 0)
     }
 }

@@ -59,7 +59,13 @@ CREATE TRIGGER profile_items_no_delete BEFORE DELETE ON profile_items
 BEGIN SELECT RAISE(ABORT, 'profile_items is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2)
+# The source record's last-modified time on versions a collector wrote (ADR-001 §5).
+# Adding a column changes no existing row.
+_V3 = """
+ALTER TABLE entry_versions ADD COLUMN source_modified_at TEXT;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 
