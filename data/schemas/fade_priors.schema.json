@@ -24,9 +24,13 @@
           "input": {"enum": ["caffeine", "alcohol", "sleep_loss", "bright_light"]},
           "fade_class": {"const": "effect"},
           "basis": {"const": "modern"},
-          "median_hours": {"type": "number", "exclusiveMinimum": 0},
-          "low_hours": {"type": "number", "exclusiveMinimum": 0},
-          "high_hours": {"type": "number", "exclusiveMinimum": 0},
+          "median_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Median of tau in hours. With low_hours and high_hours it defines a two-piece log-normal (ADR-005 §5): ln tau has mean ln(median), sigma_low = ln(median/low)/1.645 below and sigma_high = ln(high/median)/1.645 above, each half holding half the mass. Needs low_hours < median_hours < high_hours."
+          },
+          "low_hours": {"type": "number", "exclusiveMinimum": 0, "description": "5th percentile of tau in hours (ADR-005 §5)."},
+          "high_hours": {"type": "number", "exclusiveMinimum": 0, "description": "95th percentile of tau in hours (ADR-005 §5)."},
           "derivation": {"type": "string", "minLength": 1},
           "sources": {
             "type": "array",
