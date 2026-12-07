@@ -57,4 +57,5 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `comparison.extend` `{comparison_id, extra_blocks}`: appends blocks (60 in total at most). `comparison.stop` `{comparison_id}`: stops it. Both return `{comparison_id, version}`; a stopped comparison answers `conflict`. Drawn units never change.
 - `comparison.get` `{comparison_id}`: `{comparison_id, version, status, spec, units: [{unit_index, block_index, start, end, arm, drawn_at}]}`; `spec.seed` is a decimal string.
 - `comparison.list` `{status?}`: `{comparisons: [{comparison_id, version, status, spec}]}`.
-- `comparison.today` `{comparison_id, now?}`: `{unit: {arm, unit_index, start, end} | null}`; `null` outside the schedule or once stopped.
+- `comparison.today` `{comparison_id, now?}`: `{unit: {arm, withheld, unit_index, start, end} | null}`; `null` outside the schedule or once stopped. If the arm's measure is no longer G0, `arm` is `null` and `withheld` is `"gate"`; otherwise `withheld` is `null`.
+- `comparison.extend` is refused (`invalid_args`, `detail.field: extra_blocks`) once the new blocks would start in the past.

@@ -312,7 +312,9 @@ def extend(store: Store, comparison_id: str, extra_blocks: int) -> int:
     """Append blocks from the same stream; return the new comparison version.
 
     Arms are gated again against the current catalogue, so a measure that is no
-    longer G0 is not scheduled further.
+    longer G0 is not scheduled further. Extending is refused once the new blocks
+    would start in the past: units drawn after they began can't be analysed
+    prospectively (ADR-004 §4).
     """
     with store.transaction():
         current = store.comparison(comparison_id)
@@ -323,10 +325,11 @@ def extend(store: Store, comparison_id: str, extra_blocks: int) -> int:
         room = MAX_BLOCKS - spec.target_blocks
         if not _is_int(extra_blocks, 1, room):
             raise SpecError("extra_blocks", f"a comparison holds at most {MAX_BLOCKS} blocks")
-        store.add_comparison_units(
-            comparison_id,
-            draw_schedule(spec, current.spec["seed"], spec.target_blocks, extra_blocks),
-        )
+        units = draw_schedule(spec, current.spec["seed"], spec.target_blocks, extra_blocks)
+        store.add_comparison_units(comparison_id, units)
+        drawn_at = store.comparison_units(comparison_id)[-1].drawn_at
+        if units[0].unit_start < drawn_at:
+            raise SpecError("extra_blocks", "the schedule has run out; register a new comparison")
         target = spec.target_blocks + extra_blocks
         return store.put_comparison(
             comparison_id, {**current.spec, "target_blocks": target}, "active"
@@ -343,15 +346,24 @@ def stop(store: Store, comparison_id: str) -> int:
 
 
 def today(store: Store, comparison_id: str, now: datetime) -> dict[str, Any] | None:
-    """The unit of an active comparison that contains ``now``, or None."""
+    """The unit of an active comparison that contains ``now``, or None.
+
+    The arm's gate is checked again against the current catalogue (hard rule 5): if
+    the measure is no longer G0, the unit comes back with ``arm`` None and
+    ``withheld`` set to ``"gate"``, so a re-gated measure is never shown as today's
+    assignment. Otherwise ``withheld`` is None.
+    """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
     if store.comparison(comparison_id).status != "active":
         return None
     for unit in store.comparison_units(comparison_id):
         if unit.unit_start <= now < unit.unit_end:
+            ref = catalogue().get(unit.arm)
+            regated = unit.arm != NO_MEASURE and (ref is None or ref.gate != "G0")
             return {
-                "arm": unit.arm,
+                "arm": None if regated else unit.arm,
+                "withheld": "gate" if regated else None,
                 "unit_index": unit.unit_index,
                 "start": unit.unit_start,
                 "end": unit.unit_end,

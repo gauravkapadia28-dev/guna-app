@@ -222,6 +222,7 @@ def test_today_is_the_unit_containing_now(store) -> None:
     unit = comparisons.today(store, comparison_id, start + timedelta(days=1))
     assert unit == {
         "arm": store.comparison_units(comparison_id)[1].arm,
+        "withheld": None,
         "unit_index": 1,
         "start": start + timedelta(days=1),
         "end": start + timedelta(days=2),
@@ -231,6 +232,42 @@ def test_today_is_the_unit_containing_now(store) -> None:
         comparisons.today(store, comparison_id, start.replace(tzinfo=None))
     comparisons.stop(store, comparison_id)
     assert comparisons.today(store, comparison_id, start) is None
+
+
+def test_today_withholds_an_arm_that_is_no_longer_g0(store) -> None:
+    comparison_id = register(store)
+    first = store.comparison_units(comparison_id)[0]
+    comparisons.set_catalogue({**CATALOGUE, first.arm: MeasureRef(first.arm, "G1")})
+    unit = comparisons.today(store, comparison_id, first.unit_start)
+    assert unit is not None
+    assert (unit["arm"], unit["withheld"], unit["unit_index"]) == (None, "gate", 0)
+
+
+def test_today_keeps_the_none_arm(store) -> None:
+    comparison_id = register(store, arms=["measure-a", "none"])
+    units = store.comparison_units(comparison_id)
+    plain = next(u for u in units if u.arm == "none")
+    unit = comparisons.today(store, comparison_id, plain.unit_start)
+    assert unit is not None
+    assert (unit["arm"], unit["withheld"]) == ("none", None)
+
+
+def test_extend_is_refused_once_the_schedule_has_run_out() -> None:
+    clock = {"now": NOW}
+    s = Store(":memory:", clock=lambda: clock["now"])
+    try:
+        comparison_id = comparisons.register(s, raw(target_blocks=2), CATALOGUE)
+        before = rows_of(s)
+        clock["now"] = datetime(2030, 1, 20, tzinfo=UTC)
+        with pytest.raises(SpecError, match="run out"):
+            comparisons.extend(s, comparison_id, 1)
+        assert rows_of(s) == before
+    finally:
+        s.close()
+
+
+def rows_of(s: Store) -> list[dict]:
+    return s.dump_tables()["comparison_units"] + s.dump_tables()["comparisons"]
 
 
 # -- bridge ---------------------------------------------------------------------
