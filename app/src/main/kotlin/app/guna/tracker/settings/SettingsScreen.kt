@@ -42,7 +42,7 @@ private const val MAX_PACK_BYTES = 5 * 1024 * 1024
 private val PACK_TYPES = arrayOf("application/json", "application/octet-stream", "text/plain")
 
 @Composable
-fun SettingsScreen(model: SettingsViewModel) {
+fun SettingsScreen(model: SettingsViewModel, backup: @Composable () -> Unit = {}) {
     val resolver = LocalContext.current.applicationContext.contentResolver
     val state by model.state.collectAsState()
     // Plain `remember`, so a passphrase never goes into saved instance state.
@@ -109,6 +109,8 @@ fun SettingsScreen(model: SettingsViewModel) {
                 }
             },
         ) { Text("Export my data") }
+
+        backup()
     }
 }
 

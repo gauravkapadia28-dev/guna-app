@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, export, food, pack
+from . import __version__, backup, export, food, pack
 from .kinds import PayloadError
 from .pack import PackError
 from .store import (
@@ -57,7 +57,14 @@ class _Engine:
 
 _engine = _Engine()
 _REGISTRY: dict[str, Handler] = {}
-_NO_STORE_NEEDED = {"engine.info", "engine.open", "kinds.list"}
+# backup.snapshot with a source, and backup.inspect, work on files that are not open.
+_NO_STORE_NEEDED = {
+    "engine.info",
+    "engine.open",
+    "kinds.list",
+    "backup.snapshot",
+    "backup.inspect",
+}
 
 
 def op(name: str) -> Callable[[Handler], Handler]:
@@ -398,6 +405,26 @@ def _pack_dishes(args: Args) -> Any:
 @op("export.dump")
 def _export_dump(args: Args) -> Any:
     return export.dump(_store(), _info({}))
+
+
+# -- backup ops -----------------------------------------------------------------
+
+
+@op("backup.snapshot")
+def _backup_snapshot(args: Args) -> Any:
+    path = _need(args, "path", str, "a path string")
+    source = _opt(args, "source", str, "a path string")
+    return backup.snapshot(path, None if source is not None else _store(), source)
+
+
+@op("backup.inspect")
+def _backup_inspect(args: Args) -> Any:
+    return backup.inspect(_need(args, "path", str, "a path string"))
+
+
+@op("backup.restore")
+def _backup_restore(args: Args) -> Any:
+    return backup.restore(_store(), _need(args, "path", str, "a path string"))
 
 
 # -- envelope -------------------------------------------------------------------
