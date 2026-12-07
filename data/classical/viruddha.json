@@ -7,24 +7,24 @@
     "note": "The online source gives one verse range for the 18 kinds (26/86–101) and no per-kind verse numbers. Its list of remedies is vamana, virechana, virodhi dravya sevana and samshamana, with no verse numbers; the earlier 'prior conditioning' entry was not on that page and is dropped. Its protective-factor list cites 26/104 (strong digestion, youth, oleation, exercise). Verses 26.90, 26.82–84 and 26.106 were not confirmed on the page."
   },
   "kinds": [
-    {"id": "place", "kind": "Place", "sanskrit": "deśa", "caraka_example": "dry, sharp food in arid land; oily, cold food in marshy land", "app_rule": "heavy, cold, oily meals on humid days", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "season", "kind": "Season", "sanskrit": "kāla", "caraka_example": "dry, cold food in winter; pungent, hot food in summer", "app_rule": "uses measured weather, not the calendar", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "digestion", "kind": "Digestion", "sanskrit": "agni", "caraka_example": "food at odds with the day's digestive state", "app_rule": "heavy meal when the agni estimate is low", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "dose", "kind": "Dose", "sanskrit": "mātrā", "caraka_example": "honey and ghee in equal amounts", "app_rule": "fixed combination rule", "testable_within_days": "no", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "habit", "kind": "Habit", "sanskrit": "sātmya", "caraka_example": "sweet, cold food for someone used to pungent, hot food", "app_rule": "compares the meal with the eater's own history", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "dosha", "kind": "Doṣa", "sanskrit": "doṣa", "caraka_example": "food with the same qualities as the doṣa already raised", "app_rule": "meal qualities against the current state estimate", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "processing", "kind": "Processing", "sanskrit": "saṃskāra", "caraka_example": "food turned harmful by how it is prepared", "app_rule": "reheated oil, heated honey, stale food", "testable_within_days": "partly", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "potency", "kind": "Potency", "sanskrit": "vīrya", "caraka_example": "hot- and cold-potency foods together", "app_rule": "library potencies", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "bowel_type", "kind": "Bowel type", "sanskrit": "koṣṭha", "caraka_example": "mild remedies for hard bowels, strong ones for soft", "app_rule": "uses the bowel log", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "condition", "kind": "Condition", "sanskrit": "avasthā", "caraka_example": "vata-raising food after overexertion; kapha-raising food after oversleeping", "app_rule": "uses the exercise and sleep logs", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "order", "kind": "Order", "sanskrit": "krama", "caraka_example": "eating before passing stool or urine, without hunger, or when starving", "app_rule": "hunger and bowel fields", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "prohibition", "kind": "Prohibition", "sanskrit": "parihāra", "caraka_example": "hot things after pork", "app_rule": "sequence within a meal", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "regimen", "kind": "Regimen", "sanskrit": "upacāra", "caraka_example": "cold things after ghee", "app_rule": "the drink after a meal", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "cooking", "kind": "Cooking", "sanskrit": "pāka", "caraka_example": "bad fuel; undercooked, overcooked or burnt", "app_rule": "how it was made", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "combination", "kind": "Combination", "sanskrit": "saṃyoga", "caraka_example": "sour things with milk", "app_rule": "fixed combination rules", "testable_within_days": "partly", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "palatability", "kind": "Palatability", "sanskrit": "hṛdya", "caraka_example": "food the eater finds unpleasant", "app_rule": "liking", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "quality", "kind": "Quality", "sanskrit": "sampad", "caraka_example": "unripe, overripe or spoiled", "app_rule": "freshness", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "rules", "kind": "Rules", "sanskrit": "vidhi", "caraka_example": "not eating in a proper setting", "app_rule": "setting fields", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"}
+    {"id": "place", "kind": "Place", "sanskrit": "deśa", "caraka_example": "dry, sharp food in arid land; oily, cold food in marshy land", "app_rule": "heavy, cold, oily meals on humid days", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "season", "kind": "Season", "sanskrit": "kāla", "caraka_example": "dry, cold food in winter; pungent, hot food in summer", "app_rule": "uses measured weather, not the calendar", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "digestion", "kind": "Digestion", "sanskrit": "agni", "caraka_example": "food at odds with the day's digestive state", "app_rule": "heavy meal when the agni estimate is low", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "dose", "kind": "Dose", "sanskrit": "mātrā", "caraka_example": "honey and ghee in equal amounts", "app_rule": "fixed combination rule", "app_rule_mapping": "ours", "testable_within_days": "no", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "habit", "kind": "Habit", "sanskrit": "sātmya", "caraka_example": "sweet, cold food for someone used to pungent, hot food", "app_rule": "compares the meal with the eater's own history", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "dosha", "kind": "Doṣa", "sanskrit": "doṣa", "caraka_example": "food with the same qualities as the doṣa already raised", "app_rule": "meal qualities against the current state estimate", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "processing", "kind": "Processing", "sanskrit": "saṃskāra", "caraka_example": "food turned harmful by how it is prepared", "app_rule": "reheated oil, heated honey, stale food", "app_rule_mapping": "ours", "testable_within_days": "partly", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "potency", "kind": "Potency", "sanskrit": "vīrya", "caraka_example": "hot- and cold-potency foods together", "app_rule": "library potencies", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "bowel_type", "kind": "Bowel type", "sanskrit": "koṣṭha", "caraka_example": "mild remedies for hard bowels, strong ones for soft", "app_rule": "uses the bowel log", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "condition", "kind": "Condition", "sanskrit": "avasthā", "caraka_example": "vata-raising food after overexertion; kapha-raising food after oversleeping", "app_rule": "uses the exercise and sleep logs", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "order", "kind": "Order", "sanskrit": "krama", "caraka_example": "eating before passing stool or urine, without hunger, or when starving", "app_rule": "hunger and bowel fields", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "prohibition", "kind": "Prohibition", "sanskrit": "parihāra", "caraka_example": "hot things after pork", "app_rule": "sequence within a meal", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "regimen", "kind": "Regimen", "sanskrit": "upacāra", "caraka_example": "cold things after ghee", "app_rule": "the drink after a meal", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "cooking", "kind": "Cooking", "sanskrit": "pāka", "caraka_example": "bad fuel; undercooked, overcooked or burnt", "app_rule": "how it was made", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "combination", "kind": "Combination", "sanskrit": "saṃyoga", "caraka_example": "sour things with milk", "app_rule": "fixed combination rules", "app_rule_mapping": "ours", "testable_within_days": "partly", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "palatability", "kind": "Palatability", "sanskrit": "hṛdya", "caraka_example": "food the eater finds unpleasant", "app_rule": "liking", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "quality", "kind": "Quality", "sanskrit": "sampad", "caraka_example": "unripe, overripe or spoiled", "app_rule": "freshness", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
+    {"id": "rules", "kind": "Rules", "sanskrit": "vidhi", "caraka_example": "not eating in a proper setting", "app_rule": "setting fields", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"}
   ],
   "pairs": [
     {"id": "fish_milk", "items": ["fish", "milk"], "note": "fish with milk", "verse": "Ca. Sū. 26.82–83"},
@@ -43,9 +43,9 @@
     {"id": "strength", "name": "strength", "input": "strength_estimate", "verse": "Ca. Sū. 26.106"}
   ],
   "remedies": [
-    {"id": "vamana", "name": "emesis (vamana)", "offered": false, "note": "clinical procedure"},
-    {"id": "virechana", "name": "purgation (virechana)", "offered": false, "note": "clinical procedure"},
-    {"id": "virodhi_dravya", "name": "counteracting substances (virodhi dravya sevana)", "offered": false, "note": "herbal remedies are psychiatrist questions"},
-    {"id": "samshamana", "name": "pacifying treatment (samshamana)", "offered": false, "note": "medicinal treatment; the engine never changes medicines"}
+    {"id": "vamana", "name": "emesis (vamana)", "gate": "G3", "note": "clinical procedure"},
+    {"id": "virechana", "name": "purgation (virechana)", "gate": "G3", "note": "clinical procedure"},
+    {"id": "virodhi_dravya", "name": "counteracting substances (virodhi dravya sevana)", "gate": "G2", "note": "herbal remedies are psychiatrist questions"},
+    {"id": "samshamana", "name": "pacifying treatment (samshamana)", "gate": "G3", "note": "medicinal treatment; the engine never changes medicines"}
   ]
 }
