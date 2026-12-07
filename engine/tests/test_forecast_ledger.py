@@ -359,9 +359,9 @@ def test_backtest_replays_daily_origins_honestly(store, clock):
 
 def test_naive_times_are_refused(store):
     with pytest.raises(ValueError):
-        ledger.make_forecasts(store, datetime(2030, 3, 1, 4))  # noqa: DTZ001
+        ledger.make_forecasts(store, datetime(2030, 3, 1, 4))
     with pytest.raises(ValueError):
-        ledger.score_due(store, datetime(2030, 3, 1, 4))  # noqa: DTZ001
+        ledger.score_due(store, datetime(2030, 3, 1, 4))
 
 
 def test_analysis_modules_do_not_import_numpy():
