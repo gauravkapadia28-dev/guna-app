@@ -30,6 +30,7 @@ TIMESTAMP_COLUMNS = (
     ("forecast_scores", "computed_at"),
     ("method_states", "computed_at"),
     ("analysis_runs", "finished_at"),
+    ("offered_sets", "offered_at"),
 )
 
 
@@ -134,6 +135,17 @@ class MethodState:
     computed_at: datetime
 
 
+@dataclass(frozen=True)
+class OfferedSet:
+    """An option set as it was offered (#112). Never rewritten."""
+
+    set_id: str
+    record: dict[str, Any]
+    input_report: dict[str, Any]
+    engine_version: str
+    offered_at: datetime
+
+
 def _dump(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
@@ -146,6 +158,13 @@ _FORECAST = (
 )
 _SCORE = "forecast_id, observed, log_score, crps, brier, pit, engine_version, computed_at, stale"
 _STATE = "method, method_version, target, state, weight, reason, engine_version, computed_at"
+
+
+_OFFERED = "set_id, record, input_report, engine_version, offered_at"
+
+
+def _offered(row: tuple[Any, ...]) -> OfferedSet:
+    return OfferedSet(row[0], json.loads(row[1]), json.loads(row[2]), row[3], parse(row[4]))
 
 
 def _comparison(row: tuple[Any, ...]) -> Comparison:
@@ -226,6 +245,22 @@ class AnalysisReads:
         found = [_comparison(r) for r in newest.values()]
         return [c for c in found if status is None or c.status == status]
 
+    def offered_sets(self) -> list[OfferedSet]:
+        """Every offered option set, oldest first."""
+        sql = f"SELECT {_OFFERED} FROM offered_sets"
+        args: list[Any] = []
+        if self._cutoff is not None:
+            sql += " WHERE offered_at <= ?"
+            args.append(self._cutoff)
+        return [_offered(r) for r in self._conn.execute(sql + " ORDER BY row_id", args)]
+
+    def offered_set(self, set_id: str) -> OfferedSet:
+        """One offered set; ``NotFoundError`` if there is none (by then)."""
+        for offered in self.offered_sets():
+            if offered.set_id == set_id:
+                return offered
+        raise NotFoundError(set_id)
+
     def forecasts(
         self,
         target: str | None = None,
@@ -259,6 +294,18 @@ class AnalysisWrites:
     def _insert(self, table: str, columns: str, values: Sequence[Any]) -> None:
         marks = ",".join("?" * len(values))
         self._conn.execute(f"INSERT INTO {table} ({columns}) VALUES ({marks})", values)
+
+    def freeze_offered_set(
+        self, record: dict[str, Any], input_report: dict[str, Any], engine_version: str
+    ) -> str:
+        """Freeze an option set as offered and return its new ``set_id``."""
+        set_id = uuid.uuid4().hex
+        self._insert(
+            "offered_sets",
+            _OFFERED,
+            (set_id, _dump(record), _dump(input_report), engine_version, fmt(self._now())),
+        )
+        return set_id
 
     def register(self, subject: str, subject_id: str, spec: dict[str, Any]) -> str:
         """Freeze a registration and return its new ``reg_id``."""
