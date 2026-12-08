@@ -16,6 +16,6 @@
     {"id": "hemanta", "iast": "hemanta", "english": "early winter", "half": "visarga", "months": ["Mārgaśīrṣa", "Pauṣa"], "default_start": "11-16"}
   ],
   "sandhi_days": 7,
-  "sandhi_source": {"text": "Aṣṭāṅga Hṛdaya, Sūtrasthāna", "verse": "3.58"},
+  "sandhi_source": {"text": "Aṣṭāṅga Hṛdaya, Sūtrasthāna", "verse": "3.58", "checked_against": "citation of A.H. Sū. 3.58 for the last seven days of one season and the first seven of the next, on carakasamhitaonline.com (Ritucharya), checked 2026-12-09"},
   "sandhi_mapping": "classical"
 }

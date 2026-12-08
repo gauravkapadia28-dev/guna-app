@@ -69,7 +69,7 @@ def test_sandhi_days_and_verse() -> None:
     data = load(DATA_FILE)
     assert data["sandhi_days"] == 7
     assert data["sandhi_source"]["verse"] == "3.58"
-    assert "checked_against" not in data["sandhi_source"]
+    assert "3.58" in data["sandhi_source"]["checked_against"]
 
 
 def test_default_start_mapping_is_ours() -> None:
