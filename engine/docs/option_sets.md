@@ -30,10 +30,11 @@ The check is by direction only: amounts are not netted.
 
 ## Season (ADR-007 §1)
 
-`guna_engine.seasons.season_for(view, now, tz)` gives the season id to pass as
-`build_set(..., season=...)` and `find_compensator(..., season=...)`. **The bridge op that
-builds menus must pass it** (no op builds menus yet). Without it, every measure with an
-`avoid` season rule is left unoffered.
+`guna_engine.seasons.season_on(view, day)` gives the day to pass as
+`build_set(..., season_day=...)`, which reads the season and the ṛtusandhi from it. **The
+bridge op that builds menus must pass it** (no op builds menus yet). Without a season,
+every measure with an `avoid` season rule is left unoffered as a compensator. A bare
+`season=` (`seasons.season_for`) applies the season rules but is never paced.
 
 `season_on(view, day)` also says the half, the day in the season, the ṛtusandhi, whether
 the start came from the default calendar (ours) or from his `season_mark`, whether the mark
@@ -45,3 +46,18 @@ Where ADR-007 is silent, these are ours:
   śiśira mark in late December opens the next season-year.
 - A mark past the next season's default start stands, and that next season is skipped.
 - In a season shorter than a week, the transition at its start wins over the one at its end.
+
+## Pacing across a ṛtusandhi (ADR-007 §2)
+
+Sandhi days 1-7 end the outgoing season and days 8-14 open the incoming one.
+
+| The measure's season rules | In the sandhi |
+| --- | --- |
+| `do` for the incoming season only | A quarter on day 1, half on days 2-3, three quarters on days 4-6, whole from day 7 |
+| `do` for the outgoing season only (ours) | Three quarters on day 1, half on days 2-3, a quarter on days 4-6, not offered from day 7 |
+| `avoid` for the incoming season | Not offered from day 8; not paced |
+| `do` for both, or none | Unchanged |
+
+A paced member's frozen record carries `step` and `step_text`. An `avoid` for the season of
+the day wins over pacing up. A `do` rule restricts nothing outside a sandhi, so a measure
+stepped down to nothing is offered again after day 14 unless an `avoid` rule applies.
