@@ -1,6 +1,7 @@
 package app.guna.tracker.entry
 
 import app.guna.tracker.engine.string
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -60,7 +61,11 @@ fun describeOccurred(occurred: Occurred): String {
     val start = occurred.start.atZone(zone)
     val end = occurred.end.atZone(zone)
     return when (occurred.precision) {
-        "within_30min" -> {
+        // Longer than the window of a single time: a from–to with approximate ends.
+        "within_30min" -> if (Duration.between(occurred.start, occurred.end) > Duration.ofMinutes(30)) {
+            val until = if (end.toLocalDate() == start.toLocalDate()) time else dateTime
+            "around ${dateTime.format(start)} to ${until.format(end)}"
+        } else {
             val middle = occurred.start.plusMillis((occurred.end.toEpochMilli() - occurred.start.toEpochMilli()) / 2)
             "around ${dateTime.format(middle.atZone(zone))}"
         }

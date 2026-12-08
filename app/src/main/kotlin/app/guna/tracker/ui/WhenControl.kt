@@ -33,7 +33,8 @@ import java.time.ZoneOffset
 
 /**
  * The "when" of an entry. [unchanged] describes the stored time when editing, else it is null.
- * [reference] is where the pickers start.
+ * [reference] is where the pickers start. [interval] is what "From – to" starts with, for
+ * kinds that take one.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -42,6 +43,7 @@ fun WhenControl(
     reference: LocalDateTime?,
     unchanged: String?,
     error: String?,
+    interval: WhenChoice.Interval? = null,
     onChange: (WhenChoice) -> Unit,
 ) {
     val start = reference ?: LocalDateTime.now()
@@ -49,6 +51,7 @@ fun WhenControl(
         is WhenChoice.Exact -> choice.at.toLocalDate()
         is WhenChoice.Around -> choice.at.toLocalDate()
         is WhenChoice.Part -> choice.date
+        is WhenChoice.Interval -> choice.endDate
         else -> start.toLocalDate()
     }
     val time = when (choice) {
@@ -58,6 +61,8 @@ fun WhenControl(
     }
     var pickDate by rememberSaveable { mutableStateOf(false) }
     var pickTime by rememberSaveable { mutableStateOf(false) }
+    var pickFrom by rememberSaveable { mutableStateOf(false) }
+    var pickTo by rememberSaveable { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("When", style = MaterialTheme.typography.titleSmall)
@@ -66,6 +71,11 @@ fun WhenControl(
                 Chip("Now", choice == WhenChoice.Now) { onChange(WhenChoice.Now) }
             } else {
                 Chip("Keep $unchanged", choice == WhenChoice.Unchanged) { onChange(WhenChoice.Unchanged) }
+            }
+            if (interval != null) {
+                Chip("From – to", choice is WhenChoice.Interval) {
+                    if (choice !is WhenChoice.Interval) onChange(interval)
+                }
             }
             Chip("Exact", choice is WhenChoice.Exact) { onChange(WhenChoice.Exact(date.atTime(time))) }
             Chip("Within 30 minutes", choice is WhenChoice.Around) {
@@ -85,6 +95,17 @@ fun WhenControl(
                 }
             }
         }
+        if (choice is WhenChoice.Interval) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { pickDate = true }) { Text("Ended ${choice.endDate}") }
+                OutlinedButton(onClick = { pickFrom = true }) { Text("From ${clockText(choice.from)}") }
+                OutlinedButton(onClick = { pickTo = true }) { Text("To ${clockText(choice.to)}") }
+                Chip("Times are approximate", choice.approximate) {
+                    onChange(choice.copy(approximate = !choice.approximate))
+                }
+            }
+        }
+        if (choice is WhenChoice.Interval && choice.ends() == null) Text("Set both times to save")
         if (choice is WhenChoice.Part) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayPart.entries.forEach { part ->
@@ -101,6 +122,7 @@ fun WhenControl(
         is WhenChoice.Exact -> WhenChoice.Exact(newDate.atTime(time))
         is WhenChoice.Around -> WhenChoice.Around(newDate.atTime(time))
         is WhenChoice.Part -> choice.copy(date = newDate)
+        is WhenChoice.Interval -> choice.copy(endDate = newDate)
         else -> choice
     }
     if (pickDate) {
@@ -117,7 +139,16 @@ fun WhenControl(
             )
         }
     }
+    if (choice is WhenChoice.Interval && pickFrom) {
+        PickTime(choice.from ?: time, { pickFrom = false }) { onChange(choice.copy(from = it)) }
+    }
+    if (choice is WhenChoice.Interval && pickTo) {
+        PickTime(choice.to ?: time, { pickTo = false }) { onChange(choice.copy(to = it)) }
+    }
 }
+
+private fun clockText(time: LocalTime?): String =
+    time?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "–"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -28,6 +29,8 @@ data class FormState(
     /** Where the date and time pickers start. */
     val reference: LocalDateTime? = null,
     val whenError: String? = null,
+    /** What choosing "From – to" starts with; null unless the kind takes intervals. */
+    val interval: WhenChoice.Interval? = null,
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
     val error: String? = null,
@@ -42,7 +45,10 @@ data class FormState(
     val foodItems: List<String> = emptyList(),
 ) {
     val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
-    val canSave: Boolean get() = check?.ok == true && whenError == null && !saving && !saved
+    private val whenComplete: Boolean
+        get() = (choice as? WhenChoice.Interval)?.let { it.ends() != null } ?: true
+    val canSave: Boolean
+        get() = check?.ok == true && whenError == null && whenComplete && !saving && !saved
 }
 
 /**
@@ -107,7 +113,17 @@ class FormViewModel(
         val kind = kinds?.firstOrNull { it.id == kindId }
             ?: return FormState(loadError = "No form for $kindId")
         val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
-        if (entryId == null) return FormState(kind = kind, input = preset, reference = now)
+        if (entryId == null) {
+            // An interval kind starts empty: "now" would read as going to bed at wake time.
+            val interval = if (kind.interval) WhenChoice.Interval(now.toLocalDate()) else null
+            return FormState(
+                kind = kind,
+                input = preset,
+                choice = interval ?: WhenChoice.Now,
+                reference = now,
+                interval = interval,
+            )
+        }
 
         val args = buildJsonObject { put("entry_id", entryId) }
         val latest = when (val answer = engine.call("store.history", args)) {
@@ -121,7 +137,31 @@ class FormViewModel(
             original = latest,
             reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
                 .truncatedTo(ChronoUnit.MINUTES),
+            interval = if (kind.interval) storedInterval(latest.occurred) else null,
         )
+    }
+
+    /** The stored time as a from–to; the times stay empty unless it is under a day long. */
+    private fun storedInterval(stored: Occurred): WhenChoice.Interval {
+        fun local(at: Instant) =
+            LocalDateTime.ofInstant(at, zone()).truncatedTo(ChronoUnit.MINUTES)
+        val end = local(stored.end)
+        val length = Duration.between(stored.start, stored.end)
+        val isInterval = length < Duration.ofDays(1) && when (stored.precision) {
+            "exact" -> length > Duration.ZERO
+            "within_30min" -> length > Duration.ofMinutes(30)
+            else -> false
+        }
+        return if (isInterval) {
+            WhenChoice.Interval(
+                end.toLocalDate(),
+                local(stored.start).toLocalTime(),
+                end.toLocalTime(),
+                stored.precision == "within_30min",
+            )
+        } else {
+            WhenChoice.Interval(end.toLocalDate())
+        }
     }
 
     /** Changes the input of [field], clearing any error the engine gave for it. */
@@ -136,7 +176,11 @@ class FormViewModel(
         mutableState.update {
             it.copy(
                 choice = choice,
-                whenError = if (future) "That time is in the future" else null,
+                whenError = if (future) {
+                    "That time is in the future"
+                } else {
+                    intervalProblem(choice, zone())
+                },
                 error = null,
             )
         }

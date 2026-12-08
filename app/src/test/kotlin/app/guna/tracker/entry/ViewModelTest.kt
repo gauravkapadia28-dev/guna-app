@@ -7,6 +7,7 @@ import app.guna.tracker.engine.StartupState
 import app.guna.tracker.engine.parseResponse
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,6 +100,29 @@ class ViewModelTest {
         )
         assertEquals(JsonPrimitive("manual"), args["source"])
         assertTrue(model.state.value.saved)
+    }
+
+    @Test
+    fun aSleepStartsAsAnEmptyIntervalAndIsSavedAsTheRange() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "sleep", payload = "{}")))
+        val model = form(engine, "sleep")
+        val empty = WhenChoice.Interval(LocalDate.of(2026, 1, 5))
+        assertEquals(empty, model.state.value.choice)
+        assertFalse(model.state.value.canSave)
+
+        model.setWhen(empty.copy(from = LocalTime.of(23, 10)))
+        assertFalse(model.state.value.canSave)
+        model.setWhen(empty.copy(from = LocalTime.of(23, 10), to = LocalTime.of(6, 40)))
+        model.save()
+
+        val args = engine.calls.first { it.first == "store.record" }.second
+        assertEquals(
+            json(
+                """{"start":"2026-01-04T23:10:00Z","end":"2026-01-05T06:40:00Z",""" +
+                    """"precision":"exact","tz":"UTC"}""",
+            ),
+            args["occurred"],
+        )
     }
 
     @Test

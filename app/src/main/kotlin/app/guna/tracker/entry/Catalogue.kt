@@ -33,7 +33,14 @@ data class FieldSpec(
             (type == FieldType.INT && !segmented)
 }
 
-data class KindSpec(val id: String, val label: String, val minFields: Int, val fields: List<FieldSpec>)
+data class KindSpec(
+    val id: String,
+    val label: String,
+    val minFields: Int,
+    val fields: List<FieldSpec>,
+    /** True if he can enter this kind as a from–to interval. */
+    val interval: Boolean = false,
+)
 
 /** Reads a `kinds.list` result, or null if it isn't one. */
 fun parseKinds(result: JsonElement): List<KindSpec>? {
@@ -46,6 +53,7 @@ fun parseKinds(result: JsonElement): List<KindSpec>? {
             label = kind.string("label") ?: id,
             minFields = kind.number("min_fields")?.toInt() ?: 0,
             fields = (kind["fields"] as? JsonArray).orEmpty().mapNotNull { parseField(it) },
+            interval = (kind["interval"] as? JsonPrimitive)?.booleanOrNull ?: false,
         )
     }
 }

@@ -111,7 +111,7 @@ def test_passive_and_draft_kinds_are_not_interchangeable(store):
 
 def test_manual_exact_ranges_are_still_refused(store):
     with pytest.raises(ValueError):
-        store.record("sleep", {}, NIGHT, "exact", "manual", "Etc/UTC")
+        store.record("bowel", {"bristol": 4}, NIGHT, "exact", "manual", "Etc/UTC")
 
 
 def call(op, **args):

@@ -19,7 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, validate
+from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, is_interval, validate
 from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
 from .common import ConflictError, NotFoundError
 from .common import fmt as _fmt
@@ -62,7 +62,9 @@ class Entry:
     source_modified_at: datetime | None = None
 
 
-def _range(occurred: Occurred, precision: str, measured: bool = False) -> tuple[datetime, datetime]:
+def _range(
+    occurred: Occurred, precision: str, measured: bool = False, interval: bool = False
+) -> tuple[datetime, datetime]:
     """Turn ``occurred`` into a validated (start, end) range for ``precision``.
 
     A single datetime is a point for ``exact`` and is centred (+/- 15 minutes) for
@@ -71,6 +73,8 @@ def _range(occurred: Occurred, precision: str, measured: bool = False) -> tuple[
 
     ``measured`` marks a sensed interval (a ``passive`` or ``draft`` entry), whose
     ``exact`` time may be a range: a sleep or a step count has an exact start and end.
+    ``interval`` marks a kind he may enter as from-to: its ``exact`` range is allowed, and
+    its ``within_30min`` range may be long, each end carrying that precision.
     """
     if precision not in PRECISIONS:
         raise ValueError(f"precision must be one of {PRECISIONS}")
@@ -86,9 +90,9 @@ def _range(occurred: Occurred, precision: str, measured: bool = False) -> tuple[
     _fmt(end)
     if end < start:
         raise ValueError("occurred end is before start")
-    if precision == "exact" and start != end and not measured:
+    if precision == "exact" and start != end and not (measured or interval):
         raise ValueError("an exact time is a single instant")
-    if precision == "within_30min" and end - start > timedelta(minutes=30):
+    if precision == "within_30min" and end - start > timedelta(minutes=30) and not interval:
         raise ValueError("within_30min spans at most 30 minutes")
     return start.astimezone(UTC), end.astimezone(UTC)
 
@@ -352,7 +356,7 @@ class Store(AnalysisWrites, StoreView):
             raise ValueError(f"source must be one of {SOURCES}")
         if not kind:
             raise ValueError("kind is required")
-        start, end = _range(occurred, precision)
+        start, end = _range(occurred, precision, interval=is_interval(kind))
         self._check_payload(kind, payload, source)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
@@ -383,10 +387,13 @@ class Store(AnalysisWrites, StoreView):
         prev = self._live(entry_id)
         precision = changes.get("precision", prev.precision)
         measured = prev.source in ("passive", "draft")
+        interval = is_interval(prev.kind)
         if "occurred" in changes:
-            start, end = _range(changes["occurred"], precision, measured)
+            start, end = _range(changes["occurred"], precision, measured, interval)
         elif "precision" in changes:
-            start, end = _range((prev.occurred_start, prev.occurred_end), precision, measured)
+            start, end = _range(
+                (prev.occurred_start, prev.occurred_end), precision, measured, interval
+            )
         else:
             start, end = prev.occurred_start, prev.occurred_end
         payload = changes.get("payload", prev.payload)
