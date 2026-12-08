@@ -224,7 +224,7 @@ def use_item(monkeypatch: pytest.MonkeyPatch, item: Item | None = None, **tables
 
 
 def test_sweet_food_lowers_vata_and_pitta_and_raises_kapha(store: Store) -> None:
-    eat(store, "wheat")  # sweet; the taste exceptions are applied separately
+    eat(store, "cow_milk")  # sweet, with no taste exception
     reading = quality_reading(store, AT)
     assert reading.action == {"vata": -1.0, "pitta": -1.0, "kapha": 1.0}
     quality_only = quality_reading(store, AT, beta=0.0).loads
@@ -266,8 +266,9 @@ def test_dominant_property_doubles_its_weight() -> None:
 
 
 def test_vipaka_fades_slower_than_rasa(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
-    use_item(monkeypatch, synthetic_item(rasa=tastes("sweet"), vipaka={"value": "sweet"}))
-    eat(store, "wheat")
+    item = synthetic_item(rasa=tastes("sweet"), vipaka={"value": "sweet"})
+    use_item(monkeypatch, replace(item, id="cow_milk"))  # no taste exception
+    eat(store, "cow_milk")
     now = quality_reading(store, AT).action["kapha"]
     assert now == pytest.approx(2.5)
     later = quality_reading(store, AT + 12 * HOUR).action["kapha"]
@@ -325,3 +326,83 @@ def test_late_night_fades_as_sleep_loss(store: Store) -> None:
     (row,) = quality_reading(store, AT + 48 * HOUR).contributions
     assert row["weight_now"] == pytest.approx(6 * math.exp(-1))
     assert row["fade_basis"] == "modern"
+
+
+def taste_pushes(store: Store) -> dict[str, float]:
+    """Doṣa -> the summed taste push of the reading."""
+    totals: dict[str, float] = {}
+    for row in quality_reading(store, AT).action_contributions:
+        if row["property"] == "rasa":
+            totals[row["dosha"]] = totals.get(row["dosha"], 0.0) + row["push_now"]
+    return totals
+
+
+def lacked(store: Store) -> set[str]:
+    missing = quality_reading(store, AT).input_report.missing
+    return {m.signal for m in missing if m.signal.startswith("item_")}
+
+
+def test_taste_exception_drops_only_the_named_push(store: Store) -> None:
+    eat(store, "wheat")
+    reading = quality_reading(store, AT)
+    assert taste_pushes(store) == {"vata": -1.0, "pitta": -1.0}
+    assert reading.action["kapha"] == 0
+    assert reading.rules_used == ["taste_exception_sweet_kapha"]
+    assert reading.to_json()["rules_used"] == reading.rules_used
+
+
+def test_cows_milk_keeps_its_kapha_push(store: Store) -> None:
+    eat(store, "cow_milk")
+    assert taste_pushes(store)["kapha"] > 0
+    assert quality_reading(store, AT).rules_used == []
+    assert lacked(store) == set()
+
+
+def test_another_tastes_push_on_the_same_dosha_stays(store: Store) -> None:
+    eat(store, "green_gram")
+    # Astringent still lowers kapha; the dropped sweet push is not reversed.
+    assert taste_pushes(store)["kapha"] == -1.0
+
+
+def test_unrecorded_age_keeps_the_push(store: Store) -> None:
+    eat(store, "barley")
+    # Sweet raises kapha and astringent lowers it: both stand.
+    assert taste_pushes(store)["kapha"] == 0
+    assert quality_reading(store, AT).rules_used == []
+    assert lacked(store) == {"item_aged"}
+
+
+def test_unaged_shali_rice_keeps_the_kapha_push(
+    store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The catalogue gives śāli rice no taste, so this one is synthetic.
+    tables = ledger_module._tables()
+    sweet = {"tastes": [{"taste": "sweet", "strength": 1.0}]}
+    synthetic = replace(tables.items["shali_rice"], properties={"rasa": sweet})
+    patched = replace(tables, items={**tables.items, "shali_rice": synthetic})
+    monkeypatch.setattr(ledger_module, "_tables", lambda: patched)
+    eat(store, "shali_rice")
+    assert taste_pushes(store)["kapha"] > 0
+    assert lacked(store) == {"item_aged"}
+
+
+def test_unmatched_untagged_food_reports_identity(store: Store) -> None:
+    eat(store, "wheat", "mystery stew")
+    assert lacked(store) == {"item_identity"}
+    assert quality_reading(store, AT).rules_used == ["taste_exception_sweet_kapha"]
+
+
+def test_entry_tags_count_for_a_single_item(store: Store) -> None:
+    eat(store, "cow_milk", ingredient_tags=["sugar"])
+    assert "kapha" not in taste_pushes(store)
+
+
+def test_entry_tags_are_not_spread_over_several_items(store: Store) -> None:
+    eat(store, "cow_milk", "mystery stew", ingredient_tags=["sugar"])
+    assert taste_pushes(store)["kapha"] > 0
+
+
+def test_faded_taste_applies_no_exception(store: Store) -> None:
+    eat(store, "barley", "wheat", "mystery stew", hours_ago=40)
+    assert quality_reading(store, AT).rules_used == []
+    assert lacked(store) == set()

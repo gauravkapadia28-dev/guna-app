@@ -9,7 +9,9 @@ diagnosis.
 
 ADR-005 adds a second channel: an eaten item's taste, post-digestive effect, potency and
 special action push the doṣas directly (see ``items.action_profile``), each fading with
-its own class (Ca. Sū. 26.66 gives the order; the hours are ours). See ``engine/docs/quality_ledger.md``.
+its own class (Ca. Sū. 26.66 gives the order; the hours are ours). A taste push that a taste
+exception cancels is dropped (A.H. Sū. 10.33-35½; ADR-005 §6).
+See ``engine/docs/quality_ledger.md``.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
 """
@@ -20,17 +22,17 @@ import json
 import math
 import unicodedata
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, time, timedelta
 from functools import cache
 from importlib import resources
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from .coverage import InputReport, coverage, entry_count
+from .coverage import InputReport, MissingInput, coverage, entry_count
 from .fade_prior import from_record
-from .items import CLASS_DEFAULT_HOURS, EATEN, Item, action_profile, fade_of, load_items
-from .rules import RuleSet, load_rules
+from .items import CLASS_DEFAULT_HOURS, EATEN, Item, Push, action_profile, fade_of, load_items
+from .rules import RuleSet, cancelled_taste_pushes, load_rules
 from .store.store import Entry, StoreView
 
 DOSHAS = ("vata", "pitta", "kapha")
@@ -53,6 +55,8 @@ ACTION_BETA = 1.0
 MODERN_PRIORS = {"caffeine": "caffeine", "alcohol": "alcohol", "late_night_awake": "sleep_loss"}
 #: The properties an eaten item is expected to carry; ``prabhava`` is an exception, so not one.
 EXPECTED_ACTIONS = ("rasa", "vipaka", "virya")
+#: Why each input a taste exception can lack is missing.
+EXCEPTION_REASONS = {"item_identity": "no_data", "item_aged": "not_logged"}
 #: Confidence factor when no food at all was logged in the report window.
 NO_FOOD_FACTOR = 0.5
 
@@ -74,6 +78,8 @@ class QualityReading:
     missing_properties: dict[str, list[str]]
     #: Rules, tables and fade priors that were needed and absent.
     missing_rules: list[str]
+    #: Ids of the taste exceptions that applied to a counted taste.
+    rules_used: list[str]
 
     def to_json(self) -> dict[str, Any]:
         """A JSON-ready copy."""
@@ -300,6 +306,42 @@ def _eaten(item: str, dishes: Sequence[Mapping[str, Any]]) -> list[tuple[str, fl
     ]
 
 
+def _unmatched(item: str, dishes: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether any part of a logged item string is no catalogue food."""
+    dish = _find(item, dishes, ("name",))
+    names = [item] if dish is None else [p["item"] for p in dish["ingredients"]]
+    return any(_find(n, _tables().foods, ("id", "english", "sanskrit")) is None for n in names)
+
+
+def _except_tastes(
+    record: Item, food_id: str, entry_tags: frozenset[str]
+) -> tuple[tuple[Push, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """``(pushes, missing rules, exception ids, missing inputs)`` of an eaten item.
+
+    The taste pushes that a taste exception cancels are dropped, never reversed (A.H. Sū.
+    10.33-35½; ADR-005 §6). Other tastes' pushes on the same doṣa, and every other
+    property, stay. No food field records age, so ``aged`` is never known.
+    """
+    rules = _tables().rules
+    profile = action_profile(record, rules)
+    tastes = record.properties.get("rasa", {}).get("tastes", ())
+    if rules is None or not tastes:
+        return profile.pushes, profile.missing_rules, (), ()
+    tags = frozenset(record.ingredient_tags) | entry_tags
+    names = [t["taste"] for t in tastes]
+    result = cancelled_taste_pushes(rules, names, food_id, tags or None, {})
+    pushes = list(profile.pushes)
+    for taste, dosha, direction in result.cancelled:
+        # The item with this taste only, to find which of the pushes are that taste's.
+        alone = {**record.properties["rasa"], "tastes": [t for t in tastes if t["taste"] == taste]}
+        only = replace(record, properties={**record.properties, "rasa": alone})
+        sign = 1 if direction == "raises" else -1
+        for push in action_profile(only, rules).pushes:
+            if push.prop == "rasa" and push.dosha == dosha and push.push * sign > 0:
+                pushes.remove(push)
+    return tuple(pushes), profile.missing_rules, result.rule_ids, result.missing
+
+
 def eaten_food_ids(name: str, dishes: Sequence[Mapping[str, Any]]) -> list[str]:
     """The catalogue foods a logged item string stands for; a dish gives its ingredients."""
     return [food_id for _, _, food_id in _eaten(name, dishes)]
@@ -440,9 +482,18 @@ def quality_reading(
     action = dict.fromkeys(DOSHAS, 0.0)
     pushed: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     missing_properties: dict[str, list[str]] = {}
+    rules_used: set[str] = set()
+    lacked: set[str] = set()
+    taste_horizon = timedelta(hours=CUTOFF_FADES * CLASS_DEFAULT_HOURS["taste"])
     for entry in _counted(view, "food", at, _action_horizon()):
         items = _items(entry)
+        chosen = frozenset(entry.payload.get("ingredient_tags") or ())
         for item in items:
+            # Entry tags don't say which of several items or ingredients they belong to.
+            alone = len(items) == 1 and _find(item, dishes, ("name",)) is None
+            recent = at - entry.occurred_end <= taste_horizon
+            if recent and not chosen and _unmatched(item, dishes):
+                lacked.add("item_identity")
             weight = _portion_weight(entry.payload) / len(items)
             for input_id, share, food_id in _eaten(item, dishes):
                 record = tables.items.get(food_id)
@@ -450,9 +501,15 @@ def quality_reading(
                     missing_properties[food_id] = absent
                 if record is None or record.item_class not in EATEN:
                     continue
-                profile = action_profile(record, tables.rules)
-                missing_rules.update(profile.missing_rules)
-                for push in profile.pushes:
+                pushes, lacking_rules, applied, absent_inputs = _except_tastes(
+                    record, food_id, chosen if alone else frozenset()
+                )
+                missing_rules.update(lacking_rules)
+                taste_cutoff = CUTOFF_FADES * fade_of(record, "taste")[0]
+                if at - entry.occurred_end <= timedelta(hours=taste_cutoff):
+                    rules_used.update(applied)
+                    lacked.update(absent_inputs)
+                for push in pushes:
                     fade, basis = fade_of(record, push.fade_class)
                     if at - entry.occurred_end > timedelta(hours=CUTOFF_FADES * fade):
                         continue
@@ -482,6 +539,9 @@ def quality_reading(
         )
         loads[dosha] = quality + beta * action[dosha]
     ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
+    report = _report(view, at)
+    extra = [MissingInput(name, EXCEPTION_REASONS[name], 0.0) for name in sorted(lacked)]
+    report = replace(report, missing=[*report.missing, *extra])
     return QualityReading(
         at,
         ledger,
@@ -496,11 +556,12 @@ def quality_reading(
             for (entry_id, input_id), weight in ranked[:MAX_CONTRIBUTIONS]
         ],
         unprofiled,
-        _report(view, at),
+        report,
         action,
         [row for _, row in sorted(pushed.items(), key=lambda p: (-abs(p[1]["push_now"]), p[0]))][
             :MAX_CONTRIBUTIONS
         ],
         dict(sorted(missing_properties.items())),
         sorted(missing_rules),
+        sorted(rules_used),
     )
