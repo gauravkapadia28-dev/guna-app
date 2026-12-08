@@ -300,6 +300,11 @@ def _eaten(item: str, dishes: Sequence[Mapping[str, Any]]) -> list[tuple[str, fl
     ]
 
 
+def eaten_food_ids(name: str, dishes: Sequence[Mapping[str, Any]]) -> list[str]:
+    """The catalogue foods a logged item string stands for; a dish gives its ingredients."""
+    return [food_id for _, _, food_id in _eaten(name, dishes)]
+
+
 def _fade(spec: Mapping[str, Any]) -> tuple[float, str, str | None]:
     """``(τ, basis, missing)`` of a non-food input: the prior's median (ADR-005 §5)."""
     name = MODERN_PRIORS.get(spec["id"])
