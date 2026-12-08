@@ -4,10 +4,12 @@
 this order:
 
 1. recompute what an edit to the past marked: forecasts whose windows end after the
-   earliest change since the last run are rescored (new rows; old ones stay);
+   earliest change since the last run are rescored (new rows; old ones stay), and the
+   sitting checks are redone when a food entry changed (#139);
 2. make today's forecasts (04:00 local origin), if not made;
 3. score resolved forecasts, then update weights and states;
-4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later);
+4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later),
+   and redo the sitting checks once a local day, which picks up dish changes;
 5. only with ``allow_heavy``: backtests for shadow methods with fewer than 15 backtest
    scores, in 30-day slices, with climatology replayed on the same days.
 
@@ -28,6 +30,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
+from .. import incompatibility
 from ..store import Forecast as StoredForecast
 from ..store import Store, StoreView
 from ..store.common import fmt, parse
@@ -110,6 +113,27 @@ def _scored_through(store: Store) -> datetime | None:
     return parse(last.report["scored_through"])
 
 
+def _food_changed(store: Store) -> bool:
+    """Whether the sitting checks are marked: a food entry changed, or a run left them."""
+    last = store.last_run()
+    if last is None:
+        return False
+    if last.report.get("sittings_pending"):
+        return True
+    row = store.connection.execute(
+        "SELECT 1 FROM entry_versions WHERE kind = 'food' AND confirmed = 1"
+        " AND logged_at > ? LIMIT 1",
+        (fmt(last.started_at),),
+    ).fetchone()
+    return row is not None
+
+
+def _sitting_checks(store: Store) -> int:
+    """Redo the sitting checks; the number of versions appended."""
+    counts = incompatibility.recompute(store)
+    return counts["added"] + counts["updated"] + counts["withdrawn"]
+
+
 def _batches(
     store: Store, budget: _Budget, kind: str, items: list[StoredForecast]
 ) -> tuple[int, int]:
@@ -173,9 +197,8 @@ def run(
         raise ValueError("budget_ms must be positive")
     budget = _Budget(budget_ms, clock)
     started_at = store._now()
-    done = dict.fromkeys(
-        ("recomputed", "forecasts_made", "scored", "states_written", "refits", "backtests"), 0
-    )
+    kinds = ("recomputed", "sittings", "forecasts_made", "scored", "states_written")
+    done = dict.fromkeys((*kinds, "refits", "backtests"), 0)
     backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
 
     # 1. Edits to the past.
@@ -187,9 +210,16 @@ def run(
         done["recomputed"], backlog["recompute"] = _batches(store, budget, "recompute", marked)
         if backlog["recompute"]:
             pending_since = earliest
+    origin = today_origin(store, now)
+    today = origin.date().isoformat()
+    last = store.last_run()
+    sittings_day = last.report.get("sittings_day") if last else None
+    sittings_marked = _food_changed(store)
+    if sittings_marked and budget.allows("sittings"):
+        done["sittings"] = budget.step("sittings", lambda: _sitting_checks(store))
+        sittings_day, sittings_marked = today, False
 
     # 2. Today's forecasts.
-    origin = today_origin(store, now)
     if origin > started_at:
         pass  # the store clock is behind ``now``; today's origin hasn't come for it yet
     elif budget.allows("forecast"):
@@ -218,6 +248,9 @@ def run(
         if refit is not None and budget.allows("refit"):
             budget.step("refit", lambda r=refit: r(store, earliest))
             done["refits"] += 1
+    if sittings_day != today and not budget.stopped and budget.allows("sittings"):
+        done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))
+        sittings_day, sittings_marked = today, False
 
     # 5. Heavy work, only when allowed (nightly, on the charger).
     needing = _needs_backtests(store)
@@ -241,6 +274,8 @@ def run(
         **report.to_json(),
         "pending_since": fmt(pending_since) if pending_since else None,
         "scored_through": fmt(scored_through) if scored_through else None,
+        "sittings_day": sittings_day,
+        "sittings_pending": sittings_marked,
     }
     with store.transaction():
         store.put_run(started_at, stored)

@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
-from . import __version__
+from . import __version__, habituation
 from .coverage import InputReport, MissingInput, UsedInput
 from .items import Item, load_items
 from .quality_ledger import _find
@@ -155,6 +155,18 @@ def _describe(
     return tags, tagged or bool(declared), tastes, tasted
 
 
+def _item_id(
+    name: str,
+    dishes: Sequence[Mapping[str, Any]],
+    catalogue: Sequence[Mapping[str, Any]],
+) -> str | None:
+    """The catalogue id of one item name; ``None`` for a dish or a name it doesn't know."""
+    if _find(name, dishes, ("name",)) is not None:
+        return None
+    row = _find(name, catalogue, ("id", "english", "sanskrit"))
+    return row["id"] if row else None
+
+
 def _derived(payload: Mapping[str, Any]) -> list[tuple[str, tuple[str, ...]]]:
     """``heated`` and ``chilled`` for an entry, with the unrecorded fields if only possible."""
     temperature = payload.get("temperature")
@@ -207,6 +219,7 @@ def _plate(
                 {
                     "position": position,
                     "entry_id": entry.entry_id,
+                    "item_id": _item_id(name, dishes, catalogue),
                     "tags": sorted(sure) if complete or own else None,
                     "complete": complete,
                 }
@@ -392,8 +405,45 @@ def _clash(rule: Rule, plate: _Plate) -> dict[str, Any]:
     }
 
 
-def _attenuators(sitting: Sequence[Entry]) -> dict[str, list[str]]:
-    """Which attenuators were there. Only the amount can be read today.
+def _habituation(
+    view: StoreView,
+    began: datetime,
+    items: Sequence[Mapping[str, Any]],
+    pairs: Mapping[str, Mapping[str, Any]],
+    rules: RuleSet,
+) -> bool | None:
+    """Whether he is used to the foods that conflict (Ca. Sū. 26.106).
+
+    True if every item of some conflicting pair is an established habit when the sitting
+    began; False if every conflicting item's habit is known and none is established;
+    otherwise None, including with no conflict and for an item with no catalogue id or
+    no habit data (ADR-003). A tag picked for a whole entry names no item, so its pair
+    is unknown too.
+    """
+    habits: dict[str, bool | None] = {}
+    seen: list[bool | None] = []
+    for rule in rules.of_kind("pair"):
+        found = pairs[rule.id]
+        if found["verdict"] != "conflict":
+            continue
+        members: list[bool | None] = []
+        for position, side in zip(found["matched"], ("tags_a", "tags_b"), strict=True):
+            item = items[position]
+            item_id = item["item_id"]
+            if item_id is None or not set(item["tags"] or ()) & set(rule.data[side]):
+                members.append(None)
+                continue
+            if item_id not in habits:
+                habits[item_id] = habituation.habit(view, item_id, began).established
+            members.append(habits[item_id])
+        if all(m is True for m in members):
+            return True
+        seen += members
+    return False if seen and all(m is False for m in seen) else None
+
+
+def _attenuators(sitting: Sequence[Entry], habitual: bool | None = None) -> dict[str, list[str]]:
+    """Which attenuators were there: the amount and the habit can be read today.
 
     A sitting is small only when every entry says so; an unrecorded portion leaves it
     unknown unless another entry already rules it out (ADR-003).
@@ -405,10 +455,11 @@ def _attenuators(sitting: Sequence[Entry]) -> dict[str, list[str]]:
         small = None
     else:
         small = True
+    state: dict[str, bool | None] = dict.fromkeys(ATTENUATORS)
+    state.update(habituation=habitual, small_quantity=small)
     return {
-        "present": ["small_quantity"] if small else [],
-        "absent": ["small_quantity"] if small is False else [],
-        "unknown": [a for a in ATTENUATORS if a != "small_quantity" or small is None],
+        label: [name for name in ATTENUATORS if state[name] is value]
+        for label, value in (("present", True), ("absent", False), ("unknown", None))
     }
 
 
@@ -451,8 +502,10 @@ def check_sittings(
     for sitting in group_sittings(view.current("food", start, end), window):
         plate = _plate(sitting, dishes, catalogue, vocabulary)
         pairs = {r.id: _pair(r, sitting, plate) for r in rules.of_kind("pair")}
+        began = min(e.occurred_start for e in sitting)
+        habitual = _habituation(view, began, plate.items, pairs, rules)
         result = {
-            "start": fmt(min(e.occurred_start for e in sitting)),
+            "start": fmt(began),
             "end": fmt(max(e.occurred_end for e in sitting)),
             "entry_ids": [e.entry_id for e in sitting],
             "items": list(plate.items),
@@ -461,7 +514,7 @@ def check_sittings(
                 _kind(r, rules, sitting, pairs) for r in rules.of_kind("incompatibility_kind")
             ],
             "taste_clashes": [_clash(r, plate) for r in rules.of_kind("taste_clash")],
-            "attenuators": _attenuators(sitting),
+            "attenuators": _attenuators(sitting, habitual),
             "settings": {
                 "sitting_window_minutes": window / timedelta(minutes=1),
                 "mapping": "ours",

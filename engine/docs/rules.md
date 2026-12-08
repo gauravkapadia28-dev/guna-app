@@ -60,7 +60,16 @@ check `unknown`, never `clear`.
 
 `check_sittings(view)` computes the checks; `recompute(store)` stores them in
 `sitting_results`, adding a version when a sitting changes and a withdrawn one when an edit
-removes it. Nothing calls `recompute` yet.
+removes it. The analysis run (`analysis.run`) calls it when a food entry changed since the
+last run, and otherwise once a local day, which picks up dish changes. Its report counts the
+versions appended as `sittings`.
+
+Attenuators are context and never change a verdict. Two can be read today: `small_quantity`
+(every entry's portion is small) and `habituation` (Ca. Sū. 26.106). Habituation is
+`present` when every item of some conflicting pair is an established habit at the sitting's
+start (`guna_engine.habituation`), `absent` when every conflicting item's habit is known and
+none is established, and `unknown` otherwise. Dishes, names outside the catalogue and tags
+picked for a whole entry name no catalogue item, so they stay `unknown`.
 
 Choices that are ours:
 

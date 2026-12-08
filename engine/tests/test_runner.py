@@ -203,3 +203,47 @@ def test_bridge_analysis_run(store, clock, monkeypatch):
     assert set(out["result"]) == {"done", "backlog", "elapsed_ms", "stopped_by_budget"}
     bad = call({"budget_ms": 0})
     assert not bad["ok"] and bad["error"]["detail"]["field"] == "budget_ms"
+
+
+def meal(store: Store, day: int, items: list[str]) -> str:
+    at = D0 + day * DAY + 13 * H
+    payload = {"items": items, "portion": "usual"}
+    return store.record("food", payload, at, "exact", "manual", "UTC").entry_id
+
+
+def test_an_edit_to_a_past_meal_appends_a_new_sitting_version(store, clock):
+    clock.now = D0 + DAY + 14 * H
+    entry = meal(store, 1, ["Curd"])
+    clock.now += H
+    assert run(store, clock).done["sittings"] == 1
+    clock.now += H
+    assert run(store, clock).done["sittings"] == 0
+    clock.now += H
+    store.edit(entry, {"payload": {"items": ["Curd", "Cow's milk"], "portion": "usual"}})
+    assert run(store, clock).done["sittings"] == 1
+    rows = store.connection.execute("SELECT version FROM sitting_results").fetchall()
+    assert [r[0] for r in rows] == [1, 2]
+
+
+def test_sittings_are_checked_once_a_day_without_a_food_change(store, clock, monkeypatch):
+    calls = []
+    monkeypatch.setattr(runner, "_sitting_checks", lambda s: calls.append(1) or 0)
+    for hours in (6, 7, 8):
+        clock.now = D0 + DAY + hours * H
+        run(store, clock)
+    assert len(calls) == 1
+    clock.now = D0 + 2 * DAY + 6 * H
+    run(store, clock)
+    assert len(calls) == 2
+
+
+def test_marked_sittings_left_by_the_budget_are_done_next_run(store, clock):
+    clock.now = D0 + DAY + 14 * H
+    run(store, clock)
+    clock.now += H
+    meal(store, 1, ["Curd"])
+    clock.now += H
+    cut = run(store, clock, budget_ms=1, ticker=Ticker(1.0))
+    assert cut.done["sittings"] == 0 and cut.stopped_by_budget
+    clock.now += H
+    assert run(store, clock).done["sittings"] == 1

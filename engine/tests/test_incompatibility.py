@@ -272,3 +272,63 @@ def test_an_unrecorded_portion_leaves_small_quantity_unknown(
     found = _attenuators(sitting)
     assert (found["present"], found["absent"]) == (present, absent)
     assert ("small_quantity" in found["unknown"]) is small_unknown
+
+
+def used(store, day, name):
+    eat(store, 0, [name], occurred=T0 - timedelta(days=day))
+
+
+def habituation_of(store):
+    found = check_sittings(store, start=T0)
+    assert len(found) == 1
+    result = found[0][1]
+    attenuators = result["attenuators"]
+    label = next(k for k, v in attenuators.items() if "habituation" in v)
+    return label, result
+
+
+def test_habituation_is_present_when_both_foods_are_established(store):
+    eat(store, 0, ["Curd", "Cow's milk"])
+    label, before = habituation_of(store)
+    assert label == "unknown"
+    assert [i["item_id"] for i in before["items"]] == ["curd", "cow_milk"]
+    for day in range(1, 15):
+        used(store, day, "Curd")
+        used(store, day, "Cow's milk")
+    label, after = habituation_of(store)
+    assert label == "present"
+    assert (after["pairs"], after["kinds"]) == (before["pairs"], before["kinds"])
+
+
+def test_one_habitual_food_of_a_pair_is_not_enough(store):
+    eat(store, 0, ["Curd", "Cow's milk"])
+    for day in range(1, 15):
+        used(store, day, "Curd")
+    assert habituation_of(store)[0] == "unknown"
+
+
+def test_habituation_is_absent_only_on_logged_skips(store):
+    eat(store, 0, ["Dish 9", "Cow's milk"])
+    eat(store, 0, ["Curd"])
+    for day in range(1, 16):
+        for item_id in ("curd", "cow_milk"):
+            store.record(
+                "measure_log",
+                {"measure_id": item_id, "status": "not_done"},
+                T0 - timedelta(days=day),
+                "exact",
+                "manual",
+                "UTC",
+            )
+    # The meal itself is one use of each, far below an established habit.
+    assert habituation_of(store)[0] == "absent"
+
+
+def test_a_tag_picked_for_the_whole_entry_names_no_food(store):
+    eat(store, 0, ["Wheat", "Cow's milk"], ingredient_tags=["fish"])
+    for day in range(1, 15):
+        used(store, day, "Wheat")
+        used(store, day, "Cow's milk")
+    label, result = habituation_of(store)
+    assert row(result, "pairs", "pair_fish_milk")["verdict"] == "conflict"
+    assert label == "unknown"
