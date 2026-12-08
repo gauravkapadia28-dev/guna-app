@@ -9,6 +9,10 @@ Missing data (ADR-003): a unit with no known outcome is ``unknown``, left out, c
 and listed, never imputed. No ``measure_log`` entry means ``unknown`` adherence, never
 "not done". Results are never presented as established (hard rule 6).
 
+A passive ``sum`` over a partly covered unit would read the uncovered hours as zero
+(ADR-003 §3), so a unit covered less than ``MIN_SUM_COVERAGE`` is unknown for that
+outcome and counted as dropped. Means are kept at any coverage. Both report ``covered``.
+
 Standard library only, so it runs if numpy fails to load (ADR-004 §2).
 """
 
@@ -44,6 +48,8 @@ PASSIVE_VALUE = {
     "calendar_day": "busy_minutes",
     "calls_day": "minutes",
 }
+#: The least share of a unit (after washout) a passive ``sum`` needs to count.
+MIN_SUM_COVERAGE = 0.8
 RANDOMISATION_DRAWS = 2000
 RANDOMISATION_SALT = 0x5EED
 MEASURE_LOG = "measure_log"
@@ -59,7 +65,8 @@ class UnitObservation:
     """One unit's assigned arm, the previous unit's arm, its outcome and adherence.
 
     ``outcome`` is None when nothing is known. ``covered`` is the passive covered
-    fraction (None for manual fields).
+    fraction (None for manual fields). ``low_coverage`` marks a sum that had values
+    but too little coverage to count.
     """
 
     unit_index: int
@@ -69,6 +76,7 @@ class UnitObservation:
     outcome: float | None
     adherence: str
     covered: float | None = None
+    low_coverage: bool = False
 
 
 def _midpoint(entry: Entry) -> datetime:
@@ -332,8 +340,20 @@ def carry_over_check(observations: Sequence[UnitObservation], arm_set: Sequence[
 
 
 @dataclass(frozen=True)
+class UnitCoverage:
+    """The passive covered fraction of one elapsed unit, after washout."""
+
+    unit_index: int
+    covered: float
+
+
+@dataclass(frozen=True)
 class OutcomeResult:
-    """Everything reported for one outcome."""
+    """Everything reported for one outcome.
+
+    ``unknown_units`` includes ``low_coverage_units``. ``covered`` is empty for
+    manual fields.
+    """
 
     outcome: dict[str, Any]
     role: str
@@ -345,6 +365,8 @@ class OutcomeResult:
     n_unknown_adherence: int
     randomisation_p: dict[str, float | None] = field(default_factory=dict)
     carry_over: CarryOver | None = None
+    covered: list[UnitCoverage] = field(default_factory=list)
+    low_coverage_units: list[int] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -383,7 +405,10 @@ def observe_units(
     outcome: Mapping[str, Any],
     washout_hours: int,
 ) -> list[UnitObservation]:
-    """Outcome and adherence for each unit, in unit order, after washout."""
+    """Outcome and adherence for each unit, in unit order, after washout.
+
+    A passive sum covered less than ``MIN_SUM_COVERAGE`` has no outcome.
+    """
     ordered = sorted(units, key=lambda u: u.unit_index)
     if not ordered:
         return []
@@ -405,6 +430,14 @@ def observe_units(
         value, covered = unit_outcome(
             view, outcome, start, unit.unit_end, entries=entries, intervals=intervals
         )
+        low = (
+            value is not None
+            and covered is not None
+            and outcome.get("agg") == "sum"
+            and covered < MIN_SUM_COVERAGE
+        )
+        if low:
+            value = None
         found.append(
             UnitObservation(
                 unit.unit_index,
@@ -414,6 +447,7 @@ def observe_units(
                 value,
                 adherence(view, unit, arms, logs),
                 covered,
+                low,
             )
         )
     return found
@@ -476,6 +510,12 @@ def analyse_schedule(
                 n_unknown_adherence=sum(o.adherence == "unknown" for o in known),
                 randomisation_p=randomisation,
                 carry_over=carry,
+                covered=[
+                    UnitCoverage(o.unit_index, o.covered)
+                    for o in observations
+                    if o.covered is not None
+                ],
+                low_coverage_units=[o.unit_index for o in observations if o.low_coverage],
             )
         )
         kind = outcome["kind"]
@@ -546,7 +586,11 @@ def plain_words(result: ComparisonResult, outcome_label: str, index: int = 0) ->
             f"On units with {eff.arm}, {outcome_label} was {_fmt(abs(eff.diff))} {direction} "
             f"than with {eff.reference} (likely {_fmt(low)} to {_fmt(high)})."
         )
-    parts.append(f"{result.units_elapsed} units, {outcome.n_unknown} without data.")
+    dropped = len(outcome.low_coverage_units)
+    counted = f"{result.units_elapsed} units, {outcome.n_unknown - dropped} without data"
+    if dropped:
+        counted += f", {dropped} dropped for too little coverage"
+    parts.append(f"{counted}.")
     if outcome.exploratory:
         parts.append("Exploratory.")
     if result.stopped_early:
