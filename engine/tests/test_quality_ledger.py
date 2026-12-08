@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import sys
+import zoneinfo
 from collections.abc import Iterator
 from contextlib import closing
 from dataclasses import replace
@@ -14,6 +16,7 @@ from typing import Any
 import pytest
 
 from guna_engine import quality_ledger as ledger_module
+from guna_engine.coverage import MissingInput
 from guna_engine.items import Item, action_profile, fade_of
 from guna_engine.quality_ledger import quality_reading
 from guna_engine.rules import RuleSet, load_rules
@@ -319,6 +322,44 @@ def test_substances_fade_by_the_modern_prior(store: Store, substance: str, tau: 
     (row,) = quality_reading(store, AT + tau * HOUR).contributions
     assert row["weight_now"] == pytest.approx(math.exp(-1))
     assert row["fade_basis"] == "modern"
+
+
+@pytest.fixture
+def no_zone_data(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """No system zone files and no ``tzdata`` package, as on the phone."""
+    for name in ("tzdata", "tzdata.zoneinfo", "tzdata.zoneinfo.Asia"):
+        monkeypatch.setitem(sys.modules, name, None)
+    zoneinfo.reset_tzpath(to=[])
+    zoneinfo.ZoneInfo.clear_cache()
+    try:
+        yield
+    finally:
+        zoneinfo.reset_tzpath()
+        zoneinfo.ZoneInfo.clear_cache()
+
+
+def test_unreadable_time_zone_is_unknown_not_zero(store: Store, no_zone_data: None) -> None:
+    start = datetime(2026, 2, 28, 20, tzinfo=UTC)  # 01:30 in Asia/Kolkata
+    for days_back in (0, 1):
+        began = start - timedelta(days=days_back)
+        span(store, "sleep", began, began + 6 * HOUR, "Asia/Kolkata")
+    eat(store, "wheat", hours_ago=1)
+    reading = quality_reading(store, AT)
+    assert "late_night_awake" not in [c["input"] for c in reading.contributions]
+    report = reading.input_report
+    assert [m.reason for m in report.missing if m.reason == "tz_unreadable"] == ["tz_unreadable"]
+    assert MissingInput("sleep", "tz_unreadable", 0.0) in report.missing
+    assert report.confidence == pytest.approx(0.5)
+
+
+def test_unreadable_time_zone_matters_only_for_late_nights(
+    store: Store, no_zone_data: None
+) -> None:
+    span(store, "sleep", AT - 3 * HOUR, AT - 2 * HOUR, "Asia/Kolkata", nap=True)
+    eat(store, "wheat", hours_ago=1)
+    report = quality_reading(store, AT).input_report
+    assert all(m.reason != "tz_unreadable" for m in report.missing)
+    assert report.confidence == 1.0
 
 
 def test_late_night_fades_as_sleep_loss(store: Store) -> None:
