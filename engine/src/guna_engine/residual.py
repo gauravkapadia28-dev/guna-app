@@ -25,6 +25,7 @@ from .items import fade_of, item_from_record
 from .measures import STATES, Catalogue, Measure, load_measures
 from .option_sets import Member, find_compensator, measure_member
 from .rules import RuleSet, load_rules
+from .settings import apply_source_preference, source_preference
 from .store import Entry, OfferedSet, StoreView
 
 #: How long a logged measure and an offered set are looked back on (ours).
@@ -143,6 +144,7 @@ def _dosha_warnings(
     catalogue: Catalogue,
     rules: RuleSet,
     held_out: Collection[str],
+    preference: str,
 ) -> tuple[list[SetWarning], list[str]]:
     """``(warnings, compensators still to come)``."""
     measures = {m.id: m for m in catalogue.measures}
@@ -185,7 +187,7 @@ def _dosha_warnings(
             fix = find_compensator(
                 dosha,
                 members,
-                _candidates(catalogue, state),
+                apply_source_preference(_candidates(catalogue, state), preference),
                 rules,
                 season,
                 held_out={*held_out, *latest},
@@ -268,7 +270,9 @@ def check(
     logs = [e for e in week if e.occurred_end > now - WINDOW]
     sets = [s for s in view.offered_sets() if now - WINDOW <= s.offered_at <= now]
     done = {i: e for i, e in _latest(logs).items() if _done(e)}
-    warnings, pending = _dosha_warnings(now, done, logs, sets, catalogue, rules, _held_out(view))
+    warnings, pending = _dosha_warnings(
+        now, done, logs, sets, catalogue, rules, _held_out(view), source_preference(view)
+    )
     warnings += _dependency_warnings(now, logs, sets, catalogue)
 
     measures = {m.id: m for m in catalogue.measures}

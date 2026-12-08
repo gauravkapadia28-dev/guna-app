@@ -36,6 +36,8 @@ import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
 import app.guna.tracker.settings.SettingsScreen
 import app.guna.tracker.settings.SettingsViewModel
+import app.guna.tracker.settings.SourcePreferenceSection
+import app.guna.tracker.settings.SourcePreferenceViewModel
 
 sealed interface Screen {
     data object Home : Screen
@@ -133,6 +135,20 @@ fun AppScreen(explainHealth: Boolean = false) {
                                 initializer { SettingsViewModel(app.engine) }
                             },
                         ),
+                        sources = {
+                            SourcePreferenceSection(
+                                model = viewModel(
+                                    viewModelStoreOwner = top,
+                                    factory = viewModelFactory {
+                                        initializer {
+                                            SourcePreferenceViewModel(app.engine) {
+                                                app.startup.await() is StartupState.Ready
+                                            }
+                                        }
+                                    },
+                                ),
+                            )
+                        },
                     ) {
                         BackupSection(
                             model = viewModel(
