@@ -90,10 +90,16 @@ def test_schema_is_object_with_title_and_dollar_schema(schema_file: Path) -> Non
 @pytest.mark.parametrize("packaged", PACKAGED_FILES, ids=lambda p: p.name)
 def test_packaged_copy_matches_one_original(packaged: Path) -> None:
     matches = [path for path in DATA_DIR.rglob(packaged.name) if path.is_file()]
-    assert len(matches) == 1, f"{packaged.name} must exist exactly once under data/, found {len(matches)}"
-    assert matches[0].read_bytes() == packaged.read_bytes(), f"{packaged.name} differs from {matches[0]}"
+    assert len(matches) == 1, (
+        f"{packaged.name} must exist exactly once under data/, found {len(matches)}"
+    )
+    assert matches[0].read_bytes() == packaged.read_bytes(), (
+        f"{packaged.name} differs from {matches[0]}"
+    )
 
 
 def test_schema_exceptions_name_existing_classical_files() -> None:
     for name in SCHEMA_EXCEPTIONS:
-        assert (DATA_DIR / "classical" / name).is_file(), f"exception {name} is not in data/classical/"
+        assert (DATA_DIR / "classical" / name).is_file(), (
+            f"exception {name} is not in data/classical/"
+        )
