@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Season calendar (Caraka Saṃhitā, Sūtrasthāna 6.4; ADR-007)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "source",
+    "halves",
+    "default_start_mapping",
+    "default_start_note",
+    "seasons",
+    "sandhi_days",
+    "sandhi_source",
+    "sandhi_mapping"
+  ],
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "halves": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "iast", "english", "mapping"],
+        "properties": {
+          "id": {"enum": ["adana", "visarga"]},
+          "iast": {"type": "string"},
+          "english": {"type": "string"},
+          "mapping": {"enum": ["classical", "ours"]}
+        }
+      }
+    },
+    "default_start_mapping": {"const": "ours"},
+    "default_start_note": {"type": "string", "minLength": 1},
+    "seasons": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "iast", "english", "half", "months", "default_start"],
+        "properties": {
+          "id": {"enum": ["shishira", "vasanta", "grishma", "varsha", "sharad", "hemanta"]},
+          "iast": {"type": "string"},
+          "english": {"type": "string"},
+          "half": {"enum": ["adana", "visarga"]},
+          "months": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "string"}
+          },
+          "default_start": {
+            "type": "string",
+            "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+          }
+        }
+      }
+    },
+    "sandhi_days": {"type": "integer", "minimum": 1, "maximum": 15},
+    "sandhi_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "verse"],
+      "properties": {
+        "text": {"type": "string"},
+        "verse": {"type": "string"},
+        "checked_against": {"type": "string"}
+      }
+    },
+    "sandhi_mapping": {"enum": ["classical", "ours"]}
+  }
+}

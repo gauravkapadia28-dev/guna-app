@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "Caraka Saṃhitā, Sūtrasthāna 6.4 (six seasons in two halves); months per the commentary table on carakasamhitaonline.com (Tasyashiteeya Adhyaya)",
+  "halves": [
+    {"id": "adana", "iast": "ādāna", "english": "the half of the year that draws strength away", "mapping": "classical"},
+    {"id": "visarga", "iast": "visarga", "english": "the half of the year that gives strength back", "mapping": "classical"}
+  ],
+  "default_start_mapping": "ours",
+  "default_start_note": "sidereal solar months, two to a season; the texts name lunar months",
+  "seasons": [
+    {"id": "shishira", "iast": "śiśira", "english": "late winter", "half": "adana", "months": ["Māgha", "Phālguna"], "default_start": "01-14"},
+    {"id": "vasanta", "iast": "vasanta", "english": "spring", "half": "adana", "months": ["Caitra", "Vaiśākha"], "default_start": "03-14"},
+    {"id": "grishma", "iast": "grīṣma", "english": "summer", "half": "adana", "months": ["Jyeṣṭha", "Āṣāḍha"], "default_start": "05-15"},
+    {"id": "varsha", "iast": "varṣā", "english": "the rains", "half": "visarga", "months": ["Śrāvaṇa", "Bhādrapada"], "default_start": "07-16"},
+    {"id": "sharad", "iast": "śarad", "english": "autumn", "half": "visarga", "months": ["Āśvina", "Kārttika"], "default_start": "09-17"},
+    {"id": "hemanta", "iast": "hemanta", "english": "early winter", "half": "visarga", "months": ["Mārgaśīrṣa", "Pauṣa"], "default_start": "11-16"}
+  ],
+  "sandhi_days": 7,
+  "sandhi_source": {"text": "Aṣṭāṅga Hṛdaya, Sūtrasthāna", "verse": "3.58"},
+  "sandhi_mapping": "classical"
+}
