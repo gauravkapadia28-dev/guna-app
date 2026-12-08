@@ -139,7 +139,7 @@ def test_season_for_reads_the_local_day(store):
     assert season_for(store, now, "UTC") == "grishma"
     assert season_for(store, now, "Pacific/Auckland") == "varsha"
     with pytest.raises(ValueError, match="aware"):
-        season_for(store, datetime(2031, 7, 15), "UTC")  # noqa: DTZ001
+        season_for(store, now.replace(tzinfo=None), "UTC")
 
 
 def test_abhyanga_is_offered_in_hemanta_and_not_in_sharad(store):
