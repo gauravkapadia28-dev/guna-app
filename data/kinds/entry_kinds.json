@@ -690,6 +690,27 @@
       ]
     },
     {
+      "id": "season_mark",
+      "label": "Season started",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "season",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "shishira",
+            "vasanta",
+            "grishma",
+            "varsha",
+            "sharad",
+            "hemanta"
+          ]
+        }
+      ]
+    },
+    {
       "id": "stay",
       "label": "Away (land type)",
       "drafts_from": [],
