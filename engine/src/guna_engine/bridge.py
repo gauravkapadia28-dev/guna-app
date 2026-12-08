@@ -26,6 +26,7 @@ from . import (
     food,
     pack,
     residual,
+    settings,
 )
 from .analysis import ledger as analysis_ledger
 from .analysis import rotation, runner
@@ -542,6 +543,26 @@ def _analysis_forecast_today(args: Args) -> Any:
             for f in found
         ]
     }
+
+
+# -- settings ops -----------------------------------------------------------------
+
+
+@op("settings.get")
+def _settings_get(args: Args) -> Any:
+    return {
+        "source_preference": settings.source_preference(_store()),
+        "source_preference_options": [
+            {"value": value, "label": label} for value, label in settings.SOURCE_PREFERENCES.items()
+        ],
+        "source_preference_help": settings.SOURCE_PREFERENCE_HELP,
+    }
+
+
+@op("settings.set")
+def _settings_set(args: Args) -> Any:
+    settings.set_source_preference(_store(), _need(args, "source_preference", str, "a string"))
+    return _settings_get({})
 
 
 # -- menu ops ---------------------------------------------------------------------

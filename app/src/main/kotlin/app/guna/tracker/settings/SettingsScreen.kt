@@ -42,7 +42,11 @@ private const val MAX_PACK_BYTES = 5 * 1024 * 1024
 private val PACK_TYPES = arrayOf("application/json", "application/octet-stream", "text/plain")
 
 @Composable
-fun SettingsScreen(model: SettingsViewModel, backup: @Composable () -> Unit = {}) {
+fun SettingsScreen(
+    model: SettingsViewModel,
+    sources: @Composable () -> Unit = {},
+    backup: @Composable () -> Unit = {},
+) {
     val resolver = LocalContext.current.applicationContext.contentResolver
     val state by model.state.collectAsState()
     // Plain `remember`, so a passphrase never goes into saved instance state.
@@ -73,6 +77,8 @@ fun SettingsScreen(model: SettingsViewModel, backup: @Composable () -> Unit = {}
         Text("Settings", style = MaterialTheme.typography.titleLarge)
         state.message?.let { Text(it) }
         if (noPicker) Text("This phone has no file picker.")
+
+        sources()
 
         Text("Personal pack", style = MaterialTheme.typography.titleMedium)
         Text("Reads the file you pick into the app. No copy of the file is kept.")

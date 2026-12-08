@@ -70,3 +70,8 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 ## Menus
 
 - `menu.warnings` `{now?}`: what the measures logged in the last 24 hours leave pushing the wrong way (`residual.md`). Returns `{warnings: [{kind, text, measure_ids, dosha, set_id, fix_id}], watches: [{measure_id, english, gate, since, until}], input_report}`. `kind` is `compensator_skipped`, `uncompensated` or `dependency_skipped`; `dosha`, `set_id` and `fix_id` may be `null`. `text` is ready to show. Nothing is stored and nothing is notified: the app asks when it is opened (hard rule 3).
+
+## Settings
+
+- `settings.get` `{}`: `{source_preference, source_preference_options: [{value, label}], source_preference_help}`. The default is `both_by_data`.
+- `settings.set` `{source_preference}`: saves the choice and returns the same as `settings.get`.

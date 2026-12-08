@@ -34,6 +34,7 @@ from .items import EATEN, Item, action_profile, item_from_record
 from .measures import OFFERABLE_GATES, SEASONS, STATES, Catalogue, Measure, load_measures
 from .quality_ledger import project
 from .rules import RuleSet, load_rules
+from .settings import DEFAULT_SOURCE_PREFERENCE, apply_source_preference
 from .store import Store
 
 ROLES = ("anchor", "support", "compensator")
@@ -308,6 +309,7 @@ def build_set(
     items: Sequence[Item] = (),
     dependencies: Sequence[Dependency] = (),
     held_out: Collection[str] = (),
+    preference: str = DEFAULT_SOURCE_PREFERENCE,
     catalogue: Catalogue | None = None,
     rules: RuleSet | None = None,
 ) -> OptionSet:
@@ -317,6 +319,8 @@ def build_set(
     ``items``. A measure the gates don't allow in this state, one held out for a running
     comparison (ADR-004 §2) or one a season rule says to avoid is refused with
     ``ValueError``. A rise with no fitting compensator leaves the set ``weakened``.
+    ``preference`` is the source preference (#116): it orders the compensators tried, and
+    ``classical_only`` also refuses a named member without a classical source.
     Key signals: the members' profiles; ``confidence`` is the share of members whose
     direction is known, and ``basis`` is always ``prior``.
     """
@@ -350,12 +354,14 @@ def build_set(
             members.append(Member(item.id, item.english, role, None, effects, known))
         else:
             raise ValueError(f"unknown item {item_id!r}")
+        if not apply_source_preference([measures.get(item_id) or extra[item_id]], preference):
+            raise ValueError(f"{item_id} has no classical source")
 
     for dosha in ("vata", "pitta", "kapha"):
         raised = any(dosha in m.raises() for m in members)
         answered = any(dosha in m.lowers() for m in members)
         if raised and not answered:
-            candidates = catalogue.offered_for(state)
+            candidates = apply_source_preference(catalogue.offered_for(state), preference)
             found = find_compensator(
                 dosha, members, candidates, rules, season, conditions, held_out
             )
