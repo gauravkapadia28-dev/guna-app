@@ -12,6 +12,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 
 from __future__ import annotations
 
+import math
 import random
 import re
 import secrets
@@ -203,6 +204,33 @@ def _check_outcomes(raw: Any) -> tuple[Outcome, ...]:
     if len({(o.kind, o.field, o.agg) for o in outcomes}) != len(outcomes):
         raise SpecError("outcomes", "an outcome is listed twice")
     return outcomes
+
+
+def washout_from_tau(tau_hours: float | None, unit_type: str) -> dict[str, Any]:
+    """Three τ leaves about 5% of an effect (ours). ADR-006 §6; defaults from ADR-004 §2.
+
+    A prior never sets a washout (ADR-005 §5): pass only a learned τ.
+    """
+    if unit_type not in ("half_day", "day", "block"):
+        raise SpecError("unit", "unit is half_day, day, or a block of 2 to 7 days")
+    if tau_hours is None:
+        return {
+            "hours": 24 if unit_type == "block" else 0,
+            "basis": "default",
+            "tau_hours": None,
+        }
+    if (
+        isinstance(tau_hours, bool)
+        or not isinstance(tau_hours, int | float)
+        or not math.isfinite(tau_hours)
+        or tau_hours <= 0
+    ):
+        raise ValueError("tau_hours must be a positive number")
+    return {
+        "hours": min(MAX_WASHOUT_HOURS, math.ceil(3 * tau_hours)),
+        "basis": "learned",
+        "tau_hours": tau_hours,
+    }
 
 
 def validate_spec(raw: dict[str, Any], catalogue: Mapping[str, MeasureRef]) -> ComparisonSpec:
