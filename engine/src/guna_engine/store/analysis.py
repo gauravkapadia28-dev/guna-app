@@ -100,7 +100,11 @@ class Forecast:
 
 @dataclass(frozen=True)
 class ForecastScore:
-    """One scoring of a forecast. ``stale``: made by another engine version."""
+    """One scoring of a forecast. ``stale``: made by another engine version.
+
+    A withdrawal is a row with ``observed`` None: the outcome behind an earlier score is
+    no longer known (hard rule 4). Its ``log_score`` is a filler and means nothing.
+    """
 
     forecast_id: str
     observed: Any
@@ -111,6 +115,11 @@ class ForecastScore:
     engine_version: str
     computed_at: datetime
     stale: bool
+
+    @property
+    def withdrawn(self) -> bool:
+        """Whether this row withdraws the forecast's score."""
+        return self.observed is None
 
 
 @dataclass(frozen=True)
@@ -483,7 +492,7 @@ class AnalysisWrites:
         )
 
     def latest_score(self, forecast_id: str) -> ForecastScore | None:
-        """The newest score of a forecast, or None if it has not been scored."""
+        """The newest score row of a forecast, a withdrawal included, or None."""
         row = self._conn.execute(
             f"SELECT {_SCORE} FROM forecast_scores WHERE forecast_id = ?"
             " ORDER BY row_id DESC LIMIT 1",
@@ -492,12 +501,24 @@ class AnalysisWrites:
         return None if row is None else _score(row)
 
     def latest_scores(self) -> dict[str, ForecastScore]:
-        """The newest score of every scored forecast, by ``forecast_id``."""
+        """The newest score of every scored forecast, by ``forecast_id``.
+
+        A forecast whose newest row is a withdrawal has no score and is left out.
+        """
         rows = self._conn.execute(
             f"SELECT {_SCORE} FROM forecast_scores WHERE row_id IN"
             " (SELECT MAX(row_id) FROM forecast_scores GROUP BY forecast_id)"
         )
-        return {r[0]: _score(r) for r in rows}
+        scores = {r[0]: _score(r) for r in rows}
+        return {key: score for key, score in scores.items() if not score.withdrawn}
+
+    def stale_score_ids(self) -> set[str]:
+        """Forecasts whose newest score row, a withdrawal included, is stale."""
+        rows = self._conn.execute(
+            "SELECT forecast_id FROM forecast_scores WHERE stale = 1 AND row_id IN"
+            " (SELECT MAX(row_id) FROM forecast_scores GROUP BY forecast_id)"
+        )
+        return {r[0] for r in rows}
 
     def put_sitting_result(
         self,

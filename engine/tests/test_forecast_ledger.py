@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from guna_engine.analysis import ledger
+from guna_engine.analysis import ledger, rotation
 from guna_engine.analysis.methods import (
     CLIMATOLOGY,
     PERSISTENCE,
@@ -347,6 +347,33 @@ def test_scoring_and_rescoring_after_an_edit(store, clock):
     latest = store.latest_score(made.forecast_id)
     assert latest.observed == -1.0
     assert latest.crps is not None and latest.pit is not None
+
+
+def test_a_retracted_outcome_withdraws_the_score(store, clock):
+    at = origin(2)
+    clock.now = at + H
+    ledger.make_forecasts(store, at)
+    made = climatology_mood(store, at)
+    clock.now = origin(3) + 8 * H
+    outcome = mood(store, 3, 2)
+    clock.now = origin(4) + H
+    ledger.score_due(store, clock.now)
+    key = (made.method, made.method_version)
+    assert (at, "prospective") in rotation.scored_series(store, "mood.next_day")[key]
+
+    clock.now += H
+    store.retract(outcome)
+    assert ledger.score_due(store, clock.now) >= 1
+    assert key not in rotation.scored_series(store, "mood.next_day")
+    assert made.forecast_id not in store.latest_scores()
+    assert store.latest_score(made.forecast_id).withdrawn
+    assert [o for o, _ in scores_of(store, made.forecast_id)] == ["2.0", "null"]
+    assert ledger.score_due(store, clock.now) == 0  # withdrawn once
+
+    clock.now += H
+    mood(store, 3, 1)  # an outcome is known again
+    assert ledger.score_due(store, clock.now) >= 1
+    assert store.latest_scores()[made.forecast_id].observed == 1.0
 
 
 def test_categorical_forecasts_get_a_log_score_only(store, clock):

@@ -6,7 +6,8 @@
   Forecasts are frozen (hard rule 4); a repeat call skips what already exists.
 - ``score_due`` scores forecasts whose window has ended, against the current view, so
   corrections count. A changed observation adds a new score row; old rows stay. A
-  window with nothing known stays unscored, never scored as a miss (ADR-003).
+  window with nothing known stays unscored, never scored as a miss (ADR-003). If a
+  scored window loses its outcome, a withdrawal row takes the score out of use.
 - ``backtest`` replays daily origins for one method with ``mode="backtest"``.
 - After the methods, ``make_forecasts`` records the ``ensemble``: the weighted mixture of
   the active methods' forecasts (``rotation.current_weights``). It is scored like any
@@ -243,8 +244,9 @@ def resolved(store: Store, now: datetime) -> list[StoredForecast]:
 def score_forecasts(store: Store, forecasts: Iterable[StoredForecast]) -> int:
     """Score each forecast that is unscored, stale or whose outcome changed.
 
-    Observations come from the current view, so corrections count. Returns the number
-    of score rows written.
+    Observations come from the current view, so corrections count. A scored forecast
+    whose outcome is no longer known gets a withdrawal row (``observed`` None); a
+    stale withdrawal is written afresh. Returns the number of score rows written.
     """
     written = 0
     with store.transaction():
@@ -254,17 +256,17 @@ def score_forecasts(store: Store, forecasts: Iterable[StoredForecast]) -> int:
             except KeyError:
                 continue
             observed, _ = observe(store, tgt, (forecast.window_start, forecast.window_end))
-            if observed is None:
-                continue
             latest = store.latest_score(forecast.forecast_id)
+            if latest is None and observed is None:
+                continue
             if latest is not None and not latest.stale and latest.observed == observed:
                 continue
-            store.put_score(
-                forecast.forecast_id,
-                observed,
-                engine_version=ENGINE_VERSION,
-                **_scores(tgt, forecast.distribution, observed),
+            values = (
+                {"log_score": 0.0}  # filler: the column is NOT NULL
+                if observed is None
+                else _scores(tgt, forecast.distribution, observed)
             )
+            store.put_score(forecast.forecast_id, observed, engine_version=ENGINE_VERSION, **values)
             written += 1
     return written
 
