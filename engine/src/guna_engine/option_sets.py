@@ -18,6 +18,10 @@ A member with neither is **unknown**: the set is never called pure on its accoun
 (ADR-003). That includes the light measures. Ca. Sū. 22.23 counts sun as lightening for
 the strong only, and strength is not recorded, so no operation is assumed for them.
 
+Across a ṛtusandhi (ADR-007 §2) a measure the incoming season newly asks for is built up
+in quarter steps (Ca. Sū. 7.37) and one only the outgoing season asks for is stepped down.
+Stepping down is **our** reading of "given up gradually".
+
 Everything here is a prior to test (hard rule 6). Standard library only (ADR-001 §3).
 """
 
@@ -30,10 +34,12 @@ from typing import Any
 
 from . import __version__
 from .coverage import InputReport, MissingInput
+from .habituation import PACE
 from .items import EATEN, Item, action_profile, item_from_record
 from .measures import OFFERABLE_GATES, SEASONS, STATES, Catalogue, Measure, load_measures
 from .quality_ledger import project
 from .rules import RuleSet, load_rules
+from .seasons import Sandhi, SeasonDay
 from .settings import DEFAULT_SOURCE_PREFERENCE, apply_source_preference
 from .store import Store
 
@@ -70,6 +76,14 @@ OPERATION_QUALITIES: Mapping[str, tuple[str, tuple[str, ...]]] = {
 }  # fmt: skip
 #: How far a projection must point along a doṣa signature to count as a push (ours).
 OPERATION_THRESHOLD = 0.5
+#: Day of the ṛtusandhi -> the share left of an outgoing season's measure; from day 7 it
+#: is not offered. The reverse of ``PACE`` (ADR-007 §2; ours).
+PACE_DOWN: Mapping[int, float] = {1: 0.75, 2: 0.5, 3: 0.5, 4: 0.25, 5: 0.25, 6: 0.25}
+_STEP_TEXT: Mapping[float, str] = {
+    0.25: "a quarter of the usual",
+    0.5: "half of the usual",
+    0.75: "three quarters of the usual",
+}
 
 
 @dataclass(frozen=True)
@@ -94,6 +108,10 @@ class Member:
     known: bool
     when: str | None = None
     watch_days: int | None = None
+    #: The share of the usual to aim for across a ṛtusandhi; None when it isn't paced.
+    step: float | None = None
+    #: ``step`` as the menu words it.
+    step_text: str | None = None
 
     def raises(self) -> set[str]:
         """The doṣas this member raises."""
@@ -153,6 +171,9 @@ class OptionSet:
     dependencies: tuple[Dependency, ...]
     purity: Purity
     input_report: InputReport
+    #: "calendar" or "mark" when the season came from ``seasons.season_on``.
+    season_source: str | None = None
+    sandhi: Sandhi | None = None
 
     @property
     def anchor(self) -> Member:
@@ -219,8 +240,34 @@ def _avoided(measure: Measure, season: str) -> bool:
     )
 
 
-def measure_member(measure: Measure, role: str, rules: RuleSet | None) -> Member:
-    """A catalogue measure as a member of a set."""
+def _asked(measure: Measure, season: str) -> bool:
+    return any(
+        rule["rule"] == "do" and season in rule["seasons"]
+        for rule in measure.data.get("season_rules", ())
+    )
+
+
+def _share(measure: Measure, sandhi: Sandhi | None) -> float:
+    """The share of the usual to offer (ADR-007 §2): 1 is unchanged, 0 is not offered.
+
+    ``avoid`` rules are not paced; ``_avoided`` applies them to the season of the day.
+    """
+    if sandhi is None:
+        return 1.0
+    incoming, outgoing = _asked(measure, sandhi.incoming), _asked(measure, sandhi.outgoing)
+    if incoming and not outgoing:
+        return PACE.get(sandhi.day, 1.0)
+    if outgoing and not incoming:
+        return PACE_DOWN.get(sandhi.day, 0.0)
+    return 1.0
+
+
+def measure_member(
+    measure: Measure, role: str, rules: RuleSet | None, sandhi: Sandhi | None = None
+) -> Member:
+    """A catalogue measure as a member of a set, paced if ``sandhi`` calls for it."""
+    share = _share(measure, sandhi)
+    step = share if 0 < share < 1 else None
     effects, known = item_effects(item_from_record(measure.item), rules)
     return Member(
         id=measure.id,
@@ -231,6 +278,8 @@ def measure_member(measure: Measure, role: str, rules: RuleSet | None) -> Member
         known=known,
         when=measure.data.get("when"),
         watch_days=measure.data.get("watch_days"),
+        step=step,
+        step_text=None if step is None else _STEP_TEXT[step],
     )
 
 
@@ -275,11 +324,13 @@ def find_compensator(
     season: str | None = None,
     conditions: Collection[str] = (),
     held_out: Collection[str] = (),
+    sandhi: Sandhi | None = None,
 ) -> Member | None:
     """The first G0 candidate, in order, that lowers ``dosha`` and adds no new problem.
 
     A G1 measure is never added on the engine's own account, nor one whose extra
-    condition isn't known to hold, nor one a season rule might forbid.
+    condition isn't known to hold, nor one a season rule might forbid, nor one stepped
+    down to nothing in a ṛtusandhi.
     """
     taken = {m.id for m in members}
     lowered = {d for m in members for d in m.lowers()}
@@ -293,7 +344,9 @@ def find_compensator(
             continue
         if season is not None and _avoided(measure, season):
             continue
-        member = measure_member(measure, "compensator", rules)
+        if _share(measure, sandhi) == 0:
+            continue
+        member = measure_member(measure, "compensator", rules, sandhi)
         if dosha in member.lowers() and member.raises() <= lowered:
             return member
     return None
@@ -305,6 +358,7 @@ def build_set(
     *,
     state: str,
     season: str | None = None,
+    season_day: SeasonDay | None = None,
     conditions: Collection[str] = (),
     items: Sequence[Item] = (),
     dependencies: Sequence[Dependency] = (),
@@ -318,7 +372,12 @@ def build_set(
     ``anchor`` and ``supports`` are catalogue measure ids, or ids of food and drink
     ``items``. A measure the gates don't allow in this state, one held out for a running
     comparison (ADR-004 §2) or one a season rule says to avoid is refused with
-    ``ValueError``. A rise with no fitting compensator leaves the set ``weakened``.
+    ``ValueError``.
+
+    ``season_day`` (``seasons.season_on``) gives the season and, in a ṛtusandhi, the pace
+    (ADR-007 §2): paced members carry ``step``, and one stepped down to nothing is refused.
+    A bare ``season`` is never paced. The set records where the season's start came from,
+    the default calendar being a prior (ADR-003). A rise with no fitting compensator leaves the set ``weakened``.
     ``preference`` is the source preference (#116): it orders the compensators tried, and
     ``classical_only`` also refuses a named member without a classical source.
     Key signals: the members' profiles; ``confidence`` is the share of members whose
@@ -326,6 +385,11 @@ def build_set(
     """
     if state not in STATES:
         raise ValueError(f"unknown state {state!r}")
+    if season_day is not None:
+        if season not in (None, season_day.season):
+            raise ValueError(f"season {season!r} is not that of season_day")
+        season = season_day.season
+    sandhi = None if season_day is None else season_day.sandhi
     if season is not None and season not in SEASONS:
         raise ValueError(f"unknown season {season!r}")
     catalogue = catalogue or load_measures()
@@ -345,7 +409,9 @@ def build_set(
                 raise ValueError(f"{item_id} is not offered in the state {state}")
             if season is not None and _avoided(measure, season):
                 raise ValueError(f"{item_id} is to be avoided in {season}")
-            members.append(measure_member(measure, role, rules))
+            if _share(measure, sandhi) == 0:
+                raise ValueError(f"{item_id} has been stepped down for the season change")
+            members.append(measure_member(measure, role, rules, sandhi))
         elif item := extra.get(item_id):
             # Only food and drink: anything else needs a gate, which only the catalogue has.
             if item.item_class not in EATEN:
@@ -363,7 +429,7 @@ def build_set(
         if raised and not answered:
             candidates = apply_source_preference(catalogue.offered_for(state), preference)
             found = find_compensator(
-                dosha, members, candidates, rules, season, conditions, held_out
+                dosha, members, candidates, rules, season, conditions, held_out, sandhi
             )
             if found:
                 members.append(found)
@@ -382,8 +448,18 @@ def build_set(
     missing = [MissingInput(f"profile:{i}", "no_data", 0.0) for i in purity.unknown]
     if season is None and any(measures[i].data.get("season_rules") for i in ids if i in measures):
         missing.append(MissingInput("season", "not_logged", 0.0))
-    report = InputReport([], missing, 1 - len(purity.unknown) / len(members), "prior")
-    return OptionSet(state, season, tuple(members), (*standing, *dependencies), purity, report)
+    used = [] if season_day is None else list(season_day.input_report.used)
+    report = InputReport(used, missing, 1 - len(purity.unknown) / len(members), "prior")
+    return OptionSet(
+        state,
+        season,
+        tuple(members),
+        (*standing, *dependencies),
+        purity,
+        report,
+        season_source=None if season_day is None else season_day.source,
+        sandhi=sandhi,
+    )
 
 
 def offer(store: Store, option_set: OptionSet) -> str:
