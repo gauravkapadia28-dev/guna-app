@@ -1,0 +1,318 @@
+"""What is left of an offered set once things are logged (#113).
+
+The check reads ``measure_log`` entries of the last 24 hours, done or not done, whether or
+not they came from an offered set. Nothing is stored: it is recomputed from the entries as
+they now stand, so an edit to the past changes the answer (hard rule 4).
+
+A doṣa is **up** when something done raises it and nothing done lowers it. For a measure
+taken from a set, the warning waits while the set's compensator is simply not logged: an
+absent entry is not a skip (ADR-003). Logged as not done, it is. A self-started measure
+has no planned partner, so it warns at once, saying only that nothing *logged* lowers it.
+
+The windows are ours. Doṣa directions come from ``option_sets``: priors to test (hard rule
+6). Standard library only (ADR-001 §3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection, Sequence
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from typing import Any
+
+from .coverage import InputReport, MissingInput, UsedInput
+from .items import fade_of, item_from_record
+from .measures import STATES, Catalogue, Measure, load_measures
+from .option_sets import Member, find_compensator, measure_member
+from .rules import RuleSet, load_rules
+from .store import Entry, OfferedSet, StoreView
+
+#: How long a logged measure and an offered set are looked back on (ours).
+WINDOW = timedelta(hours=24)
+#: The watch a gated measure opens (hard rule 5).
+WATCH = timedelta(days=7)
+WATCHED_GATES = ("G1", "G2", "G3")
+
+
+@dataclass(frozen=True)
+class SetWarning:
+    """One thing now pushing the wrong way, with the smallest fix or why there is none."""
+
+    kind: str  # "compensator_skipped", "uncompensated" or "dependency_skipped"
+    text: str
+    measure_ids: tuple[str, ...]
+    dosha: str | None
+    set_id: str | None
+    fix_id: str | None
+
+
+@dataclass(frozen=True)
+class Watch:
+    """The 7-day watch a gated measure opened by being done."""
+
+    measure_id: str
+    english: str
+    gate: str
+    since: datetime
+    until: datetime
+
+
+@dataclass(frozen=True)
+class Skip:
+    """A measure logged as not done, with the state of the set it was skipped from.
+
+    Skips are data for learning but not random, so the state travels with them. ``state``
+    is None when no offered set held the measure: unknown, never guessed.
+    """
+
+    measure_id: str
+    occurred_start: datetime
+    set_id: str | None
+    state: str | None
+
+
+@dataclass(frozen=True)
+class Residual:
+    """The warnings and open watches at one moment."""
+
+    warnings: tuple[SetWarning, ...]
+    watches: tuple[Watch, ...]
+    input_report: InputReport
+
+    def to_json(self) -> dict[str, Any]:
+        """A JSON-ready copy."""
+        return {
+            "warnings": [asdict(w) for w in self.warnings],
+            "watches": [
+                {**asdict(w), "since": w.since.isoformat(), "until": w.until.isoformat()}
+                for w in self.watches
+            ],
+            "input_report": self.input_report.to_json(),
+        }
+
+
+def _latest(entries: Sequence[Entry]) -> dict[str, Entry]:
+    """The newest log of each measure: a later "done" outranks an earlier "not done"."""
+    ordered = sorted(entries, key=lambda e: (e.occurred_start, e.logged_at))
+    return {e.payload["measure_id"]: e for e in ordered}
+
+
+def _since(entries: Sequence[Entry], offered: OfferedSet) -> dict[str, Entry]:
+    return _latest([e for e in entries if e.occurred_end >= offered.offered_at])
+
+
+def _done(log: Entry | None) -> bool:
+    return log is not None and log.payload["status"] == "done"
+
+
+def _skipped(log: Entry | None) -> bool:
+    return log is not None and log.payload["status"] == "not_done"
+
+
+def _faded(measure: Measure, log: Entry, now: datetime) -> bool:
+    """More than one fade time has passed: under 37% of the effect is left."""
+    hours, _ = fade_of(item_from_record(measure.item), "effect")
+    return now - log.occurred_end > timedelta(hours=hours)
+
+
+def _fix_text(fix: Member | None, faded: bool) -> str:
+    if faded:
+        return "Not worth fixing today: most of it has worn off."
+    if fix is None:
+        return "No fix fits today."
+    return f"Smallest fix: {fix.english}."
+
+
+def _held_out(view: StoreView) -> set[str]:
+    """Arms of running comparisons, which menus leave alone (ADR-004 §2)."""
+    return {arm for c in view.comparisons("active") for arm in c.spec["arms"]}
+
+
+def _candidates(catalogue: Catalogue, state: str | None) -> Sequence[Measure]:
+    if state is not None:
+        return catalogue.offered_for(state)
+    # State unknown: only what may be offered in every state.
+    return [m for m in catalogue.measures if m.offered_in >= set(STATES)]
+
+
+def _dosha_warnings(
+    now: datetime,
+    done: dict[str, Entry],
+    logs: Sequence[Entry],
+    sets: Sequence[OfferedSet],
+    catalogue: Catalogue,
+    rules: RuleSet,
+    held_out: Collection[str],
+) -> tuple[list[SetWarning], list[str]]:
+    """``(warnings, compensators still to come)``."""
+    measures = {m.id: m for m in catalogue.measures}
+    members = [measure_member(measures[i], "support", rules) for i in done if i in measures]
+    latest = _latest(logs)
+    warnings: list[SetWarning] = []
+    pending: list[str] = []
+    for dosha in ("vata", "pitta", "kapha"):
+        raisers = [m for m in members if dosha in m.raises()]
+        if not raisers or any(dosha in m.lowers() and m not in raisers for m in members):
+            continue
+        ids = {m.id for m in raisers}
+        planned: list[str] = []
+        skipped: list[str] = []
+        source: OfferedSet | None = None
+        for offered in sets:
+            parts = offered.record["members"]
+            logged = _since(logs, offered)
+            if not any(p["id"] in ids and _done(logged.get(p["id"])) for p in parts):
+                continue
+            source = offered
+            for part in parts:
+                lowers = any(
+                    e["dosha"] == dosha and e["direction"] == "lowers" for e in part["effects"]
+                )
+                if part["role"] != "compensator" or not lowers:
+                    continue
+                if _skipped(logged.get(part["id"])):
+                    skipped.append(part["id"])
+                elif part["id"] not in logged:
+                    planned.append(part["id"])
+        if planned:
+            pending += planned
+            continue
+        state = source.record["state"] if source else None
+        season = source.record["season"] if source else None
+        faded = all(_faded(measures[m.id], done[m.id], now) for m in raisers)
+        fix = None
+        if not faded:
+            fix = find_compensator(
+                dosha,
+                members,
+                _candidates(catalogue, state),
+                rules,
+                season,
+                held_out={*held_out, *latest},
+            )
+        what = ", ".join(m.english for m in raisers)
+        if skipped:
+            missed = ", ".join(measures[i].english for i in dict.fromkeys(skipped))
+            kind, lead = "compensator_skipped", f"{what}: done. {missed}: skipped."
+        else:
+            kind, lead = "uncompensated", f"{what}: done, and nothing logged lowers {dosha}."
+        text = f"{lead} {dosha.capitalize()} load up. {_fix_text(fix, faded)}"
+        warnings.append(
+            SetWarning(
+                kind,
+                text,
+                tuple(m.id for m in raisers),
+                dosha,
+                source.set_id if source else None,
+                fix.id if fix else None,
+            )
+        )
+    return warnings, list(dict.fromkeys(pending))
+
+
+def _dependency_warnings(
+    now: datetime, logs: Sequence[Entry], sets: Sequence[OfferedSet], catalogue: Catalogue
+) -> list[SetWarning]:
+    measures = {m.id: m for m in catalogue.measures}
+    found: dict[tuple[str, str], SetWarning] = {}
+    for offered in sets:
+        logged = _since(logs, offered)
+        for dependency in offered.record["dependencies"]:
+            of, needs = dependency["of"], dependency["needs"]
+            if not _done(logged.get(of)) or not _skipped(logged.get(needs)):
+                continue
+            faded = _faded(measures[of], logged[of], now)
+            fix = None if faded else needs
+            tail = (
+                "Not worth fixing today: most of it has worn off."
+                if faded
+                else f"Smallest fix: {dependency['note']}."
+            )
+            text = (
+                f"{measures[of].english}: done, but what goes with it was skipped "
+                f"({dependency['note']}), so it may not hold. {tail}"
+            )
+            found[(of, needs)] = SetWarning(
+                "dependency_skipped", text, (of,), None, offered.set_id, fix
+            )
+    return list(found.values())
+
+
+def _watches(logs: Sequence[Entry], catalogue: Catalogue) -> tuple[Watch, ...]:
+    measures = {m.id: m for m in catalogue.measures}
+    newest: dict[str, Entry] = {}
+    for log in sorted(logs, key=lambda e: e.occurred_start):
+        measure = measures.get(log.payload["measure_id"])
+        if measure and measure.gate in WATCHED_GATES and _done(log):
+            newest[measure.id] = log
+    return tuple(
+        Watch(i, measures[i].english, measures[i].gate, e.occurred_start, e.occurred_end + WATCH)
+        for i, e in newest.items()
+    )
+
+
+def check(
+    view: StoreView,
+    now: datetime,
+    catalogue: Catalogue | None = None,
+    rules: RuleSet | None = None,
+) -> Residual:
+    """Warnings and watches at ``now``. A balanced day gives no warnings.
+
+    Key signal: ``measure_log``. With none, there is nothing to warn about and the report
+    says so; ``confidence`` is the share of done measures whose direction is known.
+    """
+    catalogue = catalogue or load_measures()
+    rules = rules or load_rules("rules_dosha_mapping")
+    week = [e for e in view.current("measure_log", now - WATCH, now) if e.occurred_start <= now]
+    logs = [e for e in week if e.occurred_end > now - WINDOW]
+    sets = [s for s in view.offered_sets() if now - WINDOW <= s.offered_at <= now]
+    done = {i: e for i, e in _latest(logs).items() if _done(e)}
+    warnings, pending = _dosha_warnings(now, done, logs, sets, catalogue, rules, _held_out(view))
+    warnings += _dependency_warnings(now, logs, sets, catalogue)
+
+    measures = {m.id: m for m in catalogue.measures}
+    unknown = [
+        i
+        for i in done
+        if i not in measures or not measure_member(measures[i], "support", rules).known
+    ]
+    missing = [MissingInput(f"profile:{i}", "no_data", 0.0) for i in unknown]
+    missing += [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in pending]
+    used = []
+    if logs:
+        used.append(UsedInput("measure_log", sorted({e.source for e in logs}), 0.0))
+    else:
+        missing.append(MissingInput("measure_log", "not_logged", WINDOW / timedelta(hours=1)))
+    confidence = 1 - len(unknown) / len(done) if done else 0.0
+    report = InputReport(used, missing, confidence, "data" if logs else "prior")
+    return Residual(tuple(warnings), _watches(week, catalogue), report)
+
+
+def skip_records(view: StoreView, start: datetime, end: datetime) -> list[Skip]:
+    """Every "not done" between the two moments, with the state it was skipped in."""
+    sets = view.offered_sets()
+    found: list[Skip] = []
+    for log in view.current("measure_log", start, end):
+        if not _skipped(log):
+            continue
+        measure_id = log.payload["measure_id"]
+        held = [
+            s
+            for s in sets
+            if s.offered_at <= log.occurred_end < s.offered_at + WINDOW
+            and (
+                any(p["id"] == measure_id for p in s.record["members"])
+                or any(d["needs"] == measure_id for d in s.record["dependencies"])
+            )
+        ]
+        offered = held[-1] if held else None
+        found.append(
+            Skip(
+                measure_id,
+                log.occurred_start,
+                offered.set_id if offered else None,
+                offered.record["state"] if offered else None,
+            )
+        )
+    return found

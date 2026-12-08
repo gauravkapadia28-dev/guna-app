@@ -32,7 +32,7 @@ import app.guna.tracker.entry.ONE_TAP_KINDS
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
+fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composable () -> Unit = {}) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
     when (val current = state) {
@@ -48,6 +48,7 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit) {
                 Column(Modifier.padding(top = 16.dp)) {
                     Text("Log", style = MaterialTheme.typography.headlineSmall)
                     current.message?.let { Text(it) }
+                    warnings()
                     if (current.draftCount > 0) {
                         TextButton(onClick = { open(Screen.Drafts) }) {
                             Text("Drafts (${current.draftCount})")

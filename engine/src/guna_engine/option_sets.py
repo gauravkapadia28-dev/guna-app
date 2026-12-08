@@ -218,7 +218,8 @@ def _avoided(measure: Measure, season: str) -> bool:
     )
 
 
-def _measure_member(measure: Measure, role: str, rules: RuleSet | None) -> Member:
+def measure_member(measure: Measure, role: str, rules: RuleSet | None) -> Member:
+    """A catalogue measure as a member of a set."""
     effects, known = item_effects(item_from_record(measure.item), rules)
     return Member(
         id=measure.id,
@@ -265,24 +266,23 @@ def check_purity(members: Sequence[Member]) -> Purity:
     return Purity(verdict, tuple(rises), unknown, tuple(reasons))
 
 
-def _compensator(
+def find_compensator(
     dosha: str,
     members: Sequence[Member],
-    catalogue: Catalogue,
+    candidates: Sequence[Measure],
     rules: RuleSet | None,
-    state: str,
-    season: str | None,
-    conditions: Collection[str],
-    held_out: Collection[str],
+    season: str | None = None,
+    conditions: Collection[str] = (),
+    held_out: Collection[str] = (),
 ) -> Member | None:
-    """The first G0 measure, in file order, that lowers ``dosha`` and adds no new problem.
+    """The first G0 candidate, in order, that lowers ``dosha`` and adds no new problem.
 
     A G1 measure is never added on the engine's own account, nor one whose extra
     condition isn't known to hold, nor one a season rule might forbid.
     """
     taken = {m.id for m in members}
     lowered = {d for m in members for d in m.lowers()}
-    for measure in catalogue.offered_for(state):
+    for measure in candidates:
         if measure.id in taken or measure.id in held_out or measure.gate != "G0":
             continue
         if measure.data.get("when") and measure.data["when"] not in conditions:
@@ -292,7 +292,7 @@ def _compensator(
             continue
         if season is not None and _avoided(measure, season):
             continue
-        member = _measure_member(measure, "compensator", rules)
+        member = measure_member(measure, "compensator", rules)
         if dosha in member.lowers() and member.raises() <= lowered:
             return member
     return None
@@ -341,7 +341,7 @@ def build_set(
                 raise ValueError(f"{item_id} is not offered in the state {state}")
             if season is not None and _avoided(measure, season):
                 raise ValueError(f"{item_id} is to be avoided in {season}")
-            members.append(_measure_member(measure, role, rules))
+            members.append(measure_member(measure, role, rules))
         elif item := extra.get(item_id):
             # Only food and drink: anything else needs a gate, which only the catalogue has.
             if item.item_class not in EATEN:
@@ -355,8 +355,9 @@ def build_set(
         raised = any(dosha in m.raises() for m in members)
         answered = any(dosha in m.lowers() for m in members)
         if raised and not answered:
-            found = _compensator(
-                dosha, members, catalogue, rules, state, season, conditions, held_out
+            candidates = catalogue.offered_for(state)
+            found = find_compensator(
+                dosha, members, candidates, rules, season, conditions, held_out
             )
             if found:
                 members.append(found)
