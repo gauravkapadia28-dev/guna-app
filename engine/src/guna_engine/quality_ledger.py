@@ -59,6 +59,8 @@ EXPECTED_ACTIONS = ("rasa", "vipaka", "virya")
 EXCEPTION_REASONS = {"item_identity": "no_data", "item_aged": "not_logged"}
 #: Confidence factor when no food at all was logged in the report window.
 NO_FOOD_FACTOR = 0.5
+#: Confidence factor when a counted sleep's time zone can't be read (ours).
+TZ_UNREADABLE_FACTOR = 0.5
 
 
 @dataclass(frozen=True)
@@ -202,23 +204,25 @@ def _portion_weight(payload: Mapping[str, Any]) -> float:
     return weights.get(payload.get("portion", "usual"), weights["usual"])
 
 
-def _hours_awake_after(entry: Entry, local_time: str) -> float:
+def _hours_awake_after(entry: Entry, local_time: str) -> float | None:
     """Hours from ``local_time`` on the evening before the sleep to its start.
 
     A sleep starting before local noon belongs to the previous date's evening (our
-    mapping). With an unreadable time zone the hours are unknown and nothing is added.
+    mapping). With an unreadable time zone the hours are unknown: ``None``, never zero
+    (ADR-003).
     """
     try:
         zone = ZoneInfo(entry.tz)
     except (ZoneInfoNotFoundError, ValueError, OSError):
-        return 0.0
+        return None
     local = entry.occurred_start.astimezone(zone)
     evening = local.date() if local.hour >= 12 else local.date() - timedelta(days=1)
     from_ = datetime.combine(evening, time.fromisoformat(local_time), tzinfo=zone)
     return max((entry.occurred_start - from_.astimezone(UTC)) / timedelta(hours=1), 0.0)
 
 
-def _amount(amount: Mapping[str, Any], entry: Entry) -> float:
+def _amount(amount: Mapping[str, Any], entry: Entry) -> float | None:
+    """The input's amount ``w``; ``None`` when it can't be known."""
     kind = amount["type"]
     if kind == "per_entry":
         return 1.0
@@ -445,6 +449,7 @@ def quality_reading(
 
     bases: dict[tuple[str, str], str] = {}
     missing_rules: set[str] = set()
+    tz_unreadable = False
 
     def add(
         entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float], basis: str
@@ -462,8 +467,11 @@ def quality_reading(
         vector = _vector(spec["profile"])
         for entry in _counted(view, spec["kind"], at, fade):
             if _matches(spec["when"], entry.payload):
-                weight = _amount(spec["amount"], entry) * _decay(entry, at, fade)
-                add(entry, spec["id"], weight, vector, basis)
+                amount = _amount(spec["amount"], entry)
+                if amount is None:
+                    tz_unreadable = True
+                    continue
+                add(entry, spec["id"], amount * _decay(entry, at, fade), vector, basis)
                 if lacking:
                     missing_rules.add(lacking)
 
@@ -541,7 +549,11 @@ def quality_reading(
     ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
     report = _report(view, at)
     extra = [MissingInput(name, EXCEPTION_REASONS[name], 0.0) for name in sorted(lacked)]
-    report = replace(report, missing=[*report.missing, *extra])
+    confidence = report.confidence
+    if tz_unreadable:
+        extra.append(MissingInput("sleep", "tz_unreadable", 0.0))
+        confidence *= TZ_UNREADABLE_FACTOR
+    report = replace(report, missing=[*report.missing, *extra], confidence=confidence)
     return QualityReading(
         at,
         ledger,

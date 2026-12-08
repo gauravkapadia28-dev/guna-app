@@ -71,7 +71,8 @@ second negative: on `cold_hot`, cold is `+` and hot is `−`.
 | `hours_awake_after` | Hours from the local time on the evening before to the sleep's start; 0 if it started earlier |
 
 For `hours_awake_after`, a sleep starting before local noon belongs to the previous
-date's evening. If the entry's time zone can't be read, nothing is added.
+date's evening. If the entry's time zone can't be read, the hours are unknown: nothing is
+added and the input report says so.
 
 ## Food resolution
 
@@ -90,6 +91,8 @@ of a dish its shares don't account for lowers confidence.
 
 Covers the six kinds over `[t − 24 h, t)`. Confidence is the profiled share of food
 weight in that window (1.0 when there is no food weight), halved when no food was logged.
+When a counted sleep's time zone can't be read, `missing` gains `sleep` with reason
+`tz_unreadable` and confidence is halved again (once, however many sleeps; ours).
 
 ## Classical and ours
 
