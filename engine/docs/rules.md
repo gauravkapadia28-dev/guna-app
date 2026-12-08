@@ -43,7 +43,7 @@ check `unknown`, never `clear`.
 
 | Input | Comes from | Available now |
 | --- | --- | --- |
-| `ingredient_tags` | Dish and item tags (#115, #124) | No |
+| `ingredient_tags` | Food entry, dish and catalogue tags (#115, #124) | Yes |
 | `ingredient_amounts` | Per-ingredient amounts | No |
 | `item_rasa`, `item_vipaka`, `item_virya`, `item_properties` | Item profiles (#124) | No |
 | `meal_guna_profile`, `meal_rasa`, `meal_dosha_push` | The meal's items through the ledger (#125) | Partly (`guna`) |
@@ -55,6 +55,33 @@ check `unknown`, never `clear`.
 | `eating_history` | Past food entries | Yes |
 | `bowel_history`, `bowel_log` | Bowel entries | Yes |
 | `exercise_log`, `sleep_log` | Exercise and sleep entries | Yes |
+
+## Checks on sittings (`guna_engine.incompatibility`, #139)
+
+`check_sittings(view)` computes the checks; `recompute(store)` stores them in
+`sitting_results`, adding a version when a sitting changes and a withdrawn one when an edit
+removes it. Nothing calls `recompute` yet.
+
+Choices that are ours:
+
+- **Sitting.** Entries whose midpoints are within 45 minutes of the one before
+  (`SITTING_WINDOW`), so grouping chains.
+- **Order unknown.** Entry-level tags don't say which of several items they belong to, and
+  overlapping part-of-day entries don't say which came first: an "after" pair that depends
+  on either is `unknown` (`meal_sequence`).
+- **Described items.** A catalogue item is fully described even when it carries no pair
+  tags (rice carries none). A name the catalogue doesn't know is undescribed unless its dish
+  declares tags or the entry's own picks cover it, so its pairs are `unknown`.
+- **Processing pairs** (heated honey) need both tags on the same item. `heated` and
+  `chilled` come from the entry's fields, so they apply to every item of that entry.
+- **Unrecorded temperature or processing** leaves `heated` or `chilled` possible, so a pair
+  that turns on it is `unknown`.
+- **Kinds from pairs.** `viruddha_regimen` reads cold after ghee; `viruddha_prohibition`
+  reads the other "after" pairs of kind `order`.
+- **`viruddha_order`** reads hunger and digestion from the sitting's first entry, and is
+  never `clear`, because urination is not logged.
+- **`viruddha_rules`** is a conflict when he ate outside with people.
+- A kind with every input but no check yet reports `kind_check` as missing.
 
 ## What the rules don't cover
 

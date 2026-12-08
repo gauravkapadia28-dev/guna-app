@@ -31,6 +31,7 @@ TIMESTAMP_COLUMNS = (
     ("method_states", "computed_at"),
     ("analysis_runs", "finished_at"),
     ("offered_sets", "offered_at"),
+    ("sitting_results", "computed_at"),
 )
 
 
@@ -122,6 +123,22 @@ class AnalysisRun:
 
 
 @dataclass(frozen=True)
+class SittingResult:
+    """One version of a sitting's incompatibility checks (#139).
+
+    ``withdrawn``: edits to the past left no sitting under this key.
+    """
+
+    sitting_key: str
+    version: int
+    result: dict[str, Any]
+    input_report: dict[str, Any]
+    engine_version: str
+    computed_at: datetime
+    withdrawn: bool
+
+
+@dataclass(frozen=True)
 class MethodState:
     """One decision about a method's state and weight for a target."""
 
@@ -157,6 +174,7 @@ _FORECAST = (
     "distribution, input_report, made_at"
 )
 _SCORE = "forecast_id, observed, log_score, crps, brier, pit, engine_version, computed_at, stale"
+_SITTING = "sitting_key, version, result, input_report, engine_version, computed_at, withdrawn"
 _STATE = "method, method_version, target, state, weight, reason, engine_version, computed_at"
 
 
@@ -205,6 +223,12 @@ def _forecast(row: tuple[Any, ...]) -> Forecast:
         distribution=json.loads(row[8]),
         input_report=json.loads(row[9]),
         made_at=parse(row[10]),
+    )
+
+
+def _sitting(row: tuple[Any, ...]) -> SittingResult:
+    return SittingResult(
+        row[0], row[1], json.loads(row[2]), json.loads(row[3]), row[4], parse(row[5]), bool(row[6])
     )
 
 
@@ -260,6 +284,26 @@ class AnalysisReads:
             if offered.set_id == set_id:
                 return offered
         raise NotFoundError(set_id)
+
+    def sitting_result_history(self, sitting_key: str) -> list[SittingResult]:
+        """Every version stored under a sitting's key, oldest first (none: empty)."""
+        sql = f"SELECT {_SITTING} FROM sitting_results WHERE sitting_key = ?"
+        args: list[Any] = [sitting_key]
+        if self._cutoff is not None:
+            sql += " AND computed_at <= ?"
+            args.append(self._cutoff)
+        return [_sitting(r) for r in self._conn.execute(sql + " ORDER BY version", args)]
+
+    def sitting_results(self) -> list[SittingResult]:
+        """The newest version of each sitting that still exists, in sitting-start order."""
+        sql = f"SELECT {_SITTING} FROM sitting_results"
+        args: list[Any] = []
+        if self._cutoff is not None:
+            sql += " WHERE computed_at <= ?"
+            args.append(self._cutoff)
+        newest = {r[0]: r for r in self._conn.execute(sql + " ORDER BY row_id", args)}
+        live = [s for s in map(_sitting, newest.values()) if not s.withdrawn]
+        return sorted(live, key=lambda s: (s.result["start"], s.sitting_key))
 
     def forecasts(
         self,
@@ -454,6 +498,34 @@ class AnalysisWrites:
             " (SELECT MAX(row_id) FROM forecast_scores GROUP BY forecast_id)"
         )
         return {r[0]: _score(r) for r in rows}
+
+    def put_sitting_result(
+        self,
+        sitting_key: str,
+        result: dict[str, Any],
+        input_report: dict[str, Any],
+        engine_version: str,
+        withdrawn: bool = False,
+    ) -> int:
+        """Append the next version of a sitting's checks and return its number."""
+        last = self._conn.execute(
+            "SELECT MAX(version) FROM sitting_results WHERE sitting_key = ?", (sitting_key,)
+        ).fetchone()[0]
+        version = 1 if last is None else last + 1
+        self._insert(
+            "sitting_results",
+            _SITTING,
+            (
+                sitting_key,
+                version,
+                _dump(result),
+                _dump(input_report),
+                engine_version,
+                fmt(self._now()),
+                int(withdrawn),
+            ),
+        )
+        return version
 
     def put_method_state(
         self,
