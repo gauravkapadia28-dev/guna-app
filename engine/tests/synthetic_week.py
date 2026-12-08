@@ -23,13 +23,17 @@ DISHES = tuple(f"Dish {n}" for n in range(1, 6))
 
 @dataclass(frozen=True)
 class Row:
-    """One entry to write. A manual range is part_of_day; an instant is exact."""
+    """One entry to write. A manual range is part_of_day; an instant is exact.
+
+    ``detected`` marks a range a band recorded and he confirmed: a confirmed draft.
+    """
 
     kind: str
     payload: dict[str, Any]
     start: datetime
     end: datetime
     passive: bool
+    detected: bool = False
 
 
 @dataclass(frozen=True)
@@ -54,7 +58,8 @@ def _manual_rows(rng: random.Random, day: datetime, number: int) -> list[Row]:
 
     asleep = at(21, 4)
     sleep = {"quality": rng.randint(1, 5), "awakenings": rng.randint(0, 4)}
-    rows = [entry("sleep", sleep, asleep, rng.randint(300, 540))]
+    woke = asleep + timedelta(minutes=rng.randint(300, 540))
+    rows = [Row("sleep", sleep, asleep, woke, passive=False, detected=True)]
     for hour in (7, 12, 19):
         food = {
             "items": rng.sample(DISHES, rng.randint(1, 2)),
@@ -126,6 +131,13 @@ def _write(store: Store, rows: list[Row], *, passive: bool, start: datetime) -> 
                 ref = f"synthetic:{row.kind}:{number}"
                 span = (row.start, row.end)
                 store.record_passive(row.kind, row.payload, span, ref, row.end, TZ)
+            elif row.detected:
+                ref = f"synthetic:{row.kind}:{number}"
+                span = (row.start, row.end)
+                _, draft = store.record_passive(
+                    row.kind, row.payload, span, ref, row.end, TZ, source="draft"
+                )
+                store.confirm_draft(draft.entry_id)
             elif row.start == row.end:
                 store.record(row.kind, row.payload, row.start, "exact", "manual", TZ)
             else:

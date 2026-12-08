@@ -122,14 +122,44 @@ def test_observe_means_known_values_and_none_when_nothing(store):
     assert report.missing[0].signal == "mood_moment"
 
 
+def detected_sleep(store, start, end, payload=None, confirm=True):
+    """A sleep a band recorded: a draft, confirmed unless told otherwise."""
+    ref = f"synthetic:sleep:{start.isoformat()}"
+    span = (start, end)
+    _, draft = store.record_passive("sleep", payload or {}, span, ref, end, "UTC", source="draft")
+    return store.confirm_draft(draft.entry_id) if confirm else draft
+
+
+def sleep_hours(store):
+    return observe(store, SLEEP_H, window_for(SLEEP_H, origin(0), UTC))[0]
+
+
 def test_sleep_hours_sum_night_segments_and_skip_naps(store):
     night = D0 + 22 * H
-    store.record("sleep", {}, (night, night + 5 * H), "part_of_day", "manual", "UTC")
-    store.record("sleep", {}, (night + 6 * H, night + 8 * H), "part_of_day", "manual", "UTC")
+    detected_sleep(store, night, night + 5 * H)
+    detected_sleep(store, night + 6 * H, night + 8 * H)
     nap = D0 + DAY + 9 * H
-    store.record("sleep", {"nap": True}, (nap, nap + H), "part_of_day", "manual", "UTC")
-    value, _ = observe(store, SLEEP_H, window_for(SLEEP_H, origin(0), UTC))
-    assert value == pytest.approx(7.0)
+    detected_sleep(store, nap, nap + H, {"nap": True})
+    assert sleep_hours(store) == pytest.approx(7.0)
+
+
+@pytest.mark.parametrize(("precision", "length"), [("within_30min", H / 2), ("part_of_day", 8 * H)])
+def test_a_manual_precision_window_is_not_a_sleep_duration(store, precision, length):
+    night = D0 + 22 * H
+    store.record("sleep", {}, (night, night + length), precision, "manual", "UTC")
+    assert sleep_hours(store) is None
+
+
+def test_an_unconfirmed_sleep_draft_observes_nothing(store):
+    detected_sleep(store, D0 + 22 * H, D0 + 29 * H, confirm=False)
+    assert sleep_hours(store) is None
+
+
+def test_a_confirmed_draft_edited_to_a_window_loses_its_duration(store):
+    night = D0 + 22 * H
+    entry = detected_sleep(store, night, night + 7 * H)
+    store.edit(entry.entry_id, {"occurred": (night, night + 8 * H), "precision": "part_of_day"})
+    assert sleep_hours(store) is None
 
 
 def test_modal_label_breaks_ties_by_latest(store):
