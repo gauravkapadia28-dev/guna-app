@@ -2,13 +2,16 @@
 
 from .analysis import (
     AnalysisRun,
+    Claim,
     Comparison,
     ComparisonUnit,
     ComparisonUnitIn,
     Forecast,
     ForecastScore,
+    KnowledgeVersion,
     MethodState,
     OfferedSet,
+    ParameterFit,
     Registration,
     SittingResult,
 )
@@ -19,6 +22,7 @@ from .store import Entry, Heartbeat, Store, StoreView
 __all__ = [
     "SCHEMA_VERSION",
     "AnalysisRun",
+    "Claim",
     "Comparison",
     "ComparisonUnit",
     "ComparisonUnitIn",
@@ -27,9 +31,11 @@ __all__ = [
     "Forecast",
     "ForecastScore",
     "Heartbeat",
+    "KnowledgeVersion",
     "MethodState",
     "NotFoundError",
     "OfferedSet",
+    "ParameterFit",
     "Registration",
     "SchemaTooNewError",
     "SittingResult",

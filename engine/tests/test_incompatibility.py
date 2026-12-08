@@ -238,7 +238,7 @@ def test_a_version_7_database_gains_the_table(tmp_path):
     raw.executescript("\n".join(MIGRATIONS[:7]) + "\nPRAGMA user_version = 7;")
     raw.close()
     store = Store(path)
-    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 8
+    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert store.sitting_results() == []
     store.close()
 

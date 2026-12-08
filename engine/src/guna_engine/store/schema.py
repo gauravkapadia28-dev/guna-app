@@ -242,7 +242,60 @@ CREATE TRIGGER sitting_results_no_delete BEFORE DELETE ON sitting_results
 BEGIN SELECT RAISE(ABORT, 'sitting_results is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8)
+# What stage-5 learning produces (ADR-006 §9): fitted parameters, the falsification ledger's
+# claims and the reference-data versions seen. The newest row per key is current. A ``prior``
+# fit may have no interval: unknown is NULL, never 0 (ADR-003).
+_V9 = """
+CREATE TABLE parameter_fits (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name            TEXT    NOT NULL,
+    scope           TEXT    NOT NULL,
+    value           REAL    NOT NULL,
+    low80           REAL,
+    high80          REAL,
+    n               INTEGER NOT NULL CHECK (n >= 0),
+    basis           TEXT    NOT NULL CHECK (basis IN ('prior', 'learned')),
+    prior           TEXT    NOT NULL,
+    input_report    TEXT    NOT NULL,
+    engine_version  TEXT    NOT NULL,
+    computed_at     TEXT    NOT NULL
+);
+CREATE INDEX parameter_fits_key ON parameter_fits (name, scope);
+CREATE TRIGGER parameter_fits_no_update BEFORE UPDATE ON parameter_fits
+BEGIN SELECT RAISE(ABORT, 'parameter_fits is append-only'); END;
+CREATE TRIGGER parameter_fits_no_delete BEFORE DELETE ON parameter_fits
+BEGIN SELECT RAISE(ABORT, 'parameter_fits is append-only'); END;
+CREATE TABLE claims (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    claim_id        TEXT    NOT NULL,
+    version         INTEGER NOT NULL CHECK (version >= 1),
+    spec            TEXT    NOT NULL,
+    state           TEXT    NOT NULL
+        CHECK (state IN ('open', 'holding', 'weakening', 'reversed', 'inconclusive')),
+    evidence        TEXT    NOT NULL,
+    engine_version  TEXT    NOT NULL,
+    computed_at     TEXT    NOT NULL,
+    UNIQUE (claim_id, version)
+);
+CREATE TRIGGER claims_no_update BEFORE UPDATE ON claims
+BEGIN SELECT RAISE(ABORT, 'claims is append-only'); END;
+CREATE TRIGGER claims_no_delete BEFORE DELETE ON claims
+BEGIN SELECT RAISE(ABORT, 'claims is append-only'); END;
+CREATE TABLE knowledge_versions (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    file           TEXT    NOT NULL,
+    version        INTEGER NOT NULL,
+    sha256         TEXT    NOT NULL,
+    first_seen_at  TEXT    NOT NULL,
+    UNIQUE (file, sha256)
+);
+CREATE TRIGGER knowledge_versions_no_update BEFORE UPDATE ON knowledge_versions
+BEGIN SELECT RAISE(ABORT, 'knowledge_versions is append-only'); END;
+CREATE TRIGGER knowledge_versions_no_delete BEFORE DELETE ON knowledge_versions
+BEGIN SELECT RAISE(ABORT, 'knowledge_versions is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 
