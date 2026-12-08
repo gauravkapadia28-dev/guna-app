@@ -73,5 +73,5 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 
 ## Settings
 
-- `settings.get` `{}`: `{source_preference, source_preference_options: [{value, label}], source_preference_help}`. The default is `both_by_data`.
-- `settings.set` `{source_preference}`: saves the choice and returns the same as `settings.get`.
+- `settings.get` `{}`: `{source_preference, source_preference_options: [{value, label}], source_preference_help, home_land, home_land_options: [{value, label}], home_land_help}`. The default source preference is `both_by_data`. `home_land` is `null` until he sets it; there is no default (ADR-003).
+- `settings.set` `{source_preference?, home_land?}`: give at least one, otherwise `invalid_args`. Each one given is saved; both are checked before either is saved, so an invalid value saves nothing. Returns the same as `settings.get`.

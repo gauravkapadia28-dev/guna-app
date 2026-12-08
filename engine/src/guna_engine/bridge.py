@@ -556,12 +556,35 @@ def _settings_get(args: Args) -> Any:
             {"value": value, "label": label} for value, label in settings.SOURCE_PREFERENCES.items()
         ],
         "source_preference_help": settings.SOURCE_PREFERENCE_HELP,
+        "home_land": settings.home_land(_store()),
+        "home_land_options": [
+            {"value": value, "label": label} for value, label in settings.LAND_TYPES.items()
+        ],
+        "home_land_help": settings.HOME_LAND_HELP,
     }
 
 
 @op("settings.set")
 def _settings_set(args: Args) -> Any:
-    settings.set_source_preference(_store(), _need(args, "source_preference", str, "a string"))
+    if "source_preference" not in args and "home_land" not in args:
+        raise _bad("give source_preference or home_land")
+    preference = (
+        _need(args, "source_preference", str, "a string") if "source_preference" in args else None
+    )
+    land = _need(args, "home_land", str, "a string") if "home_land" in args else None
+    # Check everything before saving anything, so a bad value saves nothing.
+    if preference is not None and preference not in settings.SOURCE_PREFERENCES:
+        raise _bad(
+            "source_preference must be one of " + ", ".join(settings.SOURCE_PREFERENCES),
+            "source_preference",
+        )
+    if land is not None and land not in settings.LAND_TYPES:
+        raise _bad("home_land must be one of " + ", ".join(settings.LAND_TYPES), "home_land")
+    store = _store()
+    if preference is not None:
+        settings.set_source_preference(store, preference)
+    if land is not None:
+        settings.set_home_land(store, land)
     return _settings_get({})
 
 
