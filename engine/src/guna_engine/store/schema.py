@@ -205,7 +205,27 @@ CREATE TRIGGER analysis_runs_no_delete BEFORE DELETE ON analysis_runs
 BEGIN SELECT RAISE(ABORT, 'analysis_runs is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6)
+# The incompatibility checks per sitting (#139, ADR-005 §6): derived data, but versioned
+# and never overwritten (hard rule 4). ``withdrawn`` marks a sitting that no longer exists.
+_V7 = """
+CREATE TABLE sitting_results (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sitting_key     TEXT    NOT NULL,
+    version         INTEGER NOT NULL CHECK (version >= 1),
+    result          TEXT    NOT NULL,
+    input_report    TEXT    NOT NULL,
+    engine_version  TEXT    NOT NULL,
+    computed_at     TEXT    NOT NULL,
+    withdrawn       INTEGER NOT NULL CHECK (withdrawn IN (0, 1)),
+    UNIQUE (sitting_key, version)
+);
+CREATE TRIGGER sitting_results_no_update BEFORE UPDATE ON sitting_results
+BEGIN SELECT RAISE(ABORT, 'sitting_results is append-only'); END;
+CREATE TRIGGER sitting_results_no_delete BEFORE DELETE ON sitting_results
+BEGIN SELECT RAISE(ABORT, 'sitting_results is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

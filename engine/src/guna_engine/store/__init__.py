@@ -9,6 +9,7 @@ from .analysis import (
     ForecastScore,
     MethodState,
     Registration,
+    SittingResult,
 )
 from .common import ConflictError, NotFoundError, StoreError
 from .schema import SCHEMA_VERSION, SchemaTooNewError
@@ -29,6 +30,7 @@ __all__ = [
     "NotFoundError",
     "Registration",
     "SchemaTooNewError",
+    "SittingResult",
     "Store",
     "StoreError",
     "StoreView",
