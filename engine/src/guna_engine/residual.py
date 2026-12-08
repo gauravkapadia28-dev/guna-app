@@ -9,6 +9,11 @@ taken from a set, the warning waits while the set's compensator is simply not lo
 absent entry is not a skip (ADR-003). Logged as not done, it is. A self-started measure
 has no planned partner, so it warns at once, saying only that nothing *logged* lowers it.
 
+The same check runs on food (#113, #139): an incompatible pair in a sitting of the last
+24 hours, or a kind read from the entry itself (disliked food, eating before the last
+meal was digested, eating out with people), is a warning. Pairs the texts give only as
+cautions say so. Taste clashes and ``unknown`` verdicts never warn.
+
 The windows are ours. Doṣa directions come from ``option_sets``: priors to test (hard rule
 6). Standard library only (ADR-001 §3).
 """
@@ -21,12 +26,14 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from .coverage import InputReport, MissingInput, UsedInput
+from .incompatibility import SITTING_WINDOW, check_sittings
 from .items import fade_of, item_from_record
 from .measures import STATES, Catalogue, Measure, load_measures
 from .option_sets import Member, find_compensator, measure_member
 from .rules import RuleSet, load_rules
 from .settings import apply_source_preference, source_preference
 from .store import Entry, OfferedSet, StoreView
+from .store.common import fmt
 
 #: How long a logged measure and an offered set are looked back on (ours).
 WINDOW = timedelta(hours=24)
@@ -39,7 +46,9 @@ WATCHED_GATES = ("G1", "G2", "G3")
 class SetWarning:
     """One thing now pushing the wrong way, with the smallest fix or why there is none."""
 
-    kind: str  # "compensator_skipped", "uncompensated" or "dependency_skipped"
+    #: "compensator_skipped", "uncompensated" or "dependency_skipped" for measures;
+    #: "food_pair", "food_caution" or "food_kind" for food (#139).
+    kind: str
     text: str
     measure_ids: tuple[str, ...]
     dosha: str | None
@@ -240,6 +249,59 @@ def _dependency_warnings(
     return list(found.values())
 
 
+#: Food kinds read from the entry itself, as shown (the wording is ours).
+_FOOD_KIND_TEXT = {
+    "viruddha_palatability": "A meal you didn't like. The texts count unwelcome food as "
+    "incompatible",
+    "viruddha_order": "Eaten before hungry or before the last meal was digested. The texts "
+    "count this as incompatible",
+    "viruddha_rules": "Eaten out with people. Our reading of the texts' rules of eating "
+    "counts this as incompatible",
+}
+
+
+def _words(tags: Sequence[str]) -> str:
+    return " or ".join(t.replace("_", " ") for t in tags)
+
+
+def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], list[Entry]]:
+    """Warnings from the sittings that ended in the last ``WINDOW``, and the entries read."""
+    start = now - WINDOW - SITTING_WINDOW
+    found = check_sittings(view, start=start, end=now)
+    by_id = {r.id: r for r in load_rules("rules_incompatibility").rules}
+    warnings: list[SetWarning] = []
+    entry_ids: list[str] = []
+    for _key, result, _report in found:
+        if result["end"] < fmt(now - WINDOW):
+            continue
+        entry_ids += result["entry_ids"]
+        for pair in result["pairs"]:
+            if pair["verdict"] != "conflict":
+                continue
+            rule = by_id[pair["rule_id"]]
+            first, second = (result["items"][i]["tags"] or [] for i in pair["matched"])
+            a = _words([t for t in first if t in rule.data["tags_a"]][:1])
+            b = _words([t for t in second if t in rule.data["tags_b"]][:1])
+            verse = rule.data["source"]["verse"]
+            if pair["caution_only"]:
+                kind = "food_caution"
+                what = f"{b} {a}" if rule.data["pair_kind"] == "processing" else f"{a}, {b}"
+                text = f"Caution: {what}. The texts advise care with this ({verse})."
+            else:
+                kind = "food_pair"
+                link = "then" if rule.data["relation"] == "after" else "with"
+                text = f"{a.capitalize()} {link} {b} in one sitting. The texts list this as "
+                text += f"an incompatible pair ({verse})."
+            warnings.append(SetWarning(kind, text, (), None, None, None))
+        for row in result["kinds"]:
+            if row["verdict"] == "conflict" and row["rule_id"] in _FOOD_KIND_TEXT:
+                verse = by_id[row["rule_id"]].data["source"]["verse"]
+                text = f"{_FOOD_KIND_TEXT[row['rule_id']]} ({verse})."
+                warnings.append(SetWarning("food_kind", text, (), None, None, None))
+    read = [e for e in view.current("food", start, now) if e.entry_id in entry_ids]
+    return list(dict.fromkeys(warnings)), read
+
+
 def _watches(logs: Sequence[Entry], catalogue: Catalogue) -> tuple[Watch, ...]:
     measures = {m.id: m for m in catalogue.measures}
     newest: dict[str, Entry] = {}
@@ -261,8 +323,9 @@ def check(
 ) -> Residual:
     """Warnings and watches at ``now``. A balanced day gives no warnings.
 
-    Key signal: ``measure_log``. With none, there is nothing to warn about and the report
-    says so; ``confidence`` is the share of done measures whose direction is known.
+    Key signals: ``measure_log`` and ``food``. With no measures logged the report says so,
+    though food can still warn; ``confidence`` is the share of done measures whose
+    direction is known.
     """
     catalogue = catalogue or load_measures()
     rules = rules or load_rules("rules_dosha_mapping")
@@ -274,6 +337,8 @@ def check(
         now, done, logs, sets, catalogue, rules, _held_out(view), source_preference(view)
     )
     warnings += _dependency_warnings(now, logs, sets, catalogue)
+    food_warnings, meals = _food_warnings(view, now)
+    warnings += food_warnings
 
     measures = {m.id: m for m in catalogue.measures}
     unknown = [
@@ -288,8 +353,10 @@ def check(
         used.append(UsedInput("measure_log", sorted({e.source for e in logs}), 0.0))
     else:
         missing.append(MissingInput("measure_log", "not_logged", WINDOW / timedelta(hours=1)))
+    if meals:
+        used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
     confidence = 1 - len(unknown) / len(done) if done else 0.0
-    report = InputReport(used, missing, confidence, "data" if logs else "prior")
+    report = InputReport(used, missing, confidence, "data" if logs or meals else "prior")
     return Residual(tuple(warnings), _watches(week, catalogue), report)
 
 

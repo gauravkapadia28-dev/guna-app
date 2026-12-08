@@ -20,4 +20,19 @@ our choices, as are the 24-hour window and the wording.
 `skip_records(view, start, end)` returns each "not done" with the state frozen on the
 offered set it came from, for later adjustment.
 
-Food incompatibilities are not part of this check yet: they come from #139.
+## Food (#139)
+
+The same check runs on the food logged in the last 24 hours, through
+`incompatibility.check_sittings`. Each sitting that ended in the window gives:
+
+| Verdict | Result |
+| --- | --- |
+| A pair rule in `conflict` | `food_pair`, naming the two tags that matched and the verse |
+| A caution-only pair (heated honey) in `conflict` | `food_caution` |
+| `viruddha_palatability`, `viruddha_order` or `viruddha_rules` in `conflict` | `food_kind` |
+| `unknown`, `clear`, taste clashes | Nothing |
+
+Kinds read through pairs (combination, dose, prohibition, regimen) show as their pair, not a
+second time. Attenuators never remove a warning. Food warnings carry no measure, doṣa, set or
+fix. The wording is ours, and the app's note under the warnings says they come from the
+texts and our reading, not yet checked on him (hard rule 6).

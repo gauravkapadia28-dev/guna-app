@@ -429,11 +429,16 @@ def _input_report(
 
 
 def check_sittings(
-    view: StoreView, window: timedelta = SITTING_WINDOW
+    view: StoreView,
+    window: timedelta = SITTING_WINDOW,
+    start: datetime | None = None,
+    end: datetime | None = None,
 ) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     """``(sitting key, result, input report)`` for every sitting of the view's food entries.
 
     The key is the id of the sitting's first entry. Drafts count for nothing (hard rule 3).
+    ``start`` and ``end`` keep only entries whose occurred range overlaps them; a caller
+    that wants whole sittings near ``start`` reaches back by ``window``.
     """
     rules = load_rules("rules_incompatibility")
     vocabulary = frozenset(rules.tag_vocabulary) - set(DERIVED_TAGS)
@@ -443,7 +448,7 @@ def check_sittings(
     ]
     dishes = view.profile_items("dishes")
     found = []
-    for sitting in group_sittings(view.current("food"), window):
+    for sitting in group_sittings(view.current("food", start, end), window):
         plate = _plate(sitting, dishes, catalogue, vocabulary)
         pairs = {r.id: _pair(r, sitting, plate) for r in rules.of_kind("pair")}
         result = {
