@@ -33,8 +33,8 @@ HISTORY_DAYS = 28
 class Target:
     """One outcome over one window.
 
-    ``field`` is a payload field, or ``duration_hours`` for the length of the entry's
-    occurred range. ``lo`` and ``hi`` bound a gaussian target's values (the catalogue
+    ``field`` is a payload field, or ``duration_hours`` for the length of a measured
+    interval (an ``exact`` range). ``lo`` and ``hi`` bound a gaussian target's values (the catalogue
     range), for priors and the sigma floor.
     """
 
@@ -154,6 +154,10 @@ def _reading(tgt: Target, entry: Entry) -> float | str | None:
     if any(entry.payload.get(name) for name in tgt.exclude_if):
         return None
     if tgt.field == "duration_hours":
+        # Any other range is the precision window, not a duration (ADR-003: unknown, never
+        # invented). Passive and draft intervals are stored as ``exact``.
+        if entry.precision != "exact":
+            return None
         hours = (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
         return hours if hours > 0 else None
     value = entry.payload.get(tgt.field)
