@@ -11,7 +11,7 @@ dependencies = ["numpy>=1.26", "tzdata>=2026.6"]
 
 [project.optional-dependencies]
 # cryptography is only for testing tools/decrypt_export.py; the engine never imports it.
-dev = ["pytest", "ruff", "cryptography"]
+dev = ["pytest", "ruff==0.17.6", "cryptography"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
