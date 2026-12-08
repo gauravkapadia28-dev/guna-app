@@ -173,3 +173,46 @@ def test_the_bridge_op(tmp_path):
         bridge._engine.store.close()
         bridge._engine.store = None
         bridge._engine.path = None
+
+
+def eat(store, items, at=T0 + HOUR, **fields):
+    payload = {"items": items, "portion": "usual", **fields}
+    return store.record("food", payload, at, "exact", "manual", "UTC")
+
+
+def test_an_incompatible_pair_in_a_meal_warns(store):
+    eat(store, ["Dish 1"], ingredient_tags=["fish"], temperature="room", processing=["raw"])
+    eat(store, ["Cow's milk"], at=T0 + HOUR + timedelta(minutes=10))
+    result = check(store, T0 + 2 * HOUR)
+    [warning] = [w for w in result.warnings if w.kind == "food_pair"]
+    assert warning.text.startswith("Fish with milk in one sitting.")
+    assert "Ca. Sū. 26.82" in warning.text
+    assert (warning.measure_ids, warning.dosha, warning.fix_id) == ((), None, None)
+    assert "food" in [u.signal for u in result.input_report.used]
+    assert result.input_report.basis == "data"
+
+
+def test_a_caution_pair_says_it_is_a_caution(store):
+    eat(store, ["Honey"], temperature="hot")
+    [warning] = [w for w in check(store, T0 + 2 * HOUR).warnings if w.kind == "food_caution"]
+    assert warning.text.startswith("Caution: heated honey.")
+
+
+def test_a_kind_read_from_the_entry_warns(store):
+    eat(store, ["Dish 1"], liking=0)
+    kinds = [w.text for w in check(store, T0 + 2 * HOUR).warnings if w.kind == "food_kind"]
+    assert len(kinds) == 1 and kinds[0].startswith("A meal you didn't like.")
+
+
+def test_unknown_and_old_meals_do_not_warn(store):
+    eat(store, ["Something new"])
+    assert check(store, T0 + 2 * HOUR).warnings == ()
+    eat(store, ["Dish 1"], liking=0)
+    assert check(store, T0 + HOUR + timedelta(hours=25)).warnings == ()
+
+
+def test_retracting_the_meal_removes_its_warning(store):
+    meal = eat(store, ["Dish 1"], liking=0)
+    assert check(store, T0 + 2 * HOUR).warnings
+    store.retract(meal.entry_id)
+    assert check(store, T0 + 2 * HOUR).warnings == ()
