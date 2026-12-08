@@ -1,6 +1,6 @@
 # ADR-004: Analysis engine: personal randomised comparisons, a scored portfolio of methods, background compute
 
-- Status: accepted; amended by [ADR-005](005-item-properties.md) §7 (tier D wording, comparison priors)
+- Status: accepted; amended by [ADR-005](005-item-properties.md) §7 (tier D wording, comparison priors) and [ADR-006](006-learning-from-properties-pace-and-pairs.md) §7 (claim states: `holding`, `weakening`, `reversed`)
 - Date: 2026-12-07
 - Issue: #45
 - Binds: every comparison, forecast, effect estimate and learning method from stage 3 on, and the menus of stage 4 where they feed learning

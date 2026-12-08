@@ -1,6 +1,6 @@
 # ADR-005: Item properties by the texts, layered profiles, source labels and fade priors
 
-- Status: accepted
+- Status: accepted; amended by [ADR-006](006-learning-from-properties-pace-and-pairs.md) §6 (a washout proposed from learned fade times)
 - Date: 2026-12-07
 - Issue: #109
 - Binds: every catalogued item (food, drink, applied substance, measure, logged action, environment), every reference rule, the quality ledger from stage 2 on, the measure catalogue and option sets of stage 4, and the learning of stage 5

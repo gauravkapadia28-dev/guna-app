@@ -14,6 +14,9 @@ A quarter step logged as done counts as done. Ours: the 28-day window, "establis
 half the days, relief of at most half the acute penalty, and the ceiling, which is unset
 until chosen or fitted.
 
-Not built: the place and season counters. No entry records where he lives, and the engine
-has no calendar of seasons. Fitting the window and the ceiling is stage 5. Nothing in the
-ledger reads the acute factor yet, as it has no acute-reaction penalty.
+The place and season counters are decided in
+[ADR-007](../../docs/adr/007-seasons-and-places.md): a season calendar he can correct with a
+`season_mark` entry, ṛtusandhi pacing, and land type (not an address) for place.
+
+Fitting `acute_relief` is stage 5 ([ADR-006](../../docs/adr/006-learning-from-properties-pace-and-pairs.md)
+§3). Nothing in the ledger reads the acute factor yet, as it has no acute-reaction penalty.
