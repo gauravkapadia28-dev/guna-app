@@ -13,6 +13,7 @@ import pytest
 from guna_engine import bridge, comparisons
 from guna_engine.comparisons import MeasureRef
 from guna_engine.comparisons_analysis import (
+    MIN_SUM_COVERAGE,
     UnitObservation,
     adherence,
     analyse,
@@ -282,17 +283,87 @@ def test_a_full_comparison_is_not_interim(store, clock):
     assert 0.0 <= result.outcomes[0].randomisation_p[B] <= 1.0
 
 
-def test_passive_outcomes_record_their_coverage(store, clock):
+def steps(store: Store, start: datetime, hours: int, count: int = 100) -> None:
+    for n in range(hours):
+        at = start + n * H
+        key = f"s:{at.isoformat()}"
+        store.record_passive("steps", {"count": count}, (at, at + H), key, at + H, "UTC")
+
+
+def test_a_barely_covered_sum_unit_is_dropped_and_counted(store, clock):
+    cid = register(store)
+    units = store.comparison_units(cid)
+    clock.now = START + 10 * DAY
+    steps(store, units[0].unit_start + 8 * H, 2)
+    for unit in units[1:]:
+        steps(store, unit.unit_start, 24)
+    result = analyse(store, cid, clock.now)
+    outcome = result.outcomes[1]
+    assert outcome.unknown_units == [0]
+    assert outcome.low_coverage_units == [0]
+    assert outcome.n_unknown == 1
+    assert outcome.covered[0].covered == pytest.approx(2 / 24)
+    assert sum(outcome.itt[0].n_by_arm.values()) == 7
+    assert sum(outcome.per_protocol[0].n_by_arm.values()) == 0  # no measure logged
+    words = plain_words(result, "steps (sum)", 1)
+    assert "8 units, 0 without data, 1 dropped for too little coverage." in words
+    assert result.to_json()["outcomes"][1]["covered"][0]["unit_index"] == 0
+
+
+def test_dropped_units_leave_per_protocol_too(store, clock):
+    cid = register(store)
+    units = store.comparison_units(cid)
+    clock.now = START + 10 * DAY
+    for unit in units:
+        log(store, unit.unit_start + 9 * H, unit.arm, "done")
+        steps(store, unit.unit_start, 2 if unit.unit_index == 0 else 24)
+    outcome = analyse(store, cid, clock.now).outcomes[1]
+    assert sum(outcome.per_protocol[0].n_by_arm.values()) == 7
+
+
+def test_fully_covered_units_give_the_plain_sum_estimate(store, clock):
+    cid = register(store)
+    units = store.comparison_units(cid)
+    clock.now = START + 10 * DAY
+    observations = []
+    for unit in units:
+        count = 100 + 10 * unit.unit_index
+        steps(store, unit.unit_start, 24, count)
+        prev = units[unit.unit_index - 1].arm if unit.unit_index else None
+        observations.append(
+            UnitObservation(
+                unit.unit_index, unit.block_index, unit.arm, prev, 24.0 * count, "unknown"
+            )
+        )
+    outcome = analyse(store, cid, clock.now).outcomes[1]
+    assert outcome.low_coverage_units == []
+    assert outcome.itt == [effect(observations, B, A, "higher")]
+    assert [c.covered for c in outcome.covered] == [pytest.approx(1.0)] * 8
+
+
+@pytest.mark.parametrize(("hours", "dropped"), [(int(24 * MIN_SUM_COVERAGE), True), (20, False)])
+def test_sum_coverage_threshold(store, clock, hours, dropped):
     cid = register(store)
     unit = store.comparison_units(cid)[0]
     clock.now = START + 10 * DAY
-    for n in range(4):
-        at = unit.unit_start + (8 + n) * H
-        store.record_passive("steps", {"count": 100}, (at, at + H), f"s:{n}", at + H, "UTC")
+    steps(store, unit.unit_start, hours)
+    outcome = analyse(store, cid, clock.now).outcomes[1]
+    assert (unit.unit_index in outcome.low_coverage_units) is dropped
+    assert (unit.unit_index in outcome.unknown_units) is dropped
+
+
+def test_mean_outcomes_keep_partial_units_and_report_coverage(store, clock):
+    mean = {"kind": "steps", "agg": "mean", "better": "higher", "role": "secondary"}
+    cid = register(store, outcomes=[ENERGY, mean])
+    unit = store.comparison_units(cid)[0]
+    clock.now = START + 10 * DAY
+    steps(store, unit.unit_start + 8 * H, 2)
     result = analyse(store, cid, clock.now)
-    steps = result.outcomes[1]
-    assert unit.unit_index not in steps.unknown_units
-    assert steps.exploratory
+    outcome = result.outcomes[1]
+    assert unit.unit_index not in outcome.unknown_units
+    assert outcome.low_coverage_units == []
+    assert outcome.covered[0].covered == pytest.approx(2 / 24)
+    assert result.outcomes[0].covered == []
 
 
 # -- plain words and the bridge ---------------------------------------------------------
