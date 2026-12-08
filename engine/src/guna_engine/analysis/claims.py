@@ -46,9 +46,7 @@ def _weakened(
     if not low80 <= 0 <= high80:
         return False
     then = next(
-        version["estimate"]
-        for version in reversed(previous)
-        if version["state"] == "holding"
+        version["estimate"] for version in reversed(previous) if version["state"] == "holding"
     )
     if then is None:
         return False
