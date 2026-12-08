@@ -205,7 +205,24 @@ CREATE TRIGGER analysis_runs_no_delete BEFORE DELETE ON analysis_runs
 BEGIN SELECT RAISE(ABORT, 'analysis_runs is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6)
+# Option sets as they were offered (#112): structure, purity check and input report.
+# Frozen (hard rule 4): no ``stale`` column, no update, no delete.
+_V7 = """
+CREATE TABLE offered_sets (
+    row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    set_id          TEXT NOT NULL UNIQUE,
+    record          TEXT NOT NULL,
+    input_report    TEXT NOT NULL,
+    engine_version  TEXT NOT NULL,
+    offered_at      TEXT NOT NULL
+);
+CREATE TRIGGER offered_sets_no_update BEFORE UPDATE ON offered_sets
+BEGIN SELECT RAISE(ABORT, 'offered_sets is append-only'); END;
+CREATE TRIGGER offered_sets_no_delete BEFORE DELETE ON offered_sets
+BEGIN SELECT RAISE(ABORT, 'offered_sets is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

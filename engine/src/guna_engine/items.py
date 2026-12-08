@@ -79,7 +79,8 @@ class Item:
         return prop in self.properties
 
 
-def _item(record: Mapping[str, Any]) -> Item:
+def item_from_record(record: Mapping[str, Any]) -> Item:
+    """An ``Item`` from a checked item record (also the ``item`` of a catalogue measure)."""
     return Item(
         id=record["id"],
         english=record["english"],
@@ -102,7 +103,7 @@ def load_items(name: str) -> list[Item]:
     problems = validate_items(data)
     if problems:
         raise ValueError(f"{name}.json: " + "; ".join(problems))
-    return [_item(record) for record in data["items"]]
+    return [item_from_record(record) for record in data["items"]]
 
 
 def item_by_id(items: Sequence[Item], item_id: str) -> Item:

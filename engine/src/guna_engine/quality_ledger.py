@@ -162,6 +162,20 @@ def _signature(dosha: str) -> dict[str, float]:
     return {axis: value / length for axis, value in raw.items()}
 
 
+def project(poles: Sequence[str]) -> dict[str, float]:
+    """How far a set of qualities points along each doṣa's signature.
+
+    Positive means like increasing like (Ca. Sū. 1.44), negative the opposite. The
+    signatures are Ca. Sū. 1.59-61; scaling them to unit length is ours. ``poles`` are
+    the English pole names of ``qualities.json``.
+    """
+    vector = _vector([{"pole": pole} for pole in poles])
+    return {
+        dosha: sum(vector.get(axis, 0.0) * value for axis, value in _signature(dosha).items())
+        for dosha in DOSHAS
+    }
+
+
 def _matches(when: Mapping[str, Any] | None, payload: Mapping[str, Any]) -> bool:
     """An absent field never matches ``equals``/``contains``, always ``not_equals``."""
     if when is None:

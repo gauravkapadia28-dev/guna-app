@@ -8,6 +8,7 @@ from .analysis import (
     Forecast,
     ForecastScore,
     MethodState,
+    OfferedSet,
     Registration,
 )
 from .common import ConflictError, NotFoundError, StoreError
@@ -27,6 +28,7 @@ __all__ = [
     "Heartbeat",
     "MethodState",
     "NotFoundError",
+    "OfferedSet",
     "Registration",
     "SchemaTooNewError",
     "Store",
