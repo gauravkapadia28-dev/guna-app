@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Measure catalogue v1 (#110): the measure tables of the design doc's Measures tab as ADR-005 items with item_class measure, plus each measure's gate, the states it is offered in, its mechanism, evidence and season rules. Classical sources were checked against the Sanskrit where checked_against says so; other verse numbers follow carakasamhitaonline.com and wait for a check. Every number is ours unless a source gives it. Left out at curation: items whose claimed action needs a supernatural route (gems, amulets, worn herbs, offerings, oblations, astrological timing; Ca. Sū. 5.97, 8.18–20, 11.54; A.H. Sū. 2.31; Su. Utt. 60–61); fright and worry (A.H. Sū. 13), restraint, threats and deliberate shock (Ca. Ci. 9; Su. Utt. 62.11), which are not self-applied or harm; sexual activity, an optional input that is never suggested; rāga by time of day, which has no verse or study to cite; and personal practices, which belong in the personal pack (source_kind own). Fresh air is already an input kind rather than a catalogue row.",
+  "source": "Measure catalogue v1 (#110): the measure tables of the design doc's Measures tab as ADR-005 items with item_class measure, plus each measure's gate, the states it is offered in, its mechanism, evidence and season rules. Every classical and other-text source was checked against a Sanskrit edition; checked_against names it. Every number is ours unless a source gives it. Left out at curation: items whose claimed action needs a supernatural route (gems, amulets, worn herbs, offerings, oblations, astrological timing; Ca. Sū. 5.97, 8.18–20, 11.54; A.H. Sū. 2.31; Su. Utt. 60–61); fright and worry (A.H. Sū. 13), restraint, threats and deliberate shock (Ca. Ci. 9; Su. Utt. 62.16–19), which are not self-applied or harm; sexual activity, an optional input that is never suggested; rāga by time of day, which has no verse or study to cite; and personal practices, which belong in the personal pack (source_kind own). Fresh air is already an input kind rather than a catalogue row.",
   "measures": [
     {
       "item": {
@@ -263,7 +263,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 7.36–38"
+            "verse": "Ca. Sū. 7.36–38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -329,7 +330,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -355,12 +356,13 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–32"
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -385,7 +387,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–32"
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Sleep by day in a cool room, fans"
         }
@@ -547,7 +550,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–26"
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         },
         {
@@ -558,7 +562,8 @@
           "rule": "avoid",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–40"
+            "verse": "Ca. Sū. 6.27–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Exertion avoided in summer and the rains"
         }
@@ -662,7 +667,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.9–21"
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         },
         {
@@ -672,7 +678,8 @@
           "rule": "avoid",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.41–48"
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Oils avoided in autumn"
         }
@@ -680,7 +687,7 @@
       "touch_ceiling": true,
       "cautions": [
         {
-          "text": "Ca. Sū. 13.53–56 bars oleation in indigestion, thirst, fainting, weakness and intoxication; that list is for internal oleation, so applying it to massage is our extension.",
+          "text": "Ca. Sū. 13.53–56 bars oleation in weak digestion or undigested food (āma), thirst, fainting, weakness and intoxication; that list is for internal oleation, so applying it to massage is our extension.",
           "source": "Ca. Sū. 13.53–56"
         }
       ],
@@ -725,7 +732,8 @@
           },
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–26"
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -745,7 +753,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–26"
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         },
         {
@@ -755,7 +764,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.33–40"
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Dry friction in the rains"
         }
@@ -833,7 +843,8 @@
         "sources": [
           {
             "text": "Haṭha Yoga Pradīpikā",
-            "verse": "H.Y.P. 2.35"
+            "verse": "H.Y.P. 2.35",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
           }
         ]
       },
@@ -876,7 +887,8 @@
         "sources": [
           {
             "text": "Haṭha Yoga Pradīpikā",
-            "verse": "H.Y.P. 2.68"
+            "verse": "H.Y.P. 2.68",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
           }
         ]
       },
@@ -1060,7 +1072,8 @@
         "sources": [
           {
             "text": "Haṭha Yoga Pradīpikā",
-            "verse": "H.Y.P. 2.31–32"
+            "verse": "H.Y.P. 2.31–32",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
           }
         ]
       },
@@ -1136,7 +1149,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1162,8 +1175,8 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -1189,7 +1202,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1215,12 +1228,13 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           },
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–32"
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -1242,7 +1256,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–32"
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Night on a breezy terrace in moonlight"
         },
@@ -1253,7 +1268,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.41–48"
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Moonlight in the early night"
         }
@@ -1267,7 +1283,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1293,8 +1309,8 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -1319,7 +1335,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1345,8 +1361,8 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           },
           {
             "study": "Aalbers S. et al. (2017), music therapy for depression, Cochrane Database Syst Rev",
@@ -1424,7 +1440,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1450,8 +1466,8 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -1469,15 +1485,15 @@
         {
           "seasons": [
             "vasanta",
-            "grishma",
-            "sharad"
+            "grishma"
           ],
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–48"
+            "verse": "Ca. Sū. 6.25, 6.30–31",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
-          "reading": "Sandal paste in spring, summer and autumn"
+          "reading": "Sandal paste in spring and summer"
         }
       ],
       "cautions": [
@@ -1532,7 +1548,8 @@
           "rule": "avoid",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.41–48"
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Oils avoided in autumn"
         }
@@ -1656,7 +1673,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.9–21"
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         }
       ],
@@ -1675,7 +1693,7 @@
         "item_class": "measure",
         "properties": {
           "dosha_action": {
-            "source": "A.H. Sū. 13.3–9: the Pitta regimen",
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
             "mapping": "classical",
             "actions": [
               {
@@ -1701,8 +1719,8 @@
         "sources": [
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -1943,7 +1961,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Si. 9.89–92"
+            "verse": "Ca. Si. 9.89, 9.116–117",
+            "checked_against": "Sanskrit on carakasamhitaonline.com and siva.sh, checked 2026-12-08"
           },
           {
             "text": "Caraka Saṃhitā",
@@ -1964,7 +1983,7 @@
       "evidence": [
         "classical_text_only"
       ],
-      "note": "Ca. Sū. 5.56 prescribes a yearly course of a medicated oil (aṇu taila) in three seasons; the small daily dose (pratimarśa) is from Ca. Si. 9. Plain oil is our substitution; a herbal preparation would be a question for the psychiatrist (G2)."
+      "note": "Ca. Sū. 5.56 prescribes a yearly course of a medicated oil (aṇu taila) in three seasons; the small daily dose (pratimarśa, Ca. Si. 9.116–117) is oil put in the nose with a finger, morning and night; the two-drop amount is ours. Plain oil is our substitution; a herbal preparation would be a question for the psychiatrist (G2)."
     },
     {
       "item": {
@@ -2086,7 +2105,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 7.3–4"
+            "verse": "Ca. Sū. 7.3–4",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -2166,7 +2186,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Ci. 9.85–86"
+            "verse": "Ca. Ci. 9.85–86",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -2206,11 +2227,13 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Ci. 9.79, 9.31"
+            "verse": "Ca. Ci. 9.79, 9.31",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           {
             "text": "Suśruta Saṃhitā",
-            "verse": "Su. Utt. 62.11"
+            "verse": "Su. Utt. 62.16–17",
+            "checked_against": "Sanskrit on ayanaayurveda.com (62.17) and pocketayurveda.com (62.16), which number the verse differently; the Ācārya 1938 text on saktumiva.org prints it unnumbered, checked 2026-12-08"
           }
         ]
       },
@@ -2259,7 +2282,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Ci. 9.31"
+            "verse": "Ca. Ci. 9.31, 9.79",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           {
             "text": "Aṣṭāṅga Hṛdaya",
@@ -2345,7 +2369,8 @@
           },
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 2.14, 2.26"
+            "verse": "A.H. Sū. 2.14, 2.26",
+            "checked_against": "Sanskrit on siva.sh (2.14) and satyori.com (2.26), checked 2026-12-08"
           }
         ]
       },
@@ -2394,8 +2419,8 @@
           },
           {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 13.3–9",
-            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
           }
         ]
       },
@@ -2642,11 +2667,13 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.33–40"
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           {
             "text": "Suśruta Saṃhitā",
-            "verse": "Su. Utt. 64"
+            "verse": "Su. Utt. 64",
+            "checked_against": "Ācārya 1938 text on saktumiva.org: the rains section reads \"śīte sāgnau nivāte ca guruprāvaraṇe gṛhe\"; that edition prints no verse numbers, so the chapter is cited whole, checked 2026-12-08"
           }
         ]
       },
@@ -2671,7 +2698,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.9–21"
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Thick, warm clothes and bedding"
         },
@@ -2682,7 +2710,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.33–40"
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Caraka: light, clean clothes in the rains"
         },
@@ -2693,7 +2722,8 @@
           "rule": "do",
           "source": {
             "text": "Suśruta Saṃhitā",
-            "verse": "Su. Utt. 64"
+            "verse": "Su. Utt. 64",
+            "checked_against": "Ācārya 1938 text on saktumiva.org: the rains section reads \"śīte sāgnau nivāte ca guruprāvaraṇe gṛhe\"; that edition prints no verse numbers, so the chapter is cited whole, checked 2026-12-08"
           },
           "reading": "Suśruta: warm clothes when cold, in a room out of the wind"
         },
@@ -2704,7 +2734,8 @@
           "rule": "do",
           "source": {
             "text": "Aṣṭāṅga Hṛdaya",
-            "verse": "A.H. Sū. 3.38"
+            "verse": "A.H. Sū. 3.38",
+            "checked_against": "Sanskrit on easyayurveda.com, checked 2026-12-08"
           },
           "reading": "Thin, light clothing"
         }
@@ -2732,7 +2763,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–48"
+            "verse": "Ca. Sū. 6.22–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -2758,7 +2790,8 @@
           "rule": "do",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.22–48"
+            "verse": "Ca. Sū. 6.22–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Daytime sleep avoided in spring, the rains and autumn"
         },
@@ -2769,7 +2802,8 @@
           "rule": "avoid",
           "source": {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 6.27–32"
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           },
           "reading": "Daytime sleep in a cool room is the summer regimen"
         }
@@ -2967,7 +3001,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 22.18"
+            "verse": "Ca. Sū. 22.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
@@ -3001,7 +3036,8 @@
         "sources": [
           {
             "text": "Caraka Saṃhitā",
-            "verse": "Ca. Sū. 22.18"
+            "verse": "Ca. Sū. 22.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
           }
         ]
       },
