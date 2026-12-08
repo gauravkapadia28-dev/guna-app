@@ -1,0 +1,242 @@
+"""Incompatibility checks on logged sittings (#139). All entries are synthetic."""
+
+import sqlite3
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from guna_engine.incompatibility import check_sittings, group_sittings, recompute
+from guna_engine.store import Store
+from guna_engine.store.schema import MIGRATIONS, SCHEMA_VERSION
+
+T0 = datetime(2030, 3, 4, 8, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def store():
+    s = Store(":memory:")
+    yield s
+    s.close()
+
+
+def eat(store, minutes, items, precision="exact", occurred=None, **fields):
+    payload = {"items": items, "portion": "usual", **fields}
+    when = occurred or T0 + timedelta(minutes=minutes)
+    return store.record("food", payload, when, precision, "manual", "UTC")
+
+
+def only(store):
+    found = check_sittings(store)
+    assert len(found) == 1
+    return found[0][1]
+
+
+def row(result, key, rule_id):
+    return next(r for r in result[key] if r["rule_id"] == rule_id)
+
+
+def test_the_window_includes_45_minutes_and_chains(store):
+    for minutes in (0, 45, 90, 136):
+        eat(store, minutes, ["Dish 1"])
+    sizes = [len(s) for s in group_sittings(store.current("food"))]
+    assert sizes == [3, 1]
+
+
+def test_items_are_ordered_by_entry_time_then_list_order(store):
+    later = eat(store, 20, ["Dish 3"], eaten_with=["Dish 4"])
+    early = eat(store, 0, ["Dish 1", "Dish 2"])
+    result = only(store)
+    ids = [i["entry_id"] for i in result["items"]]
+    assert ids == [early.entry_id] * 2 + [later.entry_id] * 2
+    assert [i["position"] for i in result["items"]] == [0, 1, 2, 3]
+    assert result["settings"] == {"sitting_window_minutes": 45, "mapping": "ours"}
+
+
+def test_untagged_items_make_a_check_unknown(store):
+    eat(store, 0, ["Dish 1"])
+    result = only(store)
+    assert result["items"][0]["tags"] is None
+    pair = row(result, "pairs", "pair_fish_milk")
+    assert (pair["verdict"], pair["missing"]) == ("unknown", ["ingredient_tags"])
+
+
+def test_tags_come_from_the_catalogue_and_dishes(store):
+    store.put_profile_item(
+        "dishes",
+        "d1",
+        {
+            "id": "d1",
+            "name": "Dish 1",
+            "ingredients": [{"item": "x", "share": 1}],
+            "tags": ["fish"],
+        },
+    )
+    eat(store, 0, ["Dish 1", "Cow's milk"])
+    result = only(store)
+    assert [i["tags"] for i in result["items"]] == [["fish"], ["milk"]]
+    pair = row(result, "pairs", "pair_fish_milk")
+    assert (pair["verdict"], pair["matched"]) == ("conflict", [0, 1])
+    assert row(result, "kinds", "viruddha_combination")["verdict"] == "conflict"
+    assert row(result, "pairs", "pair_pork_milk")["verdict"] == "clear"
+
+
+@pytest.mark.parametrize(
+    ("fields", "tags"),
+    [
+        ({"temperature": "warm"}, ["heated", "honey"]),
+        ({"processing": ["reheated"]}, ["heated", "honey"]),
+        ({"temperature": "cold", "processing": ["raw"]}, ["chilled", "honey"]),
+        ({"temperature": "room", "processing": ["raw"]}, ["honey"]),
+    ],
+)
+def test_derived_tags(store, fields, tags):
+    eat(store, 0, ["Honey"], **fields)
+    assert only(store)["items"][0]["tags"] == tags
+
+
+def test_unrecorded_temperature_is_unknown_not_clear(store):
+    eat(store, 0, ["Ghee"], temperature="room", processing=["raw"])
+    eat(store, 20, ["Dish 2"], ingredient_tags=["milk"])
+    pair = row(only(store), "pairs", "pair_cold_after_ghee")
+    assert (pair["verdict"], pair["missing"]) == ("unknown", ["food.temperature"])
+
+
+def test_heated_honey_means_the_honey_itself(store):
+    eat(store, 0, ["Honey"], temperature="room", processing=["raw"])
+    eat(store, 10, ["Dish 2"], temperature="hot", ingredient_tags=["milk"])
+    pair = row(only(store), "pairs", "pair_heated_honey")
+    assert (pair["verdict"], pair["caution_only"]) == ("clear", True)
+    eat(store, 20, ["Honey"], temperature="hot")
+    assert row(only(store), "pairs", "pair_heated_honey")["verdict"] == "conflict"
+
+
+def test_entry_level_tags_give_no_order_inside_an_entry(store):
+    eat(store, 0, ["Dish 1", "Dish 2"], ingredient_tags=["radish", "milk"])
+    result = only(store)
+    after = row(result, "pairs", "pair_milk_after_radish_garlic_drumstick_basil")
+    assert (after["verdict"], after["missing"]) == ("unknown", ["meal_sequence"])
+    assert row(result, "pairs", "pair_radish_milk")["verdict"] == "conflict"
+
+
+def test_after_pairs_follow_entry_order(store):
+    eat(store, 0, ["Dish 1"], ingredient_tags=["radish"])
+    eat(store, 30, ["Dish 2"], ingredient_tags=["milk"])
+    result = only(store)
+    assert row(result, "kinds", "viruddha_prohibition")["verdict"] == "conflict"
+    pair = row(result, "pairs", "pair_milk_after_radish_garlic_drumstick_basil")
+    assert pair["matched"] == [0, 1]
+
+
+def test_overlapping_part_of_day_entries_have_no_order(store):
+    for start, tag in ((0, "radish"), (30, "milk")):
+        span = (T0 + timedelta(minutes=start), T0 + timedelta(minutes=start + 120))
+        eat(store, 0, ["Dish 1"], "part_of_day", span, ingredient_tags=[tag])
+    pair = row(only(store), "pairs", "pair_milk_after_radish_garlic_drumstick_basil")
+    assert (pair["verdict"], pair["missing"]) == ("unknown", ["meal_sequence"])
+
+
+def test_kinds_read_from_the_entry(store):
+    eat(
+        store,
+        0,
+        ["Dish 1"],
+        liking=0,
+        hunger_before=0,
+        place="outside",
+        company="with_people",
+    )
+    result = only(store)
+    for kind in ("viruddha_palatability", "viruddha_order", "viruddha_rules"):
+        assert row(result, "kinds", kind)["verdict"] == "conflict"
+    assert "urination_log" in row(result, "kinds", "viruddha_order")["missing"]
+    assert row(result, "kinds", "viruddha_rules")["mapping"] == "ours"
+
+
+def test_a_synthetic_week_gives_all_three_verdicts_and_names_the_gaps(store):
+    for day in range(7):
+        eat(store, day * 1440, ["Dish 1"], liking=2, place="home")
+    eat(store, 7 * 1440, ["Dish 2"], ingredient_tags=["fish", "milk"])
+    found = check_sittings(store)
+    assert len(found) == 8
+    first, last = found[0][1], found[-1][1]
+    assert len(first["kinds"]) == 18
+    assert row(first, "kinds", "viruddha_palatability")["verdict"] == "clear"
+    assert row(first, "kinds", "viruddha_rules")["verdict"] == "clear"
+    assert row(last, "pairs", "pair_fish_milk")["verdict"] == "conflict"
+    assert row(first, "kinds", "viruddha_place")["missing"] == [
+        "meal_guna_profile",
+        "local_humidity",
+    ]
+    assert all(k["verdict"] != "clear" or not k["missing"] for k in first["kinds"])
+    report = found[0][2]
+    assert report["confidence"] == 0.0
+    assert "ingredient_tags" in [m["signal"] for m in report["missing"]]
+
+
+def test_attenuators_never_change_a_verdict(store):
+    entry = eat(store, 0, ["Dish 1"], ingredient_tags=["fish", "milk"])
+    usual = only(store)
+    store.edit(entry.entry_id, {"payload": {**entry.payload, "portion": "small"}})
+    small = only(store)
+    assert small["attenuators"]["present"] == ["small_quantity"]
+    assert usual["attenuators"]["absent"] == ["small_quantity"]
+    assert "habituation" in small["attenuators"]["unknown"]
+    assert small["pairs"] == usual["pairs"]
+    assert small["kinds"] == usual["kinds"]
+
+
+def test_taste_clashes_are_stored_at_weight_zero(store):
+    eat(store, 0, ["Dish 1"])
+    clashes = only(store)["taste_clashes"]
+    assert len(clashes) == 15
+    assert {(c["verdict"], c["weight"]) for c in clashes} == {("unknown", 0)}
+
+
+def test_drafts_count_for_nothing(store):
+    store.record_passive(
+        "food", {"items": ["Dish 1"], "portion": "usual"}, T0, "ref-1", T0, "UTC", source="draft"
+    )
+    assert check_sittings(store) == []
+
+
+def test_edits_add_versions_and_keep_the_old_ones(store):
+    first = eat(store, 0, ["Dish 1"], ingredient_tags=["fish"])
+    second = eat(store, 20, ["Dish 2"], ingredient_tags=["ghee"])
+    assert recompute(store)["added"] == 1
+    assert recompute(store)["unchanged"] == 1
+
+    store.edit(second.entry_id, {"payload": {**second.payload, "ingredient_tags": ["milk"]}})
+    assert recompute(store)["updated"] == 1
+    old, new = store.sitting_result_history(first.entry_id)
+    assert row(old.result, "pairs", "pair_fish_milk")["verdict"] == "clear"
+    assert row(new.result, "pairs", "pair_fish_milk")["verdict"] == "conflict"
+
+    # Moving the second entry away splits the sitting; retracting it withdraws its own.
+    store.edit(second.entry_id, {"occurred": T0 + timedelta(hours=6)})
+    assert recompute(store) == {"added": 1, "updated": 1, "withdrawn": 0, "unchanged": 0}
+    store.retract(second.entry_id)
+    assert recompute(store)["withdrawn"] == 1
+    assert [s.sitting_key for s in store.sitting_results()] == [first.entry_id]
+    assert store.sitting_result_history(second.entry_id)[-1].withdrawn
+
+    # A frozen view still shows what was stored then.
+    assert store.as_of(old.computed_at).sitting_results() == [old]
+
+
+def test_stored_results_are_append_only(store):
+    eat(store, 0, ["Dish 1"])
+    recompute(store)
+    for sql in ("UPDATE sitting_results SET version = 9", "DELETE FROM sitting_results"):
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            store.connection.execute(sql)
+
+
+def test_a_version_7_database_gains_the_table(tmp_path):
+    path = str(tmp_path / "v7.db")
+    raw = sqlite3.connect(path)
+    raw.executescript("\n".join(MIGRATIONS[:7]) + "\nPRAGMA user_version = 7;")
+    raw.close()
+    store = Store(path)
+    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 8
+    assert store.sitting_results() == []
+    store.close()

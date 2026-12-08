@@ -179,7 +179,7 @@ def test_migration_5_to_6_and_the_runs_table_is_append_only(tmp_path):
     raw.executescript("\n".join(MIGRATIONS[:5]) + "\nPRAGMA user_version = 5;")
     raw.close()
     store = Store(path)
-    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 7
+    assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     run_row = store.put_run(datetime(2020, 1, 1, tzinfo=UTC), {"done": {}})
     assert store.last_run() == run_row
     with pytest.raises(sqlite3.DatabaseError):
