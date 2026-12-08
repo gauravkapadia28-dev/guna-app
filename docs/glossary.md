@@ -24,6 +24,16 @@ Code uses the Identifier column; user-facing text uses the IAST term with its me
 | okasātmya | okasatmya | suitability acquired by habit |
 | padāṃśika krama | padamshika_krama | changing a habit gradually, a quarter at a time |
 | ṛtucaryā | ritucharya | seasonal regimen |
+| ṛtu | season | one of the six seasons, two months each (Ca. Sū. 6.4) |
+| ādāna | adana | the half of the year that draws strength away: śiśira, vasanta, grīṣma |
+| visarga | visarga | the half of the year that gives strength back: varṣā, śarad, hemanta |
+| śiśira | shishira | late winter |
+| vasanta | vasanta | spring |
+| grīṣma | grishma | summer |
+| varṣā | varsha | the rains |
+| śarad | sharad | autumn |
+| hemanta | hemanta | early winter |
+| ṛtusandhi | sandhi | the junction of two seasons: the last seven days of one and the first seven of the next, when regimens change gradually |
 | dinacaryā | dinacharya | daily regimen |
 | laṅghana | langhana | lightening (in this app: lighter food and more movement, never fasting) |
 | bṛṃhaṇa | brimhana | nourishing |
@@ -34,6 +44,9 @@ Code uses the Identifier column; user-facing text uses the IAST term with its me
 | saṃyoga | combination | a combination of foods |
 | rāśi | quantity | quantity |
 | deśa | place | place: where food grows and where it is eaten |
+| jāṅgala | dry | dry land; a land type for `home_land` and `stay` |
+| ānūpa | marshy | marshy land; a land type for `home_land` and `stay` |
+| sādhāraṇa (deśa) | mixed | land of the mixed kind; a land type for `home_land` and `stay` |
 | kāla | time | time of day, season, stage of a condition |
 | upayoga-saṃsthā | eating_rules | the rules of eating |
 | upayoktā | eater | the person eating |
