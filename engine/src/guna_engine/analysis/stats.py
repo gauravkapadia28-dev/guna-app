@@ -1,5 +1,6 @@
 """Small statistics helpers for the analysis engine: Student's t, lag-1 autocorrelation and
-the variance inflation it implies, and least squares (ADR-004 §2-3).
+the variance inflation it implies, least squares (ADR-004 §2-3), and the
+Benjamini–Hochberg false-discovery filter (ADR-004 §4).
 
 Standard library only, so analysis runs if numpy fails to load (ADR-001 §3, ADR-004 §2).
 """
@@ -153,3 +154,30 @@ def ols(
     sigma2 = sum(e * e for e in resid) / df
     inv = _inverse(xtx)
     return beta, [math.sqrt(max(sigma2 * inv[i][i], 0.0)) for i in range(k)], df
+
+
+def benjamini_hochberg(p_values: Sequence[float | None], q: float = 0.10) -> list[bool | None]:
+    """Mark which results survive the Benjamini–Hochberg step-up procedure at FDR ``q``.
+
+    Returns one value per input, in input order: ``True`` if the result survives, ``False`` if
+    it is filtered, ``None`` if its p-value is unknown. Unknown p-values are left out of the
+    count ``m`` and out of the ranking (ADR-003). Ties are ranked in input order; the outcome
+    does not depend on that order.
+
+    Raises ``ValueError`` if ``q`` is not in ``(0, 1]`` or a known p-value is outside ``[0, 1]``.
+    Benjamini Y, Hochberg Y (1995), J R Stat Soc B 57:289–300; ADR-004 §4, ADR-006 §4 and §7.
+    """
+    if not 0 < q <= 1:
+        raise ValueError("q must be in (0, 1]")
+    known = [(p, i) for i, p in enumerate(p_values) if p is not None]
+    for p, _ in known:
+        if not 0 <= p <= 1:
+            raise ValueError("p-values must be in [0, 1]")
+    ranked = sorted(known, key=lambda item: (item[0], item[1]))
+    m = len(ranked)
+    cutoff = 0
+    for rank, (p, _) in enumerate(ranked, start=1):
+        if p <= rank * q / m:
+            cutoff = rank
+    survives = {i for _, i in ranked[:cutoff]}
+    return [None if p is None else (i in survives) for i, p in enumerate(p_values)]
