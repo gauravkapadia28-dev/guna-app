@@ -2,10 +2,11 @@
 
 import sqlite3
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
-from guna_engine.incompatibility import check_sittings, group_sittings, recompute
+from guna_engine.incompatibility import _attenuators, check_sittings, group_sittings, recompute
 from guna_engine.store import Store
 from guna_engine.store.schema import MIGRATIONS, SCHEMA_VERSION
 
@@ -240,3 +241,34 @@ def test_a_version_7_database_gains_the_table(tmp_path):
     assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 8
     assert store.sitting_results() == []
     store.close()
+
+
+def test_a_catalogue_item_without_pair_tags_is_described(store):
+    eat(store, 0, ["Wheat"], temperature="room", processing=["boiled"])
+    result = only(store)
+    assert result["items"][0]["complete"] is True
+    assert row(result, "pairs", "pair_fish_milk")["verdict"] == "clear"
+
+
+def test_a_name_the_catalogue_does_not_know_stays_undescribed(store):
+    eat(store, 0, ["Something new"], temperature="room", processing=["boiled"])
+    pair = row(only(store), "pairs", "pair_fish_milk")
+    assert (pair["verdict"], pair["missing"]) == ("unknown", ["ingredient_tags"])
+
+
+@pytest.mark.parametrize(
+    ("portions", "present", "absent", "small_unknown"),
+    [
+        (["small", "small"], ["small_quantity"], [], False),
+        (["small", None], [], [], True),
+        (["large", None], [], ["small_quantity"], False),
+    ],
+)
+def test_an_unrecorded_portion_leaves_small_quantity_unknown(
+    portions, present, absent, small_unknown
+):
+    # Portion is required on new entries; older or imported ones may lack it.
+    sitting = [SimpleNamespace(payload={} if p is None else {"portion": p}) for p in portions]
+    found = _attenuators(sitting)
+    assert (found["present"], found["absent"]) == (present, absent)
+    assert ("small_quantity" in found["unknown"]) is small_unknown

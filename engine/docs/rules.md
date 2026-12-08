@@ -69,6 +69,9 @@ Choices that are ours:
 - **Order unknown.** Entry-level tags don't say which of several items they belong to, and
   overlapping part-of-day entries don't say which came first: an "after" pair that depends
   on either is `unknown` (`meal_sequence`).
+- **Described items.** A catalogue item is fully described even when it carries no pair
+  tags (rice carries none). A name the catalogue doesn't know is undescribed unless its dish
+  declares tags or the entry's own picks cover it, so its pairs are `unknown`.
 - **Processing pairs** (heated honey) need both tags on the same item. `heated` and
   `chilled` come from the entry's fields, so they apply to every item of that entry.
 - **Unrecorded temperature or processing** leaves `heated` or `chilled` possible, so a pair

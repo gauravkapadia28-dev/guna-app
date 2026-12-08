@@ -132,7 +132,12 @@ def _describe(
     catalogue: Sequence[Mapping[str, Any]],
     vocabulary: frozenset[str],
 ) -> tuple[set[str], bool, set[str], bool]:
-    """``(tags, tags complete, tastes, tastes complete)`` of one item name."""
+    """``(tags, tags complete, tastes, tastes complete)`` of one item name.
+
+    A catalogue item is fully described even with no tags: its record lists every tag of
+    the vocabulary it carries, so rice with none carries none. A name the catalogue
+    doesn't know is undescribed unless its dish declares tags (ADR-003).
+    """
     dish = _find(name, dishes, ("name",))
     parts = [name] if dish is None else [p["item"] for p in dish["ingredients"]]
     declared = set() if dish is None else set(dish.get("tags", ())) & vocabulary
@@ -145,7 +150,7 @@ def _describe(
         rasa = record.properties.get("rasa", {}).get("tastes", ()) if record else ()
         tags |= own
         tastes |= {t["taste"] for t in rasa}
-        tagged = tagged and bool(own)
+        tagged = tagged and record is not None
         tasted = tasted and bool(rasa)
     return tags, tagged or bool(declared), tastes, tasted
 
@@ -388,13 +393,22 @@ def _clash(rule: Rule, plate: _Plate) -> dict[str, Any]:
 
 
 def _attenuators(sitting: Sequence[Entry]) -> dict[str, list[str]]:
-    """Which attenuators were there. Only the amount can be read today (#114 adds habit)."""
-    small = all(e.payload.get("portion") == "small" for e in sitting)
-    known = ["small_quantity"]
+    """Which attenuators were there. Only the amount can be read today.
+
+    A sitting is small only when every entry says so; an unrecorded portion leaves it
+    unknown unless another entry already rules it out (ADR-003).
+    """
+    portions = [e.payload.get("portion") for e in sitting]
+    if any(p not in (None, "small") for p in portions):
+        small: bool | None = False
+    elif None in portions:
+        small = None
+    else:
+        small = True
     return {
-        "present": known if small else [],
-        "absent": [] if small else known,
-        "unknown": [a for a in ATTENUATORS if a not in known],
+        "present": ["small_quantity"] if small else [],
+        "absent": ["small_quantity"] if small is False else [],
+        "unknown": [a for a in ATTENUATORS if a != "small_quantity" or small is None],
     }
 
 
