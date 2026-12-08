@@ -27,3 +27,21 @@ The check is by direction only: amounts are not netted.
   that fits in catalogue order.
 - An earlier bedtime carries dinner and the night routine as dependencies.
 - Most measures state no direction, so many sets will be `unknown`.
+
+## Season (ADR-007 §1)
+
+`guna_engine.seasons.season_for(view, now, tz)` gives the season id to pass as
+`build_set(..., season=...)` and `find_compensator(..., season=...)`. **The bridge op that
+builds menus must pass it** (no op builds menus yet). Without it, every measure with an
+`avoid` season rule is left unoffered.
+
+`season_on(view, day)` also says the half, the day in the season, the ṛtusandhi, whether
+the start came from the default calendar (ours) or from his `season_mark`, whether the mark
+is unusual (over 45 days off) and which seasons the marks left without days.
+
+Where ADR-007 is silent, these are ours:
+
+- A mark belongs to the season-year whose default start for that season is nearest, so a
+  śiśira mark in late December opens the next season-year.
+- A mark past the next season's default start stands, and that next season is skipped.
+- In a season shorter than a week, the transition at its start wins over the one at its end.

@@ -32,10 +32,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_one_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_two_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 21
-    assert len(set(ids)) == 21
+    assert len(ids) == 22
+    assert len(set(ids)) == 22
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -140,3 +140,13 @@ def test_stay_fields(doc: dict[str, Any]) -> None:
     from guna_engine.kinds import is_interval
 
     assert is_interval("stay") is True
+
+
+def test_season_mark_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "season_mark")
+    assert kind["label"] == "Season started"
+    assert kind["drafts_from"] == []
+    assert "interval" not in kind
+    (season,) = kind["fields"]
+    assert (season["name"], season["type"], season["required"]) == ("season", "enum", True)
+    assert season["values"] == ["shishira", "vasanta", "grishma", "varsha", "sharad", "hemanta"]
