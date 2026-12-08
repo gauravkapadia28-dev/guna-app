@@ -690,6 +690,25 @@
       ]
     },
     {
+      "id": "stay",
+      "label": "Away (land type)",
+      "drafts_from": [],
+      "min_fields": 0,
+      "interval": true,
+      "fields": [
+        {
+          "name": "land",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "dry",
+            "marshy",
+            "mixed"
+          ]
+        }
+      ]
+    },
+    {
       "id": "note",
       "label": "Note",
       "drafts_from": [],

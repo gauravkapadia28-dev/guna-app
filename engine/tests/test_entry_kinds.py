@@ -32,10 +32,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_one_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 20
-    assert len(set(ids)) == 20
+    assert len(ids) == 21
+    assert len(set(ids)) == 21
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -124,3 +124,19 @@ def test_low_signs_fields(doc: dict[str, Any]) -> None:
             0,
             3,
         )
+
+
+def test_stay_fields(doc: dict[str, Any]) -> None:
+    ids = [k["id"] for k in doc["kinds"]]
+    kind = next(k for k in doc["kinds"] if k["id"] == "stay")
+    assert kind["interval"] is True
+    assert kind["drafts_from"] == []
+    assert kind["label"] == "Away (land type)"
+    assert len(kind["fields"]) == 1
+    land = kind["fields"][0]
+    assert (land["name"], land["type"], land["required"]) == ("land", "enum", True)
+    assert land["values"] == ["dry", "marshy", "mixed"]
+    assert ids[ids.index("stay") + 1] == "note"
+    from guna_engine.kinds import is_interval
+
+    assert is_interval("stay") is True
