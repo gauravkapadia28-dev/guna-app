@@ -39,8 +39,16 @@ food entries. A positive push raises the doṣa, a negative one lowers it.
 | `dosha_action` | direct | 1.0 | effect |
 
 Weights come from the `override_order` rule; `dominant_property` doubles one. Non-food
-items fade as `effect`; no ledger input carries an action property for them yet. The
-taste exceptions are not applied yet. `axis_weights` don't touch this channel.
+items fade as `effect`; no ledger input carries an action property for them yet.
+`axis_weights` don't touch this channel.
+
+**Taste exceptions** (A.H. Sū. 10.33–35½; ADR-005 §6). A `taste_exception` rule drops one
+taste's push on one doṣa for the items it names; it never adds the opposite push. An item
+matches by catalogue id or ingredient tag: its catalogue tags, plus the entry's tags when
+the entry holds a single item that is not a dish (otherwise they can't be attributed, so
+the general push stands; ours). Applied ids are in `rules_used`. The input report lists
+`item_aged` (no field records age) and `item_identity` (an untagged item or ingredient
+matches no catalogue food) while the entry's taste still counts.
 
 The reading adds `action` (the sum before `β`), the ten largest `action_contributions`,
 `missing_properties` (food → rasa, vipaka or virya it has no entry for) and
