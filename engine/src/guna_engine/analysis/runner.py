@@ -7,7 +7,8 @@ this order:
    earliest change since the last run are rescored (new rows; old ones stay), and the
    sitting checks are redone when a food entry changed (#139);
 2. make today's forecasts (04:00 local origin), if not made;
-3. score resolved forecasts, then update weights and states;
+3. score resolved forecasts (new ones, and any whose score is stale), then update
+   weights and states;
 4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later),
    and redo the sitting checks once a local day, which picks up dish changes;
 5. only with ``allow_heavy``: backtests for shadow methods with fewer than 15 backtest
@@ -231,11 +232,12 @@ def run(
     # 3. Score what resolved, then weights and states.
     through = _scored_through(store)
     scores = store.latest_scores()
+    stale = store.stale_score_ids()
     unscored = [
         f
         for f in resolved
-        if (through is None or f.window_end > through)
-        and (f.forecast_id not in scores or scores[f.forecast_id].stale)
+        if f.forecast_id in stale
+        or ((through is None or f.window_end > through) and f.forecast_id not in scores)
     ]
     done["scored"], backlog["unscored"] = _batches(store, budget, "score", unscored)
     scored_through = through if backlog["unscored"] else now

@@ -10,6 +10,7 @@ import pytest
 
 from guna_engine import bridge
 from guna_engine.analysis import ledger, runner
+from guna_engine.backup import mark_stale
 from guna_engine.store import SCHEMA_VERSION, Store
 from guna_engine.store.schema import MIGRATIONS
 
@@ -120,6 +121,47 @@ def test_an_edit_to_a_past_outcome_is_rescored_on_the_next_run(store, clock):
     assert report.done["recomputed"] >= 1
     rows = store.connection.execute("SELECT COUNT(*) FROM forecast_scores").fetchone()[0]
     assert rows > report.done["recomputed"]  # the old scores stay
+
+
+def scored_day_5(store: Store, clock: Clock) -> str:
+    """Forecast on day 4, log day 5's mood and score it; returns that entry's id."""
+    for day in (1, 2, 3):
+        clock.now = D0 + day * DAY + 11 * H
+        mood(store, day, 0)
+    clock.now = D0 + 4 * DAY + 5 * H
+    run(store, clock)
+    clock.now = D0 + 5 * DAY + 11 * H
+    outcome = mood(store, 5, 2)
+    clock.now = D0 + 7 * DAY + 5 * H
+    run(store, clock)
+    return outcome
+
+
+def test_a_retracted_outcome_leaves_the_series_on_the_next_run(store, clock):
+    outcome = scored_day_5(store, clock)
+    before = set(store.latest_scores())
+    count = "SELECT COUNT(*) FROM forecast_scores"
+    rows = store.connection.execute(count).fetchone()[0]
+    clock.now += H
+    store.retract(outcome)
+    run(store, clock)
+    assert set(store.latest_scores()) < before
+    assert store.connection.execute(count).fetchone()[0] > rows  # the old rows stay
+
+
+@pytest.mark.parametrize("retracted", [False, True])
+def test_stale_scores_are_rescored_in_one_run(store, clock, retracted):
+    outcome = scored_day_5(store, clock)
+    if retracted:  # a withdrawal can go stale too
+        clock.now += H
+        store.retract(outcome)
+        run(store, clock)
+    clock.now += H
+    assert mark_stale(store.connection, "another-version") > 0
+    assert store.stale_score_ids()
+    run(store, clock)
+    assert store.stale_score_ids() == set()
+    assert not any(score.stale for score in store.latest_scores().values())
 
 
 def test_the_budget_is_respected(store, clock):
