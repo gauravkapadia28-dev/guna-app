@@ -1,5 +1,6 @@
 package app.guna.tracker.entry
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -26,6 +27,23 @@ sealed interface WhenChoice {
     data class Exact(val at: LocalDateTime) : WhenChoice
     data class Around(val at: LocalDateTime) : WhenChoice
     data class Part(val date: LocalDate, val part: DayPart) : WhenChoice
+    /**
+     * From–to, for interval kinds. [endDate] is the day it ended; a [from] later than [to]
+     * began the day before. Empty until he sets both times: nothing is assumed.
+     */
+    data class Interval(
+        val endDate: LocalDate,
+        val from: LocalTime? = null,
+        val to: LocalTime? = null,
+        val approximate: Boolean = false,
+    ) : WhenChoice {
+        /** Local start and end, or null while a time is missing. */
+        fun ends(): Pair<LocalDateTime, LocalDateTime>? {
+            if (from == null || to == null) return null
+            val startDate = if (from > to) endDate.minusDays(1) else endDate
+            return startDate.atTime(from) to endDate.atTime(to)
+        }
+    }
 }
 
 /** The `occurred` object of ADR-001: UTC instants, a precision and the IANA zone. */
@@ -38,7 +56,26 @@ data class Occurred(val start: Instant, val end: Instant, val precision: String,
     }
 }
 
-/** Turns [choice], read as local time in [zone], into an [Occurred]; null for Unchanged. */
+/**
+ * What to say about an interval that can't be saved, or null. An approximate one needs more
+ * than 30 minutes, or it would read as a single time known to within 30 minutes.
+ */
+fun intervalProblem(choice: WhenChoice, zone: ZoneId): String? {
+    val interval = choice as? WhenChoice.Interval ?: return null
+    val (from, to) = interval.ends() ?: return null
+    val length = Duration.between(from.atZone(zone), to.atZone(zone))
+    return when {
+        length <= Duration.ZERO -> "The end must be after the start"
+        interval.approximate && length <= Duration.ofMinutes(30) ->
+            "For 30 minutes or less, enter exact times"
+        else -> null
+    }
+}
+
+/**
+ * Turns [choice], read as local time in [zone], into an [Occurred]; null for Unchanged and
+ * for an interval with a time still missing.
+ */
 fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
     fun instant(at: LocalDateTime) = at.atZone(zone).toInstant()
     return when (choice) {
@@ -60,6 +97,10 @@ fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
                 zone.id,
             )
         }
+        is WhenChoice.Interval -> choice.ends()?.let { (from, to) ->
+            val precision = if (choice.approximate) "within_30min" else "exact"
+            Occurred(instant(from), instant(to), precision, zone.id)
+        }
     }
 }
 
@@ -69,4 +110,6 @@ fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (
     is WhenChoice.Exact -> choice.at.atZone(zone).toInstant() > now
     is WhenChoice.Around -> choice.at.atZone(zone).toInstant() > now
     is WhenChoice.Part -> choice.date.atTime(choice.part.from).atZone(zone).toInstant() > now
+    is WhenChoice.Interval -> choice.ends()?.let { it.second.atZone(zone).toInstant() > now }
+        ?: false
 }

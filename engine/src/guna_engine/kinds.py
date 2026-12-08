@@ -114,6 +114,12 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
         raise PayloadError("payload", f"{kind} needs at least {spec['min_fields']} field(s)")
 
 
+def is_interval(kind: str) -> bool:
+    """True for a kind he can enter by hand as a from-to interval (catalogue ``interval``)."""
+    spec = _catalogue().get(kind)
+    return spec is not None and spec.get("interval") is True
+
+
 def entry_refs(kind: str, payload: Mapping[str, Any]) -> list[tuple[str, str]]:
     """The ``(field, entry_id)`` pairs a validated payload points at."""
     spec = _catalogue().get(kind)

@@ -53,6 +53,7 @@
         "health_connect"
       ],
       "min_fields": 0,
+      "interval": true,
       "fields": [
         {
           "name": "awakenings",
@@ -87,6 +88,7 @@
         "health_connect"
       ],
       "min_fields": 0,
+      "interval": true,
       "fields": [
         {
           "name": "type",

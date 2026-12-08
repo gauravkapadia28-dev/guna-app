@@ -23,6 +23,7 @@
             "items": {"enum": ["health_connect", "delivery_notification"]}
           },
           "min_fields": {"type": "integer", "minimum": 0, "maximum": 1},
+          "interval": {"type": "boolean"},
           "fields": {
             "type": "array",
             "items": {

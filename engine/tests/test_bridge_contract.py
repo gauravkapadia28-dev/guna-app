@@ -173,3 +173,19 @@ def test_case_13_malformed_envelopes_never_raise(raw: str) -> None:
     resp = send(raw)
     assert {"v", "id", "ok"} <= set(resp)
     assert resp["ok"] is False
+
+
+def test_case_interval_entry(tmp_path: Path) -> None:
+    ok("engine.open", {"path": str(tmp_path / "interval.db")})
+    occurred = {
+        "start": "2020-01-01T23:10:00Z",
+        "end": "2020-01-02T06:40:00Z",
+        "precision": "exact",
+        "tz": "UTC",
+    }
+    sleep = {"kind": "sleep", "payload": {}, "occurred": occurred, "source": "manual"}
+    stored = ok("store.record", sleep)["occurred"]
+    assert stored["start"].startswith("2020-01-01T23:10:00")
+    assert stored["end"].startswith("2020-01-02T06:40:00")
+    refused = call("store.record", {**bowel(4), "occurred": occurred})
+    assert error_code(refused) == "invalid_args"
