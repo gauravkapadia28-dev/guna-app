@@ -55,7 +55,7 @@ What the texts give:
 
 - Two entry kinds (`season_mark`, `stay`), one setting (`home_land`), one data file with its schema.
 - Option sets start offering the four G0 measures that have `avoid` rules, in the seasons that allow them.
-- Issues: the season calendar with `season_mark` and menu wiring, plus the verse check (Sonnet, M); ṛtusandhi pacing (Sonnet, S); place (Sonnet, S).
+- Issues: the season calendar with `season_mark` and the season for option sets, plus the verse check at review (Sonnet, M): #166; ṛtusandhi pacing (Sonnet, S): #167; place (Sonnet, S): #168.
 - `engine/docs/habituation.md` points here in place of "not built".
 
 ## Rejected

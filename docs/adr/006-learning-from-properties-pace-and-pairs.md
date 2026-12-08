@@ -38,7 +38,7 @@ The doṣa loads are a reading, not an observation. Nothing he logs is "kapha lo
 | Target | From | Window | Distribution |
 | --- | --- | --- | --- |
 | `signs.vata.next_day`, `signs.pitta.next_day`, `signs.kapha.next_day` | `body_signs` fields, grouped per doṣa by the mapping `kriyakala` already uses (ours) | next day | Gaussian, 0–3 |
-| `meal_after.heavy` | `food_after` effects `heavy` or `bloated` against `light` or `fine`, for the meal it refers to | per meal | binary |
+| `meal_after.heavy.next_day` | Share of the day's meals rated in `food_after` whose effects include `heavy` or `bloated`; meals rated only `sleepy` or `wired` don't count | next day | Gaussian, 0–1 |
 | `bowel.next_day` | `bowel.bristol` | next day | Gaussian, 1–7 |
 
 The mood, energy, phase and sleep targets stay. A sign target with no known observation leaves its forecast unscored (ADR-003).
@@ -86,7 +86,7 @@ Effects add up through the shared profile by default (ADR-005 §6). Departures f
 - **Candidates.**
   - Every classical `pair` rule and every `taste_clash` (each also a claim, §7).
   - Any two items that occur together (in one sitting for food, on one day for measures) at least 8 times, where each has also occurred at least 8 times without the other (ours). Without both, there is no contrast to learn from.
-- **Model.** For each outcome (`meal_after.heavy`, the sign targets), item main effects plus one interaction term per eligible pair, adjusted for phase and the state at the time. Each interaction has the prior `Normal(0, 0.25 × the outcome's SD)`. The "starts near zero" is a ridge prior, so a pair moves away from zero only as co-occurrences pile up. Logistic for binary outcomes, Gaussian otherwise. numpy is allowed (ADR-004 §3).
+- **Model.** For each outcome (per sitting: whether a `food_after` for one of its meals says `heavy` or `bloated`; per day: the sign targets), item main effects plus one interaction term per eligible pair, adjusted for phase and the state at the time. Each interaction has the prior `Normal(0, 0.25 × the outcome's SD)`. The "starts near zero" is a ridge prior, so a pair moves away from zero only as co-occurrences pile up. Logistic for binary outcomes, Gaussian otherwise. numpy is allowed (ADR-004 §3).
 - **Reported** with estimate, 80% interval, co-occurrence count and tier C. Benjamini–Hochberg at q = 0.10 across all pair claims at each monthly check; a filtered pair is shown, labelled "may be chance" (ADR-004 §4).
 - **A learned harmful pair** becomes a food warning (`residual`, `food_learned`) only after it has been `holding` (§7) at two monthly checks in a row. It is labelled "learned from your entries", never as classical.
 - **Severity pairs** (`severity_note: true`) stay cautions whatever is learned. They are never trial arms and never on a menu (ADR-005 §6).
@@ -128,7 +128,7 @@ When he sets up a comparison, the engine **proposes** a washout. The proposal is
 | `taste_dosha`, `vipaka_dosha`, `virya_dosha` (each property as a whole) | Whether its single-property ledger variant beats `ledger_quality` (§2) |
 | A measure's text doṣa effect (catalogue) | The regression's effect on that doṣa's sign target (§5) |
 | A `pair` rule | Its interaction term (§4) |
-| An incompatibility kind the engine can evaluate | Sittings in `conflict` against `clear`, on `meal_after.heavy` and the next day's sign targets |
+| An incompatibility kind the engine can evaluate | Sittings in `conflict` against `clear`, on the sitting's after-meal rating and the next day's sign targets |
 | A season rule (`do` or `avoid`) | The measure's effect in the named seasons against outside them |
 
 **Registration.** A claim is written to `registrations` (subject `claim`) when its rule first enters the engine: at the first run for existing rules, and when the file changes for new ones (§8).
@@ -189,18 +189,18 @@ The newest row per key is current. Exposures are not stored.
 
 - One schema step (v9), five target definitions, six methods and one monthly job.
 - Issues filed with this ADR (all Sonnet):
-  1. schema v9 and store methods (M);
-  2. sign targets (M);
-  3. the ledger method family and its measurement model (M), after 2;
-  4. parameter fits, with the ledger reading them once `ledger_fitted` is active (M), after 1–3;
-  5. exposures (M);
-  6. the distributed-lag regression (M), after 5 and the ADR-007 season and place issues;
-  7. learned pairs (M), after 1 and 5;
-  8. the claim registry and its states (M), after 1;
-  9. claim evidence from the methods, the regression and the pairs, with the monthly job (M), after 3, 6, 7 and 8;
-  10. knowledge versions and re-scoring (M), after 1;
-  11. the washout proposal (S), after 4;
-  12. running the sitting checks in the analysis runner, and the habituation attenuator (S), from #139's leftovers.
+  1. schema v9 and store methods (M): #162;
+  2. sign targets (M): #163;
+  3. the ledger method family and its measurement model (M), after 2: #164;
+  4. parameter fits, with the ledger reading them once `ledger_fitted` is active (M), after 1–3: #165;
+  5. exposures (M): #169;
+  6. the distributed-lag regression (M), after 5 and the ADR-007 season and place issues: #170;
+  7. learned pairs (M), after 1, 5 and 8: #172;
+  8. the claim registry and its states (M), after 1: #171;
+  9. claim evidence from the methods, the regression and the pairs, with the monthly job (M), after 3, 6, 7 and 8: #173;
+  10. knowledge versions and re-scoring (M), after 1: #174;
+  11. the washout proposal (S), after 4: #175;
+  12. running the sitting checks in the analysis runner, and the habituation attenuator (S), from #139's leftovers: #176.
 - ADR-004 §4's claim states are renamed as §7 says. ADR-005 §5's washout paragraph gains §6's proposal.
 
 ## Rejected
