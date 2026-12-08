@@ -91,3 +91,36 @@ def decide_state(
     if _weakened(previous, estimate, low80, high80, direction):
         return "weakening", basis
     return "inconclusive", basis
+
+
+def describe_claim(state: str, n: int, direction: int | None) -> str:
+    """Return the plain-words state line for the claims screen (hard rule 6, ADR-006 §7).
+
+    The wording follows hard rule 6 and ADR-006 §7. The states are ours, not
+    classical, so the text never says a claim is proven, established or confirmed.
+    ``n`` is the number of known units the evidence rests on; ``direction`` is
+    ``+1``, ``-1`` or ``None`` as in :func:`decide_state`. Too few units reads as
+    ``open`` (ADR-003). Unknown states, negative ``n`` and other directions raise
+    ``ValueError``.
+    """
+    if state not in STATES:
+        raise ValueError(f"unknown claim state {state!r}")
+    if n < 0:
+        raise ValueError(f"n must be non-negative, not {n!r}")
+    if direction not in (1, -1, None):
+        raise ValueError(f"direction must be +1, -1 or None, not {direction!r}")
+
+    if state == "open":
+        return f"Not tested yet: {n} of {MIN_UNITS} observations so far."
+    noun = "observation" if n == 1 else "observations"
+    if state == "holding":
+        if direction is None:
+            return f"Holding so far: your data show an effect ({n} {noun})."
+        return f"Holding so far: your data agree with the text ({n} {noun})."
+    if state == "reversed":
+        if direction is None:
+            return f"Going the other way so far ({n} {noun})."
+        return f"Going the other way so far: your data disagree with the text ({n} {noun})."
+    if state == "weakening":
+        return f"Weakening: it held before, but the effect has shrunk ({n} {noun})."
+    return f"No clear effect either way yet ({n} {noun})."
