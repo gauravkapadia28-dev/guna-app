@@ -31,6 +31,8 @@ import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 import app.guna.tracker.health.HealthPermissionsScreen
+import app.guna.tracker.menu.WarningsSection
+import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
 import app.guna.tracker.settings.SettingsScreen
 import app.guna.tracker.settings.SettingsViewModel
@@ -108,7 +110,18 @@ fun AppScreen(explainHealth: Boolean = false) {
                             },
                         ),
                         open = nav::open,
-                    )
+                    ) {
+                        WarningsSection(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        WarningsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
+                                    }
+                                },
+                            ),
+                        )
+                    }
                     Screen.EngineDetails -> DebugScreen()
                     Screen.HealthConnectCheck -> HealthConnectCheckScreen()
                     Screen.HealthPermissions -> HealthPermissionsScreen()

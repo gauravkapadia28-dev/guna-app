@@ -17,7 +17,16 @@ from datetime import UTC, datetime
 from importlib import resources
 from typing import Any
 
-from . import __version__, backup, comparisons, comparisons_analysis, export, food, pack
+from . import (
+    __version__,
+    backup,
+    comparisons,
+    comparisons_analysis,
+    export,
+    food,
+    pack,
+    residual,
+)
 from .analysis import ledger as analysis_ledger
 from .analysis import rotation, runner
 from .comparisons import SpecError
@@ -533,6 +542,14 @@ def _analysis_forecast_today(args: Args) -> Any:
             for f in found
         ]
     }
+
+
+# -- menu ops ---------------------------------------------------------------------
+
+
+@op("menu.warnings")
+def _menu_warnings(args: Args) -> Any:
+    return residual.check(_store(), _now_arg(args)).to_json()
 
 
 # -- export ops -----------------------------------------------------------------
