@@ -56,7 +56,7 @@ def test_first_version_is_open_with_spec(store):
 
 def test_naive_now_refused(store):
     with pytest.raises(ValueError):
-        claims.register_claims(store, datetime(2030, 1, 1))  # noqa: DTZ001
+        claims.register_claims(store, datetime(2030, 1, 1))
 
 
 def test_record_evidence_stores_state_and_basis(store):
