@@ -12,8 +12,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib import resources
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from guna_engine.store.analysis import KnowledgeVersion
 
 
 @dataclass(frozen=True)
@@ -61,3 +66,21 @@ def data_file_versions() -> list[DataFileVersion]:
             )
         )
     return result
+
+
+def changed_files(
+    stored: Sequence[KnowledgeVersion], current: Sequence[DataFileVersion]
+) -> list[str]:
+    """Return the names of data files whose content is new since the engine last recorded it.
+
+    A file counts as changed when its ``(file, sha256)`` pair is not among ``stored``,
+    which is the rule ``Store.put_knowledge_version`` uses, so the two always agree.
+    Only the hash decides: a new ``version`` with the same hash is not a change.
+    Files in ``stored`` but absent from ``current`` are ignored. With no stored rows,
+    nothing is marked stale: the first start records every file (ADR-006 section 8; #174).
+    Pure: no I/O and no store access. Result is sorted and without duplicates.
+    """
+    if not stored:
+        return []
+    known = {(row.file, row.sha256) for row in stored}
+    return sorted({item.file for item in current if (item.file, item.sha256) not in known})
