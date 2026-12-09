@@ -7,7 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from guna_engine.analysis.ridge import normal_interval, ridge_posterior, summed_effect
+from guna_engine.analysis.ridge import (
+    logistic_ridge_posterior,
+    normal_interval,
+    ridge_posterior,
+    summed_effect,
+)
 
 INF = math.inf
 X = [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4]]
@@ -129,3 +134,79 @@ def test_module_has_no_top_level_numpy_import() -> None:
     source = Path(__file__).parents[1].joinpath("src/guna_engine/analysis/ridge.py").read_text()
     for line in source.splitlines():
         assert not line.startswith(("import numpy", "from numpy"))
+
+
+# Logistic ridge (ADR-006 §4): synthetic data only.
+
+
+def test_logistic_intercept_only_flat_prior() -> None:
+    r = logistic_ridge_posterior([[1]] * 40, [1] * 30 + [0] * 10, [0], [INF])
+    assert r["mean"] == pytest.approx([1.0986123], abs=1e-6)
+    assert r["sd"] == pytest.approx([0.3651484], abs=1e-6)
+    assert r["n"] == 40
+
+
+def test_logistic_intercept_only_tight_prior() -> None:
+    r = logistic_ridge_posterior([[1]] * 40, [1] * 30 + [0] * 10, [0], [0.01])
+    assert r["mean"] == pytest.approx([0.000999], abs=1e-5)
+    assert r["sd"] == pytest.approx([0.009995], abs=1e-5)
+
+
+def test_logistic_two_coefficients_flat_prior() -> None:
+    xs = [[1, 0]] * 20 + [[1, 1]] * 20
+    ys = [1] * 10 + [0] * 10 + [1] * 16 + [0] * 4
+    r = logistic_ridge_posterior(xs, ys, [0, 0], [INF, INF])
+    assert r["mean"] == pytest.approx([0.0, 1.3862944], abs=1e-6)
+    assert r["sd"] == pytest.approx([0.4472136, 0.7158911], abs=1e-6)
+
+
+def test_logistic_two_coefficients_partly_informative_prior() -> None:
+    xs = [[1, 0]] * 20 + [[1, 1]] * 20
+    ys = [1] * 10 + [0] * 10 + [1] * 16 + [0] * 4
+    r = logistic_ridge_posterior(xs, ys, [0, 0], [INF, 0.5])
+    assert r["mean"] == pytest.approx([0.3881094, 0.4791375], abs=1e-6)
+    assert r["sd"] == pytest.approx([0.3818835, 0.4005165], abs=1e-6)
+
+
+def test_logistic_separation_needs_a_prior() -> None:
+    xs = [[1, 0]] * 5 + [[1, 1]] * 5
+    ys = [0] * 5 + [1] * 5
+    with pytest.raises(ValueError):
+        logistic_ridge_posterior(xs, ys, [0, 0], [INF, INF])
+    r = logistic_ridge_posterior(xs, ys, [0, 0], [INF, 1.0])
+    assert r["mean"] == pytest.approx([-0.7837699, 1.5675398], abs=1e-6)
+    assert r["sd"] == pytest.approx([0.7919486, 0.8063332], abs=1e-6)
+
+
+def test_logistic_no_rows_returns_prior() -> None:
+    r = logistic_ridge_posterior([], [], [0.3], [2.0])
+    assert r["mean"] == pytest.approx([0.3], abs=1e-6)
+    assert r["sd"] == pytest.approx([2.0], abs=1e-6)
+    assert r["n"] == 0
+
+
+def test_logistic_no_rows_flat_prior_is_not_identifiable() -> None:
+    with pytest.raises(ValueError, match="not identifiable"):
+        logistic_ridge_posterior([], [], [0], [INF])
+
+
+def test_logistic_unknown_rows_are_dropped_and_counted() -> None:
+    xs = [[1, 0]] * 20 + [[1, 1]] * 20
+    ys: list[int | None] = [1] * 10 + [0] * 10 + [1] * 16 + [0] * 4
+    base = logistic_ridge_posterior(xs, ys, [0, 0], [INF, INF])
+    xs2 = [*xs, [1, 0], [None, 1]]
+    ys2: list[int | None] = [*ys, None, 1]
+    r = logistic_ridge_posterior(xs2, ys2, [0, 0], [INF, INF])
+    assert r["dropped"] == 2
+    assert r["n"] == 40
+    assert r["mean"] == pytest.approx(base["mean"], abs=1e-9)
+
+
+def test_logistic_rejects_outcome_other_than_0_1() -> None:
+    with pytest.raises(ValueError):
+        logistic_ridge_posterior([[1]], [2], [0], [1.0])
+
+
+def test_logistic_rejects_mismatched_lengths() -> None:
+    with pytest.raises(ValueError):
+        logistic_ridge_posterior([[1], [1]], [1], [0], [1.0])
