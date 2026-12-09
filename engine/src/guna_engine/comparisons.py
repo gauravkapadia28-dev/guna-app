@@ -17,14 +17,14 @@ import random
 import re
 import secrets
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import kinds
-from .store import ComparisonUnitIn, ConflictError, Store
+from .store import ComparisonUnitIn, ConflictError, ParameterFit, Store
 
 ANALYSIS_PLAN = "ADR-004 §2 v1"
 NO_MEASURE = "none"
@@ -231,6 +231,21 @@ def washout_from_tau(tau_hours: float | None, unit_type: str) -> dict[str, Any]:
         "basis": "learned",
         "tau_hours": tau_hours,
     }
+
+
+def longest_learned_tau(fits: Iterable[ParameterFit], keys: Iterable[str]) -> ParameterFit | None:
+    """Longest learned τ among the keys (ADR-006 §6). Prior fits never count (ADR-005 §5)."""
+    wanted = {"tau." + key for key in keys}
+    best: ParameterFit | None = None
+    for fit in fits:
+        if fit.name not in wanted or fit.basis != "learned":
+            continue
+        value = fit.value
+        if isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+            continue
+        if best is None or value > best.value or (value == best.value and fit.name < best.name):
+            best = fit
+    return best
 
 
 def validate_spec(raw: dict[str, Any], catalogue: Mapping[str, MeasureRef]) -> ComparisonSpec:
