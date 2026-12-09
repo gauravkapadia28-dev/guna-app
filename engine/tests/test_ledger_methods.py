@@ -131,6 +131,7 @@ def test_five_variants_are_registered_for_four_targets() -> None:
         "ledger_vipaka",
         "ledger_virya",
         "ledger_texts",
+        "ledger_fitted",
     ]
     assert {m.name for m in methods()} >= set(names)
     for method in LEDGER_METHODS:

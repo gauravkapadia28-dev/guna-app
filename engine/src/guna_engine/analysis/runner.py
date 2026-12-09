@@ -10,7 +10,9 @@ this order:
 3. score resolved forecasts (new ones, and any whose score is stale), then update
    weights and states;
 4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later),
-   and redo the sitting checks once a local day, which picks up dish changes;
+   fit the ledger's parameters once a local day (``analysis.fits``, one sweep per chunk so a
+   run can stop and resume, three sweeps a day), and redo the sitting checks once a local day,
+   which picks up dish changes;
 5. only with ``allow_heavy``: backtests for shadow methods with fewer than 15 backtest
    scores, in 30-day slices, with climatology replayed on the same days.
 
@@ -35,7 +37,7 @@ from .. import incompatibility
 from ..store import Forecast as StoredForecast
 from ..store import Store, StoreView
 from ..store.common import fmt, parse
-from . import ledger, rotation
+from . import fits, ledger, rotation
 from .methods import get_method, methods
 from .targets import DAY_START, local_zone, origin_day
 
@@ -199,7 +201,7 @@ def run(
     budget = _Budget(budget_ms, clock)
     started_at = store._now()
     kinds = ("recomputed", "sittings", "forecasts_made", "scored", "states_written")
-    done = dict.fromkeys((*kinds, "refits", "backtests"), 0)
+    done = dict.fromkeys((*kinds, "refits", "fits", "backtests"), 0)
     backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
 
     # 1. Edits to the past.
@@ -250,6 +252,29 @@ def run(
         if refit is not None and budget.allows("refit"):
             budget.step("refit", lambda r=refit: r(store, earliest))
             done["refits"] += 1
+    fit_day = last.report.get("fit_day") if last else None
+    fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
+    if fit_day != today:
+        fit_sweeps = 0
+    began = fit_sweeps
+    while (
+        fit_sweeps < fits.SWEEPS
+        and origin <= started_at
+        and not budget.stopped
+        and budget.allows("fit")
+    ):
+        try:
+            result = budget.step("fit", lambda: fits.fit_sweep(store, origin))
+        except ImportError:
+            break  # numpy didn't load: the measurement model can't be scored; try tomorrow
+        fit_sweeps += 1
+        done["fits"] += 1
+        if result.released == 0:
+            fit_sweeps = fits.SWEEPS  # nothing released: more sweeps would change nothing
+    if fit_sweeps > began or fit_day == today:
+        fit_day = today
+    else:
+        fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
     if sittings_day != today and not budget.stopped and budget.allows("sittings"):
         done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))
         sittings_day, sittings_marked = today, False
@@ -278,6 +303,8 @@ def run(
         "scored_through": fmt(scored_through) if scored_through else None,
         "sittings_day": sittings_day,
         "sittings_pending": sittings_marked,
+        "fit_day": fit_day,
+        "fit_sweeps": fit_sweeps,
     }
     with store.transaction():
         store.put_run(started_at, stored)

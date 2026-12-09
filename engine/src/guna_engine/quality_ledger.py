@@ -31,7 +31,16 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, coverage, entry_count
 from .fade_prior import from_record
-from .items import CLASS_DEFAULT_HOURS, EATEN, Item, Push, action_profile, fade_of, load_items
+from .items import (
+    ACTION_FADE_CLASS,
+    CLASS_DEFAULT_HOURS,
+    EATEN,
+    Item,
+    Push,
+    action_profile,
+    fade_of,
+    load_items,
+)
 from .rules import Rule, RuleSet, cancelled_taste_pushes, load_rules
 from .store.store import Entry, StoreView
 
@@ -394,12 +403,70 @@ def _fade(spec: Mapping[str, Any]) -> tuple[float, str, str | None]:
     return from_record(prior).median_hours, prior["basis"], None
 
 
-def _action_horizon() -> float:
-    """The longest fade time an eaten item's push can have."""
-    hours = [*CLASS_DEFAULT_HOURS.values()]
+def _action_horizon(fades: Mapping[str, float] | None = None) -> float:
+    """The longest fade time an eaten item's push can have, learned ``fades`` included."""
+    hours = [*CLASS_DEFAULT_HOURS.values(), *(fades or {}).values()]
     for item in _tables().items.values():
         hours += [fade_of(item, cls)[0] for cls in item.fade]
     return max(hours)
+
+
+def starting_action_weights() -> dict[str, float]:
+    """ADR-005 §3's starting weights of ``rasa``, ``vipaka``, ``virya`` and ``dosha_action``.
+
+    Read from the ``override_order`` rule; without that rule each is 1.0 (ADR-003: the file
+    is optional, and a missing weight is never 0).
+    """
+    rules = _tables().rules
+    order = next(iter(rules.of_kind("override_order")), None) if rules else None
+    stated = order.data["starting_weights"] if order else {}
+    return {key: float(stated.get(key, 1.0)) for key in ACTION_WEIGHT_KEYS}
+
+
+def catalogue_items() -> Mapping[str, Item]:
+    """The item catalogue by id (empty when the file isn't packaged: ADR-003)."""
+    return _tables().items
+
+
+def modern_fade_priors() -> Mapping[str, Mapping[str, Any]]:
+    """The ``fade_priors.json`` rows by input name (empty when the file isn't packaged)."""
+    return _tables().priors
+
+
+def main_fade_class(item: Item) -> str:
+    """The fade class an item's own ``τ`` stands for (ours).
+
+    Of the classes the item has action properties in (``items.ACTION_FADE_CLASS``; a
+    property outside it is ``effect``), the one that fades slowest. An item with no action
+    property stands for ``post_digestive``.
+    """
+    classes = {ACTION_FADE_CLASS.get(prop, "effect") for prop in item.properties if prop != "guna"}
+    return max(classes or {"post_digestive"}, key=lambda cls: (fade_of(item, cls)[0], cls))
+
+
+def _check_fades(fades: Mapping[str, float] | None) -> None:
+    if not fades:
+        return
+    for key, hours in fades.items():
+        if key not in CLASS_DEFAULT_HOURS and key not in _tables().items:
+            raise ValueError(f"unknown fade key: {key}")
+        if not math.isfinite(hours) or hours <= 0:
+            raise ValueError("fade times must be finite and positive")
+
+
+def _push_fade(
+    record: Item, food_id: str, fade_class: str, fades: Mapping[str, float] | None
+) -> tuple[float, str]:
+    """``(τ, basis)`` of a push: a learned item ``τ``, then a learned class ``τ``, then the item's own.
+
+    An item's ``τ`` stands for its slowest-fading class only (``main_fade_class``).
+    """
+    if fades:
+        if food_id in fades and fade_class == main_fade_class(record):
+            return fades[food_id], "learned"
+        if fade_class in fades:
+            return fades[fade_class], "learned"
+    return fade_of(record, fade_class)
 
 
 def _items(entry: Entry) -> list[str]:
@@ -456,6 +523,7 @@ def quality_reading(
     axis_weights: Mapping[str, float] | None = None,
     beta: float = ACTION_BETA,
     action_weights: Mapping[str, float] | None = None,
+    fades: Mapping[str, float] | None = None,
 ) -> QualityReading:
     """The quality ledger and doṣa loads at ``at``.
 
@@ -472,12 +540,18 @@ def quality_reading(
     in the action channel; the default is ADR-005 §3's starting weights from the
     ``override_order`` rule. A weight of 0 drops that property; ``prabhava`` keeps its
     replace rule. Without it the result is unchanged.
+
+    ``fades`` sets learned fade times ``τ`` in hours (ADR-006 §3): a key is a fade class
+    (``taste``, ``potency``, ``post_digestive``, ``effect``) or a catalogue item id, which
+    replaces the item's slowest-fading class only. An item's key beats its class's key, which
+    beats the item's own fade prior. Without it the result is unchanged.
     """
     if at.tzinfo is None or at.utcoffset() is None:
         raise ValueError("at must be timezone-aware")
     at = at.astimezone(UTC)
     tables = _tables()
     rules = _weighted_rules(tables.rules, action_weights)
+    _check_fades(fades)
     weights = dict(axis_weights or {})
     if unknown := set(weights) - set(tables.axes):
         raise ValueError(f"unknown axes: {sorted(unknown)}")
@@ -531,8 +605,10 @@ def quality_reading(
     missing_properties: dict[str, list[str]] = {}
     rules_used: set[str] = set()
     lacked: set[str] = set()
-    taste_horizon = timedelta(hours=CUTOFF_FADES * CLASS_DEFAULT_HOURS["taste"])
-    for entry in _counted(view, "food", at, _action_horizon()):
+    taste_horizon = timedelta(
+        hours=CUTOFF_FADES * (fades or {}).get("taste", CLASS_DEFAULT_HOURS["taste"])
+    )
+    for entry in _counted(view, "food", at, _action_horizon(fades)):
         items = _items(entry)
         chosen = frozenset(entry.payload.get("ingredient_tags") or ())
         for item in items:
@@ -552,12 +628,12 @@ def quality_reading(
                     record, food_id, chosen if alone else frozenset(), rules
                 )
                 missing_rules.update(lacking_rules)
-                taste_cutoff = CUTOFF_FADES * fade_of(record, "taste")[0]
+                taste_cutoff = CUTOFF_FADES * _push_fade(record, food_id, "taste", fades)[0]
                 if at - entry.occurred_end <= timedelta(hours=taste_cutoff):
                     rules_used.update(applied)
                     lacked.update(absent_inputs)
                 for push in pushes:
-                    fade, basis = fade_of(record, push.fade_class)
+                    fade, basis = _push_fade(record, food_id, push.fade_class, fades)
                     if at - entry.occurred_end > timedelta(hours=CUTOFF_FADES * fade):
                         continue
                     now = weight * share * push.push * _decay(entry, at, fade)
