@@ -1,0 +1,189 @@
+"""Exposures: what he did each local day, item by item (#169, ADR-006 §5).
+
+One ``Exposure`` per (local day, item), read from the entries as they now stand, so an
+edit to the past or a retracted log changes the answer (hard rule 4). Nothing is stored.
+
+A day with no log for an item gives no row: it is unknown, never a zero dose (ADR-003). A
+``not_done`` log is a known 0.0. Season and place context are added by the regression, not
+here. Standard library only (ADR-001 §3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from .coverage import InputReport, MissingInput, UsedInput
+from .habituation import counts_as_done, current_step, habit
+from .quality_ledger import _eaten, _portion_weight
+from .store import Entry, OfferedSet, StoreView
+
+#: A measure done within this long after an offered set that holds it came from the set
+#: (ours; the same 24 hours ``residual`` reads).
+SET_WINDOW = timedelta(hours=24)
+MEASURE = "measure"
+FOOD = "food"
+OFFERED = "offered_set"
+SELF_STARTED = "self_started"
+
+
+@dataclass(frozen=True)
+class Exposure:
+    """One item on one local day."""
+
+    day: date
+    #: None for a food name that is not in the catalogue (then ``name`` is set).
+    item_id: str | None
+    kind: str
+    #: ``float`` or None when the amount is unknown.
+    dose: float | None
+    source: str
+    set_id: str | None = None
+    state_at_offer: str | None = None
+    #: Ids of the other members of the same set done that day.
+    others_done: tuple[str, ...] = ()
+    habit_level: float | None = None
+    paced_share: float | None = None
+    name: str | None = None
+
+
+@dataclass(frozen=True)
+class Exposures:
+    """The rows and what they rested on."""
+
+    rows: list[Exposure]
+    input_report: InputReport
+
+
+def _zone(tz: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return ZoneInfo("UTC")
+
+
+def _local_day(moment: datetime, zone: ZoneInfo) -> date:
+    return moment.astimezone(zone).date()
+
+
+def _day_start(day: date, zone: ZoneInfo) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=zone)
+
+
+def _source_set(log: Entry, sets: Sequence[OfferedSet]) -> OfferedSet | None:
+    """The newest set holding this measure offered up to 24 hours before the log ended."""
+    item = log.payload["measure_id"]
+    found = [
+        s
+        for s in sets
+        if s.offered_at <= log.occurred_end
+        and log.occurred_end - s.offered_at <= SET_WINDOW
+        and any(m["id"] == item for m in s.record["members"])
+    ]
+    return max(found, key=lambda s: s.offered_at, default=None)
+
+
+def _measure_rows(
+    view: StoreView, logs: Sequence[Entry], sets: Sequence[OfferedSet], zone: ZoneInfo, tz: str
+) -> list[Exposure]:
+    latest: dict[tuple[date, str], Entry] = {}
+    for e in sorted(logs, key=lambda e: (e.occurred_start, e.logged_at)):
+        latest[(_local_day(e.occurred_start, zone), e.payload["measure_id"])] = e
+    sourced = {key: _source_set(e, sets) for key, e in latest.items()}
+    rows = []
+    for (day, item), entry in latest.items():
+        done = counts_as_done(entry)
+        step = current_step(view, item, entry.occurred_start, tz) if done else None
+        share = step.fraction if step is not None and step.paced else None
+        dose = (1.0 if share is None else share) if done else 0.0
+        offered = sourced[(day, item)]
+        others = ()
+        if offered is not None:
+            members = {m["id"] for m in offered.record["members"]}
+            others = tuple(
+                sorted(
+                    o
+                    for (d, o), e in latest.items()
+                    if d == day and o != item and o in members and counts_as_done(e)
+                )
+            )
+        rows.append(
+            Exposure(
+                day=day,
+                item_id=item,
+                kind=MEASURE,
+                dose=dose,
+                source=OFFERED if offered else SELF_STARTED,
+                set_id=offered.set_id if offered else None,
+                state_at_offer=offered.record["state"] if offered else None,
+                others_done=others,
+                habit_level=habit(view, item, _day_start(day, zone)).level,
+                paced_share=share,
+            )
+        )
+    return rows
+
+
+def _food_rows(view: StoreView, meals: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
+    dishes = view.profile_items("dishes")
+    doses: dict[tuple[date, str | None, str | None], float] = {}
+    for meal in meals:
+        day = _local_day(meal.occurred_start, zone)
+        weight = _portion_weight(meal.payload)
+        for name in meal.payload.get("items", ()):
+            eaten = _eaten(name, dishes)
+            if not eaten:
+                key: tuple[date, str | None, str | None] = (day, None, name.strip())
+                doses[key] = doses.get(key, 0.0) + weight
+            for _, share, food_id in eaten:
+                key = (day, food_id, None)
+                doses[key] = doses.get(key, 0.0) + weight * share
+    return [
+        Exposure(
+            day=day,
+            item_id=item,
+            kind=FOOD,
+            dose=dose,
+            source=SELF_STARTED,
+            habit_level=habit(view, item, _day_start(day, zone)).level if item else None,
+            name=name,
+        )
+        for (day, item, name), dose in doses.items()
+    ]
+
+
+def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+    """The exposures of the local days from ``start`` to ``end``, with an input report.
+
+    A measure done within 24 hours after an offered set that holds it is ``offered_set``
+    (its id and state are kept); otherwise ``self_started``. A paced change gives the day's
+    share as the dose. Key signals: ``measure_log`` and ``food``; the report lists measures
+    offered in the range and never logged.
+    """
+    zone = _zone(tz)
+    first, last = _local_day(start, zone), _local_day(end, zone)
+    lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
+    logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
+    meals = [e for e in view.current("food", lo, hi) if lo <= e.occurred_start < hi]
+    sets = [s for s in view.offered_sets() if s.offered_at < hi]
+    rows = _measure_rows(view, logs, sets, zone, tz) + _food_rows(view, meals, zone)
+    rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
+
+    logged = {e.payload["measure_id"] for e in logs}
+    offered_here = [s for s in sets if lo <= s.offered_at < hi]
+    offered_ids = {m["id"] for s in offered_here for m in s.record["members"]}
+    unlogged = sorted(offered_ids - logged)
+    used = []
+    if logs:
+        used.append(UsedInput("measure_log", sorted({e.source for e in logs}), 0.0))
+    if meals:
+        used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
+    missing = [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in unlogged]
+    if not logs:
+        missing.append(MissingInput("measure_log", "not_logged", 0.0))
+    if not meals:
+        missing.append(MissingInput("food", "not_logged", 0.0))
+    confidence = 1 - len(unlogged) / len(offered_ids) if offered_ids else float(bool(rows))
+    return Exposures(rows, InputReport(used, missing, confidence, "data" if used else "prior"))
