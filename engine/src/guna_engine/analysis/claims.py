@@ -10,6 +10,12 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from .. import __version__
+from ..incompatibility import _FROM_ENTRIES, _pair_rules_of
+from ..measures import load_measures
+from ..rules import load_rules
+from ..store import Store
+
 STATES = ("open", "holding", "reversed", "weakening", "inconclusive")
 MIN_UNITS = 20
 
@@ -239,3 +245,227 @@ def split_by_registration(
     for part in parts.values():
         part["n"] = len(part["values"])
     return parts
+
+
+# --- The registry (ADR-006 §7) -----------------------------------------------------------
+
+REGISTRATION_SUBJECT = "claim"
+_PROPERTY_RULES = {"rasa": "taste_dosha", "vipaka": "vipaka_dosha", "virya": "virya_dosha"}
+_DIRECTION_SIGN = {"raises": 1, "lowers": -1}
+
+
+def _empty_part() -> dict[str, Any]:
+    return {"n": 0, "estimate": None, "low80": None, "high80": None}
+
+
+def empty_evidence() -> dict[str, Any]:
+    """Evidence with nothing known yet: both parts empty and basis ``none`` (ADR-003)."""
+    return {"basis": "none", "prospective": _empty_part(), "retrospective": _empty_part()}
+
+
+def _source_label(source: Mapping[str, Any]) -> str:
+    return str(source.get("verse") or source.get("study") or source.get("text") or "")
+
+
+def _property_claims() -> list[tuple[str, dict[str, Any]]]:
+    """One claim per property rule set, judged by the ledger variants (ADR-006 §7)."""
+    rules = load_rules("rules_dosha_mapping")
+    found = []
+    for name, kind in _PROPERTY_RULES.items():
+        verses = [_source_label(r.data["source"]) for r in rules.of_kind(kind)]
+        found.append(
+            (
+                claim_id("property", name),
+                {
+                    "rule_id": kind,
+                    "source": {"text": "Caraka Saṃhitā", "verse": "; ".join(verses)},
+                    "outcome": "ledger_" + ("quality" if name == "rasa" else name),
+                    "direction": None,
+                    "tier": "C",
+                    "mapping": "ours",
+                },
+            )
+        )
+    return found
+
+
+def _measure_claims() -> list[tuple[str, dict[str, Any]]]:
+    """One claim per catalogue measure and doṣa it acts on, by a text (ADR-005 §3)."""
+    found = []
+    for measure in load_measures().measures:
+        action = measure.item["properties"].get("dosha_action")
+        if not action:
+            continue
+        for push in action["actions"]:
+            found.append(
+                (
+                    claim_id("measure", measure.id, push["dosha"]),
+                    {
+                        "rule_id": measure.id,
+                        "source": {"text": action["source"], "kind": measure.item["source_kind"]},
+                        "outcome": f"signs.{push['dosha']}.next_day",
+                        "direction": _DIRECTION_SIGN[push["direction"]],
+                        "tier": "C",
+                        "mapping": "ours",
+                    },
+                )
+            )
+    return found
+
+
+def _pair_claims() -> list[tuple[str, dict[str, Any]]]:
+    rules = load_rules("rules_incompatibility")
+    return [
+        (
+            claim_id("pair", rule.id),
+            {
+                "rule_id": rule.id,
+                "source": dict(rule.data["source"]),
+                "outcome": "meal_after.heavy",
+                "direction": 1,
+                "tier": "C",
+                "mapping": "ours",
+            },
+        )
+        for rule in rules.of_kind("pair")
+    ]
+
+
+def _kind_claims() -> list[tuple[str, dict[str, Any]]]:
+    """One claim per incompatibility kind the engine evaluates today (ADR-006 §7)."""
+    rules = load_rules("rules_incompatibility")
+    return [
+        (
+            claim_id("kind", rule.id),
+            {
+                "rule_id": rule.id,
+                "source": dict(rule.data["source"]),
+                "outcome": "signs.next_day",
+                "direction": 1,
+                "tier": "C",
+                "mapping": "ours",
+            },
+        )
+        for rule in rules.of_kind("incompatibility_kind")
+        if _pair_rules_of(rule.id, rules) or rule.id in _FROM_ENTRIES
+    ]
+
+
+def _season_claims() -> list[tuple[str, dict[str, Any]]]:
+    """One claim per measure and advice (do or avoid) in its season rules."""
+    found: dict[str, dict[str, Any]] = {}
+    for measure in load_measures().measures:
+        for rule in measure.data.get("season_rules", []):
+            cid = claim_id("season", measure.id, rule["rule"])
+            spec = found.setdefault(
+                cid,
+                {
+                    "rule_id": measure.id,
+                    "source": {"text": "", "verse": ""},
+                    "seasons": [],
+                    "outcome": "signs.next_day",
+                    "direction": 1 if rule["rule"] == "do" else -1,
+                    "tier": "C",
+                    "mapping": "ours",
+                },
+            )
+            spec["seasons"] = sorted({*spec["seasons"], *rule["seasons"]})
+            verses = [v for v in (spec["source"]["verse"], _source_label(rule["source"])) if v]
+            spec["source"] = {
+                "text": rule["source"].get("text", ""),
+                "verse": "; ".join(dict.fromkeys(verses)),
+            }
+    return list(found.items())
+
+
+def all_claims() -> list[tuple[str, dict[str, Any]]]:
+    """Every testable rule as ``(claim_id, spec)``, in a fixed order (ADR-006 §7)."""
+    return [
+        *_property_claims(),
+        *_measure_claims(),
+        *_pair_claims(),
+        *_kind_claims(),
+        *_season_claims(),
+    ]
+
+
+def register_claims(store: Store, now: datetime) -> list[str]:
+    """Register every testable rule once and return the claim ids added this call.
+
+    Each new claim gets a registration (subject ``claim``) and an ``open`` first
+    version with no evidence (ADR-003: never ``holding`` by default), written
+    together. A claim already registered is left alone, so a second call adds
+    nothing. ``now`` is kept in the registration as ``as_of``.
+    """
+    if now.tzinfo is None:
+        raise ValueError("now must be timezone-aware")
+    known = {r.subject_id for r in store.registrations(REGISTRATION_SUBJECT)}
+    added = []
+    for cid, spec in all_claims():
+        if cid in known:
+            continue
+        with store.transaction():
+            reg_id = store.register(REGISTRATION_SUBJECT, cid, {**spec, "as_of": now.isoformat()})
+            store.put_claim(cid, {**spec, "reg_id": reg_id}, "open", empty_evidence(), __version__)
+        added.append(cid)
+    return added
+
+
+def record_evidence(store: Store, cid: str, evidence: Mapping[str, Mapping[str, Any]]) -> str:
+    """Write a claim's next version from new evidence and return its state.
+
+    The state and basis come from :func:`decide_state` with the claim's stored
+    direction and earlier versions; the version stores the evidence with that basis.
+    Raises ``NotFoundError`` for a claim that is not registered.
+    """
+    history = store.claim_history(cid)
+    previous = [
+        {
+            "state": v.state,
+            "estimate": v.evidence.get(v.evidence.get("basis", "none"), {}).get("estimate"),
+        }
+        for v in history
+    ]
+    state, basis = decide_state(previous, evidence, history[0].spec["direction"])
+    store.put_claim(
+        cid,
+        history[-1].spec,
+        state,
+        {
+            "basis": basis,
+            "prospective": dict(evidence["prospective"]),
+            "retrospective": dict(evidence["retrospective"]),
+        },
+        __version__,
+    )
+    return state
+
+
+def list_claims(store: Store, state: str | None = None) -> list[dict[str, Any]]:
+    """The newest version of each claim as plain rows for the claims screen (hard rule 6).
+
+    Rows carry ``claim_id``, ``state``, ``tier``, ``n``, ``estimate``, ``source``,
+    ``mapping`` and ``text`` (from :func:`describe_claim`; never "proven").
+    ``state`` filters; an unknown state raises ``ValueError``.
+    """
+    if state is not None and state not in STATES:
+        raise ValueError(f"unknown claim state {state!r}")
+    rows = []
+    for claim in store.claims(state):
+        evidence = claim.evidence
+        part = evidence.get(evidence.get("basis", "none")) or evidence["prospective"]
+        n = int(part["n"])
+        rows.append(
+            {
+                "claim_id": claim.claim_id,
+                "state": claim.state,
+                "tier": claim.spec["tier"],
+                "n": n,
+                "estimate": part["estimate"],
+                "basis": evidence.get("basis", "none"),
+                "source": claim.spec["source"],
+                "mapping": claim.spec["mapping"],
+                "text": describe_claim(claim.state, n, claim.spec["direction"]),
+            }
+        )
+    return rows
