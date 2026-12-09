@@ -24,6 +24,7 @@ from . import (
     comparisons_analysis,
     export,
     food,
+    knowledge,
     pack,
     residual,
     settings,
@@ -210,6 +211,7 @@ def _open(args: Args) -> Any:
         _engine.path = None
     _engine.store = Store(path)
     _engine.path = path
+    knowledge.record_versions(_engine.store)  # ADR-006 section 8: the runner reads what changed
     return {"schema_version": SCHEMA_VERSION, "path": path}
 
 

@@ -14,11 +14,16 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from importlib import resources
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from guna_engine.store import Store
     from guna_engine.store.analysis import KnowledgeVersion
+
+#: Rows first seen within this long of the very first row belong to the first recording.
+FIRST_BATCH = timedelta(minutes=1)
 
 
 @dataclass(frozen=True)
@@ -84,3 +89,34 @@ def changed_files(
         return []
     known = {(row.file, row.sha256) for row in stored}
     return sorted({item.file for item in current if (item.file, item.sha256) not in known})
+
+
+def record_versions(store: Store) -> list[str]:
+    """Record every shipped data file's content; return the names that changed.
+
+    Called where the bridge opens the store. The first call on a store records every
+    file and returns ``[]``: nothing is marked stale (ADR-006 section 8; #174). Later
+    calls record only new content (``put_knowledge_version`` ignores a known pair), so
+    an unchanged restart writes nothing. Entries, forecasts and offered sets are never
+    touched here (hard rule 4).
+    """
+    current = data_file_versions()
+    changed = changed_files(store.knowledge_versions(), current)
+    with store.transaction():
+        for item in current:
+            store.put_knowledge_version(item.file, item.version, item.sha256)
+    return changed
+
+
+def changed_since(rows: Sequence[KnowledgeVersion], moment: datetime) -> bool:
+    """Whether reference data changed after ``moment`` (a run's start).
+
+    ``rows`` are the stored knowledge versions. Rows from the first recording
+    (within :data:`FIRST_BATCH` of the earliest row) are not changes. Pure.
+    """
+    if not rows:
+        return False
+    first = min(row.first_seen_at for row in rows)
+    return any(
+        row.first_seen_at > moment and row.first_seen_at - first > FIRST_BATCH for row in rows
+    )

@@ -104,3 +104,59 @@ def test_changed_files(
 def test_changed_files_has_no_duplicates() -> None:
     current = [_current("b.json", "h1"), _current("b.json", "h2")]
     assert changed_files([_stored("a.json", "h0")], current) == ["b.json"]
+
+
+# -- record_versions / changed_since (#174) ------------------------------------------------
+
+from datetime import timedelta
+
+from guna_engine import knowledge
+from guna_engine.store import Store
+
+T0 = datetime(2032, 5, 1, tzinfo=UTC)
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = T0
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+def test_first_start_records_every_file_and_marks_nothing():
+    clock = _Clock()
+    store = Store(":memory:", clock=clock)
+    assert knowledge.record_versions(store) == []
+    seen = {row.file for row in store.knowledge_versions()}
+    assert seen == {item.file for item in data_file_versions()}
+    clock.now += timedelta(days=1)
+    assert knowledge.changed_since(store.knowledge_versions(), T0 - timedelta(days=1)) is False
+
+
+def test_unchanged_restart_writes_nothing():
+    store = Store(":memory:", clock=_Clock())
+    knowledge.record_versions(store)
+    before = store.knowledge_versions()
+    assert knowledge.record_versions(store) == []
+    assert store.knowledge_versions() == before
+
+
+def test_a_changed_file_is_returned_recorded_and_seen_as_a_change(monkeypatch):
+    clock = _Clock()
+    store = Store(":memory:", clock=clock)
+    knowledge.record_versions(store)
+    shipped = data_file_versions()
+    edited = [
+        DataFileVersion(v.file, v.version + 1, "e" * 64) if v.file == "seasons.json" else v
+        for v in shipped
+    ]
+    monkeypatch.setattr(knowledge, "data_file_versions", lambda: edited)
+    clock.now += timedelta(days=3)
+    assert knowledge.record_versions(store) == ["seasons.json"]
+    rows = store.knowledge_versions()
+    assert [r.sha256 for r in rows if r.file == "seasons.json"][-1] == "e" * 64
+    assert knowledge.changed_since(rows, T0 + timedelta(days=1)) is True
+    assert knowledge.changed_since(rows, T0 + timedelta(days=4)) is False
+    assert knowledge.changed_since([], T0) is False
+    assert knowledge.record_versions(store) == []  # now known
