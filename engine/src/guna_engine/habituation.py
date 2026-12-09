@@ -6,7 +6,8 @@ the answer (hard rule 4). The kinds counted here:
 - habit by repeated use (okasātmya), per item ``id``;
 - taste habit (Caraka, Vimānasthāna 1.20: all six tastes is superior, two to five medium,
   one inferior);
-- the touch measures that Caraka, Sūtrasthāna 11.37 counts as too much when frequent.
+- the touch measures that Caraka, Sūtrasthāna 11.37 counts as too much when frequent;
+- place: the kind of land he is in, and for how many of the window's days (ADR-007 §3, #168).
 
 Habituation lowers the penalty for an item's acute reaction and leaves its long-run cost
 unchanged (Ca. Vi. 1.18, 1.22). The window, the threshold for an established habit, the
@@ -31,6 +32,7 @@ from .items import Item, load_items
 from .measures import OFFERABLE_GATES, load_measures
 from .quality_ledger import eaten_food_ids
 from .settings import SECTION as SETTINGS
+from .settings import home_land
 from .store import Entry, Store, StoreView
 
 #: Rolling window in days (ours; the texts give no span for forming a habit).
@@ -278,3 +280,94 @@ def touch_use(
         if e.payload.get("measure_id") == item_id and counts_as_done(e)
     )
     return TouchUse(item_id, count, ceiling, None if ceiling is None else count > ceiling)
+
+
+#: Where the land came from.
+PLACE_STAY = "stay"
+PLACE_HOME = "home_land"
+#: The moment of a local day that decides which land he was in that day (ours).
+_PLACE_HOUR = 12
+
+
+@dataclass(frozen=True)
+class Place:
+    """The kind of land he is in at one moment (ADR-007 §3). Never an address."""
+
+    #: ``dry``, ``marshy`` or ``mixed``; None when neither a stay nor ``home_land`` says.
+    land: str | None
+    #: ``stay``, ``home_land`` or None.
+    source: str | None
+    #: True on a stay in a land other than ``home_land``; False at home; None if unknown.
+    away: bool | None
+    #: Days of the window spent in ``land``, or None when ``land`` is unknown.
+    days_in_land: int | None
+    window_days: int
+    #: True, False or None (unknown) once ``days_in_land`` reaches half the window.
+    established: bool | None
+    input_report: InputReport
+
+
+def _stay_covering(stays: Sequence[Entry], at: datetime) -> Entry | None:
+    """The stay covering ``at``; the newest occurred start wins (``stays`` are in that order)."""
+    covering = [e for e in stays if e.occurred_start <= at <= e.occurred_end]
+    return covering[-1] if covering else None
+
+
+def place(
+    view: StoreView,
+    now: datetime,
+    tz: str = "UTC",
+    window_days: int = DEFAULT_WINDOW_DAYS,
+) -> Place:
+    """The land type he is in at ``now``, and how long he has been in that kind of land.
+
+    From a ``stay`` covering ``now`` (several: the newest occurred start wins), else the
+    ``home_land`` setting, else unknown. Unset land is unknown and never assumed to be home
+    (ADR-003). A day of the window counts for a land by the stay covering its local noon (ours),
+    else by ``home_land``; days with no answer don't count. Entries are read as they now
+    stand, so an edit to a stay changes the answer (hard rule 4).
+
+    Key signals: ``stay`` entries and the ``home_land`` setting. ``confidence`` is the share of
+    the window's days whose land is known.
+    """
+    if window_days < 1:
+        raise ValueError("the window is at least one day")
+    zone = ZoneInfo(tz)
+    today = now.astimezone(zone).date()
+    first = today - timedelta(days=window_days - 1)
+    start = datetime(first.year, first.month, first.day, tzinfo=zone)
+    stays = view.current("stay", start, now)
+    home = home_land(view)
+
+    def land_on(day: date) -> str | None:
+        at = min(datetime(day.year, day.month, day.day, _PLACE_HOUR, tzinfo=zone), now)
+        found = _stay_covering(stays, at)
+        if found is not None and found.payload.get("land"):
+            return found.payload["land"]
+        return home
+
+    lands = [land_on(first + timedelta(days=n)) for n in range(window_days)]
+    now_stay = _stay_covering(stays, now)
+    if now_stay is not None and now_stay.payload.get("land"):
+        land, source = now_stay.payload["land"], PLACE_STAY
+    elif home:
+        land, source = home, PLACE_HOME
+    else:
+        land, source = None, None
+    known = sum(1 for found in lands if found is not None)
+    days = sum(1 for found in lands if found == land) if land else None
+    away = None if land is None or home is None else land != home
+    established = None if days is None else days / window_days >= ESTABLISHED_SHARE
+    share = known / window_days
+    inputs = []
+    if stays:
+        inputs.append(UsedInput("stay", sorted({e.source for e in stays}), share))
+    if home:
+        inputs.append(UsedInput(PLACE_HOME, [SETTINGS], share))
+    missing = []
+    if home is None:
+        missing.append(MissingInput(PLACE_HOME, "not_logged", 0.0))
+    if known < window_days:
+        missing.append(MissingInput("stay", "not_logged", 24.0 * (window_days - known)))
+    report = InputReport(inputs, missing, share, "data" if inputs else "prior")
+    return Place(land, source, away, days, window_days, established, report)
