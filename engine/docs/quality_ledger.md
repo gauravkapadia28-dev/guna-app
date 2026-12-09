@@ -115,3 +115,37 @@ keeps its replace rule and takes no weight. Without it the result is unchanged.
 on the trailing 90 days, `b >= 0`. With no phase rating the `c` term is dropped and
 `phase_rating` is listed as missing; with fewer than 10 known pairs, or an unknown load now,
 the forecast is the prior. A day with no input in the ledger has an unknown load, never zero.
+
+## Fitted parameters and `ledger_fitted` (#165, ADR-006 §3)
+
+`quality_reading(..., fades=...)` sets learned fade times in hours. A key is a fade class
+(`taste`, `potency`, `post_digestive`, `effect`) or a catalogue item id. An item's key beats its
+class's key, which beats the item's own fade prior, and an item's key reaches only its main class:
+the slowest-fading class among those it has action properties in (`main_fade_class`; ours). Without
+`fades` the result is unchanged.
+
+`analysis/fits.py` fits `beta`, `w_rasa`, `w_vipaka`, `w_virya`, `w_dosha_action`, `tau.taste`,
+`tau.potency`, `tau.post_digestive`, `tau.effect` and, for foods logged at least 30 times, a `tau`
+per item (stored with the item id as `scope`). The objective is the measurement model's Gaussian
+log-likelihood over the four ledger targets on the trailing 90 days, plus the priors of ADR-006 §3.
+The search is a 25-point grid per parameter and coordinate ascent, one sweep per call. The days
+counted are fixed at the starting parameters; a day the ledger knows nothing about is left out.
+
+- **Release.** At most known sign-days ÷ 10 parameters are free, released in this order: `beta`,
+  `tau.potency`, the four weights, `tau.taste`, `tau.post_digestive`, `tau.effect`, item `tau`s.
+  The rest are stored with `basis: "prior"` and no interval; only released parameters reach the
+  ledger. With too little data nothing is released and the prior rows are written once.
+- **Order.** Grid points that break `tau.taste <= tau.potency <= tau.post_digestive` are skipped.
+- **Interval.** The 80% interval comes from the normalised grid with the other parameters at their
+  modes at that moment (approximate).
+- **Stored.** Every parameter, every sweep, in `parameter_fits` (old rows stay). A later sweep
+  starts from the latest learned values, and an edit to the past changes the next fit.
+- **`ledger_fitted`** reads the learned rows that existed at the forecast's origin. With none, it
+  forecasts like `ledger_texts`. It starts in shadow.
+- **`ledger_parameters(store, now)`** returns the parameters the app shows and uses: the latest
+  fits once `ledger_fitted` is `active` for at least one target, otherwise the starting values
+  labelled "default, not yet learned" (the four modern fade priors: "modern prior, not yet
+  learned"). Every row has `basis` and `n`.
+- **Runner.** Priority 4 of `analysis.run`: three sweeps a local day, one per chunk, resumed
+  later the same day if the budget stops them. If numpy fails to load, the fit is skipped and
+  the run goes on.

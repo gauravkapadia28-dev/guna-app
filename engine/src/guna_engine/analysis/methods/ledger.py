@@ -28,7 +28,8 @@ Unknown stays unknown (ADR-003):
 
 The variants differ only in the action channel's weights: ``ledger_quality`` has ``beta = 0``
 (the ten axes alone), ``ledger_rasa``, ``ledger_vipaka`` and ``ledger_virya`` keep one property,
-and ``ledger_texts`` keeps ADR-005 §3's starting weights. All start in shadow (ADR-004 §3).
+and ``ledger_texts`` keeps ADR-005 §3's starting weights. ``ledger_fitted`` uses the parameters
+fitted from his data (``analysis.fits``, ADR-006 §3). All start in shadow (ADR-004 §3).
 
 Standard library only here; ``analysis.ridge`` imports numpy inside its function (ADR-001 §3).
 """
@@ -62,6 +63,15 @@ TARGET_DOSHA: Mapping[str, str] = {
     "meal_after.heavy.next_day": "kapha",
 }
 PHASE_KIND = "phase_rating"
+
+
+@dataclass(frozen=True)
+class LedgerSettings:
+    """The ledger parameters one forecast call uses (``None``: the texts' starting values)."""
+
+    beta: float
+    action_weights: Mapping[str, float] | None
+    fades: Mapping[str, float] | None
 
 
 @dataclass(frozen=True)
@@ -168,11 +178,25 @@ class LedgerMethod:
         self.action_weights = dict(action_weights) if action_weights else None
         self.beta = beta
 
-    def _reading(self, view: StoreView, at: datetime, cache: dict[datetime, QualityReading]):
+    def _settings(self, view: StoreView) -> LedgerSettings:
+        """The ledger's parameters for a forecast made from ``view``."""
+        return LedgerSettings(self.beta, self.action_weights, None)
+
+    def _reading(
+        self,
+        view: StoreView,
+        at: datetime,
+        cache: dict[datetime, QualityReading],
+        settings: LedgerSettings,
+    ) -> QualityReading:
         """The ledger at ``at``, computed once per forecast call."""
         if at not in cache:
             cache[at] = quality_reading(
-                view, at, beta=self.beta, action_weights=self.action_weights
+                view,
+                at,
+                beta=settings.beta,
+                action_weights=settings.action_weights,
+                fades=settings.fades,
             )
         return cache[at]
 
@@ -188,7 +212,8 @@ class LedgerMethod:
         start, end = window_for(target, origin, zone)
         past = history(view, target, origin, days=TRAIL_DAYS)
         cache: dict[datetime, QualityReading] = {}
-        now = self._reading(view, origin, cache)
+        settings = self._settings(view)
+        now = self._reading(view, origin, cache, settings)
 
         phase_entries = view.current(PHASE_KIND, None, origin)
         phases = [
@@ -204,7 +229,7 @@ class LedgerMethod:
         pairs: list[_Pair] = []
         for day, value in past.days:
             at = origin - timedelta(days=(today - day).days + lead)
-            reading = self._reading(view, at, cache)
+            reading = self._reading(view, at, cache, settings)
             if _known(reading):
                 pairs.append(_Pair(reading.loads[dosha], float(value), self._phase_at(phases, at)))
 
@@ -233,6 +258,21 @@ class LedgerMethod:
         )
 
 
+class FittedLedgerMethod(LedgerMethod):
+    """The ledger with the parameters fitted from his data (ADR-006 §3).
+
+    It reads the learned rows of ``parameter_fits`` that existed at the origin (the view is
+    frozen there), so a forecast never uses a fit made later. A parameter that is only at its
+    prior stays at the texts' starting value, and with no learned parameter at all this
+    forecasts like ``ledger_texts``. It starts in shadow like any method (ADR-004 §3).
+    """
+
+    def _settings(self, view: StoreView) -> LedgerSettings:
+        from ..fits import learned_settings
+
+        return learned_settings(view)
+
+
 def _only(keep: str) -> dict[str, float]:
     return {key: 0.0 for key in ACTION_WEIGHT_KEYS if key != keep}
 
@@ -242,6 +282,7 @@ LEDGER_RASA = LedgerMethod("ledger_rasa", _only("rasa"))
 LEDGER_VIPAKA = LedgerMethod("ledger_vipaka", _only("vipaka"))
 LEDGER_VIRYA = LedgerMethod("ledger_virya", _only("virya"))
 LEDGER_TEXTS = LedgerMethod("ledger_texts", None)
+LEDGER_FITTED = FittedLedgerMethod("ledger_fitted", None)
 
 LEDGER_METHODS: tuple[LedgerMethod, ...] = (
     LEDGER_QUALITY,
@@ -249,9 +290,11 @@ LEDGER_METHODS: tuple[LedgerMethod, ...] = (
     LEDGER_VIPAKA,
     LEDGER_VIRYA,
     LEDGER_TEXTS,
+    LEDGER_FITTED,
 )
 
 __all__ = [
+    "LEDGER_FITTED",
     "LEDGER_METHODS",
     "LEDGER_QUALITY",
     "LEDGER_RASA",
@@ -261,5 +304,7 @@ __all__ = [
     "MIN_PAIRS",
     "TARGET_DOSHA",
     "TRAIL_DAYS",
+    "FittedLedgerMethod",
     "LedgerMethod",
+    "LedgerSettings",
 ]
