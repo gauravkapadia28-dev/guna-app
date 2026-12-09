@@ -76,6 +76,20 @@ AVERSIONS: tuple[tuple[str, int, str, tuple[str, ...]], ...] = (
 )
 
 
+def body_sign_fields(dosha: str) -> tuple[tuple[str, int], ...]:
+    """The ``body_signs`` fields read for ``dosha``'s signs, as ``(field, side)`` pairs.
+
+    ``side`` +1: a high value counts (``heaviness``); -1: a low one (``thermal``). The same
+    table ``sanchaya_signs`` reads; the mapping is ours (``FIELD_MAPPING``).
+    """
+    return tuple(
+        (rule.field, rule.side)
+        for sign in _sign_table()
+        if sign["dosha"] == dosha
+        if (rule := DIRECT_SIGNS.get(sign["id"])) is not None and rule.kind == "body_signs"
+    )
+
+
 @dataclass(frozen=True)
 class SanchayaReading:
     """The signs of accumulation per doṣa at one moment, and what they rested on."""

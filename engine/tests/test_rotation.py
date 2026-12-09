@@ -329,6 +329,11 @@ def test_bridge_ledger_and_forecast_today(store, clock, monkeypatch):
         "phase.next_day",
         "sleep_quality.night",
         "sleep_hours.night",
+        "signs.vata.next_day",
+        "signs.pitta.next_day",
+        "signs.kapha.next_day",
+        "meal_after.heavy.next_day",
+        "bowel.next_day",
     }
     assert all(f["origin"] == "2031-01-06T04:00:00.000000Z" for f in today)
     rows = call("analysis.ledger", {"now": "2031-01-06T09:00:00Z"})["methods"]

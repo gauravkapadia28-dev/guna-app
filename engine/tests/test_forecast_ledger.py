@@ -91,6 +91,11 @@ def test_initial_targets():
         "phase.next_day",
         "sleep_quality.night",
         "sleep_hours.night",
+        "signs.vata.next_day",
+        "signs.pitta.next_day",
+        "signs.kapha.next_day",
+        "meal_after.heavy.next_day",
+        "bowel.next_day",
     ]
     assert PHASE.labels == PHASE_LABELS and len(PHASE_LABELS) == 9
 
