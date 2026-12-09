@@ -1,6 +1,7 @@
 """Small statistics helpers for the analysis engine: Student's t, lag-1 autocorrelation and
-the variance inflation it implies, least squares (ADR-004 §2-3), and the
-Benjamini–Hochberg false-discovery filter (ADR-004 §4).
+the variance inflation it implies, least squares (ADR-004 §2-3), the
+Benjamini–Hochberg false-discovery filter (ADR-004 §4), and Welch's two-sample interval
+(ADR-006 §7).
 
 Standard library only, so analysis runs if numpy fails to load (ADR-001 §3, ADR-004 §2).
 """
@@ -181,3 +182,50 @@ def benjamini_hochberg(p_values: Sequence[float | None], q: float = 0.10) -> lis
             cutoff = rank
     survives = {i for _, i in ranked[:cutoff]}
     return [None if p is None else (i in survives) for i, p in enumerate(p_values)]
+
+
+def welch_interval(
+    a: Sequence[float | None], b: Sequence[float | None], level: float = 0.80
+) -> dict | None:
+    """Welch two-sample interval for ``mean(a) - mean(b)``, unequal variances allowed.
+
+    Unknown values (``None``) are dropped and the counts kept (ADR-003). Returns ``None`` when
+    either side has fewer than two known values, so a gap never reads as a zero difference.
+    A zero standard error returns the exact difference with ``p`` 1.0 or 0.0.
+    Welch BL (1947), Biometrika 34:28–35; ADR-006 §7.
+    """
+    known_a = [x for x in a if x is not None]
+    known_b = [x for x in b if x is not None]
+    n_a, n_b = len(known_a), len(known_b)
+    if n_a < 2 or n_b < 2:
+        return None
+    if not 0 < level < 1:
+        raise ValueError("level must be in (0, 1)")
+    diff = statistics.fmean(known_a) - statistics.fmean(known_b)
+    va = statistics.variance(known_a) / n_a
+    vb = statistics.variance(known_b) / n_b
+    se = math.sqrt(va + vb)
+    if se == 0:
+        return {
+            "diff": diff,
+            "low": diff,
+            "high": diff,
+            "df": float(n_a + n_b - 2),
+            "p": 1.0 if diff == 0 else 0.0,
+            "n_a": n_a,
+            "n_b": n_b,
+            "level": level,
+        }
+    df = (va + vb) ** 2 / (va**2 / (n_a - 1) + vb**2 / (n_b - 1))
+    t = t_ppf(0.5 + level / 2, df)
+    p = 2 * (1 - t_cdf(abs(diff) / se, df))
+    return {
+        "diff": diff,
+        "low": diff - t * se,
+        "high": diff + t * se,
+        "df": df,
+        "p": p,
+        "n_a": n_a,
+        "n_b": n_b,
+        "level": level,
+    }
