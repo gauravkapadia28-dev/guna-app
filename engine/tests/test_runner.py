@@ -296,3 +296,58 @@ def test_marked_sittings_left_by_the_budget_are_done_next_run(store, clock):
     assert cut.done["sittings"] == 0 and cut.stopped_by_budget
     clock.now += H
     assert run(store, clock).done["sittings"] == 1
+
+
+# -- changed reference data (#174, ADR-006 §8) ---------------------------------------------
+
+
+def _tick(clock: Clock, days: int = 1) -> None:
+    clock.now += days * DAY
+
+
+def test_first_recording_marks_nothing_stale(store, clock):
+    from guna_engine import knowledge
+
+    for d in range(4):
+        mood(store, d, 1)
+    knowledge.record_versions(store)
+    _tick(clock)
+    run(store, clock)
+    _tick(clock)
+    second = run(store, clock)
+    assert second.done["claims_registered"] == 0
+    assert store.last_run().report["knowledge_pending"] is False
+
+
+def test_a_changed_rule_file_recomputes_but_never_rewrites(store, clock, monkeypatch):
+    from guna_engine import incompatibility, knowledge
+
+    calls: list[int] = []
+    real = incompatibility.recompute
+    monkeypatch.setattr(
+        incompatibility, "recompute", lambda s, *a, **k: calls.append(1) or real(s, *a, **k)
+    )
+
+    for d in range(6):
+        mood(store, d, 1)
+    knowledge.record_versions(store)
+    _tick(clock, 8)
+    run(store, clock)
+    forecasts = store.forecasts()
+    calls.clear()
+    _tick(clock)
+    store.put_knowledge_version("rules_incompatibility.json", 2, "d" * 64)  # new content seen
+    _tick(clock)
+    report = run(store, clock)
+    assert report.done["claims_registered"] > 0
+    assert calls  # the sitting checks were redone (new versions; old ones stay)
+    assert store.last_run().report["fit_day"] is not None
+    assert [f.forecast_id for f in store.forecasts()][: len(forecasts)] == [
+        f.forecast_id for f in forecasts
+    ]
+    # Settled: a further run changes nothing (no endless recompute).
+    _tick(clock)
+    calls.clear()
+    again = run(store, clock)
+    assert again.done["claims_registered"] == 0
+    assert store.last_run().report["knowledge_pending"] is False

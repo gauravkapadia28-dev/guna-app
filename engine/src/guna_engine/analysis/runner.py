@@ -3,6 +3,12 @@
 ``run(store, now, budget_ms, allow_heavy)`` does as much as fits in ``budget_ms``, in
 this order:
 
+0. changed reference data (a rule file whose hash is new, ADR-006 §8, #174) marks derived
+   results stale from the beginning: forecasts are rescored as for an edit to the earliest
+   entry, the sitting checks and the parameter fits are redone, and claims for new rules are
+   registered. Entries, forecasts made, offered sets and offer probabilities stay as they are;
+   a first recording of the files marks nothing. TODO(#173): claim evidence is recomputed by
+   the monthly check, which does not exist yet;
 1. recompute what an edit to the past marked: forecasts whose windows end after the
    earliest change since the last run are rescored (new rows; old ones stay), and the
    sitting checks are redone when a food entry changed (#139);
@@ -33,11 +39,11 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from .. import incompatibility
+from .. import incompatibility, knowledge
 from ..store import Forecast as StoredForecast
 from ..store import Store, StoreView
 from ..store.common import fmt, parse
-from . import fits, ledger, rotation
+from . import claims, fits, ledger, rotation
 from .methods import get_method, methods
 from .targets import DAY_START, local_zone, origin_day
 
@@ -114,6 +120,24 @@ def _scored_through(store: Store) -> datetime | None:
     if last is None or not last.report.get("scored_through"):
         return None
     return parse(last.report["scored_through"])
+
+
+def _beginning(store: Store) -> datetime | None:
+    """The earliest confirmed entry's occurred time: where a reference change reaches back to."""
+    row = store.connection.execute(
+        "SELECT MIN(occurred_start) FROM entry_versions WHERE confirmed = 1"
+    ).fetchone()
+    return None if row is None or row[0] is None else parse(row[0])
+
+
+def _knowledge_changed(store: Store) -> bool:
+    """Whether reference data changed since the last run, or a run left its re-scoring unfinished."""
+    last = store.last_run()
+    if last is None:
+        return False  # nothing was derived yet; the first run computes from the current files
+    if last.report.get("knowledge_pending"):
+        return True
+    return knowledge.changed_since(store.knowledge_versions(), last.started_at)
 
 
 def _food_changed(store: Store) -> bool:
@@ -201,11 +225,18 @@ def run(
     budget = _Budget(budget_ms, clock)
     started_at = store._now()
     kinds = ("recomputed", "sittings", "forecasts_made", "scored", "states_written")
-    done = dict.fromkeys((*kinds, "refits", "fits", "backtests"), 0)
+    done = dict.fromkeys((*kinds, "refits", "fits", "backtests", "claims_registered"), 0)
     backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
 
     # 1. Edits to the past.
     earliest = _earliest_change(store)
+    knowledge_marked = _knowledge_changed(store)
+    carried = bool(store.last_run() and store.last_run().report.get("knowledge_pending"))
+    if knowledge_marked:
+        beginning = None if carried else _beginning(store)  # a carried mark rides pending_since
+        if beginning is not None:
+            earliest = beginning if earliest is None else min(earliest, beginning)
+        done["claims_registered"] = len(claims.register_claims(store, now))  # idempotent
     resolved = ledger.resolved(store, now)
     pending_since = None
     if earliest is not None:
@@ -217,7 +248,7 @@ def run(
     today = origin.date().isoformat()
     last = store.last_run()
     sittings_day = last.report.get("sittings_day") if last else None
-    sittings_marked = _food_changed(store)
+    sittings_marked = knowledge_marked or _food_changed(store)
     if sittings_marked and budget.allows("sittings"):
         done["sittings"] = budget.step("sittings", lambda: _sitting_checks(store))
         sittings_day, sittings_marked = today, False
@@ -254,7 +285,7 @@ def run(
             done["refits"] += 1
     fit_day = last.report.get("fit_day") if last else None
     fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
-    if fit_day != today:
+    if fit_day != today or (knowledge_marked and not carried):
         fit_sweeps = 0
     began = fit_sweeps
     while (
@@ -271,7 +302,7 @@ def run(
         done["fits"] += 1
         if result.released == 0:
             fit_sweeps = fits.SWEEPS  # nothing released: more sweeps would change nothing
-    if fit_sweeps > began or fit_day == today:
+    if fit_sweeps > began or (fit_day == today and (carried or not knowledge_marked)):
         fit_day = today
     else:
         fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
@@ -305,6 +336,8 @@ def run(
         "sittings_pending": sittings_marked,
         "fit_day": fit_day,
         "fit_sweeps": fit_sweeps,
+        "knowledge_pending": knowledge_marked
+        and (fit_day != today or fit_sweeps < fits.SWEEPS or sittings_marked),
     }
     with store.transaction():
         store.put_run(started_at, stored)

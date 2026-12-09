@@ -263,3 +263,11 @@ def test_invalid_payload_maps_to_its_own_code(opened: Path) -> None:
     assert err(resp) == "invalid_payload"
     assert resp["error"]["detail"] == {"field": "x"}
     assert len(ok("store.history", {"entry_id": eid})["versions"]) == 1
+
+
+def test_open_records_the_shipped_data_file_versions(fresh_engine: Path):
+    ok("engine.open", {"path": str(fresh_engine)})
+    seen = bridge._engine.store.knowledge_versions()
+    assert seen and all(len(row.sha256) == 64 for row in seen)
+    ok("engine.open", {"path": str(fresh_engine)})  # an unchanged restart records nothing new
+    assert bridge._engine.store.knowledge_versions() == seen
