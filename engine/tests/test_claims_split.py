@@ -46,9 +46,9 @@ def test_registration_instant_is_prospective() -> None:
 
 def test_naive_registration_raises() -> None:
     with pytest.raises(ValueError):
-        split_by_registration([], datetime(2026, 3, 1))  # noqa: DTZ001
+        split_by_registration([], datetime(2026, 3, 1))
 
 
 def test_naive_unit_time_raises() -> None:
     with pytest.raises(ValueError):
-        split_by_registration([(datetime(2026, 3, 2), 1.0)], REGISTERED)  # noqa: DTZ001
+        split_by_registration([(datetime(2026, 3, 2), 1.0)], REGISTERED)
