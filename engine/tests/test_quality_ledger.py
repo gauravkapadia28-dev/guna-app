@@ -413,15 +413,8 @@ def test_unrecorded_age_keeps_the_push(store: Store) -> None:
     assert lacked(store) == {"item_aged"}
 
 
-def test_unaged_shali_rice_keeps_the_kapha_push(
-    store: Store, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # The catalogue gives śāli rice no taste, so this one is synthetic.
-    tables = ledger_module._tables()
-    sweet = {"tastes": [{"taste": "sweet", "strength": 1.0}]}
-    synthetic = replace(tables.items["shali_rice"], properties={"rasa": sweet})
-    patched = replace(tables, items={**tables.items, "shali_rice": synthetic})
-    monkeypatch.setattr(ledger_module, "_tables", lambda: patched)
+def test_unaged_shali_rice_keeps_the_kapha_push(store: Store) -> None:
+    # Ca. Sū. 27.10: śītā rase vipāke ca madhurāḥ, sweet in taste.
     eat(store, "shali_rice")
     assert taste_pushes(store)["kapha"] > 0
     assert lacked(store) == {"item_aged"}

@@ -67,7 +67,7 @@ def test_qualities_carry_over_with_slight_ones_at_half(items) -> None:
 
 
 def test_empty_tastes_give_no_rasa(items) -> None:
-    for item_id in ("shali_rice", "curd", "dry_ginger", "black_pepper"):
+    for item_id in ("curd", "dry_ginger", "black_pepper"):
         assert not item_by_id(items, item_id).has("rasa"), item_id
 
 
