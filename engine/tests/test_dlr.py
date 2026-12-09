@@ -99,8 +99,19 @@ def test_sparse_items_are_pooled():
     doses["rare"] = {days[0]: 1.0, days[1]: 0.0}
     fit = fit_dlr(days, outcome, doses, target_sd=1.0)
     assert fit["pooled"] == ["rare"]
-    assert "other_zero_filled" in fit["missing"]
+    assert "other_unknown_days" in fit["missing"]
     assert {e["item"] for e in fit["effects"]} == {"a", "b", "other"}
+    assert any(c.startswith("known:other:lag") for c in fit["columns"])
+
+
+def test_unknown_pooled_days_are_not_read_as_zero_dose():
+    """Days with no pooled log sit 3 higher; ``other`` itself does nothing, so its effect stays near 0."""
+    days, outcome, doses = world(n=120, lag=0, effect=0.0, noise=0.1)
+    rare = {d: float(i % 2) for i, d in enumerate(days[10:16])}
+    shifted = {d: (v if d in rare else v + 3.0) for d, v in outcome.items()}
+    fit = fit_dlr(days, shifted, {**doses, "rare": rare}, target_sd=1.0, max_lag=0)
+    assert fit["status"] == "ok"
+    assert abs(effect_of(fit, "other")["effect"]) < 1.0
 
 
 def test_unknown_dose_days_are_left_out_not_zeroed():

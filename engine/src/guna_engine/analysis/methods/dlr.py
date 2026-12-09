@@ -62,19 +62,25 @@ def _known(series: Series | Text | None, days: Sequence[date]) -> int:
 
 def _pooled_series(
     items: Sequence[str], doses: Mapping[str, Series], first: date, last: date
-) -> dict[date, float | None]:
-    """The ``other`` dose from ``first`` to ``last``: the sum of the pooled items' known doses on a day.
+) -> tuple[dict[date, float | None], dict[date, float | None]]:
+    """The ``other`` dose and its known flag from ``first`` to ``last``.
 
-    A day on which none of the pooled items is known counts as 0 for this one term. Pooled items
-    are by definition rarely known, so leaving those days out would drop every row; the choice is
-    ours and reported as ``other_zero_filled`` in ``missing`` (ADR-003).
+    The dose is the sum of the pooled items' known doses on a day; the flag is ``1.0`` when at
+    least one pooled item is known that day, else ``0.0``. Pooled items are by definition rarely
+    known, so leaving unknown days out would drop almost every row. Instead the fit carries a
+    known-flag column per lag next to ``other`` (a missing-indicator term, ours): on unknown days
+    the dose column holds a placeholder 0 and the flag column absorbs their level, so the
+    ``other`` slope is learned from known days only and an unknown day is never read as a zero
+    dose (ADR-003). Unknown days are listed as ``other_unknown_days`` in ``missing``.
     """
-    out: dict[date, float | None] = {}
+    dose: dict[date, float | None] = {}
+    flag: dict[date, float | None] = {}
     for n in range((last - first).days + 1):
         day = first + timedelta(days=n)
         known = [v for item in items if (v := doses[item].get(day)) is not None]
-        out[day] = float(sum(known))
-    return out
+        dose[day] = float(sum(known))
+        flag[day] = 1.0 if known else 0.0
+    return dose, flag
 
 
 def fit_dlr(
@@ -120,11 +126,13 @@ def fit_dlr(
     unknown_dose_days = {item: len(days) - n for item, n in known_days.items()}
     kept, pooled = pool_sparse({i: n for i, n in known_days.items() if n > 0})
     series_by_term: dict[str, Series] = {item: doses[item] for item in kept}
+    other_flag: dict[date, float | None] | None = None
     if pooled:
-        series_by_term[OTHER] = _pooled_series(
-            pooled, doses, min(days) - timedelta(days=MAX_LAG), max(days)
-        )
-        missing.append("other_zero_filled")
+        dose, flag = _pooled_series(pooled, doses, min(days) - timedelta(days=MAX_LAG), max(days))
+        series_by_term[OTHER] = dose
+        if any(v == 0.0 for v in flag.values()):
+            other_flag = flag
+            missing.append("other_unknown_days")
     terms = list(series_by_term)
 
     covariate_columns: list[tuple[str, list[float | None]]] = []
@@ -152,7 +160,9 @@ def fit_dlr(
             missing.append(f"habit:{item}")
 
     n_cov = len(covariate_columns) + len(habit_terms)
-    lag = lag_guard(len(known_y), len(terms), n_cov, max_lag)
+    # The known flag of ``other`` has one column per lag, like an item term.
+    n_lagged = len(terms) + (1 if other_flag is not None else 0)
+    lag = lag_guard(len(known_y), n_lagged, n_cov, max_lag)
     base: dict[str, Any] = {
         "effects": [],
         "lag": lag,
@@ -170,6 +180,9 @@ def fit_dlr(
     columns = ["intercept"]
     for t in terms:
         columns += [f"dose:{t}:lag{k}" for k in range(lag + 1)]
+    flag_rows = None if other_flag is None else lagged_rows(other_flag, days, lag)
+    if flag_rows is not None:
+        columns += [f"known:{OTHER}:lag{k}" for k in range(lag + 1)]
     columns += [f"habit:{item}" for item in habit_terms]
     columns += [name for name, _ in covariate_columns]
     width = len(columns)
@@ -180,6 +193,9 @@ def fit_dlr(
         for t in terms:
             lagged_row = lagged[t][i]
             row += [None] * (lag + 1) if lagged_row is None else lagged_row
+        if flag_rows is not None:
+            flag_row = flag_rows[i]
+            row += [None] * (lag + 1) if flag_row is None else flag_row
         for item in habit_terms:
             level, dose = habit[item].get(day), lagged[item][i]
             row.append(None if level is None or dose is None else level * dose[0])
@@ -192,6 +208,10 @@ def fit_dlr(
     prior_sd = [math.inf]
     for t in terms:
         mu, sd = text_direction_prior(directions.get(t), target_sd)
+        prior_mean += [mu] * (lag + 1)
+        prior_sd += [sd] * (lag + 1)
+    if flag_rows is not None:
+        mu, sd = text_direction_prior(None, target_sd)
         prior_mean += [mu] * (lag + 1)
         prior_sd += [sd] * (lag + 1)
     for item in habit_terms:
@@ -314,7 +334,9 @@ def _gather(view: StoreView, origin: datetime, tgt: Target, zone: Any) -> dict[s
         if row.item_id is None:
             continue
         have = doses.setdefault(row.item_id, {})
-        have[row.day] = (have.get(row.day) or 0.0) + row.dose if row.dose is not None else None
+        # An unknown dose makes the whole day unknown, whatever order the rows come in.
+        so_far = have.get(row.day, 0.0)
+        have[row.day] = None if row.dose is None or so_far is None else so_far + row.dose
         if row.habit_level is not None:
             habit.setdefault(row.item_id, {})[row.day] = row.habit_level
     for day in {r.day for r in rows}:
@@ -416,21 +438,30 @@ class DistributedLag:
                 )
             if fit["status"] == "ok":
                 values: dict[str, float] = {}
+                other_dose, other_flag = (
+                    _pooled_series(
+                        fit["pooled"],
+                        data["doses"],
+                        data["days"][0] - timedelta(days=MAX_LAG),
+                        target_day,
+                    )
+                    if fit["pooled"]
+                    else ({}, {})
+                )
                 for column in fit["columns"][1:]:
                     kind, _, rest = column.partition(":")
-                    if kind == "dose":
-                        item, _, lag_text = rest.rpartition(":lag")
-                        series = (
-                            _pooled_series(
-                                fit["pooled"],
-                                data["doses"],
-                                data["days"][0] - timedelta(days=MAX_LAG),
-                                target_day,
-                            )
-                            if item == OTHER
-                            else data["doses"][item]
+                    if kind == "known":
+                        _, _, lag_text = rest.rpartition(":lag")
+                        values[column] = float(
+                            other_flag[target_day - timedelta(days=int(lag_text))] or 0.0
                         )
-                        said = series.get(target_day - timedelta(days=int(lag_text)))
+                    elif kind == "dose":
+                        item, _, lag_text = rest.rpartition(":lag")
+                        series = other_dose if item == OTHER else data["doses"][item]
+                        when = target_day - timedelta(days=int(lag_text))
+                        said = series.get(when)
+                        if item == OTHER and not other_flag.get(when):
+                            extra.append(MissingInput(f"dose:{item}", "not_logged", 0.0))
                         if said is None:
                             has = [v for v in series.values() if v is not None]
                             said = statistics.fmean(has)
