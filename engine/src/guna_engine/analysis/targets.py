@@ -1,7 +1,9 @@
 """What the method portfolio forecasts: one outcome over one window (ADR-004 §3, "Targets").
 
 A target's value over a window is the mean of the known values inside it, or the modal
-label for a categorical target. Nothing known means ``None``, never zero (ADR-003 §3).
+label for a categorical target. The sign targets read the ``body_signs`` fields that
+``kriyakala`` maps to a doṣa (the mapping is ours, not classical); the meal target reads
+``food_after`` ratings at the time of the meal they refer to. Nothing known means ``None``, never zero (ADR-003 §3).
 
 Windows are in the phone's local time, taken from the ``tz`` of his latest entry:
 
@@ -20,7 +22,9 @@ from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from ..coverage import InputReport, coverage, entry_count
+from ..kriyakala import body_sign_fields
 from ..store import Entry, StoreView
+from .outcomes import meal_heavy
 
 #: The cut between one forecasting day and the next, in local time.
 DAY_START = time(4, 0)
@@ -49,6 +53,8 @@ class Target:
     hi: float = 1.0
     #: Entry payload fields that must be false for the entry to count (naps, say).
     exclude_if: tuple[str, ...] = ()
+    #: A sign target: the doṣa whose ``kriyakala`` body-sign fields are read (``field`` is a label).
+    dosha: str = ""
 
     @property
     def span(self) -> float:
@@ -86,6 +92,31 @@ TARGETS: tuple[Target, ...] = (
         hi=14,
         exclude_if=("nap",),
     ),
+    *(
+        Target(
+            f"signs.{dosha}.next_day",
+            "body_signs",
+            f"signs.{dosha}",
+            "mean",
+            "next_day",
+            "gaussian",
+            lo=0,
+            hi=3,
+            dosha=dosha,
+        )
+        for dosha in ("vata", "pitta", "kapha")
+    ),
+    Target(
+        "meal_after.heavy.next_day",
+        "food_after",
+        "effects",
+        "share",
+        "next_day",
+        "gaussian",
+        lo=0,
+        hi=1,
+    ),
+    Target("bowel.next_day", "bowel", "bristol", "mean", "next_day", "gaussian", lo=1, hi=7),
 )
 
 _BY_ID = {t.id: t for t in TARGETS}
@@ -150,7 +181,27 @@ def _midpoint(entry: Entry) -> datetime:
     return entry.occurred_start + (entry.occurred_end - entry.occurred_start) / 2
 
 
+def _sign_reading(tgt: Target, entry: Entry) -> float | None:
+    """Mean over the entry's mapped fields, each read on the side ``kriyakala`` counts (0-3).
+
+    ``thermal`` counts on its low side (``low_warmth``), so a warm reading is 0.
+    """
+    values = [
+        max(0.0, float(value * side))
+        for name, side in body_sign_fields(tgt.dosha)
+        if isinstance(value := entry.payload.get(name), int) and not isinstance(value, bool)
+    ]
+    return sum(values) / len(values) if values else None
+
+
 def _reading(tgt: Target, entry: Entry) -> float | str | None:
+    if tgt.dosha:
+        return _sign_reading(tgt, entry)
+    if tgt.kind == "food_after":
+        try:
+            return _heavy(entry)
+        except ValueError:
+            return None
     if any(entry.payload.get(name) for name in tgt.exclude_if):
         return None
     if tgt.field == "duration_hours":
@@ -167,6 +218,37 @@ def _reading(tgt: Target, entry: Entry) -> float | str | None:
         label = str(value)
         return label if label in tgt.labels else None
     return float(value)
+
+
+def _heavy(entry: Entry) -> float | None:
+    """1 or 0 for a rating that says something about heaviness (``outcomes.meal_heavy``)."""
+    effects = entry.payload.get("effects")
+    rating = meal_heavy(effects) if isinstance(effects, list) else None
+    return None if rating is None else float(rating)
+
+
+def _entries(view: StoreView, tgt: Target, start: datetime, end: datetime) -> list[Entry]:
+    """The live entries that can fall in ``[start, end)`` for ``tgt``.
+
+    A ``food_after`` rating is placed at the time of the meal it refers to, whenever it
+    was logged; a meal with several readable ratings counts once, by its latest. A rating
+    whose meal is gone, or outside the span, is dropped.
+    """
+    if tgt.kind != "food_after":
+        return view.current(tgt.kind, start, end)
+    meals = {e.entry_id: e for e in view.current("food", start, end)}
+    latest: dict[str, Entry] = {}
+    for rating in view.current("food_after", start, None):
+        meal = meals.get(str(rating.payload.get("meal")))
+        try:
+            known = meal is not None and _heavy(rating) is not None
+        except ValueError:
+            known = False
+        if meal is not None and known:
+            latest[meal.entry_id] = replace(
+                rating, occurred_start=meal.occurred_start, occurred_end=meal.occurred_end
+            )
+    return list(latest.values())
 
 
 def value_in(
@@ -220,7 +302,7 @@ def observe(
 ) -> tuple[float | str | None, InputReport]:
     """The target's value over ``window`` and the report of what it rested on."""
     start, end = (_aware(w) for w in window)
-    entries = view.current(tgt.kind, start, end)
+    entries = _entries(view, tgt, start, end)
     value = value_in(tgt, entries, start, end)
     return value, input_report(view, tgt, start, end, entries, 1.0 if value is not None else 0.0)
 
@@ -242,7 +324,7 @@ def history(view: StoreView, tgt: Target, origin: datetime, days: int = HISTORY_
     zone = local_zone(view, origin, tgt.kind)
     first = origin_day(origin, zone) - timedelta(days=days)
     span_start = day_window(tgt, first, zone)[0]
-    entries = view.current(tgt.kind, span_start, origin)
+    entries = _entries(view, tgt, span_start, origin)
     known: list[tuple[date, float | str]] = []
     for offset in range(days):
         day = first + timedelta(days=offset)
