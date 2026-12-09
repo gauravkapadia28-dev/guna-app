@@ -15,7 +15,7 @@ from ..incompatibility import _FROM_ENTRIES, _pair_rules_of
 from ..measures import load_measures
 from ..rules import load_rules
 from ..store import Store
-from .stats import benjamini_hochberg
+from .stats import benjamini_hochberg, welch_interval
 
 STATES = ("open", "holding", "reversed", "weakening", "inconclusive")
 MIN_UNITS = 20
@@ -530,3 +530,30 @@ def bh_filtered(
         flag = filtered[key]
         result[key] = None if flag is None else (not flag)
     return result
+
+
+def contrast_part(
+    conflict: Sequence[float | None],
+    clear: Sequence[float | None],
+) -> dict[str, Any]:
+    """Turn the outcomes of ``conflict`` and ``clear`` sittings into one evidence part.
+
+    ``conflict`` holds outcomes after sittings whose verdict is ``conflict``; ``clear``
+    holds outcomes after sittings whose verdict is ``clear``. ``None`` is unknown and is
+    never counted as zero (ADR-003). ``estimate`` is the mean of ``conflict`` minus the
+    mean of ``clear``, with an 80% Welch interval and its p-value. The Welch contrast is
+    ours, not classical: ADR-006 §7 sets the comparison, and Welch (1947) supplies the
+    interval. Returns all four statistics as ``None`` when either side has fewer than two
+    known values. Pure: no store access.
+    """
+    n = sum(x is not None for x in conflict) + sum(x is not None for x in clear)
+    result = welch_interval(conflict, clear, level=0.80)
+    if result is None:
+        return {"n": n, "estimate": None, "low80": None, "high80": None, "p": None}
+    return {
+        "n": n,
+        "estimate": result["diff"],
+        "low80": result["low"],
+        "high80": result["high"],
+        "p": result["p"],
+    }
