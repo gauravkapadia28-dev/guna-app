@@ -6,7 +6,7 @@ classical result: the texts give a direction, and the interval tests are ours.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -15,6 +15,7 @@ from ..incompatibility import _FROM_ENTRIES, _pair_rules_of
 from ..measures import load_measures
 from ..rules import load_rules
 from ..store import Store
+from .stats import benjamini_hochberg
 
 STATES = ("open", "holding", "reversed", "weakening", "inconclusive")
 MIN_UNITS = 20
@@ -492,3 +493,40 @@ def learned_pair_warning_due(checks: Sequence[Mapping[str, Any]]) -> bool:
         check["state"] == "holding" and check["estimate"] is not None and check["estimate"] > 0
         for check in checks[-2:]
     )
+
+
+def bh_filtered(
+    p_values: Mapping[str, float | None],
+    exempt: Collection[str] = (),
+    q: float = 0.10,
+) -> dict[str, bool | None]:
+    """Mark which claims are filtered as possibly chance by the Benjamini–Hochberg step (ADR-006 §7).
+
+    Keys are claim ids; values are their p-values, or ``None`` when unknown. Claims in
+    ``exempt`` (tier-A primary outcomes) are never filtered: they get ``False`` and are left
+    out of the BH run, so they do not count towards ``m``. Exempt ids that are not keys of
+    ``p_values`` are ignored. The rest are run through ``benjamini_hochberg`` once, in key
+    order, at FDR ``q``.
+
+    Each value is ``True`` if the claim is filtered, ``False`` if it survives, and ``None``
+    if its p-value is unknown and it is not exempt. Unknown is never read as chance or as
+    surviving (ADR-003). The result has the keys of ``p_values``, in the same order.
+
+    Raises ``ValueError`` if ``q`` is not in ``(0, 1]``, or from ``benjamini_hochberg`` for
+    a p-value outside ``[0, 1]``. The FDR level 0.10 is ours; the procedure is Benjamini Y,
+    Hochberg Y (1995), J R Stat Soc B 57:289–300, as used in ADR-004 §4.
+    """
+    if not 0 < q <= 1:
+        raise ValueError("q must be in (0, 1]")
+    exempt_set = set(exempt)
+    keys = [key for key in p_values if key not in exempt_set]
+    flags = benjamini_hochberg([p_values[key] for key in keys], q=q)
+    filtered = dict(zip(keys, flags, strict=True))
+    result: dict[str, bool | None] = {}
+    for key in p_values:
+        if key in exempt_set:
+            result[key] = False
+            continue
+        flag = filtered[key]
+        result[key] = None if flag is None else (not flag)
+    return result
