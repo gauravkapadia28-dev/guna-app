@@ -7,6 +7,7 @@ classical result: the texts give a direction, and the interval tests are ours.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 from typing import Any
 
 STATES = ("open", "holding", "reversed", "weakening", "inconclusive")
@@ -204,3 +205,37 @@ def parse_claim_id(claim_id_text: str) -> tuple[str, tuple[str, ...]]:
     if rebuilt != claim_id_text:
         raise ValueError(f"claim id {claim_id_text!r} is not in canonical form")
     return kind, parts
+
+
+def split_by_registration(
+    units: Sequence[tuple[datetime, float | None]],
+    registered_at: datetime,
+) -> dict[str, dict[str, Any]]:
+    """Split evidence units into prospective and retrospective parts (ADR-006 §7).
+
+    A unit at or after ``registered_at`` is prospective; one before it is
+    retrospective. The split is ours: the texts give no registration rule. A
+    ``None`` value is unknown (ADR-003): it is left out of ``values`` and counted
+    in ``unknown``. ``values`` keep the input order and ``n`` is ``len(values)``.
+    Naive datetimes (no ``tzinfo``) raise ``ValueError``, since comparing them
+    with aware ones would fail.
+    """
+    if registered_at.tzinfo is None:
+        raise ValueError("registered_at must be timezone-aware")
+    for at, _ in units:
+        if at.tzinfo is None:
+            raise ValueError(f"unit time must be timezone-aware, not {at!r}")
+
+    parts: dict[str, dict[str, Any]] = {
+        "prospective": {"values": [], "n": 0, "unknown": 0},
+        "retrospective": {"values": [], "n": 0, "unknown": 0},
+    }
+    for at, value in units:
+        part = parts["prospective" if at >= registered_at else "retrospective"]
+        if value is None:
+            part["unknown"] += 1
+        else:
+            part["values"].append(value)
+    for part in parts.values():
+        part["n"] = len(part["values"])
+    return parts
