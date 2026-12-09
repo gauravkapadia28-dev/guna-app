@@ -100,3 +100,18 @@ When a counted sleep's time zone can't be read, `missing` gains `sleep` with rea
   the food descriptions (Ca. Sū. 27) and the sources named in `input_qualities.json`.
 - **Ours:** every number, the profiles marked `mapping: "ours"`, 0.5 for "slightly",
   unit-length signatures, leaving tastes out of the signatures, `β`, and matching today's foods to Caraka's.
+
+## Action weights and the ledger methods (#164, ADR-006 §2)
+
+`quality_reading(..., action_weights=...)` sets the weights of `rasa`, `vipaka`, `virya` and
+`dosha_action` in the action channel. Unset keys keep the `override_order` starting weights;
+a weight of 0 drops that property (nothing pushed, nothing listed as missing); `prabhava`
+keeps its replace rule and takes no weight. Without it the result is unchanged.
+
+`analysis/methods/ledger.py` registers five shadow methods over these loads: `ledger_quality`
+(`beta = 0`), `ledger_rasa`, `ledger_vipaka`, `ledger_virya` (one property kept) and
+`ledger_texts` (the starting weights). Each forecasts `signs.<dosha>.next_day` and
+`meal_after.heavy.next_day` (kapha; our mapping) with `observed = a + b·load + c·phase`, fitted
+on the trailing 90 days, `b >= 0`. With no phase rating the `c` term is dropped and
+`phase_rating` is listed as missing; with fewer than 10 known pairs, or an unknown load now,
+the forecast is the prior. A day with no input in the ledger has an unknown load, never zero.

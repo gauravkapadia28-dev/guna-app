@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .coverage import InputReport, MissingInput, coverage, entry_count
 from .fade_prior import from_record
 from .items import CLASS_DEFAULT_HOURS, EATEN, Item, Push, action_profile, fade_of, load_items
-from .rules import RuleSet, cancelled_taste_pushes, load_rules
+from .rules import Rule, RuleSet, cancelled_taste_pushes, load_rules
 from .store.store import Entry, StoreView
 
 DOSHAS = ("vata", "pitta", "kapha")
@@ -53,6 +53,9 @@ MAX_CONTRIBUTIONS = 10
 ACTION_BETA = 1.0
 #: Ledger input -> its row in ``fade_priors.json`` (ADR-005 §5).
 MODERN_PRIORS = {"caffeine": "caffeine", "alcohol": "alcohol", "late_night_awake": "sleep_loss"}
+#: The action-channel weights ``action_weights`` may set (ADR-005 §3). ``prabhava`` isn't one:
+#: it replaces the others and keeps its stated strength.
+ACTION_WEIGHT_KEYS = ("rasa", "vipaka", "virya", "dosha_action")
 #: The properties an eaten item is expected to carry; ``prabhava`` is an exception, so not one.
 EXPECTED_ACTIONS = ("rasa", "vipaka", "virya")
 #: Why each input a taste exception can lack is missing.
@@ -317,8 +320,38 @@ def _unmatched(item: str, dishes: Sequence[Mapping[str, Any]]) -> bool:
     return any(_find(n, _tables().foods, ("id", "english", "sanskrit")) is None for n in names)
 
 
+def _weighted_rules(
+    rules: RuleSet | None, action_weights: Mapping[str, float] | None
+) -> RuleSet | None:
+    """``rules`` with the ``override_order`` starting weights replaced by ``action_weights``.
+
+    A weight of 0 removes that property from the channel (it is neither pushed nor listed as
+    missing). Unset keys keep the rule's starting weight (ADR-005 §3). With no overrides, or
+    no ``override_order`` rule to override, ``rules`` comes back as it is.
+    """
+    if not action_weights:
+        return rules
+    if unknown := set(action_weights) - set(ACTION_WEIGHT_KEYS):
+        raise ValueError(f"unknown action weights: {sorted(unknown)}")
+    if any(not math.isfinite(w) or w < 0 for w in action_weights.values()):
+        raise ValueError("action weights must be finite and not negative")
+    order = next(iter(rules.of_kind("override_order")), None) if rules else None
+    if rules is None or order is None:
+        return rules
+    merged = {**order.data["starting_weights"], **action_weights}
+    kept = {name: weight for name, weight in merged.items() if weight != 0}
+    changed = Rule(
+        order.id,
+        order.kind,
+        order.mapping,
+        order.inputs_required,
+        {**order.data, "starting_weights": kept},
+    )
+    return replace(rules, rules=tuple(changed if r is order else r for r in rules.rules))
+
+
 def _except_tastes(
-    record: Item, food_id: str, entry_tags: frozenset[str]
+    record: Item, food_id: str, entry_tags: frozenset[str], rules: RuleSet | None = None
 ) -> tuple[tuple[Push, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """``(pushes, missing rules, exception ids, missing inputs)`` of an eaten item.
 
@@ -326,7 +359,6 @@ def _except_tastes(
     10.33-35½; ADR-005 §6). Other tastes' pushes on the same doṣa, and every other
     property, stay. No food field records age, so ``aged`` is never known.
     """
-    rules = _tables().rules
     profile = action_profile(record, rules)
     tastes = record.properties.get("rasa", {}).get("tastes", ())
     if rules is None or not tastes:
@@ -423,6 +455,7 @@ def quality_reading(
     at: datetime,
     axis_weights: Mapping[str, float] | None = None,
     beta: float = ACTION_BETA,
+    action_weights: Mapping[str, float] | None = None,
 ) -> QualityReading:
     """The quality ledger and doṣa loads at ``at``.
 
@@ -434,11 +467,17 @@ def quality_reading(
     Items with no quality profile add nothing to the ledger and are counted in
     ``unprofiled``; a property or rule that is absent is listed in ``missing_properties``
     or ``missing_rules`` (ADR-003).
+
+    ``action_weights`` sets the weights of ``rasa``, ``vipaka``, ``virya`` and ``dosha_action``
+    in the action channel; the default is ADR-005 §3's starting weights from the
+    ``override_order`` rule. A weight of 0 drops that property; ``prabhava`` keeps its
+    replace rule. Without it the result is unchanged.
     """
     if at.tzinfo is None or at.utcoffset() is None:
         raise ValueError("at must be timezone-aware")
     at = at.astimezone(UTC)
     tables = _tables()
+    rules = _weighted_rules(tables.rules, action_weights)
     weights = dict(axis_weights or {})
     if unknown := set(weights) - set(tables.axes):
         raise ValueError(f"unknown axes: {sorted(unknown)}")
@@ -510,7 +549,7 @@ def quality_reading(
                 if record is None or record.item_class not in EATEN:
                     continue
                 pushes, lacking_rules, applied, absent_inputs = _except_tastes(
-                    record, food_id, chosen if alone else frozenset()
+                    record, food_id, chosen if alone else frozenset(), rules
                 )
                 missing_rules.update(lacking_rules)
                 taste_cutoff = CUTOFF_FADES * fade_of(record, "taste")[0]
