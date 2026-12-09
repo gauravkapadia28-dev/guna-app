@@ -34,6 +34,8 @@ import app.guna.tracker.health.HealthPermissionsScreen
 import app.guna.tracker.menu.WarningsSection
 import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
+import app.guna.tracker.settings.HomeLandSection
+import app.guna.tracker.settings.HomeLandViewModel
 import app.guna.tracker.settings.SettingsScreen
 import app.guna.tracker.settings.SettingsViewModel
 import app.guna.tracker.settings.SourcePreferenceSection
@@ -142,6 +144,18 @@ fun AppScreen(explainHealth: Boolean = false) {
                                     factory = viewModelFactory {
                                         initializer {
                                             SourcePreferenceViewModel(app.engine) {
+                                                app.startup.await() is StartupState.Ready
+                                            }
+                                        }
+                                    },
+                                ),
+                            )
+                            HomeLandSection(
+                                model = viewModel(
+                                    viewModelStoreOwner = top,
+                                    factory = viewModelFactory {
+                                        initializer {
+                                            HomeLandViewModel(app.engine) {
                                                 app.startup.await() is StartupState.Ready
                                             }
                                         }
