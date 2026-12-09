@@ -124,3 +124,83 @@ def describe_claim(state: str, n: int, direction: int | None) -> str:
     if state == "weakening":
         return f"Weakening: it held before, but the effect has shrunk ({n} {noun})."
     return f"No clear effect either way yet ({n} {noun})."
+
+
+CLAIM_KINDS = ("property", "measure", "pair", "kind", "season")
+PROPERTIES = ("rasa", "vipaka", "virya")
+DOSHAS = ("vata", "pitta", "kapha")
+SEASON_ADVICE = ("do", "avoid")
+
+
+def _check_part(part: object) -> str:
+    """Return ``part`` if it is a usable id part, else raise ``ValueError``.
+
+    A usable part is a non-empty string with no ``:`` and no ``+``, since those
+    characters separate the kind, the parts and the two items of a pair (ADR-006 §7).
+    """
+    if not isinstance(part, str) or part == "":
+        raise ValueError(f"claim id part must be a non-empty string, not {part!r}")
+    if ":" in part or "+" in part:
+        raise ValueError(f"claim id part must not contain ':' or '+': {part!r}")
+    return part
+
+
+def claim_id(kind: str, *parts: str) -> str:
+    """Build the id of a claim from its kind and parts (ADR-006 §7).
+
+    The id format is ours, not classical. Forms: ``property:<rasa|vipaka|virya>``,
+    ``measure:<id>:<vata|pitta|kapha>``, ``pair:<rule id>`` or ``pair:<a>+<b>``
+    with the two item ids sorted, ``kind:<id>``, and
+    ``season:<id>:<do|avoid>``. An unknown kind, a wrong number of parts, a
+    value outside its list, or two equal pair items raises ``ValueError``.
+    """
+    if kind not in CLAIM_KINDS:
+        raise ValueError(f"unknown claim kind {kind!r}")
+    checked = tuple(_check_part(part) for part in parts)
+
+    if kind == "property":
+        if len(checked) != 1 or checked[0] not in PROPERTIES:
+            raise ValueError(f"property claim needs one of {PROPERTIES}, not {parts!r}")
+        return f"property:{checked[0]}"
+    if kind == "measure":
+        if len(checked) != 2 or checked[1] not in DOSHAS:
+            raise ValueError(f"measure claim needs a measure id and a dosha, not {parts!r}")
+        return f"measure:{checked[0]}:{checked[1]}"
+    if kind == "pair":
+        if len(checked) == 1:
+            return f"pair:{checked[0]}"
+        if len(checked) == 2:
+            first, second = sorted(checked)
+            if first == second:
+                raise ValueError(f"pair claim needs two different items, not {parts!r}")
+            return f"pair:{first}+{second}"
+        raise ValueError(f"pair claim needs one rule id or two item ids, not {parts!r}")
+    if kind == "kind":
+        if len(checked) != 1:
+            raise ValueError(f"kind claim needs one incompatibility kind id, not {parts!r}")
+        return f"kind:{checked[0]}"
+    # kind == "season"
+    if len(checked) != 2 or checked[1] not in SEASON_ADVICE:
+        raise ValueError(f"season claim needs a measure id and advice, not {parts!r}")
+    return f"season:{checked[0]}:{checked[1]}"
+
+
+def parse_claim_id(claim_id_text: str) -> tuple[str, tuple[str, ...]]:
+    """Read a claim id back into ``(kind, parts)``, the inverse of :func:`claim_id`.
+
+    ``pair:a+b`` gives ``("pair", ("a", "b"))``. Anything that does not rebuild
+    to the same string (for example an unsorted pair, or an empty part) raises
+    ``ValueError``.
+    """
+    try:
+        if not isinstance(claim_id_text, str) or ":" not in claim_id_text:
+            raise ValueError(f"not a claim id: {claim_id_text!r}")
+        kind, rest = claim_id_text.split(":", 1)
+        separator = "+" if kind == "pair" else ":"
+        parts = tuple(rest.split(separator))
+        rebuilt = claim_id(kind, *parts)
+    except ValueError as error:
+        raise ValueError(f"cannot parse claim id {claim_id_text!r}") from error
+    if rebuilt != claim_id_text:
+        raise ValueError(f"claim id {claim_id_text!r} is not in canonical form")
+    return kind, parts
