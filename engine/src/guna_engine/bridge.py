@@ -28,8 +28,8 @@ from . import (
     residual,
     settings,
 )
+from .analysis import claims, rotation, runner
 from .analysis import ledger as analysis_ledger
-from .analysis import rotation, runner
 from .comparisons import SpecError
 from .kinds import PayloadError
 from .pack import PackError
@@ -543,6 +543,15 @@ def _analysis_forecast_today(args: Args) -> Any:
             for f in found
         ]
     }
+
+
+@op("claims.list")
+def _claims_list(args: Args) -> Any:
+    state = _opt(args, "state", str, "a claim state")
+    try:
+        return {"claims": claims.list_claims(_store(), state)}
+    except ValueError as error:
+        raise _bad(str(error), "state") from None
 
 
 # -- settings ops -----------------------------------------------------------------
