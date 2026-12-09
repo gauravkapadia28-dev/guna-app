@@ -1,0 +1,166 @@
+"""Per-item daily exposures (#169). Synthetic data only."""
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from guna_engine.exposures import exposures
+from guna_engine.habituation import start_change
+from guna_engine.option_sets import build_set, offer
+from guna_engine.store import Store
+
+T0 = datetime(2030, 3, 1, 8, tzinfo=UTC)
+END = T0 + timedelta(days=3)
+HOUR = timedelta(hours=1)
+DAY = timedelta(days=1)
+
+
+@pytest.fixture
+def clock():
+    return [T0 - 2 * DAY]
+
+
+@pytest.fixture
+def store(tmp_path, clock):
+    found = Store(str(tmp_path / "g.db"), clock=lambda: clock[0])
+    yield found
+    found.close()
+
+
+def log(store, measure_id, status="done", at=T0 + HOUR, **extra):
+    payload = {"measure_id": measure_id, "status": status, **extra}
+    return store.record("measure_log", payload, at, "exact", "manual", "UTC")
+
+
+def eat(store, *items, portion="usual", at=T0 + 4 * HOUR):
+    payload = {"items": list(items), "portion": portion}
+    return store.record("food", payload, at, "exact", "manual", "UTC")
+
+
+def rows(store, **kw):
+    return exposures(store, T0, END, **kw).rows
+
+
+def test_done_not_done_and_unlogged(store):
+    log(store, "abhyanga")
+    log(store, "snana", "not_done")
+    found = {r.item_id: r for r in rows(store)}
+    assert found["abhyanga"].dose == 1.0
+    assert found["snana"].dose == 0.0
+    assert found["abhyanga"].source == "self_started"
+    assert found["abhyanga"].state_at_offer is None
+    assert "other" not in found
+    assert all(r.day == date(2030, 3, 1) for r in found.values())
+
+
+def test_no_log_means_no_row(store):
+    result = exposures(store, T0, END)
+    assert result.rows == []
+    assert result.input_report.basis == "prior"
+
+
+def test_later_log_outranks_earlier_one_on_a_day(store):
+    log(store, "abhyanga", "not_done", at=T0 + HOUR)
+    log(store, "abhyanga", "done", at=T0 + 3 * HOUR)
+    (row,) = rows(store)
+    assert row.dose == 1.0
+
+
+def test_paced_quarter_step(store):
+    start_change(store, "abhyanga", date(2030, 3, 1))
+    log(store, "abhyanga")
+    log(store, "abhyanga", at=T0 + DAY + HOUR)
+    first, second = rows(store)
+    assert (first.dose, first.paced_share) == (0.25, 0.25)
+    assert (second.dose, second.paced_share) == (0.5, 0.5)
+
+
+def test_not_done_on_a_paced_day_is_zero(store):
+    start_change(store, "abhyanga", date(2030, 3, 1))
+    log(store, "abhyanga", "not_done")
+    (row,) = rows(store)
+    assert (row.dose, row.paced_share) == (0.0, None)
+
+
+def test_food_portions_and_unknown_name(store):
+    eat(store, "wheat", "a dish nobody catalogued")
+    eat(store, "wheat", portion="small", at=T0 + 8 * HOUR)
+    found = {(r.item_id, r.name): r for r in rows(store)}
+    usual = eat_weight(store, "usual")
+    small = eat_weight(store, "small")
+    assert found[("wheat", None)].dose == pytest.approx(usual + small)
+    unknown = found[(None, "a dish nobody catalogued")]
+    assert unknown.kind == "food" and unknown.dose == pytest.approx(usual)
+
+
+def eat_weight(store, portion):
+    from guna_engine.quality_ledger import _portion_weight
+
+    return _portion_weight({"portion": portion})
+
+
+def test_dish_gives_each_ingredient_its_share(store):
+    store.put_profile_item(
+        "dishes",
+        "d1",
+        {
+            "id": "d1",
+            "name": "test dish",
+            "ingredients": [{"item": "wheat", "share": 0.75}, {"item": "barley", "share": 0.25}],
+        },
+    )
+    eat(store, "test dish")
+    found = {r.item_id: r.dose for r in rows(store)}
+    weight = eat_weight(store, "usual")
+    assert found["wheat"] == pytest.approx(0.75 * weight)
+    assert found["barley"] == pytest.approx(0.25 * weight)
+
+
+def offered(store, clock, anchor="abhyanga", state="low_depletion"):
+    built = build_set(anchor, state=state)
+    clock[0] = T0
+    offer(store, built)
+    return built
+
+
+def test_partly_followed_set_gives_each_member_a_row(store, clock):
+    built = offered(store, clock)
+    partner = next(m.id for m in built.members if m.role == "compensator")
+    log(store, "abhyanga")
+    log(store, "abhyanga", at=T0 + DAY + HOUR)
+    found = rows(store)
+    first = next(r for r in found if r.item_id == "abhyanga" and r.day == date(2030, 3, 1))
+    assert first.source == "offered_set"
+    assert first.set_id is not None and first.state_at_offer == "low_depletion"
+    assert first.others_done == ()
+    log(store, partner, at=T0 + 2 * HOUR)
+    found = {(r.day, r.item_id): r for r in rows(store)}
+    assert found[(date(2030, 3, 1), "abhyanga")].others_done == (partner,)
+    assert found[(date(2030, 3, 1), partner)].others_done == ("abhyanga",)
+    # Done a day and a half after the offer: self-started.
+    assert found[(date(2030, 3, 2), "abhyanga")].source == "self_started"
+
+
+def test_unlogged_offered_member_is_reported(store, clock):
+    built = offered(store, clock)
+    partner = next(m.id for m in built.members if m.role == "compensator")
+    log(store, "abhyanga")
+    result = exposures(store, T0, END)
+    assert f"measure_log:{partner}" in [m.signal for m in result.input_report.missing]
+    assert all(r.item_id != partner for r in result.rows)
+    assert result.input_report.confidence < 1
+
+
+def test_retracting_a_log_removes_its_row(store):
+    entry = log(store, "abhyanga")
+    assert len(rows(store)) == 1
+    store.retract(entry.entry_id)
+    assert rows(store) == []
+
+
+def test_habit_level_is_read_before_the_day(store):
+    for n in range(1, 8):
+        log(store, "abhyanga", at=T0 - n * DAY + HOUR)
+    log(store, "abhyanga")
+    (row,) = rows(store)
+    assert row.habit_level == pytest.approx(7 / 28)
