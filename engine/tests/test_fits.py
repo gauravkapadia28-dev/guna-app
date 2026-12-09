@@ -356,7 +356,7 @@ def test_ledger_parameters_are_defaults_until_the_fitted_method_is_active(store:
     rasa = next(r for r in live["parameters"] if r["name"] == "w_rasa")
     assert rasa["label"] == fits.DEFAULT_LABEL
     with pytest.raises(ValueError):
-        fits.ledger_parameters(store, datetime(2030, 1, 1))  # noqa: DTZ001 - naive on purpose
+        fits.ledger_parameters(store, datetime(2030, 1, 1))
 
 
 # -- the runner -----------------------------------------------------------------------------
