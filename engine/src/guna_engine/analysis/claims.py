@@ -469,3 +469,26 @@ def list_claims(store: Store, state: str | None = None) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def learned_pair_warning_due(checks: Sequence[Mapping[str, Any]]) -> bool:
+    """Return True when a learned harmful pair becomes a warning (ADR-006 §7, #173).
+
+    ``checks`` are a learned pair claim's monthly versions, oldest first, each
+    with a ``"state"`` and an ``"estimate"``. The warning is due only when there
+    are at least two checks and each of the last two is ``"holding"`` with a
+    known, positive estimate. A positive estimate means the pair worsens the
+    outcome. Unknown estimates never warn (ADR-003). The two-check rule is ours,
+    not classical.
+
+    A state outside ``STATES`` raises ``ValueError``, wherever it appears.
+    """
+    for check in checks:
+        if check["state"] not in STATES:
+            raise ValueError(f"unknown claim state {check['state']!r}")
+    if len(checks) < 2:
+        return False
+    return all(
+        check["state"] == "holding" and check["estimate"] is not None and check["estimate"] > 0
+        for check in checks[-2:]
+    )
