@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import UTC, datetime
 from importlib import resources
 
 import pytest
 
-from guna_engine.knowledge import DataFileVersion, data_file_versions, version_of
+from guna_engine.knowledge import DataFileVersion, changed_files, data_file_versions, version_of
+from guna_engine.store.analysis import KnowledgeVersion
 
 
 @pytest.mark.parametrize(
@@ -57,3 +59,48 @@ def test_hashes_match_file_bytes_and_are_stable() -> None:
         assert re.fullmatch(r"[0-9a-f]{64}", item.sha256)
         raw = package.joinpath(item.file).read_bytes()
         assert item.sha256 == hashlib.sha256(raw).hexdigest()
+
+
+def _stored(file: str, sha256: str, version: int = 1) -> KnowledgeVersion:
+    return KnowledgeVersion(
+        file=file, version=version, sha256=sha256, first_seen_at=datetime(2026, 1, 1, tzinfo=UTC)
+    )
+
+
+def _current(file: str, sha256: str, version: int = 1) -> DataFileVersion:
+    return DataFileVersion(file=file, version=version, sha256=sha256)
+
+
+@pytest.mark.parametrize(
+    ("stored", "current", "expected"),
+    [
+        ([], [_current("a.json", "h1")], []),
+        ([_stored("a.json", "h1")], [_current("a.json", "h1")], []),
+        ([_stored("a.json", "h1")], [_current("a.json", "h2")], ["a.json"]),
+        (
+            [_stored("a.json", "h1")],
+            [_current("a.json", "h1"), _current("b.json", "h3")],
+            ["b.json"],
+        ),
+        (
+            [_stored("a.json", "h1"), _stored("a.json", "h2")],
+            [_current("a.json", "h1")],
+            [],
+        ),
+        ([_stored("a.json", "h1", 1)], [_current("a.json", "h1", 2)], []),
+        (
+            [_stored("a.json", "h1"), _stored("z.json", "h9")],
+            [_current("c.json", "h4"), _current("b.json", "h5")],
+            ["b.json", "c.json"],
+        ),
+    ],
+)
+def test_changed_files(
+    stored: list[KnowledgeVersion], current: list[DataFileVersion], expected: list[str]
+) -> None:
+    assert changed_files(stored, current) == expected
+
+
+def test_changed_files_has_no_duplicates() -> None:
+    current = [_current("b.json", "h1"), _current("b.json", "h2")]
+    assert changed_files([_stored("a.json", "h0")], current) == ["b.json"]
