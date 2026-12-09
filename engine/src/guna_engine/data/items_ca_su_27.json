@@ -28,6 +28,16 @@
           "source": "Caraka Saṃhitā, Sūtrasthāna 27.8–11",
           "mapping": "classical",
           "value": "sweet"
+        },
+        "rasa": {
+          "source": "Caraka Saṃhitā, Sūtrasthāna 27.8–11",
+          "mapping": "classical",
+          "tastes": [
+            {
+              "taste": "sweet",
+              "strength": 1.0
+            }
+          ]
         }
       },
       "dominant_property": null,
