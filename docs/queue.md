@@ -80,6 +80,7 @@ What each lane's issues must contain:
 
 - CI fails if the debug APK's signing certificate SHA-256 digest is not `92667e1acd99f8623821d2bbba47ab22d2b4715b52dcf7e1da48dace95c68f69`. Never change the expected value in `ci.yml` without Gaurav's yes: an APK signed with another key won't install over the app on his phone, and uninstalling erases its data.
 - CI also fails if the APK requests `android.permission.INTERNET` (hard rule 1).
+- The APK upload doesn't decide the result: if the artifact store is full, the run stays green without an APK. Before telling Gaurav an APK is ready, check that it exists (`gh api "$R/actions/artifacts?per_page=5"`). PR APKs are kept 2 days, `main`'s 14 days.
 
 ## Escalation
 

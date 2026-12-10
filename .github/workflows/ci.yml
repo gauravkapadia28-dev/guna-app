@@ -98,13 +98,17 @@ jobs:
             fi
             echo "signing key and permissions OK"
           } 2>&1 | tee -a ci.log
+      # The APK upload never decides the result: a full artifact store must not
+      # turn a passing build red. PR APKs are kept 2 days, main's 14 days,
+      # so the store stays under the quota.
       - name: Upload debug APK
         if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: guna-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          retention-days: ${{ github.event_name == 'pull_request' && 2 || 14 }}
       - name: Post failure log on the PR
         if: failure() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
