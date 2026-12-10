@@ -530,3 +530,32 @@ def bh_filtered(
         flag = filtered[key]
         result[key] = None if flag is None else (not flag)
     return result
+
+
+def rank_properties(estimates: Mapping[str, float | None]) -> list[dict[str, Any]]:
+    """Rank the property claims for the monthly "which property predicts best" record (ADR-006 §7).
+
+    Keys are property claim ids and values their estimates: the mean log-score
+    difference of each ledger variant against ``ledger_quality``, where higher
+    predicts better. ``None`` is unknown and is never ranked (ADR-003). Known
+    estimates come first, highest first, ties broken by claim id ascending;
+    unknown ones follow, by claim id ascending. The ranking is ours, not classical.
+    A key that is not a property claim id raises ``ValueError``.
+    """
+    for claim_id_text in estimates:
+        kind, _ = parse_claim_id(claim_id_text)
+        if kind != "property":
+            raise ValueError(f"rank_properties takes property claims only, not {claim_id_text!r}")
+
+    known = sorted(
+        ((cid, value) for cid, value in estimates.items() if value is not None),
+        key=lambda item: (-item[1], item[0]),
+    )
+    unknown = sorted(cid for cid, value in estimates.items() if value is None)
+
+    ranked: list[dict[str, Any]] = [
+        {"claim_id": cid, "estimate": value, "rank": position}
+        for position, (cid, value) in enumerate(known, start=1)
+    ]
+    ranked.extend({"claim_id": cid, "estimate": None, "rank": None} for cid in unknown)
+    return ranked
