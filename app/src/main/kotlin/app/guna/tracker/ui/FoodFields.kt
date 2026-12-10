@@ -27,18 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun FoodFields(model: FormViewModel, state: FormState, kind: KindSpec) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        FoodLevel.entries.forEachIndexed { index, level ->
-            SegmentedButton(
-                selected = state.level == level,
-                onClick = { model.setLevel(level) },
-                shape = SegmentedButtonDefaults.itemShape(index, FoodLevel.entries.size),
-                icon = {},
-            ) {
-                Text(humanise(level.name.lowercase()))
-            }
-        }
-    }
+    FoodLevelSwitch(state.level, model::setLevel)
     foodFields(kind, state.level, state.input).forEach { field ->
         Field(model, state, kind.id, field)
         if (field.name == "items") {
@@ -56,6 +45,23 @@ fun FoodFields(model: FormViewModel, state: FormState, kind: KindSpec) {
                         label = { Text(item) },
                     )
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FoodLevelSwitch(selected: FoodLevel, pick: (FoodLevel) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        FoodLevel.entries.forEachIndexed { index, level ->
+            SegmentedButton(
+                selected = selected == level,
+                onClick = { pick(level) },
+                shape = SegmentedButtonDefaults.itemShape(index, FoodLevel.entries.size),
+                icon = {},
+            ) {
+                Text(humanise(level.name.lowercase()))
             }
         }
     }

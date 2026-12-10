@@ -6,20 +6,18 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FOOD_AFTER_KIND
@@ -87,61 +85,60 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     if (flags.isNotEmpty()) Flags(model, state, flags)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BristolTiles(model: FormViewModel, state: FormState) {
     val selected = (state.input.values["bristol"] as? JsonPrimitive)?.intOrNull
+    Column {
+        BristolList(selected) { picked ->
+            model.change("bristol") {
+                it.withValue("bristol", picked?.let { type -> JsonPrimitive(type) })
+            }
+        }
+        state.engineErrors["bristol"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+/** The seven types, one chip each; [pick] gets null when the chosen one is tapped again. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BristolList(selected: Int?, pick: (Int?) -> Unit) {
     Column {
         Text("Bristol type *", style = MaterialTheme.typography.titleSmall)
         bristolTypes.forEachIndexed { index, words ->
             val type = index + 1
             FilterChip(
                 selected = selected == type,
-                onClick = {
-                    model.change("bristol") {
-                        it.withValue("bristol", if (selected == type) null else JsonPrimitive(type))
-                    }
-                },
+                onClick = { pick(if (selected == type) null else type) },
                 label = { Text("$type   $words") },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
         }
-        state.engineErrors["bristol"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 
 /** One row of a grid: the name, then a segment for each value. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactScale(model: FormViewModel, state: FormState, field: FieldSpec) {
     val name = field.name
     val options = (field.min!!.toInt()..field.max!!.toInt()).toList()
     val selected = (state.input.values[name] as? JsonPrimitive)?.intOrNull
     Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                humanise(name),
-                Modifier.width(96.dp),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                options.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = selected == option,
-                        onClick = {
-                            model.change(name) {
-                                it.withValue(name, if (selected == option) null else JsonPrimitive(option))
-                            }
-                        },
-                        shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                        icon = {},
-                    ) {
-                        Text(option.toString())
-                    }
-                }
+        CompactScaleRow(humanise(name), options, selected) { picked ->
+            model.change(name) {
+                it.withValue(name, picked?.let { value -> JsonPrimitive(value) })
             }
         }
         state.engineErrors[name]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@Composable
+internal fun CompactScaleRow(label: String, options: List<Int>, selected: Int?, pick: (Int?) -> Unit) {
+    // The name's column grows with the font, so a word isn't broken in the middle.
+    val labelWidth = 96.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.width(labelWidth), style = MaterialTheme.typography.titleSmall)
+        ScaleButtons(options, selected, Modifier.weight(1f), pick)
     }
 }
 
