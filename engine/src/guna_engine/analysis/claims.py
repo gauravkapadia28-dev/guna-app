@@ -315,6 +315,7 @@ def _measure_claims() -> list[tuple[str, dict[str, Any]]]:
 
 
 def _pair_claims() -> list[tuple[str, dict[str, Any]]]:
+    """One claim per ``pair`` rule and ``taste_clash``, judged by its interaction (ADR-006 §4)."""
     rules = load_rules("rules_incompatibility")
     return [
         (
@@ -328,7 +329,7 @@ def _pair_claims() -> list[tuple[str, dict[str, Any]]]:
                 "mapping": "ours",
             },
         )
-        for rule in rules.of_kind("pair")
+        for rule in [*rules.of_kind("pair"), *rules.of_kind("taste_clash")]
     ]
 
 
