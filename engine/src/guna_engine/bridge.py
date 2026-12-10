@@ -25,6 +25,7 @@ from . import (
     export,
     food,
     knowledge,
+    measures,
     pack,
     residual,
     settings,
@@ -77,6 +78,7 @@ _NO_STORE_NEEDED = {
     "engine.info",
     "engine.open",
     "kinds.list",
+    "measures.list",
     "backup.snapshot",
     "backup.inspect",
 }
@@ -616,6 +618,42 @@ def _settings_set(args: Args) -> Any:
 @op("menu.warnings")
 def _menu_warnings(args: Args) -> Any:
     return residual.check(_store(), _now_arg(args)).to_json()
+
+
+# Gates the app may list. G3 is never listed (hard rule 5), so it is not an accepted value.
+_LISTABLE_GATES = ("G0", "G1", "G2")
+
+
+def _measure_json(measure: measures.Measure) -> dict[str, Any]:
+    return {
+        "id": measure.id,
+        "english": measure.english,
+        "gate": measure.gate,
+        "mechanism": measure.data["mechanism"],
+        "offered_in": sorted(measure.offered_in),
+        "watch_days": measure.data.get("watch_days"),
+        "note": measure.data.get("note"),
+        "sources": measure.item["sources"],
+    }
+
+
+@op("measures.list")
+def _measures_list(args: Args) -> Any:
+    gate = _opt(args, "gate", str, "a string")
+    if gate is not None and gate not in _LISTABLE_GATES:
+        raise _bad("gate must be G0, G1 or G2", "gate")
+    state = _opt(args, "state", str, "a string")
+    if state is not None and state not in measures.STATES:
+        raise _bad("state must be one of " + ", ".join(measures.STATES), "state")
+    wanted = (gate,) if gate is not None else ("G0", "G1")
+    catalogue = measures.load_measures()
+    return {
+        "measures": [
+            _measure_json(measure)
+            for measure in catalogue.measures
+            if measure.gate in wanted and (state is None or state in measure.offered_in)
+        ]
+    }
 
 
 # -- export ops -----------------------------------------------------------------
