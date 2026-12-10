@@ -42,10 +42,26 @@ sealed interface DebugState {
 class DebugViewModel(
     private val engine: Engine,
     private val lastAnalysis: () -> String? = { null },
+    private val crashLog: CrashLog? = null,
     private val startup: suspend () -> StartupState,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<DebugState>(DebugState.Loading)
     val state: StateFlow<DebugState> = mutableState.asStateFlow()
+
+    private val mutableCrash = MutableStateFlow<String?>(null)
+
+    /** The newest crash record; shown even when the engine can't start. */
+    val crash: StateFlow<String?> = mutableCrash.asStateFlow()
+
+    /** Reads the record again; this ViewModel outlives the screen. */
+    fun refreshCrash() {
+        mutableCrash.value = crashLog?.latest()
+    }
+
+    fun clearCrash() {
+        crashLog?.clear()
+        refreshCrash()
+    }
 
     init {
         viewModelScope.launch { mutableState.value = load() }

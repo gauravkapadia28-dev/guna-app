@@ -5,6 +5,7 @@ import app.guna.tracker.analysis.runAnalysisOnOpen
 import app.guna.tracker.analysis.scheduleAnalysis
 import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
+import app.guna.tracker.debug.CrashLog
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineClient
 import app.guna.tracker.engine.StartupState
@@ -36,11 +37,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /** The app's small service locator: one engine per process, started once. */
-class GunaApp : Application() {
+open class GunaApp : Application() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Use only after [startup] has given [StartupState.Ready]. */
-    val engine: Engine by lazy { EngineClient(newEngineDispatcher(), ::callBridge) }
+    open val engine: Engine by lazy { EngineClient(newEngineDispatcher(), ::callBridge) }
 
     private val healthCollector: HealthCollector by lazy {
         HealthCollector(HealthConnectSource(this), engine, PreferenceTokenStore(this))
@@ -62,11 +63,17 @@ class GunaApp : Application() {
         )
     }
 
+    val crashLog: CrashLog by lazy {
+        CrashLog(File(filesDir, "crash"), { "${BuildConfig.VERSION_NAME} (${installedBuild()})" })
+    }
+
     lateinit var startup: Deferred<StartupState>
         private set
 
     override fun onCreate() {
         super.onCreate()
+        // First, so that a crash anywhere after this leaves a record.
+        crashLog.install()
         startup = scope.async {
             try {
                 val folder = File(filesDir, "engine").apply { mkdirs() }
@@ -80,6 +87,11 @@ class GunaApp : Application() {
                 StartupState.Failed(e.message ?: e.javaClass.simpleName)
             }
         }
+        scheduleBackgroundWork()
+    }
+
+    /** Open so tests can leave WorkManager out. */
+    protected open fun scheduleBackgroundWork() {
         scheduleCollector(this)
         scheduleAnalysis(this)
     }
@@ -116,7 +128,7 @@ class GunaApp : Application() {
      * For when the app comes to the front: notes the opening, then collects, without waiting.
      * A short analysis run follows as its own job (ADR-004 section 5).
      */
-    fun appOpened() {
+    open fun appOpened() {
         val at = Instant.now()
         scope.launch {
             if (startup.await() is StartupState.Ready) heartbeat(engine, BEAT_APP_OPEN, at)
