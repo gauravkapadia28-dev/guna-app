@@ -25,10 +25,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
-import app.guna.tracker.entry.ONE_TAP_KINDS
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -58,13 +58,8 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composab
             }
             items(current.tiles) { tile ->
                 FilledTonalButton(
-                    onClick = {
-                        if (tile.kind in ONE_TAP_KINDS) {
-                            model.logOneTap(tile.kind)
-                        } else {
-                            open(Screen.Form(tile.kind))
-                        }
-                    },
+                    // A tap only opens the form; nothing is stored until Save.
+                    onClick = { open(Screen.Form(tile.kind)) },
                     modifier = Modifier.fillMaxWidth().height(72.dp),
                     shape = MaterialTheme.shapes.medium,
                 ) {
@@ -82,7 +77,13 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composab
                 Card(onClick = { open(Screen.Detail(row.entryId)) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(row.label)
-                        Text(row.occurred, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            row.detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            // A long note shouldn't turn one card into a page.
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

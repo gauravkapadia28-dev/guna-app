@@ -55,7 +55,7 @@ class ViewModelTest {
                 Fixtures.entry(id = "a2", start = "2026-01-03T08:00:00Z"),
             ),
         )
-        val model = HomeViewModel(engine, { ready }, zone, clock)
+        val model = HomeViewModel(engine, { ready })
         model.refresh()
 
         val state = model.state.value as HomeState.Ready
@@ -66,18 +66,101 @@ class ViewModelTest {
     }
 
     @Test
-    fun oneTapRecordsAnEmptyLaughingEntry() {
+    fun openingTheHomeScreenAndEveryTileRecordsNothing() {
         val engine = fake(
             "store.current" to Fixtures.entries("entries"),
-            "store.record" to Fixtures.ok(Fixtures.entry(kind = "laughing", payload = "{}")),
+            "pack.medicines" to medicines,
+            "pack.dishes" to Fixtures.error("unknown_op", "unknown op"),
+            "food.recent_items" to Fixtures.error("unknown_op", "unknown op"),
         )
-        val model = HomeViewModel(engine, { ready }, zone, clock)
-        model.logOneTap("laughing")
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+        // A tap on a tile opens that kind's form and does nothing else.
+        for (tile in (model.state.value as HomeState.Ready).tiles) form(engine, tile.kind)
 
-        val args = engine.calls.first { it.first == "store.record" }.second
-        assertEquals(JsonPrimitive("laughing"), args["kind"])
-        assertEquals(json("{}"), args["payload"])
-        assertEquals("Logged", (model.state.value as HomeState.Ready).message)
+        assertTrue(engine.calls.none { it.first.startsWith("store.record") })
+    }
+
+    @Test
+    fun aKindWithNoFieldsIsSavedOnlyBySaveWithNowOrAChosenTime() {
+        for (kind in listOf("laughing", "sexual_activity")) {
+            val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = kind, payload = "{}")))
+            val model = form(engine, kind)
+            assertTrue(model.state.value.canSave)
+            assertTrue(engine.calls.none { it.first == "store.record" })
+            model.save()
+
+            assertEquals(JsonPrimitive(kind), recorded(engine)["kind"])
+            assertEquals(json("{}"), recorded(engine)["payload"])
+            assertEquals(
+                json(
+                    """{"start":"2026-01-05T10:00:00Z","end":"2026-01-05T10:00:00Z",""" +
+                        """"precision":"exact","tz":"UTC"}""",
+                ),
+                recorded(engine)["occurred"],
+            )
+        }
+
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "laughing", payload = "{}")))
+        val model = form(engine, "laughing")
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 2), DayPart.EVENING))
+        model.save()
+
+        val occurred = recorded(engine)["occurred"] as JsonObject
+        assertEquals(JsonPrimitive("part_of_day"), occurred["precision"])
+        assertEquals(JsonPrimitive("2026-01-02T16:00:00Z"), occurred["start"])
+    }
+
+    @Test
+    fun tileOrderStaysPutAfterASaveUntilTheAppRestarts() {
+        val answers = mutableMapOf(
+            "kinds.list" to Fixtures.kinds,
+            "store.drafts" to Fixtures.entries("entries"),
+            "store.current" to Fixtures.entries("entries"),
+        )
+        val engine = EngineFake(answers)
+        val model = HomeViewModel(engine, { ready })
+        fun order(home: HomeViewModel) = (home.state.value as HomeState.Ready).tiles.map { it.kind }
+        model.refresh()
+        val first = order(model)
+
+        answers["store.current"] = Fixtures.entries("entries", Fixtures.entry(kind = "laughing", payload = "{}"))
+        model.refresh()
+        assertEquals(first, order(model))
+
+        // A new ViewModel is what the next app start gets.
+        val restarted = HomeViewModel(engine, { ready })
+        restarted.refresh()
+        assertEquals("laughing", order(restarted).first())
+    }
+
+    @Test
+    fun recentCardsShowTheTimeAndUpToTwoValues() {
+        val engine = fake(
+            "pack.medicines" to medicines,
+            "store.current" to Fixtures.entries(
+                "entries",
+                Fixtures.entry(id = "a1", kind = "laughing", payload = "{}", start = "2026-01-04T08:00:00Z"),
+                Fixtures.entry(
+                    id = "a2",
+                    kind = "medicine_dose",
+                    payload = """{"unit":"mg","amount":2.5,"medicine_id":"med-a"}""",
+                    start = "2026-01-03T08:00:00Z",
+                ),
+                Fixtures.entry(id = "a3", start = "2026-01-02T08:00:00Z"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        assertEquals(
+            listOf(
+                "Logged · 2026-01-04 08:00",
+                "2026-01-03 08:00 · Medicine: Medicine A · Amount: 2.5",
+                "2026-01-02 08:00 · Text: Example",
+            ),
+            (model.state.value as HomeState.Ready).recent.map { it.detail },
+        )
     }
 
     @Test
@@ -199,18 +282,6 @@ class ViewModelTest {
             """"doses":[{"amount":2.5,"unit":"mg"},{"amount":9,"unit":"mg"}]},""" +
             """{"id":"med-b","name":"Medicine B","classes":["other"]}]}""",
     )
-
-    @Test
-    fun sexualActivityIsLoggedWithOneTap() {
-        val engine = fake(
-            "store.current" to Fixtures.entries("entries"),
-            "store.record" to Fixtures.ok(Fixtures.entry(kind = "sexual_activity", payload = "{}")),
-        )
-        HomeViewModel(engine, { ready }, zone, clock).logOneTap("sexual_activity")
-
-        assertEquals(JsonPrimitive("sexual_activity"), recorded(engine)["kind"])
-        assertEquals(json("{}"), recorded(engine)["payload"])
-    }
 
     @Test
     fun bowelNeedsATypeAndKeepsItsFlags() {
