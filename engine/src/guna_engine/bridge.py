@@ -437,6 +437,17 @@ def _comparison_register(args: Args) -> Any:
         raise _bad(err.message, err.field) from None
 
 
+@op("comparison.propose_washout")
+def _comparison_propose_washout(args: Args) -> Any:
+    try:
+        arms, unit = comparisons.check_washout_request(
+            args.get("arms"), args.get("unit"), comparisons.catalogue()
+        )
+    except SpecError as err:
+        raise _bad(err.message, err.field) from None
+    return comparisons.proposed_washout(_store(), arms, unit)
+
+
 @op("comparison.extend")
 def _comparison_extend(args: Args) -> Any:
     comparison_id = _need(args, "comparison_id", str, "a string")

@@ -362,6 +362,11 @@ def test_ledger_parameters_are_defaults_until_the_fitted_method_is_active(store:
 # -- the runner -----------------------------------------------------------------------------
 
 
+def _still() -> float:
+    """A monotonic clock that never moves, so a slow machine can't run out the budget."""
+    return 0.0
+
+
 class _Clock:
     def __init__(self, now: datetime) -> None:
         self.now = now
@@ -381,13 +386,13 @@ def test_the_runner_fits_once_a_local_day_and_resumes(monkeypatch) -> None:
             return fits.FitResult(60, 1, True)
 
         monkeypatch.setattr(fits, "fit_sweep", sweep)
-        first = runner.run(store, clock.now, 2000)
+        first = runner.run(store, clock.now, 2000, clock=_still)
         assert first.done["fits"] == fits.SWEEPS == len(calls)
         clock.now += 2 * H
-        second = runner.run(store, clock.now, 2000)
+        second = runner.run(store, clock.now, 2000, clock=_still)
         assert second.done["fits"] == 0 and len(calls) == fits.SWEEPS
         clock.now = origin(61) + H
-        third = runner.run(store, clock.now, 2000)
+        third = runner.run(store, clock.now, 2000, clock=_still)
         assert third.done["fits"] == fits.SWEEPS
         assert store.last_run().report["fit_day"] == origin(61).date().isoformat()
 
@@ -415,11 +420,11 @@ def test_a_budget_that_stops_mid_fit_resumes_the_same_day(monkeypatch) -> None:
             return real(self, kind)
 
         monkeypatch.setattr(runner._Budget, "allows", allows)
-        runner.run(store, clock.now, 2000)
+        runner.run(store, clock.now, 2000, clock=_still)
         assert len(calls) == 1 and store.last_run().report["fit_sweeps"] == 1
         monkeypatch.setattr(runner._Budget, "allows", real)
         clock.now += H
-        runner.run(store, clock.now, 2000)
+        runner.run(store, clock.now, 2000, clock=_still)
         assert len(calls) == 3  # two more sweeps, not three
 
 
@@ -431,6 +436,6 @@ def test_the_runner_survives_numpy_failing_to_load(monkeypatch) -> None:
             raise ImportError("numpy")
 
         monkeypatch.setattr(fits, "fit_sweep", boom)
-        report = runner.run(store, clock.now, 2000)
+        report = runner.run(store, clock.now, 2000, clock=_still)
         assert report.done["fits"] == 0
         assert rotation  # imported for the portfolio; the run itself finished

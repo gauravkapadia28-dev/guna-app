@@ -18,18 +18,20 @@ import re
 import secrets
 import uuid
 from collections.abc import Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import kinds
-from .store import ComparisonUnitIn, ConflictError, ParameterFit, Store
+from .store import ComparisonUnitIn, ConflictError, ParameterFit, Store, StoreView
 
 ANALYSIS_PLAN = "ADR-004 §2 v1"
 NO_MEASURE = "none"
 MIN_BLOCKS, MAX_BLOCKS = 2, 60
 MAX_WASHOUT_HOURS = 72
+#: The one fade class a measure has (``measures.validate_measures``).
+MEASURE_FADE_CLASS = "effect"
 
 _SPEC_KEYS = {"arms", "unit", "start", "tz", "washout_hours", "outcomes", "target_blocks"}
 _OUTCOME_KEYS = {"kind", "field", "agg", "better", "role"}
@@ -246,6 +248,44 @@ def longest_learned_tau(fits: Iterable[ParameterFit], keys: Iterable[str]) -> Pa
         if best is None or value > best.value or (value == best.value and fit.name < best.name):
             best = fit
     return best
+
+
+def proposed_washout(view: Store | StoreView, arms: Iterable[str], unit: str) -> dict[str, Any]:
+    """The washout to offer when a comparison is set up (ADR-006 §6). Never forced.
+
+    Each arm measure lasts by its own learned τ or, without one, by the learned τ of
+    the measures' fade class; the longest of these sets the hours. Only learned fits
+    count (ADR-005 §5). ``n`` is that fit's days (0 for the default), and
+    ``arms_unlearned`` names the arms with no learned τ (ADR-003).
+    """
+    # An item's own fit is stored as ("tau", item id); a class fit as "tau.<class>".
+    fits = [
+        replace(fit, name=f"tau.{fit.scope}") if fit.name == "tau" else fit
+        for fit in view.parameter_fits()
+    ]
+    used: list[ParameterFit] = []
+    unlearned: list[str] = []
+    for arm in arms:
+        if arm == NO_MEASURE:
+            continue
+        fit = longest_learned_tau(fits, [arm]) or longest_learned_tau(fits, [MEASURE_FADE_CLASS])
+        if fit is None:
+            unlearned.append(arm)
+        else:
+            used.append(fit)
+    longest = max(used, key=lambda fit: fit.value, default=None)
+    return {
+        **washout_from_tau(None if longest is None else longest.value, unit),
+        "n": 0 if longest is None else longest.n,
+        "arms_unlearned": unlearned,
+    }
+
+
+def check_washout_request(
+    arms: Any, unit: Any, catalogue: Mapping[str, MeasureRef]
+) -> tuple[tuple[str, ...], str]:
+    """The arms and unit type of a washout request, checked as ``validate_spec`` does."""
+    return _check_arms(arms, catalogue), _check_unit(unit)[0]
 
 
 def validate_spec(raw: dict[str, Any], catalogue: Mapping[str, MeasureRef]) -> ComparisonSpec:
