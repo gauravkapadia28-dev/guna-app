@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -24,13 +25,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composable () -> Unit = {}) {
     val state by model.state.collectAsState()
@@ -38,64 +40,80 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composab
     when (val current = state) {
         HomeState.Loading -> Message("Starting engine...")
         is HomeState.Blocked -> Message("The engine could not start.\n\n${current.message}")
-        is HomeState.Ready -> LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(top = 16.dp)) {
-                    Text("Log", style = MaterialTheme.typography.headlineSmall)
-                    current.message?.let { Text(it) }
-                    warnings()
-                    if (current.draftCount > 0) {
-                        TextButton(onClick = { open(Screen.Drafts) }) {
-                            Text("Drafts (${current.draftCount})")
-                        }
+        is HomeState.Ready -> HomeContent(current, open, warnings)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun HomeContent(
+    current: HomeState.Ready,
+    open: (Screen) -> Unit,
+    warnings: @Composable () -> Unit = {},
+) {
+    val columns = homeColumns(
+        LocalConfiguration.current.screenWidthDp,
+        LocalDensity.current.fontScale,
+    )
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(Modifier.padding(top = 16.dp)) {
+                Text("Log", style = MaterialTheme.typography.headlineSmall)
+                current.message?.let { Text(it) }
+                warnings()
+                if (current.draftCount > 0) {
+                    TextButton(onClick = { open(Screen.Drafts) }) {
+                        Text("Drafts (${current.draftCount})")
                     }
                 }
             }
-            items(current.tiles) { tile ->
-                FilledTonalButton(
-                    // A tap only opens the form; nothing is stored until Save.
-                    onClick = { open(Screen.Form(tile.kind)) },
-                    modifier = Modifier.fillMaxWidth().height(72.dp),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(tile.label, textAlign = TextAlign.Center)
+        }
+        items(current.tiles) { tile ->
+            FilledTonalButton(
+                // A tap only opens the form; nothing is stored until Save.
+                onClick = { open(Screen.Form(tile.kind)) },
+                // A minimum, not a fixed height: a long label makes its tile taller.
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text(tile.label, textAlign = TextAlign.Center)
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                "Recent entries",
+                Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        items(current.recent, span = { GridItemSpan(maxLineSpan) }) { row ->
+            Card(onClick = { open(Screen.Detail(row.entryId)) }, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(row.label)
+                    Text(
+                        row.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        // A long note shouldn't turn one card into a page.
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    "Recent entries",
-                    Modifier.padding(top = 16.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-            items(current.recent, span = { GridItemSpan(maxLineSpan) }) { row ->
-                Card(onClick = { open(Screen.Detail(row.entryId)) }, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(row.label)
-                        Text(
-                            row.detail,
-                            style = MaterialTheme.typography.bodySmall,
-                            // A long note shouldn't turn one card into a page.
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                FlowRow {
-                    TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
-                    TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
-                    TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
-                    TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
-                    TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
-                    TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
-                }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            FlowRow {
+                TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
+                TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
+                TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
+                TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
+                TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
+                TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
             }
         }
     }

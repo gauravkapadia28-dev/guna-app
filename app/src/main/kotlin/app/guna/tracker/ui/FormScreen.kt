@@ -17,9 +17,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -115,21 +112,9 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
             field.segmented -> {
                 val options = (field.min!!.toInt()..field.max!!.toInt()).toList()
                 val selected = (input.values[name] as? JsonPrimitive)?.intOrNull
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    options.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = selected == option,
-                            // Tapping the chosen segment again clears it.
-                            onClick = {
-                                model.change(name) {
-                                    it.withValue(name, if (selected == option) null else JsonPrimitive(option))
-                                }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                            icon = {},
-                        ) {
-                            Text(option.toString())
-                        }
+                ScaleButtons(options, selected) { picked ->
+                    model.change(name) {
+                        it.withValue(name, picked?.let { value -> JsonPrimitive(value) })
                     }
                 }
                 scaleEnds[kind to name]?.let { (low, high) ->
