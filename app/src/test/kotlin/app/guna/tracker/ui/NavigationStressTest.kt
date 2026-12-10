@@ -4,7 +4,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import app.guna.tracker.GunaApp
@@ -31,6 +31,7 @@ private const val CALL_MILLIS = 5L
 
 private const val ROUNDS = 30
 
+/** The start of the recent card's second line, which goes on to show filled values. */
 private const val RECENT = "2026-01-02 08:10"
 
 /** The app with a canned engine behind the real [EngineClient], and no background work. */
@@ -70,15 +71,15 @@ class NavigationStressTest {
     private val depth: Int
         get() = ViewModelProvider(rule.activity)[NavViewModel::class.java].stack.size
 
-    private fun waitFor(text: String) {
+    private fun waitFor(text: String, substring: Boolean = false) {
         rule.waitUntil(10_000) {
-            rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    private fun tap(text: String) {
-        waitFor(text)
-        rule.onNodeWithText(text).performClick()
+    private fun tap(text: String, substring: Boolean = false) {
+        waitFor(text, substring)
+        rule.onAllNodes(hasText(text, substring = substring)).onFirst().performClick()
         rule.waitForIdle()
     }
 
@@ -94,7 +95,7 @@ class NavigationStressTest {
             val settle = round % 4 < 2
             when (round % 3) {
                 0 -> {
-                    tap(RECENT)
+                    tap(RECENT, substring = true)
                     if (settle) {
                         tap("Edit")
                         if (round % 2 == 0) waitFor("Save")
@@ -123,7 +124,7 @@ class NavigationStressTest {
 
     @Test
     fun twoBacksBeforeARedrawLeaveOnlyOneScreen() {
-        tap(RECENT)
+        tap(RECENT, substring = true)
         tap("Edit")
         assertEquals(3, depth)
         rule.runOnUiThread {
