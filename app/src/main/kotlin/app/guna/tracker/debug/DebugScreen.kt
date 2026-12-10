@@ -2,19 +2,26 @@ package app.guna.tracker.debug
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -22,22 +29,50 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.analysis.lastAnalysisReport
 
-/** Engine versions and the latest entries; a blocking error screen if the engine can't start. */
+/**
+ * The last crash, engine versions and the latest entries; a blocking error screen if the
+ * engine can't start.
+ */
 @Composable
 fun DebugScreen() {
     val app = LocalContext.current.applicationContext as GunaApp
     val model: DebugViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                DebugViewModel(app.engine, { lastAnalysisReport(app) }) { app.startup.await() }
+                DebugViewModel(app.engine, { lastAnalysisReport(app) }, app.crashLog) {
+                    app.startup.await()
+                }
             }
         },
     )
     val state by model.state.collectAsState()
-    when (val current = state) {
-        DebugState.Loading -> Centered("Starting engine...")
-        is DebugState.Blocked -> Centered("The engine could not start.\n\n${current.message}")
-        is DebugState.Ready -> Details(current)
+    val crash by model.crash.collectAsState()
+    LaunchedEffect(Unit) { model.refreshCrash() }
+    Column(Modifier.fillMaxSize()) {
+        crash?.let { CrashRecord(it, model::clearCrash) }
+        when (val current = state) {
+            DebugState.Loading -> Centered("Starting engine...")
+            is DebugState.Blocked -> Centered("The engine could not start.\n\n${current.message}")
+            is DebugState.Ready -> Details(current)
+        }
+    }
+}
+
+@Composable
+private fun CrashRecord(record: String, clear: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+        Text("Last crash", style = MaterialTheme.typography.titleMedium)
+        Text(
+            record,
+            maxLines = 10,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row {
+            TextButton(onClick = { clipboard.setText(AnnotatedString(record)) }) { Text("Copy") }
+            TextButton(onClick = clear) { Text("Clear") }
+        }
     }
 }
 
