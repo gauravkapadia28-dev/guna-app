@@ -49,8 +49,8 @@ private fun JsonObject.number(key: String): Double? = (this[key] as? JsonPrimiti
 private fun oneDecimal(x: Double): String = String.format(Locale.ROOT, "%.1f", x)
 
 /** Mixture or single Gaussian components; null if the shape is not one of those. */
-private fun components(distribution: JsonObject): List<Component>? =
-    when (distribution.string("type")) {
+private fun components(distribution: JsonObject): List<Component>? {
+    return when (distribution.string("type")) {
         "gaussian" -> {
             val mu = distribution.number("mu") ?: return null
             val sigma = distribution.number("sigma") ?: return null
@@ -67,6 +67,7 @@ private fun components(distribution: JsonObject): List<Component>? =
         }
         else -> null
     }
+}
 
 /** One line for a number target: mean and an 80% band, clipped to the target's range. */
 private fun numberLine(name: String, parts: List<Component>, known: Known?): String {
