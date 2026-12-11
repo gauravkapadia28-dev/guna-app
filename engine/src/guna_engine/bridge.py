@@ -27,6 +27,7 @@ from . import (
     knowledge,
     measures,
     pack,
+    regularity,
     residual,
     settings,
     state_now,
@@ -628,6 +629,18 @@ def _settings_set(args: Args) -> Any:
 @op("state.now")
 def _state_now(args: Args) -> Any:
     return state_now.state_now(_store(), _now_arg(args)).to_json()
+
+
+@op("state.regularity")
+def _state_regularity(args: Args) -> Any:
+    days = _opt(args, "days", int, "a whole number of days")
+    if days is None:
+        days = regularity.DEFAULT_DAYS
+    if not regularity.MIN_DAYS <= days <= regularity.MAX_DAYS:
+        raise _bad(
+            f"days is a whole number from {regularity.MIN_DAYS} to {regularity.MAX_DAYS}", "days"
+        )
+    return regularity.regularity(_store(), _now_arg(args), days).to_json()
 
 
 @op("menu.warnings")
