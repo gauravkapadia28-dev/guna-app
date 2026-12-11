@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.backup.BackupSection
 import app.guna.tracker.backup.BackupViewModel
+import app.guna.tracker.analysis.ForecastSection
+import app.guna.tracker.analysis.ForecastViewModel
 import app.guna.tracker.claims.ClaimsScreen
 import app.guna.tracker.claims.ClaimsViewModel
 import app.guna.tracker.debug.DebugScreen
@@ -124,6 +126,16 @@ fun AppScreen(explainHealth: Boolean = false) {
                                 factory = viewModelFactory {
                                     initializer {
                                         WarningsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
+                                    }
+                                },
+                            ),
+                        )
+                        ForecastSection(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        ForecastViewModel(app.engine) { app.startup.await() is StartupState.Ready }
                                     }
                                 },
                             ),
