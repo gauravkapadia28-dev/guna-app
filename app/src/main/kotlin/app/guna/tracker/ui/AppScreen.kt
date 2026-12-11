@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.backup.BackupSection
 import app.guna.tracker.backup.BackupViewModel
+import app.guna.tracker.claims.ClaimsScreen
+import app.guna.tracker.claims.ClaimsViewModel
 import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.engine.StartupState
 import app.guna.tracker.entry.DetailViewModel
@@ -49,6 +51,7 @@ sealed interface Screen {
     data object Drafts : Screen
     data object PhoneSignals : Screen
     data object Settings : Screen
+    data object Claims : Screen
     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
@@ -176,6 +179,16 @@ fun AppScreen(explainHealth: Boolean = false) {
                             preferences = app.backupPreferences,
                         )
                     }
+                    Screen.Claims -> ClaimsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    ClaimsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
+                                }
+                            },
+                        ),
+                    )
                     Screen.Drafts -> DraftsScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,
