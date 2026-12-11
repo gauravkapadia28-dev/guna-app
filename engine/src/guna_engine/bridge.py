@@ -29,6 +29,7 @@ from . import (
     pack,
     residual,
     settings,
+    state_now,
 )
 from .analysis import changepoint, claims, rotation, runner
 from .analysis import ledger as analysis_ledger
@@ -622,6 +623,11 @@ def _settings_set(args: Args) -> Any:
 
 
 # -- menu ops ---------------------------------------------------------------------
+
+
+@op("state.now")
+def _state_now(args: Args) -> Any:
+    return state_now.state_now(_store(), _now_arg(args)).to_json()
 
 
 @op("menu.warnings")
