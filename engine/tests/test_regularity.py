@@ -71,10 +71,9 @@ def test_gap_leaves_days_unknown_not_awake(store):
         gap = regularity(nights_gap, NOW)
     assert gap.days_known < full.days_known
     assert gap.pairs_n < full.pairs_n
-    # Each side of a gap has one day known only by its start or its end (spec rule), so
-    # the score moves a little; it must not read the gap as awake time.
-    assert gap.sri == pytest.approx(full.sri, abs=10)
-    assert gap.sri > 85
+    # The waking hours beside the gap are not bracketed by two sleeps, so they stay
+    # unknown and the score of an otherwise identical schedule does not move.
+    assert gap.sri == pytest.approx(full.sri)
     assert any(m.signal == "sleep" for m in gap.input_report.missing)
 
 
@@ -132,3 +131,19 @@ def test_bridge_op(tmp_path):
         if bridge._engine.store is not None:
             bridge._engine.store.close()
         bridge._engine.store, bridge._engine.path = previous
+
+
+def test_unlogged_night_is_unknown_not_awake(store):
+    # One night is missing in an otherwise regular schedule: its hours must not count as
+    # awake and lower the score.
+    nights(store, lambda n: (23, 7), skip=(-5,))
+    r = regularity(store, NOW)
+    assert r.sri == pytest.approx(100.0)
+
+
+def test_real_wake_between_close_sleeps_counts(store):
+    # A late night (03:00 instead of 23:00) is bracketed by sleeps under 24 h apart, so
+    # its extra waking hours count as awake and the score drops below 100.
+    nights(store, lambda n: (27, 7) if n == -5 else (23, 7))
+    r = regularity(store, NOW)
+    assert r.sri is not None and 80 < r.sri < 100

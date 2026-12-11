@@ -41,9 +41,13 @@ MIN_PAIRS = 5
 MIN_MAIN_SLEEPS = 5
 #: Precisions that place a sleep on the 5-minute grid. A part-of-day sleep does not.
 PLACED_PRECISIONS = ("exact", "within_30min")
+#: Longest stretch between two logged sleeps that is read as awake. A longer stretch,
+#: or the time before the first or after the last logged sleep, is unknown (ADR-003).
+MAX_WAKE_H = 24
 
 _EPOCH = timedelta(minutes=EPOCH_MIN)
 _DAY = timedelta(days=1)
+_MAX_WAKE = timedelta(hours=MAX_WAKE_H)
 
 
 @dataclass(frozen=True)
@@ -134,9 +138,18 @@ def _sri(
         return None, len(pairs)
     starts, ends = _merged(sleeps)
 
-    def asleep(at: datetime) -> bool:
+    def state(at: datetime) -> bool | None:
+        """Asleep, awake, or ``None`` when unknown.
+
+        Awake is read only between two logged sleeps at most ``MAX_WAKE_H`` apart, so
+        the hours beside a gap in logging stay unknown rather than awake (ADR-003).
+        """
         i = bisect_right(starts, at) - 1
-        return i >= 0 and at < ends[i]
+        if i >= 0 and at < ends[i]:
+            return True
+        if i < 0 or i + 1 >= len(starts) or starts[i + 1] - ends[i] > _MAX_WAKE:
+            return None
+        return False
 
     agree = total = 0
     for day in pairs:
@@ -145,8 +158,10 @@ def _sri(
         while t < stop:
             later = t + _DAY
             if later + _EPOCH <= now:
-                total += 1
-                agree += asleep(t) == asleep(later)
+                a, b = state(t), state(later)
+                if a is not None and b is not None:
+                    total += 1
+                    agree += a == b
             t += _EPOCH
     if total == 0:
         return None, len(pairs)
@@ -215,8 +230,9 @@ def _text(
 def regularity(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -> RegularityReading:
     """Regularity of sleep over the last ``days`` local days ending today (``now``).
 
-    Epochs of days with no sleep entry are unknown, not awake (ADR-003), and epochs after
-    ``now`` are unknown. Sleeps with a part-of-day precision cannot be placed on the grid
+    Epochs of days with no sleep entry are unknown, not awake (ADR-003), as are waking
+    hours not bracketed by two logged sleeps at most ``MAX_WAKE_H`` apart and epochs after
+    ``now``. The SRI counts only epoch pairs where both epochs are known. Sleeps with a part-of-day precision cannot be placed on the grid
     and are left out.
     """
     if now.tzinfo is None or now.utcoffset() is None:

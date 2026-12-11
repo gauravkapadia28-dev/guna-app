@@ -16,8 +16,11 @@ on a 5-minute grid and is left out. The local zone is the zone of his latest sle
 ## Known days
 
 A local day is **known** only if a sleep entry started within it, ended within it or ran
-through it. Epochs of unknown days are unknown, never awake (ADR-003). Epochs after `now` are
-unknown too.
+through it. Epochs of unknown days are unknown, never awake (ADR-003). Within known days, an
+epoch is awake only if it lies between two logged sleeps at most 24 h apart (`MAX_WAKE_H`); the
+waking hours before the first logged sleep, after the last one, or beside an unlogged night are
+unknown. This keeps the score of a regular schedule unchanged across a gap in logging. Epochs
+after `now` are unknown too.
 
 ## Sleep Regularity Index
 
