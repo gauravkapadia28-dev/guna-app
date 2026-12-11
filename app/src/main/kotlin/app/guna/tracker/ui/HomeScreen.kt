@@ -111,6 +111,7 @@ internal fun HomeContent(
                 TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
                 TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
                 TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
+                TextButton(onClick = { open(Screen.Claims) }) { Text("What the data says") }
                 TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
                 TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
                 TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
