@@ -30,7 +30,7 @@ from . import (
     residual,
     settings,
 )
-from .analysis import claims, rotation, runner
+from .analysis import changepoint, claims, rotation, runner
 from .analysis import ledger as analysis_ledger
 from .comparisons import SpecError
 from .kinds import PayloadError
@@ -558,6 +558,15 @@ def _analysis_forecast_today(args: Args) -> Any:
             for f in found
         ]
     }
+
+
+@op("state.change_points")
+def _state_change_points(args: Args) -> Any:
+    series = _need(args, "series", str, "a series name")
+    try:
+        return changepoint.change_points(_store(), _now_arg(args), series)
+    except ValueError as error:
+        raise _bad(str(error), "series") from None
 
 
 @op("claims.list")
