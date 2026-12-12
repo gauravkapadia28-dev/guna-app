@@ -5,6 +5,9 @@
 freezes it in `offered_sets` (schema 7, append-only; read with `offered_sets()` and
 `offered_set(set_id)`, also on `as_of` views).
 
+With `state=None` (unknown), every member, named or compensator, must be offered in all
+five states, and the set's `state` is `null`.
+
 ## Purity (Ca. Ni. 8.23)
 
 | Verdict | Meaning |
@@ -31,8 +34,8 @@ The check is by direction only: amounts are not netted.
 ## Season (ADR-007 §1)
 
 `guna_engine.seasons.season_on(view, day)` gives the day to pass as
-`build_set(..., season_day=...)`, which reads the season and the ṛtusandhi from it. **The
-bridge op that builds menus must pass it** (no op builds menus yet). Without a season,
+`build_set(..., season_day=...)`, which reads the season and the ṛtusandhi from it. `menu.today`
+(`menu.md`) passes it. Without a season,
 every measure with an `avoid` season rule is left unoffered as a compensator. A bare
 `season=` (`seasons.season_for`) applies the season rules but is never paced.
 

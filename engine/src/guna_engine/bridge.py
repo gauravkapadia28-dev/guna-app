@@ -26,6 +26,7 @@ from . import (
     food,
     knowledge,
     measures,
+    menu,
     pack,
     regularity,
     residual,
@@ -629,6 +630,11 @@ def _settings_set(args: Args) -> Any:
 @op("state.now")
 def _state_now(args: Args) -> Any:
     return state_now.state_now(_store(), _now_arg(args)).to_json()
+
+
+@op("menu.today")
+def _menu_today(args: Args) -> Any:
+    return menu.menu_today(_store(), _now_arg(args))
 
 
 @op("state.regularity")

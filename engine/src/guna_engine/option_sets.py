@@ -165,7 +165,8 @@ class Purity:
 class OptionSet:
     """One structured set."""
 
-    state: str
+    #: None when the state is unknown: every member then suits every state.
+    state: str | None
     season: str | None
     members: tuple[Member, ...]
     dependencies: tuple[Dependency, ...]
@@ -352,11 +353,23 @@ def find_compensator(
     return None
 
 
+def candidates_for(catalogue: Catalogue, state: str | None) -> tuple[Measure, ...]:
+    """The G0 and G1 measures that may be offered in ``state``, in file order.
+
+    With the state unknown (None), only those that may be offered in every state.
+    """
+    if state is not None:
+        return catalogue.offered_for(state)
+    return tuple(
+        m for m in catalogue.measures if m.gate in OFFERABLE_GATES and m.offered_in >= set(STATES)
+    )
+
+
 def build_set(
     anchor: str,
     supports: Sequence[str] = (),
     *,
-    state: str,
+    state: str | None,
     season: str | None = None,
     season_day: SeasonDay | None = None,
     conditions: Collection[str] = (),
@@ -372,7 +385,8 @@ def build_set(
     ``anchor`` and ``supports`` are catalogue measure ids, or ids of food and drink
     ``items``. A measure the gates don't allow in this state, one held out for a running
     comparison (ADR-004 §2) or one a season rule says to avoid is refused with
-    ``ValueError``.
+    ``ValueError``. With ``state`` None (unknown), a measure must be offered in every state,
+    both as a named member and as a compensator.
 
     ``season_day`` (``seasons.season_on``) gives the season and, in a ṛtusandhi, the pace
     (ADR-007 §2): paced members carry ``step``, and one stepped down to nothing is refused.
@@ -383,7 +397,7 @@ def build_set(
     Key signals: the members' profiles; ``confidence`` is the share of members whose
     direction is known, and ``basis`` is always ``prior``.
     """
-    if state not in STATES:
+    if state is not None and state not in STATES:
         raise ValueError(f"unknown state {state!r}")
     if season_day is not None:
         if season not in (None, season_day.season):
@@ -405,8 +419,9 @@ def build_set(
         if item_id in held_out:
             raise ValueError(f"{item_id} is held out for a running comparison")
         if measure := measures.get(item_id):
-            if measure.gate not in OFFERABLE_GATES or state not in measure.offered_in:
-                raise ValueError(f"{item_id} is not offered in the state {state}")
+            allowed = set(STATES) if state is None else {state}
+            if measure.gate not in OFFERABLE_GATES or not allowed <= measure.offered_in:
+                raise ValueError(f"{item_id} is not offered in the state {state or 'unknown'}")
             if season is not None and _avoided(measure, season):
                 raise ValueError(f"{item_id} is to be avoided in {season}")
             if _share(measure, sandhi) == 0:
@@ -427,7 +442,7 @@ def build_set(
         raised = any(dosha in m.raises() for m in members)
         answered = any(dosha in m.lowers() for m in members)
         if raised and not answered:
-            candidates = apply_source_preference(catalogue.offered_for(state), preference)
+            candidates = apply_source_preference(candidates_for(catalogue, state), preference)
             found = find_compensator(
                 dosha, members, candidates, rules, season, conditions, held_out, sandhi
             )
@@ -462,8 +477,13 @@ def build_set(
     )
 
 
-def offer(store: Store, option_set: OptionSet) -> str:
-    """Freeze the set as offered (hard rule 4) and return its ``set_id``."""
+def offer(store: Store, option_set: OptionSet, menu: Mapping[str, Any] | None = None) -> str:
+    """Freeze the set as offered (hard rule 4) and return its ``set_id``.
+
+    ``menu`` says how the set came to be on a menu; it is frozen with it (``menu.py``).
+    """
     record = option_set.to_json()
+    if menu is not None:
+        record["menu"] = dict(menu)
     report = record.pop("input_report")
     return store.freeze_offered_set(record, report, __version__)
