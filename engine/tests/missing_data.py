@@ -132,4 +132,7 @@ def state_reading(view: StoreView, start: datetime, end: datetime) -> Any:
     return state_now(view, end)
 
 
-tolerates_missing("phase_rating", "low_signs", "body_signs", "sleep")(state_reading)
+# Only ``phase_rating`` is declared: ``state_now`` consults the two-lows inputs only in the low
+# band, and its report names only what the result rested on. The low band is checked in
+# ``test_missing_data.py`` (``test_a_low_state_reading_reports_the_two_lows_inputs``).
+tolerates_missing("phase_rating")(state_reading)

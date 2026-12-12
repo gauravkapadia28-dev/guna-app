@@ -15,7 +15,9 @@ from synthetic_week import DAYS, START, Removed, drop, make_week, week_rows
 
 from guna_engine.coverage import InputReport, coverage, entry_count
 from guna_engine.kinds import PASSIVE_KINDS
+from guna_engine.state_now import state_now
 from guna_engine.store import Store, StoreView
+from guna_engine.two_lows import classify_low
 
 SEEDS = range(30)
 # A day each side, so a night that starts or ends outside the week is still read.
@@ -104,6 +106,34 @@ def test_one_sided_week(function, seed, passive):
 
 def test_empty_store_rests_on_the_prior(function, store):
     assert report_of(function, store).basis == "prior"
+
+
+# Inputs ``state_now`` reads only when the band is low, through ``classify_low``.
+TWO_LOWS_INPUTS = frozenset({"low_signs", "body_signs", "sleep"})
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_low_state_reading_reports_the_two_lows_inputs(seed):
+    """In the low band ``state_now`` merges the two-lows report in (ADR-003 §4).
+
+    The gappy week of ``seed`` gets one more synthetic rating, low and late on its last day,
+    so the reading at the week's end falls in the low band and consults ``classify_low``.
+    """
+    rng = random.Random(f"{seed}:size")
+    store, removed = drop(":memory:", seed, signals=rng.randint(1, 4), ranges=rng.randint(1, 5))
+    end = START + timedelta(days=DAYS)
+    late = end - timedelta(minutes=30)
+    with closing(store):
+        store.record("phase_rating", {"phase": -3}, (late, late), "exact", "manual", "UTC")
+        reading = state_now(store, end)
+        assert reading.band == "low"
+        assert reading.low_kind == classify_low(store, end).label
+    report = reading.input_report
+    missing = {m.signal for m in report.missing}
+    complete = {u.signal for u in report.used if u.coverage == 1.0}
+    dropped = removed.signals & TWO_LOWS_INPUTS
+    assert dropped <= missing
+    assert not dropped & complete
 
 
 # -- the harness itself -----------------------------------------------------------
