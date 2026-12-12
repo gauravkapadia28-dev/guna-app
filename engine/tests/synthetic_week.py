@@ -87,6 +87,13 @@ def _dose_row(seed: int, day: datetime, number: int) -> Row:
     return Row("medicine_dose", {"medicine_id": "med-a"}, at, at, passive=False)
 
 
+def _phase_row(seed: int, day: datetime, number: int) -> Row:
+    """The day's synthetic phase rating. Its own stream, like the dose row."""
+    rng = random.Random(f"{seed}:phase:{number}")
+    at = day + timedelta(hours=20, minutes=rng.randrange(120))
+    return Row("phase_rating", {"phase": rng.randint(-4, 4)}, at, at, passive=False)
+
+
 def _passive_rows(rng: random.Random, day: datetime) -> list[Row]:
     def entry(kind: str, payload: dict[str, Any], start: datetime, length: timedelta) -> Row:
         return Row(kind, payload, start, start + length, passive=True)
@@ -119,6 +126,7 @@ def week_rows(seed: int, *, manual: bool, passive: bool, start: datetime) -> lis
         if manual:
             rows += _manual_rows(by_hand, day, number)
             rows.append(_dose_row(seed, day, number))
+            rows.append(_phase_row(seed, day, number))
         if passive:
             rows += _passive_rows(sensed, day)
     return rows

@@ -18,6 +18,7 @@ from guna_engine.analysis.targets import target
 from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.medicine import medicine_state
 from guna_engine.quality_ledger import quality_reading
+from guna_engine.state_now import state_now
 from guna_engine.store import StoreView
 from guna_engine.two_lows import classify_low
 
@@ -57,8 +58,7 @@ def _forecaster(method: Any, target_id: str) -> Tolerant:
     return forecast
 
 
-# Targets the synthetic week holds; phase ratings aren't in it, so phase would only test
-# the prior.
+# Targets the synthetic week holds (the phase forecast targets are not registered here).
 for _method in (CLIMATOLOGY, PERSISTENCE):
     tolerates_missing("mood_moment")(_forecaster(_method, "mood.next_day"))
     tolerates_missing("sleep")(_forecaster(_method, "sleep_quality.night"))
@@ -125,3 +125,14 @@ def low_kind(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("low_signs", "body_signs", "sleep")(low_kind)
+
+
+def state_reading(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``state_now`` as read at the end of the range."""
+    return state_now(view, end)
+
+
+# Only ``phase_rating`` is declared: ``state_now`` consults the two-lows inputs only in the low
+# band, and its report names only what the result rested on. The low band is checked in
+# ``test_missing_data.py`` (``test_a_low_state_reading_reports_the_two_lows_inputs``).
+tolerates_missing("phase_rating")(state_reading)
