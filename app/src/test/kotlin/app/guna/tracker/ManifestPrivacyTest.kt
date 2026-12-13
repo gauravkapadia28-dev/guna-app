@@ -11,8 +11,13 @@ class ManifestPrivacyTest {
     private val manifest = File("src/main/AndroidManifest.xml").readText()
 
     @Test
-    fun noInternetPermission() {
-        assertFalse("android.permission.INTERNET" in manifest)
+    fun noNetworkPermission() {
+        // The only mentions allowed are the lines that remove what a library declares.
+        val declarations = Regex("<uses-permission[^>]*>").findAll(manifest).map { it.value }.toList()
+        listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE").forEach { name ->
+            val named = declarations.filter { "\"$name\"" in it }
+            assertTrue(named.isNotEmpty() && named.all { "tools:node=\"remove\"" in it })
+        }
     }
 
     @Test
