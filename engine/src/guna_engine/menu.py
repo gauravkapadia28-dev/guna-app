@@ -52,6 +52,17 @@ def _held_out(view: StoreView) -> set[str]:
     return {arm for c in view.comparisons("active") for arm in c.spec["arms"]}
 
 
+def _unconditional(measure: Measure) -> bool:
+    """False for a G1 measure with an extra condition (``when``) the engine can't check.
+
+    The menu would offer it on the engine's own account, without knowing the condition
+    holds (for example a large sleep shift that is only for after a self-chosen short
+    night), so it is left out, as it is as a compensator. G0 measures with ``when`` stay:
+    the answer passes ``when`` on for the app to show.
+    """
+    return not (measure.gate == "G1" and measure.data.get("when"))
+
+
 def _frozen(view: StoreView, day: date) -> list[OfferedSet]:
     """The sets of the menu already built for ``day``, by slot; empty if there is none."""
     found = [
@@ -153,7 +164,7 @@ def menu_today(
 
     eligible = candidates_for(catalogue, state)
     preferred = apply_source_preference(eligible, preference)
-    candidates = [m for m in preferred if m.id not in held_out]
+    candidates = [m for m in preferred if m.id not in held_out and _unconditional(m)]
 
     built: dict[str, dict[str, OptionSet]] = {}
     dropped: list[dict[str, str]] = []

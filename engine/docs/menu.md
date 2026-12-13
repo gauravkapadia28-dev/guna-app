@@ -14,7 +14,8 @@ later call that day tries again.
 
 1. The state comes from `state.now`. When unknown, only measures offered in all five states
    are candidates, for anchors and compensators alike.
-2. The source preference is applied, and arms of active comparisons are left out.
+2. The source preference is applied, and arms of active comparisons are left out, as are G1
+   measures with an extra condition (`when`), which the engine can't check.
 3. Each candidate is tried as an anchor with `build_set`. One it refuses (a season avoid, a
    season step-down) is recorded in `dropped` with the reason.
 4. `k = min(3, M)` of the `M` mechanisms with a candidate left are drawn uniformly without
@@ -51,5 +52,7 @@ them. With no sets, `menu_candidates:<why>` is listed as missing: `source_prefer
 ## Not covered yet
 
 Some measures carry an extra condition (`when`, for example "After any short night"). The
-engine doesn't know whether it holds, so such a measure can be drawn as an anchor; the answer
-passes `when` on for the app to show. They are never added as compensators.
+engine doesn't know whether it holds. A G0 one can still be drawn as an anchor, and the
+answer passes `when` on for the app to show; a G1 one is never drawn (Opus review of #286:
+it would be offered on the engine's own account). Neither is added as a compensator. Once
+conditions are recorded, `build_set(conditions=...)` can let them in.

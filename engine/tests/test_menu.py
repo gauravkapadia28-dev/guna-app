@@ -117,6 +117,17 @@ def test_only_offerable_members_over_many_seeds(monkeypatch, state):
                 assert state in measure.offered_in
 
 
+@pytest.mark.parametrize("state", [None, *STATES])
+def test_conditional_g1_measures_are_never_drawn(monkeypatch, state):
+    force_state(monkeypatch, state)
+    conditional = {m.id for m in CATALOGUE.measures if m.gate == "G1" and m.data.get("when")}
+    assert "bedtime_earlier_large" in conditional
+    for seed in range(100):
+        with closing(Store(":memory:", clock=lambda: NOW)) as s:
+            answer = menu_today(s, NOW, seed=seed, catalogue=CATALOGUE)
+        assert not conditional & set(ids(answer))
+
+
 def test_an_active_comparison_arm_never_appears(store):
     arms = ["gardens", "less_glare"]
     store.put_comparison("c", {"arms": arms}, "active")
