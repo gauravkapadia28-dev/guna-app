@@ -168,7 +168,8 @@ def _phase_at(phases: Sequence[tuple[datetime, float]], at: datetime) -> float |
 def _state_at(sets: Sequence[Any], at: datetime) -> str:
     """The state frozen on the newest set offered in the 24 hours before ``at``, else ``none``."""
     near = [s for s in sets if s.offered_at <= at and at - s.offered_at <= SET_WINDOW]
-    return max(near, key=lambda s: s.offered_at).record["state"] if near else "none"
+    newest = max(near, key=lambda s: s.offered_at, default=None)
+    return "none" if newest is None else newest.record["state"] or "none"
 
 
 def _phases(view: StoreView, now: datetime) -> list[tuple[datetime, float]]:
