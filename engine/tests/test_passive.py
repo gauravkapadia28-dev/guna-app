@@ -44,6 +44,12 @@ def test_record_passive_is_idempotent_and_versions_newer_changes(store):
     assert [e.payload for e in store.current("steps")] == [{"count": 12}]
 
 
+def test_record_passive_accepts_spo2_and_stores_its_payload(store):
+    status, entry = store.record_passive("spo2", {"percent": 97.0}, T0, "hc:spo2:a", MOD, "Etc/UTC")
+    assert (status, entry.source) == ("added", "passive")
+    assert [e.payload for e in store.current("spo2")] == [{"percent": 97.0}]
+
+
 def test_a_changed_time_alone_is_a_new_version(store):
     sleep(store)
     status, entry = sleep(store, modified=LATER, occurred=(T0, T0 + timedelta(hours=8)))

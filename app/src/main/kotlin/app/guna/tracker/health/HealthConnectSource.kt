@@ -8,6 +8,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SexualActivityRecord
 import androidx.health.connect.client.records.SkinTemperatureRecord
@@ -30,6 +31,7 @@ private fun recordType(signal: Signal): KClass<out Record> = when (signal) {
     Signal.HEART_RATE -> HeartRateRecord::class
     Signal.HRV -> HeartRateVariabilityRmssdRecord::class
     Signal.SKIN_TEMP -> SkinTemperatureRecord::class
+    Signal.SPO2 -> OxygenSaturationRecord::class
 }
 
 fun readPermission(signal: Signal): String = HealthPermission.getReadPermission(recordType(signal))
@@ -100,6 +102,7 @@ private fun reduce(record: Record): HcRecord? {
         is SkinTemperatureRecord -> HcRecord.SkinTemperature(
             id, modified, record.deltas.map { it.time to it.delta.inCelsius },
         )
+        is OxygenSaturationRecord -> HcRecord.Spo2(id, modified, record.time, record.percentage.value)
         else -> null
     }
 }

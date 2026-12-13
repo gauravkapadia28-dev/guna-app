@@ -17,6 +17,7 @@ enum class Signal(val kind: String, val draft: Boolean, val label: String, val w
     HEART_RATE("heart_rate", false, "Heart rate", "Kept as lowest, average and highest per 15 minutes."),
     HRV("hrv", false, "Heart rate variability", "A body signal for later estimates."),
     SKIN_TEMP("skin_temp_delta", false, "Skin temperature", "Change from your baseline, per 15 minutes."),
+    SPO2("spo2", false, "Blood oxygen", "Each reading kept as a percentage."),
 }
 
 /** What a heartbeat says about one signal (ADR-003 section 3). */
@@ -87,6 +88,13 @@ sealed interface HcRecord {
         override val id: String,
         override val modified: Instant,
         val deltas: List<Pair<Instant, Double>>,
+    ) : HcRecord
+
+    data class Spo2(
+        override val id: String,
+        override val modified: Instant,
+        val at: Instant,
+        val percent: Double,
     ) : HcRecord
 }
 
@@ -179,5 +187,8 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
         is HcRecord.SkinTemperature -> buckets(record.deltas) { deltas ->
             buildJsonObject { put("celsius", deltas.average()) }
         }
+        is HcRecord.Spo2 -> listOf(
+            write(ref, record.at, record.at, buildJsonObject { put("percent", record.percent) }),
+        )
     }
 }
