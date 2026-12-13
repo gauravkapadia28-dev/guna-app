@@ -1,5 +1,6 @@
 package app.guna.tracker
 
+import android.app.Activity
 import android.app.Application
 import app.guna.tracker.analysis.runAnalysisOnOpen
 import app.guna.tracker.analysis.scheduleAnalysis
@@ -13,9 +14,13 @@ import app.guna.tracker.engine.newEngineDispatcher
 import app.guna.tracker.engine.startEngine
 import app.guna.tracker.health.HealthCollector
 import app.guna.tracker.health.HealthConnectSource
+import app.guna.tracker.health.PreferenceSkinWatermark
 import app.guna.tracker.health.PreferenceTokenStore
+import app.guna.tracker.health.SKIN_TEMP_KIND
+import app.guna.tracker.health.SamsungHealthSource
 import app.guna.tracker.health.Signal
 import app.guna.tracker.health.SignalStatus
+import app.guna.tracker.health.SkinTempCollector
 import app.guna.tracker.phone.AndroidPhoneSource
 import app.guna.tracker.phone.BEAT_APP_OPEN
 import app.guna.tracker.phone.BEAT_COLLECTOR
@@ -45,6 +50,12 @@ open class GunaApp : Application() {
 
     private val healthCollector: HealthCollector by lazy {
         HealthCollector(HealthConnectSource(this), engine, PreferenceTokenStore(this))
+    }
+
+    private val samsungHealth: SamsungHealthSource by lazy { SamsungHealthSource(this) }
+
+    private val skinTempCollector: SkinTempCollector by lazy {
+        SkinTempCollector(samsungHealth, engine, PreferenceSkinWatermark(this))
     }
 
     private val phoneCollector: PhoneCollector by lazy {
@@ -105,6 +116,30 @@ open class GunaApp : Application() {
         null
     }
 
+    /** Reads Samsung Health's skin temperature once, giving its status. */
+    suspend fun collectSkinTemp(): String = try {
+        if (startup.await() is StartupState.Ready) skinTempCollector.collect() else SignalStatus.ERROR
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        SignalStatus.ERROR
+    } catch (e: LinkageError) {
+        // The vendor library failing to load must not stop the other signals.
+        SignalStatus.ERROR
+    }
+
+    /** Samsung Health's permission screen, then one read. Only from his button press. */
+    suspend fun allowSkinTemp(activity: Activity): String {
+        try {
+            if (samsungHealth.available()) samsungHealth.requestPermission(activity)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // The read below reports why.
+        }
+        return collectSkinTemp()
+    }
+
     /**
      * One full run: Health Connect, the phone signals, then a heartbeat naming what each gave.
      * Null if the engine or the run failed.
@@ -112,7 +147,8 @@ open class GunaApp : Application() {
     suspend fun collect(): Map<String, String>? = try {
         if (startup.await() is StartupState.Ready) {
             val health = collectHealth() ?: Signal.entries.associateWith { SignalStatus.ERROR }
-            val signals = health.mapKeys { it.key.kind } + phoneCollector.collect()
+            val skin = SKIN_TEMP_KIND to collectSkinTemp()
+            val signals = health.mapKeys { it.key.kind } + skin + phoneCollector.collect()
             heartbeat(engine, BEAT_COLLECTOR, Instant.now(), signals)
             signals
         } else {
@@ -149,6 +185,7 @@ open class GunaApp : Application() {
         val tokens = PreferenceTokenStore(this)
         Signal.entries.forEach { tokens.set(it, null) }
         PreferenceWatermark(this).rewind()
+        PreferenceSkinWatermark(this).at = null
     }
 
     // Runs on the engine thread, so Python starts there too and the main thread never waits.

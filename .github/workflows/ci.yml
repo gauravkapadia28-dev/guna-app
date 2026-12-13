@@ -88,8 +88,8 @@ jobs:
             fi
             # Capture first: under pipefail, `aapt2 | grep -q` can report SIGPIPE and hide a match.
             perms=$("$bt/aapt2" dump permissions "$apk")
-            if grep -q 'android.permission.INTERNET' <<<"$perms"; then
-              echo "FAIL: the APK requests android.permission.INTERNET (hard rule 1)."
+            if grep -qE 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)' <<<"$perms"; then
+              echo "FAIL: the APK requests a network permission (hard rule 1)."
               exit 1
             fi
             if grep -q 'android.permission.FOREGROUND_SERVICE' <<<"$perms"; then

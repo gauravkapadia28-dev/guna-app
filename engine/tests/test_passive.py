@@ -50,6 +50,15 @@ def test_record_passive_accepts_spo2_and_stores_its_payload(store):
     assert [e.payload for e in store.current("spo2")] == [{"percent": 97.0}]
 
 
+def test_record_passive_accepts_a_skin_temp_row(store):
+    payload = {"celsius": 33.4, "celsius_min": 33.1, "celsius_max": 33.8}
+    status, entry = store.record_passive(
+        "skin_temp", payload, NIGHT, "sh:skin_temp:a:1", MOD, "Etc/UTC"
+    )
+    assert (status, entry.source) == ("added", "passive")
+    assert [e.payload for e in store.current("skin_temp")] == [payload]
+
+
 def test_a_changed_time_alone_is_a_new_version(store):
     sleep(store)
     status, entry = sleep(store, modified=LATER, occurred=(T0, T0 + timedelta(hours=8)))

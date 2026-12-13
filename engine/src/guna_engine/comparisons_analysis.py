@@ -42,6 +42,7 @@ PASSIVE_VALUE = {
     "hrv": "rmssd_ms",
     "skin_temp_delta": "celsius",
     "spo2": "percent",
+    "skin_temp": "celsius",
     "screen_session": "seconds",
     "app_use_day": "total_minutes",
     "media_minutes_day": "minutes",

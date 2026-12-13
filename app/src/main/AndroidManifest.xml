@@ -9,6 +9,21 @@
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:node="remove" />
 
+    <!--
+        Hard rule 1: the Samsung Health Data SDK's manifest asks for INTERNET; drop it. Its data
+        reads go to Samsung Health over a local binder. WorkManager declares ACCESS_NETWORK_STATE,
+        and no work here has a network constraint.
+    -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <!-- The SDK needs Android 10; the app checks the version before touching it. -->
+    <uses-sdk tools:overrideLibrary="com.samsung.android.sdk.health.data" />
+
     <!-- Health Connect: read-only, each one optional (issues #34 and #26). -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />

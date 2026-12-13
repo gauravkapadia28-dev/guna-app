@@ -26,6 +26,8 @@ PASSIVE_KINDS: frozenset[str] = frozenset(
         "hrv",
         "skin_temp_delta",
         "spo2",
+        # Samsung Health
+        "skin_temp",
         # Phone signals
         "screen_session",
         "app_use_day",

@@ -1,5 +1,8 @@
 package app.guna.tracker.health
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,8 +40,9 @@ fun HealthPermissionsScreen() {
         scope.launch {
             message = "Reading..."
             val statuses = app.collectHealth()
-            message = statuses?.entries?.joinToString("\n") { "${it.key.label}: ${it.value.replace('_', ' ')}" }
+            val health = statuses?.entries?.joinToString("\n") { "${it.key.label}: ${it.value.replace('_', ' ')}" }
                 ?: "Could not read Health Connect."
+            message = health + "\n" + samsungLine(app.collectSkinTemp())
         }
     }
 
@@ -68,6 +72,30 @@ fun HealthPermissionsScreen() {
         if (!available) Text("Health Connect is not available on this phone.")
         Button(onClick = { launcher.launch(COLLECTOR_PERMISSIONS) }, enabled = available) { Text("Allow access") }
         OutlinedButton(onClick = ::readNow, enabled = available) { Text("Read now") }
+        Column {
+            Text("Samsung Health", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Optional, read-only: skin temperature, which Samsung Health keeps to itself. It needs " +
+                    "Samsung Health's developer mode with Data Read turned on.",
+            )
+        }
+        OutlinedButton(
+            onClick = {
+                val activity = context.findActivity() ?: return@OutlinedButton
+                scope.launch {
+                    message = "Reading..."
+                    message = samsungLine(app.allowSkinTemp(activity))
+                }
+            },
+        ) { Text("Samsung Health skin temperature") }
         Text(message)
     }
+}
+
+private fun samsungLine(status: String) = "Samsung Health skin temperature: ${status.replace('_', ' ')}"
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
