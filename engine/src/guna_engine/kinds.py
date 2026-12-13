@@ -25,6 +25,7 @@ PASSIVE_KINDS: frozenset[str] = frozenset(
         "heart_rate",
         "hrv",
         "skin_temp_delta",
+        "spo2",
         # Phone signals
         "screen_session",
         "app_use_day",

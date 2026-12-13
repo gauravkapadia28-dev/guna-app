@@ -41,6 +41,7 @@ PASSIVE_VALUE = {
     "heart_rate": "bpm_avg",
     "hrv": "rmssd_ms",
     "skin_temp_delta": "celsius",
+    "spo2": "percent",
     "screen_session": "seconds",
     "app_use_day": "total_minutes",
     "media_minutes_day": "minutes",

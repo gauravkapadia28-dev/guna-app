@@ -83,6 +83,33 @@ class HealthCollectorTest {
         assertEquals(json("""{"bpm_min":60,"bpm_avg":66,"bpm_max":71}"""), writes[0].args["payload"])
     }
 
+    @Test
+    fun bloodOxygenIsOnePointReading() {
+        val writes = passiveWrites(Signal.SPO2, HcRecord.Spo2("r1", modified, start, 97.0), zone)
+
+        assertEquals(listOf("hc:spo2:r1"), writes.map { it.externalRef })
+        assertEquals(
+            json(
+                """{"kind":"spo2","payload":{"percent":97.0},"occurred":{"start":"2026-01-02T01:00:00Z",""" +
+                    """"end":"2026-01-02T01:00:00Z","tz":"UTC"},"external_ref":"hc:spo2:r1",""" +
+                    """"modified_at":"2026-01-02T09:00:00Z","source":"passive"}""",
+            ),
+            writes.single().args,
+        )
+    }
+
+    @Test
+    fun refusedBloodOxygenLeavesOtherSignalsReading() = runTest {
+        val source = FakeSource(records = listOf(HcRecord.Steps("r1", modified, start, end, 5)))
+        val engine = engine()
+
+        val statuses = collector(source, engine, MapTokens()).collect()
+
+        assertEquals("no_permission", statuses[Signal.SPO2])
+        assertEquals("ok", statuses[Signal.STEPS])
+        assertEquals(listOf("store.record_passive"), engine.calls.map { it.first })
+    }
+
     private class FakeSource(
         var granted: Set<Signal> = setOf(Signal.STEPS),
         var records: List<HcRecord> = emptyList(),
