@@ -5,6 +5,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -23,6 +24,7 @@ class HealthConnectProbe(private val context: Context) {
         HealthPermission.getReadPermission(SleepSessionRecord::class),
         HealthPermission.getReadPermission(HeartRateRecord::class),
         HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+        HealthPermission.getReadPermission(OxygenSaturationRecord::class),
     )
 
     fun availability(): HcAvailability = when (HealthConnectClient.getSdkStatus(context)) {
@@ -62,6 +64,7 @@ class HealthConnectProbe(private val context: Context) {
             sleep = sleep,
             heartRateCount = readType(HeartRateRecord::class) { it.sumOf { r -> r.samples.size } },
             hrvCount = readType(HeartRateVariabilityRmssdRecord::class) { it.size },
+            spo2Count = readType(OxygenSaturationRecord::class) { it.size },
         )
     }
 

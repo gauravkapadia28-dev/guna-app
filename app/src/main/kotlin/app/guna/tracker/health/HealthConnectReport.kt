@@ -20,11 +20,12 @@ sealed interface TypeResult<out T> {
     data class Failed(val message: String) : TypeResult<Nothing>
 }
 
-/** The three reads of "Read last 7 days", each on its own. */
+/** The four reads of "Read last 7 days", each on its own. */
 data class ProbeReport(
     val sleep: TypeResult<SleepSessionInfo>,
     val heartRateCount: TypeResult<Int>,
     val hrvCount: TypeResult<Int>,
+    val spo2Count: TypeResult<Int>,
 )
 
 /** Plain-words availability, from the SDK status code (mapped in [HealthConnectProbe]). */
@@ -69,4 +70,5 @@ fun describeReport(report: ProbeReport, zone: ZoneId): String = listOf(
     describeSleep(report.sleep, zone),
     describeCount("Heart rate", report.heartRateCount),
     describeCount("Heart rate variability", report.hrvCount),
+    describeCount("Blood oxygen", report.spo2Count),
 ).joinToString("\n")
