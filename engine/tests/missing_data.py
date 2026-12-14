@@ -105,7 +105,9 @@ def quality_ledger(view: StoreView, start: datetime, end: datetime) -> Any:
     return quality_reading(view, end)
 
 
-tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")(quality_ledger)
+tolerates_missing(
+    "food", "ac_fan", "fresh_air", "exercise", "sleep", "substance", "daylight", "company"
+)(quality_ledger)
 
 
 def night_hr_reading(view: StoreView, start: datetime, end: datetime) -> Any:

@@ -62,6 +62,9 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
     ("food_after" to "effects") to "How did it sit?",
     ("exercise" to "minutes") to "Minutes (optional)",
     ("laughing" to "context") to "Where",
+    ("daylight" to "minutes_outdoors") to "Minutes outdoors (optional)",
+    ("company" to "with") to "With whom",
+    ("stay" to "company") to "With whom",
 )
 
 /** Option labels that say more than the value's id, by kind, field and value. */

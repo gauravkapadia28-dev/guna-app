@@ -123,4 +123,42 @@ class FormTest {
             assertEquals(payload, checkPayload(laughing, inputFrom(laughing, payload)).payload)
         }
     }
+
+    @Test
+    fun daylightFieldsAreAllOptionalAndRoundTrip() {
+        val daylight = kind("daylight")
+        assertTrue(checkPayload(daylight, FormInput()).ok)
+        assertEquals(json("{}"), checkPayload(daylight, FormInput()).payload)
+        val payload = json(
+            """{"minutes_outdoors":30,"morning_light":true,"room_daylight":"bright"}"""
+        )
+        assertEquals(payload, checkPayload(daylight, inputFrom(daylight, payload)).payload)
+    }
+
+    @Test
+    fun daylightMinutesAreRangeChecked() {
+        val daylight = kind("daylight")
+        for (bad in listOf("1441", "2.5", "NaN", "x")) {
+            val check = checkPayload(daylight, FormInput().withText("minutes_outdoors", bad))
+            assertFalse(bad, check.ok)
+        }
+    }
+
+    @Test
+    fun companyFieldsAreAllOptionalAndRoundTrip() {
+        val company = kind("company")
+        assertTrue(checkPayload(company, FormInput()).ok)
+        assertEquals(json("{}"), checkPayload(company, FormInput()).payload)
+        val payload = json("""{"with":"friends","minutes":45}""")
+        assertEquals(payload, checkPayload(company, inputFrom(company, payload)).payload)
+    }
+
+    @Test
+    fun stayCompanyIsOptionalAndRoundTrips() {
+        val stay = kind("stay")
+        val base = FormInput().withValue("land", JsonPrimitive("dry"))
+        assertEquals(json("""{"land":"dry"}"""), checkPayload(stay, base).payload)
+        val payload = json("""{"land":"dry","company":"alone"}""")
+        assertEquals(payload, checkPayload(stay, inputFrom(stay, payload)).payload)
+    }
 }

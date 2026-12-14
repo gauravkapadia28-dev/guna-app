@@ -737,6 +737,37 @@
       ]
     },
     {
+      "id": "daylight",
+      "label": "Daylight",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "minutes_outdoors",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "name": "morning_light",
+          "type": "bool",
+          "required": false,
+          "help": "Outdoor daylight within 2 h of waking"
+        },
+        {
+          "name": "room_daylight",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "none",
+            "dim",
+            "bright"
+          ]
+        }
+      ]
+    },
+    {
       "id": "measure_log",
       "label": "Measure done or skipped",
       "drafts_from": [],
@@ -792,6 +823,36 @@
       ]
     },
     {
+      "id": "company",
+      "label": "Company",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "with",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other",
+            "colleagues",
+            "strangers"
+          ]
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 1440
+        }
+      ]
+    },
+    {
       "id": "stay",
       "label": "Away (land type)",
       "drafts_from": [],
@@ -806,6 +867,19 @@
             "dry",
             "marshy",
             "mixed"
+          ]
+        },
+        {
+          "name": "company",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other"
           ]
         }
       ]

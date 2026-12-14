@@ -32,10 +32,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_two_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_four_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 22
-    assert len(set(ids)) == 22
+    assert len(ids) == 24
+    assert len(set(ids)) == 24
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -132,14 +132,65 @@ def test_stay_fields(doc: dict[str, Any]) -> None:
     assert kind["interval"] is True
     assert kind["drafts_from"] == []
     assert kind["label"] == "Away (land type)"
-    assert len(kind["fields"]) == 1
-    land = kind["fields"][0]
+    assert len(kind["fields"]) == 2
+    land, company = kind["fields"]
     assert (land["name"], land["type"], land["required"]) == ("land", "enum", True)
     assert land["values"] == ["dry", "marshy", "mixed"]
+    assert (company["name"], company["type"], company["required"]) == ("company", "enum", False)
+    assert company["values"] == ["alone", "family", "partner", "friends", "housemates", "other"]
     assert ids[ids.index("stay") + 1] == "note"
     from guna_engine.kinds import is_interval
 
     assert is_interval("stay") is True
+
+
+def test_daylight_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "daylight")
+    assert kind["label"] == "Daylight"
+    assert kind["drafts_from"] == []
+    assert kind["min_fields"] == 0
+    fields = {f["name"]: f for f in kind["fields"]}
+    assert set(fields) == {"minutes_outdoors", "morning_light", "room_daylight"}
+    outdoors = fields["minutes_outdoors"]
+    assert (outdoors["type"], outdoors["required"], outdoors["min"], outdoors["max"]) == (
+        "int",
+        False,
+        0,
+        1440,
+    )
+    morning = fields["morning_light"]
+    assert (morning["type"], morning["required"]) == ("bool", False)
+    room = fields["room_daylight"]
+    assert (room["type"], room["required"]) == ("enum", False)
+    assert room["values"] == ["none", "dim", "bright"]
+
+
+def test_company_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "company")
+    assert kind["label"] == "Company"
+    assert kind["drafts_from"] == []
+    assert kind["min_fields"] == 0
+    fields = {f["name"]: f for f in kind["fields"]}
+    assert set(fields) == {"with", "minutes"}
+    with_field = fields["with"]
+    assert (with_field["type"], with_field["required"]) == ("enum", False)
+    assert with_field["values"] == [
+        "alone",
+        "family",
+        "partner",
+        "friends",
+        "housemates",
+        "other",
+        "colleagues",
+        "strangers",
+    ]
+    minutes = fields["minutes"]
+    assert (minutes["type"], minutes["required"], minutes["min"], minutes["max"]) == (
+        "int",
+        False,
+        0,
+        1440,
+    )
 
 
 def test_season_mark_fields(doc: dict[str, Any]) -> None:

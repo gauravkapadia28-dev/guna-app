@@ -265,3 +265,50 @@ def test_laughing_context_values(value: str) -> None:
 
 def test_laughing_context_unknown_value_is_refused() -> None:
     refused("laughing", {"context": "napping"}, "context")
+
+
+def test_daylight_fields_are_optional() -> None:
+    """ADR-003: a daylight entry with no fields is unknown, not zero minutes."""
+    validate("daylight", {})
+    validate(
+        "daylight",
+        {"minutes_outdoors": 30, "morning_light": True, "room_daylight": "bright"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("minutes_outdoors", -1),
+        ("minutes_outdoors", 1441),
+        ("minutes_outdoors", True),
+        ("morning_light", "yes"),
+        ("room_daylight", "twilight"),
+    ],
+)
+def test_daylight_fields_are_checked(field: str, value: Any) -> None:
+    refused("daylight", {field: value}, field)
+
+
+def test_company_fields_are_optional() -> None:
+    validate("company", {})
+    validate("company", {"with": "friends", "minutes": 45})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("with", "everyone"), ("minutes", -1), ("minutes", 1441)],
+)
+def test_company_fields_are_checked(field: str, value: Any) -> None:
+    refused("company", {field: value}, field)
+
+
+def test_stay_company_is_optional() -> None:
+    validate("stay", {"land": "dry"})
+    validate("stay", {"land": "dry", "company": "alone"})
+
+
+def test_stay_company_values() -> None:
+    for value in ("alone", "family", "partner", "friends", "housemates", "other"):
+        validate("stay", {"land": "mixed", "company": value})
+    refused("stay", {"land": "mixed", "company": "colleagues"}, "company")
