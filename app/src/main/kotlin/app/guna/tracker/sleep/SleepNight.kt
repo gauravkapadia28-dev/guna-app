@@ -23,8 +23,11 @@ const val MAX_WAKE_BOUTS = 40
 /** The phone's own source name in a bout's `from`. */
 const val FROM_PHONE = "phone"
 
-/** One stretch awake inside a sleep; [from] is `phone`, `health_connect` or `manual`. */
-data class Bout(val start: Instant, val end: Instant, val from: String) {
+/**
+ * One stretch awake inside a sleep; [from] is `phone`, `health_connect` or `manual`, or null
+ * when the engine gave none (the phone's own bouts): unknown, not assumed (ADR-003).
+ */
+data class Bout(val start: Instant, val end: Instant, val from: String?) {
     fun toJson(): JsonObject = buildJsonObject {
         put("start", start.toString())
         put("end", end.toString())
@@ -84,7 +87,7 @@ fun parseBouts(element: JsonElement?): List<Bout> =
         val bout = item as? JsonObject ?: return@mapNotNull null
         val start = instantOf(bout.string("start")) ?: return@mapNotNull null
         val end = instantOf(bout.string("end")) ?: return@mapNotNull null
-        Bout(start, end, bout.string("from") ?: "manual")
+        Bout(start, end, bout.string("from"))
     }
 
 private fun parseSource(element: JsonElement?): SleepSource? {
@@ -104,7 +107,8 @@ private fun parsePhone(element: JsonElement?): PhoneNight? {
     return PhoneNight(
         status = phone.string("status") ?: return null,
         reason = phone.string("reason"),
-        bouts = parseBouts(phone["bouts"]),
+        // These came from the phone section, so their source is known.
+        bouts = parseBouts(phone["bouts"]).map { it.copy(from = it.from ?: FROM_PHONE) },
         awakenings = intOf(phone["awakenings"]),
         unknownMinutes = doubleOf(phone["unknown_minutes"]),
     )
@@ -194,7 +198,8 @@ fun describeBout(bout: Bout, zone: ZoneId): String =
     "${clockText(bout.start, zone)} to ${clockText(bout.end, zone)}"
 
 /** Where a bout came from, as shown. */
-fun fromName(from: String): String = when (from) {
+fun fromName(from: String?): String = when (from) {
+    null -> "source not given"
     "phone" -> "phone"
     "health_connect" -> "watch"
     "manual" -> "you"

@@ -86,6 +86,17 @@ class SleepNightTest {
     }
 
     @Test
+    fun aBoutWithNoSourceReadsUnknownButPhoneBoutsAreThePhones() {
+        val hc = """{"entry_id":"h1","start":"$start","end":"$end","awakenings":1,
+            "wake_bouts":[{"start":"2026-01-03T01:00:00Z","end":"2026-01-03T01:10:00Z"}],
+            "confirmed":false}"""
+        val parsed = parseSleepNight(json(night(healthConnect = hc))["result"]!!)!!
+        assertNull(parsed.healthConnect!!.bouts.single().from)
+        assertEquals("source not given", fromName(null))
+        assertTrue(parsed.phone.bouts.all { it.from == FROM_PHONE })
+    }
+
+    @Test
     fun noWatchRecordAndNoPhoneDataReadAsUnknown() {
         val phone = """{"status":"no_phone_data","reason":"app_not_running","bouts":[],
             "awakenings":null,"unknown_minutes":450}"""
