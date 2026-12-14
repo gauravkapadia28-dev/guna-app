@@ -25,6 +25,8 @@ import app.guna.tracker.claims.ClaimsScreen
 import app.guna.tracker.claims.ClaimsViewModel
 import app.guna.tracker.comparison.ComparisonDetailScreen
 import app.guna.tracker.comparison.ComparisonDetailViewModel
+import app.guna.tracker.comparison.ComparisonSetupScreen
+import app.guna.tracker.comparison.ComparisonSetupViewModel
 import app.guna.tracker.comparison.ComparisonsScreen
 import app.guna.tracker.comparison.ComparisonsViewModel
 import app.guna.tracker.debug.DebugScreen
@@ -62,6 +64,7 @@ sealed interface Screen {
     data object Settings : Screen
     data object Claims : Screen
     data object Comparisons : Screen
+    data object ComparisonSetup : Screen
     data class ComparisonDetail(val comparisonId: String) : Screen
     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
     data object Recap : Screen
@@ -245,6 +248,19 @@ fun AppScreen(explainHealth: Boolean = false) {
                             },
                         ),
                         open = { id -> nav.open(Screen.ComparisonDetail(id)) },
+                    )
+                    Screen.ComparisonSetup -> ComparisonSetupScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    ComparisonSetupViewModel(app.engine) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
+                                }
+                            },
+                        ),
+                        started = { id -> nav.replace(top, Screen.ComparisonDetail(id)) },
                     )
                     is Screen.ComparisonDetail -> ComparisonDetailScreen(
                         model = viewModel(
