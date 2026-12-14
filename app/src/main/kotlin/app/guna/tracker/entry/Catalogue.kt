@@ -40,6 +40,10 @@ data class KindSpec(
     val fields: List<FieldSpec>,
     /** True if he can enter this kind as a from–to interval. */
     val interval: Boolean = false,
+    /** The span modes it takes (`holds`, `typical`); empty when it takes no spans (ADR-008 §2). */
+    val spanModes: List<String> = emptyList(),
+    /** The field whose unit a `typical` span's low and high are in, or null for none. */
+    val spanAmountField: String? = null,
 )
 
 /** Reads a `kinds.list` result, or null if it isn't one. */
@@ -54,6 +58,9 @@ fun parseKinds(result: JsonElement): List<KindSpec>? {
             minFields = kind.number("min_fields")?.toInt() ?: 0,
             fields = (kind["fields"] as? JsonArray).orEmpty().mapNotNull { parseField(it) },
             interval = (kind["interval"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            spanModes = (kind["span_modes"] as? JsonArray).orEmpty()
+                .mapNotNull { (it as? JsonPrimitive)?.content },
+            spanAmountField = kind.string("span_amount_field"),
         )
     }
 }

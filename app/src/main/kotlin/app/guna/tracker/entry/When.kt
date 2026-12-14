@@ -71,6 +71,13 @@ sealed interface WhenChoice {
             return start to end
         }
     }
+    /**
+     * A stretch or period summary over whole local days (ADR-008 §1): [from] to [to], both
+     * included. Saved from local midnight of [from] to local midnight after [to].
+     */
+    data class Span(val from: LocalDate, val to: LocalDate) : WhenChoice {
+        operator fun contains(day: LocalDate): Boolean = day >= from && day <= to
+    }
 }
 
 /** The `occurred` object of ADR-001: UTC instants, a precision and the IANA zone. */
@@ -131,6 +138,12 @@ fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
         is WhenChoice.DayRange -> choice.ends().let { (from, to) ->
             Occurred(instant(from), instant(to), "part_of_day", zone.id)
         }
+        is WhenChoice.Span -> Occurred(
+            instant(choice.from.atStartOfDay()),
+            instant(choice.to.plusDays(1).atStartOfDay()),
+            DAY_SPAN,
+            zone.id,
+        )
     }
 }
 
@@ -143,6 +156,8 @@ fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (
     is WhenChoice.Interval -> choice.ends()?.let { it.second.atZone(zone).toInstant() > now }
         ?: false
     is WhenChoice.DayRange -> choice.ends().first.atZone(zone).toInstant() > now
+    // A span's dates have their own rules (spanProblems).
+    is WhenChoice.Span -> false
 }
 
 /** What to say about a stay that can't be saved, or null. [today] is the local date now. */

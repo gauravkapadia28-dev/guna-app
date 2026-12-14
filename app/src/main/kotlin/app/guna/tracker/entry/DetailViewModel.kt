@@ -8,7 +8,9 @@ import app.guna.tracker.engine.string
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDate
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -48,6 +50,39 @@ class DetailViewModel(private val engine: Engine, private val entryId: String) :
             val loaded = load()
             mutableState.value = if (answer is EngineResult.Err && loaded is DetailState.Ready) {
                 loaded.copy(error = "Not retracted: ${answer.message}")
+            } else {
+                loaded
+            }
+        }
+    }
+
+    /** Ends the span earlier, on [to], as a new version (ADR-008 §4). */
+    fun endEarlier(to: LocalDate) {
+        val version = current() ?: return
+        editSpan(endEarlierArgs(version, to)) { "Pick a day before the span's last day" }
+    }
+
+    /** Leaves [day] out of the span, as a new version (ADR-008 §4). */
+    fun notThisDay(day: LocalDate) {
+        val version = current() ?: return
+        editSpan(notThisDayArgs(version, day)) {
+            "Pick a day inside the span that isn't left out already"
+        }
+    }
+
+    private fun current(): EntryVersion? = (mutableState.value as? DetailState.Ready)?.current
+
+    private fun editSpan(args: JsonObject?, refused: () -> String) {
+        val ready = mutableState.value as? DetailState.Ready ?: return
+        if (args == null) {
+            mutableState.value = ready.copy(error = refused())
+            return
+        }
+        viewModelScope.launch {
+            val answer = engine.call("store.edit", args)
+            val loaded = load()
+            mutableState.value = if (answer is EngineResult.Err && loaded is DetailState.Ready) {
+                loaded.copy(error = "Not saved: ${answer.message}")
             } else {
                 loaded
             }
