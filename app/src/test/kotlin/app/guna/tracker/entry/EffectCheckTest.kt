@@ -100,7 +100,10 @@ class EffectCheckTest {
 
     @Test
     fun saveStaysOffUntilMindOrBodyIsSet() = runEffectCheckTest {
-        val engine = fake("store.history" to Fixtures.entries("versions", coffee))
+        val engine = fake(
+            "store.history" to Fixtures.entries("versions", coffee),
+            "store.record" to Fixtures.ok(Fixtures.entry(kind = EFFECT_CHECK_KIND)),
+        )
         val model = checkForm(engine)
         assertFalse(model.state.value.canSave)
         assertTrue(model.state.value.needsRating)
