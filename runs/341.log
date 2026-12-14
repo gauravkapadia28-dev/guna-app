@@ -1,0 +1,18 @@
+{
+ "issue": 341,
+ "outcome": "waiting for Claude",
+ "pr": 402,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "error reviewer_a call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"verdict\":\"pass\",\"criteria_met\":true,\"problems\":[],\"hard_rule_concerns\":[\"],\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"'",
+  "reviewer_b": "fail: [blocker] Backtest checkpoint logic does not match the spec: spec says the next slice starts after the latest stored backtest origin per method, but _backtest_slice repla; [major] _backtest_slice replays one day at a time with ledger.backtest per day, making a 30-day slice many small commits; the spec asked each backtest slice to commit b; [major] Priority semantics for max_priority are incomplete: the spec says work above max_priority is skipped and its backlog reported, but the forecast step with level<; [major] Heavy work (priority 5) is still gated on allow_heavy only in run(): when allow_heavy is false and max_priority is 5 is not honored, and conversely max_priority; [major] _needs_bac",
+  "judge": "reject: Keep heavy work behind `allow_heavy`: if `allow_heavy` is false, effective priority must not exceed 4 even when `max_priority=5` is supplied; otherwise reject the request as invalid args. | Fix `pending4` computation so skipped daily fits/sittings/claims are reported even when the previous run had completed all fit sweeps; do not restore completed `fit_sweeps` before deciding the current day's pending priority-4 work. | Add a budget-based heavy-work interruption test using `runner.run(..., budget_ms=...)` that completes one backtest slice and stops, then verify the next run resumes without duplicate forecasts per origin. | Make `_needs_backtests` count backtests and compute last backtest using the current method version and target only, and use the promotion threshold defined in `rotation.py` rather than a new hard-coded constant. | Update the Android `AnalysisLoop` to send `max_priority"
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject",
+  "reviewer error"
+ ],
+ "spend": 3.1131
+}

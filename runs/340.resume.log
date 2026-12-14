@@ -1,0 +1,14 @@
+{
+ "issue": 340,
+ "outcome": "merged",
+ "pr": 401,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Acceptance criteria met: ViewModel tests cover built store.record JSON, hunch_outcome path appears only after check_by and only for other_sign, and results parsing includes nulls. | Hard rules respected: no notifications, reminders, or timed prompts; no networking, permissions, or analytics SDKs; fixtures use synthetic data only. | ADR-003 optional inputs are handled: target and confidence remain unset until chosen, empty text is omitted rather than stored as an empty string, and unknown scores are rendered as 'unknown' or 'none' rather than zero."
+ },
+ "escalate": [],
+ "spend": 3.058
+}

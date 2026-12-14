@@ -3,5 +3,70 @@
  "size": "M",
  "files": [],
  "attempts": [],
- "escalate": []
+ "escalate": [],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "pr": 401,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/hunch/HunchAnswer.kt",
+  "app/src/main/kotlin/app/guna/tracker/hunch/HunchFormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/hunch/HunchResultsViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/hunch/HunchScreens.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/hunch/HunchViewModelTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "Hard rule 3 respected: the 'Did it happen?' question appears only when he opens the detail screen; the form explicitly states nothing reminds him; no notifications added.",
+    "No networking, no new permissions, no SDKs; tests use synthetic fixtures only.",
+    "ADR-003: target/confidence unset until chosen, empty text omitted rather than stored as \"\", unknowns rendered as 'unknown'/'none', never zero."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/hunch/HunchResultsViewModel.kt",
+     "problem": "parseHunchResults ignores the engine's input_report, so the results screen never shows which inputs were used or lacking. ADR-003 says results carry an input report; the issue's screen list doesn't name it, so this is a gap to confirm rather than a clear defect."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/hunch/HunchResultsViewModel.kt",
+     "problem": "scoreText treats any scored row whose outcome is not 'happened' as 'It did not happen'. A scored row with a null outcome would be misreported; a missing value should read as unknown."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+     "problem": "The Edit button is now hidden for every hunch and hunch_outcome entry. This is a reasonable choice given the generic form can't edit them, but it is a behaviour change outside the listed spec and should be called out in the PR description."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Acceptance criteria met: ViewModel tests cover built store.record JSON, hunch_outcome path appears only after check_by and only for other_sign, and results parsing includes nulls.",
+    "Hard rules respected: no notifications, reminders, or timed prompts; no networking, permissions, or analytics SDKs; fixtures use synthetic data only.",
+    "ADR-003 optional inputs are handled: target and confidence remain unset until chosen, empty text is omitted rather than stored as an empty string, and unknown scores are rendered as 'unknown' or 'none' rather than zero."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Acceptance criteria met: ViewModel tests cover built store.record JSON, hunch_outcome path appears only after check_by and only for other_sign, and results parsing includes nulls. | Hard rules respected: no notifications, reminders, or timed prompts; no networking, permissions, or analytics SDKs; fixtures use synthetic data only. | ADR-003 optional inputs are handled: target and confidence remain unset until chosen, empty text is omitted rather than stored as an empty string, and unknown scores are rendered as 'unknown' or 'none' rather than zero."
+ },
+ "spend": 3.058,
+ "outcome": "merged"
 }

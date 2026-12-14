@@ -1,1 +1,1 @@
-Sonnet sub-agent; reviewed by Claude (Opus).
+Sonnet sub-agent; written on claude/sonnet-338 on top of #337, reviewed by Claude (Opus): read-only screen, unknown shown as 'unknown', no advice words (tested); Opus limited the button to measures that were done, per the spec.

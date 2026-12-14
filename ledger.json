@@ -1,5 +1,5 @@
 {
- "baseline_usage": 1.612198245,
+ "baseline_usage": -0.882934,
  "calls": [
   {
    "t": "2026-12-14T04:10:53Z",
@@ -1854,8 +1854,99 @@
    "cost": 0.011635497363,
    "in": 42869,
    "out": 1740
+  },
+  {
+   "t": "2026-12-14T22:15:10Z",
+   "tag": "#340:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0034373,
+   "in": 20502,
+   "out": 724
+  },
+  {
+   "t": "2026-12-14T22:15:30Z",
+   "tag": "#340:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.005819,
+   "in": 36605,
+   "out": 4317
+  },
+  {
+   "t": "2026-12-14T22:17:06Z",
+   "tag": "#340:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0022671,
+   "in": 12594,
+   "out": 756
+  },
+  {
+   "t": "2026-12-14T22:17:19Z",
+   "tag": "#340:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0034306,
+   "in": 21526,
+   "out": 2556
+  },
+  {
+   "t": "2026-12-14T22:18:39Z",
+   "tag": "#340:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.01789469682,
+   "in": 14156,
+   "out": 4661
+  },
+  {
+   "t": "2026-12-14T22:28:30Z",
+   "tag": "#341:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.01267493,
+   "in": 35961,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T22:30:49Z",
+   "tag": "#341:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00909093,
+   "in": 35961,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T22:33:16Z",
+   "tag": "#341:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00909093,
+   "in": 35961,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T22:33:24Z",
+   "tag": "#341:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0063688,
+   "in": 55478,
+   "out": 1642
+  },
+  {
+   "t": "2026-12-14T22:36:53Z",
+   "tag": "#341:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0491079017,
+   "in": 39674,
+   "out": 12378
   }
  ],
- "sum_cost": 2.918608,
- "key_delta": 3.042955
+ "sum_cost": 3.037791,
+ "key_delta": 3.113073,
+ "note": "baseline rebased 14 Dec 22:2x UTC: OPENROUTER_API_KEY was replaced after a worker restart; spend carried over from the old key (3.0430 + two #340 reviewer calls)"
 }

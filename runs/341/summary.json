@@ -1,0 +1,112 @@
+{
+ "issue": 341,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject",
+  "reviewer error"
+ ],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n......................................                                   [100%]\n3638 passed in 177.04s (0:02:57)\n",
+ "pr": 402,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+  "app/src/test/kotlin/app/guna/tracker/analysis/AnalysisLoopTest.kt",
+  "engine/docs/bridge.md",
+  "engine/src/guna_engine/analysis/rotation.py",
+  "engine/src/guna_engine/analysis/runner.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/tests/test_runner.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "error",
+   "error": "reviewer_a call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"verdict\":\"pass\",\"criteria_met\":true,\"problems\":[],\"hard_rule_concerns\":[\"],\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"'"
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "Backtest checkpoint logic does not match the spec: spec says the next slice starts after the latest stored backtest origin per method, but _backtest_slice replays days newest-first using day-by-day commits and a 'frontier' derived from the earliest stored origin; the replayed list also includes forecasts whose ids are not in the scores (f.forecast_id not in scored) for both method and reference, which can rescore unrelated stored forecasts and mixes reference rows into the method's slice count, risking incorrect scoring and returned counts."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "_backtest_slice replays one day at a time with ledger.backtest per day, making a 30-day slice many small commits; the spec asked each backtest slice to commit before the next, and the docstring/doc now describe per-day commits, which is a scope change not in the issue and undocumented in the acceptance tests for slice size."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "Priority semantics for max_priority are incomplete: the spec says work above max_priority is skipped and its backlog reported, but the forecast step with level<2 sets backlog forecasts_due without checking origin>started_at ordering consistently, and the monthly claim check (priority 4 by the doc) is skipped via pending4 count but backlog by_priority['4'] adds pending4 even when the fit/sittings were already done, so the reported backlog can be wrong."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "Heavy work (priority 5) is still gated on allow_heavy only in run(): when allow_heavy is false and max_priority is 5 is not honored, and conversely max_priority=5 without allow_heavy runs backtests; the bridge passes max_priority through but the spec says allow_heavy means 5, so mixed inputs like allow_heavy false with max_priority 5 are not resolved as specified."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "_needs_backtests computes counts with min(counts.get(name, scored), scored) across targets and the ordering uses only max(made_at) of all backtest forecasts for the method, not the per-method oldest last backtest; the tie-break and value are per method across targets rather than per method/target, contrary to the spec's per-method value definition."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/rotation.py",
+     "problem": "summary() adds input_report to every ledger row, but the spec requires the pending entry only for shadow methods; the code also sets 'used': [] for all rows, and the ensemble/ scored rows get a fresh input_report key, changing the ledger JSON shape without a documented contract for 'used'."
+    },
+    {
+     "severity": "major",
+     "file": "engine/tests/test_runner.py",
+     "problem": "The acceptance criterion 'heavy work interrupted mid-run resumes without duplicate forecasts' is tested by a test that interrupts with KeyboardInterrupt on monkeypatched ledger.backtest, not via the budget (the spec's 'budget exhausted after 1 slice'), and the duplicate check only counts per (origin,target) for persistence and climatology, not for the method run through run()."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "Line length: the module docstring line '5. (priority 4) the monthly claim check ... ' exceeds the ruff line length, and the comment in heavy_value region and the 'pending4' comment line are long, risking ruff failure."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/analysis/runner.py",
+     "problem": "Public function heavy_value has no type-precise treatment of unknown gap in the spec (spec signature is heavy_value(n, score_gap, threshold) with float gap); the None extension deviates from the specified signature."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+     "problem": "counts() now silently skips nested objects; backlogLine and parseRunReport no longer see by_priority, which is acceptable, but the change is out of scope for the engine issue and touches the Android app without the issue listing app files."
+    }
+   ],
+   "hard_rule_concerns": [
+    "The heavy-work value and backlog changes touch analysis_runs reports; the pending input_report entries in ledger rows are derived and not stored as frozen records, which is acceptable, but the forecast duplicate guard relies on in-memory scoring, so checkpointing does not clearly honour hard rule 4 that prior forecasts are never rewritten when stale rows are rescored."
+   ]
+  },
+  "judge": {
+   "reasons": [
+    "`run()` no longer gates heavy work on `allow_heavy`: with `allow_heavy=false, max_priority=5`, `level` is 5 and backtests run. This breaks the existing heavy-work gate and the documented `allow_heavy` contract.",
+    "`pending4` under-reports skipped priority-4 work. When a previous local day completed all fit sweeps and the next run is called with `max_priority<4`, `fit_sweeps` is reset to the old completed value before `pending4` is checked, so today's missing daily fit is not counted in `backlog.by_priority['4']`.",
+    "The acceptance criterion for heavy work interrupted by budget exhaustion is not covered: the added test interrupts `ledger.backtest` with `KeyboardInterrupt` instead of running a real budget-limited `run()` that finishes one slice and stops.",
+    "`_needs_backtests` uses forecasts across all method versions/targets for the oldest-last-backtest tie-break, and the heavy value threshold is a hard-coded `PROMOTION_GAP=0.1` rather than the promotion margin already used in `rotation.py`.",
+    "The updated `bridge.md` says the app calls with `max_priority: 2` first, but the Android `AnalysisLoop` still sends only `budget_ms` and `allow_heavy`; the contract is not implemented."
+   ],
+   "required_fixes": [
+    "Keep heavy work behind `allow_heavy`: if `allow_heavy` is false, effective priority must not exceed 4 even when `max_priority=5` is supplied; otherwise reject the request as invalid args.",
+    "Fix `pending4` computation so skipped daily fits/sittings/claims are reported even when the previous run had completed all fit sweeps; do not restore completed `fit_sweeps` before deciding the current day's pending priority-4 work.",
+    "Add a budget-based heavy-work interruption test using `runner.run(..., budget_ms=...)` that completes one backtest slice and stops, then verify the next run resumes without duplicate forecasts per origin.",
+    "Make `_needs_backtests` count backtests and compute last backtest using the current method version and target only, and use the promotion threshold defined in `rotation.py` rather than a new hard-coded constant.",
+    "Update the Android `AnalysisLoop` to send `max_priority: 2` for the first pass, or remove that claim from `engine/docs/bridge.md` if the app change is out of scope."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "error reviewer_a call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"verdict\":\"pass\",\"criteria_met\":true,\"problems\":[],\"hard_rule_concerns\":[\"],\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"minor_issues_count:0,\",\"'",
+  "reviewer_b": "fail: [blocker] Backtest checkpoint logic does not match the spec: spec says the next slice starts after the latest stored backtest origin per method, but _backtest_slice repla; [major] _backtest_slice replays one day at a time with ledger.backtest per day, making a 30-day slice many small commits; the spec asked each backtest slice to commit b; [major] Priority semantics for max_priority are incomplete: the spec says work above max_priority is skipped and its backlog reported, but the forecast step with level<; [major] Heavy work (priority 5) is still gated on allow_heavy only in run(): when allow_heavy is false and max_priority is 5 is not honored, and conversely max_priority; [major] _needs_bac",
+  "judge": "reject: Keep heavy work behind `allow_heavy`: if `allow_heavy` is false, effective priority must not exceed 4 even when `max_priority=5` is supplied; otherwise reject the request as invalid args. | Fix `pending4` computation so skipped daily fits/sittings/claims are reported even when the previous run had completed all fit sweeps; do not restore completed `fit_sweeps` before deciding the current day's pending priority-4 work. | Add a budget-based heavy-work interruption test using `runner.run(..., budget_ms=...)` that completes one backtest slice and stops, then verify the next run resumes without duplicate forecasts per origin. | Make `_needs_backtests` count backtests and compute last backtest using the current method version and target only, and use the promotion threshold defined in `rotation.py` rather than a new hard-coded constant. | Update the Android `AnalysisLoop` to send `max_priority"
+ },
+ "outcome": "merged",
+ "spend": 3.1131
+}

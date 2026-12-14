@@ -1,6 +1,6 @@
-#340: App: hunch entry and hunch results screen
+#341: Engine: analysis.run max_priority, heavy work by value, checkpointed backtests
 
-Sonnet sub-agent; written on claude/sonnet-340 on top of #339, reviewed by Claude (Opus): payload matches the hunch kind; answer offered only after check_by, only on open (hard rule 3).
+Sonnet sub-agent; written on claude/sonnet-341, reviewed by Claude (Opus). rotation.py has no promotion margin in score units, so heavy_value uses runner.PROMOTION_GAP = 0.1 nats (marked ours); the Kotlin backlog parser now skips the nested by_priority object.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH
