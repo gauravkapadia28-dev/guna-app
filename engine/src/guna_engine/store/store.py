@@ -24,9 +24,12 @@ from ..kinds import (
     PASSIVE_KINDS,
     SPAN_KEY,
     PayloadError,
+    date_fields,
     entry_refs,
+    field_spec,
     interval_fields,
     is_interval,
+    parse_date,
     parse_utc,
     span_modes,
     validate,
@@ -150,6 +153,41 @@ def check_intervals(kind: str, payload: dict[str, Any], start: datetime, end: da
             bout_start, bout_end = parse_utc(item["start"]), parse_utc(item["end"])
             if bout_start is None or bout_end is None or bout_start < start or bout_end > end:
                 raise PayloadError(name, f"every {name} item lies inside the entry's time")
+
+
+def check_dates(kind: str, payload: dict[str, Any], start: datetime, tz: str) -> None:
+    """Refuse a ``date`` field outside its ``min_days_after``/``max_days_after`` (ADR-010).
+
+    Days are counted from the entry's local occurred date in its own ``tz``.
+    """
+    bounded = [
+        f
+        for f in date_fields(kind)
+        if f["name"] in payload and ("min_days_after" in f or "max_days_after" in f)
+    ]
+    if not bounded:
+        return
+    try:
+        zone = ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError) as err:
+        raise ValueError(f"unknown time zone {tz!r}") from err
+    occurred_day = start.astimezone(zone).date()
+    for field in bounded:
+        name = field["name"]
+        value = parse_date(payload[name])
+        if value is None:
+            continue  # validate() has refused it already
+        after = (value - occurred_day).days
+        if "min_days_after" in field and after < field["min_days_after"]:
+            raise PayloadError(
+                name,
+                f"{name} must be at least {field['min_days_after']} day(s) after the entry's date",
+            )
+        if "max_days_after" in field and after > field["max_days_after"]:
+            raise PayloadError(
+                name,
+                f"{name} must be at most {field['max_days_after']} day(s) after the entry's date",
+            )
 
 
 def check_span(
@@ -383,8 +421,14 @@ class Store(AnalysisWrites, StoreView):
             return
         validate(kind, payload)
         for field, entry_id in entry_refs(kind, payload):
-            if self._latest(entry_id) is None:
+            target = self._latest(entry_id)
+            if target is None:
                 raise PayloadError(field, f"{field} names no existing entry")
+            ref_kinds = (field_spec(kind, field) or {}).get("ref_kinds")
+            if ref_kinds is not None and target.kind not in ref_kinds:
+                raise PayloadError(field, f"{field} must name an entry of kind {ref_kinds}")
+            if ref_kinds is not None and target.retracted:
+                raise PayloadError(field, f"{field} names a retracted entry")
 
     def _now(self) -> datetime:
         """The clock's time, but always later than the last time the store stamped.
@@ -461,6 +505,7 @@ class Store(AnalysisWrites, StoreView):
         logged_at = self._now()
         check_span(kind, payload, precision, start, end, _check_tz(tz), logged_at)
         check_intervals(kind, payload, start, end)
+        check_dates(kind, payload, start, tz)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
         entry = Entry(
@@ -505,6 +550,7 @@ class Store(AnalysisWrites, StoreView):
         logged_at = self._now()
         check_span(prev.kind, payload, precision, start, end, tz, logged_at)
         check_intervals(prev.kind, payload, start, end)
+        check_dates(prev.kind, payload, start, tz)
         new = replace(
             prev,
             version=prev.version + 1,

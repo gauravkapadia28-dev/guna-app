@@ -94,6 +94,9 @@ def _check_field(spec: Mapping[str, Any], value: Any) -> None:
     elif kind in ("string", "entry_ref"):
         if not _is_text(value):
             raise PayloadError(name, f"{name} must be 1-{MAX_STRING} characters of text")
+    elif kind == "date":
+        if parse_date(value) is None:
+            raise PayloadError(name, f"{name} must be a date written YYYY-MM-DD")
     elif kind == "string_list":
         if not isinstance(value, list) or not value or not all(_is_text(v) for v in value):
             raise PayloadError(name, f"{name} must be a non-empty list of text")
@@ -144,6 +147,24 @@ def interval_fields(kind: str) -> list[str]:
     if spec is None:
         return []
     return [f["name"] for f in spec["fields"] if f["type"] == "interval_list"]
+
+
+def parse_date(value: Any) -> date | None:
+    """A ``YYYY-MM-DD`` string as a ``date``, or ``None`` if it isn't exactly one (ADR-010)."""
+    if not isinstance(value, str) or len(value) != 10:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def field_spec(kind: str, name: str) -> Mapping[str, Any] | None:
+    """The catalogue spec of ``kind``'s field ``name``, or ``None`` if there is none."""
+    spec = _catalogue().get(kind)
+    if spec is None:
+        return None
+    return next((field for field in spec["fields"] if field["name"] == name), None)
 
 
 def validate(kind: str, payload: dict[str, Any]) -> None:
@@ -253,6 +274,14 @@ def is_interval(kind: str) -> bool:
     """True for a kind he can enter by hand as a from-to interval (catalogue ``interval``)."""
     spec = _catalogue().get(kind)
     return spec is not None and spec.get("interval") is True
+
+
+def date_fields(kind: str) -> list[Mapping[str, Any]]:
+    """Specs of ``kind``'s ``date`` fields (their ``min_days_after``/``max_days_after``)."""
+    spec = _catalogue().get(kind)
+    if spec is None:
+        return []
+    return [field for field in spec["fields"] if field["type"] == "date"]
 
 
 def entry_refs(kind: str, payload: Mapping[str, Any]) -> list[tuple[str, str]]:
