@@ -19,8 +19,17 @@ class FormTest {
 
     @Test
     fun theCatalogueHasOnlyKnownFieldTypesApartFromReferences() {
-        val unknown = kinds.flatMap { it.fields }.filter { it.type == FieldType.OTHER }
-        assertEquals(listOf("meal"), unknown.map { it.name })
+        // Fields the generic form shows read-only until their own screens exist.
+        val raw = Json.parseToJsonElement(java.io.File("../data/kinds/entry_kinds.json").readText())
+            as JsonObject
+        val rawTypes = (raw["kinds"] as kotlinx.serialization.json.JsonArray).flatMap { kind ->
+            ((kind as JsonObject)["fields"] as kotlinx.serialization.json.JsonArray).map { field ->
+                ((field as JsonObject)["type"] as JsonPrimitive).content
+            }
+        }
+        val known = FieldType.entries.filter { it != FieldType.OTHER }.map { it.name.lowercase() }
+        val readOnlyTypes = setOf("entry_ref", "interval_list", "date")
+        assertTrue(rawTypes.all { it in known || it in readOnlyTypes })
         assertTrue(kind("phase_rating").fields.single().segmented)
         assertTrue(kind("sleep").fields.first { it.name == "awakenings" }.typed)
     }

@@ -25,7 +25,9 @@ from ..kinds import (
     SPAN_KEY,
     PayloadError,
     entry_refs,
+    interval_fields,
     is_interval,
+    parse_utc,
     span_modes,
     validate,
     validate_span,
@@ -135,6 +137,19 @@ def _span_days(start: datetime, end: datetime, tz: str) -> tuple[date, date, Zon
     if not 1 <= days <= SPAN_MAX_DAYS:
         raise SpanError("occurred", f"a day span covers 1 to {SPAN_MAX_DAYS} days")
     return local_start.date(), local_end.date() - timedelta(days=1), zone
+
+
+def check_intervals(kind: str, payload: dict[str, Any], start: datetime, end: datetime) -> None:
+    """Refuse an ``interval_list`` item outside the entry's ``[start, end]`` (ADR-009 §3).
+
+    The shape (sorted, no overlap) is ``kinds.validate``'s check; this one needs the entry's
+    own range, so it runs on record and on every edit, including one that only moves the time.
+    """
+    for name in interval_fields(kind):
+        for item in payload.get(name) or []:
+            bout_start, bout_end = parse_utc(item["start"]), parse_utc(item["end"])
+            if bout_start is None or bout_end is None or bout_start < start or bout_end > end:
+                raise PayloadError(name, f"every {name} item lies inside the entry's time")
 
 
 def check_span(
@@ -445,6 +460,7 @@ class Store(AnalysisWrites, StoreView):
         self._check_payload(kind, payload, source)
         logged_at = self._now()
         check_span(kind, payload, precision, start, end, _check_tz(tz), logged_at)
+        check_intervals(kind, payload, start, end)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
         entry = Entry(
@@ -488,6 +504,7 @@ class Store(AnalysisWrites, StoreView):
         tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
         logged_at = self._now()
         check_span(prev.kind, payload, precision, start, end, tz, logged_at)
+        check_intervals(prev.kind, payload, start, end)
         new = replace(
             prev,
             version=prev.version + 1,

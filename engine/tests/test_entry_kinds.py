@@ -15,7 +15,17 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = REPO_ROOT / "data"
 KINDS_FILE = DATA / "kinds" / "entry_kinds.json"
 
-FIELD_TYPES = {"int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref"}
+FIELD_TYPES = {
+    "int",
+    "number",
+    "bool",
+    "enum",
+    "enum_list",
+    "string",
+    "string_list",
+    "entry_ref",
+    "interval_list",
+}
 PASSIVE_SOURCES = {"health_connect", "delivery_notification"}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 

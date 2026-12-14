@@ -68,3 +68,18 @@ A `day_span` entry is a stretch (`holds`: something that held every day, such as
 Errors: `NotFoundError`, `ConflictError` (both `StoreError`), and `ValueError` for bad arguments. The bridge (#17) maps them to `not_found`, `conflict` and `invalid_args`.
 
 The clock is injected: `Store(path, clock=callable)` where the callable returns an aware datetime. `logged_at` never goes backwards: if the clock reads at or before the last `logged_at` written (a phone clock set back), the store uses that last value plus one microsecond.
+
+### Wake bouts (ADR-009 §3)
+
+`sleep` has an optional `wake_bouts` field of type `interval_list`: up to 40 items (the
+field's `max_items`) of exactly `{start, end, from}`. `start` and `end` are ISO-8601 UTC
+times ending in `Z`, `start < end`, `from` is `phone`, `health_connect` or `manual`, and the
+items are sorted by `start` without overlap (touching is fine). An empty list means the bouts
+were looked for and none were found. `kinds.validate` checks the shape. `record` and `edit`
+also refuse a bout outside the entry's `[occurred_start, occurred_end]`, including after an
+edit that only moves the sleep (`PayloadError`, field `wake_bouts`; the bridge returns
+`invalid_args` with `detail.field`). No schema change: the bouts live in the version's
+payload, so each edit keeps the bouts it had.
+
+`sleep_bouts.sleep_awakenings(entry)` gives `awakenings` if he entered it, else the number of
+bouts, else `None` (unknown). `awakenings` itself is unchanged.
