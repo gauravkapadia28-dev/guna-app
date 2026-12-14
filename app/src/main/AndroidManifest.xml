@@ -9,6 +9,12 @@
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:node="remove" />
 
+    <!-- WorkManager also declares ACCESS_NETWORK_STATE. No work request uses a network
+         constraint, so drop it too (hard rule 1). -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
     <!-- Health Connect: read-only, each one optional (issues #34 and #26). -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
