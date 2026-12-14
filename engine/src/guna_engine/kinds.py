@@ -9,6 +9,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from datetime import date
 from functools import cache
@@ -134,9 +135,8 @@ def _is_amount(value: Any) -> bool:
     return (
         isinstance(value, (int, float))
         and not isinstance(value, bool)
-        and value == value  # not NaN
+        and math.isfinite(value)
         and value >= 0
-        and value != float("inf")
     )
 
 
@@ -160,7 +160,7 @@ def validate_span(kind: str, span: Any, first_day: date, last_day: date) -> None
         raise bad("span must be an object")
     extra = set(span) - _SPAN_KEYS
     if extra:
-        raise bad(f"span has no field {sorted(extra)[0]!r}")
+        raise bad(f"span has no field {min(extra)!r}")
     mode = span.get("mode")
     if mode not in modes:
         raise bad(f"span mode must be one of {list(modes)}")
