@@ -456,6 +456,24 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "taken",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "skip_reason",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "planned_break",
+            "around_substance",
+            "forgot",
+            "ran_out",
+            "side_effects",
+            "other"
+          ]
         }
       ]
     },

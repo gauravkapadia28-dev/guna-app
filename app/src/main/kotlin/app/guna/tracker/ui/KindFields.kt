@@ -233,7 +233,20 @@ private fun MedicineFields(model: FormViewModel, state: FormState, kind: KindSpe
     }
     if (picked.isNotEmpty() && state.medicines.none { it.id == picked }) Text("Medicine: $picked")
     state.engineErrors["medicine_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    kind.fields.filter { it.name != "medicine_id" }.forEach { Field(model, state, kind.id, it) }
+    val fields = kind.fields.associateBy { it.name }
+    val notTaken = (state.input.values["taken"] as? JsonPrimitive)?.booleanOrNull == false
+    FilterChip(
+        selected = notTaken,
+        onClick = { model.setNotTaken(!notTaken) },
+        label = { Text("Not taken") },
+    )
+    // A skipped dose records why, not an amount; the engine reads taken=false as a logged zero.
+    val shown = if (notTaken) {
+        listOfNotNull(fields["skip_reason"])
+    } else {
+        listOfNotNull(fields["amount"], fields["unit"])
+    }
+    shown.forEach { Field(model, state, kind.id, it) }
 }
 
 /** The substance form: only the fields of the picked substance. */
