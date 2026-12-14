@@ -249,8 +249,8 @@ def _span_rows(
     unknown = False
     dishes = view.profile_items("dishes")
     for day in span_days(view, kind, first, last, tz).days:
-        if day.basis != "span":
-            continue
+        if day.basis != "span" or day.mode != "typical":
+            continue  # only typical spans state a daily amount (ADR-008 §5)
         if day.p_on is None:
             unknown = True
             continue
