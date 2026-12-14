@@ -164,10 +164,11 @@ fun dayRangeProblem(choice: WhenChoice, today: LocalDate): String? {
 fun dayRangeOf(stored: Occurred, zone: ZoneId): WhenChoice.DayRange {
     fun local(at: Instant) = LocalDateTime.ofInstant(at, zone)
     val start = local(stored.start)
-    val end = local(stored.end.minusSeconds(1))
+    val end = local(stored.end)
     return WhenChoice.DayRange(
         startDate = start.toLocalDate(),
-        endDate = end.toLocalDate(),
+        // A stay ending at midnight ends the day before.
+        endDate = local(stored.end.minusSeconds(1)).toLocalDate(),
         arrival = DayPart.entries.firstOrNull { it.from == start.toLocalTime() },
         departure = DayPart.entries.firstOrNull { it.to == end.toLocalTime() },
     )
