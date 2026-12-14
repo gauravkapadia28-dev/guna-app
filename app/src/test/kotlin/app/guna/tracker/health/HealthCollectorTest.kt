@@ -96,6 +96,28 @@ class HealthCollectorTest {
     }
 
     @Test
+    fun wakeBoutsAreClippedToTheRecordWholeSecondsAndNeverEmpty() {
+        val sleepStart = Instant.parse("2026-01-02T01:00:00Z")
+        val sleepEnd = Instant.parse("2026-01-02T03:00:00Z")
+        val stages = listOf(
+            HcStage(Instant.parse("2026-01-02T00:30:00Z"), false),
+            HcStage(Instant.parse("2026-01-02T00:40:00Z"), true),
+            HcStage(Instant.parse("2026-01-02T01:10:00Z"), false),
+            HcStage(Instant.parse("2026-01-02T02:00:00.400Z"), true),
+            HcStage(Instant.parse("2026-01-02T02:05:30.900Z"), false),
+            HcStage(Instant.parse("2026-01-02T02:30:00Z"), true),
+            HcStage(Instant.parse("2026-01-02T02:30:00Z"), false),
+        )
+        assertEquals(
+            listOf(
+                Instant.parse("2026-01-02T01:00:00Z") to Instant.parse("2026-01-02T01:10:00Z"),
+                Instant.parse("2026-01-02T02:00:00Z") to Instant.parse("2026-01-02T02:05:30Z"),
+            ),
+            wakeBouts(stages, sleepStart to sleepEnd),
+        )
+    }
+
+    @Test
     fun sleepWithoutAnAsleepStageOrWithNoInsideRunHasNoBouts() {
         val awakeOnly = args(
             Signal.SLEEP,

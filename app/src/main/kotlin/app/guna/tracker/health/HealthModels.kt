@@ -2,6 +2,7 @@ package app.guna.tracker.health
 
 import java.time.Instant
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -127,7 +128,10 @@ fun awakenings(stages: List<HcStage>): Int? {
  * Adjacent awake stages merge into one run, which ends at the next stage's start. Returns an
  * empty list when the stages are known and no run is inside; at most [MAX_WAKE_BOUTS] runs.
  */
-fun wakeBouts(stages: List<HcStage>): List<Pair<Instant, Instant>>? {
+fun wakeBouts(
+    stages: List<HcStage>,
+    within: Pair<Instant, Instant>? = null,
+): List<Pair<Instant, Instant>>? {
     val known = stages.sortedBy { it.start }.filter { it.awake != null }
     val firstAsleep = known.indexOfFirst { it.awake == false }
     if (firstAsleep < 0) return null
@@ -145,7 +149,20 @@ fun wakeBouts(stages: List<HcStage>): List<Pair<Instant, Instant>>? {
             i++
         }
     }
-    return bouts.take(MAX_WAKE_BOUTS)
+    // Whole seconds, clipped to the record's own time, empty runs dropped: the store
+    // refuses a bout outside the entry or one that doesn't end after it starts.
+    return bouts
+        .map { (a, b) -> a.truncatedTo(ChronoUnit.SECONDS) to b.truncatedTo(ChronoUnit.SECONDS) }
+        .map { (a, b) ->
+            if (within == null) {
+                a to b
+            } else {
+                maxOf(a, within.first.truncatedTo(ChronoUnit.SECONDS)) to
+                    minOf(b, within.second.truncatedTo(ChronoUnit.SECONDS))
+            }
+        }
+        .filter { (a, b) -> a < b }
+        .take(MAX_WAKE_BOUTS)
 }
 
 /** The writes one record turns into; [signal] must match the record's type. */
@@ -189,7 +206,7 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
                 ref, record.start, record.end,
                 buildJsonObject {
                     awakenings(record.stages)?.let { put("awakenings", it) }
-                    wakeBouts(record.stages)?.let { bouts ->
+                    wakeBouts(record.stages, record.start to record.end)?.let { bouts ->
                         put(
                             "wake_bouts",
                             buildJsonArray {
