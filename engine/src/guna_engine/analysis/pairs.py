@@ -412,11 +412,38 @@ def _part(units: Sequence[PairUnit]) -> dict[str, Any]:
         "estimate": fit["estimate"],
         "low80": fit["low80"],
         "high80": fit["high80"],
+        "p": interval_p(fit["estimate"], fit["low80"], fit["high80"]),
     }
+
+
+def interval_p(estimate: float | None, low80: float | None, high80: float | None) -> float | None:
+    """Two-sided p-value of an estimate whose 80% interval is normal (ours, for the BH step).
+
+    The standard error is the interval's half-width over z(0.90). Unknown parts give ``None``
+    (ADR-003); an interval of zero width gives ``0.0`` for a non-zero estimate, else ``1.0``.
+    """
+    if estimate is None or low80 is None or high80 is None:
+        return None
+    se = (high80 - low80) / (2 * statistics.NormalDist().inv_cdf(0.9))
+    if se <= 0:
+        return 1.0 if estimate == 0 else 0.0
+    return 2 * (1 - statistics.NormalDist().cdf(abs(estimate) / se))
 
 
 def record_pair_claims(store: Store, now: datetime) -> dict[str, str]:
     """Write the next version of every food pair claim and return ``{claim_id: state}``.
+
+    The evidence is :func:`pair_claim_evidence`'s. The monthly check (``analysis.monthly``)
+    writes these versions itself, with the BH flag; this writes them alone.
+    """
+    return {
+        cid: record_evidence(store, cid, evidence)
+        for cid, evidence in pair_claim_evidence(store, now).items()
+    }
+
+
+def pair_claim_evidence(store: Store, now: datetime) -> dict[str, dict[str, Any]]:
+    """The evidence of every food pair claim, by claim id, registering new learned pairs.
 
     For the monthly check (ADR-006 §7). Classical rules are registered by
     ``claims.register_claims``; a learned food pair is registered the first time it is eligible,
@@ -454,12 +481,10 @@ def record_pair_claims(store: Store, now: datetime) -> dict[str, str]:
         if cid.startswith("pair:") and "+" in cid and cid not in units:
             units[cid] = _food_units(sittings, *cid.removeprefix("pair:").split("+"))
 
-    states = {}
-    for cid, rows in units.items():
-        since = registered[cid]
-        evidence = {
-            "prospective": _part([u for u in rows if u.at >= since]),
-            "retrospective": _part([u for u in rows if u.at < since]),
+    return {
+        cid: {
+            "prospective": _part([u for u in rows if u.at >= registered[cid]]),
+            "retrospective": _part([u for u in rows if u.at < registered[cid]]),
         }
-        states[cid] = record_evidence(store, cid, evidence)
-    return states
+        for cid, rows in units.items()
+    }
