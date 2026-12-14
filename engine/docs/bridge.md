@@ -33,7 +33,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `engine.info` (works before open): `{engine, bridge_versions: [1], schema_version, python, numpy}`; `numpy` is the version string or `null`.
 - `engine.open` `{path, debug?}`: opens or creates the store and runs migrations. It also records the SHA-256 and `version` of each packaged data file (`knowledge.record_versions`); the first recording marks nothing, and later `analysis.run` calls redo sitting checks, parameter fits and claim registration when a file's content is new (ADR-006 §8). The same path again is a no-op; a different path closes the old store first. Returns `{schema_version, path}`.
 - `kinds.list` `{}` (works before open): `{version, kinds: [...]}`, the entry-kinds catalogue as in `data/kinds/entry_kinds.json`; the app builds its forms from it.
-- `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry.
+- `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry. `precision` may be `day_span` for a stretch or period summary (`store.md`, ADR-008), with `payload.span`; a span the store refuses is `invalid_args` with `detail.field` `occurred`, `precision` or `span`. `store.edit` checks spans the same way.
 - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
 - `store.retract` `{entry_id}`: returns the retraction version.
 - `store.confirm_draft` `{entry_id}`: returns the confirmed version.

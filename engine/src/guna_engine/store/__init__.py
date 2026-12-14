@@ -17,7 +17,7 @@ from .analysis import (
 )
 from .common import ConflictError, NotFoundError, StoreError
 from .schema import SCHEMA_VERSION, SchemaTooNewError
-from .store import Entry, Heartbeat, Store, StoreView
+from .store import Entry, Heartbeat, SpanError, Store, StoreView
 
 __all__ = [
     "SCHEMA_VERSION",
@@ -39,6 +39,7 @@ __all__ = [
     "Registration",
     "SchemaTooNewError",
     "SittingResult",
+    "SpanError",
     "Store",
     "StoreError",
     "StoreView",
