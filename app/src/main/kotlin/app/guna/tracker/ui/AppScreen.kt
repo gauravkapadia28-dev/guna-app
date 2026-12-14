@@ -149,9 +149,10 @@ fun AppScreen(explainHealth: Boolean = false) {
                             viewModelStoreOwner = top,
                             factory = viewModelFactory {
                                 initializer {
-                                    SuggestionsViewModel(app.engine) {
-                                        app.startup.await() is StartupState.Ready
-                                    }
+                                    SuggestionsViewModel(
+                                        app.engine,
+                                        ready = { app.startup.await() is StartupState.Ready },
+                                    )
                                 }
                             },
                         ),
