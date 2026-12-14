@@ -250,7 +250,11 @@ def _needs_backtests(store: Store) -> list[str]:
     def order(name: str) -> tuple[float, float]:
         known = gaps.get(name, [])
         gap = statistics.fmean(known) if known else None
-        made = [f.made_at.timestamp() for f in store.forecasts(method=name, mode="backtest")]
+        made = [
+            f.made_at.timestamp()
+            for f in store.forecasts(method=name, mode="backtest")
+            if f.method_version == registered[name]
+        ]
         value = heavy_value(counts[name], gap, PROMOTION_GAP)
         return -value, max(made) if made else float("-inf")
 

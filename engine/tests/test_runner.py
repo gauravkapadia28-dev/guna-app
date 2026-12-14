@@ -379,6 +379,7 @@ def test_needs_backtests_orders_by_value_then_oldest(store, clock, monkeypatch):
     assert len(names) > 3
     top, tied_old, tied_new = names[2], names[0], names[1]
     value = {top: 0.9}
+    versions = {m.name: m.version for m in runner.methods()}
     current = [""]
     real = store.forecasts
 
@@ -386,9 +387,9 @@ def test_needs_backtests_orders_by_value_then_oldest(store, clock, monkeypatch):
         current[0] = kw.get("method", "")
         found = real(**kw)
         if kw.get("mode") == "backtest" and current[0] == tied_new:
-            return [_Made(1.0)]
+            return [_Made(1.0, versions[tied_new])]
         if kw.get("mode") == "backtest" and current[0] == tied_old:
-            return [_Made(0.0)]
+            return [_Made(0.0, versions[tied_old])]
         return found
 
     monkeypatch.setattr(store, "forecasts", forecasts)
@@ -399,8 +400,9 @@ def test_needs_backtests_orders_by_value_then_oldest(store, clock, monkeypatch):
 
 
 class _Made:
-    def __init__(self, stamp: float) -> None:
+    def __init__(self, stamp: float, method_version: int) -> None:
         self.made_at = datetime.fromtimestamp(stamp, UTC)
+        self.method_version = method_version
 
 
 def test_max_priority_2_runs_only_recompute_and_due_forecasts(store, clock):
@@ -482,6 +484,39 @@ def test_heavy_work_resumes_at_the_next_slice_without_duplicates(store, clock, m
         found = store.forecasts(method=name, mode="backtest")
         per = {}
         for f in found:
+            per[(f.origin, f.target)] = per.get((f.origin, f.target), 0) + 1
+        assert max(per.values()) == 1, name
+
+
+def test_a_budget_spent_by_one_slice_resumes_at_the_next_run(store, clock, monkeypatch):
+    for day in range(1, 70):
+        clock.now = D0 + day * DAY + 11 * H
+        mood(store, day, day % 3)
+    clock.now = D0 + 75 * DAY + 5 * H
+    run(store, clock)  # today's light work, so the runs below only do heavy work
+    monkeypatch.setattr(runner, "_needs_backtests", lambda s: ["persistence", "climatology"])
+    real = runner._backtest_slice
+    ticker = Ticker(0.0)
+    slices = []
+
+    def slow(s, name, now):
+        slices.append(name)
+        made = real(s, name, now)
+        ticker.t += 100.0  # one slice spends more than the whole budget
+        return made
+
+    monkeypatch.setattr(runner, "_backtest_slice", slow)
+    first = run(store, clock, budget_ms=60_000, ticker=ticker, max_priority=5)
+    assert slices == ["persistence"] and first.stopped_by_budget
+    ticker.t = 0.0
+    run(store, clock, budget_ms=60_000, ticker=ticker, max_priority=5)
+    assert slices == ["persistence", "persistence"]
+    origins = sorted({f.origin for f in store.forecasts(method="persistence", mode="backtest")})
+    assert len(origins) == 60
+    assert origins[-1] - origins[0] == timedelta(days=59)  # the second slice follows the first
+    for name in ("persistence", "climatology"):
+        per: dict[tuple, int] = {}
+        for f in store.forecasts(method=name, mode="backtest"):
             per[(f.origin, f.target)] = per.get((f.origin, f.target), 0) + 1
         assert max(per.values()) == 1, name
 
