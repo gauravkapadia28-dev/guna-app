@@ -3,8 +3,9 @@
 Some sources (Samsung Health among them) write heart rate and sleep to Health Connect but
 no HRV and no resting heart rate, so the engine would otherwise have no night body signal
 from them. The lowest heart rate of the night is a standard resting-heart-rate proxy, so
-this reading derives one from the ``heart_rate`` buckets that fall inside a confirmed
-sleep. It is a derived signal for later estimation; nothing consumes it yet.
+this reading derives one from the ``heart_rate`` buckets tagged ``asleep`` inside a
+confirmed sleep (ADR-009 §5), leaving out the wake bouts inside it. It is a derived signal
+for later estimation; nothing consumes it yet.
 
 The rule is ours, not classical. A night with too little heart-rate coverage, or no sleep
 and heart rate at all, reads as unknown, never zero (ADR-003).
@@ -21,6 +22,8 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, UsedInput
+from .hr_tags import ASLEEP, HrTags, hr_tags
+from .kinds import parse_utc
 from .store.store import Entry, StoreView
 
 SLEEP_KIND = "sleep"
@@ -116,11 +119,33 @@ def _inside(buckets: list[Entry], sleep: Entry) -> list[Entry]:
     ]
 
 
+def _z(moment: datetime) -> str:
+    """``moment`` as the UTC ISO string ``hr_tags`` uses to name a bucket."""
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _asleep_buckets(buckets: list[Entry], tags: HrTags) -> list[Entry]:
+    """The buckets ``hr_tags`` tagged ``asleep`` (ADR-009 §5)."""
+    asleep = {(tag.start, tag.end) for tag in tags.tags if tag.tag == ASLEEP}
+    return [b for b in buckets if (_z(b.occurred_start), _z(b.occurred_end)) in asleep]
+
+
+def _wake_minutes(sleep: Entry) -> float:
+    """The confirmed ``wake_bouts`` of ``sleep`` in minutes, skipping unreadable items."""
+    total = timedelta()
+    for item in sleep.payload.get("wake_bouts") or []:
+        start, end = parse_utc(item.get("start")), parse_utc(item.get("end"))
+        if start is not None and end is not None:
+            total += end - start
+    return total.total_seconds() / 60
+
+
 def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
     inside = _inside(buckets, sleep)
     values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]
-    length = (sleep.occurred_end - sleep.occurred_start).total_seconds()
-    covered = min(1.0, len(inside) * BUCKET_MIN * 60 / length) if length > 0 else 0.0
+    length = (sleep.occurred_end - sleep.occurred_start).total_seconds() / 60
+    asleep = length - _wake_minutes(sleep)
+    covered = min(1.0, len(inside) * BUCKET_MIN / asleep) if asleep > 0 else 0.0
     if covered < MIN_COVERED or not values:
         return NightHr(day.isoformat(), None, None, covered)
     return NightHr(day.isoformat(), min(values), statistics.fmean(values), covered)
@@ -185,9 +210,10 @@ def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -
     """Night heart rate over the last ``days`` local nights ending today (``now``).
 
     Per local day the main sleep is the longest sleep ending that day; a nap is ignored.
-    A night's ``bpm_low`` and ``bpm_mean`` come from the ``heart_rate`` buckets whose whole
-    interval lies inside that sleep, and are ``null`` when those buckets cover under half
-    of it. No sleep, or no heart rate inside it, reads as unknown, never zero (ADR-003).
+    A night's ``bpm_low`` and ``bpm_mean`` come from the ``heart_rate`` buckets tagged
+    ``asleep`` inside that sleep (ADR-009 §5), so buckets overlapping a wake bout are left
+    out, and are ``null`` when those buckets cover under half of the sleep that is not a
+    confirmed wake bout. No sleep, or no such heart rate, reads as unknown, never zero.
     """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
@@ -201,8 +227,9 @@ def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -
     sleeps = [e for e in view.current(SLEEP_KIND, start - _DAY, now) if e.occurred_start < now]
     mains = _main_sleeps(sleeps, zone, set(window))
     buckets = list(view.current(HEART_RATE_KIND, start - _DAY, now))
+    asleep = _asleep_buckets(buckets, hr_tags(view, start - _DAY, now))
 
-    nights = [_night(mains[day], day, buckets) for day in window if day in mains]
+    nights = [_night(mains[day], day, asleep) for day in window if day in mains]
     known = sum(1 for n in nights if n.bpm_low is not None)
     return NightHrReading(
         days=days,

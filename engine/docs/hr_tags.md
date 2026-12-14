@@ -22,5 +22,5 @@ never assumed (ADR-003).
 `input_report` (ADR-003 §4) naming `heart_rate` and `sleep` as used or missing. `to_json()`
 gives the bridge shape.
 
-`state.night_hr` keeps its own rule (whole buckets inside the main sleep) until a follow-up
-issue switches it to `asleep` buckets (ADR-009 §5).
+`state.night_hr` reads only the `asleep` buckets inside the main sleep (ADR-009 §5), with
+`covered` measured against the sleep length minus its confirmed wake bouts.
