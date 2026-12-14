@@ -75,6 +75,8 @@ def span_days(
 
     Single confirmed entries override spans for their day.
     """
+    if last_day < first_day:
+        raise ValueError("last_day is before first_day")
     zone = ZoneInfo(tz)
     start_utc = datetime.combine(first_day, time.min, tzinfo=zone).astimezone(UTC)
     end_utc = datetime.combine(last_day + timedelta(days=1), time.min, tzinfo=zone).astimezone(UTC)
@@ -161,10 +163,16 @@ def span_days(
     # Input report using coverage with include_spans=True
     intervals = coverage(view, kind, start_utc, end_utc, [], include_spans=True)
     entry_cnt = entry_count(view, kind, start_utc, end_utc)
-    known_days = len(result_days)
+    # ADR-008 §5: a span day counts at most half as much as a day of single entries, and
+    # the report names its source "span", not the span entry's own source.
+    entry_days = [dv for dv in result_days if dv.basis == "entries"]
+    span_day_count = len(result_days) - len(entry_days)
     total_days = (last_day - first_day).days + 1
-    confidence = known_days / total_days if total_days else 0.0
-    sources_list = sorted({e.source for e in entries} | {e.source for e in day_spans})
+    confidence = (len(entry_days) + SPAN_WEIGHT * span_day_count) / total_days
+    used_ids = {i for dv in entry_days for i in dv.entry_ids or []}
+    sources_list = sorted({e.source for e in entries if e.entry_id in used_ids})
+    if span_day_count:
+        sources_list.append("span")
     input_report = InputReport.build(
         {kind: intervals},
         {kind: sources_list},

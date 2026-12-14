@@ -178,3 +178,22 @@ def test_total_sums_only_entries_that_have_the_amount(store):
         )
     result = span_days(store, "fresh_air", day, day, TZ)
     assert [(dv.basis, dv.total, len(dv.entry_ids)) for dv in result.days] == [("entries", 15, 2)]
+
+
+def test_the_report_names_span_days_span_and_weighs_them_half(store):
+    first = date(2025, 6, 1)
+    _span(store, {"source": "window"}, {"mode": "typical"}, first, 4)
+    store.record(
+        "fresh_air",
+        {"source": "walk"},
+        _midnight(first) + timedelta(hours=9),
+        "exact",
+        "manual",
+        TZ,
+    )
+    result = span_days(store, "fresh_air", first, first + timedelta(days=3), TZ)
+    used = result.input_report.to_json()["used"]
+    assert [u["sources"] for u in used] == [["manual", "span"]]
+    assert result.input_report.confidence == pytest.approx((1 + 0.5 * 3) / 4)
+    with pytest.raises(ValueError):
+        span_days(store, "fresh_air", first, first - timedelta(days=1), TZ)

@@ -1,5 +1,7 @@
 """Which data exists, and what a result rested on (ADR-003 §3-4; engine/docs/coverage.md).
-When ``include_spans`` is true, day-span entries add known intervals with ``precision`` ``"day_span"``.
+
+With ``include_spans``, days covered by day-span entries are known, with ``precision``
+``"day_span"`` (ADR-008 §5).
 Absence is derived when read; nothing here writes to the store.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
