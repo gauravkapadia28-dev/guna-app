@@ -40,6 +40,20 @@ class AggregateTest {
     }
 
     @Test
+    fun unlockEventsBecomeSortedUniqueInstantsAndLeaveScreenSessionsAlone() {
+        val events = listOf(
+            event(at(9), UsageType.UNLOCK),
+            event(at(7), UsageType.UNLOCK),
+            event(at(9), UsageType.UNLOCK),
+            event(at(8), UsageType.SCREEN_ON),
+            event(at(8, 30), UsageType.SCREEN_OFF),
+        )
+
+        assertEquals(listOf(at(7), at(9)), unlocks(events))
+        assertEquals(listOf(Span(at(8), at(8, 30))), screenSessions(events).closed)
+    }
+
+    @Test
     fun appUseClipsToTheDayAndNeverCountsAMinuteTwice() {
         val use = appUse(
             listOf(

@@ -67,8 +67,11 @@ class PhoneCollector(
         val zone = zone()
         val today = now.atZone(zone).toLocalDate()
         val statuses = mutableMapOf<String, String>()
+        // Screen sessions and unlocks share one read window, so it is taken before either runs.
+        val from = watermark.screen ?: now.minus(FIRST_SCREEN_READ)
         statuses.apply {
-            put(PhoneSignal.SCREEN.kind, status { screen(now, zone) })
+            put(PhoneSignal.SCREEN.kind, status { screen(from, now, zone) })
+            put(PhoneSignal.UNLOCK.kind, status { unlock(from, now, zone) })
             val usage = usageTotals(today, zone)
             put(PhoneSignal.APP_USE.kind, usage)
             put(PhoneSignal.MEDIA.kind, usage)
@@ -89,8 +92,7 @@ class PhoneCollector(
         SignalStatus.ERROR
     }
 
-    private suspend fun screen(now: Instant, zone: ZoneId): String {
-        val from = watermark.screen ?: now.minus(FIRST_SCREEN_READ)
+    private suspend fun screen(from: Instant, now: Instant, zone: ZoneId): String {
         val events = when (val read = source.usage(from, now)) {
             is PhoneRead.Off -> return read.status
             is PhoneRead.Data -> read.value
@@ -109,6 +111,29 @@ class PhoneCollector(
         // Only after the writes. A session still running is read again from its start.
         val done = sessions.openSince ?: sessions.closed.lastOrNull()?.end
         if (done != null) watermark.screen = done
+        return SignalStatus.OK
+    }
+
+    /**
+     * Unlocks are the strongest phone sign of being awake (ADR-009 section 1). Each is written
+     * as its own exact instant; the store dedupes by external ref, so a re-read is harmless.
+     */
+    private suspend fun unlock(from: Instant, now: Instant, zone: ZoneId): String {
+        if (!source.unlocksSupported) return SignalStatus.NO_SOURCE
+        val events = when (val read = source.usage(from, now)) {
+            is PhoneRead.Off -> return read.status
+            is PhoneRead.Data -> read.value
+        }
+        for (at in unlocks(events)) {
+            write(
+                PhoneSignal.UNLOCK,
+                "phone:${PhoneSignal.UNLOCK.kind}:${at.toEpochMilli()}",
+                Span(at, at),
+                modified = at,
+                zone,
+                buildJsonObject {},
+            )
+        }
         return SignalStatus.OK
     }
 

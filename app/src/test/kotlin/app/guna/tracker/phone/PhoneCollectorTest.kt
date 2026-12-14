@@ -18,6 +18,7 @@ class PhoneCollectorTest {
     private val now = Instant.parse("2026-01-03T09:00:00Z")
 
     private class FakeSource(
+        override var unlocksSupported: Boolean = true,
         var usage: PhoneRead<List<UsageEvent>> = PhoneRead.Off("no_permission"),
         var calendar: PhoneRead<List<CalendarInstance>> = PhoneRead.Off("no_permission"),
         var calls: PhoneRead<List<CallRow>> = PhoneRead.Off("no_permission"),
@@ -162,6 +163,7 @@ class PhoneCollectorTest {
         assertEquals(
             mapOf(
                 "screen_session" to "no_permission",
+                "unlock" to "no_permission",
                 "app_use_day" to "no_permission",
                 "media_minutes_day" to "no_permission",
                 "barometer" to "no_sensor",
@@ -229,6 +231,65 @@ class PhoneCollectorTest {
         assertEquals(listOf("phone:screen_session:${on.epochSecond}"), refs(engine))
         assertEquals(json("""{"seconds":300}"""), engine.calls.single().second["payload"])
         assertEquals(again, mark.screen)
+    }
+
+    @Test
+    fun unlocksAreWrittenAsExactInstantsWithTheEpochMillisRef() = runTest {
+        val first = now.minusSeconds(120)
+        val second = now.minusSeconds(60)
+        val source = FakeSource(
+            usage = PhoneRead.Data(
+                listOf(
+                    UsageEvent(second, UsageType.UNLOCK),
+                    UsageEvent(first, UsageType.UNLOCK),
+                    UsageEvent(first, UsageType.UNLOCK),
+                ),
+            ),
+        )
+        val engine = engine()
+
+        collector(source, engine).collect()
+
+        assertEquals(
+            listOf("phone:unlock:${first.toEpochMilli()}", "phone:unlock:${second.toEpochMilli()}"),
+            refs(engine),
+        )
+        assertEquals(
+            json(
+                """{"kind":"unlock","payload":{},""" +
+                    """"occurred":{"start":"$first","end":"$first","tz":"UTC"},""" +
+                    """"external_ref":"phone:unlock:${first.toEpochMilli()}",""" +
+                    """"modified_at":"$first"}""",
+            ),
+            engine.calls.first().second,
+        )
+    }
+
+    @Test
+    fun aRerunWritesTheSameUnlockRefsSoTheStoreDedupes() = runTest {
+        val at = now.minusSeconds(60)
+        val source = FakeSource(usage = PhoneRead.Data(listOf(UsageEvent(at, UsageType.UNLOCK))))
+        val engine = engine()
+        val collector = collector(source, engine)
+
+        collector.collect()
+        val first = refs(engine)
+        engine.calls.clear()
+        collector.collect()
+
+        assertEquals(listOf("phone:unlock:${at.toEpochMilli()}"), first)
+        assertEquals(first, refs(engine))
+    }
+
+    @Test
+    fun unlocksAreNoSourceBelowApi28() = runTest {
+        val engine = engine()
+        val source = FakeSource(unlocksSupported = false, usage = PhoneRead.Data(emptyList()))
+
+        val statuses = collector(source, engine).collect()
+
+        assertEquals("no_source", statuses["unlock"])
+        assertEquals(emptyList<Any>(), engine.calls)
     }
 
     @Test

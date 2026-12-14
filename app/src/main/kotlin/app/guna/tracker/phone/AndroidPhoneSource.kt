@@ -42,6 +42,8 @@ private fun granted(context: Context, permission: String) =
 
 /** The real phone. Calendar and call queries ask for times and flags only, never content. */
 class AndroidPhoneSource(private val context: Context) : PhoneSource {
+    override val unlocksSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
     override fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>> {
         if (!usageAccessGranted(context)) return PhoneRead.Off(SignalStatus.NO_PERMISSION)
         // Locked since boot: the system gives no events, which is not the same as no use.
@@ -70,6 +72,7 @@ class AndroidPhoneSource(private val context: Context) : PhoneSource {
     private fun typeOf(type: Int): UsageType? = when (type) {
         UsageEvents.Event.SCREEN_INTERACTIVE -> UsageType.SCREEN_ON
         UsageEvents.Event.SCREEN_NON_INTERACTIVE -> UsageType.SCREEN_OFF
+        UsageEvents.Event.KEYGUARD_HIDDEN -> UsageType.UNLOCK
         UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageType.RESUMED
         UsageEvents.Event.MOVE_TO_BACKGROUND, UsageEvents.Event.ACTIVITY_STOPPED -> UsageType.PAUSED
         UsageEvents.Event.FOREGROUND_SERVICE_START -> UsageType.SERVICE_START

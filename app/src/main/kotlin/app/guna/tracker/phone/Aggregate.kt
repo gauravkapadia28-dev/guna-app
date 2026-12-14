@@ -65,6 +65,10 @@ fun screenSessions(events: List<UsageEvent>): ScreenSessions {
     return ScreenSessions(closed, since)
 }
 
+/** The times of unlock events, sorted and unique (ADR-009 section 1). */
+fun unlocks(events: List<UsageEvent>): List<Instant> =
+    events.filter { it.type == UsageType.UNLOCK }.map { it.at }.distinct().sorted()
+
 /**
  * Each package's spans between a start and its matching stop, per component. A span still
  * open at the end runs to [end]; a stop with no start is ignored.

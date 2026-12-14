@@ -30,6 +30,7 @@ PASSIVE_KINDS: frozenset[str] = frozenset(
         "spo2",
         # Phone signals
         "screen_session",
+        "unlock",
         "app_use_day",
         "media_minutes_day",
         "barometer",
