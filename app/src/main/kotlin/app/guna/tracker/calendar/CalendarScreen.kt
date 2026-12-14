@@ -131,7 +131,7 @@ private fun DayCell(day: CalendarDay, open: (LocalDate) -> Unit) {
         cellMarks(day).forEach {
             Text(it, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (day.drafts > 0) {
+        if ((day.drafts ?: 0) > 0) {
             Box(
                 Modifier.size(8.dp)
                     .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), CircleShape)
@@ -162,7 +162,7 @@ private fun DaySheetView(
                     Text("${humanise(entry.kind)} · ${provenance(entry)}", Modifier.padding(12.dp))
                 }
             }
-            if (sheet.drafts > 0) Text("Drafts to confirm: ${sheet.drafts}")
+            sheet.drafts?.takeIf { it > 0 }?.let { Text("Drafts to confirm: $it") }
             sheet.spans.forEach { span ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

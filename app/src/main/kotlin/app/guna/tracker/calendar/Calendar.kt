@@ -38,8 +38,10 @@ data class CalendarStay(
 data class CalendarDay(
     val date: LocalDate,
     val entries: Map<String, Map<String, Int>>,
-    val passiveSignals: Int,
-    val drafts: Int,
+    /** Null when the engine didn't say: unknown, never 0 (ADR-003). */
+    val passiveSignals: Int?,
+    /** Unconfirmed drafts starting that day; null when the engine didn't say. */
+    val drafts: Int?,
     val spans: List<CalendarSpan>,
     val stays: List<CalendarStay>,
     val logged: Boolean,
@@ -50,7 +52,8 @@ data class DayEntry(
     val entryId: String,
     val kind: String,
     val source: String,
-    val confirmed: Boolean,
+    /** Null when the engine didn't say; never assumed confirmed. */
+    val confirmed: Boolean?,
     val precision: String?,
 )
 
@@ -58,7 +61,7 @@ data class DayEntry(
 data class DaySheet(
     val date: LocalDate,
     val entries: List<DayEntry>,
-    val drafts: Int,
+    val drafts: Int?,
     val spans: List<CalendarSpan>,
     val stays: List<CalendarStay>,
 )
@@ -73,11 +76,11 @@ private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive
 private fun JsonObject.objects(key: String): List<JsonObject> =
     (this[key] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
 
-/** A count, or the length of a list, under [key]; 0 when absent. */
-private fun JsonObject.count(key: String): Int = when (val value = this[key]) {
+/** A count, or the length of a list, under [key]; null when absent (unknown, never 0). */
+private fun JsonObject.count(key: String): Int? = when (val value = this[key]) {
     is JsonArray -> value.size
-    is JsonPrimitive -> value.intOrNull ?: 0
-    else -> 0
+    is JsonPrimitive -> value.intOrNull
+    else -> null
 }
 
 private fun parseSpan(span: JsonObject): CalendarSpan? {
@@ -121,7 +124,7 @@ private fun parseDay(day: JsonObject): CalendarDay? {
     return CalendarDay(
         date = day.date("date") ?: return null,
         entries = entries,
-        passiveSignals = day.int("passive_signals") ?: 0,
+        passiveSignals = day.int("passive_signals"),
         drafts = day.count("drafts"),
         spans = day.objects("spans").mapNotNull { parseSpan(it) },
         stays = day.objects("stays").mapNotNull { parseStay(it) },
@@ -147,7 +150,7 @@ fun parseDaySheet(result: JsonElement, date: LocalDate): DaySheet? {
                 entryId = entry.string("entry_id") ?: return@mapNotNull null,
                 kind = entry.string("kind") ?: return@mapNotNull null,
                 source = entry.string("source") ?: "manual",
-                confirmed = (entry["confirmed"] as? JsonPrimitive)?.booleanOrNull ?: true,
+                confirmed = (entry["confirmed"] as? JsonPrimitive)?.booleanOrNull,
                 precision = entry.string("precision"),
             )
         },
@@ -159,6 +162,7 @@ fun parseDaySheet(result: JsonElement, date: LocalDate): DaySheet? {
 
 /** Where an entry came from, in his words. */
 fun provenance(entry: DayEntry): String = when {
+    entry.confirmed == null -> "${entry.source}, confirmation unknown"
     !entry.confirmed -> "draft, not confirmed"
     entry.source == "manual" -> "you"
     entry.source == "draft" -> "confirmed from Health Connect"
@@ -193,7 +197,7 @@ fun cellBars(day: CalendarDay): List<Bar> =
 /** Every line of text a day's sheet shows. Nothing counts missing days (hard rule 3). */
 fun sheetLines(sheet: DaySheet): List<String> = buildList {
     sheet.entries.forEach { add("${humanise(it.kind)} · ${provenance(it)}") }
-    if (sheet.drafts > 0) add("Drafts to confirm: ${sheet.drafts}")
+    sheet.drafts?.takeIf { it > 0 }?.let { add("Drafts to confirm: $it") }
     sheet.spans.forEach { span ->
         val note = if (span.excepted) " (not this day)" else ""
         add("${humanise(span.kind)}: ${span.first} to ${span.last}$note")

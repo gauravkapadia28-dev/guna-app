@@ -127,6 +127,7 @@ class CalendarViewModelTest {
             sheetLines(sheet),
         )
         assertEquals(0, sheet.drafts)
+        assertEquals(true, sheet.entries.first().confirmed)
         assertEquals(JsonPrimitive("2026-03-10"), engine.calls.last().second["date"])
     }
 
@@ -157,6 +158,74 @@ class CalendarViewModelTest {
             ),
             edit,
         )
+    }
+
+    @Test
+    fun missingCountsAndFlagsStayUnknown() {
+        val bare = Fixtures.ok(
+            """{"days":[{"date":"2026-03-02","entries":{},"state":"unknown"}]}""",
+        )
+        val day = days(EngineFake(mapOf("calendar.month" to bare))).getValue(2)
+        assertEquals(null, day.drafts)
+        assertEquals(null, day.passiveSignals)
+        val sheet = parseDaySheet(
+            kotlinx.serialization.json.Json.parseToJsonElement(
+                """{"entries":[{"entry_id":"a1","kind":"sleep","source":"draft"}]}""",
+            ),
+            LocalDate.of(2026, 3, 2),
+        )!!
+        assertEquals(null, sheet.entries.single().confirmed)
+        assertEquals("draft, confirmation unknown", provenance(sheet.entries.single()))
+        assertEquals(listOf("Sleep · draft, confirmation unknown"), sheetLines(sheet))
+    }
+
+    @Test
+    fun aCellShowsUpToThreeMarksThenACount() {
+        fun withKinds(vararg kinds: String) = CalendarDay(
+            date = LocalDate.of(2026, 3, 4),
+            entries = kinds.associateWith { mapOf("manual" to 1) },
+            passiveSignals = null,
+            drafts = null,
+            spans = emptyList(),
+            stays = emptyList(),
+            logged = true,
+        )
+        assertEquals(listOf("Food", "Note", "Sleep"), cellMarks(withKinds("sleep", "food", "note")))
+        assertEquals(
+            listOf("Food", "Libido", "Note", "+2"),
+            cellMarks(withKinds("sleep", "food", "note", "libido", "stay")),
+        )
+    }
+
+    @Test
+    fun endEarlierFromTheSheetEditsTheSpanAndClosingClearsIt() {
+        val stored = """{"entry_id":"s1","version":1,"kind":"fresh_air",""" +
+            """"payload":{"source":"walk","span":{"mode":"typical"}},""" +
+            """"occurred":{"start":"2026-03-10T00:00:00Z","end":"2026-03-13T00:00:00Z",""" +
+            """"precision":"day_span","tz":"UTC"},"logged_at":"2026-03-13T09:00:00Z",""" +
+            """"retracted":false,"source":"manual"}"""
+        val engine = EngineFake(
+            mapOf(
+                "calendar.month" to month,
+                "calendar.day" to daySheet,
+                "store.history" to Fixtures.entries("versions", stored),
+                "store.edit" to Fixtures.ok(stored),
+            ),
+        )
+        val model = model(engine)
+        model.open(LocalDate.of(2026, 3, 10))
+        model.endEarlier("s1", LocalDate.of(2026, 3, 11))
+
+        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"]
+        assertEquals(
+            kotlinx.serialization.json.Json.parseToJsonElement(
+                """{"start":"2026-03-10T00:00:00Z","end":"2026-03-12T00:00:00Z",""" +
+                    """"precision":"day_span","tz":"UTC"}""",
+            ),
+            (changes as kotlinx.serialization.json.JsonObject)["occurred"],
+        )
+        model.closeSheet()
+        assertEquals(null, model.state.value.sheet)
     }
 
     @Test
