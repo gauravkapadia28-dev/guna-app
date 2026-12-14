@@ -51,6 +51,10 @@ class SuggestionsViewModelTest {
         assertEquals(listOf("Morning walk", "Warm water"), menu.sets[0].members.map { it.english })
         assertEquals(listOf("Main", "Support"), menu.sets[0].members.map { roleLabel(it.role) })
         assertEquals("Balances", roleLabel(menu.sets[1].members[0].role))
+        // Dependencies and the purity line come per set; each dependency goes to the member it names.
+        assertEquals(listOf("a dry morning"), menu.sets[0].members[0].dependencies.map { it.needs })
+        assertEquals(emptyList<Dependency>(), menu.sets[0].members[1].dependencies)
+        assertEquals("Nothing in this set is known to push a dosha up.", menu.sets[0].purityText)
     }
 
     @Test
@@ -158,10 +162,11 @@ private const val TWO_SETS = """
          {"id":"m1","english":"Morning walk","role":"anchor",
           "step_text":"Ten minutes, unhurried.",
           "note":"Moves the morning's heaviness.",
-          "sources":[{"text":"Charaka Samhita","verse":"1.2.3","checked_against":"ours"}],
-          "dependencies":{"needs":"a dry morning","note":"not in the rains"},
-          "purity_text":"Nothing in this set is known to push a dosha up."},
-         {"id":"m2","english":"Warm water","role":"support"}]}
+          "sources":[{"text":"Charaka Samhita","verse":"1.2.3","checked_against":"ours"}]
+          },
+         {"id":"m2","english":"Warm water","role":"support"}],
+        "dependencies":[{"of":"m1","needs":"a dry morning","note":"not in the rains"}],
+        "purity_text":"Nothing in this set is known to push a dosha up."}
      ],
      "input_report":{"missing":[]}}
 """

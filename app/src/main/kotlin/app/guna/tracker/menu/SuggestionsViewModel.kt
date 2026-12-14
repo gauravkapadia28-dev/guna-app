@@ -47,12 +47,11 @@ data class Member(
     val note: String?,
     val sources: List<Source>,
     val dependencies: List<Dependency>,
-    val purityText: String?,
     val watchDays: Int?,
 )
 
-/** One option set, in the slot the engine drew it for. */
-data class MenuSet(val slot: Int, val members: List<Member>)
+/** One option set, in the slot the engine drew it for, with its purity line. */
+data class MenuSet(val slot: Int, val members: List<Member>, val purityText: String? = null)
 
 /** Today's menu: the state line, the sets in slot order, and the input report's gaps. */
 data class Menu(val stateText: String?, val sets: List<MenuSet>, val missing: List<String>)
@@ -72,13 +71,16 @@ fun parseMenu(result: JsonElement): Menu? {
 
 private fun parseSet(element: JsonElement): MenuSet? {
     val set = element as? JsonObject ?: return null
+    // The engine lists a set's dependencies once, each naming the member it belongs to (`of`).
+    val byMember = parseDependencies(set["dependencies"])
     return MenuSet(
         slot = set.int("slot") ?: 0,
-        members = (set["members"] as? JsonArray).orEmpty().mapNotNull(::parseMember),
+        members = (set["members"] as? JsonArray).orEmpty().mapNotNull { parseMember(it, byMember) },
+        purityText = set.string("purity_text"),
     )
 }
 
-private fun parseMember(element: JsonElement): Member? {
+private fun parseMember(element: JsonElement, dependencies: Map<String, List<Dependency>>): Member? {
     val member = element as? JsonObject ?: return null
     val id = member.string("id") ?: member.string("measure_id") ?: return null
     val english = member.string("english") ?: return null
@@ -89,8 +91,7 @@ private fun parseMember(element: JsonElement): Member? {
         stepText = member.string("step_text"),
         note = member.string("note"),
         sources = parseSources(member["sources"]),
-        dependencies = parseDependencies(member["dependencies"]),
-        purityText = member.string("purity_text"),
+        dependencies = dependencies[id].orEmpty(),
         watchDays = member.int("watch_days"),
     )
 }
@@ -107,17 +108,13 @@ private fun parseSources(element: JsonElement?): List<Source> =
         }
     }
 
-private fun parseDependencies(element: JsonElement?): List<Dependency> {
-    val items = when (element) {
-        is JsonArray -> element
-        is JsonObject -> listOf(element)
-        else -> return emptyList()
-    }
-    return items.mapNotNull { item ->
+private fun parseDependencies(element: JsonElement?): Map<String, List<Dependency>> =
+    (element as? JsonArray).orEmpty().mapNotNull { item ->
         val dependency = item as? JsonObject ?: return@mapNotNull null
-        dependency.string("needs")?.let { Dependency(it, dependency.string("note")) }
-    }
-}
+        val of = dependency.string("of") ?: return@mapNotNull null
+        val needs = dependency.string("needs") ?: return@mapNotNull null
+        of to Dependency(needs, dependency.string("note"))
+    }.groupBy({ it.first }, { it.second })
 
 private fun missingSignals(element: JsonElement?): List<String> =
     ((element as? JsonObject)?.get("missing") as? JsonArray).orEmpty().mapNotNull(::signalName)

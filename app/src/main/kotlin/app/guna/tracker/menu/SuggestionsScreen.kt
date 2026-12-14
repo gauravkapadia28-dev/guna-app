@@ -94,6 +94,7 @@ private fun SetCard(set: MenuSet, logged: Map<String, String>, log: (String, Str
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             set.members.forEach { member -> MemberBlock(member, logged[member.id], log) }
+            set.purityText?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
@@ -118,7 +119,6 @@ private fun MemberBlock(member: Member, logged: String?, log: (String, String) -
         member.dependencies.forEach {
             Text(needsLine(it), style = MaterialTheme.typography.bodySmall)
         }
-        member.purityText?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         member.watchDays?.let { Text(watchLine(it), style = MaterialTheme.typography.bodySmall) }
         if (logged == null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
