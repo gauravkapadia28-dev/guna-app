@@ -16,11 +16,11 @@ HARD_STOP = 10.0
 PRE_CALL_MARGIN = 0.25  # refuse a new call once spend is within this of the stop
 
 QUANT_OK = ["fp8", "bf16", "fp16", "fp32"]  # no 4-bit, no unknown
-FLASH_CAP = {"prompt": 0.15, "completion": 0.60}  # DeepSeek V4.1 Flash off-peak, $/M
+FLASH_CAP = {"prompt": 0.15, "completion": 0.60}  # DeepSeek V4.1 Flash 1214 list price, $/M
 PRO_CAP = {"prompt": 1.05, "completion": 2.10}  # fp8 V4 Pro endpoints: $0.88-1.04 / $1.75-2.08
 
 MODELS = {
-    "builder": ("deepseek/deepseek-v4.1-flash", FLASH_CAP, "high"),
+    "builder": ("deepseek/deepseek-v4.1-flash-1214", FLASH_CAP, "high"),
     "builder_pro": ("deepseek/deepseek-v4-pro", PRO_CAP, "high"),
     "reviewer_a": ("z-ai/glm-5.3-flash", FLASH_CAP, "medium"),
     "reviewer_b": ("anthropic/claude-haiku-5.5", FLASH_CAP, "medium"),

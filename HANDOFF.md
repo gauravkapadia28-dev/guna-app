@@ -8,7 +8,7 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
 
 ## Budget and rules (unchanged)
 - Hard stop at $10 total OpenRouter spend (build + final review). Spent so far: about $2.95 over 195 calls. Check after every run.
-- Models: builder deepseek/deepseek-v4.1-flash; builder_pro deepseek/deepseek-v4-pro; reviewer_a z-ai/glm-5.3-flash; reviewer_b anthropic/claude-haiku-5.5; judge deepseek/deepseek-v4-pro. ZDR was dropped by Gaurav; exclude 4-bit quantised providers; cap max_price.
+- Models: builder deepseek/deepseek-v4.1-flash-1214 (switched 14 Dec at Gaurav's request); builder_pro deepseek/deepseek-v4-pro; reviewer_a z-ai/glm-5.3-flash; reviewer_b anthropic/claude-haiku-5.5; judge deepseek/deepseek-v4-pro. ZDR was dropped by Gaurav; exclude 4-bit quantised providers; cap max_price.
 - Send models only code, docs and synthetic data; never personal/ or *.personal.*, no real user, health or watch data. Nothing personal in the repo, issues, PRs or commits.
 - Never touch signing, release workflows or tags. GitHub is REST only (`gh api`). Push with `git -c push.negotiate=true push -u origin <branch>`. Commit messages `#<issue>: <summary>` plus the attribution lines the session gives. GitHub comments end with the Claude Code footer.
 - When continuing a cherry-pick or rebase, use `GIT_EDITOR=true git -c core.commentChar=';' ... --continue`, or git strips the `#<issue>:` subject line as a comment.

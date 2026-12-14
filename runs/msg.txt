@@ -1,6 +1,6 @@
-#333: Engine: entry_ref target kinds (ref_kinds) and a date field type
+#340: App: hunch entry and hunch results screen
 
-Written by Claude (Opus) ahead of the queue; ruff and the full engine suite pass locally.
+Sonnet sub-agent; written on claude/sonnet-340 on top of #339, reviewed by Claude (Opus): payload matches the hunch kind; answer offered only after check_by, only on open (hard rule 3).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_013zovQYGAXzzwS1UHaRgYnX
+Claude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH

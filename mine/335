@@ -1,1 +1,1 @@
-Sonnet sub-agent; reviewed by Claude (Opus).
+Sonnet sub-agent; written on claude/sonnet-335, reviewed by Claude (Opus): entry starts only with him (detail button or add list); ratings optional and absent rather than 0; save needs Mind or Body; elapsed time counts from each entry's start, matching the engine's elapsed_minutes (Opus changed it from the middle of a 30-minute window).

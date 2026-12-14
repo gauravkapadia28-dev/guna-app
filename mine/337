@@ -1,1 +1,1 @@
-Sonnet sub-agent; reviewed by Claude (Opus).
+Sonnet sub-agent; written on claude/sonnet-337, reviewed by Claude (Opus): same-item and ±25% amount rules as specified; units that differ read as unknown; only confirmed, live, earlier exposures; drafts excluded; stomach 'unknown' when neither logged nor inferable; read-only, no recommendation fields.

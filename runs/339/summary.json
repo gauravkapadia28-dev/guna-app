@@ -1,0 +1,73 @@
+{
+ "issue": 339,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n..............................                                           [100%]\n3630 passed in 192.05s (0:03:12)\n",
+ "pr": 400,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "data/kinds/entry_kinds.json",
+  "engine/docs/bridge.md",
+  "engine/docs/hunches.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/hunches.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_hunches.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "fail",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/tests/test_entry_kinds.py",
+     "problem": "The issue requires a test keeping data/kinds/entry_kinds.json and engine/src/guna_engine/data/entry_kinds.json identical. The diff adds the two copies but no test compares them; test_entry_kinds.py only loads the data/ copy. Missing acceptance criterion / missing test."
+    }
+   ],
+   "hard_rule_concerns": [
+    "None found: no networking, no notifications (hunches.results is read-only and documented as notifying nothing), synthetic test data only, versions never rewritten, ADR-003 unknown-not-zero handling is respected."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+     "problem": "Adds hunch and hunch_outcome to KINDS_WITHOUT_TILE. This Kotlin change is not in the issue's file list. It is a reasonable way to keep tiles off screens that don't exist yet, but it should be called out in the PR and checked against the HomeViewModel tests."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/hunches.py",
+     "problem": "When there is no phase_rating before the hunch, a window that has ended with ratings in it is reported as unknown, not did_not_happen. The issue's literal rule concludes 'didn't happen' whenever the window ended, ratings lie in it and no change point does. The deviation is documented in hunches.md as a choice (ADR-003), but it departs from the spec text and should be confirmed with the issue owner."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Missing test that keeps data/kinds/entry_kinds.json and engine/src/guna_engine/data/entry_kinds.json identical, as explicitly required by the issue specification. No test loads both files and compares them."
+   ],
+   "required_fixes": [
+    "Add a test (e.g., in engine/tests/test_entry_kinds.py) that loads both entry_kinds.json files and asserts they are identical."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "fail: [major] The issue requires a test keeping data/kinds/entry_kinds.json and engine/src/guna_engine/data/entry_kinds.json identical. The diff adds the two copies but no te",
+  "reviewer_b": "pass: ",
+  "judge": "reject: Add a test (e.g., in engine/tests/test_entry_kinds.py) that loads both entry_kinds.json files and asserts they are identical."
+ },
+ "outcome": "merged",
+ "spend": 3.043
+}

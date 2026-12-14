@@ -1800,8 +1800,62 @@
    "cost": 0.0101132304,
    "in": 46586,
    "out": 8716
+  },
+  {
+   "t": "2026-12-14T19:06:26Z",
+   "tag": "#334:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00665495,
+   "in": 43963,
+   "out": 121
+  },
+  {
+   "t": "2026-12-14T19:06:28Z",
+   "tag": "#334:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0069528,
+   "in": 68838,
+   "out": 138
+  },
+  {
+   "t": "2026-12-14T19:06:43Z",
+   "tag": "#334:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.010229814119,
+   "in": 46299,
+   "out": 433
+  },
+  {
+   "t": "2026-12-14T19:16:12Z",
+   "tag": "#339:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00552975,
+   "in": 40875,
+   "out": 432
+  },
+  {
+   "t": "2026-12-14T19:16:25Z",
+   "tag": "#339:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0074807,
+   "in": 59722,
+   "out": 3017
+  },
+  {
+   "t": "2026-12-14T19:17:04Z",
+   "tag": "#339:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.011635497363,
+   "in": 42869,
+   "out": 1740
   }
  ],
- "sum_cost": 2.870124,
- "key_delta": 3.002306
+ "sum_cost": 2.918608,
+ "key_delta": 3.042955
 }

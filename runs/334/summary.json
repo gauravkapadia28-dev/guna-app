@@ -1,0 +1,82 @@
+{
+ "issue": 334,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "data/schemas/entry_kinds.schema.json",
+  "engine/src/guna_engine/effect_checks.py",
+  "engine/tests/test_effect_checks.py",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/src/guna_engine/store/__init__.py",
+  "engine/src/guna_engine/store/common.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_kinds.py",
+  "engine/tests/test_ref_kinds_and_dates.py",
+  "engine/tests/test_store.py",
+  "engine/tests/test_data_contract.py",
+  "engine/src/guna_engine/exposures.py",
+  "engine/src/guna_engine/store/schema.py",
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/effect_checks.py",
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/effect_checks.py",
+  "engine/tests/test_effect_checks.py",
+  "data/schemas/entry_kinds.schema.json"
+ ],
+ "size": "S",
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n.....                                                                    [100%]\n3605 passed in 179.24s (0:02:59)\n",
+ "changed": [
+  "data/kinds/entry_kinds.json",
+  "data/schemas/entry_kinds.schema.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/effect_checks.py",
+  "engine/tests/test_effect_checks.py",
+  "engine/tests/test_entry_kinds.py"
+ ],
+ "pr": 399,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_effect_checks.py",
+     "problem": "The 'check before exposure' and 'part_of_day' criteria are covered, but no test asserts the within_30min-vs-exact mixed case or the negative-zero boundary; acceptable for size S."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "outcome": "merged",
+ "spend": 3.0136
+}

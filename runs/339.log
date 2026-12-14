@@ -1,0 +1,17 @@
+{
+ "issue": 339,
+ "outcome": "waiting for Claude",
+ "pr": 400,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "fail: [major] The issue requires a test keeping data/kinds/entry_kinds.json and engine/src/guna_engine/data/entry_kinds.json identical. The diff adds the two copies but no te",
+  "reviewer_b": "pass: ",
+  "judge": "reject: Add a test (e.g., in engine/tests/test_entry_kinds.py) that loads both entry_kinds.json files and asserts they are identical."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 3.043
+}
