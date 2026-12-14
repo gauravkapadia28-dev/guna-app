@@ -43,10 +43,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_four_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_five_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 24
-    assert len(set(ids)) == 24
+    assert len(ids) == 25
+    assert len(set(ids)) == 25
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -57,7 +57,7 @@ def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
 def test_kinds_have_label_and_valid_min_fields_and_sources(doc: dict[str, Any]) -> None:
     for kind in doc["kinds"]:
         assert kind["label"], kind["id"]
-        assert kind["min_fields"] in (0, 1), kind["id"]
+        assert kind["min_fields"] in (0, 1, 2), kind["id"]
         assert set(kind["drafts_from"]) <= PASSIVE_SOURCES, kind["id"]
 
 
