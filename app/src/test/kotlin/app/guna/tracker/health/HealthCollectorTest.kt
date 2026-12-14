@@ -50,6 +50,67 @@ class HealthCollectorTest {
     }
 
     @Test
+    fun wakeBoutsAreAwakeRunsWithSleepOnBothSides() {
+        val bout = Instant.parse("2026-01-02T02:00:00Z") to Instant.parse("2026-01-02T02:15:00Z")
+        val record = listOf(
+            HcStage(Instant.parse("2026-01-01T23:00:00Z"), false),
+            HcStage(Instant.parse("2026-01-02T02:00:00Z"), true),
+            HcStage(Instant.parse("2026-01-02T02:10:00Z"), true),
+            HcStage(Instant.parse("2026-01-02T02:15:00Z"), false),
+            // Trailing awake: no sleep stage after it, so it is not inside.
+            HcStage(Instant.parse("2026-01-02T06:00:00Z"), true),
+        )
+
+        assertEquals(listOf(bout), wakeBouts(record))
+        assertNull(wakeBouts(emptyList()))
+        assertNull(wakeBouts(stages(true, true)))
+        assertEquals(emptyList<Pair<Instant, Instant>>(), wakeBouts(stages(false, false)))
+    }
+
+    @Test
+    fun sleepDraftCarriesWakeBoutsInTheIntervalListShape() {
+        val record = HcRecord.Sleep(
+            "r1",
+            modified,
+            start,
+            end,
+            listOf(
+                HcStage(Instant.parse("2026-01-02T01:00:00Z"), false),
+                HcStage(Instant.parse("2026-01-02T02:00:00Z"), true),
+                HcStage(Instant.parse("2026-01-02T02:10:00Z"), true),
+                HcStage(Instant.parse("2026-01-02T02:15:00Z"), false),
+            ),
+        )
+        val written = args(Signal.SLEEP, record)
+
+        assertEquals(
+            json(
+                """{"kind":"sleep","payload":{"awakenings":1,"wake_bouts":[""" +
+                    """{"start":"2026-01-02T02:00:00Z","end":"2026-01-02T02:15:00Z",""" +
+                    """"from":"health_connect"}]},"occurred":{"start":"2026-01-02T01:00:00Z",""" +
+                    """"end":"2026-01-02T08:00:00Z","tz":"UTC"},"external_ref":"hc:sleep:r1",""" +
+                    """"modified_at":"2026-01-02T09:00:00Z","source":"draft"}""",
+            ),
+            written,
+        )
+    }
+
+    @Test
+    fun sleepWithoutAnAsleepStageOrWithNoInsideRunHasNoBouts() {
+        val awakeOnly = args(
+            Signal.SLEEP,
+            HcRecord.Sleep("r1", modified, start, end, stages(true, true)),
+        )
+        val noRun = args(
+            Signal.SLEEP,
+            HcRecord.Sleep("r2", modified, start, end, stages(false, false)),
+        )
+
+        assertEquals(json("{}"), awakeOnly["payload"])
+        assertEquals(json("""{"awakenings":0,"wake_bouts":[]}"""), noRun["payload"])
+    }
+
+    @Test
     fun exerciseCarriesItsTypeAndAPlaceholderIntensity() {
         val written = args(Signal.EXERCISE, HcRecord.Exercise("r1", modified, start, end, ExerciseType.OTHER))
 

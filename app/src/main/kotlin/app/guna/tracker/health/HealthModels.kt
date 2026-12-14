@@ -3,6 +3,7 @@ package app.guna.tracker.health
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -106,6 +107,7 @@ data class PassiveWrite(val externalRef: String, val args: JsonObject)
 
 private const val BUCKET_SECONDS = 900L
 private const val MAX_AWAKENINGS = 20
+private const val MAX_WAKE_BOUTS = 40
 
 /**
  * Awake spells with sleep on both sides, or null when the stages can't say: unknown, not zero
@@ -116,6 +118,34 @@ fun awakenings(stages: List<HcStage>): Int? {
     if (false !in known) return null
     val inside = known.subList(known.indexOf(false), known.lastIndexOf(false) + 1)
     return inside.zipWithNext().count { (before, after) -> !before && after }.coerceAtMost(MAX_AWAKENINGS)
+}
+
+/**
+ * Awake runs with a sleep stage before and after, as (start, end) pairs, or null when the
+ * stages can't say: unknown, not zero (ADR-003 section 3, ADR-009 section 3).
+ *
+ * Adjacent awake stages merge into one run, which ends at the next stage's start. Returns an
+ * empty list when the stages are known and no run is inside; at most [MAX_WAKE_BOUTS] runs.
+ */
+fun wakeBouts(stages: List<HcStage>): List<Pair<Instant, Instant>>? {
+    val known = stages.sortedBy { it.start }.filter { it.awake != null }
+    val firstAsleep = known.indexOfFirst { it.awake == false }
+    if (firstAsleep < 0) return null
+    val inside = known.subList(firstAsleep, known.indexOfLast { it.awake == false } + 1)
+    val bouts = mutableListOf<Pair<Instant, Instant>>()
+    var i = 0
+    while (i < inside.size) {
+        if (inside[i].awake == true) {
+            var last = i
+            while (last + 1 < inside.size && inside[last + 1].awake == true) last++
+            // The run is inside, so the stage after it is asleep and ends it.
+            bouts += inside[i].start to inside[last + 1].start
+            i = last + 1
+        } else {
+            i++
+        }
+    }
+    return bouts.take(MAX_WAKE_BOUTS)
 }
 
 /** The writes one record turns into; [signal] must match the record's type. */
@@ -157,7 +187,25 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
         is HcRecord.Sleep -> listOf(
             write(
                 ref, record.start, record.end,
-                buildJsonObject { awakenings(record.stages)?.let { put("awakenings", it) } },
+                buildJsonObject {
+                    awakenings(record.stages)?.let { put("awakenings", it) }
+                    wakeBouts(record.stages)?.let { bouts ->
+                        put(
+                            "wake_bouts",
+                            buildJsonArray {
+                                for ((start, end) in bouts) {
+                                    add(
+                                        buildJsonObject {
+                                            put("start", start.toString())
+                                            put("end", end.toString())
+                                            put("from", "health_connect")
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    }
+                },
             ),
         )
         is HcRecord.Exercise -> listOf(
