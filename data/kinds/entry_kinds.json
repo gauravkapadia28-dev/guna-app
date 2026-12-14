@@ -972,6 +972,66 @@
         "holds"
       ],
       "span_amount_field": null
+    },
+    {
+      "id": "hunch",
+      "label": "A hunch",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "target",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "phase_turn_down",
+            "phase_turn_up",
+            "other_sign"
+          ],
+          "help": "What you expect."
+        },
+        {
+          "name": "confidence",
+          "type": "int",
+          "required": true,
+          "min": 0,
+          "max": 100,
+          "help": "How sure you are that it happens by the check date."
+        },
+        {
+          "name": "check_by",
+          "type": "date",
+          "required": true,
+          "min_days_after": 1,
+          "max_days_after": 60
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "hunch_outcome",
+      "label": "How a hunch turned out",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "hunch",
+          "type": "entry_ref",
+          "required": true,
+          "ref_kinds": [
+            "hunch"
+          ]
+        },
+        {
+          "name": "happened",
+          "type": "bool",
+          "required": true
+        }
+      ]
     }
   ]
 }
