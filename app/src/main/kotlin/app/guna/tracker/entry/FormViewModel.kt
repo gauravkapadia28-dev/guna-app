@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -102,6 +103,17 @@ class FormViewModel(
                 engineErrors = emptyMap(),
                 error = null,
             )
+        }
+    }
+
+    /** Marks the dose as not taken (or taken again); either way the skip reason is cleared. */
+    fun setNotTaken(notTaken: Boolean) {
+        change("taken") { input ->
+            val marked = input
+                .withValue("taken", if (notTaken) JsonPrimitive(false) else null)
+                .withValue("skip_reason", null)
+            // A skip records no amount, so the pre-filled dose does not tag along.
+            if (notTaken) marked.withText("amount", "").withText("unit", "") else marked
         }
     }
 

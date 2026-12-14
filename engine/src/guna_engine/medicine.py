@@ -5,7 +5,8 @@ so its effects are not misread as changes in state (CLAUDE.md hard rule 5). Noth
 here suggests, flags or scores a change to any medicine (gate G3).
 
 Only logged doses count. The profile's usual doses are never assumed taken, so a medicine
-with nothing logged is unknown, never zero (ADR-003).
+with nothing logged is unknown, never zero (ADR-003). A dose logged as not taken (``taken``
+false) counts as a logged zero for its slot, so a skip is recorded, not read as missing.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
 """
@@ -88,7 +89,13 @@ def _shape(elapsed: timedelta, onset: timedelta, peak: timedelta, duration: time
 
 
 def _relative_amount(payload: Mapping[str, Any], medicine: Mapping[str, Any]) -> float:
-    """The logged amount over the profile's first dose; 1.0 when they can't be compared."""
+    """The logged amount over the profile's first dose; 1.0 when they can't be compared.
+
+    A dose logged as not taken counts 0, so the slot reads ``zero`` rather than
+    ``not_logged``: a skip is something he logged (ADR-003).
+    """
+    if payload.get("taken") is False:
+        return 0.0
     doses = medicine.get("doses") or []
     amount = payload.get("amount")
     if amount is None or not doses or payload.get("unit") != doses[0]["unit"]:

@@ -157,3 +157,20 @@ def test_substance_stomach_field(doc: dict[str, Any]) -> None:
     stomach = next(f for f in kind["fields"] if f["name"] == "stomach")
     assert (stomach["type"], stomach["required"]) == ("enum", False)
     assert stomach["values"] == ["empty", "light", "full"]
+
+
+def test_medicine_dose_skip_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "medicine_dose")
+    fields = {f["name"]: f for f in kind["fields"]}
+    taken = fields["taken"]
+    assert (taken["type"], taken["required"]) == ("bool", False)
+    skip = fields["skip_reason"]
+    assert (skip["type"], skip["required"]) == ("enum", False)
+    assert skip["values"] == [
+        "planned_break",
+        "around_substance",
+        "forgot",
+        "ran_out",
+        "side_effects",
+        "other",
+    ]

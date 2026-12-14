@@ -112,6 +112,30 @@ def test_relative_amount(store: Store, payload: dict[str, Any], level: float) ->
     assert exposure(store, "med-a", T0 + 180 * MINUTE).level == level
 
 
+def test_a_skipped_dose_is_a_logged_zero(store: Store) -> None:
+    medicine(store)
+    dose(store, taken=False)
+    assert exposure(store, "med-a", T0 + 180 * MINUTE) == Exposure("med-a", 0.0, "zero")
+
+
+def test_a_skipped_dose_keeps_its_reason_out_of_the_level(store: Store) -> None:
+    medicine(store)
+    dose(store, taken=False, skip_reason="forgot")
+    assert exposure(store, "med-a", T0 + 180 * MINUTE).status == "zero"
+
+
+def test_a_taken_dose_is_unaffected_by_the_new_fields(store: Store) -> None:
+    medicine(store)
+    dose(store, taken=True)
+    assert exposure(store, "med-a", T0 + 180 * MINUTE).level == 1.0
+
+
+def test_an_amount_of_zero_is_a_logged_zero(store: Store) -> None:
+    medicine(store)
+    dose(store, amount=0, unit="mg")
+    assert exposure(store, "med-a", T0 + 180 * MINUTE) == Exposure("med-a", 0.0, "zero")
+
+
 def test_profile_without_doses_counts_one(store: Store) -> None:
     medicine(store, doses=[])
     dose(store, amount=5, unit="mg")
