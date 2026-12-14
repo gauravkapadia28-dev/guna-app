@@ -78,6 +78,13 @@
           "name": "nap",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "wake_bouts",
+          "type": "interval_list",
+          "required": false,
+          "max_items": 40,
+          "help": "Times you were awake during this sleep."
         }
       ]
     },

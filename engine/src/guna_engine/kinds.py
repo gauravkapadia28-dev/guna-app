@@ -11,12 +11,18 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Mapping
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import cache
 from importlib import resources
 from typing import Any
 
 MAX_STRING = 2000
+
+#: Where a wake bout came from (ADR-009 §3).
+BOUT_SOURCES = ("phone", "health_connect", "manual")
+#: The default most items of an ``interval_list`` field.
+MAX_INTERVALS = 40
+_INTERVAL_KEYS = frozenset({"start", "end", "from"})
 
 #: Kinds measured by the phone that are not in the catalogue and are not validated.
 #: Collector issues add theirs here.
@@ -91,8 +97,53 @@ def _check_field(spec: Mapping[str, Any], value: Any) -> None:
     elif kind == "string_list":
         if not isinstance(value, list) or not value or not all(_is_text(v) for v in value):
             raise PayloadError(name, f"{name} must be a non-empty list of text")
+    elif kind == "interval_list":
+        _check_intervals(name, value, spec.get("max_items", MAX_INTERVALS))
     else:
         raise PayloadError(name, f"{name} has an unknown field type {kind!r}")
+
+
+def parse_utc(value: Any) -> datetime | None:
+    """An ISO-8601 UTC time ending in ``Z`` as an aware datetime, or ``None`` if it isn't one."""
+    if not isinstance(value, str) or not value.endswith("Z"):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value[:-1])
+    except ValueError:
+        return None
+    if parsed.tzinfo is not None:
+        return None
+    return parsed.replace(tzinfo=UTC)
+
+
+def _check_intervals(name: str, value: Any, max_items: int) -> None:
+    """An ``interval_list``: sorted, non-overlapping ``{start, end, from}`` items (ADR-009 §3)."""
+    if not isinstance(value, list):
+        raise PayloadError(name, f"{name} must be a list of intervals")
+    if len(value) > max_items:
+        raise PayloadError(name, f"{name} holds at most {max_items} intervals")
+    previous_end: datetime | None = None
+    for item in value:
+        if not isinstance(item, dict) or set(item) != _INTERVAL_KEYS:
+            raise PayloadError(name, f"each {name} item has exactly start, end and from")
+        start, end = parse_utc(item["start"]), parse_utc(item["end"])
+        if start is None or end is None:
+            raise PayloadError(name, f"{name} times are ISO-8601 UTC ending in Z")
+        if not start < end:
+            raise PayloadError(name, f"each {name} item ends after it starts")
+        if item["from"] not in BOUT_SOURCES:
+            raise PayloadError(name, f"{name} from must be one of {list(BOUT_SOURCES)}")
+        if previous_end is not None and start < previous_end:
+            raise PayloadError(name, f"{name} must be sorted by start and must not overlap")
+        previous_end = end
+
+
+def interval_fields(kind: str) -> list[str]:
+    """Names of ``kind``'s ``interval_list`` fields."""
+    spec = _catalogue().get(kind)
+    if spec is None:
+        return []
+    return [f["name"] for f in spec["fields"] if f["type"] == "interval_list"]
 
 
 def validate(kind: str, payload: dict[str, Any]) -> None:
