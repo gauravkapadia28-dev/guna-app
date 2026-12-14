@@ -67,7 +67,7 @@ Never spannable, because a safety gate or the phase model reads them, or because
 
 ### 5. How estimators read a span
 
-A new standard-library module, `guna_engine.spans`, is the only reader. It returns **day values**, never events:
+`StoreView.current()` leaves out `day_span` entries unless it is called with `include_spans=True`, so no existing reader ever sees a span as an event. A new standard-library module, `guna_engine.spans`, is the only general reader (with coverage and the calendar). It returns **day values**, never events:
 
 - `holds` day: `{"date", "kind", "fields": {...}, "basis": "span", "entry_id", "version"}`.
 - `typical` day: `{"date", "kind", "p_on", "low", "high", "basis": "span", ...}`. `p_on` is `1 - days_off / n_days` when `days_off` is known, else unknown (`null`). `low`/`high` are null when not given.
