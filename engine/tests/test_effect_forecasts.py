@@ -10,6 +10,7 @@ import random
 import statistics
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -420,6 +421,32 @@ def test_the_runner_forecasts_scores_fits_and_writes_shadow_states(
     rows = [r for r in rotation.summary(store, clock.now) if r["target"].startswith("effect.")]
     assert {r["method"] for r in rows} == {"effect_baseline", "felt_fade"}
     assert all(r["scored_prospective"] == 16 for r in rows)
+    # Effect forecasts are made per check, so no row says backtests are pending.
+    assert all(r["input_report"]["missing"] == [] for r in rows)
+    reasons = {
+        s.method: s.reason
+        for s in store.latest_method_states("effect.mind.at_check")
+        if s.method == "effect_baseline"
+    }
+    assert reasons["effect_baseline"].startswith("reference for effect checks")
+
+
+def test_promotion_on_an_effect_target_names_effect_baseline() -> None:
+    days = [datetime(2030, 1, 1, tzinfo=UTC) + timedelta(hours=i) for i in range(40)]
+    own = {(d, "prospective"): -1.0 - 0.01 * (i % 5) for i, d in enumerate(days)}
+    ref = {(d, "prospective"): -2.0 - 0.02 * (i % 3) for i, d in enumerate(days)}
+    current = SimpleNamespace(state="shadow", reason="new", computed_at=days[0])
+    state, reason = rotation._decide_state(
+        "felt_fade",
+        "1",
+        current,
+        {("felt_fade", "1"): own},
+        ref,
+        {},
+        days[-1],
+        "effect.mind.at_check",
+    )
+    assert state == "active" and "effect_baseline" in reason and "climatology" not in reason
 
 
 def test_felt_fade_is_promoted_against_effect_baseline_after_30_scores(

@@ -179,8 +179,9 @@ def _decide_state(
 ) -> tuple[str, str]:
     if name in BASELINES:
         return "active", "baseline: always active"
+    ref = EFFECT_REFERENCE if is_effect(target) else REFERENCE
     if is_effect(target) and name == EFFECT_REFERENCE:
-        return "shadow", current.reason if current else "new method or version: starts in shadow"
+        return "shadow", "reference for effect checks: stays in shadow as the yardstick"
     if current is None:
         return "shadow", "new method or version: starts in shadow"
     own = series.get((name, version), {})
@@ -189,7 +190,7 @@ def _decide_state(
         test = paired_test(mine, theirs)
         if count >= MIN_SCORED and test.n >= 2 and test.confidence >= CONFIDENCE:
             return "active", (
-                f"promoted: beat climatology on {test.n} days (p={_fmt_p(test.confidence)})"
+                f"promoted: beat {ref} on {test.n} days (p={_fmt_p(test.confidence)})"
             )
         return "shadow", current.reason
     if current.state == "active":
@@ -197,7 +198,7 @@ def _decide_state(
         test = paired_test(theirs, mine)
         if test.n >= MIN_SCORED and test.confidence >= CONFIDENCE:
             return "retired", (
-                f"retired: below climatology on {test.n} days (p={_fmt_p(test.confidence)})"
+                f"retired: below {ref} on {test.n} days (p={_fmt_p(test.confidence)})"
             )
         history = (
             _weight_history(active_weights, name, RETIRE_DAYS) if name in active_weights else []
@@ -212,7 +213,7 @@ def _decide_state(
         test = paired_test(since, _prospective(reference))
         if test.n >= MIN_RECHECK_PAIRS and test.mean_diff > 0:
             return "shadow", (
-                f"back in shadow: beat climatology on its {test.n} weekly forecasts since retiring"
+                f"back in shadow: beat {ref} on its {test.n} weekly forecasts since retiring"
             )
         return "retired", current.reason
     return "shadow", f"unknown state {current.state!r}: back to shadow"
@@ -351,6 +352,7 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
                 if state is not None
                 and state.state == "shadow"
                 and method not in BASELINES
+                and not is_effect(tgt.id)  # effect forecasts are made per check: none to replay
                 and scored_backtest < MAX_BACKTEST
                 and registered.get(method) == version
                 else 0
