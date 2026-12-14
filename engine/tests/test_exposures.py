@@ -1,10 +1,11 @@
 """Per-item daily exposures (#169). Synthetic data only."""
 
 from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
-from guna_engine.exposures import alcohol_grams, exposures
+from guna_engine.exposures import FED, alcohol_grams, exposures, stomach_reading
 from guna_engine.habituation import start_change
 from guna_engine.option_sets import build_set, offer
 from guna_engine.store import Store
@@ -35,6 +36,10 @@ def log(store, measure_id, status="done", at=T0 + HOUR, **extra):
 def eat(store, *items, portion="usual", at=T0 + 4 * HOUR):
     payload = {"items": list(items), "portion": portion}
     return store.record("food", payload, at, "exact", "manual", "UTC")
+
+
+def substance(store, name="caffeine", at=T0 + HOUR, **extra):
+    return store.record("substance", {"substance": name, **extra}, at, "exact", "manual", "UTC")
 
 
 def rows(store, **kw):
@@ -217,3 +222,67 @@ def test_cannabis_entry_becomes_a_row(store):
     )
     (row,) = rows(store)
     assert (row.kind, row.item_id) == ("substance", "cannabis")
+
+
+def test_logged_stomach_wins_over_food(store):
+    eat(store, "rice", portion="large", at=T0)
+    substance(store, "caffeine", at=T0 + HOUR, stomach="empty")
+    (row,) = [r for r in rows(store) if r.kind == "substance"]
+    assert row.stomach == "empty"
+    assert row.stomach_inferred is False
+
+
+def test_stomach_inferred_from_a_large_meal(store):
+    eat(store, "rice", portion="large", at=T0)
+    substance(store, "caffeine", at=T0 + HOUR)
+    (row,) = [r for r in rows(store) if r.kind == "substance"]
+    assert row.stomach == "full"
+    assert row.stomach_inferred is True
+
+
+def test_stomach_inferred_from_a_small_meal(store):
+    eat(store, "fruit", portion="small", at=T0)
+    substance(store, "caffeine", at=T0 + HOUR)
+    (row,) = [r for r in rows(store) if r.kind == "substance"]
+    assert row.stomach == "light"
+
+
+def test_stomach_unknown_without_food(store):
+    substance(store, "caffeine")
+    (row,) = [r for r in rows(store) if r.kind == "substance"]
+    assert row.stomach is None
+    assert row.stomach_inferred is False
+
+
+def test_food_outside_the_three_hour_window_is_ignored(store):
+    eat(store, "rice", portion="large", at=T0 - timedelta(hours=4))
+    substance(store, "caffeine", at=T0)
+    (row,) = [r for r in rows(store) if r.kind == "substance"]
+    assert row.stomach is None
+
+
+def test_stomach_reading_window_and_unknown():
+    assert stomach_reading(T0, []) == (None, False)
+    late = SimpleNamespace(occurred_start=T0 - timedelta(hours=4), payload={"portion": "large"})
+    assert stomach_reading(T0, [late]) == (None, False)
+    near = SimpleNamespace(occurred_start=T0 - timedelta(hours=1), payload={"portion": "large"})
+    assert stomach_reading(T0, [near]) == ("full", True)
+
+
+def test_stomach_reading_fed_without_a_size():
+    food = [SimpleNamespace(occurred_start=T0 - timedelta(hours=1), payload={"items": ["rice"]})]
+    assert stomach_reading(T0, food) == (FED, True)
+
+
+def test_inferred_stomach_is_reported(store):
+    eat(store, "rice", portion="large", at=T0)
+    substance(store, "caffeine", at=T0 + HOUR)
+    report = exposures(store, T0, END).input_report
+    assert any(u.signal == "stomach" for u in report.used)
+    assert all(m.signal != "stomach" for m in report.missing)
+
+
+def test_unknown_stomach_is_reported(store):
+    substance(store, "caffeine")
+    report = exposures(store, T0, END).input_report
+    assert any(m.signal == "stomach" for m in report.missing)

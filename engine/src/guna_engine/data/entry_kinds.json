@@ -377,6 +377,17 @@
           ]
         },
         {
+          "name": "stomach",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "empty",
+            "light",
+            "full"
+          ],
+          "help": "How full the stomach was when it was taken"
+        },
+        {
           "name": "amount",
           "type": "number",
           "required": false,

@@ -86,12 +86,15 @@ class FormTest {
         ).map { it.name }
 
         assertEquals(
-            listOf("substance", "amount", "unit", "volume_ml", "abv_percent"),
+            listOf("substance", "stomach", "amount", "unit", "volume_ml", "abv_percent"),
             names("alcohol"),
         )
-        assertEquals(listOf("substance", "amount", "unit", "form", "share"), names("cannabis"))
-        assertEquals(listOf("substance", "amount", "unit"), names("caffeine"))
-        assertEquals(listOf("substance", "amount", "unit"), names(null))
+        assertEquals(
+            listOf("substance", "stomach", "amount", "unit", "form", "share"),
+            names("cannabis"),
+        )
+        assertEquals(listOf("substance", "stomach", "amount", "unit"), names("caffeine"))
+        assertEquals(listOf("substance", "stomach", "amount", "unit"), names(null))
     }
 
     @Test
@@ -101,5 +104,12 @@ class FormTest {
         assertEquals(alcohol, checkPayload(substance, inputFrom(substance, alcohol)).payload)
         val cannabis = json("""{"substance":"cannabis","form":"joint_mixed","share":1.5}""")
         assertEquals(cannabis, checkPayload(substance, inputFrom(substance, cannabis)).payload)
+    }
+
+    @Test
+    fun theStomachFieldRoundTrips() {
+        val substance = kind("substance")
+        val payload = json("""{"substance":"caffeine","stomach":"empty"}""")
+        assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
     }
 }
