@@ -7,32 +7,32 @@
 
 ## Context
 
-The texts read each doṣa as increased (vṛddhi) or decreased (kṣaya), and give signs for both (A.H. Sū. 11, cross-checked against Caraka Sū. 17 and 18). The app reads only one direction. The residual check warns when something done raises a doṣa with nothing to lower it. It never warns when a measure lowers a doṣa that is already low. A known, lasting deficiency of one doṣa (held in the personal pack, never in the repo) is therefore open to the measures that lower it, such as dry powder massage, vigorous exercise and light food, with nothing flagging it.
+The texts read each doṣa as increased (vṛddhi) or decreased (kṣaya). Caraka gives the rule for kṣaya: a decreased doṣa shows the loss of its own normal functions, or a rise in the functions of the doṣa opposed to it (Ca. Sū. 18.52; also 17.62). Its normal functions are listed in Ca. Sū. 18.49–51. The app reads only one direction. The residual check warns when something done raises a doṣa with nothing to lower it. It never warns when a measure lowers a doṣa that is already low. A known, lasting deficiency of one doṣa (held in the personal pack, never in the repo) is therefore open to the measures that lower it, such as dry powder massage, vigorous exercise and light food, with nothing flagging it.
 
 ## Decisions
 
 ### 1. Data: `data/classical/kshaya.json`
 
-The kṣaya signs of each doṣa, as the texts give them, each with text, verse and `checked_against`:
-- vāta low: weariness of the body, less speech and movement, dulled awareness, with signs of kapha rising;
-- pitta low: weak digestion, cold, loss of lustre;
-- kapha low: giddiness, a feeling of emptiness in kapha's seats, palpitations, loose joints.
+The normal functions of each doṣa (Ca. Sū. 18.49–51) and the kṣaya rule (18.52), each with text, verse and `checked_against`:
+- vāta: enthusiasm (utsāha), breathing, movement (ceṣṭā), even movement of the tissues, timely elimination;
+- pitta: vision, digestion (pakti), warmth (ūṣmā), hunger, thirst, softness of the body, lustre, clarity (prasāda), intelligence (medhā);
+- kapha: unctuousness (sneha), binding, firmness, heaviness, virility, strength (bala), forbearance (kṣamā), steadiness (dhṛti), freedom from greed (alobha).
 
-The verse numbers are set in the data issue after checking. A sign not found at the verse is not marked classical. Each link from a sign to an app field is `mapping: ours`.
+A low doṣa reads as the loss of these. Each link from a lost function to an app field is `mapping: ours`. Sign lists from other texts (A.H. Sū. 11) join only after they are checked at the verse.
 
-### 2. New optional fields
+### 2. No new fields
 
-`body_signs` gains `dizziness` (0–3) and `palpitations` (0–3), manual only, never prompted (hard rule 3).
+Every piece below reads a field that already exists or that ADR-012 adds (`wanting`, `irritation`). Nothing new to log.
 
 ### 3. The reading: `kshaya.kshaya_reading(view, at)`
 
 It reads the 7 days before `at`, the same window as agni: a doṣa runs low over days, not hours. All thresholds are ours. Each piece is 0–1 and unknown when its field isn't logged:
 
-| Doṣa | Pieces |
-| --- | --- |
-| vāta | `mood_moment.energy` ≤ −2 → (−energy − 1) ÷ 2; `low_signs.weakness` ÷ 3; `low_signs.fog` ÷ 3; `body_signs.heaviness` ÷ 3 (kapha rising alongside) |
-| pitta | agni reads `manda` → 1 (other known labels → 0; ADR-011); `body_signs.appetite` → (1 − mean), clipped; `body_signs.thermal` ≤ −1 → −thermal ÷ 3 |
-| kapha | `body_signs.dizziness` ÷ 3; `body_signs.palpitations` ÷ 3; `body_signs.dryness` ÷ 3 |
+| Doṣa | Lost function (Ca. Sū. 18.49–51) | Pieces |
+| --- | --- | --- |
+| vāta | enthusiasm, movement; or kapha's functions rising (18.52) | `mood_moment.energy` ≤ −2 → (−energy − 1) ÷ 2; `low_signs.slow_start` ÷ 3; `body_signs.heaviness` ÷ 3 |
+| pitta | digestion, hunger, warmth, intelligence | agni reads `manda` → 1 (other known labels → 0; ADR-011); `body_signs.appetite` → (1 − mean), clipped; `body_signs.thermal` ≤ −1 → −thermal ÷ 3; `low_signs.fog` ÷ 3 |
+| kapha | unctuousness, strength, forbearance, freedom from greed | `body_signs.dryness` ÷ 3; `low_signs.weakness` ÷ 3; `mind.irritation` ÷ 3; `mind.wanting` ÷ 3 |
 
 For each doṣa: the score is the mean of its known pieces. The label is:
 - `low` when the score ≥ 0.4 with ≥ 2 known pieces;
@@ -73,4 +73,5 @@ The state card shows "Kapha reads as low (signs: 3)" or "Kapha reads as low (fro
 ## Rejected
 
 - **Penalising instead of holding back.** A smaller weight would still offer a measure that pushes a low doṣa lower. Holding it back is simpler and safer, and the report keeps it visible.
+- **Sign lists from memory.** The first draft of this ADR used A.H. Sū. 11's lists, which could not be checked at the verse. Caraka's rule was checked, and it maps onto fields that already exist.
 - **Reading kṣaya from the doṣa load model alone.** The load model counts pushes, not the body's state. The texts read kṣaya from signs.
