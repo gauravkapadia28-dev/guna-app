@@ -80,22 +80,35 @@ private fun JsonObject.count(key: String): Int = when (val value = this[key]) {
     else -> 0
 }
 
-private fun parseSpan(span: JsonObject): CalendarSpan? = CalendarSpan(
-    entryId = span.string("entry_id") ?: return null,
-    kind = span.string("kind") ?: return null,
-    mode = span.string("mode"),
-    first = span.date("first") ?: return null,
-    last = span.date("last") ?: return null,
-    excepted = span.flag("excepted"),
-    overridden = span.flag("overridden"),
-)
+private fun parseSpan(span: JsonObject): CalendarSpan? {
+    val entryId = span.string("entry_id") ?: return null
+    val kind = span.string("kind") ?: return null
+    val mode = span.string("mode")
+    val first = span.date("first") ?: return null
+    val last = span.date("last") ?: return null
+    return CalendarSpan(
+        entryId = entryId,
+        kind = kind,
+        mode = mode,
+        first = first,
+        last = last,
+        excepted = span.flag("excepted"),
+        overridden = span.flag("overridden"),
+    )
+}
 
-private fun parseStay(stay: JsonObject): CalendarStay? = CalendarStay(
-    entryId = stay.string("entry_id") ?: return null,
-    land = stay.string("land"),
-    first = stay.date("first") ?: return null,
-    last = stay.date("last") ?: return null,
-)
+private fun parseStay(stay: JsonObject): CalendarStay? {
+    val entryId = stay.string("entry_id") ?: return null
+    val land = stay.string("land")
+    val first = stay.date("first") ?: return null
+    val last = stay.date("last") ?: return null
+    return CalendarStay(
+        entryId = entryId,
+        land = land,
+        first = first,
+        last = last,
+    )
+}
 
 private fun parseDay(day: JsonObject): CalendarDay? {
     val entries = (day["entries"] as? JsonObject).orEmpty().mapNotNull { (kind, counts) ->
