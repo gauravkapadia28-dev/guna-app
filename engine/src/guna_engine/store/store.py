@@ -179,9 +179,15 @@ def check_dates(kind: str, payload: dict[str, Any], start: datetime, tz: str) ->
             continue  # validate() has refused it already
         after = (value - occurred_day).days
         if "min_days_after" in field and after < field["min_days_after"]:
-            raise PayloadError(name, f"{name} is at least {field['min_days_after']} day(s) after")
+            raise PayloadError(
+                name,
+                f"{name} must be at least {field['min_days_after']} day(s) after the entry's date",
+            )
         if "max_days_after" in field and after > field["max_days_after"]:
-            raise PayloadError(name, f"{name} is at most {field['max_days_after']} day(s) after")
+            raise PayloadError(
+                name,
+                f"{name} must be at most {field['max_days_after']} day(s) after the entry's date",
+            )
 
 
 def check_span(
@@ -499,7 +505,6 @@ class Store(AnalysisWrites, StoreView):
         logged_at = self._now()
         check_span(kind, payload, precision, start, end, _check_tz(tz), logged_at)
         check_intervals(kind, payload, start, end)
-
         check_dates(kind, payload, start, tz)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
@@ -545,7 +550,6 @@ class Store(AnalysisWrites, StoreView):
         logged_at = self._now()
         check_span(prev.kind, payload, precision, start, end, tz, logged_at)
         check_intervals(prev.kind, payload, start, end)
-
         check_dates(prev.kind, payload, start, tz)
         new = replace(
             prev,
