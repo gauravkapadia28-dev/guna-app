@@ -227,3 +227,27 @@ def test_exercise_minutes_is_optional() -> None:
 def test_exercise_minutes_accepts_three_and_refuses_601() -> None:
     validate("exercise", {"type": "run", "intensity": "vigorous", "minutes": 3})
     refused("exercise", {"type": "run", "intensity": "vigorous", "minutes": 601}, "minutes")
+
+
+def test_substance_strength_fields_are_optional() -> None:
+    validate("substance", {"substance": "alcohol"})
+    validate("substance", {"substance": "alcohol", "volume_ml": 330, "abv_percent": 5})
+    validate("substance", {"substance": "cannabis", "form": "joint_mixed", "share": 1.5})
+
+
+def test_old_substance_entries_still_validate() -> None:
+    validate("substance", {"substance": "caffeine", "amount": 1, "unit": "cup"})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("volume_ml", -1),
+        ("volume_ml", 5001),
+        ("abv_percent", 101),
+        ("form", "bong"),
+        ("share", 11),
+    ],
+)
+def test_substance_strength_fields_are_checked(field: str, value: Any) -> None:
+    refused("substance", {"substance": "alcohol", field: value}, field)

@@ -76,4 +76,30 @@ class FormTest {
 
         assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
     }
+
+    @Test
+    fun theSubstanceFormShowsOnlyTheFieldsOfThePickedSubstance() {
+        val substance = kind("substance")
+        fun names(picked: String?) = substanceFields(
+            substance,
+            picked?.let { FormInput().withValue("substance", JsonPrimitive(it)) } ?: FormInput(),
+        ).map { it.name }
+
+        assertEquals(
+            listOf("substance", "amount", "unit", "volume_ml", "abv_percent"),
+            names("alcohol"),
+        )
+        assertEquals(listOf("substance", "amount", "unit", "form", "share"), names("cannabis"))
+        assertEquals(listOf("substance", "amount", "unit"), names("caffeine"))
+        assertEquals(listOf("substance", "amount", "unit"), names(null))
+    }
+
+    @Test
+    fun alcoholAndCannabisStrengthFieldsRoundTrip() {
+        val substance = kind("substance")
+        val alcohol = json("""{"substance":"alcohol","volume_ml":330,"abv_percent":5}""")
+        assertEquals(alcohol, checkPayload(substance, inputFrom(substance, alcohol)).payload)
+        val cannabis = json("""{"substance":"cannabis","form":"joint_mixed","share":1.5}""")
+        assertEquals(cannabis, checkPayload(substance, inputFrom(substance, cannabis)).payload)
+    }
 }

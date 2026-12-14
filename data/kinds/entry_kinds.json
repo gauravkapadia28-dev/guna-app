@@ -387,6 +387,39 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "volume_ml",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 5000
+        },
+        {
+          "name": "abv_percent",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "form",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "joint_pure",
+            "joint_mixed",
+            "vape",
+            "edible",
+            "other"
+          ]
+        },
+        {
+          "name": "share",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 10
         }
       ]
     },

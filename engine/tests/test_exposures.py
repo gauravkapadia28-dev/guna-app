@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from guna_engine.exposures import exposures
+from guna_engine.exposures import alcohol_grams, exposures
 from guna_engine.habituation import start_change
 from guna_engine.option_sets import build_set, offer
 from guna_engine.store import Store
@@ -164,3 +164,56 @@ def test_habit_level_is_read_before_the_day(store):
     log(store, "abhyanga")
     (row,) = rows(store)
     assert row.habit_level == pytest.approx(7 / 28)
+
+
+def test_alcohol_grams_needs_volume_and_abv():
+    assert alcohol_grams({"volume_ml": 330, "abv_percent": 5}) == pytest.approx(
+        330 * 5 / 100 * 0.789
+    )
+    assert alcohol_grams({"volume_ml": 330}) is None
+    assert alcohol_grams({"abv_percent": 5}) is None
+    assert alcohol_grams({}) is None
+
+
+def test_alcohol_grams_zero_abv_is_a_known_zero():
+    assert alcohol_grams({"volume_ml": 500, "abv_percent": 0}) == 0.0
+
+
+def test_alcohol_entry_gives_grams_not_the_raw_unit(store):
+    store.record(
+        "substance",
+        {"substance": "alcohol", "volume_ml": 330, "abv_percent": 5},
+        T0 + HOUR,
+        "exact",
+        "manual",
+        "UTC",
+    )
+    (row,) = rows(store)
+    assert (row.kind, row.item_id) == ("substance", "alcohol")
+    assert row.dose == pytest.approx(330 * 5 / 100 * 0.789)
+
+
+def test_alcohol_without_strength_has_an_unknown_dose(store):
+    store.record(
+        "substance",
+        {"substance": "alcohol", "amount": 2, "unit": "drinks"},
+        T0 + HOUR,
+        "exact",
+        "manual",
+        "UTC",
+    )
+    (row,) = rows(store)
+    assert row.dose is None
+
+
+def test_cannabis_entry_becomes_a_row(store):
+    store.record(
+        "substance",
+        {"substance": "cannabis", "form": "joint_mixed", "share": 1.5},
+        T0 + HOUR,
+        "exact",
+        "manual",
+        "UTC",
+    )
+    (row,) = rows(store)
+    assert (row.kind, row.item_id) == ("substance", "cannabis")
