@@ -83,3 +83,17 @@ payload, so each edit keeps the bouts it had.
 
 `sleep_bouts.sleep_awakenings(entry)` gives `awakenings` if he entered it, else the number of
 bouts, else `None` (unknown). `awakenings` itself is unchanged.
+
+### Dates and entry_ref kinds (ADR-010 §1, §4)
+
+- Field type `date`: exactly `YYYY-MM-DD`, a real calendar date (`kinds.parse_date`).
+  Optional spec keys `min_days_after` and `max_days_after` (ints) bound it against the
+  entry's local occurred date in its own `tz`. The store checks them on `record` and on every
+  `edit`, including one that only moves the entry. `validate()` checks only the shape.
+- `entry_ref` fields can carry `ref_kinds`, a list of kind ids. The store then also refuses a
+  target of another kind, or one whose latest version is retracted. Without `ref_kinds`, any
+  existing entry is accepted, as before.
+- `kinds.field_spec(kind, name)` returns a field's catalogue spec, or `None`.
+
+Both refusals are `PayloadError`s naming the field; the bridge returns `invalid_args` with
+`detail.field`.
