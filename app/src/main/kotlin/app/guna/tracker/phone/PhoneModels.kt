@@ -5,6 +5,7 @@ import java.time.Instant
 /** The phone signals, named after the entry kinds they feed (the names used in heartbeats). */
 enum class PhoneSignal(val kind: String) {
     SCREEN("screen_session"),
+    UNLOCK("unlock"),
     APP_USE("app_use_day"),
     MEDIA("media_minutes_day"),
     BAROMETER("barometer"),
@@ -14,7 +15,7 @@ enum class PhoneSignal(val kind: String) {
 
 /** What a usage event says; SHUTDOWN and STARTUP are the phone's own. */
 enum class UsageType {
-    SCREEN_ON, SCREEN_OFF, RESUMED, PAUSED, SERVICE_START, SERVICE_STOP, SHUTDOWN, STARTUP,
+    SCREEN_ON, SCREEN_OFF, UNLOCK, RESUMED, PAUSED, SERVICE_START, SERVICE_STOP, SHUTDOWN, STARTUP,
 }
 
 /** One usage event. [pkg] is only used on the phone to find a category; it is never stored. */
@@ -44,6 +45,9 @@ sealed interface PhoneRead<out T> {
 
 /** The phone as the collector sees it, free of Android types so the collector tests on the JVM. */
 interface PhoneSource {
+    /** False when this Android version has no unlock events (below API 28). */
+    val unlocksSupported: Boolean get() = true
+
     fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>>
     fun category(pkg: String): String
     fun calendar(from: Instant, to: Instant): PhoneRead<List<CalendarInstance>>
