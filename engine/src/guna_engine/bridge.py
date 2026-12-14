@@ -47,6 +47,7 @@ from .store import (
     Heartbeat,
     NotFoundError,
     SchemaTooNewError,
+    SpanError,
     Store,
 )
 
@@ -793,6 +794,8 @@ def _dispatch(request: Any) -> dict[str, Any]:
         return _fail(rid, "not_found", f"not found: {err}")
     except ConflictError as err:
         return _fail(rid, "conflict", str(err))
+    except SpanError as err:
+        return _fail(rid, "invalid_args", err.message, {"field": err.field})
     except PayloadError as err:
         return _fail(rid, "invalid_payload", err.message, {"field": err.field})
     except ValueError as err:

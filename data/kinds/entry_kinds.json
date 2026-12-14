@@ -121,7 +121,11 @@
           "min": 0,
           "max": 600
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "minutes"
     },
     {
       "id": "food",
@@ -276,7 +280,11 @@
           "min": 0,
           "max": 3
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": null
     },
     {
       "id": "food_after",
@@ -432,7 +440,11 @@
           "min": 0,
           "max": 10
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "amount"
     },
     {
       "id": "medicine_dose",
@@ -710,7 +722,11 @@
           "min": 0,
           "max": 1440
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "minutes"
     },
     {
       "id": "ac_fan",
@@ -734,7 +750,11 @@
           "min": 16,
           "max": 30
         }
-      ]
+      ],
+      "span_modes": [
+        "holds"
+      ],
+      "span_amount_field": null
     },
     {
       "id": "daylight",
@@ -799,7 +819,11 @@
           "type": "string",
           "required": false
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "amount"
     },
     {
       "id": "season_mark",
@@ -895,7 +919,11 @@
           "type": "string",
           "required": true
         }
-      ]
+      ],
+      "span_modes": [
+        "holds"
+      ],
+      "span_amount_field": null
     }
   ]
 }

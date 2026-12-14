@@ -13,7 +13,7 @@ One row per version of an entry. Rows are never updated or deleted: triggers abo
 | `kind` | Entry kind, for example `food` or `mood` |
 | `payload` | JSON object |
 | `occurred_start`, `occurred_end` | When it happened, as a UTC range (equal for `exact`) |
-| `precision` | `exact`, `within_30min` (span at most 30 minutes) or `part_of_day` |
+| `precision` | `exact`, `within_30min` (span at most 30 minutes), `part_of_day` or `day_span` (a stretch or period summary of whole local days, ADR-008) |
 | `tz` | IANA zone the phone was in when logged |
 | `logged_at` | UTC time the store wrote this version (from the injected clock; never edited) |
 | `supersedes` | Version number this one replaces, or null for version 1 |
@@ -45,9 +45,15 @@ Signs of life from the app, so coverage can tell "app not running" and "source o
 - `profile_items(section)`, `profile_history(section, item_id)`: profile reads, on `Store` and on `as_of` views.
 - `record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
 - `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
+
+### Day spans (ADR-008, schema v10)
+
+A `day_span` entry is a stretch (`holds`: something that held every day, such as a fan at night) or a period summary (`typical`: a typical day, with an optional `low`–`high` amount and `days_off`). Its range runs from local midnight to local midnight in its `tz` and covers 1 to 92 days. Only kinds with `span_modes` in the catalogue take one (`ac_fan` and `note` hold; `fresh_air`, `exercise`, `food`, `substance` and `measure_log` are typical). The payload carries the kind's own fields plus a reserved `span` object: `{mode, low?, high?, days_off?, except_days?, confidence?}` (`kinds.validate_span`). A `holds` span may end up to 30 days after the day it is logged; a `typical` span may not end after it. A span on any other precision is refused. Refusals raise `SpanError` with `field` `occurred`, `precision` or `span`.
+
+`current()` leaves `day_span` entries out unless it is called with `include_spans=True`, so no reader takes a span for an event. Edits make new versions, as for any entry (hard rule 4). Schema v10 rebuilt `entry_versions` to allow the new precision; every row, index and append-only trigger is unchanged.
 - `retract(entry_id)`: new version with `retracted=1`. A retracted entry cannot be edited, so its `external_ref` can be reused.
 - `confirm_draft(entry_id)`: new version with `confirmed=1` (source stays `draft`).
-- `current(kind=None, start=None, end=None)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id.
+- `current(kind=None, start=None, end=None, *, include_spans=False)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id. `day_span` entries only with `include_spans=True`.
 - `drafts()`: latest unconfirmed, non-retracted drafts.
 - `history(entry_id)`: all versions, oldest first.
 - `live_by_external_ref(ref)`: the latest version of the live entry with that ref (drafts included), or `None`. Collectors use it to version or retract an entry when its source record changes or disappears.

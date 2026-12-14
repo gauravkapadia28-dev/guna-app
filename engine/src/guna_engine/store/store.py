@@ -16,17 +16,31 @@ import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, is_interval, validate
+from ..kinds import (
+    PASSIVE_KINDS,
+    SPAN_KEY,
+    PayloadError,
+    entry_refs,
+    is_interval,
+    span_modes,
+    validate,
+    validate_span,
+)
 from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
 from .common import ConflictError, NotFoundError
 from .common import fmt as _fmt
 from .common import parse as _parse
 from .schema import migrate
 
-PRECISIONS = ("exact", "within_30min", "part_of_day")
+PRECISIONS = ("exact", "within_30min", "part_of_day", "day_span")
+#: The longest day span, in local days (ADR-008 §1).
+SPAN_MAX_DAYS = 92
+#: How far past the day it was logged a ``holds`` span may run (ADR-008 §3).
+SPAN_HOLDS_AHEAD_DAYS = 30
 SOURCES = ("manual", "passive", "draft", "import")
 EDITABLE = ("payload", "occurred", "precision", "tz")
 #: What a heartbeat may say about one signal (ADR-003 §3).
@@ -85,7 +99,7 @@ def _range(
     elif precision == "within_30min":
         start, end = occurred - timedelta(minutes=15), occurred + timedelta(minutes=15)
     else:
-        raise ValueError("part_of_day needs an explicit (start, end) range")
+        raise ValueError(f"{precision} needs an explicit (start, end) range")
     _fmt(start)
     _fmt(end)
     if end < start:
@@ -95,6 +109,71 @@ def _range(
     if precision == "within_30min" and end - start > timedelta(minutes=30) and not interval:
         raise ValueError("within_30min spans at most 30 minutes")
     return start.astimezone(UTC), end.astimezone(UTC)
+
+
+class SpanError(ValueError):
+    """A day span the store refuses. ``field`` is ``occurred``, ``precision`` or ``span``."""
+
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(message)
+        self.field = field
+        self.message = message
+
+
+def _span_days(start: datetime, end: datetime, tz: str) -> tuple[date, date, ZoneInfo]:
+    """The first and last local day of a ``day_span`` range, both included (ADR-008 §1)."""
+    try:
+        zone = ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError) as err:
+        raise SpanError("occurred", f"unknown time zone {tz!r}") from err
+    local_start, local_end = start.astimezone(zone), end.astimezone(zone)
+    if local_start.timetz().replace(tzinfo=None) != time(0) or local_end.timetz().replace(
+        tzinfo=None
+    ) != time(0):
+        raise SpanError("occurred", "a day span starts and ends at local midnight")
+    days = (local_end.date() - local_start.date()).days
+    if not 1 <= days <= SPAN_MAX_DAYS:
+        raise SpanError("occurred", f"a day span covers 1 to {SPAN_MAX_DAYS} days")
+    return local_start.date(), local_end.date() - timedelta(days=1), zone
+
+
+def check_span(
+    kind: str,
+    payload: dict[str, Any],
+    precision: str,
+    start: datetime,
+    end: datetime,
+    tz: str,
+    logged_at: datetime,
+) -> None:
+    """Refuse a stretch or period summary that breaks ADR-008 §1-3 (``SpanError``).
+
+    A ``day_span`` entry needs a kind with ``span_modes``, a ``span`` in its payload and a
+    range of 1 to 92 whole local days in ``tz``. A ``holds`` span may end at most 30 days
+    after the local day it is logged; a ``typical`` span may not end after it. Any other
+    precision must not carry a ``span``.
+    """
+    if precision != "day_span":
+        if SPAN_KEY in payload:
+            raise SpanError("span", "only a day_span entry carries a span")
+        return
+    if not span_modes(kind):
+        raise SpanError("precision", f"{kind} takes no day spans")
+    if SPAN_KEY not in payload:
+        raise SpanError("span", "a day_span entry needs a span")
+    first, last, zone = _span_days(start, end, tz)
+    try:
+        validate_span(kind, payload[SPAN_KEY], first, last)
+    except PayloadError as err:
+        raise SpanError("span", err.message) from err
+    today = logged_at.astimezone(zone).date()
+    if payload[SPAN_KEY]["mode"] == "holds":
+        if last > today + timedelta(days=SPAN_HOLDS_AHEAD_DAYS):
+            raise SpanError(
+                "occurred", f"a holds span ends at most {SPAN_HOLDS_AHEAD_DAYS} days ahead"
+            )
+    elif last > today:
+        raise SpanError("occurred", "a typical span can't end after today")
 
 
 def _check_tz(tz: str) -> str:
@@ -161,11 +240,15 @@ class StoreView(AnalysisReads):
         kind: str | None = None,
         start: datetime | None = None,
         end: datetime | None = None,
+        *,
+        include_spans: bool = False,
     ) -> list[Entry]:
         """Latest version of each entry, minus retracted ones and unconfirmed drafts.
 
         ``start`` and ``end`` keep entries whose occurred range overlaps them.
-        Results are ordered by occurred start, then entry id.
+        Results are ordered by occurred start, then entry id. ``day_span`` entries
+        (stretches and period summaries) are left out unless ``include_spans`` is set, so
+        no reader takes a span for an event (ADR-008 §6).
         """
         cut = "" if self._cutoff is None else " AND logged_at <= :cut"
         sql = (
@@ -177,6 +260,8 @@ class StoreView(AnalysisReads):
         if kind is not None:
             sql += " AND kind = :kind"
             args["kind"] = kind
+        if not include_spans:
+            sql += " AND precision != 'day_span'"
         if start is not None:
             sql += " AND occurred_end >= :start"
             args["start"] = _fmt(start)
@@ -358,6 +443,8 @@ class Store(AnalysisWrites, StoreView):
             raise ValueError("kind is required")
         start, end = _range(occurred, precision, interval=is_interval(kind))
         self._check_payload(kind, payload, source)
+        logged_at = self._now()
+        check_span(kind, payload, precision, start, end, _check_tz(tz), logged_at)
         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
             raise ConflictError(f"external_ref {external_ref} already has a live entry")
         entry = Entry(
@@ -369,7 +456,7 @@ class Store(AnalysisWrites, StoreView):
             occurred_end=end,
             precision=precision,
             tz=_check_tz(tz),
-            logged_at=self._now(),
+            logged_at=logged_at,
             supersedes=None,
             retracted=False,
             source=source,
@@ -398,6 +485,9 @@ class Store(AnalysisWrites, StoreView):
             start, end = prev.occurred_start, prev.occurred_end
         payload = changes.get("payload", prev.payload)
         self._check_payload(prev.kind, payload, prev.source)
+        tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
+        logged_at = self._now()
+        check_span(prev.kind, payload, precision, start, end, tz, logged_at)
         new = replace(
             prev,
             version=prev.version + 1,
@@ -406,8 +496,8 @@ class Store(AnalysisWrites, StoreView):
             occurred_start=start,
             occurred_end=end,
             precision=precision,
-            tz=_check_tz(changes["tz"]) if "tz" in changes else prev.tz,
-            logged_at=self._now(),
+            tz=tz,
+            logged_at=logged_at,
             source_modified_at=None,
         )
         return self._append(new)
