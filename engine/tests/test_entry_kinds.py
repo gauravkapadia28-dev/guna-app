@@ -43,10 +43,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_five_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_seven_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 25
-    assert len(set(ids)) == 25
+    assert len(ids) == 27
+    assert len(set(ids)) == 27
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -102,7 +102,7 @@ def test_enum_fields_have_unique_nonempty_values(doc: dict[str, Any]) -> None:
 def test_known_kind_order_and_spot_values(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
     assert ids[0] == "mood_moment"
-    assert ids[-1] == "note"
+    assert ids[-3:] == ["note", "hunch", "hunch_outcome"]
     bowel = next(kind for kind in doc["kinds"] if kind["id"] == "bowel")
     bristol = next(field for field in bowel["fields"] if field["name"] == "bristol")
     assert (bristol["type"], bristol["min"], bristol["max"], bristol["required"]) == (

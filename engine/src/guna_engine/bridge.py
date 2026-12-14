@@ -26,6 +26,7 @@ from . import (
     comparisons_analysis,
     export,
     food,
+    hunches,
     knowledge,
     measures,
     menu,
@@ -575,6 +576,15 @@ def _state_change_points(args: Args) -> Any:
         return changepoint.change_points(_store(), _now_arg(args), series)
     except ValueError as error:
         raise _bad(str(error), "series") from None
+
+
+@op("hunches.results")
+def _hunches_results(args: Args) -> Any:
+    tz = _opt(args, "tz", str, "a time zone name")
+    try:
+        return hunches.score_hunches(_store(), _now_arg(args), tz).to_json()
+    except ValueError as error:
+        raise _bad(str(error), "tz") from None
 
 
 @op("claims.list")

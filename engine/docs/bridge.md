@@ -79,6 +79,7 @@ What the calendar screen shows (ADR-008 §8; `calendar.md`). Both ops only read.
 ## State
 
 - `state.change_points` `{series, now?}`: where `series` shifted over the last 120 local days (`changepoint.md`). `series` is `phase` or `sleep_hours`; anything else is `invalid_args` (`detail.field: series`). Returns `{series, current_run: {started, probability}, changes: [{day, probability}], input_report}`. `started` and `day` are local dates (`YYYY-MM-DD`). `current_run` is `null`, and `changes` empty, with fewer than 3 known days. Nothing is stored and nothing is notified.
+- `hunches.results` `{tz?, now?}`: every live `hunch` with its outcome, scores and references (`hunches.md`). `tz` names the zone whose local day ends each `check_by` (default: the zone each hunch was logged in); an unknown name is `invalid_args` (`detail.field: tz`). Returns `{hunches: [{entry_id, target, confidence, check_by, status, outcome, outcome_at, version, brier, log, climatology, ensemble}], last_10, all, calibration, input_report}`. Nothing is stored and nothing is notified.
 
 ## Menus
 
