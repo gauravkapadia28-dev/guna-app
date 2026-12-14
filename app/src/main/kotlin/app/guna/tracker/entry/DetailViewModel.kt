@@ -5,10 +5,16 @@ import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
+import app.guna.tracker.hunch.HUNCH_KIND
+import app.guna.tracker.hunch.HUNCH_OUTCOME_KIND
+import app.guna.tracker.hunch.hunchAnswerDue
+import app.guna.tracker.hunch.parseHunchResults
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDate
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -28,12 +34,21 @@ sealed interface DetailState {
         val medicineNames: Map<String, String> = emptyMap(),
         /** What was eaten, by meal entry id, for a [FOOD_AFTER_KIND] entry. */
         val mealNames: Map<String, String> = emptyMap(),
+        /** True for an "other sign" hunch past its check-by date with no answer yet. */
+        val answerDue: Boolean = false,
+        /** What was recorded for the hunch, once he answered. */
+        val answerNote: String? = null,
     ) : DetailState {
         val current: EntryVersion get() = versions.last()
     }
 }
 
-class DetailViewModel(private val engine: Engine, private val entryId: String) : ViewModel() {
+class DetailViewModel(
+    private val engine: Engine,
+    private val entryId: String,
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val clock: () -> Instant = Instant::now,
+) : ViewModel() {
     private val mutableState = MutableStateFlow<DetailState>(DetailState.Loading)
     val state: StateFlow<DetailState> = mutableState.asStateFlow()
 
@@ -89,6 +104,44 @@ class DetailViewModel(private val engine: Engine, private val entryId: String) :
         }
     }
 
+    /**
+     * Records how a hunch turned out. Only offered after its check-by date, and only for an
+     * "other sign" hunch, by [hunchAnswerDue]; nothing asks him to (hard rule 3).
+     */
+    fun answerHunch(happened: Boolean) {
+        viewModelScope.launch {
+            val shown = mutableState.value as? DetailState.Ready
+            if (shown == null || !shown.answerDue) return@launch
+            val time = occurred(WhenChoice.Now, zone(), clock()) ?: return@launch
+            val args = buildJsonObject {
+                put("kind", HUNCH_OUTCOME_KIND)
+                put(
+                    "payload",
+                    buildJsonObject {
+                        put("hunch", entryId)
+                        put("happened", happened)
+                    },
+                )
+                put("occurred", time.toJson())
+                put("source", "manual")
+            }
+            val answer = engine.call("store.record", args)
+            val loaded = load()
+            mutableState.value = if (loaded is DetailState.Ready) {
+                if (answer is EngineResult.Err) {
+                    loaded.copy(error = "Not saved: ${answer.message}")
+                } else {
+                    loaded.copy(
+                        answerDue = false,
+                        answerNote = if (happened) "You said: it happened" else "You said: it did not happen",
+                    )
+                }
+            } else {
+                loaded
+            }
+        }
+    }
+
     private suspend fun load(): DetailState {
         val versions = when (val answer = engine.call("store.history", idArgs)) {
             is EngineResult.Err -> return DetailState.Failed(answer.message)
@@ -105,10 +158,25 @@ class DetailViewModel(private val engine: Engine, private val entryId: String) :
         return DetailState.Ready(
             label = kind?.label ?: versions.last().kind,
             versions = versions,
-            editable = kind != null && !versions.last().retracted,
+            // The generic form can't edit a hunch's date or link, so those have no Edit.
+            editable = kind != null && !versions.last().retracted &&
+                versions.last().kind != HUNCH_KIND && versions.last().kind != HUNCH_OUTCOME_KIND,
             medicineNames = medicines.orEmpty().associate { it.id to it.name },
             mealNames = mealNames(versions),
+            answerDue = answerDue(versions.last()),
         )
+    }
+
+    /** True if the hunch can be answered now: see [hunchAnswerDue]; the engine says if it was. */
+    private suspend fun answerDue(latest: EntryVersion): Boolean {
+        if (latest.kind != HUNCH_KIND) return false
+        val today = LocalDate.ofInstant(clock(), zone())
+        if (!hunchAnswerDue(latest, today)) return false
+        val answer = engine.call("hunches.results") as? EngineResult.Ok
+        val row = answer?.let { parseHunchResults(it.result) }?.hunches
+            ?.firstOrNull { it.entryId == entryId }
+        // With no reading of the results, offer the question: asking twice does no harm.
+        return row == null || row.status == "awaiting_outcome"
     }
 
     private suspend fun mealNames(versions: List<EntryVersion>): Map<String, String> {

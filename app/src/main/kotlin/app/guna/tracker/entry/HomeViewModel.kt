@@ -15,7 +15,10 @@ import kotlinx.serialization.json.put
 
 const val MAX_RECENT = 20
 
-/** Kinds that need a picker the generic form doesn't have; they get their own screens later. */
+/**
+ * Kinds the generic form can't enter. `food_after` is opened from a meal; `hunch` has its own
+ * form and tile (see HomeScreen); `hunch_outcome` is answered from a hunch's detail screen.
+ */
 val KINDS_WITHOUT_TILE = setOf("food_after", "hunch", "hunch_outcome")
 
 data class Tile(val kind: String, val label: String)

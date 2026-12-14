@@ -55,6 +55,7 @@ fun DetailScreen(
                 howDidItSit,
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
+                model::answerHunch,
             ) { edit(current.current.kind) }
     }
 }
@@ -66,6 +67,7 @@ private fun Details(
     howDidItSit: () -> Unit,
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
+    answerHunch: (Boolean) -> Unit,
     edit: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
@@ -81,6 +83,15 @@ private fun Details(
         Version(state.current, state.medicineNames, state.mealNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (!state.current.retracted) sleepSources()
+        state.answerNote?.let { Text(it) }
+        if (state.answerDue) {
+            // Shown only because he opened this hunch; nothing asks him to (hard rule 3).
+            Text("Did it happen?", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { answerHunch(true) }) { Text("Yes") }
+                Button(onClick = { answerHunch(false) }) { Text("No") }
+            }
+        }
         if (!state.current.retracted) {
             if (state.current.kind == FOOD_KIND) {
                 Button(onClick = howDidItSit) { Text("How did it sit?") }

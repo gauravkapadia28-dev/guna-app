@@ -118,6 +118,17 @@ internal fun HomeContent(
                 Text(tile.label, textAlign = TextAlign.Center)
             }
         }
+        item {
+            // A hunch has its own form: the generic one can't set its date.
+            FilledTonalButton(
+                onClick = { open(Screen.HunchForm) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text("Hunch", textAlign = TextAlign.Center)
+            }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text(
                 "Recent entries",
@@ -147,6 +158,7 @@ internal fun HomeContent(
                 TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
                 TextButton(onClick = { open(Screen.Claims) }) { Text("What the data says") }
                 TextButton(onClick = { open(Screen.Comparisons) }) { Text("Comparisons") }
+                TextButton(onClick = { open(Screen.HunchResults) }) { Text("Your hunches") }
                 TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
                 TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
                 TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
