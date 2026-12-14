@@ -44,8 +44,15 @@ fun WhenControl(
     unchanged: String?,
     error: String?,
     interval: WhenChoice.Interval? = null,
+    dayRange: Boolean = false,
     onChange: (WhenChoice) -> Unit,
 ) {
+    if (dayRange) {
+        val today = (reference ?: LocalDateTime.now()).toLocalDate()
+        val range = choice as? WhenChoice.DayRange ?: WhenChoice.DayRange(today, today)
+        DayRangeControl(range, error, onChange)
+        return
+    }
     val start = reference ?: LocalDateTime.now()
     val date = when (choice) {
         is WhenChoice.Exact -> choice.at.toLocalDate()
@@ -144,6 +151,50 @@ fun WhenControl(
     }
     if (choice is WhenChoice.Interval && pickTo) {
         PickTime(choice.to ?: time, { pickTo = false }) { onChange(choice.copy(to = it)) }
+    }
+}
+
+/** The day-range control of a stay: two dates, each with an optional part of day. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DayRangeControl(
+    range: WhenChoice.DayRange,
+    error: String?,
+    onChange: (WhenChoice) -> Unit,
+) {
+    var pickFrom by rememberSaveable { mutableStateOf(false) }
+    var pickTo by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("When", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { pickFrom = true }) { Text("From ${range.startDate}") }
+            OutlinedButton(onClick = { pickTo = true }) { Text("To ${range.endDate}") }
+        }
+        Text("Arrived", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("Not sure", range.arrival == null) { onChange(range.copy(arrival = null)) }
+            DayPart.entries.forEach { part ->
+                Chip(humanise(part.name.lowercase()), range.arrival == part) {
+                    onChange(range.copy(arrival = part))
+                }
+            }
+        }
+        Text("Left", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("Not sure", range.departure == null) { onChange(range.copy(departure = null)) }
+            DayPart.entries.forEach { part ->
+                Chip(humanise(part.name.lowercase()), range.departure == part) {
+                    onChange(range.copy(departure = part))
+                }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+    if (pickFrom) {
+        PickDate(range.startDate, { pickFrom = false }) { onChange(range.copy(startDate = it)) }
+    }
+    if (pickTo) {
+        PickDate(range.endDate, { pickTo = false }) { onChange(range.copy(endDate = it)) }
     }
 }
 

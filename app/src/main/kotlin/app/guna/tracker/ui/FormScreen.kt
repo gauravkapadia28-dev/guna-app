@@ -32,6 +32,7 @@ import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
+import app.guna.tracker.entry.STAY_KIND
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
 import kotlinx.serialization.json.JsonArray
@@ -104,6 +105,7 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
             unchanged = state.original?.let { describeOccurred(it.occurred) },
             error = state.whenError,
             interval = state.interval,
+            dayRange = kind.id == STAY_KIND,
             onChange = model::setWhen,
         )
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
