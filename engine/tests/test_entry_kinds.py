@@ -174,3 +174,12 @@ def test_medicine_dose_skip_fields(doc: dict[str, Any]) -> None:
         "side_effects",
         "other",
     ]
+
+
+def test_laughing_context_field(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "laughing")
+    assert kind["min_fields"] == 0
+    assert kind["drafts_from"] == []
+    (context,) = kind["fields"]
+    assert (context["name"], context["type"], context["required"]) == ("context", "enum", False)
+    assert context["values"] == ["conversation", "watching_reading", "alone_thinking", "other"]

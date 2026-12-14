@@ -48,7 +48,8 @@ private const val RECENT_VALUES = 2
 
 /**
  * The second line of a recent card: the time, then up to [RECENT_VALUES] filled values in the
- * catalogue's field order. A kind with no fields reads "Logged", so its card doesn't look blank.
+ * catalogue's field order. An entry with no values to show reads "Logged", so its card doesn't
+ * look blank.
  * An id with no name to show for it is left out.
  */
 fun recentDetail(
@@ -58,13 +59,13 @@ fun recentDetail(
 ): String {
     val time = describeOccurred(entry.occurred)
     if (kind == null) return time
-    if (kind.fields.isEmpty()) return "Logged · $time"
     val shown = kind.fields.map { it.name }
         .filter { it != "meal" && (it != "medicine_id" || medicineNames.isNotEmpty()) }
         .mapNotNull { name -> entry.payload[name]?.let { name to it } }
         .take(RECENT_VALUES)
-    return (listOf(time) + describePayload(JsonObject(shown.toMap()), medicineNames))
-        .joinToString(" · ")
+    val values = describePayload(JsonObject(shown.toMap()), medicineNames)
+    if (values.isEmpty()) return "Logged · $time"
+    return (listOf(time) + values).joinToString(" · ")
 }
 
 class HomeViewModel(

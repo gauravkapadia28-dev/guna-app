@@ -61,7 +61,20 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
     ("food" to "company") to "With whom",
     ("food_after" to "effects") to "How did it sit?",
     ("exercise" to "minutes") to "Minutes (optional)",
+    ("laughing" to "context") to "Where",
 )
+
+/** Option labels that say more than the value's id, by kind, field and value. */
+private val optionLabels: Map<Triple<String, String, String>, String> = mapOf(
+    Triple("laughing", "context", "conversation") to "In conversation",
+    Triple("laughing", "context", "watching_reading") to "Watching or reading",
+    Triple("laughing", "context", "alone_thinking") to "On my own",
+    Triple("laughing", "context", "other") to "Other",
+)
+
+/** The label shown on an option chip: its own label, or the value's id made readable. */
+internal fun optionLabel(kind: String, field: String, value: String): String =
+    optionLabels[Triple(kind, field, value)] ?: humanise(value)
 
 @Composable
 fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
@@ -161,7 +174,7 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                                 }
                                 model.change(name) { it.withValue(name, value) }
                             },
-                            label = { Text(humanise(option)) },
+                            label = { Text(optionLabel(kind, name, option)) },
                         )
                     }
                 }
