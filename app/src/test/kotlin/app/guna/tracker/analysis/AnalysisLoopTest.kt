@@ -20,6 +20,7 @@ private class ScriptedEngine(
     private val clock: FakeClock,
     private val backlogs: List<Int>,
     private val didWork: Boolean = true,
+    private val byPriority: Boolean = true,
 ) : Engine {
     val budgets = mutableListOf<Long>()
     val priorities = mutableListOf<Int>()
@@ -35,7 +36,13 @@ private class ScriptedEngine(
         return parseResponse(
             """{"v":1,"id":"1","ok":true,"result":{"done":{"scored":$done},""" +
                 """"backlog":{"recompute":0,"forecasts_due":0,"unscored":$backlog,"backtests":2,""" +
-                """"by_priority":{"1":0,"2":0,"3":$backlog,"4":0,"5":2}},""" +
+                (
+                    if (byPriority) {
+                        """"by_priority":{"1":0,"2":0,"3":$backlog,"4":0,"5":2}},"""
+                    } else {
+                        """"x":0},"""
+                    }
+                ) +
                 """"elapsed_ms":$budget,"stopped_by_budget":${backlog > 0}}}""",
         )
     }
@@ -181,6 +188,17 @@ class AnalysisLoopTest {
         assertEquals(30_000L, first.elapsedMs)
         assertTrue(store.get(today) > 0L)
         assertTrue(store.get(today) <= 180_000L)
+    }
+
+    @Test
+    fun anUnknownPriorityThreeAndFourBacklogIsNotReadAsNone() = runTest {
+        val clock = FakeClock()
+        val store = MemoryDailyMs()
+        val engine = ScriptedEngine(clock, listOf(0), byPriority = false)
+        runAnalysis(engine, AnalysisMode.PERIODIC, phone(battery = 85), today,
+            OffChargerCap(store)) { clock.now }
+        assertTrue(engine.priorities.contains(4))
+        assertTrue(store.get(today) > 0L)
     }
 
     @Test

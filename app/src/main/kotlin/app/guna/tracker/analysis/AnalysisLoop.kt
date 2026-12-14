@@ -157,6 +157,9 @@ fun hot(c: PhoneConditions): Boolean {
     return headroom != null && !headroom.isNaN() && headroom >= HOT_HEADROOM
 }
 
+/** Stands for priority 3-4 work of unknown size in [offChargerAllowanceMs]. */
+const val UNKNOWN_BACKLOG = 1L
+
 /**
  * Off-charger milliseconds allowed in a day for priorities 3 and 4: 0 with no such backlog, when
  * hot, or when the battery is under 30% or unknown; otherwise 120 s times the battery and screen
@@ -221,7 +224,9 @@ suspend fun runAnalysis(
     if (conditions.charging) {
         return merge(first, loop.run(left, mode.chargingPriority))
     }
-    val backlog34 = first.last?.backlog34() ?: 0L
+    // A report that doesn't say how much priority 3-4 work is left may still hold some: an
+    // unknown backlog is not read as none (ADR-003). Battery, screen and the cap still bound it.
+    val backlog34 = first.last?.backlog34() ?: UNKNOWN_BACKLOG
     val allowance = offChargerAllowanceMs(conditions, backlog34)
     val budget = minOf(left, cap.remaining(today, allowance))
     if (budget <= 0) return first
