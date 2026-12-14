@@ -163,7 +163,7 @@ fun parseDaySheet(result: JsonElement, date: LocalDate): DaySheet? {
 /** Where an entry came from, in his words. */
 fun provenance(entry: DayEntry): String = when {
     entry.confirmed == null -> "${entry.source}, confirmation unknown"
-    !entry.confirmed -> "draft, not confirmed"
+    entry.confirmed == false -> "draft, not confirmed"
     entry.source == "manual" -> "you"
     entry.source == "draft" -> "confirmed from Health Connect"
     entry.source == "import" -> "imported"
