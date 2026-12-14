@@ -13,16 +13,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 
 /** "How strongly now?": the form, the 24-hour picker and the checks on an exposure (#335). */
@@ -31,12 +30,6 @@ class EffectCheckTest {
     private val zone = { ZoneId.of("UTC") }
     private val clock = { Instant.parse("2026-01-05T10:00:00Z") }
     private val ready = StartupState.Ready(EngineInfo("0.1.0", "3.13.1", null))
-
-    @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
 
     private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
 
@@ -71,8 +64,17 @@ class EffectCheckTest {
     private fun entryAt(id: String, kind: String, payload: String, start: String) =
         Fixtures.entry(id = id, kind = kind, payload = payload, start = start)
 
+    private fun runEffectCheckTest(block: suspend () -> Unit) = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            block()
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test
-    fun savingRecordsAnEffectCheckOfTheExposureWithOnlyTheRatingsGiven() {
+    fun savingRecordsAnEffectCheckOfTheExposureWithOnlyTheRatingsGiven() = runEffectCheckTest {
         val engine = fake(
             "store.history" to Fixtures.entries("versions", coffee),
             "store.record" to Fixtures.ok(Fixtures.entry(kind = EFFECT_CHECK_KIND)),
@@ -84,7 +86,6 @@ class EffectCheckTest {
 
         val record = engine.calls.single { it.first == "store.record" }.second
         assertEquals(JsonPrimitive(EFFECT_CHECK_KIND), record["kind"])
-        // Body was not rated, so it is absent: unknown, never 0.
         assertEquals(json("""{"exposure":"x1","mind":2,"wearing_off":true}"""), record["payload"])
         assertEquals(JsonPrimitive("manual"), record["source"])
         assertEquals(
@@ -98,17 +99,15 @@ class EffectCheckTest {
     }
 
     @Test
-    fun saveStaysOffUntilMindOrBodyIsSet() {
+    fun saveStaysOffUntilMindOrBodyIsSet() = runEffectCheckTest {
         val engine = fake("store.history" to Fixtures.entries("versions", coffee))
         val model = checkForm(engine)
         assertFalse(model.state.value.canSave)
         assertTrue(model.state.value.needsRating)
 
-        // "Wearing off" alone is not a rating.
         model.change("wearing_off") { it.withValue("wearing_off", JsonPrimitive(true)) }
         assertFalse(model.state.value.canSave)
 
-        // 0 ("Not at all") is an answer, not a gap.
         rating(model, "body", 0)
         assertTrue(model.state.value.canSave)
 
@@ -124,7 +123,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun theTimeIsNowAndEditableLikeOtherEntries() {
+    fun theTimeIsNowAndEditableLikeOtherEntries() = runEffectCheckTest {
         val engine = fake(
             "store.history" to Fixtures.entries("versions", coffee),
             "store.record" to Fixtures.ok(Fixtures.entry(kind = EFFECT_CHECK_KIND)),
@@ -141,7 +140,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun theAddListPicksFromTheLast24HoursByKindNewestFirst() {
+    fun theAddListPicksFromTheLast24HoursByKindNewestFirst() = runEffectCheckTest {
         val current = Fixtures.entries(
             "entries",
             entryAt("old_food", "food", """{"items":["rice"]}""", "2026-01-04T08:00:00Z"),
@@ -165,7 +164,6 @@ class EffectCheckTest {
         assertTrue(state.exposures[1].label.contains("m1"))
         assertFalse(state.canSave)
 
-        // The 24-hour window is asked of the store, and drafts and passive rows are left out.
         val args = engine.calls.first { it.first == "store.current" }.second
         assertEquals(JsonPrimitive("2026-01-04T10:00:00Z"), args["start"])
         assertEquals(JsonPrimitive("2026-01-05T10:00:00Z"), args["end"])
@@ -173,7 +171,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun pickingAnExposureOpensTheFormAndSavingRatesIt() {
+    fun pickingAnExposureOpensTheFormAndSavingRatesIt() = runEffectCheckTest {
         val engine = fake(
             "store.current" to Fixtures.entries("entries", coffee),
             "store.record" to Fixtures.ok(Fixtures.entry(kind = EFFECT_CHECK_KIND)),
@@ -192,7 +190,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun changingTheExposureGoesBackToTheList() {
+    fun changingTheExposureGoesBackToTheList() = runEffectCheckTest {
         val engine = fake("store.current" to Fixtures.entries("entries", coffee))
         val model = checkForm(engine, exposure = null)
         model.pickExposure(model.state.value.exposures.single())
@@ -205,7 +203,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun aFailedExposureListShowsTheErrorAndSavesNothing() {
+    fun aFailedExposureListShowsTheErrorAndSavesNothing() = runEffectCheckTest {
         val engine = fake("store.current" to Fixtures.error("internal", "disk"))
         val model = checkForm(engine, exposure = null)
 
@@ -215,7 +213,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun theAddListTileSaysEffectCheck() {
+    fun theAddListTileSaysEffectCheck() = runEffectCheckTest {
         val engine = fake()
         val model = HomeViewModel(engine, { ready })
         model.refresh()
@@ -225,7 +223,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun theCatalogueSaysWhichKindsAnExposureMayBe() {
+    fun theCatalogueSaysWhichKindsAnExposureMayBe() = runEffectCheckTest {
         val kinds = parseKinds((parseResponse(Fixtures.kinds) as EngineResult.Ok).result)!!
         val exposure = kinds.first { it.id == EFFECT_CHECK_KIND }.fields.first { it.name == "exposure" }
 
@@ -237,7 +235,7 @@ class EffectCheckTest {
             .replace(""""precision":"exact"""", """"precision":"$precision"""")
 
     @Test
-    fun anExposureListsItsChecksWithTimeSinceMindAndBody() {
+    fun anExposureListsItsChecksWithTimeSinceMindAndBody() = runEffectCheckTest {
         val checks = Fixtures.entries(
             "entries",
             effectCheckJson("c2", """{"exposure":"x1","body":0,"wearing_off":true}""", "2026-01-05T09:30:00Z"),
@@ -270,7 +268,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun onlyALiveExposureOffersTheButton() {
+    fun onlyALiveExposureOffersTheButton() = runEffectCheckTest {
         fun canCheck(kind: String, payload: String, retracted: Boolean = false): Boolean {
             val engine = fake(
                 "store.history" to Fixtures.entries(
@@ -294,7 +292,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun anEffectCheckShowsWhatItRates() {
+    fun anEffectCheckShowsWhatItRates() = runEffectCheckTest {
         val rated = Fixtures.entry(
             kind = EFFECT_CHECK_KIND,
             payload = """{"exposure":"x1","mind":1}""",
@@ -312,7 +310,7 @@ class EffectCheckTest {
     }
 
     @Test
-    fun timeSinceIsKnownOnlyForExactOrNearTimes() {
+    fun timeSinceIsKnownOnlyForExactOrNearTimes() = runEffectCheckTest {
         fun at(start: String, precision: String, end: String = start) =
             Occurred(Instant.parse(start), Instant.parse(end), precision, "UTC")
         val exposure = at("2026-01-05T08:00:00Z", "exact")
@@ -321,7 +319,6 @@ class EffectCheckTest {
             Duration.ofMinutes(75),
             elapsedBetween(exposure, at("2026-01-05T09:15:00Z", "exact")),
         )
-        // A "within 30 minutes" time counts from its start, as in the engine.
         assertEquals(
             Duration.ofMinutes(90),
             elapsedBetween(
@@ -333,7 +330,6 @@ class EffectCheckTest {
             elapsedBetween(exposure, at("2026-01-05T09:00:00Z", "part_of_day", "2026-01-05T13:00:00Z")),
         )
         assertNull(elapsedBetween(at("2026-01-05T08:00:00Z", "day_span"), exposure))
-        // A check before the exposure is not a time since it.
         assertNull(elapsedBetween(exposure, at("2026-01-05T07:00:00Z", "exact")))
         assertEquals("1 h", formatElapsed(Duration.ofMinutes(60)))
         assertEquals("5 min", formatElapsed(Duration.ofMinutes(5)))
