@@ -11,6 +11,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** The kind whose when-control is a range of days (ADR-008 §7). */
+const val STAY_KIND = "stay"
+
 /** Local hours of each part of a day; a part that ends before it starts runs into the next day. */
 enum class DayPart(val from: LocalTime, val to: LocalTime) {
     MORNING(LocalTime.of(5, 0), LocalTime.of(12, 0)),
@@ -42,6 +45,30 @@ sealed interface WhenChoice {
             if (from == null || to == null) return null
             val startDate = if (from > to) endDate.minusDays(1) else endDate
             return startDate.atTime(from) to endDate.atTime(to)
+        }
+    }
+    /**
+     * A stay of whole days (ADR-008 §7): from [startDate] to [endDate], with an optional part
+     * of day for arriving and for leaving. A missing part means the whole day.
+     */
+    data class DayRange(
+        val startDate: LocalDate,
+        val endDate: LocalDate,
+        val arrival: DayPart? = null,
+        val departure: DayPart? = null,
+    ) : WhenChoice {
+        /** Local start and end of the stay. */
+        fun ends(): Pair<LocalDateTime, LocalDateTime> {
+            val start = arrival?.let { startDate.atTime(it.from) } ?: startDate.atStartOfDay()
+            val end = when (val leaving = departure) {
+                null -> endDate.plusDays(1).atStartOfDay()
+                else -> if (leaving.to < leaving.from) {
+                    endDate.plusDays(1).atTime(leaving.to)
+                } else {
+                    endDate.atTime(leaving.to)
+                }
+            }
+            return start to end
         }
     }
 }
@@ -101,6 +128,9 @@ fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
             val precision = if (choice.approximate) "within_30min" else "exact"
             Occurred(instant(from), instant(to), precision, zone.id)
         }
+        is WhenChoice.DayRange -> choice.ends().let { (from, to) ->
+            Occurred(instant(from), instant(to), "part_of_day", zone.id)
+        }
     }
 }
 
@@ -112,4 +142,34 @@ fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (
     is WhenChoice.Part -> choice.date.atTime(choice.part.from).atZone(zone).toInstant() > now
     is WhenChoice.Interval -> choice.ends()?.let { it.second.atZone(zone).toInstant() > now }
         ?: false
+    is WhenChoice.DayRange -> choice.ends().first.atZone(zone).toInstant() > now
+}
+
+/** What to say about a stay that can't be saved, or null. [today] is the local date now. */
+fun dayRangeProblem(choice: WhenChoice, today: LocalDate): String? {
+    val range = choice as? WhenChoice.DayRange ?: return null
+    if (range.endDate < range.startDate) return "The end must be on or after the start"
+    if (range.startDate > today) return "The start can't be in the future"
+    if (range.endDate > today.plusDays(30)) return "The end can be at most 30 days ahead"
+    val (start, end) = range.ends()
+    if (!end.isAfter(start)) return "The end must be after the start"
+    return null
+}
+
+/**
+ * The stored range as a day-range: the start's local date, and the day the end falls on
+ * (`end - 1 second`, so a stay ending at midnight ends the day before). A part is kept only
+ * when the stored start or end lies exactly on its boundary.
+ */
+fun dayRangeOf(stored: Occurred, zone: ZoneId): WhenChoice.DayRange {
+    fun local(at: Instant) = LocalDateTime.ofInstant(at, zone)
+    val start = local(stored.start)
+    val end = local(stored.end)
+    return WhenChoice.DayRange(
+        startDate = start.toLocalDate(),
+        // A stay ending at midnight ends the day before.
+        endDate = local(stored.end.minusSeconds(1)).toLocalDate(),
+        arrival = DayPart.entries.firstOrNull { it.from == start.toLocalTime() },
+        departure = DayPart.entries.firstOrNull { it.to == end.toLocalTime() },
+    )
 }

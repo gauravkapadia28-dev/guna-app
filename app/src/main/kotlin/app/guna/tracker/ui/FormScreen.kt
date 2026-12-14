@@ -104,6 +104,7 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
             unchanged = state.original?.let { describeOccurred(it.occurred) },
             error = state.whenError,
             interval = state.interval,
+            dayRange = state.dayRange,
             onChange = model::setWhen,
         )
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

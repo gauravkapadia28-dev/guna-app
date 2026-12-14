@@ -104,4 +104,86 @@ class WhenTest {
         val ahead = WhenChoice.Interval(day, LocalTime.of(19, 0), LocalTime.of(21, 0))
         assertTrue(isInFuture(ahead, zone, now))
     }
+
+    @Test
+    fun aStayOfWholeDaysRunsFromMidnightToMidnight() {
+        val choice = WhenChoice.DayRange(LocalDate.of(2026, 3, 3), LocalDate.of(2026, 3, 5))
+        assertEquals(
+            range("2026-03-02T15:00:00Z", "2026-03-05T15:00:00Z", "part_of_day"),
+            occurred(choice, tokyo, now),
+        )
+    }
+
+    @Test
+    fun aStayWithPartsOfDayUsesThem() {
+        val choice = WhenChoice.DayRange(
+            LocalDate.of(2026, 3, 3),
+            LocalDate.of(2026, 3, 5),
+            arrival = DayPart.EVENING,
+            departure = DayPart.MORNING,
+        )
+        assertEquals(
+            range("2026-03-03T07:00:00Z", "2026-03-05T03:00:00Z", "part_of_day"),
+            occurred(choice, tokyo, now),
+        )
+    }
+
+    @Test
+    fun aNightDepartureEndsTheNextMorning() {
+        val choice = WhenChoice.DayRange(
+            LocalDate.of(2026, 3, 3),
+            LocalDate.of(2026, 3, 5),
+            departure = DayPart.NIGHT,
+        )
+        assertEquals(
+            range("2026-03-02T15:00:00Z", "2026-03-05T20:00:00Z", "part_of_day"),
+            occurred(choice, tokyo, now),
+        )
+    }
+
+    @Test
+    fun aStayIsCheckedForItsDates() {
+        val today = LocalDate.of(2026, 3, 10)
+        fun problem(
+            start: LocalDate,
+            end: LocalDate,
+            arrival: DayPart? = null,
+            departure: DayPart? = null,
+        ) = dayRangeProblem(WhenChoice.DayRange(start, end, arrival, departure), today)
+
+        assertEquals("The end must be on or after the start", problem(today, today.minusDays(1)))
+        assertEquals(
+            "The start can't be in the future",
+            problem(today.plusDays(1), today.plusDays(1)),
+        )
+        assertEquals("The end can be at most 30 days ahead", problem(today, today.plusDays(31)))
+        assertNull(problem(today, today.plusDays(30)))
+        assertNull(problem(today, today))
+        assertEquals(
+            "The end must be after the start",
+            problem(today, today, DayPart.EVENING, DayPart.MORNING),
+        )
+    }
+
+    @Test
+    fun aStayIsInTheFutureOnlyWhenItStartsLater() {
+        val today = LocalDate.of(2026, 3, 10)
+        // It is 21:00 in Tokyo.
+        assertFalse(isInFuture(WhenChoice.DayRange(today, today.plusDays(2)), tokyo, now))
+        assertTrue(isInFuture(WhenChoice.DayRange(today.plusDays(1), today.plusDays(2)), tokyo, now))
+    }
+
+    @Test
+    fun aStoredStayComesBackAsItsDatesAndParts() {
+        val stored = range("2026-03-03T07:00:00Z", "2026-03-05T03:00:00Z", "part_of_day")
+        assertEquals(
+            WhenChoice.DayRange(
+                LocalDate.of(2026, 3, 3),
+                LocalDate.of(2026, 3, 5),
+                arrival = DayPart.EVENING,
+                departure = DayPart.MORNING,
+            ),
+            dayRangeOf(stored, tokyo),
+        )
+    }
 }

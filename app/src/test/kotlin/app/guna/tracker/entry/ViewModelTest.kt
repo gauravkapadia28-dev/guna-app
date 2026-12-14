@@ -246,6 +246,28 @@ class ViewModelTest {
     }
 
     @Test
+    fun editingAStayKeepsItsTimesUnlessTheDaysAreChanged() {
+        val stay = Fixtures.entry(
+            kind = "stay",
+            payload = """{"land":"dry"}""",
+            start = "2026-01-02T14:10:00.000000Z",
+        )
+        val engine = fake(
+            "store.history" to Fixtures.entries("versions", stay),
+            "store.edit" to Fixtures.ok(Fixtures.entry(kind = "stay", version = 2)),
+        )
+        val model = form(engine, "stay", "a1")
+        assertEquals(WhenChoice.Unchanged, model.state.value.choice)
+        assertEquals(java.time.LocalDate.of(2026, 1, 2), model.state.value.dayRange?.startDate)
+
+        model.change("land") { it.withValue("land", JsonPrimitive("marshy")) }
+        model.save()
+
+        val args = engine.calls.first { it.first == "store.edit" }.second
+        assertEquals(json("""{"payload":{"land":"marshy"}}"""), args["changes"])
+    }
+
+    @Test
     fun savingAnUntouchedEditWritesNothing() {
         val engine = fake("store.history" to Fixtures.entries("versions", Fixtures.entry()))
         val model = form(engine, "note", "a1")

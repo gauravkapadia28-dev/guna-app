@@ -7,6 +7,7 @@ import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -32,6 +33,11 @@ data class FormState(
     val whenError: String? = null,
     /** What choosing "From – to" starts with; null unless the kind takes intervals. */
     val interval: WhenChoice.Interval? = null,
+    /**
+     * What the day-range control of a stay shows until it is touched; null for other kinds.
+     * An edit keeps [choice] `Unchanged`, so saving without touching it never moves the times.
+     */
+    val dayRange: WhenChoice.DayRange? = null,
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
     val error: String? = null,
@@ -127,13 +133,23 @@ class FormViewModel(
         val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
         if (entryId == null) {
             // An interval kind starts empty: "now" would read as going to bed at wake time.
-            val interval = if (kind.interval) WhenChoice.Interval(now.toLocalDate()) else null
+            val dayRange = if (kindId == STAY_KIND) {
+                WhenChoice.DayRange(now.toLocalDate(), now.toLocalDate())
+            } else {
+                null
+            }
+            val interval = if (kind.interval && dayRange == null) {
+                WhenChoice.Interval(now.toLocalDate())
+            } else {
+                null
+            }
             return FormState(
                 kind = kind,
                 input = preset,
-                choice = interval ?: WhenChoice.Now,
+                choice = dayRange ?: interval ?: WhenChoice.Now,
                 reference = now,
                 interval = interval,
+                dayRange = dayRange,
             )
         }
 
@@ -142,6 +158,7 @@ class FormViewModel(
             is EngineResult.Err -> return FormState(loadError = answer.message)
             is EngineResult.Ok -> parseEntries(answer.result, "versions")?.lastOrNull()
         } ?: return FormState(loadError = "The entry could not be read")
+        val dayRange = if (kindId == STAY_KIND) dayRangeOf(latest.occurred, zone()) else null
         return FormState(
             kind = kind,
             input = inputFrom(kind, latest.payload),
@@ -149,7 +166,12 @@ class FormViewModel(
             original = latest,
             reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
                 .truncatedTo(ChronoUnit.MINUTES),
-            interval = if (kind.interval) storedInterval(latest.occurred) else null,
+            interval = if (kind.interval && dayRange == null) {
+                storedInterval(latest.occurred)
+            } else {
+                null
+            },
+            dayRange = dayRange,
         )
     }
 
@@ -184,15 +206,16 @@ class FormViewModel(
     }
 
     fun setWhen(choice: WhenChoice) {
-        val future = isInFuture(choice, zone(), clock())
+        val today = LocalDate.ofInstant(clock(), zone())
+        val problem = when {
+            choice is WhenChoice.DayRange -> dayRangeProblem(choice, today)
+            isInFuture(choice, zone(), clock()) -> "That time is in the future"
+            else -> intervalProblem(choice, zone())
+        }
         mutableState.update {
             it.copy(
                 choice = choice,
-                whenError = if (future) {
-                    "That time is in the future"
-                } else {
-                    intervalProblem(choice, zone())
-                },
+                whenError = problem,
                 error = null,
             )
         }
