@@ -19,6 +19,7 @@ from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.medicine import medicine_state
 from guna_engine.night_hr import night_heart_rate
 from guna_engine.quality_ledger import quality_reading
+from guna_engine.sleep_bouts import phone_bouts
 from guna_engine.state_now import state_now
 from guna_engine.store import StoreView
 from guna_engine.two_lows import classify_low
@@ -116,6 +117,14 @@ def night_hr_reading(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("sleep", "heart_rate")(night_hr_reading)
+
+
+def phone_wake_bouts(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``phone_bouts`` over the range read as one sleep."""
+    return phone_bouts(view, start, end, view.heartbeats(start - timedelta(hours=1), end))
+
+
+tolerates_missing("screen_session", "unlock")(phone_wake_bouts)
 
 
 def medicine_exposure(view: StoreView, start: datetime, end: datetime) -> Any:
