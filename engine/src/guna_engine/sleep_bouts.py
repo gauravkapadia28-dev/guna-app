@@ -5,6 +5,8 @@ items inside the sleep's own time. ``awakenings`` stays as he entered it; this m
 the count from the bouts only when he gave none.
 
 ``phone_bouts`` derives bouts from screen sessions and unlocks by set rules (ADR-009 §2).
+``sleep_night`` shows his entry, the phone's bouts and Health Connect's side by side, never
+averaged (ADR-009 §4).
 
 Standard library only (ADR-001 §3).
 """
@@ -16,8 +18,18 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .coverage import HEARTBEAT_SPAN, InputReport, Interval, coverage, covered_fraction, entry_count
-from .store.store import Heartbeat, StoreView
+from .coverage import (
+    HEARTBEAT_SPAN,
+    InputReport,
+    Interval,
+    MissingInput,
+    UsedInput,
+    coverage,
+    covered_fraction,
+    entry_count,
+)
+from .kinds import parse_utc
+from .store.store import Entry, Heartbeat, NotFoundError, StoreView
 
 SIGNAL = "screen_session"
 SOURCES = {SIGNAL: ["phone"]}
@@ -150,3 +162,141 @@ def phone_bouts(
     else:
         reason = max(unknown, key=lambda i: i.end - i.start).reason
     return PhoneBouts("no_phone_data", reason, [], None, unknown_minutes, report)
+
+
+HC_PREFIX = "hc:sleep:"
+Bouts = list[tuple[datetime, datetime]]
+
+
+def _bouts_of(entry: Entry) -> Bouts:
+    """The ``wake_bouts`` of a sleep version as (start, end) pairs; ``[]`` when it has none."""
+    found: Bouts = []
+    for item in entry.payload.get("wake_bouts") or []:
+        a, b = parse_utc(item["start"]), parse_utc(item["end"])
+        if a is not None and b is not None:
+            found.append((a, b))
+    return found
+
+
+def _bouts_json(entry: Entry) -> list[dict[str, str]]:
+    """The entry's ``wake_bouts`` for the bridge, times as UTC text ending in Z."""
+    return [
+        {"start": _z(a), "end": _z(b), "from": item["from"]}
+        for item, (a, b) in zip(entry.payload.get("wake_bouts") or [], _bouts_of(entry))
+    ]
+
+
+def _overlap(
+    a: Sequence[tuple[datetime, datetime]], b: Sequence[tuple[datetime, datetime]]
+) -> float:
+    """Minutes inside a bout of ``a`` and a bout of ``b`` (each list non-overlapping)."""
+    total = timedelta()
+    for a0, a1 in a:
+        for b0, b1 in b:
+            total += max(timedelta(), min(a1, b1) - max(a0, b0))
+    return total / timedelta(minutes=1)
+
+
+def _minutes(bouts: Sequence[tuple[datetime, datetime]]) -> float:
+    return sum((b - a for a, b in bouts), timedelta()) / timedelta(minutes=1)
+
+
+def _agreement(sources: dict[str, Bouts]) -> list[dict[str, Any]]:
+    """One item per pair of sources that both have a bout; never an average (ADR-009 §4)."""
+    names = [n for n in ("entry", "phone", "health_connect") if sources.get(n)]
+    items: list[dict[str, Any]] = []
+    for i, first in enumerate(names):
+        for second in names[i + 1 :]:
+            a, b = sources[first], sources[second]
+            minutes_a, minutes_b = _minutes(a), _minutes(b)
+            both = _overlap(a, b)
+            share = both / (minutes_a + minutes_b - both)
+            items.append(
+                {
+                    "pair": [first, second],
+                    "counts": [len(a), len(b)],
+                    "wake_minutes": [minutes_a, minutes_b],
+                    "overlap_share": round(share, 2),
+                    "disagree": abs(len(a) - len(b)) > 1 or share < 0.5,
+                }
+            )
+    return items
+
+
+def _hc_record(view: StoreView, entry: Entry) -> Entry | None:
+    """The Health Connect sleep (draft or confirmed) overlapping ``entry`` most, if any."""
+    start, end = entry.occurred_start, entry.occurred_end
+    best: tuple[float, Entry] | None = None
+    for other in [*view.current("sleep", start, end), *view.drafts()]:
+        if other.kind != "sleep" or other.entry_id == entry.entry_id:
+            continue
+        if not (other.external_ref or "").startswith(HC_PREFIX):
+            continue
+        minutes = (min(end, other.occurred_end) - max(start, other.occurred_start)) / timedelta(
+            minutes=1
+        )
+        if minutes > 0 and (best is None or minutes > best[0]):
+            best = (minutes, other)
+    return None if best is None else best[1]
+
+
+def sleep_night(
+    view: StoreView,
+    entry_id: str,
+    heartbeats: Sequence[Heartbeat],
+    merge_minutes: int = 5,
+    margin_minutes: int = 2,
+) -> dict[str, Any]:
+    """His sleep, the phone's bouts and Health Connect's, side by side (ADR-009 §4).
+
+    Raises ``NotFoundError`` when ``entry_id`` is unknown, retracted or not a sleep. The
+    sources are never merged or averaged; ``agreement`` only compares each pair that has bouts.
+    """
+    entry = view.history(entry_id)[-1]
+    if entry.kind != "sleep" or entry.retracted:
+        raise NotFoundError(entry_id)
+    phone = phone_bouts(
+        view, entry.occurred_start, entry.occurred_end, heartbeats, merge_minutes, margin_minutes
+    )
+    hc = _hc_record(view, entry)
+    phone_json = phone.to_json()
+    phone_json.pop("input_report")  # the night's report below carries it
+    used = list(phone.input_report.used)
+    used.append(UsedInput("sleep", [entry.source], 1.0))
+    missing = list(phone.input_report.missing)
+    hours = (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
+    if hc is None:
+        missing.append(MissingInput("health_connect_sleep", "no_data", hours))
+    else:
+        used.append(UsedInput("health_connect_sleep", ["health_connect"], 1.0))
+    report = InputReport(used, missing, phone.input_report.confidence, "data")
+    return {
+        "entry": {
+            "entry_id": entry.entry_id,
+            "start": _z(entry.occurred_start),
+            "end": _z(entry.occurred_end),
+            "awakenings": sleep_awakenings(entry),
+            "wake_bouts": _bouts_json(entry),
+            "confirmed": entry.confirmed,
+            "source": entry.source,
+        },
+        "phone": phone_json,
+        "health_connect": None
+        if hc is None
+        else {
+            "entry_id": hc.entry_id,
+            "start": _z(hc.occurred_start),
+            "end": _z(hc.occurred_end),
+            "awakenings": sleep_awakenings(hc),
+            "wake_bouts": _bouts_json(hc),
+            "confirmed": hc.confirmed,
+        },
+        "agreement": _agreement(
+            {
+                "entry": _bouts_of(entry),
+                "phone": phone.bouts,
+                "health_connect": [] if hc is None else _bouts_of(hc),
+            }
+        ),
+        "input_report": report.to_json(),
+    }

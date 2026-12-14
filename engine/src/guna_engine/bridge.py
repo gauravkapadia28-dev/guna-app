@@ -13,7 +13,7 @@ import json
 import platform
 import traceback
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from importlib import resources
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -34,6 +34,7 @@ from . import (
     regularity,
     residual,
     settings,
+    sleep_bouts,
     state_now,
 )
 from .analysis import changepoint, claims, rotation, runner
@@ -698,6 +699,26 @@ def _state_night_hr(args: Args) -> Any:
             f"days is a whole number from {night_hr.MIN_DAYS} to {night_hr.MAX_DAYS}", "days"
         )
     return night_hr.night_heart_rate(_store(), _now_arg(args), days).to_json()
+
+
+@op("sleep.night")
+def _sleep_night(args: Args) -> Any:
+    entry_id = _need(args, "entry_id", str, "a string")
+    merge = _opt(args, "merge_minutes", int, "a whole number of minutes")
+    margin = _opt(args, "margin_minutes", int, "a whole number of minutes")
+    merge = 5 if merge is None else merge
+    margin = 2 if margin is None else margin
+    if not 1 <= merge <= 30:
+        raise _bad("merge_minutes is a whole number from 1 to 30", "merge_minutes")
+    if not 0 <= margin <= 10:
+        raise _bad("margin_minutes is a whole number from 0 to 10", "margin_minutes")
+    store = _store()
+    history = store.history(entry_id)  # NotFoundError -> not_found
+    if history[-1].kind != "sleep":
+        raise NotFoundError(entry_id)
+    pad = timedelta(hours=1)
+    beats = store.heartbeats(history[-1].occurred_start - pad, history[-1].occurred_end)
+    return sleep_bouts.sleep_night(store, entry_id, beats, merge, margin)
 
 
 @op("menu.warnings")

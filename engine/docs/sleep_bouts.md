@@ -18,3 +18,13 @@
 
 The result is a `PhoneBouts` with `to_json()`: `status`, `reason`, `bouts` (`{start, end, from: "phone"}`, UTC ISO with `Z`), `awakenings`, `unknown_minutes`, `input_report`.
 Bouts are derived on demand and count for nothing until he confirms them.
+
+## `sleep_night`
+
+`sleep_night(view, entry_id, heartbeats, merge_minutes=5, margin_minutes=2)` shows three sources of one night side by side (ADR-009 §4). They are never averaged or merged.
+
+- `entry`: the latest version of his sleep: `start`, `end`, `awakenings` (`sleep_awakenings`), `wake_bouts` (`[]` when none), `confirmed`, `source`. A retracted entry or a kind other than `sleep` raises `NotFoundError`.
+- `phone`: `phone_bouts` over the entry's interval, without its own report (the night's `input_report` carries it).
+- `health_connect`: the live `sleep` entry (draft or confirmed) whose `external_ref` starts with `hc:sleep:` and that overlaps this entry most (more than 0 minutes; this entry never matches itself), else `null`, listed as missing in the report.
+- `agreement`: for each pair of `entry`, `phone`, `health_connect` (in that order) where both have at least one bout: `counts`, `wake_minutes`, `overlap_share` (minutes in both over minutes in either, rounded to 2 places) and `disagree` (counts differ by more than 1, or the unrounded share is under 0.5).
+- `input_report`: the phone's report plus the sleep entry and Health Connect record, or Health Connect as missing.
