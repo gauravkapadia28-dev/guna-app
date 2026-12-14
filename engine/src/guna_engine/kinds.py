@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import date
 from functools import cache
 from importlib import resources
 from typing import Any
@@ -104,6 +105,8 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
         raise PayloadError("payload", "payload must be an object")
     fields = {field["name"]: field for field in spec["fields"]}
     for name in payload:
+        if name == SPAN_KEY and spec.get("span_modes"):
+            continue  # checked with its days by ``validate_span`` (ADR-008 §2)
         if name not in fields:
             raise PayloadError(str(name), f"{kind} has no field {name!r}")
     for name, field in fields.items():
@@ -111,8 +114,87 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
             _check_field(field, payload[name])
         elif field["required"]:
             raise PayloadError(name, f"{name} is required")
-    if len(payload) < spec["min_fields"]:
+    if len([name for name in payload if name != SPAN_KEY]) < spec["min_fields"]:
         raise PayloadError("payload", f"{kind} needs at least {spec['min_fields']} field(s)")
+
+
+#: The reserved payload key of a stretch or period summary (ADR-008 §2).
+SPAN_KEY = "span"
+SPAN_CONFIDENCE = ("sure", "rough")
+_SPAN_KEYS = frozenset({"mode", "low", "high", "days_off", "except_days", "confidence"})
+
+
+def span_modes(kind: str) -> tuple[str, ...]:
+    """The span modes a kind allows (``holds``, ``typical``); empty when it takes no spans."""
+    spec = _catalogue().get(kind)
+    return tuple(spec.get("span_modes") or ()) if spec else ()
+
+
+def _is_amount(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and value == value  # not NaN
+        and value >= 0
+        and value != float("inf")
+    )
+
+
+def validate_span(kind: str, span: Any, first_day: date, last_day: date) -> None:
+    """Raise ``PayloadError(field="span")`` unless ``span`` is valid for ``kind`` (ADR-008 §2).
+
+    ``first_day`` and ``last_day`` are the local dates the span covers, both included.
+    ``mode`` must be one of the kind's ``span_modes``. ``low``/``high`` (numbers >= 0,
+    ``low <= high``, both or neither) and ``days_off`` (0 to the number of days) go with
+    ``typical`` only. ``except_days`` is a sorted list of unique ``YYYY-MM-DD`` dates inside
+    the span; ``confidence`` is ``sure`` or ``rough``. Any other key is refused.
+    """
+
+    def bad(message: str) -> PayloadError:
+        return PayloadError(SPAN_KEY, message)
+
+    modes = span_modes(kind)
+    if not modes:
+        raise bad(f"{kind} takes no spans")
+    if not isinstance(span, dict):
+        raise bad("span must be an object")
+    extra = set(span) - _SPAN_KEYS
+    if extra:
+        raise bad(f"span has no field {sorted(extra)[0]!r}")
+    mode = span.get("mode")
+    if mode not in modes:
+        raise bad(f"span mode must be one of {list(modes)}")
+    typical_only = [k for k in ("low", "high", "days_off") if k in span]
+    if mode != "typical" and typical_only:
+        raise bad(f"{typical_only[0]} goes with a typical span only")
+    if ("low" in span) != ("high" in span):
+        raise bad("low and high go together")
+    if "low" in span:
+        if not (_is_amount(span["low"]) and _is_amount(span["high"])):
+            raise bad("low and high must be numbers of at least 0")
+        if span["low"] > span["high"]:
+            raise bad("low must not be above high")
+    days = (last_day - first_day).days + 1
+    if "days_off" in span:
+        off = span["days_off"]
+        if isinstance(off, bool) or not isinstance(off, int) or not 0 <= off <= days:
+            raise bad(f"days_off must be a whole number from 0 to {days}")
+    if "except_days" in span:
+        listed = span["except_days"]
+        if not isinstance(listed, list) or not all(isinstance(d, str) for d in listed):
+            raise bad("except_days must be a list of dates")
+        try:
+            parsed = [date.fromisoformat(d) for d in listed]
+        except ValueError:
+            raise bad("except_days must be YYYY-MM-DD dates") from None
+        if any(len(d) != 10 for d in listed):
+            raise bad("except_days must be YYYY-MM-DD dates")
+        if parsed != sorted(set(parsed)):
+            raise bad("except_days must be sorted and unique")
+        if any(not first_day <= d <= last_day for d in parsed):
+            raise bad("except_days must lie inside the span")
+    if "confidence" in span and span["confidence"] not in SPAN_CONFIDENCE:
+        raise bad(f"confidence must be one of {list(SPAN_CONFIDENCE)}")
 
 
 def is_interval(kind: str) -> bool:

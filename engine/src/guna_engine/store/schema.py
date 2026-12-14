@@ -295,7 +295,47 @@ CREATE TRIGGER knowledge_versions_no_delete BEFORE DELETE ON knowledge_versions
 BEGIN SELECT RAISE(ABORT, 'knowledge_versions is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9)
+# A fourth precision: a stretch or a period summary covering whole days (ADR-008 §1,
+# #319). SQLite cannot widen a CHECK, so the table is rebuilt with the same columns,
+# constraints and column order, plus 'day_span'; every row keeps its row_id.
+_V10 = """
+CREATE TABLE entry_versions_v10 (
+    row_id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    entry_id        TEXT    NOT NULL,
+    version         INTEGER NOT NULL CHECK (version >= 1),
+    kind            TEXT    NOT NULL,
+    payload         TEXT    NOT NULL,
+    occurred_start  TEXT    NOT NULL,
+    occurred_end    TEXT    NOT NULL,
+    precision       TEXT    NOT NULL
+        CHECK (precision IN ('exact', 'within_30min', 'part_of_day', 'day_span')),
+    tz              TEXT    NOT NULL,
+    logged_at       TEXT    NOT NULL,
+    supersedes      INTEGER,
+    retracted       INTEGER NOT NULL CHECK (retracted IN (0, 1)),
+    source          TEXT    NOT NULL
+        CHECK (source IN ('manual', 'passive', 'draft', 'import')),
+    confirmed       INTEGER NOT NULL CHECK (confirmed IN (0, 1)),
+    backfilled      INTEGER NOT NULL CHECK (backfilled IN (0, 1)),
+    external_ref    TEXT,
+    source_modified_at TEXT,
+    UNIQUE (entry_id, version),
+    CHECK (occurred_end >= occurred_start)
+);
+INSERT INTO entry_versions_v10 SELECT * FROM entry_versions;
+DROP TABLE entry_versions;
+ALTER TABLE entry_versions_v10 RENAME TO entry_versions;
+CREATE INDEX entry_versions_logged ON entry_versions (logged_at);
+CREATE INDEX entry_versions_ref ON entry_versions (external_ref)
+    WHERE external_ref IS NOT NULL;
+CREATE INDEX entry_versions_kind_time ON entry_versions (kind, occurred_start);
+CREATE TRIGGER entry_versions_no_update BEFORE UPDATE ON entry_versions
+BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
+CREATE TRIGGER entry_versions_no_delete BEFORE DELETE ON entry_versions
+BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
+"""
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 
