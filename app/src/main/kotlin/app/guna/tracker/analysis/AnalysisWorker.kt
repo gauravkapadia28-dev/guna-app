@@ -3,6 +3,7 @@ package app.guna.tracker.analysis
 import android.content.Context
 import android.os.BatteryManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -58,22 +59,46 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
         val mode = inputData.getString(KEY_MODE)
             ?.let { name -> AnalysisMode.entries.firstOrNull { it.name == name } }
             ?: AnalysisMode.PERIODIC
-        val battery = applicationContext.getSystemService(BatteryManager::class.java)
         val result = runAnalysis(
             app.engine,
             mode,
-            charging = battery?.isCharging == true,
+            conditions = phoneConditions(applicationContext),
             today = LocalDate.now(),
             cap = OffChargerCap(PreferenceDailyMs(applicationContext)),
             elapsedMs = SystemClock::elapsedRealtime,
         )
-        result?.lastJson?.let { json ->
+        result.lastJson?.let { json ->
             applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                 .edit().putString(KEY_LAST_REPORT, json).apply()
         }
         // A failed run is retried by the next trigger.
         return Result.success()
     }
+}
+
+/** Reads the battery, screen and thermal state; each unknown value stays unknown. */
+private fun phoneConditions(context: Context): PhoneConditions {
+    val battery = context.getSystemService(BatteryManager::class.java)
+    val power = context.getSystemService(PowerManager::class.java)
+    val percent = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        ?.takeIf { it in 0..100 }
+    val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && power != null) {
+        power.currentThermalStatus
+    } else {
+        0
+    }
+    val headroom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && power != null) {
+        power.getThermalHeadroom(10)
+    } else {
+        null
+    }
+    return PhoneConditions(
+        charging = battery?.isCharging == true,
+        batteryPercent = percent,
+        interactive = power?.isInteractive == true,
+        thermalStatus = status,
+        thermalHeadroom = headroom,
+    )
 }
 
 private fun modeData(mode: AnalysisMode) = workDataOf(KEY_MODE to mode.name)

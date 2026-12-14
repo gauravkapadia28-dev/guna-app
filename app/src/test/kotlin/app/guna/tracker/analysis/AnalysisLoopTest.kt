@@ -1,11 +1,13 @@
 package app.guna.tracker.analysis
 
+import android.os.PowerManager
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.parseResponse
 import java.time.LocalDate
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
@@ -18,19 +20,29 @@ private class ScriptedEngine(
     private val clock: FakeClock,
     private val backlogs: List<Int>,
     private val didWork: Boolean = true,
+    private val byPriority: Boolean = true,
 ) : Engine {
     val budgets = mutableListOf<Long>()
+    val priorities = mutableListOf<Int>()
 
     override suspend fun call(op: String, args: JsonObject): EngineResult {
         require(op == "analysis.run")
         val budget = args.getValue("budget_ms").jsonPrimitive.long
+        priorities += args.getValue("max_priority").jsonPrimitive.int
         budgets += budget
         clock.now += budget
         val backlog = backlogs.getOrElse(budgets.size - 1) { backlogs.last() }
         val done = if (didWork) 1 else 0
         return parseResponse(
             """{"v":1,"id":"1","ok":true,"result":{"done":{"scored":$done},""" +
-                """"backlog":{"recompute":0,"forecasts_due":0,"unscored":$backlog,"backtests":2},""" +
+                """"backlog":{"recompute":0,"forecasts_due":0,"unscored":$backlog,"backtests":2,""" +
+                (
+                    if (byPriority) {
+                        """"by_priority":{"1":0,"2":0,"3":$backlog,"4":0,"5":2}},"""
+                    } else {
+                        """"x":0},"""
+                    }
+                ) +
                 """"elapsed_ms":$budget,"stopped_by_budget":${backlog > 0}}}""",
         )
     }
@@ -48,6 +60,14 @@ private class MemoryDailyMs : DailyMs {
     }
 }
 
+private fun phone(
+    charging: Boolean = false,
+    battery: Int? = 90,
+    interactive: Boolean = false,
+    thermal: Int = 0,
+    headroom: Float? = null,
+) = PhoneConditions(charging, battery, interactive, thermal, headroom)
+
 class AnalysisLoopTest {
     private val today: LocalDate = LocalDate.of(2030, 1, 1)
 
@@ -55,9 +75,10 @@ class AnalysisLoopTest {
     fun loopsInSteps_untilTheBacklogIsEmpty() = runTest {
         val clock = FakeClock()
         val engine = ScriptedEngine(clock, listOf(30, 10, 0))
-        val result = AnalysisLoop(engine) { clock.now }.run(3_000, allowHeavy = false)
+        val result = AnalysisLoop(engine) { clock.now }.run(3_000, 4)
         assertEquals(3, result.runs)
         assertEquals(listOf(500L, 500L, 500L), engine.budgets)
+        assertEquals(listOf(4, 4, 4), engine.priorities)
         assertNull(result.error)
     }
 
@@ -65,20 +86,21 @@ class AnalysisLoopTest {
     fun stopsWhenTheTotalBudgetIsSpent() = runTest {
         val clock = FakeClock()
         val engine = ScriptedEngine(clock, listOf(99))
-        val result = AnalysisLoop(engine) { clock.now }.run(1_200, allowHeavy = false)
+        val result = AnalysisLoop(engine) { clock.now }.run(1_200, 4)
         assertEquals(listOf(500L, 500L, 200L), engine.budgets)
         assertEquals(1_200L, result.elapsedMs)
     }
 
     @Test
-    fun backtestsCountOnlyWhenHeavyWorkIsAllowed() = runTest {
+    fun heavyBacklogCountsOnlyAtPriorityFive() = runTest {
         val clock = FakeClock()
         val light = ScriptedEngine(clock, listOf(0))
-        AnalysisLoop(light) { clock.now }.run(3_000, allowHeavy = false)
+        AnalysisLoop(light) { clock.now }.run(3_000, 4)
         assertEquals(1, light.budgets.size)
         val heavy = ScriptedEngine(clock, listOf(0))
-        AnalysisLoop(heavy) { clock.now }.run(1_000, allowHeavy = true)
-        assertEquals(2, heavy.budgets.size) // the backtests backlog keeps it going
+        AnalysisLoop(heavy) { clock.now }.run(1_000, 5)
+        assertEquals(2, heavy.budgets.size) // the priority 5 backlog keeps it going
+        assertEquals(listOf(5, 5), heavy.priorities)
     }
 
     @Test
@@ -86,7 +108,7 @@ class AnalysisLoopTest {
         val clock = FakeClock()
         val engine = ScriptedEngine(clock, listOf(0), didWork = false)
         val stuck = object : Engine by engine {}
-        val result = AnalysisLoop(stuck) { clock.now }.run(3_000, allowHeavy = true)
+        val result = AnalysisLoop(stuck) { clock.now }.run(3_000, 5)
         assertEquals(1, result.runs)
     }
 
@@ -96,43 +118,122 @@ class AnalysisLoopTest {
             override suspend fun call(op: String, args: JsonObject) =
                 EngineResult.Err("not_open", "engine.open has not been called")
         }
-        val result = AnalysisLoop(failing) { 0L }.run(3_000, allowHeavy = false)
+        val result = AnalysisLoop(failing) { 0L }.run(3_000, 2)
         assertEquals(0, result.runs)
         assertEquals("not_open: engine.open has not been called", result.error)
     }
 
     @Test
-    fun offTheChargerTheDailyCapLimitsAndThenStopsRuns() = runTest {
-        val clock = FakeClock()
-        val store = MemoryDailyMs()
-        val cap = OffChargerCap(store, capMs = 1_000)
-        val engine = ScriptedEngine(clock, listOf(99))
-        val first = runAnalysis(engine, AnalysisMode.PERIODIC, false, today, cap) { clock.now }
-        assertEquals(1_000L, first?.elapsedMs)
-        assertEquals(1_000L, store.get(today))
-        val skipped = runAnalysis(engine, AnalysisMode.PERIODIC, false, today, cap) { clock.now }
-        assertNull(skipped)
-        val nextDay = runAnalysis(engine, AnalysisMode.OPEN, false, today.plusDays(1), cap) { clock.now }
-        assertEquals(1_000L, nextDay?.elapsedMs)
+    fun allowanceTable() {
+        assertEquals(180_000L, offChargerAllowanceMs(phone(battery = 85), 5))
+        assertEquals(60_000L, offChargerAllowanceMs(phone(battery = 60, interactive = true), 5))
+        assertEquals(60_000L, offChargerAllowanceMs(phone(battery = 40), 5))
+        assertEquals(0L, offChargerAllowanceMs(phone(battery = 25), 5))
+        assertEquals(0L, offChargerAllowanceMs(phone(battery = null), 5))
+        assertEquals(0L, offChargerAllowanceMs(phone(battery = 85), 0))
+        assertEquals(0L, offChargerAllowanceMs(phone(battery = 85, thermal = 3), 5))
+        assertTrue(offChargerAllowanceMs(phone(battery = 100), 5) <= OFF_CHARGER_MAX_MS)
     }
 
     @Test
-    fun onTheChargerTheCapDoesNotApply() = runTest {
+    fun hotByStatusOrHeadroom() {
+        assertTrue(hot(phone(thermal = 3)))
+        assertTrue(hot(phone(thermal = 4)))
+        assertTrue(hot(phone(thermal = PowerManager.THERMAL_STATUS_MODERATE)))
+        assertTrue(hot(phone(headroom = 0.85f)))
+        assertTrue(!hot(phone(headroom = 0.84f)))
+        assertTrue(!hot(phone(headroom = Float.NaN)))
+        assertTrue(!hot(phone(headroom = null)))
+    }
+
+    @Test
+    fun hotPhoneRunsOnlyPriorityOneAndTwoWork() = runTest {
+        val clock = FakeClock()
+        val engine = ScriptedEngine(clock, listOf(99))
+        runAnalysis(engine, AnalysisMode.NIGHTLY, phone(charging = true, thermal = 3), today,
+            OffChargerCap(MemoryDailyMs())) { clock.now }
+        assertTrue(engine.priorities.isNotEmpty())
+        assertTrue(engine.priorities.all { it == 2 })
+        val cool = ScriptedEngine(clock, listOf(0))
+        runAnalysis(cool, AnalysisMode.OPEN, phone(charging = false, headroom = 0.9f), today,
+            OffChargerCap(MemoryDailyMs())) { clock.now }
+        assertTrue(cool.priorities.all { it == 2 })
+    }
+
+    @Test
+    fun offTheChargerPriorityOneAndTwoRunEvenWithTheAllowanceSpent() = runTest {
         val clock = FakeClock()
         val store = MemoryDailyMs()
-        val cap = OffChargerCap(store, capMs = 0)
+        store.set(today, 1_000_000L)
         val engine = ScriptedEngine(clock, listOf(99))
-        val result = runAnalysis(engine, AnalysisMode.OPEN, true, today, cap) { clock.now }
-        assertEquals(3_000L, result?.elapsedMs)
+        val result = runAnalysis(engine, AnalysisMode.OPEN, phone(), today, OffChargerCap(store)) {
+            clock.now
+        }
+        assertTrue(engine.priorities.isNotEmpty())
+        assertTrue(engine.priorities.all { it == 2 })
+        assertEquals(1_000_000L, store.get(today)) // priorities 1 and 2 are not counted
+        assertNull(result.error)
+    }
+
+    @Test
+    fun offTheChargerPriorityThreeAndFourUseTheAllowanceAndRecordIt() = runTest {
+        val clock = FakeClock()
+        val store = MemoryDailyMs()
+        val engine = ScriptedEngine(clock, listOf(99))
+        // 85%, screen off: 180 s. The OPEN trigger only has 3 s in total.
+        val first = runAnalysis(engine, AnalysisMode.PERIODIC, phone(battery = 85), today,
+            OffChargerCap(store)) { clock.now }
+        assertTrue(engine.priorities.contains(4))
+        assertTrue(!engine.priorities.contains(5))
+        assertEquals(30_000L, first.elapsedMs)
+        assertTrue(store.get(today) > 0L)
+        assertTrue(store.get(today) <= 180_000L)
+    }
+
+    @Test
+    fun anUnknownPriorityThreeAndFourBacklogIsNotReadAsNone() = runTest {
+        val clock = FakeClock()
+        val store = MemoryDailyMs()
+        val engine = ScriptedEngine(clock, listOf(0), byPriority = false)
+        runAnalysis(engine, AnalysisMode.PERIODIC, phone(battery = 85), today,
+            OffChargerCap(store)) { clock.now }
+        assertTrue(engine.priorities.contains(4))
+        assertTrue(store.get(today) > 0L)
+    }
+
+    @Test
+    fun noPriorityThreeAndFourWhenTheBatteryIsLow() = runTest {
+        val clock = FakeClock()
+        val engine = ScriptedEngine(clock, listOf(99))
+        runAnalysis(engine, AnalysisMode.PERIODIC, phone(battery = 25), today,
+            OffChargerCap(MemoryDailyMs())) { clock.now }
+        assertTrue(engine.priorities.all { it == 2 })
+    }
+
+    @Test
+    fun onTheChargerTheAllowanceDoesNotApplyAndNightlyIsHeavy() = runTest {
+        val clock = FakeClock()
+        val store = MemoryDailyMs()
+        val engine = ScriptedEngine(clock, listOf(99))
+        val result = runAnalysis(engine, AnalysisMode.OPEN, phone(charging = true, battery = 10), today,
+            OffChargerCap(store)) { clock.now }
+        assertEquals(3_000L, result.elapsedMs)
         assertEquals(0L, store.get(today))
+        assertTrue(!engine.priorities.contains(5))
+        val night = ScriptedEngine(clock, listOf(99))
+        runAnalysis(night, AnalysisMode.NIGHTLY, phone(charging = true), today, OffChargerCap(store)) {
+            clock.now
+        }
+        assertTrue(night.priorities.contains(5))
     }
 
     @Test
     fun heavyWorkNeverRunsOffTheCharger() = runTest {
         val clock = FakeClock()
-        val engine = ScriptedEngine(clock, listOf(0))
-        runAnalysis(engine, AnalysisMode.NIGHTLY, false, today, OffChargerCap(MemoryDailyMs())) { clock.now }
-        assertEquals(1, engine.budgets.size) // backtests ignored, so one run empties the backlog
+        val engine = ScriptedEngine(clock, listOf(99))
+        runAnalysis(engine, AnalysisMode.NIGHTLY, phone(battery = 100), today,
+            OffChargerCap(MemoryDailyMs())) { clock.now }
+        assertTrue(engine.priorities.none { it == 5 })
     }
 
     @Test
@@ -161,5 +262,16 @@ class AnalysisLoopTest {
             "Backlog: recompute 1, forecasts due 0, unscored 3, backtests 0 (last run 412 ms)",
             backlogLine(json),
         )
+    }
+
+    @Test
+    fun byPriorityBacklogIsParsed() {
+        val json = """{"done":{},"backlog":{"recompute":1,"forecasts_due":0,"unscored":3,"backtests":0,""" +
+            """"by_priority":{"1":1,"2":0,"3":3,"4":2,"5":0}},""" +
+            """"elapsed_ms":412,"stopped_by_budget":true}"""
+        val report = parseRunReport(kotlinx.serialization.json.Json.parseToJsonElement(json))
+        assertEquals(5L, report?.backlog34())
+        assertEquals(1L, report?.remaining(2))
+        assertEquals(6L, report?.remaining(4))
     }
 }
