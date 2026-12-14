@@ -38,6 +38,17 @@ data class FormState(
      * An edit keeps [choice] `Unchanged`, so saving without touching it never moves the times.
      */
     val dayRange: WhenChoice.DayRange? = null,
+    /**
+     * What "Over several days" starts with; null unless the kind takes spans (ADR-008). When
+     * editing a span, the stored days.
+     */
+    val span: WhenChoice.Span? = null,
+    /** A span's amounts, days off and confidence. */
+    val spanInput: SpanInput = SpanInput(),
+    /** The days a stored span leaves out; kept when the span is saved again. */
+    val exceptDays: List<LocalDate> = emptyList(),
+    /** What stops the span's amounts from being saved, by part (`low`, `high`, `days_off`). */
+    val spanErrors: Map<String, String> = emptyMap(),
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
     val error: String? = null,
@@ -52,10 +63,22 @@ data class FormState(
     val foodItems: List<String> = emptyList(),
 ) {
     val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
+
+    /**
+     * The days the entry is saved over, or null if it is not a span: the chosen span, or the
+     * stored one while an edit keeps its time.
+     */
+    val spanned: WhenChoice.Span?
+        get() = when {
+            choice is WhenChoice.Span -> choice
+            choice == WhenChoice.Unchanged && original?.occurred?.precision == DAY_SPAN -> span
+            else -> null
+        }
     private val whenComplete: Boolean
         get() = (choice as? WhenChoice.Interval)?.let { it.ends() != null } ?: true
     val canSave: Boolean
-        get() = check?.ok == true && whenError == null && whenComplete && !saving && !saved
+        get() = check?.ok == true && whenError == null && spanErrors.isEmpty() && whenComplete &&
+            !saving && !saved
 }
 
 /**
@@ -150,6 +173,11 @@ class FormViewModel(
                 reference = now,
                 interval = interval,
                 dayRange = dayRange,
+                span = if (kind.spanMode != null) {
+                    WhenChoice.Span(now.toLocalDate(), now.toLocalDate())
+                } else {
+                    null
+                },
             )
         }
 
@@ -159,6 +187,9 @@ class FormViewModel(
             is EngineResult.Ok -> parseEntries(answer.result, "versions")?.lastOrNull()
         } ?: return FormState(loadError = "The entry could not be read")
         val dayRange = if (kindId == STAY_KIND) dayRangeOf(latest.occurred, zone()) else null
+        val isSpan = latest.occurred.precision == DAY_SPAN
+        val storedSpan = latest.payload[SPAN_KEY] as? JsonObject
+        val today = LocalDate.ofInstant(clock(), zone())
         return FormState(
             kind = kind,
             input = inputFrom(kind, latest.payload),
@@ -172,6 +203,13 @@ class FormViewModel(
                 null
             },
             dayRange = dayRange,
+            span = when {
+                isSpan -> spanOf(latest.occurred)
+                kind.spanMode != null -> WhenChoice.Span(today, today)
+                else -> null
+            },
+            spanInput = if (isSpan) spanInputOf(storedSpan) else SpanInput(),
+            exceptDays = if (isSpan) exceptDaysOf(storedSpan) else emptyList(),
         )
     }
 
@@ -206,19 +244,54 @@ class FormViewModel(
     }
 
     fun setWhen(choice: WhenChoice) {
-        val today = LocalDate.ofInstant(clock(), zone())
+        val today = today()
         val problem = when {
             choice is WhenChoice.DayRange -> dayRangeProblem(choice, today)
             isInFuture(choice, zone(), clock()) -> "That time is in the future"
             else -> intervalProblem(choice, zone())
         }
         mutableState.update {
-            it.copy(
-                choice = choice,
-                whenError = problem,
-                error = null,
+            spanChecked(
+                it.copy(
+                    choice = choice,
+                    whenError = problem,
+                    engineErrors = it.engineErrors - SPAN_FIELDS,
+                    error = null,
+                ),
             )
         }
+    }
+
+    /** Changes a span's amounts, days off or confidence. */
+    fun changeSpan(change: (SpanInput) -> SpanInput) {
+        mutableState.update {
+            spanChecked(
+                it.copy(
+                    spanInput = change(it.spanInput),
+                    engineErrors = it.engineErrors - SPAN_KEY,
+                    error = null,
+                ),
+            )
+        }
+    }
+
+    private fun today(): LocalDate = LocalDate.ofInstant(clock(), zone())
+
+    /** [state] with the span's problems; the dates' problem shows as the when-error. */
+    private fun spanChecked(state: FormState): FormState {
+        val kind = state.kind ?: return state
+        val range = state.spanned ?: return state.copy(spanErrors = emptyMap())
+        val problems = spanProblems(kind, range, state.spanInput, today())
+        return state.copy(whenError = problems["dates"], spanErrors = problems - "dates")
+    }
+
+    /** The payload to save: the fields, plus the `span` object when saved over days. */
+    private fun payloadOf(state: FormState, fields: JsonObject): JsonObject {
+        val kind = state.kind ?: return fields
+        val range = state.spanned ?: return fields
+        val span = spanObject(kind, state.spanInput, state.exceptDays.filter { it in range })
+            ?: return fields
+        return JsonObject(fields + (SPAN_KEY to span))
     }
 
     fun save() {
@@ -227,16 +300,17 @@ class FormViewModel(
         if (!current.canSave) return
         val original = current.original
         val time = occurred(current.choice, zone(), clock())
-        if (original != null && time == null && check.payload == original.payload) {
+        val payload = payloadOf(current, check.payload)
+        if (original != null && time == null && payload == original.payload) {
             mutableState.value = current.copy(saved = true)
             return
         }
         mutableState.value = current.copy(saving = true, error = null, engineErrors = emptyMap())
         viewModelScope.launch {
             val answer = if (original == null) {
-                engine.call("store.record", recordArgs(check.payload, time ?: return@launch))
+                engine.call("store.record", recordArgs(payload, time ?: return@launch))
             } else {
-                engine.call("store.edit", editArgs(original.entryId, check.payload, time))
+                engine.call("store.edit", editArgs(original.entryId, payload, time))
             }
             mutableState.update {
                 when (answer) {
@@ -269,10 +343,15 @@ class FormViewModel(
         val field = error.detail?.string("field")
         val onField = error.code == "invalid_payload" &&
             state.kind?.fields.orEmpty().any { it.name == field }
-        return if (onField && field != null) {
+        // The store refuses a span's days or its `span` object as invalid_args (ADR-008).
+        val onSpan = error.code == "invalid_args" && field in SPAN_FIELDS && state.spanned != null
+        return if ((onField || onSpan) && field != null) {
             state.copy(saving = false, engineErrors = mapOf(field to error.message))
         } else {
             state.copy(saving = false, error = "Not saved: ${error.message}")
         }
     }
 }
+
+/** The fields the store names when it refuses a span: shown beside the span's controls. */
+val SPAN_FIELDS = setOf(SPAN_KEY, "occurred", "precision")

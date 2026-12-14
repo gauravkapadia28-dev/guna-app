@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.DAY_SPAN
 import app.guna.tracker.entry.DetailState
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.EntryVersion
@@ -30,6 +31,8 @@ import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.describeLogged
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
+import app.guna.tracker.entry.spanOf
+import java.time.LocalDate
 import java.time.ZoneId
 
 @Composable
@@ -40,7 +43,12 @@ fun DetailScreen(model: DetailViewModel, edit: (kind: String) -> Unit, howDidItS
         DetailState.Loading -> Message("Loading...")
         is DetailState.Failed -> Message(current.message)
         is DetailState.Ready ->
-            Details(current, model::retract, howDidItSit) { edit(current.current.kind) }
+            Details(
+                current,
+                model::retract,
+                howDidItSit,
+                SpanActions(model::endEarlier, model::notThisDay),
+            ) { edit(current.current.kind) }
     }
 }
 
@@ -49,9 +57,13 @@ private fun Details(
     state: DetailState.Ready,
     retract: () -> Unit,
     howDidItSit: () -> Unit,
+    spanActions: SpanActions,
     edit: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var pickEnd by rememberSaveable { mutableStateOf(false) }
+    var pickOff by rememberSaveable { mutableStateOf(false) }
+    val isSpan = state.current.occurred.precision == DAY_SPAN
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -68,6 +80,12 @@ private fun Details(
                 if (state.editable) Button(onClick = edit) { Text("Edit") }
                 OutlinedButton(onClick = { confirming = true }) { Text("Retract") }
             }
+            if (isSpan && state.editable) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { pickEnd = true }) { Text("End earlier") }
+                    OutlinedButton(onClick = { pickOff = true }) { Text("Not this day…") }
+                }
+            }
         }
         Text(
             "History",
@@ -79,6 +97,14 @@ private fun Details(
             Text("Version ${it.version}" + if (it.retracted) " (retraction)" else "")
             Version(it, state.medicineNames, state.mealNames)
         }
+    }
+    // Pickers start on the span's last day; the engine checks the day again.
+    val lastDay = if (isSpan) spanLastDay(state) else null
+    if (pickEnd && lastDay != null) {
+        PickDate(lastDay.minusDays(1), { pickEnd = false }) { spanActions.endEarlier(it) }
+    }
+    if (pickOff && lastDay != null) {
+        PickDate(lastDay, { pickOff = false }) { spanActions.notThisDay(it) }
     }
     if (confirming) {
         AlertDialog(
@@ -110,3 +136,12 @@ private fun Version(
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
     }
 }
+
+/** What the detail screen can do to a span (ADR-008 §4); each makes a new version. */
+private class SpanActions(
+    val endEarlier: (LocalDate) -> Unit,
+    val notThisDay: (LocalDate) -> Unit,
+)
+
+private fun spanLastDay(state: DetailState.Ready): LocalDate =
+    spanOf(state.current.occurred).to

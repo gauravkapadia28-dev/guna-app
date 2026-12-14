@@ -32,6 +32,10 @@ import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
+import app.guna.tracker.entry.SPAN_CONFIDENCE
+import app.guna.tracker.entry.SPAN_KEY
+import app.guna.tracker.entry.SPAN_TYPICAL
+import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
 import kotlinx.serialization.json.JsonArray
@@ -105,12 +109,83 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
             error = state.whenError,
             interval = state.interval,
             dayRange = state.dayRange,
+            span = state.span,
             onChange = model::setWhen,
         )
+        listOf("occurred", "precision").firstNotNullOfOrNull { state.engineErrors[it] }
+            ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (state.spanned != null) SpanFields(model, state)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = model::save, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {
             Text("Save")
         }
+    }
+}
+
+/**
+ * A span's own fields (ADR-008 §2): for `typical`, about how much a day and days off; for
+ * every mode, how sure. All optional; nothing reminds him to extend it (hard rule 3).
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun SpanFields(model: FormViewModel, state: FormState) {
+    val kind = state.kind ?: return
+    val input = state.spanInput
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (kind.spanMode == SPAN_TYPICAL) {
+            kind.spanAmountField?.let { unit ->
+                Text(
+                    "About how much a day (${humanise(unit).lowercase()})",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SpanNumber("Low", input.low, state.spanErrors["low"], Modifier.weight(1f)) { text ->
+                        model.changeSpan { it.copy(low = text) }
+                    }
+                    SpanNumber("High", input.high, state.spanErrors["high"], Modifier.weight(1f)) { text ->
+                        model.changeSpan { it.copy(high = text) }
+                    }
+                }
+            }
+            Text("Days off (if you know)", style = MaterialTheme.typography.titleSmall)
+            SpanNumber("Days", input.daysOff, state.spanErrors["days_off"], Modifier.fillMaxWidth()) { text ->
+                model.changeSpan { it.copy(daysOff = text) }
+            }
+        }
+        Text("How sure", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SPAN_CONFIDENCE.forEach { option ->
+                val on = input.confidence == option
+                FilterChip(
+                    selected = on,
+                    onClick = { model.changeSpan { it.copy(confidence = if (on) null else option) } },
+                    label = { Text(humanise(option)) },
+                )
+            }
+        }
+        state.engineErrors[SPAN_KEY]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@Composable
+private fun SpanNumber(
+    label: String,
+    value: String,
+    error: String?,
+    modifier: Modifier,
+    onChange: (String) -> Unit,
+) {
+    Column(modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            label = { Text(label) },
+            singleLine = true,
+            isError = error != null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
 

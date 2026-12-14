@@ -45,6 +45,7 @@ fun WhenControl(
     error: String?,
     interval: WhenChoice.Interval? = null,
     dayRange: WhenChoice.DayRange? = null,
+    span: WhenChoice.Span? = null,
     onChange: (WhenChoice) -> Unit,
 ) {
     if (dayRange != null) {
@@ -57,6 +58,7 @@ fun WhenControl(
         is WhenChoice.Around -> choice.at.toLocalDate()
         is WhenChoice.Part -> choice.date
         is WhenChoice.Interval -> choice.endDate
+        is WhenChoice.Span -> choice.to
         else -> start.toLocalDate()
     }
     val time = when (choice) {
@@ -88,6 +90,17 @@ fun WhenControl(
             }
             Chip("Part of day", choice is WhenChoice.Part) {
                 onChange(WhenChoice.Part(date, DayPart.MORNING))
+            }
+            if (span != null) {
+                Chip("Over several days", choice is WhenChoice.Span) {
+                    if (choice !is WhenChoice.Span) onChange(span)
+                }
+            }
+        }
+        if (choice is WhenChoice.Span) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { pickFrom = true }) { Text("From ${choice.from}") }
+                OutlinedButton(onClick = { pickTo = true }) { Text("To ${choice.to}") }
             }
         }
         if (choice is WhenChoice.Exact || choice is WhenChoice.Around || choice is WhenChoice.Part) {
@@ -149,6 +162,12 @@ fun WhenControl(
     }
     if (choice is WhenChoice.Interval && pickTo) {
         PickTime(choice.to ?: time, { pickTo = false }) { onChange(choice.copy(to = it)) }
+    }
+    if (choice is WhenChoice.Span && pickFrom) {
+        PickDate(choice.from, { pickFrom = false }) { onChange(choice.copy(from = it)) }
+    }
+    if (choice is WhenChoice.Span && pickTo) {
+        PickDate(choice.to, { pickTo = false }) { onChange(choice.copy(to = it)) }
     }
 }
 

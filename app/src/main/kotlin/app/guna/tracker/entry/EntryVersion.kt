@@ -53,6 +53,7 @@ fun parseEntries(result: JsonElement, key: String): List<EntryVersion>? {
 }
 
 private val dateTime: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+private val dateOnly: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 private val time: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 /** When it happened, in local time of the entry's own zone, showing the precision. */
@@ -70,6 +71,8 @@ fun describeOccurred(occurred: Occurred): String {
             "around ${dateTime.format(middle.atZone(zone))}"
         }
         "part_of_day" -> "${dateTime.format(start)} to ${time.format(end)}"
+        // Whole days: the end is the midnight after the last day.
+        DAY_SPAN -> "${dateOnly.format(start)} to ${dateOnly.format(occurred.end.minusSeconds(1).atZone(zone))}"
         // A measured interval, such as a recorded sleep, has an exact start and end.
         else -> if (occurred.end == occurred.start) {
             dateTime.format(start)
