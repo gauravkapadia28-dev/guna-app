@@ -244,17 +244,21 @@ class _Problem:
         zone = local_zone(view, origin, self.targets[0].kind) if self.targets else None
         if zone is not None:
             tz = getattr(zone, "key", "UTC")
-            span_days = sum(
-                1
-                for row in exposure_rows(view, origin - timedelta(days=TRAIL_DAYS), origin, tz).rows
-                if row.from_span
+            span_days = len(
+                {
+                    row.day
+                    for row in exposure_rows(
+                        view, origin - timedelta(days=TRAIL_DAYS), origin, tz
+                    ).rows
+                    if row.from_span
+                }
             )
             if span_days:
                 self.report = InputReport(
                     self.report.used,
                     [
                         *self.report.missing,
-                        MissingInput("exposures", "span_no_time", 0.0),
+                        MissingInput("exposures", "span_no_time", 24.0 * span_days),
                     ],
                     self.report.confidence,
                     self.report.basis,

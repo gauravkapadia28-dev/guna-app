@@ -159,7 +159,7 @@ def test_measure_span_rows_are_dropped_and_reported():
     finally:
         store.close()
     assert any(
-        m.signal == "exposures" and m.reason == "span_no_time"
+        m.signal == "exposures" and m.reason == "span_no_time" and m.unknown_hours == 24.0 * 7
         for m in found["input_report"].missing
     )
     assert all(r["source"] != "measure" for r in found["results"])

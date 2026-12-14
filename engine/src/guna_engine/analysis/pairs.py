@@ -403,7 +403,7 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
     if measures:
         used.append(UsedInput("measure_log", [], 0.0))
     if span_measure_days:
-        missing.append(MissingInput("exposures", "span_no_time", span_measure_days / MEASURE_DAYS))
+        missing.append(MissingInput("exposures", "span_no_time", 24.0 * span_measure_days))
     if any(s.phase is None for s in sittings):
         missing.append(MissingInput("phase_rating", "not_logged", 0.0))
     confidence = rated / len(sittings) if sittings else 0.0

@@ -22,6 +22,14 @@ The latest log of a measure on a day decides it. No log gives no row: unknown, n
 (`measure_log:<id>`, `not_logged`). Season and place context are added by the regression, not here.
 
 Span entries with precision `day_span` and mode `typical` add one `Exposure` per span
-day (ADR-008 §5): `measure_log` rows carry the span's `measure_id`, `food` rows one row
-per payload item, and every span row has `from_span=True` and `weight=0.5`. A span with
-no `days_off` gives no rows and the input report lists `span_p_on_unknown`.
+day (ADR-008 §5), with `dose` = the day's `p_on`: `measure_log` rows carry the span's
+`measure_id` (only a span whose `status` is `done`; a `not_done` span adds nothing), and
+`food` items are read like logged food, a dish counting its ingredients. Every span row has
+`from_span=True` and `weight=0.5`. A span with no `days_off` gives no rows and the input
+report lists `span_p_on_unknown`.
+
+Day-scale consumers keep span rows and use the weight (`analysis/methods/dlr.py` multiplies
+each row's dose by it). Timed consumers, sitting-level pairs (`analysis/pairs.py`) and fade
+fits (`analysis/fits.py`), drop them and list `{"signal": "exposures", "reason":
+"span_no_time"}` in `missing`, with `unknown_hours` = 24 per span day dropped. Spans never
+count toward an item's τ release uses (ADR-006 §3).
