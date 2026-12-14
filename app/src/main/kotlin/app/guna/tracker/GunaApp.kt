@@ -24,6 +24,8 @@ import app.guna.tracker.phone.PreferenceWatermark
 import app.guna.tracker.phone.heartbeat
 import app.guna.tracker.phone.rewind
 import app.guna.tracker.phone.scheduleCollector
+import app.guna.tracker.sleep.PreferenceWakeBoutSettings
+import app.guna.tracker.sleep.WakeBoutSettings
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
@@ -52,6 +54,9 @@ open class GunaApp : Application() {
     }
 
     val backupPreferences: BackupPreferences by lazy { BackupPreferences(this) }
+
+    /** How phone signals are grouped into wake bouts (ADR-009). */
+    val wakeBoutSettings: WakeBoutSettings by lazy { PreferenceWakeBoutSettings(this) }
 
     val backups: BackupManager by lazy {
         BackupManager(

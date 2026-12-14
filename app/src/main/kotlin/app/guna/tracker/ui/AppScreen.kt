@@ -54,6 +54,10 @@ import app.guna.tracker.settings.SettingsScreen
 import app.guna.tracker.settings.SettingsViewModel
 import app.guna.tracker.settings.SourcePreferenceSection
 import app.guna.tracker.settings.SourcePreferenceViewModel
+import app.guna.tracker.sleep.SleepNightSection
+import app.guna.tracker.sleep.SleepNightViewModel
+import app.guna.tracker.sleep.WakeBoutSection
+import app.guna.tracker.sleep.WakeBoutSettingsViewModel
 
 sealed interface Screen {
     data object Home : Screen
@@ -211,6 +215,14 @@ fun AppScreen(explainHealth: Boolean = false) {
                                     },
                                 ),
                             )
+                            WakeBoutSection(
+                                model = viewModel(
+                                    viewModelStoreOwner = top,
+                                    factory = viewModelFactory {
+                                        initializer { WakeBoutSettingsViewModel(app.wakeBoutSettings) }
+                                    },
+                                ),
+                            )
                             HomeLandSection(
                                 model = viewModel(
                                     viewModelStoreOwner = top,
@@ -352,6 +364,19 @@ fun AppScreen(explainHealth: Boolean = false) {
                         edit = { kind -> nav.open(Screen.Form(kind, screen.entryId)) },
                         howDidItSit = {
                             nav.open(Screen.Form(FOOD_AFTER_KIND, meal = screen.entryId))
+                        },
+                        sleepSources = { refresh ->
+                            SleepNightSection(
+                                model = viewModel(
+                                    viewModelStoreOwner = top,
+                                    factory = viewModelFactory {
+                                        initializer {
+                                            SleepNightViewModel(app.engine, screen.entryId, app.wakeBoutSettings)
+                                        }
+                                    },
+                                ),
+                                saved = refresh,
+                            )
                         },
                     )
                 }

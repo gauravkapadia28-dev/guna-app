@@ -36,7 +36,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @Composable
-fun DetailScreen(model: DetailViewModel, edit: (kind: String) -> Unit, howDidItSit: () -> Unit) {
+fun DetailScreen(
+    model: DetailViewModel,
+    edit: (kind: String) -> Unit,
+    howDidItSit: () -> Unit,
+    /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
+    sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
+) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
     when (val current = state) {
@@ -48,6 +54,7 @@ fun DetailScreen(model: DetailViewModel, edit: (kind: String) -> Unit, howDidItS
                 model::retract,
                 howDidItSit,
                 SpanActions(model::endEarlier, model::notThisDay),
+                { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
             ) { edit(current.current.kind) }
     }
 }
@@ -58,6 +65,7 @@ private fun Details(
     retract: () -> Unit,
     howDidItSit: () -> Unit,
     spanActions: SpanActions,
+    sleepSources: @Composable () -> Unit,
     edit: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +80,7 @@ private fun Details(
         if (state.current.retracted) Text("Retracted")
         Version(state.current, state.medicineNames, state.mealNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (!state.current.retracted) sleepSources()
         if (!state.current.retracted) {
             if (state.current.kind == FOOD_KIND) {
                 Button(onClick = howDidItSit) { Text("How did it sit?") }
@@ -142,6 +151,8 @@ private class SpanActions(
     val endEarlier: (LocalDate) -> Unit,
     val notThisDay: (LocalDate) -> Unit,
 )
+
+private const val SLEEP_KIND = "sleep"
 
 private fun spanLastDay(state: DetailState.Ready): LocalDate =
     spanOf(state.current.occurred).to
