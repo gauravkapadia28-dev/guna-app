@@ -60,6 +60,8 @@ import app.guna.tracker.settings.SettingsScreen
 import app.guna.tracker.settings.SettingsViewModel
 import app.guna.tracker.settings.SourcePreferenceSection
 import app.guna.tracker.settings.SourcePreferenceViewModel
+import app.guna.tracker.similar.SimilarScreen
+import app.guna.tracker.similar.SimilarViewModel
 import app.guna.tracker.sleep.SleepNightSection
 import app.guna.tracker.sleep.SleepNightViewModel
 import app.guna.tracker.sleep.WakeBoutSection
@@ -94,6 +96,8 @@ sealed interface Screen {
     data object HunchResults : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
+    /** The past-exposure view of one entry (ADR-010 section 3). */
+    data class Similar(val entryId: String) : Screen
 }
 
 /** A screen on the back stack, with ViewModels that live exactly as long as it does. */
@@ -388,6 +392,18 @@ fun AppScreen(explainHealth: Boolean = false) {
                         ),
                         done = { nav.close(top) },
                     )
+                    is Screen.Similar -> SimilarScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    SimilarViewModel(app.engine, screen.entryId) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
+                                }
+                            },
+                        ),
+                    )
                     is Screen.Detail -> DetailScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,
@@ -402,6 +418,7 @@ fun AppScreen(explainHealth: Boolean = false) {
                         effectCheck = {
                             nav.open(Screen.Form(EFFECT_CHECK_KIND, exposure = screen.entryId))
                         },
+                        earlierTimes = { nav.open(Screen.Similar(screen.entryId)) },
                         sleepSources = { refresh ->
                             SleepNightSection(
                                 model = viewModel(

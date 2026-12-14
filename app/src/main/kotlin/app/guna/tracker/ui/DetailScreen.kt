@@ -32,6 +32,8 @@ import app.guna.tracker.entry.describeLogged
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
 import app.guna.tracker.entry.spanOf
+import app.guna.tracker.similar.SIMILAR_TITLE
+import app.guna.tracker.similar.hasSimilarView
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -42,6 +44,8 @@ fun DetailScreen(
     howDidItSit: () -> Unit,
     /** Opens "How strongly now?" for the entry shown; only offered on an exposure. */
     effectCheck: () -> Unit = {},
+    /** Opens "Earlier times like this" for an exposure (ADR-010 section 3). */
+    earlierTimes: () -> Unit = {},
     /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
     sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
 ) {
@@ -56,6 +60,7 @@ fun DetailScreen(
                 model::retract,
                 howDidItSit,
                 effectCheck,
+                earlierTimes,
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
                 model::answerHunch,
@@ -69,6 +74,7 @@ private fun Details(
     retract: () -> Unit,
     howDidItSit: () -> Unit,
     effectCheck: () -> Unit,
+    earlierTimes: () -> Unit,
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
     answerHunch: (Boolean) -> Unit,
@@ -101,6 +107,9 @@ private fun Details(
                 Button(onClick = howDidItSit) { Text("How did it sit?") }
             }
             if (state.canCheck) Button(onClick = effectCheck) { Text("How strongly now?") }
+            if (hasSimilarView(state.current) && !isSpan) {
+                OutlinedButton(onClick = earlierTimes) { Text(SIMILAR_TITLE) }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.editable) Button(onClick = edit) { Text("Edit") }
                 OutlinedButton(onClick = { confirming = true }) { Text("Retract") }
