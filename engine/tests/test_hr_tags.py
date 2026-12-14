@@ -115,6 +115,19 @@ def test_unconfirmed_sleep_draft_counts_for_nothing(store):
     assert hr_tags(store, at(1, 22), at(2, 8)).tags[0].tag is None
 
 
+def test_buckets_under_a_sleep_draft_follow_rule_3(store):
+    store.record_passive(
+        "sleep", {}, (at(1, 23), at(2, 7)), "hc:sleep:1", at(2, 7), "UTC", source="draft"
+    )
+    hr(store, at(2, 2, 0))
+    hr(store, at(2, 3, 0))
+    hr(store, at(2, 4, 0))
+    screen(store, at(2, 2, 5), at(2, 2, 8))
+    unlock(store, at(2, 3, 10))
+    tags = [t.tag for t in hr_tags(store, at(1, 22), at(2, 8)).tags]
+    assert tags == ["awake", "awake", None]
+
+
 def test_bpm_avg_is_carried_and_missing_reads_null(store):
     hr(store, at(2, 14, 0), bpm=57)
     store.record_passive(
