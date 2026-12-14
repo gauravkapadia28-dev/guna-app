@@ -1755,8 +1755,53 @@
    "cost": 0.0282327001,
    "in": 28063,
    "out": 4441
+  },
+  {
+   "t": "2026-12-14T18:53:10Z",
+   "tag": "#333:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0008582,
+   "in": 4588,
+   "out": 340
+  },
+  {
+   "t": "2026-12-14T18:53:18Z",
+   "tag": "#333:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0015221,
+   "in": 7476,
+   "out": 1549
+  },
+  {
+   "t": "2026-12-14T18:53:43Z",
+   "tag": "#333:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.00306503813,
+   "in": 5160,
+   "out": 1083
+  },
+  {
+   "t": "2026-12-14T18:59:14Z",
+   "tag": "#334:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001167821,
+   "in": 6107,
+   "out": 898
+  },
+  {
+   "t": "2026-12-14T18:59:49Z",
+   "tag": "#334:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0101132304,
+   "in": 46586,
+   "out": 8716
   }
  ],
- "sum_cost": 2.853398,
- "key_delta": 2.949366
+ "sum_cost": 2.870124,
+ "key_delta": 3.002306
 }

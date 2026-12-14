@@ -1,0 +1,16 @@
+{
+ "issue": 333,
+ "outcome": "waiting for Claude",
+ "pr": 398,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria met, tests pass, no hard-rule breaks. Minor issues noted by reviewer B (indirect coverage for two public functions, schema permissiveness, stray blank lines) do not constitute real defects that require rejection."
+ },
+ "escalate": [
+  "sensitive: engine/src/guna_engine/store/store.py"
+ ],
+ "spend": 2.9861
+}

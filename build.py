@@ -370,7 +370,7 @@ def push(branch: str) -> None:
 
 
 def commit(n: int, title: str, summary: str) -> None:
-    msg = f"#{n}: {title}\n\n{summary[:1500]}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_013zovQYGAXzzwS1UHaRgYnX\n"
+    msg = f"#{n}: {title}\n\n{summary[:1500]}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH\n"
     (RUNS / "msg.txt").write_text(msg)
     sh("git add -A && git reset -q personal 2>/dev/null; true")
     if not sh("git status --porcelain")[1].strip():
@@ -387,7 +387,7 @@ def open_pr(n: int, branch: str, title: str, summary: str, checks: str) -> int:
     body = (
         f"Closes #{n}\n\n**What changed**\n{summary}\n\n**How it was checked**\nLocal: {checks.strip()[-300:]}\n"
         "CI builds the app and runs the engine and app tests. A review panel checks the final diff.\n\n"
-        "🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_013zovQYGAXzzwS1UHaRgYnX"
+        "🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH"
     )
     pr = gh(f"{R}/pulls", "-f", f"title=#{n}: {title}", "-f", f"head={branch}", "-f", "base=main", "-f", f"body={body}")
     return pr["number"]
