@@ -92,6 +92,10 @@ jobs:
               echo "FAIL: the APK requests android.permission.INTERNET (hard rule 1)."
               exit 1
             fi
+            if grep -q 'android.permission.ACCESS_NETWORK_STATE' <<<"$perms"; then
+              echo "FAIL: the APK requests android.permission.ACCESS_NETWORK_STATE (hard rule 1; #314)."
+              exit 1
+            fi
             if grep -q 'android.permission.FOREGROUND_SERVICE' <<<"$perms"; then
               echo "FAIL: the APK requests a foreground-service permission (ADR-004 section 5)."
               exit 1

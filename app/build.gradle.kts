@@ -97,17 +97,25 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
-// Hard rule 1: the app never declares INTERNET. Fail the build if the merged manifest does.
+// Hard rule 1: the app never declares INTERNET, and no dependency (WorkManager included) may
+// leave ACCESS_NETWORK_STATE in the merged manifest. Fail the build if either is requested.
 abstract class CheckNoInternet : DefaultTask() {
     @get:InputFile
     abstract val manifest: RegularFileProperty
 
     @TaskAction
     fun check() {
-        if (manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
-            throw GradleException(
-                "The merged manifest declares android.permission.INTERNET (hard rule 1 forbids it)."
-            )
+        val text = manifest.get().asFile.readText()
+        val forbidden = listOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+        )
+        for (permission in forbidden) {
+            if (text.contains(permission)) {
+                throw GradleException(
+                    "The merged manifest declares $permission (hard rule 1 forbids it)."
+                )
+            }
         }
     }
 }
