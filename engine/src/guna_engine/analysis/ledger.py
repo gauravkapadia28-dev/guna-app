@@ -20,16 +20,20 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
 from .. import __version__ as ENGINE_VERSION
+from ..coverage import MissingInput
+from ..effect_checks import SCALES, check_rows
 from ..store import Forecast as StoredForecast
 from ..store import Store
 from . import scoring
 from .methods import Method, get_method, methods
+from .methods.effect import EffectMethod
 from .rotation import ENSEMBLE, current_weights
-from .targets import DAY_START, Target, local_zone, observe, origin_day, target
+from .targets import DAY_START, Target, is_effect, local_zone, observe, origin_day, target
 
 MODES = ("prospective", "backtest")
 ENSEMBLE_VERSION = "1"
@@ -90,6 +94,8 @@ def _forecast_at(
         for method in roster:
             for target_id in method.targets:
                 key = (method.name, method.version, target_id)
+                if is_effect(target_id):
+                    continue  # an effect check is forecast one at a time (make_effect_forecasts)
                 if key in done or key in resting:
                     continue
                 result = method.forecast(view, origin, target(target_id))
@@ -141,6 +147,75 @@ def backtest(store: Store, method: Method | str, start: datetime, end: datetime)
     return made
 
 
+@dataclass(frozen=True)
+class EffectForecasts:
+    """What ``make_effect_forecasts`` did: new forecast ids, and the checks it had to skip.
+
+    ``coarse`` holds the ids of effect checks with a rating but no known elapsed time; they
+    make no forecast and ``missing`` says so with reason ``coarse_time`` (ADR-003).
+    """
+
+    made: list[str] = field(default_factory=list)
+    coarse: list[str] = field(default_factory=list)
+    missing: list[MissingInput] = field(default_factory=list)
+
+
+def make_effect_forecasts(store: Store) -> EffectForecasts:
+    """Forecast every effect check's rated scales with the effect methods (ADR-010 §2).
+
+    One forecast per method, check and scale with a known elapsed time. Its origin is the
+    exposure's occurred start and it reads only ``store.as_of(origin)``, so it knows nothing
+    logged after the exposure. The window is the instant of the check. Forecasts are frozen:
+    a (method, version, target, origin, window) that already exists is skipped (hard rule 4).
+    """
+    effect_ids = [f"effect.{scale}.at_check" for scale in SCALES]
+    have = {
+        (f.method, f.method_version, f.target, f.origin, f.window_start)
+        for tid in effect_ids
+        for f in store.forecasts(target=tid, mode="prospective")
+    }
+    roster = [m for m in methods() if isinstance(m, EffectMethod)]
+    result = EffectForecasts()
+    with store.transaction():
+        for row in check_rows(store):
+            origin = row.exposure.occurred_start
+            for scale in SCALES:
+                if row.reading(scale) is None:
+                    continue
+                if row.elapsed is None:
+                    if row.check.entry_id not in result.coarse:
+                        result.coarse.append(row.check.entry_id)
+                    continue
+                tgt = target(f"effect.{scale}.at_check")
+                view = store.as_of(origin)
+                for method in roster:
+                    if (
+                        method.name,
+                        method.version,
+                        tgt.id,
+                        origin,
+                        row.check.occurred_start,
+                    ) in have:
+                        continue
+                    made = method.forecast_check(view, origin, row, tgt)
+                    result.made.append(
+                        store.put_forecast(
+                            made.method,
+                            made.method_version,
+                            made.target,
+                            made.window_start,
+                            made.window_end,
+                            origin,
+                            "prospective",
+                            made.distribution,
+                            made.input_report.to_json(),
+                        )
+                    )
+    if result.coarse:
+        result.missing.append(MissingInput("effect_check", "coarse_time", 0.0))
+    return result
+
+
 def _combine(tgt: Target, parts: list[tuple[float, dict[str, Any]]]) -> dict[str, Any]:
     """The weighted mixture (gaussian) or average (categorical) of component forecasts."""
     if tgt.dist == "categorical":
@@ -166,7 +241,7 @@ def _ensemble(store: Store, origin: datetime, mode: str, now: datetime) -> list[
     registered = {m.name: m.version for m in methods()}
     at_origin = [f for f in store.forecasts(mode=mode) if f.origin == origin]
     made: list[str] = []
-    for tgt_id in sorted({f.target for f in at_origin}):
+    for tgt_id in sorted({f.target for f in at_origin if not is_effect(f.target)}):
         tgt = target(tgt_id)
         if any(f.method == ENSEMBLE and f.target == tgt_id for f in at_origin):
             continue

@@ -21,7 +21,8 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from ..coverage import InputReport, coverage, entry_count
+from ..coverage import InputReport, MissingInput, UsedInput, coverage, entry_count
+from ..effect_checks import SCALES, check_rows
 from ..kriyakala import body_sign_fields
 from ..store import Entry, StoreView
 from .outcomes import meal_heavy
@@ -119,7 +120,31 @@ TARGETS: tuple[Target, ...] = (
     Target("bowel.next_day", "bowel", "bristol", "mean", "next_day", "gaussian", lo=1, hi=7),
 )
 
-_BY_ID = {t.id: t for t in TARGETS}
+#: The effect-check targets (ADR-010 §2): the felt level at a check, 0-3, one observation per
+#: effect check with a known elapsed time. They are not daily, so the daily methods, the
+#: ensemble and backtests never run on them; ``methods.effect`` and ``ledger`` do.
+EFFECT_TARGETS: tuple[Target, ...] = tuple(
+    Target(
+        f"effect.{scale}.at_check",
+        "effect_check",
+        scale,
+        "mean",
+        "at_check",
+        "gaussian",
+        lo=0,
+        hi=3,
+    )
+    for scale in SCALES
+)
+#: Every target the rotation judges methods on.
+ALL_TARGETS: tuple[Target, ...] = (*TARGETS, *EFFECT_TARGETS)
+
+_BY_ID = {t.id: t for t in ALL_TARGETS}
+
+
+def is_effect(tgt: Target | str) -> bool:
+    """Whether a target (or its id) is an effect-check target."""
+    return (tgt if isinstance(tgt, str) else tgt.id) in {t.id for t in EFFECT_TARGETS}
 
 
 def target(target_id: str) -> Target:
@@ -302,9 +327,35 @@ def observe(
 ) -> tuple[float | str | None, InputReport]:
     """The target's value over ``window`` and the report of what it rested on."""
     start, end = (_aware(w) for w in window)
+    if is_effect(tgt):
+        return _observe_effect(view, tgt, start, end)
     entries = _entries(view, tgt, start, end)
     value = value_in(tgt, entries, start, end)
     return value, input_report(view, tgt, start, end, entries, 1.0 if value is not None else 0.0)
+
+
+def _observe_effect(
+    view: StoreView, tgt: Target, start: datetime, end: datetime
+) -> tuple[float | None, InputReport]:
+    """The rating of the effect check that began in ``[start, end)``, with its input report.
+
+    Only a check with a known elapsed time counts; one without is left out and reported as
+    ``coarse_time`` (ADR-010 §1). Several checks at one instant are averaged.
+    """
+    rows = [
+        r
+        for r in check_rows(view, start, end)
+        if start <= r.check.occurred_start < end and r.reading(tgt.field) is not None
+    ]
+    timed = [r for r in rows if r.elapsed is not None]
+    values = [float(r.reading(tgt.field) or 0.0) for r in timed]
+    value = sum(values) / len(values) if values else None
+    used = (
+        [UsedInput("effect_check", sorted({r.check.source for r in timed}), 1.0)] if timed else []
+    )
+    missing = [MissingInput("effect_check", "coarse_time", 0.0)] if len(timed) < len(rows) else []
+    report = InputReport(used, missing, 1.0 if value is not None else 0.0, "data")
+    return value, report
 
 
 @dataclass(frozen=True)

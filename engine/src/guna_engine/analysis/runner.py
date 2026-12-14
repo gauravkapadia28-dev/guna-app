@@ -14,12 +14,14 @@
 1. recompute what an edit to the past marked: forecasts whose windows end after the
    earliest change since the last run are rescored (new rows; old ones stay), and the
    sitting checks are redone when a food entry changed (#139);
-2. make today's forecasts (04:00 local origin), if not made;
+2. make today's forecasts (04:00 local origin), if not made, and one forecast per effect
+   check with a known elapsed time (``ledger.make_effect_forecasts``, ADR-010 §2);
 3. score resolved forecasts (new ones, and any whose score is stale), then update
    weights and states;
 4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later),
    fit the ledger's parameters once a local day (``analysis.fits``, one sweep per chunk so a
-   run can stop and resume, three sweeps a day), and redo the sitting checks once a local day,
+   run can stop and resume, three sweeps a day), fit the felt-fade parameters of items with
+   effect checks (``fits.fit_felt``, ADR-010 §2), and redo the sitting checks once a local day,
    which picks up dish changes (priority 4);
 5. (priority 4) the monthly claim check (``analysis.monthly``, ADR-006 §7) at the first run in a new local
    calendar month (``schedule.monthly_due``), or after changed reference data; then, only with
@@ -53,7 +55,7 @@ from ..store.common import fmt, parse
 from . import claims, fits, ledger, monthly, rotation
 from .methods import get_method, methods
 from .schedule import monthly_due
-from .targets import DAY_START, local_zone, origin_day
+from .targets import DAY_START, is_effect, local_zone, origin_day
 
 #: Forecasts scored per step.
 BATCH = 40
@@ -228,6 +230,8 @@ def _needs_backtests(store: Store) -> list[str]:
         name = state.method
         if state.state != "shadow" or registered.get(name) != state.method_version:
             continue
+        if is_effect(state.target):
+            continue  # effect checks are forecast as they are logged; there is nothing to replay
         if state.target not in series:
             series[state.target] = rotation.scored_series(store, state.target)
         found = series[state.target]
@@ -366,6 +370,12 @@ def run(
     else:
         backlog["forecasts_due"] = 1
 
+    # 2b. One forecast per effect check, made at its exposure (ADR-010 §2).
+    if level >= 2 and budget.allows("effect_forecast"):
+        made_effect = budget.step("effect_forecast", lambda: ledger.make_effect_forecasts(store))
+        done["forecasts_made"] += len(made_effect.made)
+        resolved = ledger.resolved(store, now) if made_effect.made else resolved
+
     # 3. Score what resolved, then weights and states.
     through = _scored_through(store)
     scores = store.latest_scores()
@@ -374,7 +384,10 @@ def run(
         f
         for f in resolved
         if f.forecast_id in stale
-        or ((through is None or f.window_end > through) and f.forecast_id not in scores)
+        or (
+            (through is None or f.window_end > through or is_effect(f.target))
+            and f.forecast_id not in scores
+        )
     ]
     if level >= 3:
         done["scored"], backlog["unscored"] = _batches(store, budget, "score", unscored)
@@ -416,6 +429,8 @@ def run(
         fit_day = today
     else:
         fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
+    if level >= 4 and not budget.stopped and budget.allows("felt_fit"):
+        budget.step("felt_fit", lambda: fits.fit_felt(store))
     if sittings_day != today:
         if level >= 4 and not budget.stopped and budget.allows("sittings"):
             done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))

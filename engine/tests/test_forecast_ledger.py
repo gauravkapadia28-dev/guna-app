@@ -293,7 +293,8 @@ def test_forecasts_ignore_entries_logged_after_the_origin(store, clock):
 def test_make_forecasts_is_idempotent_and_covers_every_target(store, clock):
     clock.now = origin(3) + H
     first = ledger.make_forecasts(store, origin(3))
-    expected = sum(len(m.targets) for m in methods()) + len(TARGETS)  # and the ensemble
+    daily = {t.id for t in TARGETS}  # effect-check targets are forecast per check, not daily
+    expected = sum(len(daily & set(m.targets)) for m in methods()) + len(TARGETS)  # + ensemble
     assert len(first) == expected
     assert ledger.make_forecasts(store, origin(3)) == []
 

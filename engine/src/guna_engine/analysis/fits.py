@@ -44,6 +44,7 @@ from typing import Any
 
 from .. import __version__ as ENGINE_VERSION
 from ..coverage import InputReport, MissingInput, UsedInput
+from ..effect_checks import SCALES, check_rows
 from ..exposures import exposures as exposure_rows
 from ..fade_prior import FadePrior, from_record, wide_default
 from ..items import CLASS_DEFAULT_HOURS, EATEN, fade_of
@@ -58,6 +59,18 @@ from ..quality_ledger import (
     starting_action_weights,
 )
 from ..store import Store, StoreView
+from .methods.effect import (
+    A_HIGH,
+    A_LOW,
+    A_NAME,
+    A_PRIOR_MEAN,
+    A_PRIOR_SD,
+    FADE_SD,
+    TAU_NAME,
+    felt_level,
+    scope_of,
+    tau_prior,
+)
 from .methods.ledger import (
     MIN_PAIRS,
     PHASE_KIND,
@@ -360,7 +373,7 @@ def fit_sweep(store: Store, origin: datetime, release_limit: int | None = None) 
     if release_limit is not None:
         allowed = min(allowed, release_limit)
     released = params[: min(allowed, len(params))]
-    latest = {(f.name, f.scope): f for f in store.parameter_fits()}
+    latest = {(f.name, f.scope): f for f in store.parameter_fits() if f.name not in FELT_NAMES}
     shown = {p.key for p in released}
     modes = {}
     for p in params:
@@ -437,7 +450,7 @@ def learned_settings(view: StoreView) -> LedgerSettings:
     weights: dict[str, float] = {}
     fades: dict[str, float] = {}
     for fit_row in view.parameter_fits():
-        if fit_row.basis != "learned":
+        if fit_row.basis != "learned" or fit_row.name in FELT_NAMES:
             continue
         name = fit_row.name
         if name == "beta":
@@ -498,6 +511,8 @@ def ledger_parameters(view: Store, now: datetime) -> dict[str, Any]:
     if active:
         known = {(r["name"], r["scope"]) for r in rows}
         for fit_row in fitted.values():
+            if fit_row.name in FELT_NAMES:
+                continue
             if (fit_row.name, fit_row.scope) not in known and fit_row.basis == "learned":
                 rows.append(
                     {
@@ -527,13 +542,232 @@ def ledger_parameters(view: Store, now: datetime) -> dict[str, Any]:
     return {"source": "learned" if active else "default", "parameters": rows}
 
 
+# --- Felt fade: tau_felt and a per item and scale (ADR-010 §2, #336) -------------------------
+
+#: Checks with a known elapsed time, over at least this many exposures, release a felt-fade fit.
+FELT_MIN_CHECKS = 10
+FELT_MIN_EXPOSURES = 3
+FELT_NAMES = (A_NAME, TAU_NAME)
+FELT_SOURCE = "ADR-010 §2"
+#: The grid of ``a``: 25 points from 0 to 3 (the scale's range).
+A_GRID = tuple(A_LOW + (A_HIGH - A_LOW) * i / (GRID_POINTS - 1) for i in range(GRID_POINTS))
+_Obs = tuple[str, float, float]  # exposure id, elapsed minutes, rating
+
+
+@dataclass(frozen=True)
+class FeltFit:
+    """One item's felt-fade fit on one scale."""
+
+    item: str
+    scale: str
+    a: float
+    tau_hours: float
+    a_interval: tuple[float, float] | None
+    tau_interval: tuple[float, float] | None
+    n: int
+    exposures: int
+    basis: str
+    coarse: int
+
+
+def _felt_loglik(obs: Sequence[_Obs], a: float, tau_hours: float) -> float:
+    """Gaussian log-likelihood (SD 0.75) of the ratings under the felt-fade curve."""
+    sd = FADE_SD
+    const = -math.log(sd) - 0.5 * math.log(2 * math.pi)
+    return sum(const - 0.5 * ((y - felt_level(a, tau_hours, t)) / sd) ** 2 for _, t, y in obs)
+
+
+def _a_log_prior(a: float) -> float:
+    return -0.5 * ((a - A_PRIOR_MEAN) / A_PRIOR_SD) ** 2
+
+
+def _linear_interval(points: Sequence[tuple[float, float]]) -> tuple[float, float] | None:
+    """The 80% interval of a posterior on an even grid given as ``(value, log density)``."""
+    top = max(lp for _, lp in points)
+    masses = [math.exp(lp - top) for _, lp in points]
+    total = sum(masses)
+    if total <= 0:
+        return None
+
+    def quantile(q: float) -> float:
+        cumulative = 0.0
+        for (value, _), mass in zip(points, masses, strict=True):
+            cumulative += mass / total
+            if cumulative >= q:
+                return value
+        return points[-1][0]
+
+    return quantile(0.10), quantile(0.90)
+
+
+def fit_felt_item(obs: Sequence[_Obs], item: str, scale: str, coarse: int = 0) -> FeltFit:
+    """Fit ``a`` and ``tau_felt`` for one item and scale by coordinate ascent on the grids.
+
+    25 grid points each, 3 sweeps, starting at the prior mean of ``a`` and the prior median of
+    ``tau_felt``. Released (``basis: "learned"``) only with at least ``FELT_MIN_CHECKS`` checks
+    over ``FELT_MIN_EXPOSURES`` exposures; otherwise the prior values with ``basis: "prior"``.
+    """
+    prior = tau_prior(item)
+    exposures = len({e for e, _, _ in obs})
+    if len(obs) < FELT_MIN_CHECKS or exposures < FELT_MIN_EXPOSURES:
+        return FeltFit(
+            item, scale, A_PRIOR_MEAN, prior.median_hours, None, None, len(obs), exposures,
+            "prior", coarse,
+        )  # fmt: skip
+    a, tau = A_PRIOR_MEAN, prior.median_hours
+    a_points: list[tuple[float, float]] = []
+    tau_points: list[tuple[float, float]] = []
+    for _ in range(SWEEPS):
+        a_points = [(v, _felt_loglik(obs, v, tau) + _a_log_prior(v)) for v in A_GRID]
+        a = max(a_points, key=lambda point: point[1])[0]
+        tau_points = [
+            (v, _felt_loglik(obs, a, v) + prior.log_density_log_tau(v)) for v in _grid(prior)
+        ]
+        tau = max(tau_points, key=lambda point: point[1])[0]
+    return FeltFit(
+        item, scale, a, tau, _linear_interval(a_points), _interval(tau_points), len(obs),
+        exposures, "learned", coarse,
+    )  # fmt: skip
+
+
+def felt_observations(
+    view: StoreView,
+) -> tuple[dict[tuple[str, str], list[_Obs]], dict[tuple[str, str], int]]:
+    """Each (item, scale)'s ratings with a known elapsed time, and its count of coarse ones.
+
+    A coarse-time check is left out and counted (reason ``coarse_time``; unknown, never zero).
+    """
+    found: dict[tuple[str, str], list[_Obs]] = {}
+    coarse: dict[tuple[str, str], int] = {}
+    for row in check_rows(view):
+        for scale in SCALES:
+            value = row.reading(scale)
+            if value is None:
+                continue
+            key = (row.item, scale)
+            if row.elapsed is None:
+                coarse[key] = coarse.get(key, 0) + 1
+            else:
+                found.setdefault(key, []).append((row.exposure.entry_id, row.elapsed, value))
+    return found, coarse
+
+
+def _felt_rows(fit_: FeltFit, sources: list[str]) -> list[dict[str, Any]]:
+    prior = tau_prior(fit_.item)
+    report = InputReport(
+        [UsedInput("effect_check", sources, 1.0)] if fit_.n else [],
+        [MissingInput("effect_check", "coarse_time", 0.0)] if fit_.coarse else [],
+        min(fit_.n / FELT_MIN_CHECKS, 1.0),
+        "data" if fit_.basis == "learned" else "prior",
+    ).to_json()
+    tau_prior_json = {**_prior_json(prior), "source": FELT_SOURCE}
+    a_prior_json = {
+        "form": "truncated_normal",
+        "mean": A_PRIOR_MEAN,
+        "sd": A_PRIOR_SD,
+        "low": A_LOW,
+        "high": A_HIGH,
+        "source": FELT_SOURCE,
+    }
+    scope = scope_of(fit_.item, fit_.scale)
+    return [
+        {"name": TAU_NAME, "scope": scope, "value": fit_.tau_hours, "span": fit_.tau_interval,
+         "prior": tau_prior_json, "report": report},
+        {"name": A_NAME, "scope": scope, "value": fit_.a, "span": fit_.a_interval,
+         "prior": a_prior_json, "report": report},
+    ]  # fmt: skip
+
+
+def fit_felt(store: Store) -> int:
+    """Fit ``tau_felt`` and ``a`` for every item and scale with effect checks; rows written.
+
+    Reads the current effect checks (a past edit is picked up by the next run; earlier rows
+    stay, hard rule 4). A row is appended only when its value, basis or count changed. Below
+    ``FELT_MIN_CHECKS`` checks over ``FELT_MIN_EXPOSURES`` exposures a row stays at the prior
+    with ``basis: "prior"``. Standard library only; this never acts on a substance or a
+    medicine (hard rule 5).
+    """
+    found, coarse = felt_observations(store)
+    sources = sorted({r.check.source for r in check_rows(store)})
+    latest = {(f.name, f.scope): f for f in store.parameter_fits() if f.name in FELT_NAMES}
+    written = 0
+    with store.transaction():
+        for (item, scale), obs in sorted(found.items()):
+            result = fit_felt_item(obs, item, scale, coarse.get((item, scale), 0))
+            for row in _felt_rows(result, sources):
+                old = latest.get((row["name"], row["scope"]))
+                if (
+                    old is not None
+                    and old.basis == result.basis
+                    and old.n == result.n
+                    and math.isclose(old.value, row["value"])
+                ):
+                    continue
+                span = row["span"]
+                store.put_parameter_fit(
+                    row["name"],
+                    row["scope"],
+                    row["value"],
+                    span[0] if span else None,
+                    span[1] if span else None,
+                    result.n,
+                    result.basis,
+                    row["prior"],
+                    row["report"],
+                    ENGINE_VERSION,
+                )
+                written += 1
+    return written
+
+
+def felt_parameters(view: Store, now: datetime) -> list[dict[str, Any]]:
+    """The felt-fade parameters the app shows, apart from the ledger's ``τ`` (ADR-010 §2).
+
+    A fitted row is labelled "felt fade: learned from n checks" only when ``felt_fade`` is
+    ``active`` for that scale (it has beaten ``effect_baseline`` on forecasts); otherwise the
+    row shows the prior, "default, not yet learned". Neither is called classical.
+    """
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("now must be timezone-aware")
+    active = {
+        s.target
+        for s in view.latest_method_states()
+        if s.method == "felt_fade" and s.state == "active"
+    }
+    rows = []
+    for fit_row in view.as_of(now).parameter_fits():
+        if fit_row.name not in FELT_NAMES:
+            continue
+        item, _, scale = fit_row.scope.rpartition(".")
+        shown = fit_row.basis == "learned" and f"effect.{scale}.at_check" in active
+        rows.append(
+            {
+                "name": fit_row.name,
+                "scope": fit_row.scope,
+                "value": fit_row.value
+                if shown
+                else (tau_prior(item).median_hours if fit_row.name == TAU_NAME else A_PRIOR_MEAN),
+                "low80": fit_row.low80 if shown else None,
+                "high80": fit_row.high80 if shown else None,
+                "n": fit_row.n,
+                "basis": "learned" if shown else "prior",
+                "label": f"felt fade: learned from {fit_row.n} checks" if shown else DEFAULT_LABEL,
+            }
+        )
+    return rows
+
+
 __all__ = [
     "DEFAULT_LABEL",
     "MODERN_LABEL",
     "SWEEPS",
+    "FeltFit",
     "FitResult",
     "Param",
+    "felt_parameters",
     "fit",
+    "fit_felt",
+    "fit_felt_item",
     "fit_sweep",
     "learned_settings",
     "ledger_parameters",
