@@ -61,6 +61,11 @@ data class FormState(
     val level: FoodLevel = FoodLevel.MINIMAL,
     /** Dishes and earlier items; only loaded for a [FOOD_KIND] form. */
     val foodItems: List<String> = emptyList(),
+    /** The exposures of the last 24 hours, newest first; only loaded for a new effect check. */
+    val exposures: List<ExposureChoice> = emptyList(),
+    /** What the exposure being rated is, in words; null while it is unknown or not yet chosen. */
+    val exposureName: String? = null,
+    val exposuresError: String? = null,
 ) {
     val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
 
@@ -76,9 +81,21 @@ data class FormState(
         }
     private val whenComplete: Boolean
         get() = (choice as? WhenChoice.Interval)?.let { it.ends() != null } ?: true
+
+    /** True for an effect check that rates nothing yet: it needs Mind or Body (ADR-010 §1). */
+    val needsRating: Boolean
+        get() {
+            if (kind?.id != EFFECT_CHECK_KIND) return false
+            val payload = check?.payload ?: return true
+            return "mind" !in payload && "body" !in payload
+        }
+
+    /** True for a new effect check that has no exposure yet: the picker comes first. */
+    val picksExposure: Boolean
+        get() = kind?.id == EFFECT_CHECK_KIND && original == null && "exposure" !in input.values
     val canSave: Boolean
-        get() = check?.ok == true && whenError == null && spanErrors.isEmpty() && whenComplete &&
-            !saving && !saved
+        get() = check?.ok == true && !needsRating && whenError == null && spanErrors.isEmpty() &&
+            whenComplete && !saving && !saved
 }
 
 /**
@@ -107,6 +124,7 @@ class FormViewModel(
                 kindId == MEDICINE_KIND -> withMedicines(loaded)
                 kindId == FOOD_KIND ->
                     loaded.copy(level = levels.load(), foodItems = loadFoodItems(engine))
+                kindId == EFFECT_CHECK_KIND -> withExposure(loaded)
                 else -> loaded
             }
         }
@@ -126,6 +144,59 @@ class FormViewModel(
             is EngineResult.Err ->
                 if (answer.code == "unknown_op") state else state.copy(medicinesError = answer.message)
         }
+
+    /** Names the exposure being rated, or lists the last 24 hours' exposures to pick from. */
+    private suspend fun withExposure(state: FormState): FormState {
+        val kind = state.kind ?: return state
+        val allowed = kind.fields.firstOrNull { it.name == "exposure" }?.refKinds.orEmpty()
+            .toSet().ifEmpty { EXPOSURE_KINDS }
+        val kinds = (engine.call("kinds.list") as? EngineResult.Ok)?.let { parseKinds(it.result) }
+        val labels = kinds.orEmpty().associate { it.id to it.label }
+        val chosen = (state.input.values["exposure"] as? JsonPrimitive)?.content
+        if (chosen != null) {
+            val args = buildJsonObject { put("entry_id", chosen) }
+            val entry = (engine.call("store.history", args) as? EngineResult.Ok)
+                ?.let { parseEntries(it.result, "versions") }?.lastOrNull()
+            return state.copy(exposureName = entry?.let { describeExposure(labels[it.kind], it) })
+        }
+        val now = clock()
+        val args = buildJsonObject {
+            put("start", now.minus(EXPOSURE_WINDOW).toString())
+            put("end", now.toString())
+            put("exclude_passive", true)
+        }
+        return when (val answer = engine.call("store.current", args)) {
+            is EngineResult.Err -> state.copy(exposuresError = answer.message)
+            is EngineResult.Ok -> {
+                val entries = parseEntries(answer.result, "entries")
+                    ?: return state.copy(exposuresError = "The entries could not be read")
+                state.copy(exposures = recentExposures(entries, now, labels, allowed))
+            }
+        }
+    }
+
+    /** Rates [choice], picked from the last 24 hours' exposures. */
+    fun pickExposure(choice: ExposureChoice) {
+        mutableState.update {
+            it.copy(
+                input = it.input.withValue("exposure", JsonPrimitive(choice.entryId)),
+                exposureName = choice.label,
+                engineErrors = it.engineErrors - "exposure",
+                error = null,
+            )
+        }
+    }
+
+    /** Goes back to the list of exposures; only for a new effect check. */
+    fun changeExposure() {
+        mutableState.update {
+            if (it.original != null) {
+                it
+            } else {
+                it.copy(input = it.input.withValue("exposure", null), exposureName = null)
+            }
+        }
+    }
 
     fun pickMedicine(medicine: Medicine) {
         mutableState.update {

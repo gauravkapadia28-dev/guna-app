@@ -21,6 +21,9 @@ const val MAX_RECENT = 20
  */
 val KINDS_WITHOUT_TILE = setOf("food_after", "hunch", "hunch_outcome")
 
+/** Tile words that say more than the catalogue's label. */
+private val tileLabels = mapOf(EFFECT_CHECK_KIND to "Effect check")
+
 data class Tile(val kind: String, val label: String)
 
 /** One recent entry; [detail] is the card's second line. */
@@ -43,7 +46,7 @@ fun tiles(kinds: List<KindSpec>, entries: List<EntryVersion>): List<Tile> {
     val uses = entries.filter { it.source == "manual" }.groupingBy { it.kind }.eachCount()
     return kinds.filter { it.id !in KINDS_WITHOUT_TILE }
         .sortedByDescending { uses[it.id] ?: 0 }
-        .map { Tile(it.id, it.label) }
+        .map { Tile(it.id, tileLabels[it.id] ?: it.label) }
 }
 
 /** How many filled values a recent card shows after the time. */
@@ -63,7 +66,9 @@ fun recentDetail(
     val time = describeOccurred(entry.occurred)
     if (kind == null) return time
     val shown = kind.fields.map { it.name }
-        .filter { it != "meal" && (it != "medicine_id" || medicineNames.isNotEmpty()) }
+        .filter {
+            it != "meal" && it != "exposure" && (it != "medicine_id" || medicineNames.isNotEmpty())
+        }
         .mapNotNull { name -> entry.payload[name]?.let { name to it } }
         .take(RECENT_VALUES)
     val values = describePayload(JsonObject(shown.toMap()), medicineNames)

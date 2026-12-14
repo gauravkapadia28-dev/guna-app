@@ -35,11 +35,13 @@ import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.engine.StartupState
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.DraftsViewModel
+import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
 import app.guna.tracker.entry.RecapViewModel
+import app.guna.tracker.entry.aboutExposure
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 import app.guna.tracker.health.HealthPermissionsScreen
@@ -81,6 +83,8 @@ sealed interface Screen {
         val kind: String,
         val entryId: String? = null,
         val meal: String? = null,
+        /** The entry a new effect check rates. */
+        val exposure: String? = null,
         val date: java.time.LocalDate? = null,
     ) : Screen
     data object Calendar : Screen
@@ -322,7 +326,9 @@ fun AppScreen(explainHealth: Boolean = false) {
                                         app.engine,
                                         screen.kind,
                                         screen.entryId,
-                                        preset = screen.meal?.let { aboutMeal(it) } ?: FormInput(),
+                                        preset = screen.meal?.let { aboutMeal(it) }
+                                            ?: screen.exposure?.let { aboutExposure(it) }
+                                            ?: FormInput(),
                                         levels = PreferenceLevelStore(app),
                                         date = screen.date,
                                     )
@@ -392,6 +398,9 @@ fun AppScreen(explainHealth: Boolean = false) {
                         edit = { kind -> nav.open(Screen.Form(kind, screen.entryId)) },
                         howDidItSit = {
                             nav.open(Screen.Form(FOOD_AFTER_KIND, meal = screen.entryId))
+                        },
+                        effectCheck = {
+                            nav.open(Screen.Form(EFFECT_CHECK_KIND, exposure = screen.entryId))
                         },
                         sleepSources = { refresh ->
                             SleepNightSection(
