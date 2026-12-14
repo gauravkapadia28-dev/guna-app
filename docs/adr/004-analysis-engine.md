@@ -137,6 +137,39 @@ Analysis runs in batches, and data arrives at most every 15 minutes, so nothing 
 - **Edits to the past.** A change marks everything after its `occurred_at` for recomputation (hard rule 4). Fits, states and scores after that point are recomputed as new rows. Prospective forecasts, comparison schedules, menus and offer probabilities are never rewritten.
 - Nothing leaves the phone (hard rule 1).
 
+### 5a. Scheduling by need and phone conditions (amended 2026-12-14, #311)
+
+This replaces the fixed off-charger cap above. The triggers stay as they are, and a foreground service stays out.
+
+1. **Priorities 1–2 never wait for a charger.** Any trigger, charging or not, first runs priorities 1 (recompute what a past edit marked) and 2 (due forecasts), up to the trigger's own total. No daily budget counts against them. `analysis.run` takes a new argument, `max_priority` (1–5). The app's loop calls it first with `max_priority: 2` until that backlog is empty, then with the higher priorities the budget allows. `allow_heavy` stays as an alias for `max_priority: 5`.
+2. **Adaptive off-charger budget for priorities 3–4.** A pure function sets the day's allowance as 120 s × battery factor × screen factor:
+
+   | Battery | Factor |
+   | --- | --- |
+   | 80% or more | 1.5 |
+   | 50–79% | 1.0 |
+   | 30–49% | 0.5 |
+   | below 30% | 0 |
+
+   | Screen | Factor |
+   | --- | --- |
+   | off, not interactive | 1.0 |
+   | on | 0.5 |
+
+   The allowance is capped at 360 s a day. It is 0 when the backlog of priorities 3–4 is empty. Heavy work (priority 5) never runs off the charger.
+3. **Thermal guard, on every trigger, charging or not.** At `PowerManager.getCurrentThermalStatus()` of `THERMAL_STATUS_MODERATE` or above, only priorities 1–2 run. The same applies when `getThermalHeadroom(10)` (API 30 and later) is at least 0.85. When the headroom is unavailable (`NaN`), the status alone decides.
+4. **Fallback when charging and idle never coincide.** When the nightly job hasn't completed for 36 hours, the periodic trigger enqueues a unique one-shot job (`analysis-charging`) with `requiresCharging` only. It does nightly work under the thermal guard. The same job is also enqueued, with KEEP, whenever a run ends with heavy backlog left. Short top-ups then make progress.
+5. **Checkpoints.** Heavy work is done in chunks of at most 500 ms, each committed before the next begins. A backtest slice stores its forecasts as it goes, and the next slice starts after the latest stored origin. A job stopped mid-run, by unplugging or by WorkManager, loses at most the chunk in progress and never redoes a finished one.
+6. **Heavy work in order of value.** Each heavy item gets a value in [0, 1] (ours):
+   - shadow methods: closeness to a promotion or retirement decision, from the backtest count against 15 and the score gap against the threshold;
+   - comparisons: closeness of the posterior to a decision bound;
+   - claims: closeness of their evidence to a state boundary.
+
+   The highest value goes first. Ties go to the item that was run longest ago. Long-settled items go last.
+7. **What each run reports, and what results say.**
+   - The run report gives the backlog per priority, and for each trigger: when it last ran, its budget, and the reason for that budget (for example `battery 64%, screen off, thermal none: 180 s`). The debug screen shows these.
+   - A result computed while related work was still pending says so in its input report, as `missing: [{"signal": "backtests", "reason": "pending", "count": n}]`. Budgets never block a result (ADR-003).
+
 ### 6. Storage (schema version 5)
 
 New append-only tables in the engine database. Each has no-update and no-delete triggers, as the existing tables do.
