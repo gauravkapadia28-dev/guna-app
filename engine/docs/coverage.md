@@ -2,7 +2,7 @@
 
 `guna_engine.coverage` says which data exists for a signal, and records what a result rested on ([ADR-003](../../docs/adr/003-missing-data.md) §3–4). It only reads; absence is never stored.
 
-## Coverage
+## `coverage`
 
 `coverage(view, signal, start, end, heartbeats)` returns intervals that tile `[start, end)` exactly. A signal is an entry kind.
 
@@ -18,6 +18,16 @@ Otherwise it is `unknown`, with a reason:
 | `not_logged` | all other kinds | no entry; says nothing about what happened |
 
 Pass heartbeats from at least `HEARTBEAT_SPAN` before `start`. "Nearest" is chosen among those passed in.
+
+### `include_spans`
+
+When called with `include_spans=True`, `day_span` entries of the kind also mark days as
+known. A day covered by a span (and not in its `except_days`) is known with
+`Interval.precision == "day_span"`. A day in `except_days` stays `unknown` with reason
+`not_logged`. Single entries override spans—if a day is covered by both, the interval is
+known without a span precision.
+
+When false (default) behaviour is unchanged.
 
 `covered_fraction(intervals)` and `unknown_hours(intervals)` summarise a list.
 
