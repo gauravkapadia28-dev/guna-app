@@ -1,5 +1,6 @@
 package app.guna.tracker.analysis
 
+import android.os.PowerManager
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.parseResponse
@@ -131,7 +132,7 @@ class AnalysisLoopTest {
     fun hotByStatusOrHeadroom() {
         assertTrue(hot(phone(thermal = 3)))
         assertTrue(hot(phone(thermal = 4)))
-        assertTrue(!hot(phone(thermal = 2)))
+        assertTrue(hot(phone(thermal = PowerManager.THERMAL_STATUS_MODERATE)))
         assertTrue(hot(phone(headroom = 0.85f)))
         assertTrue(!hot(phone(headroom = 0.84f)))
         assertTrue(!hot(phone(headroom = Float.NaN)))
