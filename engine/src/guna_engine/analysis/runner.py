@@ -1,7 +1,9 @@
 """The background analysis run: a priority queue worked in short steps (ADR-004 §5).
 
-``run(store, now, budget_ms, allow_heavy)`` does as much as fits in ``budget_ms``, in
-this order:
+``run(store, now, budget_ms, allow_heavy, max_priority)`` does as much as fits in
+``budget_ms``, in this order. Each step has a priority (ADR-004 §5a, #341): 1 recompute,
+2 forecasts due, 3 score, 4 refit, 5 heavy. Work above ``max_priority`` (default 4; 5 with
+``allow_heavy``) is skipped, and its backlog is still reported in ``backlog["by_priority"]``:
 
 0. changed reference data (a rule file whose hash is new, ADR-006 §8, #174) marks derived
    results stale from the beginning: forecasts are rescored as for an edit to the earliest
@@ -18,11 +20,13 @@ this order:
 4. refit methods whose inputs changed (a hook; methods with a ``refit`` plug in later),
    fit the ledger's parameters once a local day (``analysis.fits``, one sweep per chunk so a
    run can stop and resume, three sweeps a day), and redo the sitting checks once a local day,
-   which picks up dish changes;
-5. the monthly claim check (``analysis.monthly``, ADR-006 §7) at the first run in a new local
+   which picks up dish changes (priority 4);
+5. (priority 4) the monthly claim check (``analysis.monthly``, ADR-006 §7) at the first run in a new local
    calendar month (``schedule.monthly_due``), or after changed reference data; then, only with
-   ``allow_heavy``, backtests for shadow methods with fewer than 15 backtest scores, in 30-day
-   slices, with climatology replayed on the same days.
+   priority 5, backtests for shadow methods with fewer than 15 backtest scores, the most
+   valuable method first (``heavy_value``), in 30-day slices walked backward day by day, each
+   day committed before the next, so a stopped run resumes at the next day; climatology is
+   replayed on the same days.
 
 Each step is small (a batch of forecasts, one origin, one slice). A step is started only
 if the time spent plus that kind of step's last duration fits the budget. Every run is
@@ -35,6 +39,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 
 from __future__ import annotations
 
+import statistics
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -57,6 +62,26 @@ STEP_MS = 500
 BACKTEST_SLICE = timedelta(days=30)
 BACKTEST_HORIZON = timedelta(days=180)
 NEEDED_BACKTESTS = rotation.MAX_BACKTEST
+#: Priorities (ADR-004 §5a): 1 recompute, 2 forecasts due, 3 score, 4 refit, 5 heavy.
+DEFAULT_PRIORITY = 4
+HEAVY_PRIORITY = 5
+#: The mean log score gap to the ensemble (nats) at which a shadow method is as far from a
+#: promotion or retirement decision as the backtest count allows (ours, ADR-004 §5a.6).
+PROMOTION_GAP = 0.1
+
+
+def heavy_value(n_backtests: int, score_gap: float | None, threshold: float) -> float:
+    """How worth a shadow method's next backtest slice is, in [0, 1] (ours, ADR-004 §5a.6).
+
+    Closeness to a promotion or retirement decision: the backtest count against 15 and the
+    score gap (method minus ensemble mean log score) against ``threshold``. An unknown gap
+    earns no closeness credit (unknown, never zero).
+    """
+    if threshold <= 0:
+        raise ValueError("threshold must be positive")
+    count_term = min(1.0, abs(NEEDED_BACKTESTS - n_backtests) / NEEDED_BACKTESTS)
+    gap_term = 1.0 if score_gap is None else min(1.0, abs(score_gap) / threshold)
+    return 1.0 - count_term * 0.5 - gap_term * 0.5
 
 
 @dataclass
@@ -64,7 +89,7 @@ class RunReport:
     """What a run did, what is left, and how long it took."""
 
     done: dict[str, int] = field(default_factory=dict)
-    backlog: dict[str, int] = field(default_factory=dict)
+    backlog: dict[str, Any] = field(default_factory=dict)
     elapsed_ms: int = 0
     stopped_by_budget: bool = False
 
@@ -158,6 +183,11 @@ def _food_changed(store: Store) -> bool:
     return row is not None
 
 
+def _forecasts_made(store: Store, origin: datetime) -> bool:
+    """Whether any prospective forecast exists at ``origin``."""
+    return any(f.origin == origin for f in store.forecasts(mode="prospective"))
+
+
 def _sitting_checks(store: Store) -> int:
     """Redo the sitting checks; the number of versions appended."""
     counts = incompatibility.recompute(store)
@@ -176,39 +206,86 @@ def _batches(
     return written, len(items) - index
 
 
+def _mean_gap(own: dict[Any, float], ensemble: dict[Any, float]) -> float | None:
+    """Mean log score of ``own`` minus the ensemble's on the days both were scored."""
+    common = own.keys() & ensemble.keys()
+    if not common:
+        return None
+    return statistics.fmean(own[k] for k in common) - statistics.fmean(ensemble[k] for k in common)
+
+
 def _needs_backtests(store: Store) -> list[str]:
-    """Shadow methods (current version) with fewer than 15 scored backtests on any target."""
+    """Shadow methods (current version) with fewer than 15 scored backtests on any target.
+
+    Ordered by ``heavy_value`` descending, then by the oldest last backtest (a method never
+    replayed comes first).
+    """
     registered = {m.name: m.version for m in methods()}
-    scores = store.latest_scores()
-    needing: list[str] = []
+    series: dict[str, Any] = {}
+    counts: dict[str, int] = {}
+    gaps: dict[str, list[float]] = {}
     for state in store.latest_method_states():
         name = state.method
         if state.state != "shadow" or registered.get(name) != state.method_version:
             continue
-        if name in needing:
+        if state.target not in series:
+            series[state.target] = rotation.scored_series(store, state.target)
+        found = series[state.target]
+        own = found.get((name, state.method_version), {})
+        scored = sum(1 for _, mode in own if mode == "backtest")
+        if scored >= NEEDED_BACKTESTS:
             continue
-        scored = sum(
-            1
-            for f in store.forecasts(target=state.target, method=name, mode="backtest")
-            if f.method_version == state.method_version and f.forecast_id in scores
+        counts[name] = min(counts.get(name, scored), scored)
+        ensemble = max(
+            (s for (m, _), s in found.items() if m == rotation.ENSEMBLE),
+            key=lambda s: len(s.keys() & own.keys()),
+            default={},
         )
-        if scored < NEEDED_BACKTESTS:
-            needing.append(name)
-    return needing
+        gap = _mean_gap(own, ensemble)
+        if gap is not None:
+            gaps.setdefault(name, []).append(gap)
+        else:
+            gaps.setdefault(name, [])
+
+    def order(name: str) -> tuple[float, float]:
+        known = gaps.get(name, [])
+        gap = statistics.fmean(known) if known else None
+        made = [f.made_at.timestamp() for f in store.forecasts(method=name, mode="backtest")]
+        value = heavy_value(counts[name], gap, PROMOTION_GAP)
+        return -value, max(made) if made else float("-inf")
+
+    return sorted(counts, key=order)
 
 
 def _backtest_slice(store: Store, name: str, now: datetime) -> int:
-    """Replay the next 30 days back for one method and climatology; score them."""
+    """Replay the next 30 days back for one method and climatology; score them.
+
+    Days are replayed newest first and each day is committed before the next, so the
+    earliest stored origin is the frontier of a contiguous run of days: the next slice (or
+    the rest of this one, after an interruption) starts just before it and never redoes a
+    stored day (ADR-004 §5a.5, #341).
+    """
     method = get_method(name)
     earlier = [f.origin for f in store.forecasts(method=name, mode="backtest")]
     end = (min(earlier) if earlier else today_origin(store, now)) - timedelta(days=1)
     if end < now - BACKTEST_HORIZON:
         return 0
     start = end - BACKTEST_SLICE + timedelta(days=1)
-    made = ledger.backtest(store, method, start, end)
-    if name != rotation.REFERENCE:
-        made += ledger.backtest(store, get_method(rotation.REFERENCE), start, end)
-    replayed = [f for f in store.forecasts(mode="backtest") if f.forecast_id in set(made)]
+    reference = get_method(rotation.REFERENCE)
+    made: list[str] = []
+    day = end
+    while day >= start:
+        made += ledger.backtest(store, method, day, day)
+        if name != rotation.REFERENCE:
+            made += ledger.backtest(store, reference, day, day)
+        day -= timedelta(days=1)
+    wanted, scored = set(made), store.latest_scores()
+    replayed = [  # also days an interrupted slice stored but did not get to score
+        f
+        for f in store.forecasts(mode="backtest")
+        if f.forecast_id in wanted
+        or (f.method in (name, rotation.REFERENCE) and f.forecast_id not in scored)
+    ]
     ledger.score_forecasts(store, replayed)
     return len(made)
 
@@ -219,19 +296,35 @@ def run(
     budget_ms: int,
     allow_heavy: bool = False,
     clock: Callable[[], float] = time.monotonic,
+    max_priority: int | None = None,
 ) -> RunReport:
-    """Work through the priorities within ``budget_ms`` and record the run."""
+    """Work through the priorities within ``budget_ms`` and record the run.
+
+    ``max_priority`` (1 to 5) skips work above it and reports that work's backlog; it
+    defaults to 4, or 5 with ``allow_heavy`` (which always means 5).
+    """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
     if budget_ms <= 0:
         raise ValueError("budget_ms must be positive")
+    if max_priority is not None and (
+        isinstance(max_priority, bool) or not 1 <= max_priority <= HEAVY_PRIORITY
+    ):
+        raise ValueError("max_priority must be a whole number from 1 to 5")
+    if allow_heavy:
+        level = HEAVY_PRIORITY
+    else:
+        level = DEFAULT_PRIORITY if max_priority is None else max_priority
     budget = _Budget(budget_ms, clock)
     started_at = store._now()
     kinds = ("recomputed", "sittings", "forecasts_made", "scored", "states_written")
     done = dict.fromkeys(
         (*kinds, "refits", "fits", "backtests", "claims_registered", "claims_checked"), 0
     )
-    backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
+    backlog: dict[str, Any] = dict.fromkeys(
+        ("recompute", "forecasts_due", "unscored", "backtests"), 0
+    )
+    pending4 = 0  # priority-4 items skipped by ``max_priority`` or the budget
 
     # 1. Edits to the past.
     earliest = _earliest_change(store)
@@ -261,6 +354,8 @@ def run(
     # 2. Today's forecasts.
     if origin > started_at:
         pass  # the store clock is behind ``now``; today's origin hasn't come for it yet
+    elif level < 2:
+        backlog["forecasts_due"] = 0 if _forecasts_made(store, origin) else 1
     elif budget.allows("forecast"):
         made = budget.step("forecast", lambda: ledger.make_forecasts(store, origin))
         done["forecasts_made"] = len(made)
@@ -277,13 +372,16 @@ def run(
         if f.forecast_id in stale
         or ((through is None or f.window_end > through) and f.forecast_id not in scores)
     ]
-    done["scored"], backlog["unscored"] = _batches(store, budget, "score", unscored)
+    if level >= 3:
+        done["scored"], backlog["unscored"] = _batches(store, budget, "score", unscored)
+    else:
+        backlog["unscored"] = len(unscored)
     scored_through = through if backlog["unscored"] else now
-    if budget.allows("rotation"):
+    if level >= 3 and budget.allows("rotation"):
         done["states_written"] = len(budget.step("rotation", lambda: rotation.update(store, now)))
 
     # 4. Refits (no method caches a fit yet).
-    for method in methods():
+    for method in methods() if level >= 4 else ():
         refit = getattr(method, "refit", None)
         if refit is not None and budget.allows("refit"):
             budget.step("refit", lambda r=refit: r(store, earliest))
@@ -294,7 +392,8 @@ def run(
         fit_sweeps = 0
     began = fit_sweeps
     while (
-        fit_sweeps < fits.SWEEPS
+        level >= 4
+        and fit_sweeps < fits.SWEEPS
         and origin <= started_at
         and not budget.stopped
         and budget.allows("fit")
@@ -307,13 +406,18 @@ def run(
         done["fits"] += 1
         if result.released == 0:
             fit_sweeps = fits.SWEEPS  # nothing released: more sweeps would change nothing
+    if origin <= started_at and fit_sweeps < fits.SWEEPS and (level < 4 or budget.stopped):
+        pending4 += 1
     if fit_sweeps > began or (fit_day == today and (carried or not knowledge_marked)):
         fit_day = today
     else:
         fit_sweeps = last.report.get("fit_sweeps", 0) if last else 0
-    if sittings_day != today and not budget.stopped and budget.allows("sittings"):
-        done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))
-        sittings_day, sittings_marked = today, False
+    if sittings_day != today:
+        if level >= 4 and not budget.stopped and budget.allows("sittings"):
+            done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))
+            sittings_day, sittings_marked = today, False
+        else:
+            pending4 += 1
 
     # 5. The monthly claim check, then heavy work only when allowed (nightly, on the charger).
     local_today = now.astimezone(local_zone(store, now)).date()
@@ -322,13 +426,16 @@ def run(
     due = claims_pending or monthly_due(
         date.fromisoformat(claims_day) if claims_day else None, local_today
     )
-    if due and not budget.stopped and budget.allows("claims"):
-        checked = budget.step("claims", lambda: monthly.monthly_check(store, now))
-        done["claims_checked"] = checked["claims"]
-        claims_day, claims_pending = local_today.isoformat(), False
+    if due:
+        if level >= 4 and not budget.stopped and budget.allows("claims"):
+            checked = budget.step("claims", lambda: monthly.monthly_check(store, now))
+            done["claims_checked"] = checked["claims"]
+            claims_day, claims_pending = local_today.isoformat(), False
+        else:
+            pending4 += 1
 
     needing = _needs_backtests(store)
-    if allow_heavy:
+    if level >= HEAVY_PRIORITY:
         for name in list(needing):
             if not budget.allows("backtest"):
                 break
@@ -337,6 +444,13 @@ def run(
             if replayed == 0:
                 needing.remove(name)  # nothing left to replay within the horizon
     backlog["backtests"] = len(needing)
+    backlog["by_priority"] = {
+        "1": backlog["recompute"] + int(sittings_marked),
+        "2": backlog["forecasts_due"],
+        "3": backlog["unscored"],
+        "4": pending4,
+        "5": backlog["backtests"],
+    }
 
     report = RunReport(
         done=done,

@@ -31,10 +31,15 @@ data class RunReport(
     val didSomething: Boolean get() = done.values.any { it > 0 }
 }
 
-private fun counts(element: JsonElement?): Map<String, Long>? =
-    (element as? JsonObject)?.mapValues { (_, v) ->
-        (v as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull ?: return null
+private fun counts(element: JsonElement?): Map<String, Long>? {
+    val obj = element as? JsonObject ?: return null
+    val found = mutableMapOf<String, Long>()
+    for ((key, value) in obj) {
+        if (value is JsonObject) continue // nested detail, such as backlog.by_priority
+        found[key] = (value as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull ?: return null
     }
+    return found
+}
 
 /** Reads an `analysis.run` result; null if it doesn't have the documented shape. */
 fun parseRunReport(result: JsonElement): RunReport? {

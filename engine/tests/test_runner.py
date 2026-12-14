@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from guna_engine import bridge
-from guna_engine.analysis import ledger, runner
+from guna_engine.analysis import ledger, rotation, runner
 from guna_engine.analysis.methods.ledger import LEDGER_METHODS
 from guna_engine.backup import mark_stale
 from guna_engine.store import SCHEMA_VERSION, Store
@@ -67,11 +67,13 @@ def test_an_empty_store_gives_zero_counts_and_records_the_run(store, clock):
     report = run(store, clock)
     assert report.done["scored"] == 0 and report.done["recomputed"] == 0
     # The ledger variants, dlr, kalman_level and bocpd start in shadow, so each needs backtests.
+    shadows = len(LEDGER_METHODS) + 3  # and dlr, kalman_level and bocpd
     assert report.backlog == {
         "recompute": 0,
         "forecasts_due": 0,
         "unscored": 0,
-        "backtests": len(LEDGER_METHODS) + 3,  # and dlr, kalman_level and bocpd
+        "backtests": shadows,
+        "by_priority": {"1": 0, "2": 0, "3": 0, "4": 0, "5": shadows},
     }
     assert store.last_run().report["done"] == report.done
 
@@ -354,3 +356,163 @@ def test_a_changed_rule_file_recomputes_but_never_rewrites(store, clock, monkeyp
     assert again.done["claims_registered"] == 0
     assert again.done["claims_checked"] == 0
     assert store.last_run().report["knowledge_pending"] is False
+
+
+def test_heavy_value_is_closeness_to_a_decision():
+    assert runner.heavy_value(15, 0.0, 0.1) == 1.0
+    assert runner.heavy_value(0, 0.5, 0.1) == 0.0
+    assert runner.heavy_value(15, 0.1, 0.1) == 0.5
+    assert runner.heavy_value(0, 0.0, 0.1) == 0.5
+    assert runner.heavy_value(15, -0.05, 0.1) == pytest.approx(0.75)
+    assert runner.heavy_value(30, 0.0, 0.1) == 0.5  # beyond 15 is as far as below it
+    assert runner.heavy_value(7, None, 0.1) < runner.heavy_value(7, 0.0, 0.1)  # unknown gap
+    near = runner.heavy_value(12, 0.02, 0.1)
+    far = runner.heavy_value(2, 0.2, 0.1)
+    assert 0 <= far < near <= 1
+    with pytest.raises(ValueError):
+        runner.heavy_value(1, 0.0, 0.0)
+
+
+def test_needs_backtests_orders_by_value_then_oldest(store, clock, monkeypatch):
+    run(store, clock)  # writes the shadow states
+    names = runner._needs_backtests(store)
+    assert len(names) > 3
+    top, tied_old, tied_new = names[2], names[0], names[1]
+    value = {top: 0.9}
+    current = [""]
+    real = store.forecasts
+
+    def forecasts(**kw):
+        current[0] = kw.get("method", "")
+        found = real(**kw)
+        if kw.get("mode") == "backtest" and current[0] == tied_new:
+            return [_Made(1.0)]
+        if kw.get("mode") == "backtest" and current[0] == tied_old:
+            return [_Made(0.0)]
+        return found
+
+    monkeypatch.setattr(store, "forecasts", forecasts)
+    monkeypatch.setattr(runner, "heavy_value", lambda n, g, t: value.get(current[0], 0.2))
+    ordered = runner._needs_backtests(store)
+    assert ordered[0] == top  # highest value first
+    assert ordered.index(tied_old) < ordered.index(tied_new)  # then the oldest last backtest
+
+
+class _Made:
+    def __init__(self, stamp: float) -> None:
+        self.made_at = datetime.fromtimestamp(stamp, UTC)
+
+
+def test_max_priority_2_runs_only_recompute_and_due_forecasts(store, clock):
+    for day in (1, 2, 3):
+        clock.now = D0 + day * DAY + 11 * H
+        mood(store, day, day % 3)
+    clock.now = D0 + 4 * DAY + 5 * H
+    run(store, clock)
+    clock.now = D0 + 5 * DAY + 11 * H
+    mood(store, 5, 1)
+    clock.now = D0 + 6 * DAY + 5 * H
+    report = run(store, clock, max_priority=2)
+    assert report.done["forecasts_made"] > 0
+    assert report.done["scored"] == 0 and report.done["states_written"] == 0
+    assert report.done["fits"] == 0 and report.done["backtests"] == 0
+    assert report.backlog["unscored"] > 0 and report.backlog["by_priority"]["2"] == 0
+    assert report.backlog["by_priority"]["3"] == report.backlog["unscored"]
+    assert report.backlog["by_priority"]["4"] > 0
+    assert report.backlog["by_priority"]["5"] == report.backlog["backtests"] > 0
+    assert store.forecasts(mode="prospective")
+    full = run(store, clock)  # the skipped work is still there for the next call
+    assert full.done["fits"] > 0 and full.backlog["unscored"] == 0
+    assert full.backlog["by_priority"]["3"] == 0 == full.backlog["by_priority"]["4"]
+
+
+def test_max_priority_1_reports_the_forecast_due(store, clock):
+    clock.now = D0 + 4 * DAY + 5 * H
+    report = run(store, clock, max_priority=1)
+    assert report.done["forecasts_made"] == 0
+    assert report.backlog["forecasts_due"] == 1 == report.backlog["by_priority"]["2"]
+    assert not store.forecasts(mode="prospective")
+
+
+def test_a_past_edit_is_recomputed_by_the_next_max_priority_2_call(store, clock):
+    for day in (1, 2, 3):
+        clock.now = D0 + day * DAY + 11 * H
+        mood(store, day, 0)
+    clock.now = D0 + 4 * DAY + 5 * H
+    run(store, clock)
+    clock.now = D0 + 5 * DAY + 11 * H
+    outcome = mood(store, 5, 2)
+    clock.now = D0 + 6 * DAY + 5 * H
+    run(store, clock)
+    clock.now += H
+    store.edit(outcome, {"payload": {"mood": -2, "energy": 0}})
+    report = run(store, clock, max_priority=2)
+    assert report.done["recomputed"] >= 1 and report.backlog["by_priority"]["1"] == 0
+    assert run(store, clock, max_priority=2).done["recomputed"] == 0
+
+
+def test_heavy_work_resumes_at_the_next_slice_without_duplicates(store, clock, monkeypatch):
+    for day in range(1, 40):
+        clock.now = D0 + day * DAY + 11 * H
+        mood(store, day, day % 3)
+    clock.now = D0 + 45 * DAY + 5 * H
+    runner._backtest_slice(store, "persistence", clock.now)  # a first slice finishes
+    one = len(store.forecasts(method="persistence", mode="backtest"))
+    # A slice interrupted after a few days (descending replay): its days stay committed.
+    real = ledger.backtest
+    calls = []
+
+    def stop_after_three(s, method, start, end):
+        calls.append(start)
+        if len(calls) > 6:
+            raise KeyboardInterrupt
+        return real(s, method, start, end)
+
+    monkeypatch.setattr(ledger, "backtest", stop_after_three)
+    with pytest.raises(KeyboardInterrupt):
+        runner._backtest_slice(store, "persistence", clock.now)
+    monkeypatch.setattr(ledger, "backtest", real)
+    origins = [f.origin for f in store.forecasts(method="persistence", mode="backtest")]
+    assert len(origins) > one
+    done = sorted({*origins})
+    assert done[-1] - done[0] == timedelta(days=len(done) - 1)  # contiguous, no hole
+    runner._backtest_slice(store, "persistence", clock.now)  # resumes just before the frontier
+    runner._backtest_slice(store, "persistence", clock.now)
+    for name in ("persistence", "climatology"):
+        found = store.forecasts(method=name, mode="backtest")
+        per = {}
+        for f in found:
+            per[(f.origin, f.target)] = per.get((f.origin, f.target), 0) + 1
+        assert max(per.values()) == 1, name
+
+
+def test_the_bridge_takes_max_priority(store, clock, monkeypatch):
+    monkeypatch.setattr(bridge, "_store", lambda: store)
+    clock.now = datetime(2032, 5, 2, 6, 0, tzinfo=UTC)
+
+    def call(args):
+        return json.loads(
+            bridge.handle(json.dumps({"v": 1, "id": "r", "op": "analysis.run", "args": args}))
+        )
+
+    out = call({"budget_ms": 500, "max_priority": 2, "now": "2032-05-02T06:00:00Z"})
+    assert out["ok"], out
+    assert set(out["result"]["backlog"]["by_priority"]) == {"1", "2", "3", "4", "5"}
+    for bad in (0, 6, "2", True):
+        got = call({"budget_ms": 500, "max_priority": bad})
+        assert not got["ok"] and got["error"]["detail"]["field"] == "max_priority"
+    assert call({"budget_ms": 500, "allow_heavy": True, "now": "2032-05-02T06:00:00Z"})["ok"]
+
+
+def test_the_ledger_reports_pending_backtests_as_missing(store, clock):
+    run(store, clock)
+    rows = rotation.summary(store, clock.now)
+    shadow = [r for r in rows if r["state"] == "shadow" and r["scored_backtest"] < 15]
+    assert shadow
+    for r in shadow:
+        assert r["input_report"]["missing"] == [
+            {"signal": "backtests", "reason": "pending", "count": 15 - r["scored_backtest"]}
+        ]
+    for r in rows:
+        if r not in shadow:
+            assert r["input_report"]["missing"] == []

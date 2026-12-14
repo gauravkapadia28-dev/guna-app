@@ -151,4 +151,15 @@ class AnalysisLoopTest {
         )
         assertNull(backlogLine("not json"))
     }
+
+    @Test
+    fun backlogWithPerPriorityDetailStillParses() {
+        val json = """{"done":{},"backlog":{"recompute":1,"forecasts_due":0,"unscored":3,"backtests":0,""" +
+            """"by_priority":{"1":1,"2":0,"3":3,"4":0,"5":0}},""" +
+            """"elapsed_ms":412,"stopped_by_budget":true}"""
+        assertEquals(
+            "Backlog: recompute 1, forecasts due 0, unscored 3, backtests 0 (last run 412 ms)",
+            backlogLine(json),
+        )
+    }
 }
