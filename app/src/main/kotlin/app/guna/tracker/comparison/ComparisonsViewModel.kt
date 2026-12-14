@@ -254,17 +254,20 @@ class ComparisonsViewModel(
                 is EngineResult.Ok -> measureNames(answer.result)
                 is EngineResult.Err -> emptyMap()
             }
-            val listed = engine.call("comparison.list")
-            if (listed !is EngineResult.Ok) {
-                mutableState.value = ComparisonsState.Failed("Comparisons aren't available: ${listed.message}")
-                return@launch
+            val listed = when (val answer = engine.call("comparison.list")) {
+                is EngineResult.Ok -> answer.result
+                is EngineResult.Err -> {
+                    mutableState.value =
+                        ComparisonsState.Failed("Comparisons aren't available: ${answer.message}")
+                    return@launch
+                }
             }
             val today = mutableMapOf<String, JsonElement>()
-            for (id in activeIds(listed.result)) {
+            for (id in activeIds(listed)) {
                 val answer = engine.call("comparison.today", buildJsonObject { put("comparison_id", id) })
                 if (answer is EngineResult.Ok) today[id] = answer.result
             }
-            mutableState.value = comparisonsState(listed.result, names, today)
+            mutableState.value = comparisonsState(listed, names, today)
         }
     }
 }
