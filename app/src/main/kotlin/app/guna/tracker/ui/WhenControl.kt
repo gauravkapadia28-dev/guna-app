@@ -44,13 +44,11 @@ fun WhenControl(
     unchanged: String?,
     error: String?,
     interval: WhenChoice.Interval? = null,
-    dayRange: Boolean = false,
+    dayRange: WhenChoice.DayRange? = null,
     onChange: (WhenChoice) -> Unit,
 ) {
-    if (dayRange) {
-        val today = (reference ?: LocalDateTime.now()).toLocalDate()
-        val range = choice as? WhenChoice.DayRange ?: WhenChoice.DayRange(today, today)
-        DayRangeControl(range, error, onChange)
+    if (dayRange != null) {
+        DayRangeControl(choice as? WhenChoice.DayRange ?: dayRange, error, onChange)
         return
     }
     val start = reference ?: LocalDateTime.now()

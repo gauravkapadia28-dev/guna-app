@@ -33,6 +33,11 @@ data class FormState(
     val whenError: String? = null,
     /** What choosing "From – to" starts with; null unless the kind takes intervals. */
     val interval: WhenChoice.Interval? = null,
+    /**
+     * What the day-range control of a stay shows until it is touched; null for other kinds.
+     * An edit keeps [choice] `Unchanged`, so saving without touching it never moves the times.
+     */
+    val dayRange: WhenChoice.DayRange? = null,
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
     val error: String? = null,
@@ -144,6 +149,7 @@ class FormViewModel(
                 choice = dayRange ?: interval ?: WhenChoice.Now,
                 reference = now,
                 interval = interval,
+                dayRange = dayRange,
             )
         }
 
@@ -156,7 +162,7 @@ class FormViewModel(
         return FormState(
             kind = kind,
             input = inputFrom(kind, latest.payload),
-            choice = dayRange ?: WhenChoice.Unchanged,
+            choice = WhenChoice.Unchanged,
             original = latest,
             reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
                 .truncatedTo(ChronoUnit.MINUTES),
@@ -165,6 +171,7 @@ class FormViewModel(
             } else {
                 null
             },
+            dayRange = dayRange,
         )
     }
 
