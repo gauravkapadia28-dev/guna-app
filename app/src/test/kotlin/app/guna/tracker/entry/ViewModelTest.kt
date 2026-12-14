@@ -155,7 +155,7 @@ class ViewModelTest {
 
         assertEquals(
             listOf(
-                "Logged · 2026-01-04 08:00",
+                "2026-01-04 08:00",
                 "2026-01-03 08:00 · Medicine: Medicine A · Amount: 2.5",
                 "2026-01-02 08:00 · Text: Example",
             ),
