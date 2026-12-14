@@ -168,22 +168,24 @@ HC_PREFIX = "hc:sleep:"
 Bouts = list[tuple[datetime, datetime]]
 
 
-def _bouts_of(entry: Entry) -> Bouts:
-    """The ``wake_bouts`` of a sleep version as (start, end) pairs; ``[]`` when it has none."""
-    found: Bouts = []
+def _parsed_bouts(entry: Entry) -> list[tuple[datetime, datetime, Any]]:
+    """The readable ``wake_bouts`` of a sleep version, each with its ``from``."""
+    found: list[tuple[datetime, datetime, Any]] = []
     for item in entry.payload.get("wake_bouts") or []:
         a, b = parse_utc(item["start"]), parse_utc(item["end"])
         if a is not None and b is not None:
-            found.append((a, b))
+            found.append((a, b, item.get("from")))
     return found
 
 
-def _bouts_json(entry: Entry) -> list[dict[str, str]]:
+def _bouts_of(entry: Entry) -> Bouts:
+    """The ``wake_bouts`` of a sleep version as (start, end) pairs; ``[]`` when it has none."""
+    return [(a, b) for a, b, _ in _parsed_bouts(entry)]
+
+
+def _bouts_json(entry: Entry) -> list[dict[str, Any]]:
     """The entry's ``wake_bouts`` for the bridge, times as UTC text ending in Z."""
-    return [
-        {"start": _z(a), "end": _z(b), "from": item["from"]}
-        for item, (a, b) in zip(entry.payload.get("wake_bouts") or [], _bouts_of(entry))
-    ]
+    return [{"start": _z(a), "end": _z(b), "from": src} for a, b, src in _parsed_bouts(entry)]
 
 
 def _overlap(
@@ -210,14 +212,16 @@ def _agreement(sources: dict[str, Bouts]) -> list[dict[str, Any]]:
             a, b = sources[first], sources[second]
             minutes_a, minutes_b = _minutes(a), _minutes(b)
             both = _overlap(a, b)
-            share = both / (minutes_a + minutes_b - both)
+            union = minutes_a + minutes_b - both
+            # Zero-length bouts only: there is no time to share, so the share is unknown.
+            share = both / union if union > 0 else None
             items.append(
                 {
                     "pair": [first, second],
                     "counts": [len(a), len(b)],
                     "wake_minutes": [minutes_a, minutes_b],
-                    "overlap_share": round(share, 2),
-                    "disagree": abs(len(a) - len(b)) > 1 or share < 0.5,
+                    "overlap_share": None if share is None else round(share, 2),
+                    "disagree": abs(len(a) - len(b)) > 1 or (share is not None and share < 0.5),
                 }
             )
     return items

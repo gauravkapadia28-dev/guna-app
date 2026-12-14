@@ -112,6 +112,41 @@ def test_disagree_on_count_or_low_overlap(store):
     assert pair["overlap_share"] == 0.0 and pair["disagree"] is True
 
 
+def test_zero_length_bouts_give_an_unknown_share():
+    # Stored bouts always have length; only a defensive guard, checked directly.
+    from guna_engine.sleep_bouts import _agreement
+
+    [item] = _agreement({"entry": [(at(3), at(3))], "phone": [(at(3), at(3))]})
+    assert item["overlap_share"] is None
+    assert item["disagree"] is False
+
+
+def test_merge_and_margin_reach_the_phone_bouts(store):
+    beats(store)
+    e = entry(store)
+    for t in (at(2), at(2, 20)):
+        store.record_passive("unlock", {}, t, "u" + z(t), t, "Etc/UTC")
+    assert len(night(store, e)["phone"]["bouts"]) == 2
+    assert len(night(store, e, merge_minutes=30)["phone"]["bouts"]) == 1
+    assert night(store, e, margin_minutes=0)["phone"]["bouts"][0]["end"] == z(at(2))
+
+
+def test_unreadable_bouts_are_dropped_in_step(store):
+    e = store.record(
+        "sleep",
+        {"wake_bouts": [bout(at(3), at(3, 10), "manual")]},
+        (START, END),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    good = e.payload["wake_bouts"]
+    e.payload["wake_bouts"] = [{"start": "bad", "end": "bad", "from": "x"}, *good]
+    from guna_engine.sleep_bouts import _bouts_json
+
+    assert _bouts_json(e) == [bout(at(3), at(3, 10), "manual")]
+
+
 def test_disagree_when_counts_differ_by_more_than_one(store):
     three = [bout(at(h), at(h, 5), "manual") for h in (1, 2, 3)]
     e = entry(store, three)
