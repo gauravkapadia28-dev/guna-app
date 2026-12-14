@@ -113,6 +113,13 @@
             "moderate",
             "vigorous"
           ]
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 600
         }
       ]
     },

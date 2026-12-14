@@ -218,3 +218,12 @@ def test_measure_log_status_must_be_a_listed_value() -> None:
 
 def test_measure_log_amount_cannot_be_negative() -> None:
     refused("measure_log", {"measure_id": "measure-a", "status": "done", "amount": -1}, "amount")
+
+
+def test_exercise_minutes_is_optional() -> None:
+    validate("exercise", {"type": "walk", "intensity": "light"})
+
+
+def test_exercise_minutes_accepts_three_and_refuses_601() -> None:
+    validate("exercise", {"type": "run", "intensity": "vigorous", "minutes": 3})
+    refused("exercise", {"type": "run", "intensity": "vigorous", "minutes": 601}, "minutes")
