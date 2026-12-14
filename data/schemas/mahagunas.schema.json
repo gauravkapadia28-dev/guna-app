@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mahagunas.schema.json",
+  "title": "The three guṇas of the mind (ADR-012)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "source",
+    "gunas",
+    "constitution_types",
+    "guna_actions",
+    "app_signs",
+    "thresholds",
+    "forecast_shift"
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "verse",
+        "checked_against"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked_against": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "mapping": {
+      "enum": [
+        "classical",
+        "ours"
+      ]
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gunas": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sanskrit",
+          "english",
+          "role",
+          "defining_quality",
+          "source",
+          "mapping"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "sattva",
+              "rajas",
+              "tamas"
+            ]
+          },
+          "sanskrit": {
+            "type": "string"
+          },
+          "english": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "balanced",
+              "dosha_of_mind"
+            ]
+          },
+          "defining_quality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sanskrit",
+              "english",
+              "source",
+              "mapping"
+            ],
+            "properties": {
+              "sanskrit": {
+                "type": "string"
+              },
+              "english": {
+                "type": "string"
+              },
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "mapping": {
+                "$ref": "#/$defs/mapping"
+              }
+            }
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "mapping": {
+            "$ref": "#/$defs/mapping"
+          }
+        }
+      }
+    },
+    "constitution_types": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note",
+        "source",
+        "types"
+      ],
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "types": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "guna",
+              "description",
+              "verse",
+              "mapping"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              },
+              "guna": {
+                "enum": [
+                  "sattva",
+                  "rajas",
+                  "tamas"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verse": {
+                "type": "string"
+              },
+              "mapping": {
+                "$ref": "#/$defs/mapping"
+              }
+            }
+          }
+        }
+      }
+    },
+    "guna_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "english",
+          "acts_on",
+          "source",
+          "mapping"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "sanskrit": {
+            "type": "string"
+          },
+          "english": {
+            "type": "string"
+          },
+          "acts_on": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "increase",
+                "decrease"
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "rajas",
+                "tamas",
+                "sattva"
+              ]
+            }
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mapping": {
+            "$ref": "#/$defs/mapping"
+          },
+          "acts_on_mapping": {
+            "$ref": "#/$defs/mapping"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "app_signs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "counts_toward",
+          "basis",
+          "mapping"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "counts_toward": {
+            "enum": [
+              "rajas",
+              "tamas",
+              "vata",
+              "pitta",
+              "kapha"
+            ]
+          },
+          "basis": {
+            "type": "string"
+          },
+          "mapping": {
+            "const": "ours"
+          }
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "required": [
+        "mapping"
+      ],
+      "properties": {
+        "mapping": {
+          "const": "ours"
+        }
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "forecast_shift": {
+      "type": "object",
+      "required": [
+        "gunas",
+        "high_pitta",
+        "mapping"
+      ]
+    }
+  }
+}

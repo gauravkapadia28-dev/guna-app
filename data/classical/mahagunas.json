@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "source": "Caraka Saṃhitā: Sūtrasthāna 1.57 (rajas and tamas, the doṣas of the mind), Sūtrasthāna 11.54 (sattvāvajaya), Śārīrasthāna 4.36–40 (the three kinds of mind and their sixteen types)",
+  "gunas": [
+    {
+      "id": "sattva",
+      "sanskrit": "sattva",
+      "english": "the clear, balanced mind",
+      "role": "balanced",
+      "defining_quality": {
+        "sanskrit": "kalyāṇāṃśa",
+        "english": "auspiciousness; free of fault (adoṣa)",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.36",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      "source": {
+        "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+        "verse": "Ca. Śā. 4.36",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+      },
+      "mapping": "classical"
+    },
+    {
+      "id": "rajas",
+      "sanskrit": "rajas",
+      "english": "the driven mind",
+      "role": "dosha_of_mind",
+      "defining_quality": {
+        "sanskrit": "roṣāṃśa",
+        "english": "anger, a furious temper",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.36",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 1",
+        "verse": "Ca. Sū. 1.57",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
+      },
+      "mapping": "classical"
+    },
+    {
+      "id": "tamas",
+      "sanskrit": "tamas",
+      "english": "the dulled mind",
+      "role": "dosha_of_mind",
+      "defining_quality": {
+        "sanskrit": "mohāṃśa",
+        "english": "bewilderment, delusion",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.36",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 1",
+        "verse": "Ca. Sū. 1.57",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
+      },
+      "mapping": "classical"
+    }
+  ],
+  "constitution_types": {
+    "note": "Reference only: the app does not type him (ADR-012 §1).",
+    "source": {
+      "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+      "verse": "Ca. Śā. 4.37–40",
+      "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+    },
+    "types": [
+      {
+        "id": "brahma",
+        "guna": "sattva",
+        "description": "Clean, truthful, self-controlled, learned; free from anger, greed and envy; even-minded toward all.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "arsha",
+        "guna": "sattva",
+        "description": "Given to study, vows and hospitality; free from ego, attachment and greed.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "aindra",
+        "guna": "sattva",
+        "description": "Authoritative speech; brave, energetic, far-sighted; pursues the aims of life.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "yamya",
+        "guna": "sattva",
+        "description": "Keeps to proper conduct, prompt, not aggressive; free from attachment, jealousy and aversion.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "varuna",
+        "guna": "sattva",
+        "description": "Brave, patient, clean; fond of water; shows anger and joy at fitting times.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "kaubera",
+        "guna": "sattva",
+        "description": "Holds position, honour and comforts; virtuous and clean; openly shows annoyance and pleasure.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "gandharva",
+        "guna": "sattva",
+        "description": "Fond of dance, music, poetry, stories, scents and adornment.",
+        "verse": "Ca. Śā. 4.37",
+        "mapping": "classical"
+      },
+      {
+        "id": "asura",
+        "guna": "rajas",
+        "description": "Brave but cruel, jealous, deceitful, unkind, self-praising.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "rakshasa",
+        "guna": "rajas",
+        "description": "Intolerant, attacks weak points, cruel, overeats, jealous.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "paishacha",
+        "guna": "rajas",
+        "description": "Voracious, unclean, fearful yet frightening, eats an abnormal diet.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "sarpa",
+        "guna": "rajas",
+        "description": "Brave when angry, cowardly otherwise; sharp reactions, hard-working.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "praita",
+        "guna": "rajas",
+        "description": "Intense craving for food, mean, jealous, inactive.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "shakuna",
+        "guna": "rajas",
+        "description": "Passionate, overindulgent in food and regimen, unstable, intolerant.",
+        "verse": "Ca. Śā. 4.38",
+        "mapping": "classical"
+      },
+      {
+        "id": "pashava",
+        "guna": "tamas",
+        "description": "Forbidding, unintelligent, poor conduct and diet, excessive sex and sleep.",
+        "verse": "Ca. Śā. 4.39",
+        "mapping": "classical"
+      },
+      {
+        "id": "matsya",
+        "guna": "tamas",
+        "description": "Timid, unintelligent, greedy for food, restless, fond of water.",
+        "verse": "Ca. Śā. 4.39",
+        "mapping": "classical"
+      },
+      {
+        "id": "vanaspatya",
+        "guna": "tamas",
+        "description": "Sluggish, indulgent in food, lacking in intellect.",
+        "verse": "Ca. Śā. 4.39",
+        "mapping": "classical"
+      }
+    ]
+  },
+  "guna_actions": [
+    {
+      "id": "sattvavajaya",
+      "sanskrit": "sattvāvajaya",
+      "english": "Withdrawing the mind from harmful objects",
+      "acts_on": {
+        "rajas": "decrease",
+        "tamas": "decrease"
+      },
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 11",
+        "verse": "Ca. Sū. 11.54",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Tistraishaniya Adhyaya), checked 2026-12-14"
+      },
+      "mapping": "classical",
+      "acts_on_mapping": "ours",
+      "note": "The text defines the therapy; which guṇa it lowers is our reading."
+    },
+    {
+      "id": "external_pacing",
+      "english": "Pacing set from outside (fixed routine kept by others)",
+      "acts_on": {
+        "tamas": "increase"
+      },
+      "source": null,
+      "mapping": "ours",
+      "note": "Ours, from ADR-012 §6; no classical source."
+    }
+  ],
+  "app_signs": [
+    {
+      "field": "mind.wanting",
+      "counts_toward": "rajas",
+      "basis": "alobha and its loss; rajasa types driven by craving (Ca. Śā. 4.38)",
+      "mapping": "ours"
+    },
+    {
+      "field": "mind.irritation",
+      "counts_toward": "rajas",
+      "basis": "roṣa, the defining quality of rajas (Ca. Śā. 4.36)",
+      "mapping": "ours"
+    },
+    {
+      "field": "mind.racing+about_something",
+      "counts_toward": "rajas",
+      "basis": "ADR-012 §4",
+      "mapping": "ours"
+    },
+    {
+      "field": "mind.inertia",
+      "counts_toward": "tamas",
+      "basis": "sluggishness of the tamasa types (Ca. Śā. 4.39)",
+      "mapping": "ours"
+    },
+    {
+      "field": "low_signs.fog",
+      "counts_toward": "tamas",
+      "basis": "moha, the defining quality of tamas (Ca. Śā. 4.36)",
+      "mapping": "ours"
+    },
+    {
+      "field": "low_signs.slow_start",
+      "counts_toward": "tamas",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "mind.racing+about_nothing",
+      "counts_toward": "vata",
+      "basis": "ADR-012 §4",
+      "mapping": "ours"
+    },
+    {
+      "field": "body_signs.dryness",
+      "counts_toward": "vata",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "body_signs.thermal<=-1",
+      "counts_toward": "vata",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "bowel.bristol<=2|gas",
+      "counts_toward": "vata",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "sleep.awakenings>=2",
+      "counts_toward": "vata",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "body_signs.thermal>=1",
+      "counts_toward": "pitta",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "body_signs.thirst",
+      "counts_toward": "pitta",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "bowel.bristol>=6",
+      "counts_toward": "pitta",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "body_signs.heaviness",
+      "counts_toward": "kapha",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    },
+    {
+      "field": "low_signs.slow_start",
+      "counts_toward": "kapha",
+      "basis": "ADR-012 §3",
+      "mapping": "ours"
+    }
+  ],
+  "thresholds": {
+    "window_hours": 24,
+    "min_known_pieces": 2,
+    "guna_label_min": 0.4,
+    "sattva_below": 0.2,
+    "channel_min": 0.33,
+    "pitta_label_min": 0.5,
+    "racing_min": 2,
+    "mapping": "ours"
+  },
+  "forecast_shift": {
+    "gunas": {
+      "energy.next_day": {
+        "rajas": 0.3,
+        "tamas": -0.3
+      },
+      "mood.next_day": {},
+      "channel_slope": 0.5,
+      "channel_centre": 0.33
+    },
+    "high_pitta": {
+      "signs.pitta.next_day": 0.3,
+      "signs.vata.next_day": 0.0
+    },
+    "mapping": "ours"
+  }
+}
