@@ -13,13 +13,15 @@ import json
 import platform
 import traceback
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from importlib import resources
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import (
     __version__,
     backup,
+    calendar_view,
     comparisons,
     comparisons_analysis,
     export,
@@ -581,6 +583,41 @@ def _claims_list(args: Args) -> Any:
         return {"claims": claims.list_claims(_store(), state)}
     except ValueError as error:
         raise _bad(str(error), "state") from None
+
+
+# -- calendar ops -----------------------------------------------------------------
+
+
+def _zone_arg(args: Args) -> str:
+    tz = _need(args, "tz", str, "an IANA time zone name")
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise _bad(f"unknown time zone {tz!r}", "tz") from None
+    return tz
+
+
+@op("calendar.month")
+def _calendar_month(args: Args) -> Any:
+    year = _need(args, "year", int, "a whole number")
+    if not 1 <= year <= 9999:
+        raise _bad("year must be from 1 to 9999", "year")
+    month = _need(args, "month", int, "a whole number")
+    if not 1 <= month <= 12:
+        raise _bad("month must be from 1 to 12", "month")
+    return calendar_view.month(_store(), year, month, _zone_arg(args))
+
+
+@op("calendar.day")
+def _calendar_day(args: Args) -> Any:
+    text = _need(args, "date", str, "a YYYY-MM-DD date")
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        raise _bad("date must be a YYYY-MM-DD date", "date") from None
+    if len(text) != 10:
+        raise _bad("date must be a YYYY-MM-DD date", "date")
+    return calendar_view.day_view(_store(), day, _zone_arg(args))
 
 
 # -- settings ops -----------------------------------------------------------------

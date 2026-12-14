@@ -62,6 +62,13 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `comparison.extend` is refused (`invalid_args`, `detail.field: extra_blocks`) once the new blocks would start in the past.
 - `comparison.result` `{comparison_id, now?}`: `{result, plain_words}`. `result` holds `arms`, `reference`, `units_elapsed`, `units_planned`, `interim`, `stopped_early`, `input_report` and per outcome `itt` and `per_protocol` effects (`arm`, `reference`, `diff`, `sd`, `ci80`, `ci95`, `p_better`, `n_by_arm`, `autocorr`, `basis`), `n_unknown`, `unknown_units`, `n_unknown_adherence`, `exploratory`, and for the primary outcome `randomisation_p` and `carry_over`. `plain_words` has one line per outcome (ADR-004 §2).
 
+## Calendar
+
+What the calendar screen shows (ADR-008 §8; `calendar.md`). Both ops only read.
+
+- `calendar.month` `{year, month, tz}`: `{days: [...], input_report}`, one item per local day of the month in `tz`: `{date, entries: {kind: {manual, confirmed_draft, passive, import}}, passive_signals, drafts, spans: [...], stays: [...], state}`. `state` is `logged` or `unknown`, never "none" or 0. A bad `year`, `month` or `tz` is `invalid_args` with `detail.field`.
+- `calendar.day` `{date, tz}`: `{date, entries: [{entry_id, kind, source, confirmed, occurred, precision}], drafts: [...], passive_signals, spans, stays, state, input_report}` for one local day. A bad `date` or `tz` is `invalid_args` with `detail.field`.
+
 ## Analysis
 
 - `analysis.ledger` `{now?}`: `{methods: [{target, method, version, state, weight, scored_prospective, scored_backtest, mean_log_score_60d, reason}]}`. One row per target and method version that has a state or a scored forecast. The ensemble shows as `scored`: it is scored like any method but never weighted (ADR-004 §3).
