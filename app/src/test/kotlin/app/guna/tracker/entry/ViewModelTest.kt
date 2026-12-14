@@ -397,4 +397,18 @@ class ViewModelTest {
             assertEquals(id, json(payload), check.payload)
         }
     }
+
+    @Test
+    fun laughingContextIsSavedWhenPicked() {
+        val engine = fake(
+            "store.record" to Fixtures.ok(
+                Fixtures.entry(kind = "laughing", payload = """{"context":"watching_reading"}"""),
+            ),
+        )
+        val model = form(engine, "laughing")
+        model.change("context") { it.withValue("context", JsonPrimitive("watching_reading")) }
+        model.save()
+
+        assertEquals(json("""{"context":"watching_reading"}"""), recorded(engine)["payload"])
+    }
 }

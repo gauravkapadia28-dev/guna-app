@@ -251,3 +251,17 @@ def test_old_substance_entries_still_validate() -> None:
 )
 def test_substance_strength_fields_are_checked(field: str, value: Any) -> None:
     refused("substance", {"substance": "alcohol", field: value}, field)
+
+
+def test_laughing_context_is_optional() -> None:
+    """ADR-003: a laughing entry with no context is unknown, not zero."""
+    validate("laughing", {})
+
+
+@pytest.mark.parametrize("value", ["conversation", "watching_reading", "alone_thinking", "other"])
+def test_laughing_context_values(value: str) -> None:
+    validate("laughing", {"context": value})
+
+
+def test_laughing_context_unknown_value_is_refused() -> None:
+    refused("laughing", {"context": "napping"}, "context")

@@ -112,4 +112,15 @@ class FormTest {
         val payload = json("""{"substance":"caffeine","stomach":"empty"}""")
         assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
     }
+
+    @Test
+    fun laughingContextIsOptionalAndRoundTrips() {
+        val laughing = kind("laughing")
+        assertTrue(checkPayload(laughing, FormInput()).ok)
+        assertEquals(json("{}"), checkPayload(laughing, FormInput()).payload)
+        for (value in listOf("conversation", "watching_reading", "alone_thinking", "other")) {
+            val payload = json("""{"context":"$value"}""")
+            assertEquals(payload, checkPayload(laughing, inputFrom(laughing, payload)).payload)
+        }
+    }
 }

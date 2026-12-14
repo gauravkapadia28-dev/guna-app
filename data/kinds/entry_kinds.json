@@ -673,7 +673,19 @@
       "label": "Laughed in conversation",
       "drafts_from": [],
       "min_fields": 0,
-      "fields": []
+      "fields": [
+        {
+          "name": "context",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "conversation",
+            "watching_reading",
+            "alone_thinking",
+            "other"
+          ]
+        }
+      ]
     },
     {
       "id": "fresh_air",

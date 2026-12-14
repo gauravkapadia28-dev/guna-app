@@ -61,6 +61,7 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
     ("food" to "company") to "With whom",
     ("food_after" to "effects") to "How did it sit?",
     ("exercise" to "minutes") to "Minutes (optional)",
+    ("laughing" to "context") to "Where",
 )
 
 @Composable
