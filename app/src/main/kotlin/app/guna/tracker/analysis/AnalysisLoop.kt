@@ -2,6 +2,7 @@ package app.guna.tracker.analysis
 
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
+import android.os.PowerManager
 import java.time.LocalDate
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -14,8 +15,14 @@ import kotlinx.serialization.json.put
 /** The most one `analysis.run` call may take, so other bridge calls interleave (ADR-004 section 5). */
 const val STEP_MS = 500L
 
-/** Analysis time allowed per local day while the phone is not charging. */
-const val OFF_CHARGER_CAP_MS = 120_000L
+/** Base of the off-charger allowance a day, before the battery and screen factors (ADR-004 5a). */
+const val OFF_CHARGER_BASE_MS = 120_000L
+
+/** The most off-charger analysis a day, whatever the factors (ADR-004 5a). */
+const val OFF_CHARGER_MAX_MS = 360_000L
+
+/** Headroom at or above this counts as hot (ADR-004 5a). */
+const val HOT_HEADROOM = 0.85f
 
 /** What one `analysis.run` call reported. */
 data class RunReport(
@@ -23,10 +30,28 @@ data class RunReport(
     val backlog: Map<String, Long>,
     val elapsedMs: Long,
     val stoppedByBudget: Boolean,
+    /** Backlog by priority 1 to 5, when the engine reports it; empty otherwise. */
+    val byPriority: Map<Int, Long> = emptyMap(),
 ) {
-    /** Work left, leaving out backtests unless heavy work is allowed. */
-    fun remaining(allowHeavy: Boolean): Long =
-        backlog.filterKeys { allowHeavy || it != "backtests" }.values.sum()
+    /** Work left at priorities up to [maxPriority]. */
+    fun remaining(maxPriority: Int): Long {
+        if (byPriority.isNotEmpty()) {
+            return byPriority.filterKeys { it <= maxPriority }.values.sum()
+        }
+        return backlog.filterKeys { key ->
+            when (key) {
+                "recompute", "forecasts_due" -> true
+                "backtests" -> maxPriority >= 5
+                else -> maxPriority >= 3
+            }
+        }.values.sum()
+    }
+
+    /** Work left at priorities 3 and 4, or null when the report doesn't say. */
+    fun backlog34(): Long? {
+        if (byPriority.isEmpty()) return null
+        return (byPriority[3] ?: 0L) + (byPriority[4] ?: 0L)
+    }
 
     val didSomething: Boolean get() = done.values.any { it > 0 }
 }
@@ -41,6 +66,17 @@ private fun counts(element: JsonElement?): Map<String, Long>? {
     return found
 }
 
+private fun priorityCounts(element: JsonElement?): Map<Int, Long> {
+    val obj = element as? JsonObject ?: return emptyMap()
+    val found = mutableMapOf<Int, Long>()
+    for ((key, value) in obj) {
+        val priority = key.toIntOrNull() ?: continue
+        val count = (value as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull ?: continue
+        found[priority] = count
+    }
+    return found
+}
+
 /** Reads an `analysis.run` result; null if it doesn't have the documented shape. */
 fun parseRunReport(result: JsonElement): RunReport? {
     val obj = result as? JsonObject ?: return null
@@ -48,7 +84,8 @@ fun parseRunReport(result: JsonElement): RunReport? {
     val backlog = counts(obj["backlog"]) ?: return null
     val elapsed = (obj["elapsed_ms"] as? JsonPrimitive)?.longOrNull ?: return null
     val stopped = (obj["stopped_by_budget"] as? JsonPrimitive)?.booleanOrNull ?: return null
-    return RunReport(done, backlog, elapsed, stopped)
+    val byPriority = priorityCounts((obj["backlog"] as? JsonObject)?.get("by_priority"))
+    return RunReport(done, backlog, elapsed, stopped, byPriority)
 }
 
 /** How a loop of runs ended. [lastJson] is the last report as the engine gave it. */
@@ -61,11 +98,11 @@ data class LoopResult(
 )
 
 /**
- * Calls `analysis.run` with budgets of at most [STEP_MS] until [run]'s total budget is spent
- * or nothing is left to do. [elapsedMs] is a monotonic clock in milliseconds.
+ * Calls `analysis.run` with budgets of at most [STEP_MS] and `max_priority`, until [run]'s total
+ * budget is spent or nothing is left to do at those priorities. [elapsedMs] is a monotonic clock in milliseconds.
  */
 class AnalysisLoop(private val engine: Engine, private val elapsedMs: () -> Long) {
-    suspend fun run(totalMs: Long, allowHeavy: Boolean): LoopResult {
+    suspend fun run(totalMs: Long, maxPriority: Int): LoopResult {
         val start = elapsedMs()
         var runs = 0
         var last: RunReport? = null
@@ -75,7 +112,7 @@ class AnalysisLoop(private val engine: Engine, private val elapsedMs: () -> Long
             if (remaining <= 0) break
             val args = buildJsonObject {
                 put("budget_ms", minOf(STEP_MS, remaining))
-                put("allow_heavy", allowHeavy)
+                put("max_priority", maxPriority)
             }
             when (val answer = engine.call("analysis.run", args)) {
                 is EngineResult.Err -> return LoopResult(
@@ -88,7 +125,7 @@ class AnalysisLoop(private val engine: Engine, private val elapsedMs: () -> Long
                     runs++
                     last = report
                     lastJson = answer.result.toString()
-                    if (report.remaining(allowHeavy) == 0L) break
+                    if (report.remaining(maxPriority) == 0L) break
                     // A run that did nothing and wasn't cut short can't make progress now.
                     if (!report.didSomething && !report.stoppedByBudget) break
                 }
@@ -104,37 +141,93 @@ interface DailyMs {
     fun set(day: LocalDate, ms: Long)
 }
 
-/** At most [capMs] of analysis a day while not charging (ADR-004 section 5). */
-class OffChargerCap(private val store: DailyMs, private val capMs: Long = OFF_CHARGER_CAP_MS) {
-    fun remaining(day: LocalDate): Long = (capMs - store.get(day)).coerceAtLeast(0)
+/** What the phone is doing, as far as the analysis scheduling cares (ADR-004 5a). */
+data class PhoneConditions(
+    val charging: Boolean,
+    val batteryPercent: Int?,
+    val interactive: Boolean,
+    val thermalStatus: Int,
+    val thermalHeadroom: Float?,
+)
+
+/** True when the phone is too warm for anything above priorities 1 and 2. */
+fun hot(c: PhoneConditions): Boolean {
+    if (c.thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE) return true
+    val headroom = c.thermalHeadroom
+    return headroom != null && !headroom.isNaN() && headroom >= HOT_HEADROOM
+}
+
+/**
+ * Off-charger milliseconds allowed in a day for priorities 3 and 4: 0 with no such backlog, when
+ * hot, or when the battery is under 30% or unknown; otherwise 120 s times the battery and screen
+ * factors, at most 360 s (ADR-004 5a).
+ */
+fun offChargerAllowanceMs(c: PhoneConditions, backlog34: Long): Long {
+    if (backlog34 <= 0L || hot(c)) return 0L
+    val percent = c.batteryPercent ?: return 0L
+    val batteryFactor = when {
+        percent >= 80 -> 1.5
+        percent >= 50 -> 1.0
+        percent >= 30 -> 0.5
+        else -> 0.0
+    }
+    val screenFactor = if (c.interactive) 0.5 else 1.0
+    val ms = (OFF_CHARGER_BASE_MS * batteryFactor * screenFactor).toLong()
+    return minOf(ms, OFF_CHARGER_MAX_MS)
+}
+
+/** Off-charger time already used today, against an allowance given at the call (ADR-004 5a). */
+class OffChargerCap(private val store: DailyMs) {
+    fun remaining(day: LocalDate, allowanceMs: Long): Long =
+        (allowanceMs - store.get(day)).coerceAtLeast(0)
 
     fun record(day: LocalDate, ms: Long) = store.set(day, store.get(day) + ms)
 }
 
-/** One trigger's total budget and whether it may do heavy work. */
-enum class AnalysisMode(val totalMs: Long, val allowHeavy: Boolean) {
-    OPEN(3_000, false),
-    PERIODIC(30_000, false),
-    NIGHTLY(600_000, true),
+/** One trigger's total budget and the highest priority it runs while charging. */
+enum class AnalysisMode(val totalMs: Long, val chargingPriority: Int) {
+    OPEN(3_000, 4),
+    PERIODIC(30_000, 4),
+    NIGHTLY(600_000, 5),
 }
 
+private fun merge(first: LoopResult, second: LoopResult): LoopResult = LoopResult(
+    runs = first.runs + second.runs,
+    elapsedMs = first.elapsedMs + second.elapsedMs,
+    last = second.last ?: first.last,
+    lastJson = second.lastJson ?: first.lastJson,
+    error = second.error,
+)
+
 /**
- * One worker run. Off the charger the budget is cut to what is left of today's cap, and heavy
- * work never runs; nothing runs once the cap is spent. Returns null when skipped.
+ * One worker run (ADR-004 5a). Priorities 1 and 2 always run first, up to the trigger's total,
+ * charging or not, hot or not. Unless the phone is hot, the rest of the total goes to higher
+ * priorities: on the charger up to the mode's priority; off it, priorities 3 and 4 only, within
+ * what is left of today's allowance, and the time used is recorded. Heavy work never runs off
+ * the charger.
  */
 suspend fun runAnalysis(
     engine: Engine,
     mode: AnalysisMode,
-    charging: Boolean,
+    conditions: PhoneConditions,
     today: LocalDate,
     cap: OffChargerCap,
     elapsedMs: () -> Long,
-): LoopResult? {
-    val total = if (charging) mode.totalMs else minOf(mode.totalMs, cap.remaining(today))
-    if (total <= 0) return null
-    val result = AnalysisLoop(engine, elapsedMs).run(total, mode.allowHeavy && charging)
-    if (!charging) cap.record(today, result.elapsedMs)
-    return result
+): LoopResult {
+    val loop = AnalysisLoop(engine, elapsedMs)
+    val first = loop.run(mode.totalMs, 2)
+    val left = mode.totalMs - first.elapsedMs
+    if (first.error != null || left <= 0 || hot(conditions)) return first
+    if (conditions.charging) {
+        return merge(first, loop.run(left, mode.chargingPriority))
+    }
+    val backlog34 = first.last?.backlog34() ?: 0L
+    val allowance = offChargerAllowanceMs(conditions, backlog34)
+    val budget = minOf(left, cap.remaining(today, allowance))
+    if (budget <= 0) return first
+    val second = loop.run(budget, 4)
+    cap.record(today, second.elapsedMs)
+    return merge(first, second)
 }
 
 /** One line for the debug screen from a stored report, or null if it can't be read. */
