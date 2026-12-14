@@ -349,3 +349,12 @@ def test_an_exported_span_decrypts_intact(store):
     blob = tool.MAGIC + salt + nonce + crypto.AESGCM(key).encrypt(nonce, plain, None)
     back = json.loads(tool.decrypt(blob, "synthetic"))
     assert back["tables"]["entry_versions"][0]["precision"] == "day_span"
+
+
+def test_the_92_day_limit_holds_on_its_own(store):
+    # Both spans end on 9 March, the day before today, so only their length differs.
+    end = datetime(2030, 3, 10, tzinfo=ZONE).astimezone(UTC)
+    ok = fresh_air(store, TYPICAL, rng=(end - timedelta(days=92), end))
+    assert ok.precision == "day_span"
+    with pytest.raises(SpanError, match="1 to 92 days"):
+        fresh_air(store, TYPICAL, rng=(end - timedelta(days=93), end))
