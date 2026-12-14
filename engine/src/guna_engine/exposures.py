@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .coverage import InputReport, MissingInput, UsedInput
 from .habituation import counts_as_done, current_step, habit
 from .quality_ledger import _eaten, _portion_weight
+from .spans import SPAN_WEIGHT, span_days
 from .store import Entry, OfferedSet, StoreView
 
 #: A measure done within this long after an offered set that holds it came from the set
@@ -91,6 +92,8 @@ class Exposure:
     habit_level: float | None = None
     paced_share: float | None = None
     name: str | None = None
+    from_span: bool = False
+    weight: float = 1.0
     #: How full the stomach was: "empty", "light", "full", "fed" (food seen, size
     #: unknown), or None when nothing is known (ADR-003).
     stomach: str | None = None
@@ -233,6 +236,74 @@ def _substance_rows(logs: Sequence[Entry], food: Sequence[Entry], zone: ZoneInfo
     return rows
 
 
+def _span_rows(
+    view: StoreView, kind: str, first: date, last: date, tz: str
+) -> tuple[list[Exposure], bool]:
+    """Exposures from day_span entries with mode ``typical`` (ADR-008 §5).
+
+    One weighted row per span day for measure_log (the span's measure_id) and food
+    (each item in the span's items). A missing ``p_on`` gives no rows and is reported as
+    ``span_p_on_unknown`` by the caller.
+    """
+    rows: list[Exposure] = []
+    unknown = False
+    dishes = view.profile_items("dishes")
+    for day in span_days(view, kind, first, last, tz).days:
+        if day.basis != "span" or day.mode != "typical":
+            continue  # only typical spans state a daily amount (ADR-008 §5)
+        if day.p_on is None:
+            unknown = True
+            continue
+        fields = day.fields or {}
+        if kind == "measure_log":
+            if fields.get("status") != "done":
+                continue
+            item = fields.get("measure_id")
+            if item is None:
+                unknown = True
+                continue
+            rows.append(
+                Exposure(
+                    day=day.date,
+                    item_id=item,
+                    kind=MEASURE,
+                    dose=day.p_on,
+                    source=SELF_STARTED,
+                    from_span=True,
+                    weight=SPAN_WEIGHT,
+                )
+            )
+        elif kind == "food":
+            for text in fields.get("items", ()):
+                eaten = _eaten(text, dishes)
+                if not eaten:
+                    rows.append(
+                        Exposure(
+                            day=day.date,
+                            item_id=None,
+                            kind=FOOD,
+                            dose=day.p_on,
+                            source=SELF_STARTED,
+                            from_span=True,
+                            weight=SPAN_WEIGHT,
+                            name=text.strip(),
+                        )
+                    )
+                for _, share, food_id in eaten:
+                    rows.append(
+                        Exposure(
+                            day=day.date,
+                            item_id=food_id,
+                            kind=FOOD,
+                            dose=day.p_on * share,
+                            source=SELF_STARTED,
+                            from_span=True,
+                            weight=SPAN_WEIGHT,
+                        )
+                    )
+    return rows, unknown
+
+
 def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
     """The exposures of the local days from ``start`` to ``end``, with an input report.
 
@@ -255,10 +326,14 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
     meals = [e for e in food if lo <= e.occurred_start < hi]
     substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
     sets = [s for s in view.offered_sets() if s.offered_at < hi]
+    span_measure_rows, span_measure_unknown = _span_rows(view, "measure_log", first, last, tz)
+    span_food_rows, span_food_unknown = _span_rows(view, "food", first, last, tz)
     rows = (
         _measure_rows(view, logs, sets, zone, tz)
         + _food_rows(view, meals, zone)
         + _substance_rows(substances, food, zone)
+        + span_measure_rows
+        + span_food_rows
     )
     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
 
@@ -278,6 +353,10 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
         missing.append(MissingInput("measure_log", "not_logged", 0.0))
     if not meals:
         missing.append(MissingInput("food", "not_logged", 0.0))
+    if span_measure_unknown:
+        missing.append(MissingInput("measure_log", "span_p_on_unknown", 0.0))
+    if span_food_unknown:
+        missing.append(MissingInput("food", "span_p_on_unknown", 0.0))
     substance_rows = [r for r in rows if r.kind == SUBSTANCE]
     if any(r.stomach_inferred for r in substance_rows):
         used.append(UsedInput("stomach", ["inferred"], 0.0))

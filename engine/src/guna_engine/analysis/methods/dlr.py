@@ -336,7 +336,8 @@ def _gather(view: StoreView, origin: datetime, tgt: Target, zone: Any) -> dict[s
         have = doses.setdefault(row.item_id, {})
         # An unknown dose makes the whole day unknown, whatever order the rows come in.
         so_far = have.get(row.day, 0.0)
-        have[row.day] = None if row.dose is None or so_far is None else so_far + row.dose
+        weighted = None if row.dose is None else row.dose * row.weight
+        have[row.day] = None if weighted is None or so_far is None else so_far + weighted
         if row.habit_level is not None:
             habit.setdefault(row.item_id, {})[row.day] = row.habit_level
     for day in {r.day for r in rows}:

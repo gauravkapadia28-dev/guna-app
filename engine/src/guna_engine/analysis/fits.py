@@ -44,6 +44,7 @@ from typing import Any
 
 from .. import __version__ as ENGINE_VERSION
 from ..coverage import InputReport, MissingInput, UsedInput
+from ..exposures import exposures as exposure_rows
 from ..fade_prior import FadePrior, from_record, wide_default
 from ..items import CLASS_DEFAULT_HOURS, EATEN, fade_of
 from ..quality_ledger import (
@@ -196,6 +197,8 @@ def _uses(view: StoreView, origin: datetime) -> Counter[str]:
     dishes = view.profile_items("dishes")
     counts: Counter[str] = Counter()
     for entry in view.current("food", None, origin):
+        if entry.precision == "day_span":
+            continue
         for text in entry.payload.get("items") or []:
             counts.update(set(eaten_food_ids(text.strip(), dishes)))
     return counts
@@ -236,6 +239,30 @@ class _Problem:
         if phases:
             reports.append(InputReport([UsedInput(PHASE_KIND, sources, 1.0)], [], 1.0, "data"))
         self.report = _merge(*reports, extra_missing=gaps)
+        # Fade fits are timed consumers: span exposure rows carry no time of day, so
+        # they are dropped from the item-use counts and reported (ADR-006 §3).
+        zone = local_zone(view, origin, self.targets[0].kind) if self.targets else None
+        if zone is not None:
+            tz = getattr(zone, "key", "UTC")
+            span_days = len(
+                {
+                    row.day
+                    for row in exposure_rows(
+                        view, origin - timedelta(days=TRAIL_DAYS), origin, tz
+                    ).rows
+                    if row.from_span
+                }
+            )
+            if span_days:
+                self.report = InputReport(
+                    self.report.used,
+                    [
+                        *self.report.missing,
+                        MissingInput("exposures", "span_no_time", 24.0 * span_days),
+                    ],
+                    self.report.confidence,
+                    self.report.basis,
+                )
         # The days counted are those the ledger rests on at the starting parameters.
         self.known: set[datetime] = set()
         for at in {at for rows in self.rows.values() for at, _, _ in rows}:

@@ -439,3 +439,31 @@ def test_the_runner_survives_numpy_failing_to_load(monkeypatch) -> None:
         report = runner.run(store, clock.now, 2000, clock=_still)
         assert report.done["fits"] == 0
         assert rotation  # imported for the portfolio; the run itself finished
+
+
+def test_fade_fit_ignores_span_measure_rows_and_reports() -> None:
+    with closing(Store(":memory:", clock=_Clock(origin(30) + H))) as store:
+        _fade_fit_with_span(store)
+
+
+def _fade_fit_with_span(store: Store) -> None:
+    world(store, 30)
+    start = D0 + 20 * DAY
+    store.record(
+        "measure_log",
+        {
+            "measure_id": "abhyanga",
+            "status": "done",
+            "span": {"mode": "typical", "days_off": 2},
+        },
+        (start, start + 7 * DAY),
+        "day_span",
+        "manual",
+        "UTC",
+    )
+    fits.fit_sweep(store, origin(30))
+    beta = rows(store)[("beta", "global")]
+    assert any(
+        item["signal"] == "exposures" and item["reason"] == "span_no_time"
+        for item in beta.input_report["missing"]
+    )
