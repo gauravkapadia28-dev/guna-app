@@ -89,9 +89,14 @@ These become `properties.guna_action: {"rajas": "decrease" | "increase", "tamas"
 
 ### 7. Learning: competing readings, scored
 
-ADR-006 judges a reading by its forecasts. The guṇa reading enters the portfolio as method `gunas`, forecasting `mood.next_day` and `energy.next_day`:
-- **Shifts.** Rajas → energy +0.3, mood +0; tamas → energy −0.3; sattva → +0; unknown → basis `prior`. All are ours and in the data file.
-- **Competing channels.** The "highs are pitta" reading and the "highs are vāta or pitta, by signs" reading become two ledger variants, scored on `signs.vata.next_day` and `signs.pitta.next_day` in high days. The rotation and evidence tiers decide between them, exactly as two-lows is tested.
+ADR-006 judges a reading by its forecasts. Two portfolio methods enter (ADR-004 §3), both starting from climatology:
+
+- **`gunas`** forecasts:
+  - `mood.next_day` and `energy.next_day`: rajas → energy +0.3; tamas → energy −0.3; sattva and the rest → +0;
+  - `signs.vata.next_day` and `signs.pitta.next_day`: +0.5 × (that channel's score − 0.33) when the channel score is known.
+- **`high_pitta`**, the reading the app hard-coded until now: on days whose state band is `high` or `rising`, `signs.pitta.next_day` +0.3 and `signs.vata.next_day` +0; otherwise climatology.
+
+All shifts are ours and live in the data file. The ledger scores both against the baselines and each other. Whichever forecasts the logged signs better earns the weight, and the app shows the evidence counts (hard rule 6).
 
 ## Consequences
 
