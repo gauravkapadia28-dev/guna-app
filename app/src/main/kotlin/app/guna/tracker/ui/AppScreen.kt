@@ -43,6 +43,10 @@ import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 import app.guna.tracker.health.HealthPermissionsScreen
+import app.guna.tracker.hunch.HunchFormScreen
+import app.guna.tracker.hunch.HunchFormViewModel
+import app.guna.tracker.hunch.HunchResultsScreen
+import app.guna.tracker.hunch.HunchResultsViewModel
 import app.guna.tracker.menu.SuggestionsScreen
 import app.guna.tracker.menu.SuggestionsViewModel
 import app.guna.tracker.menu.WarningsSection
@@ -82,6 +86,8 @@ sealed interface Screen {
     data object Calendar : Screen
     /** Picks the kind of a new entry for [date]. */
     data class AddForDay(val date: java.time.LocalDate) : Screen
+    data object HunchForm : Screen
+    data object HunchResults : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
 }
@@ -345,6 +351,28 @@ fun AppScreen(explainHealth: Boolean = false) {
                         ),
                         date = screen.date,
                     ) { kind -> nav.replace(top, Screen.Form(kind, date = screen.date)) }
+                    Screen.HunchForm -> HunchFormScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { HunchFormViewModel(app.engine) }
+                            },
+                        ),
+                        done = { nav.close(top) },
+                    )
+                    Screen.HunchResults -> HunchResultsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    HunchResultsViewModel(app.engine) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
+                                }
+                            },
+                        ),
+                        open = { id -> nav.open(Screen.Detail(id)) },
+                    )
                     Screen.Recap -> RecapScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,
