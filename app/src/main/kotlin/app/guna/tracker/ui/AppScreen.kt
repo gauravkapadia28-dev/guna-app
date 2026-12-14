@@ -254,9 +254,10 @@ fun AppScreen(explainHealth: Boolean = false) {
                             viewModelStoreOwner = top,
                             factory = viewModelFactory {
                                 initializer {
-                                    ComparisonSetupViewModel(app.engine) {
-                                        app.startup.await() is StartupState.Ready
-                                    }
+                                    ComparisonSetupViewModel(
+                                        app.engine,
+                                        ready = { app.startup.await() is StartupState.Ready },
+                                    )
                                 }
                             },
                         ),
