@@ -35,6 +35,7 @@ from . import (
     regularity,
     residual,
     settings,
+    similar,
     sleep_bouts,
     state_now,
 )
@@ -733,6 +734,21 @@ def _sleep_night(args: Args) -> Any:
     pad = timedelta(hours=1)
     beats = store.heartbeats(history[-1].occurred_start - pad, history[-1].occurred_end)
     return sleep_bouts.sleep_night(store, entry_id, beats, merge, margin)
+
+
+@op("exposures.similar")
+def _exposures_similar(args: Args) -> Any:
+    entry_id = _need(args, "entry_id", str, "a string")
+    limit = _opt(args, "limit", int, "a whole number")
+    limit = similar.DEFAULT_LIMIT if limit is None else limit
+    if not similar.MIN_LIMIT <= limit <= similar.MAX_LIMIT:
+        raise _bad(
+            f"limit is a whole number from {similar.MIN_LIMIT} to {similar.MAX_LIMIT}", "limit"
+        )
+    try:
+        return similar.similar_exposures(_store(), entry_id, limit)
+    except ValueError as error:
+        raise _bad(str(error), "entry_id") from None
 
 
 @op("menu.warnings")
