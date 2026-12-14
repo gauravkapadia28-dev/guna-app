@@ -23,6 +23,10 @@ import app.guna.tracker.analysis.ForecastSection
 import app.guna.tracker.analysis.ForecastViewModel
 import app.guna.tracker.claims.ClaimsScreen
 import app.guna.tracker.claims.ClaimsViewModel
+import app.guna.tracker.comparison.ComparisonDetailScreen
+import app.guna.tracker.comparison.ComparisonDetailViewModel
+import app.guna.tracker.comparison.ComparisonsScreen
+import app.guna.tracker.comparison.ComparisonsViewModel
 import app.guna.tracker.debug.DebugScreen
 import app.guna.tracker.engine.StartupState
 import app.guna.tracker.entry.DetailViewModel
@@ -57,6 +61,8 @@ sealed interface Screen {
     data object PhoneSignals : Screen
     data object Settings : Screen
     data object Claims : Screen
+    data object Comparisons : Screen
+    data class ComparisonDetail(val comparisonId: String) : Screen
     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
@@ -223,6 +229,31 @@ fun AppScreen(explainHealth: Boolean = false) {
                             factory = viewModelFactory {
                                 initializer {
                                     ClaimsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
+                                }
+                            },
+                        ),
+                    )
+                    Screen.Comparisons -> ComparisonsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    ComparisonsViewModel(app.engine) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
+                                }
+                            },
+                        ),
+                        open = { id -> nav.open(Screen.ComparisonDetail(id)) },
+                    )
+                    is Screen.ComparisonDetail -> ComparisonDetailScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    ComparisonDetailViewModel(app.engine, screen.comparisonId) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
                                 }
                             },
                         ),
