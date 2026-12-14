@@ -13,13 +13,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "english", "sanskrit", "lowers", "raises_in_excess", "notes", "source"],
+        "required": ["id", "english", "sanskrit", "lowers", "raises", "notes", "source"],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z][a-z_]*$"},
           "english": {"type": "string", "minLength": 1},
           "sanskrit": {"type": "string", "minLength": 1},
           "lowers": {"type": "array", "items": {"enum": ["vata", "pitta", "kapha"]}, "uniqueItems": true},
-          "raises_in_excess": {"type": "array", "items": {"enum": ["vata", "pitta", "kapha"]}, "uniqueItems": true},
+          "raises": {"type": "array", "items": {"enum": ["vata", "pitta", "kapha"]}, "uniqueItems": true},
           "notes": {"type": "string"},
           "source": {"type": "string", "minLength": 1}
         }
