@@ -339,7 +339,9 @@ def test_a_changed_rule_file_recomputes_but_never_rewrites(store, clock, monkeyp
     store.put_knowledge_version("rules_incompatibility.json", 2, "d" * 64)  # new content seen
     _tick(clock)
     report = run(store, clock)
-    assert report.done["claims_registered"] > 0
+    # The first run's monthly check registered every claim; new knowledge re-runs the check.
+    assert report.done["claims_registered"] == 0
+    assert report.done["claims_checked"] > 0
     assert calls  # the sitting checks were redone (new versions; old ones stay)
     assert store.last_run().report["fit_day"] is not None
     assert [f.forecast_id for f in store.forecasts()][: len(forecasts)] == [
@@ -350,4 +352,5 @@ def test_a_changed_rule_file_recomputes_but_never_rewrites(store, clock, monkeyp
     calls.clear()
     again = run(store, clock)
     assert again.done["claims_registered"] == 0
+    assert again.done["claims_checked"] == 0
     assert store.last_run().report["knowledge_pending"] is False

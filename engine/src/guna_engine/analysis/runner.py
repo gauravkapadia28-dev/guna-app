@@ -7,8 +7,8 @@ this order:
    results stale from the beginning: forecasts are rescored as for an edit to the earliest
    entry, the sitting checks and the parameter fits are redone, and claims for new rules are
    registered. Entries, forecasts made, offered sets and offer probabilities stay as they are;
-   a first recording of the files marks nothing. TODO(#173): claim evidence is recomputed by
-   the monthly check, which does not exist yet;
+   a first recording of the files marks nothing. Claim evidence is recomputed by running the
+   monthly check (step 5) again, whatever the month;
 1. recompute what an edit to the past marked: forecasts whose windows end after the
    earliest change since the last run are rescored (new rows; old ones stay), and the
    sitting checks are redone when a food entry changed (#139);
@@ -19,8 +19,10 @@ this order:
    fit the ledger's parameters once a local day (``analysis.fits``, one sweep per chunk so a
    run can stop and resume, three sweeps a day), and redo the sitting checks once a local day,
    which picks up dish changes;
-5. only with ``allow_heavy``: backtests for shadow methods with fewer than 15 backtest
-   scores, in 30-day slices, with climatology replayed on the same days.
+5. the monthly claim check (``analysis.monthly``, ADR-006 §7) at the first run in a new local
+   calendar month (``schedule.monthly_due``), or after changed reference data; then, only with
+   ``allow_heavy``, backtests for shadow methods with fewer than 15 backtest scores, in 30-day
+   slices, with climatology replayed on the same days.
 
 Each step is small (a batch of forecasts, one origin, one slice). A step is started only
 if the time spent plus that kind of step's last duration fits the budget. Every run is
@@ -36,15 +38,16 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from .. import incompatibility, knowledge
 from ..store import Forecast as StoredForecast
 from ..store import Store, StoreView
 from ..store.common import fmt, parse
-from . import claims, fits, ledger, rotation
+from . import claims, fits, ledger, monthly, rotation
 from .methods import get_method, methods
+from .schedule import monthly_due
 from .targets import DAY_START, local_zone, origin_day
 
 #: Forecasts scored per step.
@@ -225,7 +228,9 @@ def run(
     budget = _Budget(budget_ms, clock)
     started_at = store._now()
     kinds = ("recomputed", "sittings", "forecasts_made", "scored", "states_written")
-    done = dict.fromkeys((*kinds, "refits", "fits", "backtests", "claims_registered"), 0)
+    done = dict.fromkeys(
+        (*kinds, "refits", "fits", "backtests", "claims_registered", "claims_checked"), 0
+    )
     backlog = dict.fromkeys(("recompute", "forecasts_due", "unscored", "backtests"), 0)
 
     # 1. Edits to the past.
@@ -310,7 +315,18 @@ def run(
         done["sittings"] += budget.step("sittings", lambda: _sitting_checks(store))
         sittings_day, sittings_marked = today, False
 
-    # 5. Heavy work, only when allowed (nightly, on the charger).
+    # 5. The monthly claim check, then heavy work only when allowed (nightly, on the charger).
+    local_today = now.astimezone(local_zone(store, now)).date()
+    claims_day = last.report.get("claims_day") if last else None
+    claims_pending = bool(last and last.report.get("claims_pending")) or knowledge_marked
+    due = claims_pending or monthly_due(
+        date.fromisoformat(claims_day) if claims_day else None, local_today
+    )
+    if due and not budget.stopped and budget.allows("claims"):
+        checked = budget.step("claims", lambda: monthly.monthly_check(store, now))
+        done["claims_checked"] = checked["claims"]
+        claims_day, claims_pending = local_today.isoformat(), False
+
     needing = _needs_backtests(store)
     if allow_heavy:
         for name in list(needing):
@@ -336,6 +352,8 @@ def run(
         "sittings_pending": sittings_marked,
         "fit_day": fit_day,
         "fit_sweeps": fit_sweeps,
+        "claims_day": claims_day,
+        "claims_pending": claims_pending,
         "knowledge_pending": knowledge_marked
         and (fit_day != today or fit_sweeps < fits.SWEEPS or sittings_marked),
     }

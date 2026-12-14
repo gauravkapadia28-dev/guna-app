@@ -100,6 +100,9 @@ class PairedTest:
     n: int
     mean_diff: float
     confidence: float
+    #: The inflated standard error of the mean difference; ``None`` below two days or with
+    #: no spread.
+    se: float | None = None
 
 
 def paired_test(a: Mapping[object, float], b: Mapping[object, float]) -> PairedTest:
@@ -119,7 +122,7 @@ def paired_test(a: Mapping[object, float], b: Mapping[object, float]) -> PairedT
     if sd == 0:
         return PairedTest(n, mean, 1.0 if mean > 0 else 0.0 if mean < 0 else 0.5)
     se = sd / math.sqrt(n) * inflation(lag1_autocorr(diffs))
-    return PairedTest(n, mean, t_cdf(mean / se, n - 1))
+    return PairedTest(n, mean, t_cdf(mean / se, n - 1), se)
 
 
 def _capped_pairs(own: Series, reference: Series) -> tuple[int, Series, Series]:

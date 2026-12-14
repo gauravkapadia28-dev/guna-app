@@ -30,6 +30,7 @@ The same check runs on the food logged in the last 24 hours, through
 | A pair rule in `conflict` | `food_pair`, naming the two tags that matched and the verse |
 | A caution-only pair (heated honey) in `conflict` | `food_caution` |
 | `viruddha_palatability`, `viruddha_order` or `viruddha_rules` in `conflict` | `food_kind` |
+| Both foods of a learned pair the monthly check marked (`learned_warning`) | `food_learned`, labelled "learned from your entries" |
 | `unknown`, `clear`, taste clashes | Nothing |
 
 Kinds read through pairs (combination, dose, prohibition, regimen) show as their pair, not a

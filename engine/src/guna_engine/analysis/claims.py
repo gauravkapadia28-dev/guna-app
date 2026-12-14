@@ -19,6 +19,8 @@ from .stats import benjamini_hochberg, welch_interval
 
 STATES = ("open", "holding", "reversed", "weakening", "inconclusive")
 MIN_UNITS = 20
+#: The label on a claim the monthly check's BH step filtered (ADR-006 §7).
+CHANCE_LABEL = "may be chance"
 
 
 def _chosen_evidence(
@@ -413,27 +415,47 @@ def register_claims(store: Store, now: datetime) -> list[str]:
     return added
 
 
+def previous_versions(store: Store, cid: str) -> list[dict[str, Any]]:
+    """A claim's versions, oldest first, as ``{"state", "estimate"}`` of the part each rested on.
+
+    Raises ``NotFoundError`` for a claim that is not registered.
+    """
+    return [
+        {
+            "state": v.state,
+            "estimate": v.evidence.get(v.evidence.get("basis", "none"), {}).get("estimate"),
+        }
+        for v in store.claim_history(cid)
+    ]
+
+
+def next_state(
+    store: Store, cid: str, evidence: Mapping[str, Mapping[str, Any]]
+) -> tuple[str, str]:
+    """The ``(state, basis)`` the claim's next version would get from ``evidence``; writes nothing."""
+    direction = store.claim_history(cid)[0].spec["direction"]
+    return decide_state(previous_versions(store, cid), evidence, direction)
+
+
 def record_evidence(store: Store, cid: str, evidence: Mapping[str, Mapping[str, Any]]) -> str:
     """Write a claim's next version from new evidence and return its state.
 
     The state and basis come from :func:`decide_state` with the claim's stored
     direction and earlier versions; the version stores the evidence with that basis.
+    Keys other than the two parts (``bh_filtered``, a second outcome) are kept as given.
     Raises ``NotFoundError`` for a claim that is not registered.
     """
     history = store.claim_history(cid)
-    previous = [
-        {
-            "state": v.state,
-            "estimate": v.evidence.get(v.evidence.get("basis", "none"), {}).get("estimate"),
-        }
-        for v in history
-    ]
-    state, basis = decide_state(previous, evidence, history[0].spec["direction"])
+    state, basis = next_state(store, cid, evidence)
+    extra = {
+        k: v for k, v in evidence.items() if k not in ("basis", "prospective", "retrospective")
+    }
     store.put_claim(
         cid,
         history[-1].spec,
         state,
         {
+            **extra,
             "basis": basis,
             "prospective": dict(evidence["prospective"]),
             "retrospective": dict(evidence["retrospective"]),
@@ -447,7 +469,9 @@ def list_claims(store: Store, state: str | None = None) -> list[dict[str, Any]]:
     """The newest version of each claim as plain rows for the claims screen (hard rule 6).
 
     Rows carry ``claim_id``, ``state``, ``tier``, ``n``, ``estimate``, ``source``,
-    ``mapping`` and ``text`` (from :func:`describe_claim`; never "proven").
+    ``mapping``, ``text`` (from :func:`describe_claim`; never "proven"), ``bh_filtered``
+    (``None`` until a monthly check has run) and ``label``: "may be chance" for a claim the
+    monthly check filtered, which is shown labelled, never hidden (ADR-003).
     ``state`` filters; an unknown state raises ``ValueError``.
     """
     if state is not None and state not in STATES:
@@ -468,6 +492,8 @@ def list_claims(store: Store, state: str | None = None) -> list[dict[str, Any]]:
                 "source": claim.spec["source"],
                 "mapping": claim.spec["mapping"],
                 "text": describe_claim(claim.state, n, claim.spec["direction"]),
+                "bh_filtered": evidence.get("bh_filtered"),
+                "label": CHANCE_LABEL if evidence.get("bh_filtered") else None,
             }
         )
     return rows

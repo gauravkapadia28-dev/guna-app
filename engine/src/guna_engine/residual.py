@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from .coverage import InputReport, MissingInput, UsedInput
-from .incompatibility import SITTING_WINDOW, check_sittings
+from .incompatibility import SITTING_WINDOW, _names, check_sittings
 from .items import fade_of, item_from_record
 from .measures import STATES, Catalogue, Measure, load_measures
 from .option_sets import Member, find_compensator, measure_member
@@ -47,7 +47,8 @@ class SetWarning:
     """One thing now pushing the wrong way, with the smallest fix or why there is none."""
 
     #: "compensator_skipped", "uncompensated" or "dependency_skipped" for measures;
-    #: "food_pair", "food_caution" or "food_kind" for food (#139).
+    #: "food_pair", "food_caution" or "food_kind" for food (#139); "food_learned" for a pair
+    #: the monthly claim check learned from his entries (#173).
     kind: str
     text: str
     measure_ids: tuple[str, ...]
@@ -264,10 +265,39 @@ def _words(tags: Sequence[str]) -> str:
     return " or ".join(t.replace("_", " ") for t in tags)
 
 
+#: The label a learned warning carries (ADR-006 §7).
+LEARNED_LABEL = "learned from your entries"
+
+
+def _learned_pairs(view: StoreView) -> list[tuple[str, str]]:
+    """Food pairs whose newest claim version the monthly check marked as a learned warning."""
+    found = []
+    for claim in view.claims():  # type: ignore[attr-defined]
+        if claim.claim_id.startswith("pair:") and claim.evidence.get("learned_warning"):
+            a, _, b = claim.claim_id.removeprefix("pair:").partition("+")
+            if a and b:
+                found.append((a, b))
+    return found
+
+
+def _foods_eaten(entries: Sequence[Entry], dishes: Sequence[Any]) -> set[str]:
+    from .quality_ledger import _eaten
+
+    return {food for e in entries for name in _names(e) for _, _, food in _eaten(name, dishes)}
+
+
 def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], list[Entry]]:
-    """Warnings from the sittings that ended in the last ``WINDOW``, and the entries read."""
+    """Warnings from the sittings that ended in the last ``WINDOW``, and the entries read.
+
+    Classical pairs and kinds warn from the sitting checks; a pair the monthly claim check
+    learned (``analysis.monthly``) warns, labelled as learned, when both foods were in one
+    recent sitting.
+    """
     start = now - WINDOW - SITTING_WINDOW
     found = check_sittings(view, start=start, end=now)
+    learned = _learned_pairs(view)
+    meals = {e.entry_id: e for e in view.current("food", start, now)} if learned else {}
+    dishes = view.profile_items("dishes") if learned else []
     by_id = {r.id: r for r in load_rules("rules_incompatibility").rules}
     warnings: list[SetWarning] = []
     entry_ids: list[str] = []
@@ -298,6 +328,14 @@ def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], li
                 verse = by_id[row["rule_id"]].data["source"]["verse"]
                 text = f"{_FOOD_KIND_TEXT[row['rule_id']]} ({verse})."
                 warnings.append(SetWarning("food_kind", text, (), None, None, None))
+        if learned:
+            eaten = _foods_eaten([meals[i] for i in result["entry_ids"] if i in meals], dishes)
+            for a, b in learned:
+                if a in eaten and b in eaten:
+                    what = f"{_words([a])} with {_words([b])}".capitalize()
+                    text = f"{what} in one sitting. Meals with this pair have gone worse for you "
+                    text += f"at two monthly checks in a row ({LEARNED_LABEL})."
+                    warnings.append(SetWarning("food_learned", text, (), None, None, None))
     read = [e for e in view.current("food", start, now) if e.entry_id in entry_ids]
     return list(dict.fromkeys(warnings)), read
 
