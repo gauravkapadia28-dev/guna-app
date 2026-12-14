@@ -223,3 +223,68 @@ def test_report_refuses_bad_confidence(confidence):
 def test_import_does_not_load_numpy():
     code = "import sys, guna_engine.coverage; sys.exit('numpy' in sys.modules)"
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+
+
+# ---------------------------------------------------------------------------
+#  include_spans coverage tests
+
+TZ_UTC = "Etc/UTC"
+DAY0 = datetime(2025, 1, 1, tzinfo=UTC)
+DAY3 = datetime(2025, 1, 4, tzinfo=UTC)
+
+
+def _day_span(store, kind, payload, rng):
+    return store.record(kind, payload, rng, "day_span", "manual", TZ_UTC)
+
+
+def test_span_day_is_known_with_precision(store):
+    _day_span(store, "ac_fan", {"device": "fan", "span": {"mode": "holds"}}, (DAY0, DAY3))
+    intervals = coverage(store, "ac_fan", DAY0, DAY3, [], include_spans=True)
+    assert len(intervals) == 1
+    assert intervals[0].status == "known"
+    assert intervals[0].precision == "day_span"
+
+
+def test_except_day_is_unknown(store):
+    span = {"mode": "holds", "except_days": ["2025-01-02"]}
+    _day_span(store, "ac_fan", {"device": "fan", "span": span}, (DAY0, DAY3))
+    intervals = coverage(store, "ac_fan", DAY0, DAY3, [], include_spans=True)
+    assert len(intervals) == 3
+    assert intervals[0].status == "known" and intervals[0].precision == "day_span"
+    assert intervals[1].status == "unknown" and intervals[1].reason == "not_logged"
+    assert intervals[2].status == "known" and intervals[2].precision == "day_span"
+
+
+def test_span_day_is_ignored_without_include_spans(store):
+    _day_span(
+        store,
+        "fresh_air",
+        {"source": "window", "span": {"mode": "typical", "low": 20, "high": 30}},
+        (DAY0, DAY3),
+    )
+    intervals = coverage(store, "fresh_air", DAY0, DAY3, [], include_spans=False)
+    # fresh_air is not passive, so no heartbeat data
+    assert all(i.status == "unknown" for i in intervals)
+
+
+def test_a_point_entry_inside_a_span_leaves_the_days_span_known(store):
+    # Which value wins on a day is ``spans.span_days``'s rule; coverage only says the days
+    # are known. An exact entry has no width, so the span still covers the whole range.
+    _day_span(
+        store,
+        "fresh_air",
+        {"source": "window", "span": {"mode": "typical", "low": 20, "high": 30}},
+        (DAY0, DAY3),
+    )
+    store.record(
+        "fresh_air",
+        {"source": "window", "minutes": 45},
+        DAY0 + timedelta(days=1),
+        "exact",
+        "manual",
+        TZ_UTC,
+    )
+    intervals = coverage(store, "fresh_air", DAY0, DAY3, [], include_spans=True)
+    assert [(i.start, i.end, i.status, i.precision) for i in intervals] == [
+        (DAY0, DAY3, "known", "day_span")
+    ]
