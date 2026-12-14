@@ -33,6 +33,15 @@ SELF_STARTED = "self_started"
 #: Density of ethanol, g/mL (ours; the standard figure at room temperature).
 ETHANOL_DENSITY = 0.789
 
+#: How long before a substance a meal still counts as filling the stomach (ours).
+STOMACH_WINDOW = timedelta(hours=3)
+
+#: Portions that read as a light stomach; the rest read as full (ours).
+LIGHT_PORTIONS = frozenset({"small"})
+
+#: The stomach reading when food is seen but its size is not known (ours).
+FED = "fed"
+
 
 def alcohol_grams(payload: Mapping[str, Any]) -> float | None:
     """Grams of ethanol in a drink: ``volume_ml × abv_percent / 100 × 0.789``.
@@ -45,6 +54,23 @@ def alcohol_grams(payload: Mapping[str, Any]) -> float | None:
     if volume is None or abv is None:
         return None
     return volume * abv / 100 * ETHANOL_DENSITY
+
+
+def stomach_reading(occurred_at: datetime, food: Sequence[Entry]) -> tuple[str | None, bool]:
+    """The stomach state read from food in the 3 hours before ``occurred_at``.
+
+    Returns ``(value, inferred)``. ``value`` is ``"light"`` or ``"full"`` when the
+    nearest food entry has a portion, ``"fed"`` when it has none (he ate, the degree is
+    unknown), and None when no food is found: unknown, never empty (ADR-003).
+    """
+    window = [e for e in food if occurred_at - STOMACH_WINDOW <= e.occurred_start <= occurred_at]
+    if not window:
+        return None, False
+    nearest = max(window, key=lambda e: e.occurred_start)
+    portion = nearest.payload.get("portion")
+    if portion is None:
+        return FED, True
+    return ("light" if portion in LIGHT_PORTIONS else "full"), True
 
 
 @dataclass(frozen=True)
@@ -65,6 +91,11 @@ class Exposure:
     habit_level: float | None = None
     paced_share: float | None = None
     name: str | None = None
+    #: How full the stomach was: "empty", "light", "full", "fed" (food seen, size
+    #: unknown), or None when nothing is known (ADR-003).
+    stomach: str | None = None
+    #: True when ``stomach`` was read from food rather than logged.
+    stomach_inferred: bool = False
 
 
 @dataclass(frozen=True)
@@ -172,13 +203,22 @@ def _food_rows(view: StoreView, meals: Sequence[Entry], zone: ZoneInfo) -> list[
     ]
 
 
-def _substance_rows(logs: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
-    """One row per substance log; alcohol's dose is grams of ethanol, not the raw unit."""
+def _substance_rows(logs: Sequence[Entry], food: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
+    """One row per substance log; alcohol's dose is grams of ethanol, not the raw unit.
+
+    The stomach state is the logged ``stomach`` when present, else read from food in the
+    3 hours before (``stomach_reading``); a missing reading stays None (ADR-003).
+    """
     rows = []
     for entry in logs:
         payload = entry.payload
         name = payload["substance"]
         dose = alcohol_grams(payload) if name == "alcohol" else payload.get("amount")
+        logged = payload.get("stomach")
+        if logged is not None:
+            stomach, inferred = logged, False
+        else:
+            stomach, inferred = stomach_reading(entry.occurred_start, food)
         rows.append(
             Exposure(
                 day=_local_day(entry.occurred_start, zone),
@@ -186,6 +226,8 @@ def _substance_rows(logs: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
                 kind=SUBSTANCE,
                 dose=dose,
                 source=SELF_STARTED,
+                stomach=stomach,
+                stomach_inferred=inferred,
             )
         )
     return rows
@@ -196,20 +238,27 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
 
     A measure done within 24 hours after an offered set that holds it is ``offered_set``
     (its id and state are kept); otherwise ``self_started``. A paced change gives the day's
-    share as the dose. Key signals: ``measure_log`` and ``food``; the report lists measures
-    offered in the range and never logged.
+    share as the dose. A substance's stomach state is the logged ``stomach``, else read
+    from food in the 3 hours before it. Key signals: ``measure_log`` and ``food``; the
+    report lists measures offered in the range and never logged.
     """
     zone = _zone(tz)
     first, last = _local_day(start, zone), _local_day(end, zone)
     lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
     logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
-    meals = [e for e in view.current("food", lo, hi) if lo <= e.occurred_start < hi]
+    # Food from a little before the range, so a substance at its start can still be read.
+    food = [
+        e
+        for e in view.current("food", lo - STOMACH_WINDOW, hi)
+        if lo - STOMACH_WINDOW <= e.occurred_start < hi
+    ]
+    meals = [e for e in food if lo <= e.occurred_start < hi]
     substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
     sets = [s for s in view.offered_sets() if s.offered_at < hi]
     rows = (
         _measure_rows(view, logs, sets, zone, tz)
         + _food_rows(view, meals, zone)
-        + _substance_rows(substances, zone)
+        + _substance_rows(substances, food, zone)
     )
     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
 
@@ -229,5 +278,10 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
         missing.append(MissingInput("measure_log", "not_logged", 0.0))
     if not meals:
         missing.append(MissingInput("food", "not_logged", 0.0))
+    substance_rows = [r for r in rows if r.kind == SUBSTANCE]
+    if any(r.stomach_inferred for r in substance_rows):
+        used.append(UsedInput("stomach", ["inferred"], 0.0))
+    if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):
+        missing.append(MissingInput("stomach", "not_logged", 0.0))
     confidence = 1 - len(unlogged) / len(offered_ids) if offered_ids else float(bool(rows))
     return Exposures(rows, InputReport(used, missing, confidence, "data" if used else "prior"))

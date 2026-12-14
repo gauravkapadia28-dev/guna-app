@@ -150,3 +150,10 @@ def test_season_mark_fields(doc: dict[str, Any]) -> None:
     (season,) = kind["fields"]
     assert (season["name"], season["type"], season["required"]) == ("season", "enum", True)
     assert season["values"] == ["shishira", "vasanta", "grishma", "varsha", "sharad", "hemanta"]
+
+
+def test_substance_stomach_field(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "substance")
+    stomach = next(f for f in kind["fields"] if f["name"] == "stomach")
+    assert (stomach["type"], stomach["required"]) == ("enum", False)
+    assert stomach["values"] == ["empty", "light", "full"]
