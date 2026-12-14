@@ -1,0 +1,285 @@
+diff --git a/engine/src/guna_engine/analysis/claims.py b/engine/src/guna_engine/analysis/claims.py
+--- a/engine/src/guna_engine/analysis/claims.py
++++ b/engine/src/guna_engine/analysis/claims.py
+@@ -7,11 +7,19 @@
+ from __future__ import annotations
+ 
++import math
++import statistics
++from collections import defaultdict
+ from collections.abc import Collection, Mapping, Sequence
+-from datetime import datetime
++from datetime import datetime, timedelta
+ from typing import Any
+ 
+ from .. import __version__
+ from ..incompatibility import _FROM_ENTRIES, _pair_rules_of
+ from ..measures import load_measures
+ from ..rules import load_rules
+ from ..store import Store
+-from .stats import benjamini_hochberg, welch_interval
++from .stats import (
++    benjamini_hochberg,
++    inflation,
++    lag1_autocorr,
++    t_cdf,
++    t_ppf,
++    welch_interval,
++)
+@@ -420,3 +428,250 @@ def rank_properties(estimates: Mapping[str, float | None]) -> list[dict[str, Any]
+     ranked.extend({"claim_id": cid, "estimate": None, "rank": None} for cid in unknown)
+     return ranked
++
++
++def _paired_part(diffs: Sequence[float]) -> dict[str, Any]:
++    """One evidence part from paired log-score differences (ADR-006 §7).
++
++    The estimate is the mean difference; the interval is an 80% Student-t interval
++    with the standard error inflated for lag-1 autocorrelation, as in
++    ``rotation.paired_test``. Fewer than two differences gives no interval.
++    """
++    n = len(diffs)
++    if n < 2:
++        return {
++            "n": n,
++            "estimate": statistics.fmean(diffs) if diffs else None,
++            "low80": None,
++            "high80": None,
++            "p": None,
++        }
++    mean = statistics.fmean(diffs)
++    sd = statistics.stdev(diffs)
++    se = sd / math.sqrt(n) * inflation(lag1_autocorr(diffs))
++    if se == 0:
++        return {
++            "n": n,
++            "estimate": mean,
++            "low80": mean,
++            "high80": mean,
++            "p": 1.0 if mean == 0 else 0.0,
++        }
++    t = t_ppf(0.9, n - 1)
++    p = 2 * (1 - t_cdf(abs(mean) / se, n - 1))
++    return {
++        "n": n,
++        "estimate": mean,
++        "low80": mean - t * se,
++        "high80": mean + t * se,
++        "p": p,
++    }
++
++
++def _property_evidence(
++    store: Store, cid: str, spec: Mapping[str, Any], now: datetime, registered_at: datetime
++) -> dict[str, Any]:
++    """Paired log-score test of a ledger variant against ``ledger_quality`` (ADR-006 §7).
++
++    The units are prospective forecasts where both methods scored the same target on
++    the same origin; the difference is the ledger variant's log score minus
++    ``ledger_quality``'s.
++    """
++    name = cid.split(":")[1]
++    method_a = f"ledger_{name}"
++    method_b = "ledger_quality"
++    scores = store.latest_scores()
++    by_key: dict[tuple[datetime, str], dict[str, float]] = defaultdict(dict)
++    for f in store.forecasts():
++        if f.method not in (method_a, method_b) or f.mode != "prospective":
++            continue
++        score = scores.get(f.forecast_id)
++        if score is not None:
++            by_key[(f.origin, f.target)][f.method] = score.log_score
++    pairs = [
++        (key[0], methods[method_a] - methods[method_b])
++        for key, methods in by_key.items()
++        if method_a in methods and method_b in methods
++    ]
++    pro = [d for at, d in pairs if at >= registered_at]
++    ret = [d for at, d in pairs if at < registered_at]
++    return {"prospective": _paired_part(pro), "retrospective": _paired_part(ret)}
++
++
++def _kind_evidence(
++    store: Store, cid: str, spec: Mapping[str, Any], now: datetime, registered_at: datetime
++) -> dict[str, Any]:
++    """Conflict-versus-clear contrast for an incompatibility kind (ADR-006 §7).
++
++    The outcome is the mean after-meal rating of the sitting's entries; the contrast
++    is sittings whose verdict for this kind is ``conflict`` against ``clear``.
++    """
++    from .outcomes import meal_heavy
++
++    rule_id = spec["rule_id"]
++    effects_by_meal: dict[str, list[str]] = {}
++    for rating in store.current("food_after"):
++        effects = rating.payload.get("effects")
++        if isinstance(effects, list):
++            effects_by_meal.setdefault(str(rating.payload.get("meal")), []).extend(effects)
++    conflict: list[tuple[datetime, float | None]] = []
++    clear: list[tuple[datetime, float | None]] = []
++    for s in store.sitting_results():
++        result = s.result
++        verdict = None
++        for row in result.get("kinds", []):
++            if row["rule_id"] == rule_id:
++                verdict = row["verdict"]
++                break
++        if verdict not in ("conflict", "clear"):
++            continue
++        values = []
++        for eid in result.get("entry_ids", []):
++            rating = meal_heavy(effects_by_meal.get(eid, []))
++            if rating is not None:
++                values.append(float(rating))
++        outcome = statistics.fmean(values) if values else None
++        at = datetime.fromisoformat(result["start"])
++        (conflict if verdict == "conflict" else clear).append((at, outcome))
++    pro_conflict = [v for at, v in conflict if at >= registered_at]
++    ret_conflict = [v for at, v in conflict if at < registered_at]
++    pro_clear = [v for at, v in clear if at >= registered_at]
++    ret_clear = [v for at, v in clear if at < registered_at]
++    return {
++        "prospective": contrast_part(pro_conflict, pro_clear),
++        "retrospective": contrast_part(ret_conflict, ret_clear),
++    }
++
++
++def _measure_evidence(
++    store: Store, cid: str, spec: Mapping[str, Any], now: datetime, registered_at: datetime
++) -> dict[str, Any]:
++    """Simple contrast for a measure's effect on a doṣa sign target (ADR-006 §7).
++
++    This is a stand-in for the summed lag effect of the distributed-lag regression
++    (#170): the mean sign target the next day after the measure was done against
++    days it was not.
++    """
++    from .targets import history, target
++
++    tgt_id = spec["outcome"]
++    try:
++        tgt = target(tgt_id)
++    except Exception:
++        return empty_evidence()
++    days = history(store, tgt, now, 365).days
++    measure_id = spec["rule_id"]
++    start = now - timedelta(days=365)
++    logs = store.current("measure_log", start, now)
++    done_days = set()
++    for e in logs:
++        if e.payload.get("measure_id") == measure_id and e.payload.get("status") == "done":
++            done_days.add(e.occurred_start.date())
++    conflict: list[tuple[datetime, float | None]] = []
++    clear: list[tuple[datetime, float | None]] = []
++    for day, value in days.items():
++        next_day = day + timedelta(days=1)
++        outcome = days.get(next_day)
++        if outcome is None:
++            continue
++        at = datetime.combine(day, datetime.min.time(), tzinfo=now.tzinfo)
++        (conflict if day in done_days else clear).append((at, float(outcome)))
++    pro_conflict = [v for at, v in conflict if at >= registered_at]
++    ret_conflict = [v for at, v in conflict if at < registered_at]
++    pro_clear = [v for at, v in clear if at >= registered_at]
++    ret_clear = [v for at, v in clear if at < registered_at]
++    return {
++        "prospective": contrast_part(pro_conflict, pro_clear),
++        "retrospective": contrast_part(ret_conflict, ret_clear),
++    }
++
++
++def _season_evidence(
++    store: Store, cid: str, spec: Mapping[str, Any], now: datetime, registered_at: datetime
++) -> dict[str, Any]:
++    """Seasonal effect of a measure (ADR-006 §7). Not yet fitted: stays open."""
++    return empty_evidence()
++
++
++def monthly_check(store: Store, now: datetime) -> int:
++    """Run the monthly claim check and return the number of claim versions written.
++
++    Computes each claim's evidence, applies the Benjamini-Hochberg filter across all
++    claims except tier-A primary outcomes, writes a new version per claim, and records
++    the ``best_property`` parameter fit (ADR-006 §7).
++    """
++    if now.tzinfo is None:
++        raise ValueError("now must be timezone-aware")
++    from . import pairs
++
++    pairs.record_pair_claims(store, now)
++    registrations = {r.subject_id: r for r in store.registrations(REGISTRATION_SUBJECT)}
++    if not registrations:
++        return 0
++    evidence: dict[str, dict[str, Any]] = {}
++    for cid, reg in registrations.items():
++        if cid.startswith("pair:"):
++            continue
++        history_rows = store.claim_history(cid)
++        spec = history_rows[0].spec
++        kind, _ = parse_claim_id(cid)
++        if kind == "property":
++            ev = _property_evidence(store, cid, spec, now, reg.registered_at)
++        elif kind == "kind":
++            ev = _kind_evidence(store, cid, spec, now, reg.registered_at)
++        elif kind == "measure":
++            ev = _measure_evidence(store, cid, spec, now, reg.registered_at)
++        elif kind == "season":
++            ev = _season_evidence(store, cid, spec, now, reg.registered_at)
++        else:
++            ev = empty_evidence()
++        evidence[cid] = ev
++    p_values: dict[str, float | None] = {}
++    for cid, ev in evidence.items():
++        basis, chosen = _chosen_evidence(ev)
++        p_values[cid] = chosen["p"] if chosen else None
++    for cid in registrations:
++        if not cid.startswith("pair:"):
++            continue
++        hist = store.claim_history(cid)
++        if not hist:
++            continue
++        last = hist[-1]
++        basis = last.evidence.get("basis", "none")
++        part = last.evidence.get(basis, {})
++        p_values[cid] = part.get("p")
++    exempt = {
++        cid for cid in registrations if store.claim_history(cid)[0].spec.get("tier") == "A"
++    }
++    flags = bh_filtered(p_values, exempt=exempt, q=0.10)
++    written = 0
++    for cid, ev in evidence.items():
++        ev = {**ev, "bh_filtered": flags.get(cid)}
++        record_evidence(store, cid, ev)
++        written += 1
++    for cid in registrations:
++        if not cid.startswith("pair:"):
++            continue
++        hist = store.claim_history(cid)
++        last = hist[-1]
++        ev = {**last.evidence, "bh_filtered": flags.get(cid)}
++        record_evidence(store, cid, ev)
++        written += 1
++    prop_estimates: dict[str, float | None] = {}
++    for cid in registrations:
++        if not cid.startswith("property:"):
++            continue
++        hist = store.claim_history(cid)
++        last = hist[-1]
++        basis = last.evidence.get("basis", "none")
++        part = last.evidence.get(basis, {})
++        prop_estimates[cid] = part.get("estimate")
++    ranked = rank_properties(prop_estimates)
++    top = next((r for r in ranked if r["rank"] == 1), None)
++    value = top["estimate"] if top and top["estimate"] is not None else 0.0
++    store.put_parameter_fit(
++        name="best_property",
++        scope="global",
++        value=value,
++        low80=None,
++        high80=None,
++        n=sum(1 for r in ranked if r["estimate"] is not None),
++        basis="data" if top else "prior",
++        prior={"ranked": ranked, "weights": {}},
++        input_report={},
++        engine_version=__version__,
++    )
++    return written

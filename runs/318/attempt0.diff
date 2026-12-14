@@ -1,0 +1,346 @@
+diff --git a/app/src/main/kotlin/app/guna/tracker/entry/When.kt b/app/src/main/kotlin/app/guna/tracker/entry/When.kt
+--- a/app/src/main/kotlin/app/guna/tracker/entry/When.kt
++++ b/app/src/main/kotlin/app/guna/tracker/entry/When.kt
+@@ -10,6 +10,9 @@
+ import kotlinx.serialization.json.JsonObject
+ import kotlinx.serialization.json.buildJsonObject
+ import kotlinx.serialization.json.put
+ 
++/** The kind whose when-control is a range of days (ADR-008 §7). */
++const val STAY_KIND = "stay"
++
+ /** Local hours of each part of a day; a part that ends before it starts runs into the next day. */
+ enum class DayPart(val from: LocalTime, val to: LocalTime) {
+     MORNING(LocalTime.of(5, 0), LocalTime.of(12, 0)),
+@@ -36,7 +39,28 @@
+         /** Local start and end, or null while a time is missing. */
+         fun ends(): Pair<LocalDateTime, LocalDateTime>? {
+             if (from == null || to == null) return null
+             val startDate = if (from > to) endDate.minusDays(1) else endDate
+             return startDate.atTime(from) to endDate.atTime(to)
+         }
+     }
++    /**
++     * A stay of whole days (ADR-008 §7): from [startDate] to [endDate], with an optional part
++     * of day for arriving and for leaving. A missing part means the whole day.
++     */
++    data class DayRange(
++        val startDate: LocalDate,
++        val endDate: LocalDate,
++        val arrival: DayPart? = null,
++        val departure: DayPart? = null,
++    ) : WhenChoice {
++        /** Local start and end of the stay. */
++        fun ends(): Pair<LocalDateTime, LocalDateTime> {
++            val start = arrival?.let { startDate.atTime(it.from) } ?: startDate.atStartOfDay()
++            val end = when (val leaving = departure) {
++                null -> endDate.plusDays(1).atStartOfDay()
++                else -> if (leaving.to < leaving.from) {
++                    endDate.plusDays(1).atTime(leaving.to)
++                } else {
++                    endDate.atTime(leaving.to)
++                }
++            }
++            return start to end
++        }
++    }
+ }
+ 
+ /** The `occurred` object of ADR-001: UTC instants, a precision and the IANA zone. */
+@@ -70,6 +94,9 @@ fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
+         is WhenChoice.Interval -> choice.ends()?.let { (from, to) ->
+             val precision = if (choice.approximate) "within_30min" else "exact"
+             Occurred(instant(from), instant(to), precision, zone.id)
+         }
++        is WhenChoice.DayRange -> choice.ends().let { (from, to) ->
++            Occurred(instant(from), instant(to), "part_of_day", zone.id)
++        }
+     }
+ }
+ 
+@@ -84,3 +111,28 @@ fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (
+     is WhenChoice.Interval -> choice.ends()?.let { it.second.atZone(zone).toInstant() > now }
+         ?: false
++    is WhenChoice.DayRange -> choice.ends().first.atZone(zone).toInstant() > now
+ }
++
++/** What to say about a stay that can't be saved, or null. [today] is the local date now. */
++fun dayRangeProblem(choice: WhenChoice, today: LocalDate): String? {
++    val range = choice as? WhenChoice.DayRange ?: return null
++    if (range.endDate < range.startDate) return "The end must be on or after the start"
++    if (range.startDate > today) return "The start can't be in the future"
++    if (range.endDate > today.plusDays(30)) return "The end can be at most 30 days ahead"
++    val (start, end) = range.ends()
++    if (!end.isAfter(start)) return "The end must be after the start"
++    return null
++}
++
++/**
++ * The stored range as a day-range: the start's local date, and the day the end falls on
++ * (`end - 1 second`, so a stay ending at midnight ends the day before). A part is kept only
++ * when the stored start or end lies exactly on its boundary.
++ */
++fun dayRangeOf(stored: Occurred, zone: ZoneId): WhenChoice.DayRange {
++    fun local(at: Instant) = LocalDateTime.ofInstant(at, zone)
++    val start = local(stored.start)
++    val end = local(stored.end.minusSeconds(1))
++    return WhenChoice.DayRange(
++        startDate = start.toLocalDate(),
++        endDate = end.toLocalDate(),
++        arrival = DayPart.entries.firstOrNull { it.from == start.toLocalTime() },
++        departure = DayPart.entries.firstOrNull { it.to == end.toLocalTime() },
++    )
++}
+diff --git a/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt b/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
+--- a/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
++++ b/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
+@@ -8,6 +8,7 @@ import app.guna.tracker.engine.string
+ import java.time.Duration
+ import java.time.Instant
++import java.time.LocalDate
+ import java.time.LocalDateTime
+ import java.time.ZoneId
+ import java.time.temporal.ChronoUnit
+@@ -100,7 +101,15 @@ class FormViewModel(
+         if (entryId == null) {
+             // An interval kind starts empty: "now" would read as going to bed at wake time.
+-            val interval = if (kind.interval) WhenChoice.Interval(now.toLocalDate()) else null
++            val dayRange = if (kindId == STAY_KIND) {
++                WhenChoice.DayRange(now.toLocalDate(), now.toLocalDate())
++            } else {
++                null
++            }
++            val interval = if (kind.interval && dayRange == null) {
++                WhenChoice.Interval(now.toLocalDate())
++            } else {
++                null
++            }
+             return FormState(
+                 kind = kind,
+                 input = preset,
+-                choice = interval ?: WhenChoice.Now,
++                choice = dayRange ?: interval ?: WhenChoice.Now,
+                 reference = now,
+                 interval = interval,
+             )
+@@ -118,12 +127,16 @@ class FormViewModel(
+         } ?: return FormState(loadError = "The entry could not be read")
++        val dayRange = if (kindId == STAY_KIND) dayRangeOf(latest.occurred, zone()) else null
+         return FormState(
+             kind = kind,
+             input = inputFrom(kind, latest.payload),
+-            choice = WhenChoice.Unchanged,
++            choice = dayRange ?: WhenChoice.Unchanged,
+             original = latest,
+             reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
+                 .truncatedTo(ChronoUnit.MINUTES),
+-            interval = if (kind.interval) storedInterval(latest.occurred) else null,
++            interval = if (kind.interval && dayRange == null) {
++                storedInterval(latest.occurred)
++            } else {
++                null
++            },
+         )
+     }
+@@ -160,17 +173,17 @@ class FormViewModel(
+     fun setWhen(choice: WhenChoice) {
+-        val future = isInFuture(choice, zone(), clock())
++        val today = LocalDate.ofInstant(clock(), zone())
++        val problem = when {
++            choice is WhenChoice.DayRange -> dayRangeProblem(choice, today)
++            isInFuture(choice, zone(), clock()) -> "That time is in the future"
++            else -> intervalProblem(choice, zone())
++        }
+         mutableState.update {
+             it.copy(
+                 choice = choice,
+-                whenError = if (future) {
+-                    "That time is in the future"
+-                } else {
+-                    intervalProblem(choice, zone())
+-                },
++                whenError = problem,
+                 error = null,
+             )
+         }
+     }
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt b/app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt
+@@ -47,9 +47,17 @@ fun WhenControl(
+     unchanged: String?,
+     error: String?,
+     interval: WhenChoice.Interval? = null,
++    dayRange: Boolean = false,
+     onChange: (WhenChoice) -> Unit,
+ ) {
++    if (dayRange) {
++        val today = (reference ?: LocalDateTime.now()).toLocalDate()
++        val range = choice as? WhenChoice.DayRange ?: WhenChoice.DayRange(today, today)
++        DayRangeControl(range, error, onChange)
++        return
++    }
+     val start = reference ?: LocalDateTime.now()
+     val date = when (choice) {
+         is WhenChoice.Exact -> choice.at.toLocalDate()
+@@ -148,6 +156,52 @@ fun WhenControl(
+     if (choice is WhenChoice.Interval && pickTo) {
+         PickTime(choice.to ?: time, { pickTo = false }) { onChange(choice.copy(to = it)) }
+     }
+ }
+ 
++/** The day-range control of a stay: two dates, each with an optional part of day. */
++@OptIn(ExperimentalLayoutApi::class)
++@Composable
++private fun DayRangeControl(
++    range: WhenChoice.DayRange,
++    error: String?,
++    onChange: (WhenChoice) -> Unit,
++) {
++    var pickFrom by rememberSaveable { mutableStateOf(false) }
++    var pickTo by rememberSaveable { mutableStateOf(false) }
++    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
++        Text("When", style = MaterialTheme.typography.titleSmall)
++        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++            OutlinedButton(onClick = { pickFrom = true }) { Text("From ${range.startDate}") }
++            OutlinedButton(onClick = { pickTo = true }) { Text("To ${range.endDate}") }
++        }
++        Text("Arrived", style = MaterialTheme.typography.titleSmall)
++        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++            Chip("Not sure", range.arrival == null) { onChange(range.copy(arrival = null)) }
++            DayPart.entries.forEach { part ->
++                Chip(humanise(part.name.lowercase()), range.arrival == part) {
++                    onChange(range.copy(arrival = part))
++                }
++            }
++        }
++        Text("Left", style = MaterialTheme.typography.titleSmall)
++        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++            Chip("Not sure", range.departure == null) { onChange(range.copy(departure = null)) }
++            DayPart.entries.forEach { part ->
++                Chip(humanise(part.name.lowercase()), range.departure == part) {
++                    onChange(range.copy(departure = part))
++                }
++            }
++        }
++        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    }
++    if (pickFrom) {
++        PickDate(range.startDate, { pickFrom = false }) { onChange(range.copy(startDate = it)) }
++    }
++    if (pickTo) {
++        PickDate(range.endDate, { pickTo = false }) { onChange(range.copy(endDate = it)) }
++    }
++}
++
+ private fun clockText(time: LocalTime?): String =
+     time?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "–"
+ 
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+@@ -30,6 +30,7 @@ import app.guna.tracker.entry.FieldType
+ import app.guna.tracker.entry.FormState
+ import app.guna.tracker.entry.FormViewModel
++import app.guna.tracker.entry.STAY_KIND
+ import app.guna.tracker.entry.describeOccurred
+ import app.guna.tracker.entry.humanise
+ import kotlinx.serialization.json.JsonArray
+@@ -113,6 +114,7 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
+             unchanged = state.original?.let { describeOccurred(it.occurred) },
+             error = state.whenError,
+             interval = state.interval,
++            dayRange = kind.id == STAY_KIND,
+             onChange = model::setWhen,
+         )
+         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+diff --git a/app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt b/app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt
+--- a/app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt
+@@ -108,4 +108,76 @@ class WhenTest {
+         val ahead = WhenChoice.Interval(day, LocalTime.of(19, 0), LocalTime.of(21, 0))
+         assertTrue(isInFuture(ahead, zone, now))
+     }
++
++    @Test
++    fun aStayOfWholeDaysRunsFromMidnightToMidnight() {
++        val choice = WhenChoice.DayRange(LocalDate.of(2026, 3, 3), LocalDate.of(2026, 3, 5))
++        assertEquals(
++            range("2026-03-02T15:00:00Z", "2026-03-05T15:00:00Z", "part_of_day"),
++            occurred(choice, tokyo, now),
++        )
++    }
++
++    @Test
++    fun aStayWithPartsOfDayUsesThem() {
++        val choice = WhenChoice.DayRange(
++            LocalDate.of(2026, 3, 3),
++            LocalDate.of(2026, 3, 5),
++            arrival = DayPart.EVENING,
++            departure = DayPart.MORNING,
++        )
++        assertEquals(
++            range("2026-03-03T07:00:00Z", "2026-03-05T03:00:00Z", "part_of_day"),
++            occurred(choice, tokyo, now),
++        )
++    }
++
++    @Test
++    fun aNightDepartureEndsTheNextMorning() {
++        val choice = WhenChoice.DayRange(
++            LocalDate.of(2026, 3, 3),
++            LocalDate.of(2026, 3, 5),
++            departure = DayPart.NIGHT,
++        )
++        assertEquals(
++            range("2026-03-02T15:00:00Z", "2026-03-05T20:00:00Z", "part_of_day"),
++            occurred(choice, tokyo, now),
++        )
++    }
++
++    @Test
++    fun aStayIsCheckedForItsDates() {
++        val today = LocalDate.of(2026, 3, 10)
++        fun problem(
++            start: LocalDate,
++            end: LocalDate,
++            arrival: DayPart? = null,
++            departure: DayPart? = null,
++        ) = dayRangeProblem(WhenChoice.DayRange(start, end, arrival, departure), today)
++
++        assertEquals("The end must be on or after the start", problem(today, today.minusDays(1)))
++        assertEquals(
++            "The start can't be in the future",
++            problem(today.plusDays(1), today.plusDays(1)),
++        )
++        assertEquals("The end can be at most 30 days ahead", problem(today, today.plusDays(31)))
++        assertNull(problem(today, today.plusDays(30)))
++        assertNull(problem(today, today))
++        assertEquals(
++            "The end must be after the start",
++            problem(today, today, DayPart.EVENING, DayPart.MORNING),
++        )
++    }
++
++    @Test
++    fun aStayIsInTheFutureOnlyWhenItStartsLater() {
++        val today = LocalDate.of(2026, 3, 10)
++        // It is 21:00 in Tokyo.
++        assertFalse(isInFuture(WhenChoice.DayRange(today, today.plusDays(2)), tokyo, now))
++        assertTrue(isInFuture(WhenChoice.DayRange(today.plusDays(1), today.plusDays(2)), tokyo, now))
++    }
++
++    @Test
++    fun aStoredStayComesBackAsItsDatesAndParts() {
++        val stored = range("2026-03-03T07:00:00Z", "2026-03-05T03:00:00Z", "part_of_day")
++        assertEquals(
++            WhenChoice.DayRange(
++                LocalDate.of(2026, 3, 3),
++                LocalDate.of(2026, 3, 5),
++                arrival = DayPart.EVENING,
++                departure = DayPart.MORNING,
++            ),
++            dayRangeOf(stored, tokyo),
++        )
++    }
+ }

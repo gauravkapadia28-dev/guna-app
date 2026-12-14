@@ -1,0 +1,17 @@
+{
+ "issue": 333,
+ "size": "S",
+ "files": [],
+ "attempts": [],
+ "escalate": [],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n....................................................................     [100%]\n3596 passed in 240.22s (0:04:00)\n",
+ "pr": 398,
+ "changed": [
+  "data/schemas/entry_kinds.schema.json",
+  "engine/docs/store.md",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_ref_kinds_and_dates.py"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "issue": 320,
+ "outcome": "merged",
+ "pr": 359,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/coverage.py:11\nerror: engine/src/guna_engine/coverage.py: patch does not apply\n\nby content: engine/src/guna_engine/coverage.py: hunk not found:\n\u0000+# diff"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "missing ['engine/docs/spans.md', 'engine/docs/coverage.md', 'engine/tests/test_spans.py', 'engine/tests/test_coverage.py']"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "   guna_engine.store.store.SpanError: a holds span ends at most 30 days ahead\n\nengine/src/guna_engine/store/store.py:172: SpanError\n=========================== short test summary info ============================\nFAILED engine/tests/test_coverage.py::test_span_day_is_known_with_precision\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 374 passed in 4.16s\n"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: synthetic tests for 5-day typical span with single entry override, overlapping spans (newest wins), holds span fields, and coverage with/without include_spans. | No hard-rule violations: on-device, synthetic data only, no timed prompts, two clocks, safety gates respected, missing data treated as unknown. | No bugs or unmet requirements identified by reviewers; minor style and scope comments are not defects per review guidelines. | CI is green, ruff-clean, and documentation added (spans.md) with coverage.md updated. | SPAN_WEIGHT constant and input reporting conform to ADR-008 \u00a75."
+ },
+ "escalate": [],
+ "spend": 1.7699
+}

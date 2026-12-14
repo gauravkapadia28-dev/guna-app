@@ -1,0 +1,78 @@
+{
+ "issue": 266,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/Engine.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/main/kotlin/app/guna/tracker/GunaApp.kt",
+  "app/src/main/kotlin/app/guna/tracker/claims/ClaimsViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/claims/ClaimsScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/Layout.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/engine/EngineFake.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "app/src/test/kotlin/app/guna/tracker/claims/ClaimsViewModelTest.kt",
+  "engine/src/guna_engine/comparisons.py",
+  "engine/tests/test_comparisons.py",
+  "engine/tests/test_proposed_washout.py"
+ ],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModelTest.kt"
+ ],
+ "pr": 348,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "Hard rule 3 respected: no reminders/notifications anywhere in the setup flow.",
+    "No networking, no personal data, synthetic fixtures only."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria are met: unit tests cover arms triggering washout, learned/default washout texts, disabled active arm, exact spec in register call, and field error display.",
+    "CI is green.",
+    "Hard rules are respected: no networking, no personal data, no reminders, two clocks, safety gates, classical rules as priors, missing data reported.",
+    "The implementation matches the spec: arms from G0 measures, unit selection, washout proposal with learned/default basis, outcomes with direction choice, length and start defaults, error handling, and plain explanation.",
+    "Both independent reviews pass with no problems."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: unit tests cover arms triggering washout, learned/default washout texts, disabled active arm, exact spec in register call, and field error display. | CI is green. | Hard rules are respected: no networking, no personal data, no reminders, two clocks, safety gates, classical rules as priors, missing data reported. | The implementation matches the spec: arms from G0 measures, unit selection, washout proposal with learned/default basis, outcomes with direction choice, length and start defaults, error handling, and plain explanation. | Both independent reviews pass with no problems."
+ },
+ "outcome": "merged",
+ "spend": 0.6085
+}

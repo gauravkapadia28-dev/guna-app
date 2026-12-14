@@ -1,0 +1,91 @@
+{
+ "issue": 318,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Form.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/Layout.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/ui/LayoutTest.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt"
+ ],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt"
+ ],
+ "pr": 357,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "],",
+    "minor_notes:[",
+    "dayRangeOf` matches `arrival` only against a part's `from` and `departure` only against a part's `to`; a stored start exactly on a part's *end* boundary (e.g. 12:00) yields ",
+    "not sure",
+    ". The spec wording (",
+    "lies exactly on a part boundary",
+    ") is ambiguous, and the tested case matches, so this is at most a clarification follow-up.",
+    "DayRangeControl renders dates via `LocalDate.toString()` (ISO format) while the rest of the UI uses formatted labels \u2014 cosmetic.",
+    "`dayRangeProblem` accepts any `WhenChoice` and silently returns null for non-DayRange; a `DayRange?`-typed parameter would be tighter, but the cast mirrors the existing `intervalProblem` pattern."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Reviews A and B both pass",
+    "CI green",
+    "Acceptance criteria met based on reviews and diff",
+    "No real defects found"
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Reviews A and B both pass | CI green | Acceptance criteria met based on reviews and diff | No real defects found"
+ },
+ "spend": 1.3497,
+ "outcome": "merged"
+}

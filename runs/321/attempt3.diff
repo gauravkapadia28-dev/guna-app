@@ -1,0 +1,147 @@
+diff --git a/engine/src/guna_engine/exposures.py b/engine/src/guna_engine/exposures.py
+index a748bd0..32f856d 100644
+--- a/engine/src/guna_engine/exposures.py
++++ b/engine/src/guna_engine/exposures.py
+@@ -27,6 +27,8 @@ from .habituation import counts_as_done, current_step, habit
+ from .quality_ledger import _eaten, _portion_weight
+ from .store import Entry, OfferedSet, StoreView
+ 
++from .spans import SPAN_WEIGHT, span_days
++
+ #: A measure done within this long after an offered set that holds it came from the set
+ #: (ours; the same 24 hours ``residual`` reads).
+ SET_WINDOW = timedelta(hours=24)
+@@ -120,6 +122,12 @@ class Exposure:
+     stomach: str | None = None
+     #: True when ``stomach`` was read from food rather than logged.
+     stomach_inferred: bool = False
++    #: True when the row came from a day-span summary, never an exact event (ADR-008 §5).
++    from_span: bool = False
++    #: Weight of the row in day-scale learning (1.0 for exact rows; 0.5 for spans).
++    weight: float = 1.0
++
+ 
+ 
+ @dataclass(frozen=True)
+@@ -221,18 +229,21 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+     first, last = _local_day(start, zone), _local_day(end, zone)
+     lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
+-    logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
++    logs = [
++        e for e in view.current("measure_log", lo, hi)
++        if lo <= e.occurred_start < hi and e.precision != "day_span"
++    ]
+     # Food from a little before the range, so a substance at its start can still be read.
+     food = [
+         e
+         for e in view.current("food", lo - STOMACH_WINDOW, hi)
+-        if lo - STOMACH_WINDOW <= e.occurred_start < hi
++        if lo - STOMACH_WINDOW <= e.occurred_start < hi and e.precision != "day_span"
+     ]
+-    meals = [e for e in food if lo <= e.occurred_start < hi]
+-    substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
++    meals = [e for e in food if lo <= e.occurred_start < hi and e.precision != "day_span"]
++    substances = [
++        e for e in view.current("substance", lo, hi)
++        if lo <= e.occurred_start < hi and e.precision != "day_span"
++    ]
+     sets = [s for s in view.offered_sets() if s.offered_at < hi]
+     rows = (
+         _measure_rows(view, logs, sets, zone, tz)
+@@ -242,6 +253,48 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+     )
+     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
+ 
++    span_rows: list[Exposure] = []
++    span_missing: list[MissingInput] = []
++    for kind in (MEASURE, FOOD):
++        found_spans = span_days(view, kind, first, last, tz)
++        entries = view.current(kind, lo, hi, include_spans=True)
++        by_id = {e.entry_id: e for e in entries}
++        for dv in found_spans.days:
++            if dv.basis != "span" or dv.mode != "typical":
++                continue
++            entry = by_id.get(dv.entry_id)
++            if entry is None:
++                continue
++            p_on = dv.p_on
++            if p_on is None:
++                span_missing.append(MissingInput(kind, "span_p_on_unknown", 0.0))
++                continue
++            payload = entry.payload
++            if kind == MEASURE:
++                measure_id = payload.get("measure_id")
++                if measure_id is None:
++                    continue
++                span_rows.append(
++                    Exposure(
++                        day=dv.date,
++                        item_id=measure_id,
++                        kind=MEASURE,
++                        dose=p_on,
++                        source=SELF_STARTED,
++                        from_span=True,
++                        weight=SPAN_WEIGHT,
++                    )
++                )
++            else:  # FOOD
++                dishes = view.profile_items("dishes")
++                for name in payload.get("items", ()):
++                    eaten = _eaten(name, dishes)
++                    if not eaten:
++                        span_rows.append(
++                            Exposure(
++                                day=dv.date,
++                                item_id=None,
++                                kind=FOOD,
++                                dose=p_on,
++                                source=SELF_STARTED,
++                                name=name.strip(),
++                                from_span=True,
++                                weight=SPAN_WEIGHT,
++                            )
++                        )
++                    for _, share, food_id in eaten:
++                        span_rows.append(
++                            Exposure(
++                                day=dv.date,
++                                item_id=food_id,
++                                kind=FOOD,
++                                dose=p_on * share,
++                                source=SELF_STARTED,
++                                from_span=True,
++                                weight=SPAN_WEIGHT,
++                            )
++                        )
++    rows += span_rows
++    rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
++
+     logged = {e.payload["measure_id"] for e in logs}
+     offered_here = [s for s in sets if lo <= s.offered_at < hi]
+     offered_ids = {m["id"] for s in offered_here for m in s.record["members"]}
+@@ -256,17 +309,24 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+     if substances:
+         used.append(UsedInput("substance", sorted({e.source for e in substances}), 0.0))
+     missing = [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in unlogged]
+-    if not logs:
++    if not logs:
+         missing.append(MissingInput("measure_log", "not_logged", 0.0))
+     if not meals:
+         missing.append(MissingInput("food", "not_logged", 0.0))
++    missing.extend(span_missing)
++    used_signals = {u.signal for u in used}
++    for row in span_rows:
++        if row.kind not in used_signals:
++            used.append(UsedInput(row.kind, ["span"], 0.0))
++            used_signals.add(row.kind)
+     substance_rows = [r for r in rows if r.kind == SUBSTANCE]
+     if any(r.stomach_inferred for r in substance_rows):
+         used.append(UsedInput("stomach", ["inferred"], 0.0))
+@@ -274,3 +334,4 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+     if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):
+         missing.append(MissingInput("stomach", "not_logged", 0.0))
+     confidence = 1 - len(unlogged) / len(offered_ids) if offered_ids else float(bool(rows))
+     return Exposures(rows, InputReport(used, missing, confidence, "data" if used else "prior"))
++
+-- 
+2.40.1

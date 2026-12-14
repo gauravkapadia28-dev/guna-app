@@ -1,0 +1,1 @@
+Written by Claude (Opus) by hand after the builder failed four times. App-only (Kotlin): Span.kt holds the pure span logic (problems, span object, End earlier / Not this day edit args); FormViewModel keeps the span on edits and preserves except_days; SpanTest covers each acceptance criterion. CI is the compiler: check its result carefully.

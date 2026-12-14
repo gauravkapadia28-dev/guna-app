@@ -1,0 +1,101 @@
+{
+ "issue": 328,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "apply": "no edits given"
+  },
+  {
+   "ci_fix": 2,
+   "apply": "no edits given"
+  }
+ ],
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "files": [
+  "engine/src/guna_engine/hr_tags.py",
+  "engine/tests/test_hr_tags.py",
+  "engine/docs/hr_tags.md",
+  "engine/src/guna_engine/sleep_bouts.py",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/src/guna_engine/store/common.py",
+  "engine/tests/test_sleep_bouts.py",
+  "engine/tests/test_wake_bouts.py",
+  "engine/tests/test_night_hr.py",
+  "engine/tests/test_passive.py",
+  "engine/tests/test_spans.py",
+  "engine/docs/sleep_bouts.md",
+  "engine/docs/night_hr.md",
+  "docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "engine/src/guna_engine/hr_tags.py",
+  "engine/docs/hr_tags.md",
+  "engine/src/guna_engine/hr_tags.py",
+  "engine/tests/test_hr_tags.py",
+  "engine/docs/hr_tags.md"
+ ],
+ "size": "S",
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n.............................                                            [100%]\n3557 passed in 240.89s (0:04:00)\n",
+ "changed": [
+  "engine/docs/hr_tags.md",
+  "engine/src/guna_engine/hr_tags.py",
+  "engine/tests/test_hr_tags.py"
+ ],
+ "pr": 393,
+ "ci": "red",
+ "outcome": "CI red",
+ "ci_log": "...\nckageDebugUnitTestForUnitTest\n> Task :app:generateDebugUnitTestConfig\n\n> Task :app:stripDebugDebugSymbols\nUnable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libchaquopy_java.so, libcrypto_chaquopy.so, libcrypto_python.so, libpython3.13.so, libsqlite3_chaquopy.so, libsqlite3_python.so, libssl_chaquopy.so, libssl_python.so.\n\n> Task :app:desugarDebugFileDependencies\n> Task :app:mergeExtDexDebug\n> Task :app:compileDebugKotlin\n> Task :app:compileDebugJavaWithJavac\n> Task :app:dexBuilderDebug\n> Task :app:mergeDebugGlobalSynthetics\n> Task :app:processDebugJavaRes\n> Task :app:bundleDebugClassesToRuntimeJar\n> Task :app:mergeProjectDexDebug\n> Task :app:bundleDebugClassesToCompileJar\n> Task :app:mergeDebugJavaResource\n> Task :app:packageDebug\n> Task :app:createDebugApkListingFileRedirect\n> Task :app:assembleDebug\n> Task :app:compileDebugUnitTestKotlin\n> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE\n> Task :app:processDebugUnitTestJavaRes\n\n> Task :app:testDebugUnitTest\n\nNavigationStressTest > engineDetailsShowsCopiesAndClearsTheCrashRecord FAILED\n    java.lang.AssertionError at MavenArtifactFetcher.java:129\n        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596\n            Caused by: java.io.IOException at HttpURLConnection.java:2059\n\nNavigationStressTest > openingScreensAndGoingBackQuicklyDoesNotCrash FAILED\n    java.lang.AssertionError at MavenArtifactFetcher.java:129\n        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596\n            Caused by: java.io.IOException at HttpURLConnection.java:2059\n\nNavigationStressTest > twoBacksBeforeARedrawLeaveOnlyOneScreen FAILED\n    java.lang.AssertionError at MavenArtifactFetcher.java:129\n        Caused by: java.util.concurrent.ExecutionException at AbstractFuture.java:596\n            Caused by: java.io.IOException at HttpURLConnection.java:2059\n\n241 tests completed, 3 failed\n\n> Task :app:testDebugUnitTest FAILED\ngradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797269384951.json\n\n[Incubating] Problems report is available at: file:///home/runner/work/guna-app/guna-app/build/reports/problems/problems-report.html\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:testDebugUnitTest'.\n> There were failing tests. See the report at: file:///home/runner/work/guna-app/guna-app/app/build/reports/tests/testDebugUnitTest/index.html\n\n* Try:\n> Run with --scan to get full insights.\n\nDeprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.\n\nYou can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.\n\nFor more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.\n\nBUILD FAILED in 1m 6s\n55 actionable tasks: 55 executed\n\n```",
+ "spend": 2.8455,
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/tests/test_hr_tags.py",
+     "problem": "The acceptance criterion 'Buckets under an unconfirmed sleep draft follow rule 3' is only tested for the null case. No test shows that a draft-covered bucket becomes 'awake' when it overlaps a screen_session or contains an unlock, so the rule-3 fall-through under a draft is unverified."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_hr_tags.py",
+     "problem": "The wake-bout criterion names the 03:15\u201303:30 bucket as awake_in_sleep, but the test only checks 02:45, 03:00 and 03:15. The 03:30 bucket is never asserted, and the bout-overlap case for a bucket starting at the bout end is untested."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_hr_tags.py",
+     "problem": "The draft test calls store.record_passive(..., source='draft'), but the test does not confirm that record_passive accepts a source keyword or that view.current excludes drafts. The reliance on view.current for the confirmed/retracted filter is not shown in this diff."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "The acceptance criterion 'Buckets under an unconfirmed sleep draft follow rule 3' is only tested for the null case; no test verifies that a draft-covered bucket becomes 'awake' when it overlaps a screen_session or contains an unlock, missing explicit verification of the rule-3 fall\u2011through."
+   ],
+   "required_fixes": [
+    "Add a test in engine/tests/test_hr_tags.py that places one or more heart\u2011rate buckets inside the time range of an unconfirmed sleep draft and asserts that a bucket overlapping a screen_session or containing an unlock is tagged `awake`, confirming that rule\u202f3 is fully applied for drafts."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The acceptance criterion 'Buckets under an unconfirmed sleep draft follow rule 3' is only tested for the null case. No test shows that a draft-covered bucket be",
+  "judge": "reject: Add a test in engine/tests/test_hr_tags.py that places one or more heart\u2011rate buckets inside the time range of an unconfirmed sleep draft and asserts that a bucket overlapping a screen_session or containing an unlock is tagged `awake`, confirming that rule\u202f3 is fully applied for drafts."
+ }
+}

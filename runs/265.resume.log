@@ -1,0 +1,35 @@
+{
+ "issue": 265,
+ "outcome": "CI red",
+ "pr": 347,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 2,
+   "error": "builder_pro call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  },
+  {
+   "ci_fix": 1,
+   "error": "builder call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  },
+  {
+   "ci_fix": 2,
+   "error": "builder_pro call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  }
+ ],
+ "ci": "red",
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "spend": 0.547
+}

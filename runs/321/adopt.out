@@ -1,0 +1,38 @@
+{
+ "issue": 321,
+ "outcome": "waiting for Claude",
+ "pr": 360,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/pairs.py:328\nerror: engine/src/guna_engine/analysis/pairs.py: patch does not apply\nerror: patch failed: engine/docs/exposures.md:17\nerror: engine/docs/exposures.md: patch does not apply\nerror: patch failed: engine/t"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "ed\")\nE               guna_engine.kinds.PayloadError: status is required\n\nengine/src/guna_engine/kinds.py:117: PayloadError\n=========================== short test summary info ============================\nFAILED engine/tests/test_exposures.py::test_typical_measure_span_gives_weighted_rows\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 590 passed in 9.36s\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/tests/test_exposures.py:294\nerror: engine/tests/test_exposures.py: patch does not apply\n\nby content: engine/tests/test_exposures.py: hunk not found:\n    report = exposures(store, T0, END).input_report\n    assert any(m.signal == \"stomach\" fo"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: warning: recount: unexpected line: 2.40.1\n\nerror: corrupt patch at line 147\n\nby content: engine/src/guna_engine/exposures.py: hunk not found:\n    if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):\n        missing.append(MissingInput(\"stomach"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "fail: [blocker] Acceptance criterion 2 ('DLR fit on a synthetic series with span rows changes when the weights change') has no test. The diff adds no test exercising the dlr.py",
+  "reviewer_b": "fail: [blocker] Acceptance criterion 'DLR fit on a synthetic series with span rows changes when the weights change' has no test. The diff changes dlr.py's _gather weighting but; [major] The span_no_time report entry is MissingInput('exposures','span_no_time', span_measure_days / MEASURE_DAYS). The spec requires the entry to carry a 'days': n co; [major] _span_rows departs from spec item 2 for food. The spec asks for one row per payload item with dose = p_on, but the code multiplies by the catalogue share and em; [major] Typical measure_log spans with status other than 'done' are silently dropped. The spec does not mention status for span rows, and the behaviour (and the test en",
+  "judge": "reject: Add a test in test_dlr.py that constructs span rows with different weights, fits DLR, and asserts the fit changes, fulfilling AC-2. | In pairs.py and fits.py, report span_no_time with the actual number of dropped span days (e.g., MissingInput('exposures', 'span_no_time', span_days_count)) to match the spec's {signal, reason, days} shape. | In fits.py, exclude day_span food entries from _uses() (the logged-use counter) so that span exposures do not contribute toward the MIN_ITEM_USES threshold for \u03c4 release. | In exposures._span_rows, for food spans produce exactly one row per item from payload.items with dose=day.p_on (no ingredient splitting) to align with the spec's \"dose = p_on\" clause. | decision: \"reject\"}"
+ },
+ "escalate": [
+  "judge reject"
+ ],
+ "spend": 2.0592
+}

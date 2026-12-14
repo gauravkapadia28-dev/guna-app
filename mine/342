@@ -1,0 +1,1 @@
+Sonnet sub-agent; written on claude/sonnet-342 on top of #341, reviewed by Claude (Opus): constants and API-level fallbacks match the spec; no notifications, no manifest change.

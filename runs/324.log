@@ -1,0 +1,23 @@
+{
+ "issue": 324,
+ "outcome": "waiting for Claude",
+ "pr": 389,
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] ADR-003 breach: parseDay treats a missing passive_signals as 0 (day.int(\"passive_signals\") ?: 0), and count() returns 0 for an absent drafts key. A missing valu; [major] ADR-003 requires results to carry an input report of inputs used and lacking. The calendar.month input_report is ignored by parseMonth and the ViewModel, and no; [major] The \"up to 3 marks, then +n\" rule in cellMarks is not tested, though the spec requires it. There is also no test for endEarlier or closeSheet, although the spec",
+  "judge": "reject: In CalendarDay, change passiveSignals field to Int? (null when key absent) and update parseDay to use day.int(\"passive_signals\") without defaulting to 0. Adjust UI to handle null (e.g., skip showing signal count when unknown). | In CalendarDay, change drafts field to Int? (null when absent) and update parseDay to not default count() to 0 when key is missing. Adjust the drafts dot rendering to only show when (drafts ?: 0) > 0. | In DayEntry, change confirmed field to Boolean? (null when absent) and update parseDaySheet to not default to true. In provenance() handle null confirmed appropriately, e.g., do not claim it is a draft or confirmed; maybe show the source with a note 'unknown confirmation'."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 2.6148
+}

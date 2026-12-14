@@ -1,0 +1,1762 @@
+{
+ "baseline_usage": 1.612198245,
+ "calls": [
+  {
+   "t": "2026-12-14T04:10:53Z",
+   "tag": "smoke",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00047684,
+   "in": 43,
+   "out": 1121
+  },
+  {
+   "t": "2026-12-14T04:10:54Z",
+   "tag": "smoke",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 9.12e-06,
+   "in": 26,
+   "out": 12
+  },
+  {
+   "t": "2026-12-14T04:10:55Z",
+   "tag": "smoke",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 2.985e-05,
+   "in": 137,
+   "out": 92
+  },
+  {
+   "t": "2026-12-14T04:11:00Z",
+   "tag": "smoke",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 4.86678e-05,
+   "in": 17,
+   "out": 114
+  },
+  {
+   "t": "2026-12-14T04:11:15Z",
+   "tag": "#314:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.000809506,
+   "in": 4702,
+   "out": 542
+  },
+  {
+   "t": "2026-12-14T04:12:05Z",
+   "tag": "#314:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.009262388,
+   "in": 11396,
+   "out": 13481
+  },
+  {
+   "t": "2026-12-14T04:13:25Z",
+   "tag": "#314:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.013515821,
+   "in": 11587,
+   "out": 22341
+  },
+  {
+   "t": "2026-12-14T04:17:12Z",
+   "tag": "#314:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0005313,
+   "in": 1565,
+   "out": 687
+  },
+  {
+   "t": "2026-12-14T04:17:17Z",
+   "tag": "#314:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00036735,
+   "in": 1802,
+   "out": 1109
+  },
+  {
+   "t": "2026-12-14T04:17:52Z",
+   "tag": "#314:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.003563935135,
+   "in": 2091,
+   "out": 1697
+  },
+  {
+   "t": "2026-12-14T04:22:27Z",
+   "tag": "#261:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001302,
+   "in": 5337,
+   "out": 1321
+  },
+  {
+   "t": "2026-12-14T04:25:11Z",
+   "tag": "#261:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029048034,
+   "in": 11838,
+   "out": 46442
+  },
+  {
+   "t": "2026-12-14T04:27:51Z",
+   "tag": "#261:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029119309,
+   "in": 12163,
+   "out": 46809
+  },
+  {
+   "t": "2026-12-14T04:33:13Z",
+   "tag": "#261:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.002537315,
+   "in": 19045,
+   "out": 1608
+  },
+  {
+   "t": "2026-12-14T04:40:54Z",
+   "tag": "#261:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.050584526029,
+   "in": 19048,
+   "out": 25067
+  },
+  {
+   "t": "2026-12-14T04:41:53Z",
+   "tag": "#261:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00103796,
+   "in": 6790,
+   "out": 659
+  },
+  {
+   "t": "2026-12-14T04:42:02Z",
+   "tag": "#261:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0008692,
+   "in": 7094,
+   "out": 2058
+  },
+  {
+   "t": "2026-12-14T04:42:21Z",
+   "tag": "#261:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.003640580511,
+   "in": 7876,
+   "out": 917
+  },
+  {
+   "t": "2026-12-14T04:47:35Z",
+   "tag": "#265:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00409346,
+   "in": 5239,
+   "out": 8000
+  },
+  {
+   "t": "2026-12-14T04:47:41Z",
+   "tag": "#265:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001292442,
+   "in": 5214,
+   "out": 1259
+  },
+  {
+   "t": "2026-12-14T04:50:35Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.032344212,
+   "in": 34764,
+   "out": 48000
+  },
+  {
+   "t": "2026-12-14T04:53:24Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029085332,
+   "in": 34764,
+   "out": 48000
+  },
+  {
+   "t": "2026-12-14T04:56:13Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029085332,
+   "in": 34764,
+   "out": 48000
+  },
+  {
+   "t": "2026-12-14T04:57:38Z",
+   "tag": "#265:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00204428,
+   "in": 5128,
+   "out": 3158
+  },
+  {
+   "t": "2026-12-14T04:59:29Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.025985373,
+   "in": 56691,
+   "out": 33577
+  },
+  {
+   "t": "2026-12-14T05:03:50Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00867306,
+   "in": 65740,
+   "out": 3798
+  },
+  {
+   "t": "2026-12-14T05:20:24Z",
+   "tag": "#265:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.132273077951,
+   "in": 65726,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T05:33:30Z",
+   "tag": "#265:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.045076921,
+   "in": 65887,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T05:44:14Z",
+   "tag": "#265:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.090261082741,
+   "in": 65861,
+   "out": 40000
+  },
+  {
+   "t": "2026-12-14T05:49:46Z",
+   "tag": "#265:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0011931,
+   "in": 9080,
+   "out": 207
+  },
+  {
+   "t": "2026-12-14T05:49:52Z",
+   "tag": "#265:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.000354032,
+   "in": 9288,
+   "out": 68
+  },
+  {
+   "t": "2026-12-14T05:50:01Z",
+   "tag": "#265:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.00312943669,
+   "in": 9974,
+   "out": 353
+  },
+  {
+   "t": "2026-12-14T05:50:33Z",
+   "tag": "#266:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001684798,
+   "in": 5266,
+   "out": 1904
+  },
+  {
+   "t": "2026-12-14T05:53:08Z",
+   "tag": "#266:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.031771274,
+   "in": 26318,
+   "out": 48495
+  },
+  {
+   "t": "2026-12-14T05:57:28Z",
+   "tag": "#266:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.005873528,
+   "in": 37136,
+   "out": 4083
+  },
+  {
+   "t": "2026-12-14T06:00:55Z",
+   "tag": "#266:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0040721065,
+   "in": 31113,
+   "out": 1243
+  },
+  {
+   "t": "2026-12-14T06:00:58Z",
+   "tag": "#266:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0016661,
+   "in": 31662,
+   "out": 332
+  },
+  {
+   "t": "2026-12-14T06:01:38Z",
+   "tag": "#266:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.011793432987,
+   "in": 33931,
+   "out": 1789
+  },
+  {
+   "t": "2026-12-14T06:01:57Z",
+   "tag": "#288:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00180362,
+   "in": 5515,
+   "out": 2456
+  },
+  {
+   "t": "2026-12-14T06:04:32Z",
+   "tag": "#288:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.028585774,
+   "in": 38218,
+   "out": 41143
+  },
+  {
+   "t": "2026-12-14T06:11:20Z",
+   "tag": "#288:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00470728,
+   "in": 35594,
+   "out": 872
+  },
+  {
+   "t": "2026-12-14T06:11:23Z",
+   "tag": "#288:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00187965,
+   "in": 35893,
+   "out": 340
+  },
+  {
+   "t": "2026-12-14T06:12:29Z",
+   "tag": "#288:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.016981217177,
+   "in": 38738,
+   "out": 3433
+  },
+  {
+   "t": "2026-12-14T06:15:39Z",
+   "tag": "#288:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029088131,
+   "in": 40677,
+   "out": 41700
+  },
+  {
+   "t": "2026-12-14T06:22:40Z",
+   "tag": "#288:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0052182,
+   "in": 39385,
+   "out": 984
+  },
+  {
+   "t": "2026-12-14T06:22:46Z",
+   "tag": "#288:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00217545,
+   "in": 39689,
+   "out": 764
+  },
+  {
+   "t": "2026-12-14T06:23:09Z",
+   "tag": "#288:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.01284333991,
+   "in": 42068,
+   "out": 939
+  },
+  {
+   "t": "2026-12-14T06:24:01Z",
+   "tag": "#293:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.002036199,
+   "in": 5433,
+   "out": 2461
+  },
+  {
+   "t": "2026-12-14T06:26:33Z",
+   "tag": "#293:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.025945101,
+   "in": 13227,
+   "out": 41032
+  },
+  {
+   "t": "2026-12-14T06:33:17Z",
+   "tag": "#293:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0020762665,
+   "in": 15673,
+   "out": 691
+  },
+  {
+   "t": "2026-12-14T06:33:19Z",
+   "tag": "#293:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0008178,
+   "in": 15836,
+   "out": 104
+  },
+  {
+   "t": "2026-12-14T06:34:27Z",
+   "tag": "#293:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.010079390887,
+   "in": 16655,
+   "out": 3223
+  },
+  {
+   "t": "2026-12-14T06:34:56Z",
+   "tag": "#173:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00280952,
+   "in": 5566,
+   "out": 4834
+  },
+  {
+   "t": "2026-12-14T06:39:15Z",
+   "tag": "#173:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.043450587,
+   "in": 49389,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T06:43:08Z",
+   "tag": "#173:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.038805467,
+   "in": 49389,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T06:46:14Z",
+   "tag": "#173:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.043448012,
+   "in": 49364,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T06:48:13Z",
+   "tag": "#173:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.01835167,
+   "in": 49490,
+   "out": 29893
+  },
+  {
+   "t": "2026-12-14T06:53:15Z",
+   "tag": "#173:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.044468239994,
+   "in": 49689,
+   "out": 16167
+  },
+  {
+   "t": "2026-12-14T07:16:29Z",
+   "tag": "#173:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0114807,
+   "in": 61898,
+   "out": 4392
+  },
+  {
+   "t": "2026-12-14T07:16:40Z",
+   "tag": "#173:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0035779,
+   "in": 62183,
+   "out": 1875
+  },
+  {
+   "t": "2026-12-14T07:17:52Z",
+   "tag": "#173:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.021830534189,
+   "in": 65111,
+   "out": 3176
+  },
+  {
+   "t": "2026-12-14T07:18:22Z",
+   "tag": "#299:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00237972,
+   "in": 5238,
+   "out": 3920
+  },
+  {
+   "t": "2026-12-14T07:20:22Z",
+   "tag": "#299:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.02175054,
+   "in": 37053,
+   "out": 39436
+  },
+  {
+   "t": "2026-12-14T07:28:16Z",
+   "tag": "#299:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00557055,
+   "in": 35847,
+   "out": 387
+  },
+  {
+   "t": "2026-12-14T07:28:18Z",
+   "tag": "#299:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0018427,
+   "in": 36264,
+   "out": 118
+  },
+  {
+   "t": "2026-12-14T07:29:54Z",
+   "tag": "#299:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.019472341595,
+   "in": 38179,
+   "out": 4178
+  },
+  {
+   "t": "2026-12-14T07:30:08Z",
+   "tag": "#300:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0013489,
+   "in": 5075,
+   "out": 1520
+  },
+  {
+   "t": "2026-12-14T07:33:14Z",
+   "tag": "#300:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0288539328,
+   "in": 35991,
+   "out": 56827
+  },
+  {
+   "t": "2026-12-14T07:41:46Z",
+   "tag": "#300:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.004300142,
+   "in": 35104,
+   "out": 638
+  },
+  {
+   "t": "2026-12-14T07:41:48Z",
+   "tag": "#300:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0018016,
+   "in": 35492,
+   "out": 108
+  },
+  {
+   "t": "2026-12-14T07:42:18Z",
+   "tag": "#300:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.011444786345,
+   "in": 37187,
+   "out": 1220
+  },
+  {
+   "t": "2026-12-14T07:42:37Z",
+   "tag": "#301:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00198114,
+   "in": 5193,
+   "out": 2986
+  },
+  {
+   "t": "2026-12-14T07:43:29Z",
+   "tag": "#301:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.013108943,
+   "in": 39641,
+   "out": 15104
+  },
+  {
+   "t": "2026-12-14T07:51:57Z",
+   "tag": "#301:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.005927,
+   "in": 37370,
+   "out": 643
+  },
+  {
+   "t": "2026-12-14T07:52:00Z",
+   "tag": "#301:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00196985,
+   "in": 37712,
+   "out": 337
+  },
+  {
+   "t": "2026-12-14T07:52:43Z",
+   "tag": "#301:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.013957766671,
+   "in": 39374,
+   "out": 1948
+  },
+  {
+   "t": "2026-12-14T07:53:03Z",
+   "tag": "#303:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0020307,
+   "in": 5079,
+   "out": 3142
+  },
+  {
+   "t": "2026-12-14T07:53:23Z",
+   "tag": "#303:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0084896728,
+   "in": 43718,
+   "out": 5765
+  },
+  {
+   "t": "2026-12-14T08:04:09Z",
+   "tag": "#303:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0323685656,
+   "in": 46157,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T08:05:59Z",
+   "tag": "#303:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00669452,
+   "in": 46132,
+   "out": 562
+  },
+  {
+   "t": "2026-12-14T08:09:49Z",
+   "tag": "#303:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.004955258,
+   "in": 39846,
+   "out": 917
+  },
+  {
+   "t": "2026-12-14T08:09:52Z",
+   "tag": "#303:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0020513,
+   "in": 40301,
+   "out": 145
+  },
+  {
+   "t": "2026-12-14T08:10:31Z",
+   "tag": "#303:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.012856288787,
+   "in": 42707,
+   "out": 1454
+  },
+  {
+   "t": "2026-12-14T08:16:27Z",
+   "tag": "#303:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.004784549,
+   "in": 40598,
+   "out": 248
+  },
+  {
+   "t": "2026-12-14T08:16:35Z",
+   "tag": "#303:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00231275,
+   "in": 41055,
+   "out": 1040
+  },
+  {
+   "t": "2026-12-14T08:16:52Z",
+   "tag": "#303:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.014296009302,
+   "in": 43235,
+   "out": 594
+  },
+  {
+   "t": "2026-12-14T08:17:10Z",
+   "tag": "#304:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0018753,
+   "in": 5142,
+   "out": 2751
+  },
+  {
+   "t": "2026-12-14T08:18:36Z",
+   "tag": "#304:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.018796377,
+   "in": 38919,
+   "out": 24707
+  },
+  {
+   "t": "2026-12-14T08:25:00Z",
+   "tag": "#304:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0046345145,
+   "in": 38049,
+   "out": 623
+  },
+  {
+   "t": "2026-12-14T08:25:07Z",
+   "tag": "#304:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0021629,
+   "in": 38363,
+   "out": 979
+  },
+  {
+   "t": "2026-12-14T08:26:05Z",
+   "tag": "#304:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.016944466318,
+   "in": 40106,
+   "out": 2652
+  },
+  {
+   "t": "2026-12-14T08:27:13Z",
+   "tag": "#318:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00920066,
+   "in": 5719,
+   "out": 20000
+  },
+  {
+   "t": "2026-12-14T08:27:36Z",
+   "tag": "#318:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.004680457,
+   "in": 5719,
+   "out": 6819
+  },
+  {
+   "t": "2026-12-14T08:31:00Z",
+   "tag": "#318:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0291521328,
+   "in": 25665,
+   "out": 60979
+  },
+  {
+   "t": "2026-12-14T08:34:08Z",
+   "tag": "#318:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0041927032,
+   "in": 29727,
+   "out": 1398
+  },
+  {
+   "t": "2026-12-14T08:39:16Z",
+   "tag": "#318:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0090358345,
+   "in": 24899,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T08:40:56Z",
+   "tag": "#318:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0067413577,
+   "in": 24899,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T08:41:17Z",
+   "tag": "#318:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00147975,
+   "in": 25450,
+   "out": 829
+  },
+  {
+   "t": "2026-12-14T08:42:12Z",
+   "tag": "#318:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.013352163412,
+   "in": 27010,
+   "out": 2792
+  },
+  {
+   "t": "2026-12-14T08:42:35Z",
+   "tag": "#318:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00088144,
+   "in": 4887,
+   "out": 590
+  },
+  {
+   "t": "2026-12-14T08:42:37Z",
+   "tag": "#318:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.00029015,
+   "in": 5183,
+   "out": 124
+  },
+  {
+   "t": "2026-12-14T08:42:44Z",
+   "tag": "#318:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.002055952332,
+   "in": 5269,
+   "out": 281
+  },
+  {
+   "t": "2026-12-14T08:49:08Z",
+   "tag": "#318:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0036668555,
+   "in": 25281,
+   "out": 1940
+  },
+  {
+   "t": "2026-12-14T08:49:12Z",
+   "tag": "#318:reviewer_b",
+   "role": "reviewer_b",
+   "model": "openai/gpt-oss-120b",
+   "cost": 0.0013674,
+   "in": 25833,
+   "out": 303
+  },
+  {
+   "t": "2026-12-14T08:49:19Z",
+   "tag": "#318:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.007780778097,
+   "in": 27549,
+   "out": 263
+  },
+  {
+   "t": "2026-12-14T08:49:29Z",
+   "tag": "#319:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00112537,
+   "in": 6190,
+   "out": 813
+  },
+  {
+   "t": "2026-12-14T08:52:51Z",
+   "tag": "#319:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.044422289,
+   "in": 58823,
+   "out": 64000
+  },
+  {
+   "t": "2026-12-14T08:55:20Z",
+   "tag": "#319:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.028253129,
+   "in": 58823,
+   "out": 46293
+  },
+  {
+   "t": "2026-12-14T08:57:57Z",
+   "tag": "#319:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.029386263,
+   "in": 59001,
+   "out": 48151
+  },
+  {
+   "t": "2026-12-14T09:02:34Z",
+   "tag": "#319:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.044212406112,
+   "in": 58977,
+   "out": 16678
+  },
+  {
+   "t": "2026-12-14T09:26:07Z",
+   "tag": "smoke",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0001025,
+   "in": 365,
+   "out": 132
+  },
+  {
+   "t": "2026-12-14T09:26:08Z",
+   "tag": "smoke",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 5.43235e-05,
+   "in": 87,
+   "out": 115
+  },
+  {
+   "t": "2026-12-14T09:26:17Z",
+   "tag": "smoke",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.00089991486,
+   "in": 276,
+   "out": 375
+  },
+  {
+   "t": "2026-12-14T10:28:27Z",
+   "tag": "#319:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0105401,
+   "in": 63754,
+   "out": 1954
+  },
+  {
+   "t": "2026-12-14T10:29:08Z",
+   "tag": "#319:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0144621,
+   "in": 99306,
+   "out": 9063
+  },
+  {
+   "t": "2026-12-14T10:29:37Z",
+   "tag": "#319:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0187914264525,
+   "in": 67706,
+   "out": 1252
+  },
+  {
+   "t": "2026-12-14T10:33:59Z",
+   "tag": "#320:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00129024,
+   "in": 5613,
+   "out": 1201
+  },
+  {
+   "t": "2026-12-14T10:42:05Z",
+   "tag": "#320:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.08021469742,
+   "in": 39673,
+   "out": 27065
+  },
+  {
+   "t": "2026-12-14T10:48:19Z",
+   "tag": "#320:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0417310557525,
+   "in": 39568,
+   "out": 18913
+  },
+  {
+   "t": "2026-12-14T10:54:25Z",
+   "tag": "#320:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.04191192027,
+   "in": 39573,
+   "out": 21447
+  },
+  {
+   "t": "2026-12-14T11:07:41Z",
+   "tag": "#320:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00784645,
+   "in": 42093,
+   "out": 3065
+  },
+  {
+   "t": "2026-12-14T11:08:17Z",
+   "tag": "#320:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0104857,
+   "in": 66892,
+   "out": 7593
+  },
+  {
+   "t": "2026-12-14T11:09:32Z",
+   "tag": "#320:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.01670667525,
+   "in": 45264,
+   "out": 3265
+  },
+  {
+   "t": "2026-12-14T11:15:12Z",
+   "tag": "#320:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.007577,
+   "in": 42450,
+   "out": 2419
+  },
+  {
+   "t": "2026-12-14T11:15:36Z",
+   "tag": "#320:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0093799,
+   "in": 67419,
+   "out": 5276
+  },
+  {
+   "t": "2026-12-14T11:15:51Z",
+   "tag": "#320:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.01465720929,
+   "in": 45190,
+   "out": 620
+  },
+  {
+   "t": "2026-12-14T11:17:00Z",
+   "tag": "#321:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00916972,
+   "in": 5498,
+   "out": 20000
+  },
+  {
+   "t": "2026-12-14T11:17:15Z",
+   "tag": "#321:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0013034392,
+   "in": 5498,
+   "out": 3009
+  },
+  {
+   "t": "2026-12-14T11:24:42Z",
+   "tag": "#321:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.08546693857,
+   "in": 45169,
+   "out": 28089
+  },
+  {
+   "t": "2026-12-14T11:30:55Z",
+   "tag": "#321:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.07862263461,
+   "in": 45389,
+   "out": 23921
+  },
+  {
+   "t": "2026-12-14T11:37:02Z",
+   "tag": "#321:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.04171723832,
+   "in": 45884,
+   "out": 22454
+  },
+  {
+   "t": "2026-12-14T11:42:35Z",
+   "tag": "#321:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0362232736,
+   "in": 45290,
+   "out": 19755
+  },
+  {
+   "t": "2026-12-14T12:00:59Z",
+   "tag": "#321:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00729475,
+   "in": 44115,
+   "out": 1355
+  },
+  {
+   "t": "2026-12-14T12:01:19Z",
+   "tag": "#321:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0087015,
+   "in": 67260,
+   "out": 3951
+  },
+  {
+   "t": "2026-12-14T12:02:44Z",
+   "tag": "#321:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0208962883575,
+   "in": 48000,
+   "out": 3724
+  },
+  {
+   "t": "2026-12-14T12:14:05Z",
+   "tag": "#321:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00768135,
+   "in": 44769,
+   "out": 1932
+  },
+  {
+   "t": "2026-12-14T12:14:14Z",
+   "tag": "#321:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0075484,
+   "in": 68229,
+   "out": 1451
+  },
+  {
+   "t": "2026-12-14T12:15:44Z",
+   "tag": "#321:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.018666241268,
+   "in": 48787,
+   "out": 4231
+  },
+  {
+   "t": "2026-12-14T12:19:45Z",
+   "tag": "#322:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001394239,
+   "in": 5713,
+   "out": 1343
+  },
+  {
+   "t": "2026-12-14T12:28:55Z",
+   "tag": "#322:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.065979621788,
+   "in": 37216,
+   "out": 33769
+  },
+  {
+   "t": "2026-12-14T12:38:45Z",
+   "tag": "#322:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.061959176077,
+   "in": 37378,
+   "out": 34323
+  },
+  {
+   "t": "2026-12-14T12:48:30Z",
+   "tag": "#322:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.063395717612,
+   "in": 37405,
+   "out": 35184
+  },
+  {
+   "t": "2026-12-14T12:58:27Z",
+   "tag": "#322:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.06989736136,
+   "in": 37824,
+   "out": 36456
+  },
+  {
+   "t": "2026-12-14T13:07:17Z",
+   "tag": "#322:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0073089,
+   "in": 43556,
+   "out": 1551
+  },
+  {
+   "t": "2026-12-14T13:08:00Z",
+   "tag": "#322:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0118459,
+   "in": 72769,
+   "out": 9138
+  },
+  {
+   "t": "2026-12-14T13:08:44Z",
+   "tag": "#322:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0161241218,
+   "in": 47182,
+   "out": 1933
+  },
+  {
+   "t": "2026-12-14T13:09:03Z",
+   "tag": "#323:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00174538,
+   "in": 5864,
+   "out": 2201
+  },
+  {
+   "t": "2026-12-14T13:14:56Z",
+   "tag": "#323:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0451748486,
+   "in": 49366,
+   "out": 19850
+  },
+  {
+   "t": "2026-12-14T13:20:57Z",
+   "tag": "#323:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.04125556356,
+   "in": 49635,
+   "out": 21206
+  },
+  {
+   "t": "2026-12-14T13:22:10Z",
+   "tag": "#323:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.01871272792,
+   "in": 54720,
+   "out": 3815
+  },
+  {
+   "t": "2026-12-14T13:30:23Z",
+   "tag": "#323:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.05534222656,
+   "in": 49445,
+   "out": 29806
+  },
+  {
+   "t": "2026-12-14T13:41:29Z",
+   "tag": "#323:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00866585,
+   "in": 49599,
+   "out": 2452
+  },
+  {
+   "t": "2026-12-14T13:41:36Z",
+   "tag": "#323:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0082496,
+   "in": 77056,
+   "out": 1088
+  },
+  {
+   "t": "2026-12-14T13:43:23Z",
+   "tag": "#323:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.013846378019,
+   "in": 53752,
+   "out": 4439
+  },
+  {
+   "t": "2026-12-14T13:48:32Z",
+   "tag": "#324:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.008312169979,
+   "in": 21478,
+   "out": 1960
+  },
+  {
+   "t": "2026-12-14T13:52:15Z",
+   "tag": "#324:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00309615,
+   "in": 17101,
+   "out": 1062
+  },
+  {
+   "t": "2026-12-14T13:52:38Z",
+   "tag": "#324:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0055188,
+   "in": 30573,
+   "out": 4923
+  },
+  {
+   "t": "2026-12-14T13:53:31Z",
+   "tag": "#324:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.009013604869,
+   "in": 19396,
+   "out": 2304
+  },
+  {
+   "t": "2026-12-14T13:59:57Z",
+   "tag": "#325:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.001032424,
+   "in": 5608,
+   "out": 758
+  },
+  {
+   "t": "2026-12-14T14:01:16Z",
+   "tag": "#325:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.01025108,
+   "in": 22123,
+   "out": 17033
+  },
+  {
+   "t": "2026-12-14T14:10:31Z",
+   "tag": "#325:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0032187,
+   "in": 20318,
+   "out": 342
+  },
+  {
+   "t": "2026-12-14T14:10:46Z",
+   "tag": "#325:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0050503,
+   "in": 34968,
+   "out": 3107
+  },
+  {
+   "t": "2026-12-14T14:11:29Z",
+   "tag": "#325:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.007947954716,
+   "in": 22459,
+   "out": 1524
+  },
+  {
+   "t": "2026-12-14T14:16:44Z",
+   "tag": "#326:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0169460704,
+   "in": 34867,
+   "out": 28891
+  },
+  {
+   "t": "2026-12-14T14:17:16Z",
+   "tag": "#326:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.010770900121,
+   "in": 34841,
+   "out": 1380
+  },
+  {
+   "t": "2026-12-14T14:17:53Z",
+   "tag": "#326:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0009517,
+   "in": 5528,
+   "out": 245
+  },
+  {
+   "t": "2026-12-14T14:18:04Z",
+   "tag": "#326:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0018802,
+   "in": 9117,
+   "out": 1937
+  },
+  {
+   "t": "2026-12-14T14:18:47Z",
+   "tag": "#326:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.004493940079,
+   "in": 6274,
+   "out": 1803
+  },
+  {
+   "t": "2026-12-14T17:17:30Z",
+   "tag": "#327:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0018411,
+   "in": 6804,
+   "out": 1641
+  },
+  {
+   "t": "2026-12-14T17:17:39Z",
+   "tag": "#327:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.00206,
+   "in": 11135,
+   "out": 1893
+  },
+  {
+   "t": "2026-12-14T17:18:00Z",
+   "tag": "#327:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.00794299324,
+   "in": 7900,
+   "out": 1181
+  },
+  {
+   "t": "2026-12-14T17:23:00Z",
+   "tag": "#328:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00134778,
+   "in": 5556,
+   "out": 1357
+  },
+  {
+   "t": "2026-12-14T17:24:47Z",
+   "tag": "#328:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.017178,
+   "in": 30024,
+   "out": 30892
+  },
+  {
+   "t": "2026-12-14T17:32:01Z",
+   "tag": "#328:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.0052091704,
+   "in": 35631,
+   "out": 1726
+  },
+  {
+   "t": "2026-12-14T17:33:06Z",
+   "tag": "#328:builder_pro",
+   "role": "builder_pro",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.012174115233,
+   "in": 35605,
+   "out": 2737
+  },
+  {
+   "t": "2026-12-14T17:35:36Z",
+   "tag": "#328:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00101925,
+   "in": 4585,
+   "out": 663
+  },
+  {
+   "t": "2026-12-14T17:35:45Z",
+   "tag": "#328:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0017418,
+   "in": 7503,
+   "out": 1983
+  },
+  {
+   "t": "2026-12-14T17:36:27Z",
+   "tag": "#328:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.003796258543,
+   "in": 5181,
+   "out": 1727
+  },
+  {
+   "t": "2026-12-14T17:55:42Z",
+   "tag": "#329:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.01073689,
+   "in": 21053,
+   "out": 16000
+  },
+  {
+   "t": "2026-12-14T17:55:57Z",
+   "tag": "#329:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00134139,
+   "in": 21053,
+   "out": 1305
+  },
+  {
+   "t": "2026-12-14T17:56:15Z",
+   "tag": "#329:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0053558,
+   "in": 32648,
+   "out": 4182
+  },
+  {
+   "t": "2026-12-14T17:57:14Z",
+   "tag": "#329:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.009170725361,
+   "in": 22674,
+   "out": 2427
+  },
+  {
+   "t": "2026-12-14T18:02:11Z",
+   "tag": "#330:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00107674,
+   "in": 5579,
+   "out": 704
+  },
+  {
+   "t": "2026-12-14T18:03:02Z",
+   "tag": "#330:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.011603506,
+   "in": 24502,
+   "out": 15133
+  },
+  {
+   "t": "2026-12-14T18:08:35Z",
+   "tag": "#330:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00300821,
+   "in": 22017,
+   "out": 292
+  },
+  {
+   "t": "2026-12-14T18:08:48Z",
+   "tag": "#330:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0050204,
+   "in": 36234,
+   "out": 2794
+  },
+  {
+   "t": "2026-12-14T18:10:19Z",
+   "tag": "#330:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.011958603734,
+   "in": 23968,
+   "out": 3658
+  },
+  {
+   "t": "2026-12-14T18:20:55Z",
+   "tag": "#331:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00261249,
+   "in": 17023,
+   "out": 799
+  },
+  {
+   "t": "2026-12-14T18:21:00Z",
+   "tag": "#331:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0035456,
+   "in": 30596,
+   "out": 972
+  },
+  {
+   "t": "2026-12-14T18:22:48Z",
+   "tag": "#331:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.011887238475,
+   "in": 19335,
+   "out": 4639
+  },
+  {
+   "t": "2026-12-14T18:27:31Z",
+   "tag": "#332:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.00125888,
+   "in": 5527,
+   "out": 1155
+  },
+  {
+   "t": "2026-12-14T18:28:25Z",
+   "tag": "#332:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash",
+   "cost": 0.010690037,
+   "in": 27459,
+   "out": 13184
+  },
+  {
+   "t": "2026-12-14T18:35:52Z",
+   "tag": "#332:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00359767,
+   "in": 25709,
+   "out": 511
+  },
+  {
+   "t": "2026-12-14T18:36:06Z",
+   "tag": "#332:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0054637,
+   "in": 40332,
+   "out": 2861
+  },
+  {
+   "t": "2026-12-14T18:37:24Z",
+   "tag": "#332:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.0282327001,
+   "in": 28063,
+   "out": 4441
+  }
+ ],
+ "sum_cost": 2.853398,
+ "key_delta": 2.949366
+}

@@ -1,0 +1,39 @@
+{
+ "issue": 321,
+ "outcome": "waiting for Claude",
+ "pr": 360,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/pairs.py:328\nerror: engine/src/guna_engine/analysis/pairs.py: patch does not apply\nerror: patch failed: engine/docs/exposures.md:17\nerror: engine/docs/exposures.md: patch does not apply\nerror: patch failed: engine/t"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "ed\")\nE               guna_engine.kinds.PayloadError: status is required\n\nengine/src/guna_engine/kinds.py:117: PayloadError\n=========================== short test summary info ============================\nFAILED engine/tests/test_exposures.py::test_typical_measure_span_gives_weighted_rows\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 590 passed in 9.36s\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/tests/test_exposures.py:294\nerror: engine/tests/test_exposures.py: patch does not apply\n\nby content: engine/tests/test_exposures.py: hunk not found:\n    report = exposures(store, T0, END).input_report\n    assert any(m.signal == \"stomach\" fo"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: warning: recount: unexpected line: 2.40.1\n\nerror: corrupt patch at line 147\n\nby content: engine/src/guna_engine/exposures.py: hunk not found:\n    if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):\n        missing.append(MissingInput(\"stomach"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] Span rows are never filtered for mode: spec says mode typical only, but _span_rows is called for all day_span days where basis==span; holds-mode spans yield bas; [blocker] DLR multiplies dose by row.weight in _gather, but the spec's own dlr change is applied in a way that only affects the sum; however _gather still uses rows from ; [blocker] Fade-fit exclusion is not implemented as specified: span food rows are not dropped from the item-use counts through exposures; instead _uses skips day_span food; [blocker] Pairs drop span rows and report span_no_time, but the unknown_hours arithmetic is claimed as 24 per span day while the test asserts 24*7 for a 7-day span even t; [major] test",
+  "judge": "reject: In engine/src/guna_engine/exposures.py, inside _span_rows, add a guard `if day.mode != 'typical': continue` immediately after `if day.basis != 'span': continue` to ensure only typical-mode spans generate exposure rows and missing reports."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 2.0938
+}

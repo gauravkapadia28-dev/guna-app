@@ -1,0 +1,72 @@
+{
+ "issue": 301,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "data/kinds/entry_kinds.json",
+  "data/schemas/entry_kinds.schema.json",
+  "engine/src/guna_engine/medicine.py",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/option_sets.py",
+  "engine/tests/test_medicine.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_option_sets.py",
+  "app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Form.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/medicine.py"
+ ],
+ "local_checks": "...\n................... [ 93%]\n........................................................................ [ 95%]\n........................................................................ [ 98%]\n...............................................................          [100%]\n3303 passed in 196.20s (0:03:16)\n",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/medicine.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_medicine.py",
+  "engine/tests/test_option_sets.py"
+ ],
+ "pr": 354,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "outcome": "merged",
+ "spend": 1.1167
+}

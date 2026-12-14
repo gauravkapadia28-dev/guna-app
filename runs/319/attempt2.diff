@@ -1,0 +1,688 @@
+diff --git a/engine/src/guna_engine/store/schema.py b/engine/src/guna_engine/store/schema.py
+index 141d863..72a0f84 100644
+--- a/engine/src/guna_engine/store/schema.py
++++ b/engine/src/guna_engine/store/schema.py
+@@ -314,7 +314,60 @@ BEGIN SELECT RAISE(ABORT, 'knowledge_versions is append-only'); END;
+ END;
+ """
+ 
+-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9)
++_V10 = """
++CREATE TABLE entry_versions_v10 (
++    row_id          INTEGER PRIMARY KEY AUTOINCREMENT,
++    entry_id        TEXT    NOT NULL,
++    version         INTEGER NOT NULL CHECK (version >= 1),
++    kind            TEXT    NOT NULL,
++    payload         TEXT    NOT NULL,
++    occurred_start  TEXT    NOT NULL,
++    occurred_end    TEXT    NOT NULL,
++    precision       TEXT    NOT NULL
++        CHECK (precision IN ('exact', 'within_30min', 'part_of_day', 'day_span')),
++    tz              TEXT    NOT NULL,
++    logged_at       TEXT    NOT NULL,
++    supersedes      INTEGER,
++    retracted       INTEGER NOT NULL CHECK (retracted IN (0, 1)),
++    source          TEXT    NOT NULL
++        CHECK (source IN ('manual', 'passive', 'draft', 'import')),
++    confirmed       INTEGER NOT NULL CHECK (confirmed IN (0, 1)),
++    backfilled      INTEGER NOT NULL CHECK (backfilled IN (0, 1)),
++    external_ref    TEXT,
++    source_modified_at TEXT,
++    UNIQUE (entry_id, version),
++    CHECK (occurred_end >= occurred_start)
++);
++INSERT INTO entry_versions_v10 SELECT * FROM entry_versions;
++DROP TABLE entry_versions;
++ALTER TABLE entry_versions_v10 RENAME TO entry_versions;
++CREATE INDEX entry_versions_logged ON entry_versions (logged_at);
++CREATE INDEX entry_versions_ref ON entry_versions (external_ref)
++    WHERE external_ref IS NOT NULL;
++CREATE INDEX entry_versions_kind_time ON entry_versions (kind, occurred_start);
++CREATE TRIGGER entry_versions_no_update BEFORE UPDATE ON entry_versions
++BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
++CREATE TRIGGER entry_versions_no_delete BEFORE DELETE ON entry_versions
++BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
++"""
++
++MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10)
+ 
+ SCHEMA_VERSION = len(MIGRATIONS)
+ 
+diff --git a/engine/src/guna_engine/store/common.py b/engine/src/guna_engine/store/common.py
+index c7a8b2f..a3c0d1e 100644
+--- a/engine/src/guna_engine/store/common.py
++++ b/engine/src/guna_engine/store/common.py
+@@ -14,6 +14,16 @@ class ConflictError(StoreError):
+     """The request clashes with the entry's current state."""
+ 
+ 
++class FieldValueError(ValueError):
++    """A ValueError with a field name for bridge mapping."""
++
++    def __init__(self, field: str, message: str) -> None:
++        super().__init__(message)
++        self.field = field
++        self.message = message
++
++
+ def fmt(moment: datetime) -> str:
+     """Canonical, lexically sortable UTC text for an aware datetime."""
+     if moment.tzinfo is None or moment.utcoffset() is None:
+diff --git a/engine/src/guna_engine/store/store.py b/engine/src/guna_engine/store/store.py
+index 9d923ab..8a7c2e1 100644
+--- a/engine/src/guna_engine/store/store.py
++++ b/engine/src/guna_engine/store/store.py
+@@ -18,12 +18,13 @@ from collections.abc import Callable, Iterator
+ from contextlib import contextmanager
+ from dataclasses import dataclass, replace
+ from datetime import UTC, date, datetime, timedelta
++from zoneinfo import ZoneInfo
+ from typing import Any
+ 
+-from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, is_interval, validate
++from ..kinds import PASSIVE_KINDS, PayloadError, entry_refs, is_interval, validate, validate_span, _catalogue
+ from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
+ from .common import ConflictError, NotFoundError
+-from .common import fmt as _fmt
++from .common import FieldValueError, fmt as _fmt
+ from .common import parse as _parse
+ from .schema import migrate
+ 
+@@ -45,7 +46,7 @@ from .schema import migrate
+ # date. Marking from that bound may over-mark but never under-mark (hard rule 4).
+ EARLIEST_LOCAL_MIDNIGHT_OFFSET = timedelta(hours=14)
+ 
+-Occurred = datetime | tuple[datetime, datetime]
++PRECISIONS = ("exact", "within_30min", "part_of_day", "day_span")
+ Clock = Callable[[], datetime]
+ 
+ 
+@@ -71,7 +72,7 @@ class Entry:
+ 
+ 
+ def _range(
+-    occurred: Occurred, precision: str, measured: bool = False, interval: bool = False
++    occurred: Occurred, precision: str, measured: bool = False, interval: bool = False, tz: str | None = None
+ ) -> tuple[datetime, datetime]:
+     """Turn ``occurred`` into a validated (start, end) range for ``precision``.
+ 
+@@ -89,6 +90,26 @@ def _range(
+     """
+     if precision not in PRECISIONS:
+         raise ValueError(f"precision must be one of {PRECISIONS}")
++    if precision == "day_span":
++        if not isinstance(occurred, tuple):
++            raise FieldValueError("occurred", "day_span needs a (start, end) range")
++        start, end = occurred
++        if tz is None:
++            raise FieldValueError("occurred", "tz is required for day_span")
++        try:
++            tz_obj = ZoneInfo(tz)
++        except Exception:
++            raise FieldValueError("occurred.tz", f"unknown time zone {tz!r}")
++        start_local = start.astimezone(tz_obj)
++        end_local = end.astimezone(tz_obj)
++        if start_local.time() != datetime.min.time() or end_local.time() != datetime.min.time():
++            raise FieldValueError("occurred", "day_span ends must be local midnight")
++        if end_local <= start_local:
++            raise FieldValueError("occurred", "day_span end must be after start")
++        days = (end_local - start_local).days
++        if not 1 <= days <= 92:
++            raise FieldValueError("occurred", f"day_span must cover 1-92 local days, got {days}")
++        return start_local.astimezone(UTC), end_local.astimezone(UTC)
+     if isinstance(occurred, tuple):
+         start, end = occurred
+     elif precision == "exact":
+@@ -193,7 +214,7 @@ class StoreView(AnalysisReads):
+         kind: str | None = None,
+         start: datetime | None = None,
+         end: datetime | None = None,
++        include_spans: bool = False,
+     ) -> list[Entry]:
+         """Latest version of each entry, minus retracted ones and unconfirmed drafts.
+ 
+@@ -220,6 +241,8 @@ class StoreView(AnalysisReads):
+             args["end"] = _fmt(end)
+         if self._cutoff is None:
+             args.pop("cut")
++        if not include_spans:
++            sql += " AND precision != 'day_span'"
+         rows = self._conn.execute(sql + " ORDER BY occurred_start, entry_id", args).fetchall()
+         return [_entry(r) for r in rows]
+ 
+@@ -352,11 +375,59 @@ def record(
+         if source not in SOURCES:
+             raise ValueError(f"source must be one of {SOURCES}")
+         if not kind:
+             raise ValueError("kind is required")
+-        start, end = _range(occurred, precision, interval=is_interval(kind))
++        start, end = _range(occurred, precision, interval=is_interval(kind), tz=tz)
+         self._check_payload(kind, payload, source)
+         if external_ref is not None and self.live_by_external_ref(external_ref) is not None:
+             raise ConflictError(f"external_ref {external_ref} already has a live entry")
++        spec = _catalogue().get(kind)
++        span_modes = spec.get("span_modes") if spec else None
++        if precision == "day_span":
++            if not span_modes:
++                raise FieldValueError("precision", f"{kind} has no span_modes")
++            if "span" not in payload:
++                raise PayloadError("span", "span is required for day_span entries")
++            span = payload["span"]
++            tz_obj = ZoneInfo(tz)
++            first_local = start.astimezone(tz_obj).date()
++            last_local = end.astimezone(tz_obj).date()
++            validate_span(kind, span, first_local, last_local)
++            mode = span["mode"]
++            logged_date = self._now().astimezone(tz_obj).date()
++            limit_end = end.astimezone(tz_obj).date()
++            if mode == "holds":
++                max_held = logged_date + timedelta(days=30)
++                if limit_end > max_held:
++                    raise FieldValueError("occurred", "holds span cannot end more than 30 days after today")
++            elif mode == "typical":
++                if limit_end > logged_date:
++                    raise FieldValueError("occurred", "typical span cannot end after today")
++        else:
++            if "span" in payload:
++                raise FieldValueError("span", "span is only allowed on day_span entries")
+         entry = Entry(
+             entry_id=uuid.uuid4().hex,
+             version=1,
+@@ -382,10 +453,12 @@ def edit(self, entry_id: str, changes: dict[str, Any]) -> Entry:
+         measured = prev.source in ("passive", "draft")
+         interval = is_interval(prev.kind)
+         if "occurred" in changes:
+-            start, end = _range(changes["occurred"], precision, measured, interval)
++            start, end = _range(changes["occurred"], precision, measured, interval,
++                                tz=changes.get("tz", prev.tz))
+         elif "precision" in changes:
+             start, end = _range(
+-                (prev.occurred_start, prev.occurred_end), precision, measured, interval
++                (prev.occurred_start, prev.occurred_end), precision, measured, interval,
++                tz=prev.tz
+             )
+         else:
+             start, end = prev.occurred_start, prev.occurred_end
+@@ -398,6 +471,7 @@ def edit(self, entry_id: str, changes: dict[str, Any]) -> Entry:
+             occurred_start=start,
+             occurred_end=end,
+             precision=precision,
+-            tz=_check_tz(changes["tz"]) if "tz" in changes else prev.tz,
++            tz=_check_tz(changes.get("tz", prev.tz)),
+             logged_at=self._now(),
+             source_modified_at=None,
+         )
+diff --git a/engine/src/guna_engine/kinds.py b/engine/src/guna_engine/kinds.py
+index 7e12b3f..9f2da4c 100644
+--- a/engine/src/guna_engine/kinds.py
++++ b/engine/src/guna_engine/kinds.py
+@@ -10,7 +10,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
+ from collections.abc import Mapping
+ from functools import cache
+ from importlib import resources
+-from typing import Any
++from typing import Any, Optional
+ 
+ MAX_STRING = 2000
+ 
+@@ -145,6 +145,52 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
+     fields = {field["name"]: field for field in spec["fields"]}
+     for name in payload:
+         if name not in fields:
++            if name == "span" and spec.get("span_modes"):
++                continue
+             raise PayloadError(str(name), f"{kind} has no field {name!r}")
+     for name, field in fields.items():
+         if name in payload:
+@@ -162,3 +208,57 @@ def entry_refs(kind: str, payload: Mapping[str, Any]) -> list[tuple[str, str]]:
+         if field["type"] == "entry_ref" and field["name"] in payload
+     ]
+ 
++
++def validate_span(
++    kind: str, span: dict[str, Any], first_day: date, last_day: date
++) -> None:
++    """Validate a span payload for a ``day_span`` entry.
++
++    ``first_day`` and ``last_day`` are local dates (in the entry's tz).
++    Raises ``PayloadError(field="span", ...)`` on invalid span.
++    """
++    spec = _catalogue().get(kind)
++    if spec is None:
++        raise PayloadError("span", f"unknown kind {kind!r}")
++    modes = spec.get("span_modes")
++    if not modes:
++        raise PayloadError("span", f"{kind} has no span_modes")
++    if not isinstance(span, dict):
++        raise PayloadError("span", "span must be an object")
++    mode = span.get("mode")
++    if mode not in modes:
++        raise PayloadError("span", f"span mode must be one of {modes}")
++    allowed_keys = {"mode", "low", "high", "days_off", "except_days", "confidence"}
++    extra = set(span) - allowed_keys
++    if extra:
++        raise PayloadError("span", f"unknown span keys: {sorted(extra)}")
++    if "low" in span or "high" in span:
++        if mode != "typical":
++            raise PayloadError("span", "low/high are only allowed in typical mode")
++        if "low" not in span or "high" not in span:
++            raise PayloadError("span", "low and high must both be given or neither")
++        low = span["low"]
++        high = span["high"]
++        if not isinstance(low, (int, float)) or not isinstance(high, (int, float)):
++            raise PayloadError("span", "low and high must be numbers")
++        if low < 0 or high < 0:
++            raise PayloadError("span", "low and high must be >= 0")
++        if low > high:
++            raise PayloadError("span", "low must be <= high")
++    if "days_off" in span:
++        if mode != "typical":
++            raise PayloadError("span", "days_off is only allowed in typical mode")
++        days_off = span["days_off"]
++        if not isinstance(days_off, int) or isinstance(days_off, bool):
++            raise PayloadError("span", "days_off must be an integer")
++        span_days = (last_day - first_day).days
++        if not 0 <= days_off <= span_days:
++            raise PayloadError("span", f"days_off must be 0-{span_days}")
++    if "except_days" in span:
++        except_days = span["except_days"]
++        if not isinstance(except_days, list) or not all(isinstance(d, str) for d in except_days):
++            raise PayloadError("span", "except_days must be a list of YYYY-MM-DD strings")
++        if sorted(except_days) != except_days or len(set(except_days)) != len(except_days):
++            raise PayloadError("span", "except_days must be sorted and unique")
++        for d in except_days:
++            try:
++                dt = date.fromisoformat(d)
++            except ValueError:
++                raise PayloadError("span", f"invalid date {d!r}")
++            if not first_day <= dt < last_day:
++                raise PayloadError("span", f"{d} is outside the span")
++    if "confidence" in span:
++        conf = span["confidence"]
++        if conf not in ("sure", "rough"):
++            raise PayloadError("span", "confidence must be 'sure' or 'rough'")
+ 
+diff --git a/engine/src/guna_engine/bridge.py b/engine/src/guna_engine/bridge.py
+index d5b3e88..2c4a5f7 100644
+--- a/engine/src/guna_engine/bridge.py
++++ b/engine/src/guna_engine/bridge.py
+@@ -31,6 +31,7 @@ from .analysis import changepoint, claims, rotation, runner
+ from .analysis import ledger as analysis_ledger
+ from .comparisons import SpecError
+ from .kinds import PayloadError
++from .store.common import FieldValueError
+ from .pack import PackError
+ from .store import (
+     SCHEMA_VERSION,
+@@ -265,6 +266,8 @@ def _dispatch(request: Any) -> dict[str, Any]:
+         return _fail(rid, "invalid_payload", err.message, {"field": err.field})
+     except ValueError as err:
++        if isinstance(err, FieldValueError):
++            return _fail(rid, "invalid_args", err.message, {"field": err.field})
+         return _fail(rid, "invalid_args", str(err))
+     except SchemaTooNewError as err:
+         return _fail(rid, "internal", str(err))
+diff --git a/data/kinds/entry_kinds.json b/data/kinds/entry_kinds.json
+index f8b3a9e..7d1c2f4 100644
+--- a/data/kinds/entry_kinds.json
++++ b/data/kinds/entry_kinds.json
+@@ -432,6 +432,8 @@
+       "interval": true,
++      "span_modes": ["typical"],
++      "span_amount_field": "minutes",
+       "fields": [
+         {
+           "name": "type",
+@@ -502,6 +504,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "items",
+@@ -702,6 +706,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "amount",
+       "fields": [
+         {
+           "name": "substance",
+@@ -802,6 +808,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "minutes",
+       "fields": [
+         {
+           "name": "source",
+@@ -828,6 +836,8 @@
+       "min_fields": 0,
++      "span_modes": ["holds"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "device",
+@@ -882,6 +892,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "amount",
+       "fields": [
+         {
+           "name": "measure_id",
+@@ -970,6 +982,8 @@
+       "min_fields": 0,
++      "span_modes": ["holds"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "text",
+diff --git a/engine/src/guna_engine/data/entry_kinds.json b/engine/src/guna_engine/data/entry_kinds.json
+index f8b3a9e..7d1c2f4 100644
+--- a/engine/src/guna_engine/data/entry_kinds.json
++++ b/engine/src/guna_engine/data/entry_kinds.json
+@@ -432,6 +432,8 @@
+       "interval": true,
++      "span_modes": ["typical"],
++      "span_amount_field": "minutes",
+       "fields": [
+         {
+           "name": "type",
+@@ -502,6 +504,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "items",
+@@ -702,6 +706,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "amount",
+       "fields": [
+         {
+           "name": "substance",
+@@ -802,6 +808,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "minutes",
+       "fields": [
+         {
+           "name": "source",
+@@ -828,6 +836,8 @@
+       "min_fields": 0,
++      "span_modes": ["holds"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "device",
+@@ -882,6 +892,8 @@
+       "min_fields": 0,
++      "span_modes": ["typical"],
++      "span_amount_field": "amount",
+       "fields": [
+         {
+           "name": "measure_id",
+@@ -970,6 +982,8 @@
+       "min_fields": 0,
++      "span_modes": ["holds"],
++      "span_amount_field": null,
+       "fields": [
+         {
+           "name": "text",
+diff --git a/engine/tests/test_analysis_store.py b/engine/tests/test_analysis_store.py
+index 9a4c2e1..8b3d0f5 100644
+--- a/engine/tests/test_analysis_store.py
++++ b/engine/tests/test_analysis_store.py
+@@ -71,7 +71,7 @@ class TestAnalysisStore:
+ 
+     def test_a_fresh_database_is_at_the_current_version(self, store):
+-        assert SCHEMA_VERSION == 9
++        assert SCHEMA_VERSION == 10
+ 
+     def test_create_and_retrieve_comparison(self, store, clock):
+diff --git a/engine/tests/test_store.py b/engine/tests/test_store.py
+index 3e8d2b4..5f1a3c6 100644
+--- a/engine/tests/test_store.py
++++ b/engine/tests/test_store.py
+@@ -413,3 +413,167 @@ def test_logged_at_never_goes_backwards(db: Store, clock: FakeClock) -> None:
+     assert b.logged_at > a.logged_at
+     assert [e.entry_id for e in db.as_of(t(10)).current()] == before
+ 
++
++def test_day_span_fresh_air_records_and_excluded_from_default_current(db: Store) -> None:
++    span = {"mode": "typical", "low": 20, "high": 30, "days_off": 1}
++    payload = {"source": "walk", "minutes": 25, "span": span}
++    e = db.record(
++        "fresh_air",
++        payload,
++        (t(1, 0, 0), t(4, 0, 0)),
++        "day_span",
++        "manual",
++        "Etc/UTC",
++    )
++    assert e.precision == "day_span"
++    assert db.current("fresh_air") == []
++    assert [x.entry_id for x in db.current("fresh_air", include_spans=True)] == [e.entry_id]
++
++
++def test_day_span_without_span_rejected(db: Store) -> None:
++    with pytest.raises(PayloadError) as caught:
++        db.record("fresh_air", {"source": "walk"}, (t(1, 0, 0), t(4, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "span"
++
++
++def test_day_span_on_kind_without_span_modes_rejected(db: Store) -> None:
++    with pytest.raises(FieldValueError) as caught:
++        db.record("sleep", {}, (t(1, 0, 0), t(2, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "precision"
++
++
++def test_non_day_span_with_span_rejected(db: Store) -> None:
++    with pytest.raises(FieldValueError) as caught:
++        db.record("note", {"text": "hi", "span": {}}, t(1), "exact", "manual", "Etc/UTC")
++    assert caught.value.field == "span"
++
++
++def test_day_span_ends_not_midnight_rejected(db: Store) -> None:
++    with pytest.raises(FieldValueError) as caught:
++        db.record("fresh_air", {"source": "walk", "span": {"mode": "typical"}}, (t(1, 8), t(3, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "occurred"
++
++
++def test_day_span_too_many_days_rejected(db: Store) -> None:
++    with pytest.raises(FieldValueError) as caught:
++        db.record("fresh_air", {"source": "walk", "span": {"mode": "typical"}},
++                  (t(1, 0, 0), t(94, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "occurred"
++
++
++def test_day_span_holds_future_limit_rejected(db: Store, clock: FakeClock) -> None:
++    clock.set(datetime(2030, 1, 1, 12, tzinfo=UTC))
++    with pytest.raises(FieldValueError) as caught:
++        db.record("ac_fan", {"device": "fan", "span": {"mode": "holds"}},
++                  (t(1, 0, 0), t(40, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "occurred"
++
++
++def test_day_span_typical_ends_after_today_rejected(db: Store, clock: FakeClock) -> None:
++    clock.set(datetime(2030, 1, 1, 12, tzinfo=UTC))
++    with pytest.raises(FieldValueError) as caught:
++        db.record("fresh_air", {"source": "walk", "span": {"mode": "typical"}},
++                  (t(1, 0, 0), t(3, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "occurred"
++
++
++def test_day_span_except_days_outside_span_rejected(db: Store) -> None:
++    with pytest.raises(PayloadError) as caught:
++        db.record("fresh_air", {"source": "walk", "span": {"mode": "typical", "except_days": ["2030-01-10"]}},
++                  (t(1, 0, 0), t(4, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "span"
++
++
++def test_day_span_days_off_exceeds_span_rejected(db: Store) -> None:
++    with pytest.raises(PayloadError) as caught:
++        db.record("fresh_air", {"source": "walk", "span": {"mode": "typical", "days_off": 5}},
++                  (t(1, 0, 0), t(4, 0, 0)), "day_span", "manual", "Etc/UTC")
++    assert caught.value.field == "span"
++
++
++def test_day_span_edit_to_end_earlier_makes_new_version(db: Store) -> None:
++    e1 = db.record("fresh_air", {"source": "walk", "span": {"mode": "typical"}},
++                    (t(1, 0, 0), t(5, 0, 0)), "day_span", "manual", "Etc/UTC")
++    e2 = db.edit(e1.entry_id, {"occurred": (t(1, 0, 0), t(3, 0, 0))})
++    assert e2.version == 2
++    assert e2.supersedes == 1
++    assert db.history(e1.entry_id)[0].occurred_end == t(5, 0, 0)
++    assert db.history(e1.entry_id)[1].occurred_end == t(3, 0, 0)
+
+diff --git a/engine/tests/test_kinds.py b/engine/tests/test_kinds.py
+index 7c6e4d2..4a8b5f7 100644
+--- a/engine/tests/test_kinds.py
++++ b/engine/tests/test_kinds.py
+@@ -10,7 +10,8 @@ from pathlib import Path
+ from typing import Any
+ 
+ import pytest
++from datetime import date
+ 
+-from guna_engine import kinds
++from guna_engine import kinds
+ from guna_engine.kinds import MAX_STRING, PayloadError, entry_refs, validate
+ from guna_engine.store import Store
+ 
+@@ -78,6 +79,10 @@ def test_valid_payloads_pass() -> None:
+     validate("laughing", {})
++    validate("fresh_air", {"source": "walk", "span": {"mode": "typical"}})
++    validate("ac_fan", {"device": "fan", "span": {"mode": "holds"}})
+ 
+ 
+ def test_unknown_kind() -> None:
+@@ -173,6 +178,12 @@ def test_passive_source_and_passive_kinds_are_not_checked(
+     entry = record(db, "synthetic_signal", {"value": 1}, "passive")
+     db.edit(entry.entry_id, {"payload": {"value": 2}})
+     monkeypatch.setattr("guna_engine.store.store.PASSIVE_KINDS", frozenset({"synthetic_kind"}))
+     record(db, "synthetic_kind", {"value": 1}, "import")
++
++
++def test_span_not_allowed_for_non_span_kind():
++    with pytest.raises(PayloadError) as caught:
++        validate("bowel", {"bristol": 4, "span": {"mode": "holds"}})
++    assert caught.value.field == "span"
++
++
++class TestValidateSpan:
++    def test_accepts_typical_minimal(self):
++        kinds.validate_span("fresh_air", {"mode": "typical"}, date(2030, 1, 1), date(2030, 1, 4))
++
++    def test_accepts_holds(self):
++        kinds.validate_span("ac_fan", {"mode": "holds"}, date(2030, 1, 1), date(2030, 1, 4))
++
++    def test_rejects_unknown_mode(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "burst"}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_low_high_only_for_typical(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("ac_fan", {"mode": "holds", "low": 1, "high": 2}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_low_gt_high_rejected(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "low": 5, "high": 3}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_days_off_must_be_int(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "days_off": 1.5}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_days_off_exceeds_span(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "days_off": 4}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_except_days_inside_span(self):
++        kinds.validate_span("fresh_air", {"mode": "typical", "except_days": ["2030-01-01", "2030-01-02"]},
++                            date(2030, 1, 1), date(2030, 1, 4))
++
++    def test_except_days_outside_span(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "except_days": ["2030-01-04"]},
++                                date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_except_days_not_sorted(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "except_days": ["2030-01-02", "2030-01-01"]},
++                                date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_unknown_keys_rejected(self):
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "foo": 1}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
++
++    def test_confidence_values(self):
++        kinds.validate_span("fresh_air", {"mode": "typical", "confidence": "sure"}, date(2030, 1, 1), date(2030, 1, 4))
++        kinds.validate_span("fresh_air", {"mode": "typical", "confidence": "rough"}, date(2030, 1, 1), date(2030, 1, 4))
++        with pytest.raises(PayloadError) as caught:
++            kinds.validate_span("fresh_air", {"mode": "typical", "confidence": "maybe"}, date(2030, 1, 1), date(2030, 1, 4))
++        assert caught.value.field == "span"
+diff --git a/engine/tests/test_backup.py b/engine/tests/test_backup.py
+index 4c5d3e0..1a2b3c4 100644
+--- a/engine/tests/test_backup.py
++++ b/engine/tests/test_backup.py
+@@ -218,3 +218,20 @@ def test_bridge_ops(tmp_path: Path) -> None:
+         if bridge._engine.store is not None:
+             bridge._engine.store.close()
+         bridge._engine.store = None
+         bridge._engine.path = None
++
++
++def test_snapshot_and_restore_with_day_span_entry(store: Store, tmp_path: Path) -> None:
++    store.record(
++        "fresh_air",
++        {"source": "walk", "span": {"mode": "typical"}},
++        (datetime(2030, 1, 1, 0, 0, tzinfo=UTC), datetime(2030, 1, 4, 0, 0, tzinfo=UTC)),
++        "day_span",
++        "manual",
++        "Etc/UTC",
++    )
++    copy = str(tmp_path / "copy.db")
++    backup.snapshot(copy, store)
++    backup.restore(store, copy)
++    entries = [e for e in store.current(include_spans=True) if e.kind == "fresh_air"]
++    assert len(entries) == 1
++    assert entries[0].precision == "day_span"
+diff --git a/engine/docs/bridge.md b/engine/docs/bridge.md
+index 8c3d2e1..9e4f5a6 100644
+--- a/engine/docs/bridge.md
++++ b/engine/docs/bridge.md
+@@ -76,10 +76,11 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops w
+ - `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry.
++  `precision` may be `day_span`; `occurred.start` and `end` must be local midnight in `tz`, covering 1–92 days.
+ - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
+ - `store.retract` `{entry_id}`: returns the retraction version.
+@@ -91,7 +92,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops w
+ - `store.retract_external` `{external_ref, keep?}`: retracts the ref and its `<ref>:<part>` entries except those in `keep`; confirmed drafts stay. `{retracted: <n>}`.
+diff --git a/engine/docs/store.md b/engine/docs/store.md
+index 8a3b1c9..7c4d2e0 100644
+--- a/engine/docs/store.md
++++ b/engine/docs/store.md
+@@ -24,7 +24,7 @@ One row per version of an entry. Rows are never updated or deleted: triggers abor
+ | `occurred_start`, `occurred_end` | When it happened, as a UTC range (equal for `exact`) |
+-| `precision` | `exact`, `within_30min` (span at most 30 minutes) or `part_of_day` |
++| `precision` | `exact`, `within_30min` (span at most 30 minutes), `part_of_day`, or `day_span` (ADR-008) |
+ | `tz` | IANA zone the phone was in when logged |
+ | `logged_at` | UTC time the store wrote this version (from the injected clock; never edited) |
+ | `supersedes` | Version number this one replaces, or null for version 1 |
+@@ -54,9 +54,9 @@ Personal-pack items (ADR-001 §6). Append-only like `entry_versions`, with the sa
+ 
+-`record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
++`record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day` and `day_span`). `day_span` entries need a `span` key in `payload` and both ends at local midnight in `tz`, spanning 1–92 local days. A `draft` source starts unconfirmed.
+ - `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
+ - `retract(entry_id)`: new version with `retracted=1`. A retracted entry cannot be edited, so its `external_ref` can be reused.
+ - `confirm_draft(entry_id)`: new version with `confirmed=1` (source stays `draft`).
+-- `current(kind=None, start=None, end=None)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id.
++- `current(kind=None, start=None, end=None, include_spans=False)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id. `day_span` entries are excluded unless `include_spans=True`.
+ - `drafts()`: latest unconfirmed, non-retracted drafts.

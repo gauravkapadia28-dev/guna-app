@@ -1,0 +1,77 @@
+{
+ "issue": 329,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n...........................................                              [100%]\n3571 passed in 232.92s (0:03:52)\n",
+ "pr": 394,
+ "changed": [
+  "engine/docs/bridge.md",
+  "engine/docs/sleep_bouts.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/sleep_bouts.py",
+  "engine/tests/test_sleep_night.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/sleep_bouts.py",
+     "problem": "In _agreement, overlap_share divides by (minutes_a + minutes_b - both). When both sources have only zero-length bouts (possible with unlock-only phone bouts at margin_minutes=0, or zero-length entered bouts), the denominator is 0 and the call raises ZeroDivisionError. The bridge turns that into an internal error instead of a result. Guard the zero-union case and add a test."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/sleep_bouts.py",
+     "problem": "_bouts_json zips the raw payload wake_bouts with _bouts_of, which silently drops unparseable items. If any item is skipped, the JSON list and the parsed bouts fall out of step. Build both from the same parsed list."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/bridge.py",
+     "problem": "The heartbeat window pads the entry by a fixed 1 hour, but phone_bouts' collector check looks back HEARTBEAT_SPAN before the start. If HEARTBEAT_SPAN is longer than 1 hour, the no_events decision can miss heartbeats. Pad by at least HEARTBEAT_SPAN."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_sleep_night.py",
+     "problem": "No test covers merge_minutes or margin_minutes being passed through to phone_bouts, or the default-value path. The zero-length-bout case is also untested."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "ZeroDivisionError in _agreement when both sources have zero-length bouts (denominator zero).",
+    "_bouts_json may misalign parsed bouts and payload entries when invalid timestamps cause skipping.",
+    "Heartbeat fetch pad of 1 hour may be smaller than HEARTBEAT_SPAN, causing missed heartbeats for no_events detection.",
+    "Missing tests for default merge_minutes/margin_minutes and zero-length bout edge case."
+   ],
+   "required_fixes": [
+    "In _agreement, guard against zero total minutes (if minutes_a + minutes_b - both == 0) by setting overlap_share = 0.0 and adjusting disagree logic accordingly. Add a test with zero-length bouts.",
+    "Rewrite _bouts_json to produce output solely from _bouts_of (or a single parsed list) and use entries' 'from' field directly from the same parsed data, avoiding zip with raw payload.",
+    "In bridge._sleep_night, pad the heartbeat window by max(HEARTBEAT_SPAN, timedelta(hours=1)) to ensure phone_bouts can access enough heartbeats for collector check.",
+    "Add tests for default merge_minutes/margin_minutes being used, passing of non-default values to phone_bouts, and the zero-length bouts scenario."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] In _agreement, overlap_share divides by (minutes_a + minutes_b - both). When both sources have only zero-length bouts (possible with unlock-only phone bouts at ",
+  "judge": "reject: In _agreement, guard against zero total minutes (if minutes_a + minutes_b - both == 0) by setting overlap_share = 0.0 and adjusting disagree logic accordingly. Add a test with zero-length bouts. | Rewrite _bouts_json to produce output solely from _bouts_of (or a single parsed list) and use entries' 'from' field directly from the same parsed data, avoiding zip with raw payload. | In bridge._sleep_night, pad the heartbeat window by max(HEARTBEAT_SPAN, timedelta(hours=1)) to ensure phone_bouts can access enough heartbeats for collector check. | Add tests for default merge_minutes/margin_minutes being used, passing of non-default values to phone_bouts, and the zero-length bouts scenario."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.8685
+}

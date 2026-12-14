@@ -1,0 +1,18 @@
+--- a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+@@ -252,9 +252,10 @@
+                     Screen.ComparisonSetup -> ComparisonSetupScreen(
+                         model = viewModel(
+                             viewModelStoreOwner = top,
+                             factory = viewModelFactory {
+                                 initializer {
+-                                    ComparisonSetupViewModel(app.engine) {
+-                                        app.startup.await() is StartupState.Ready
+-                                    }
++                                    ComparisonSetupViewModel(
++                                        app.engine,
++                                        ready = { app.startup.await() is StartupState.Ready },
++                                    )
+                                 }
+                             },
+                         ),

@@ -1,0 +1,67 @@
+[
+ {
+  "path": "engine/src/guna_engine/night_hr.py",
+  "search": "from them. The lowest heart rate of the night is a standard resting-heart-rate proxy, so\nthis reading derives one from the ``heart_rate`` buckets that fall inside a confirmed\nsleep. It is a derived signal for later estimation; nothing consumes it yet.",
+  "replace": "from them. The lowest heart rate of the night is a standard resting-heart-rate proxy, so\nthis reading derives one from the ``heart_rate`` buckets tagged ``asleep`` inside a\nconfirmed sleep (ADR-009 \u00a75), leaving out the wake bouts inside it. It is a derived signal\nfor later estimation; nothing consumes it yet."
+ },
+ {
+  "path": "engine/src/guna_engine/night_hr.py",
+  "search": "from .coverage import InputReport, MissingInput, UsedInput\nfrom .store.store import Entry, StoreView\n\nSLEEP_KIND = \"sleep\"",
+  "replace": "from .coverage import InputReport, MissingInput, UsedInput\nfrom .hr_tags import ASLEEP, HrTags, hr_tags\nfrom .kinds import parse_utc\nfrom .store.store import Entry, StoreView\n\nSLEEP_KIND = \"sleep\""
+ },
+ {
+  "path": "engine/src/guna_engine/night_hr.py",
+  "search": "def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:\n    inside = _inside(buckets, sleep)\n    values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]\n    length = (sleep.occurred_end - sleep.occurred_start).total_seconds()\n    covered = min(1.0, len(inside) * BUCKET_MIN * 60 / length) if length > 0 else 0.0\n    if covered < MIN_COVERED or not values:",
+  "replace": "def _z(moment: datetime) -> str:\n    \"\"\"``moment`` as the UTC ISO string ``hr_tags`` uses to name a bucket.\"\"\"\n    return moment.astimezone(UTC).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n\ndef _asleep_buckets(buckets: list[Entry], tags: HrTags) -> list[Entry]:\n    \"\"\"The buckets ``hr_tags`` tagged ``asleep`` (ADR-009 \u00a75).\"\"\"\n    asleep = {(tag.start, tag.end) for tag in tags.tags if tag.tag == ASLEEP}\n    return [b for b in buckets if (_z(b.occurred_start), _z(b.occurred_end)) in asleep]\n\n\ndef _wake_minutes(sleep: Entry) -> float:\n    \"\"\"The confirmed ``wake_bouts`` of ``sleep`` in minutes, skipping unreadable items.\"\"\"\n    total = timedelta()\n    for item in sleep.payload.get(\"wake_bouts\") or []:\n        start, end = parse_utc(item.get(\"start\")), parse_utc(item.get(\"end\"))\n        if start is not None and end is not None:\n            total += end - start\n    return total.total_seconds() / 60\n\n\ndef _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:\n    inside = _inside(buckets, sleep)\n    values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]\n    length = (sleep.occurred_end - sleep.occurred_start).total_seconds() / 60\n    asleep = length - _wake_minutes(sleep)\n    covered = min(1.0, len(inside) * BUCKET_MIN / asleep) if asleep > 0 else 0.0\n    if covered < MIN_COVERED or not values:"
+ },
+ {
+  "path": "engine/src/guna_engine/night_hr.py",
+  "search": "    Per local day the main sleep is the longest sleep ending that day; a nap is ignored.\n    A night's ``bpm_low`` and ``bpm_mean`` come from the ``heart_rate`` buckets whose whole\n    interval lies inside that sleep, and are ``null`` when those buckets cover under half\n    of it. No sleep, or no heart rate inside it, reads as unknown, never zero (ADR-003).",
+  "replace": "    Per local day the main sleep is the longest sleep ending that day; a nap is ignored.\n    A night's ``bpm_low`` and ``bpm_mean`` come from the ``heart_rate`` buckets tagged\n    ``asleep`` inside that sleep (ADR-009 \u00a75), so buckets overlapping a wake bout are left\n    out, and are ``null`` when those buckets cover under half of the sleep that is not a\n    confirmed wake bout. No sleep, or no such heart rate, reads as unknown, never zero."
+ },
+ {
+  "path": "engine/src/guna_engine/night_hr.py",
+  "search": "    mains = _main_sleeps(sleeps, zone, set(window))\n    buckets = list(view.current(HEART_RATE_KIND, start - _DAY, now))\n\n    nights = [_night(mains[day], day, buckets) for day in window if day in mains]",
+  "replace": "    mains = _main_sleeps(sleeps, zone, set(window))\n    buckets = list(view.current(HEART_RATE_KIND, start - _DAY, now))\n    asleep = _asleep_buckets(buckets, hr_tags(view, start - _DAY, now))\n\n    nights = [_night(mains[day], day, asleep) for day in window if day in mains]"
+ },
+ {
+  "path": "engine/tests/test_night_hr.py",
+  "search": "BUCKET = timedelta(minutes=15)\n\n\n@pytest.fixture\ndef store() -> Iterator[Store]:",
+  "replace": "BUCKET = timedelta(minutes=15)\n\n\ndef _z(moment: datetime) -> str:\n    return moment.strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n\n@pytest.fixture\ndef store() -> Iterator[Store]:"
+ },
+ {
+  "path": "engine/tests/test_night_hr.py",
+  "search": "def sleep(store: Store, start: datetime, end: datetime):\n    return store.record(\"sleep\", {}, (start, end), \"exact\", \"manual\", \"UTC\")",
+  "replace": "def sleep(store: Store, start: datetime, end: datetime, bouts=None):\n    payload: dict = {}\n    if bouts is not None:\n        payload[\"wake_bouts\"] = [\n            {\"start\": _z(a), \"end\": _z(b), \"from\": \"manual\"} for a, b in bouts\n        ]\n    return store.record(\"sleep\", payload, (start, end), \"exact\", \"manual\", \"UTC\")"
+ },
+ {
+  "path": "engine/tests/test_night_hr.py",
+  "search": "    assert reading.input_report.basis == \"data\"\n\n\ndef test_thin_coverage_gives_null_values(store):",
+  "replace": "    assert reading.input_report.basis == \"data\"\n\n\ndef test_a_wake_bout_drops_the_buckets_it_overlaps(store):\n    # A bout 03:10-03:18 overlaps the buckets 03:00-03:15 and 03:15-03:30.\n    bout = (datetime(2020, 3, 20, 3, 10, tzinfo=UTC), datetime(2020, 3, 20, 3, 18, tzinfo=UTC))\n    sleep(store, NIGHT_START, NIGHT_END, bouts=[bout])\n    bpms = [60] * 32\n    bpms[16] = 40  # 03:00-03:15: overlaps the bout, so awake in sleep\n    bpms[17] = 40  # 03:15-03:30: overlaps the bout, so awake in sleep\n    hr(store, NIGHT_START, bpms)\n    night = night_heart_rate(store, NOW).nights[0]\n    assert night.bpm_low == 60\n    assert night.bpm_mean == 60\n    assert night.covered == pytest.approx(30 * 15 / (480 - 8))\n\n\ndef test_thin_coverage_gives_null_values(store):"
+ },
+ {
+  "path": "engine/docs/night_hr.md",
+  "search": "`night_heart_rate(view, now, days=14)` (bridge op `state.night_hr`) reads a nightly heart\nrate from the heart-rate buckets that fall inside a confirmed sleep, over the last `days`\nlocal days (3 to 60), ending today.",
+  "replace": "`night_heart_rate(view, now, days=14)` (bridge op `state.night_hr`) reads a nightly heart\nrate from the heart-rate buckets tagged `asleep` inside a confirmed sleep, over the last\n`days` local days (3 to 60), ending today."
+ },
+ {
+  "path": "engine/docs/night_hr.md",
+  "search": "Per local day, the main sleep is the longest sleep ending that day; a nap is ignored. The\nheart-rate buckets for a night are those whose whole interval lies inside that main sleep;\na bucket that only partly overlaps is left out.",
+  "replace": "Per local day, the main sleep is the longest sleep ending that day; a nap is ignored. The\nheart-rate buckets for a night are those `hr_tags` tagged `asleep` inside that main sleep\n([ADR-009 \u00a75](../../docs/adr/009-wake-bouts-and-sleep-sources.md)): a bucket that overlaps a\nconfirmed `wake_bouts` item is `awake_in_sleep` and is left out, and a bucket that only\npartly overlaps the sleep is untagged and left out too."
+ },
+ {
+  "path": "engine/docs/night_hr.md",
+  "search": "- `bpm_low`: the lowest `bpm_avg` among the night's buckets.\n- `bpm_mean`: the mean of their `bpm_avg`.\n- `covered`: `(bucket count x 15 min) / sleep length`, capped at 1.",
+  "replace": "- `bpm_low`: the lowest `bpm_avg` among the night's asleep buckets.\n- `bpm_mean`: the mean of their `bpm_avg`.\n- `covered`: `(asleep bucket count x 15 min) / (sleep length - confirmed wake-bout\n  minutes)`, capped at 1."
+ },
+ {
+  "path": "engine/docs/hr_tags.md",
+  "search": "`state.night_hr` keeps its own rule (whole buckets inside the main sleep) until a follow-up\nissue switches it to `asleep` buckets (ADR-009 \u00a75).",
+  "replace": "`state.night_hr` reads only the `asleep` buckets inside the main sleep (ADR-009 \u00a75), with\n`covered` measured against the sleep length minus its confirmed wake bouts."
+ },
+ {
+  "path": "docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "search": "`state.night_hr` (#288) keeps its own rule (whole buckets inside the main sleep). A follow-up issue switches it to `asleep` buckets once this lands, and its docs say so.",
+  "replace": "`state.night_hr` (#288) reads only the `asleep` buckets inside the main sleep (#332), with `covered` measured against the sleep length minus its confirmed wake bouts."
+ }
+]

@@ -1,0 +1,170 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -5,8 +5,14 @@
+     <!-- Hard rule 1: no INTERNET permission, and none may be added. -->
+ 
+     <!-- No foreground service (ADR-004 section 5): drop the permission WorkManager declares. -->
+     <uses-permission
+         android:name="android.permission.FOREGROUND_SERVICE"
+         tools:node="remove" />
+ 
++    <!-- Hard rule 1 (issue #314): drop the network-state permission WorkManager declares.
++         No work request uses a network constraint. -->
++    <uses-permission
++        android:name="android.permission.ACCESS_NETWORK_STATE"
++        tools:node="remove" />
++
+     <!-- Health Connect: read-only, each one optional (issues #34 and #26). -->
+     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+     <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+     <uses-permission android:name="android.permission.health.READ_STEPS" />
+     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+     <uses-permission android:name="android.permission.health.READ_SEXUAL_ACTIVITY" />
+     <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
+     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+ 
+     <!-- Phone signals: each one optional (issue #27). Counts and minutes only, never content. -->
+     <uses-permission
+         android:name="android.permission.PACKAGE_USAGE_STATS"
+         tools:ignore="ProtectedPermissions" />
+     <uses-permission android:name="android.permission.READ_CALENDAR" />
+     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+ 
+     <queries>
+         <!-- So an app's category can be read for the app-use totals. -->
+         <intent>
+             <action android:name="android.intent.action.MAIN" />
+             <category android:name="android.intent.category.LAUNCHER" />
+         </intent>
+         <package android:name="com.google.android.apps.healthdata" />
+     </queries>
+ 
+     <application
+         android:name=".GunaApp"
+         android:allowBackup="false"
+         android:dataExtractionRules="@xml/data_extraction_rules"
+         android:fullBackupContent="@xml/backup_rules"
+         android:label="Guna"
+         android:supportsRtl="true"
+         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+         <activity
+             android:name=".MainActivity"
+             android:exported="true">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter>
+             <!-- Health Connect asks for this when the person taps "privacy policy" in the permission dialog. -->
+             <intent-filter>
+                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+             </intent-filter>
+         </activity>
+ 
+         <!-- Android 14: Health Connect opens this to show how the app uses the permissions. -->
+         <activity-alias
+             android:name="ViewPermissionUsageActivity"
+             android:exported="true"
+             android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+             android:targetActivity=".MainActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+             </intent-filter>
+         </activity-alias>
+     </application>
+ 
+ </manifest>
+
+diff --git a/app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt b/app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt
+--- a/app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt
+@@ -10,10 +10,20 @@
+     // Unit tests run from the app folder.
+     private val manifest = File("src/main/AndroidManifest.xml").readText()
+ 
++    /** Every `<uses-permission ...>` declaration, including the multi-line ones. */
++    private val declarations: List<String> =
++        Regex("<uses-permission[^>]*>").findAll(manifest).map { it.value }.toList()
++
+     @Test
+     fun noInternetPermission() {
+-        assertFalse("android.permission.INTERNET" in manifest)
++        assertOnlyRemovals("android.permission.INTERNET")
++    }
++
++    @Test
++    fun noAccessNetworkStatePermission() {
++        // WorkManager's manifest declares it; the only mention allowed is a removal (issue #314).
++        assertOnlyRemovals("android.permission.ACCESS_NETWORK_STATE")
+     }
+ 
+     @Test
+     fun androidBackupStaysOff() {
+@@ -24,10 +34,20 @@
+     @Test
+     fun noForegroundServicePermission() {
+         // ADR-004 section 5: background analysis runs as WorkManager jobs, never a foreground
+         // service. The only mention allowed is the line that removes WorkManager's declaration.
+-        val declarations = Regex("<uses-permission[^>]*>").findAll(manifest).map { it.value }
+-        val foreground = declarations.filter { "FOREGROUND_SERVICE" in it }.toList()
+-        assertTrue(foreground.all { "tools:node=\"remove\"" in it })
++        assertOnlyRemovals("android.permission.FOREGROUND_SERVICE")
+         assertFalse("<service" in manifest)
+     }
++
++    /**
++     * Every declaration naming [permission] must be a `tools:node="remove"`; a real request
++     * anywhere in the source manifest would end up in the merged APK.
++     */
++    private fun assertOnlyRemovals(permission: String) {
++        val mentions = declarations.filter { permission in it }
++        assertTrue(
++            "Every $permission declaration must be a tools:node=\"remove\": $mentions",
++            mentions.all { "tools:node=\"remove\"" in it },
++        )
++    }
+ }
+
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -97,19 +97,25 @@
+-// Hard rule 1: the app never declares INTERNET. Fail the build if the merged manifest does.
++// Hard rule 1: the app never declares INTERNET or ACCESS_NETWORK_STATE. Fail the build if the
++// merged manifest does (WorkManager's manifest adds ACCESS_NETWORK_STATE; issue #314).
+ abstract class CheckNoInternet : DefaultTask() {
+     @get:InputFile
+     abstract val manifest: RegularFileProperty
+ 
+     @TaskAction
+     fun check() {
+-        if (manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
++        val text = manifest.get().asFile.readText()
++        val forbidden = listOf(
++            "android.permission.INTERNET",
++            "android.permission.ACCESS_NETWORK_STATE",
++        ).filter { it in text }
++        if (forbidden.isNotEmpty()) {
+             throw GradleException(
+-                "The merged manifest declares android.permission.INTERNET (hard rule 1 forbids it)."
++                "The merged manifest declares ${forbidden.joinToString(", ")} (hard rule 1 forbids it)."
+             )
+         }
+     }
+ }
+ 
+ androidComponents {
+     onVariants { variant ->
+         val cap = variant.name.replaceFirstChar { it.uppercase() }
+         val check = tasks.register<CheckNoInternet>("check${cap}NoInternet") {
+             manifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+         }
+         tasks.configureEach {
+             if (name == "assemble$cap") dependsOn(check)
+         }
+     }
+ }

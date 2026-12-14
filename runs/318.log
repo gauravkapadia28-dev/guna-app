@@ -1,0 +1,29 @@
+{
+ "issue": 318,
+ "outcome": "waiting for Claude",
+ "pr": 357,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "error reviewer_a call failed: HTTP 400: b'{\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}'",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "escalate": [
+  "reviewers disagree",
+  "reviewer error"
+ ],
+ "spend": 1.3331
+}

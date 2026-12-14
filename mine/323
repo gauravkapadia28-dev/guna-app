@@ -1,0 +1,1 @@
+Written by Claude (Opus) after the builder failed four times (ruff errors, then a missing doc). New calendar_view.py (read-only), calendar.month and calendar.day bridge ops with invalid_args field errors, docs, tests on the issue's synthetic month. Full engine suite: 3388 passed.

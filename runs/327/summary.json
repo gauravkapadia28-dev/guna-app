@@ -1,0 +1,66 @@
+{
+ "issue": 327,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "judge reject"
+ ],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n.................                                                        [100%]\n3545 passed in 221.77s (0:03:41)\n",
+ "pr": 392,
+ "changed": [
+  "engine/docs/sleep_bouts.md",
+  "engine/src/guna_engine/sleep_bouts.py",
+  "engine/tests/missing_data.py",
+  "engine/tests/test_sleep_bouts.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "fail",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/sleep_bouts.py",
+     "problem": "Spec rule 4 deviation: `no_events` should be returned only when `unknown_minutes == 0`; otherwise the reason of the longest unknown interval. `_collector_ran` returns `no_events` even when `unknown_minutes > 0` (heartbeats report `ok` but no screen_session rows arrived, so coverage yields `no_data` gaps). Per the issue the reason in that case must be `no_data` (the longest unknown interval's reason). This behavior is also untested \u2014 no test covers ok-heartbeats-with-no-data."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/sleep_bouts.py",
+     "problem": "Spec rule 4 says that with no signals, the reason is no_events only when unknown_minutes is 0, otherwise it is the reason of the longest unknown interval. The _collector_ran helper returns no_events when every gap is no_data and the heartbeats report ok, even though unknown_minutes is greater than 0. This departs from the specified contract and is not covered by any acceptance criterion or spec text."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_sleep_bouts.py",
+     "problem": "The implementation notes ask for test dates in 2025, but the tests use 2026 dates throughout. The tests also define an unused HOUR constant."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "phone_bouts violates spec rule 4: with no signals, reason 'no_events' is required only when unknown_minutes == 0. The added `_collector_ran` path returns 'no_events' when all unknown intervals are 'no_data' and heartbeats report the signal ok, even though unknown_minutes > 0. This changes the required reason from the longest unknown interval's reason to 'no_events' and is not covered by an acceptance criterion."
+   ],
+   "required_fixes": [
+    "In engine/src/guna_engine/sleep_bouts.py, change the no-bout branch to set reason = 'no_events' only when `unknown_minutes == 0` (i.e. `not unknown`); when unknown intervals exist, always set reason to the reason of the longest unknown interval. Remove the `_collector_ran` override or make it have no effect on the required reason contract.",
+    "Add a regression test where heartbeats exist and report `screen_session` as 'ok' but no screen_session/unlock events are present, asserting status == 'no_phone_data', reason is the longest unknown interval's reason (expected 'no_data'), unknown_minutes > 0, and awakenings is None rather than 'no_events'."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "fail: [major] Spec rule 4 deviation: `no_events` should be returned only when `unknown_minutes == 0`; otherwise the reason of the longest unknown interval. `_collector_ran` r",
+  "reviewer_b": "fail: [major] Spec rule 4 says that with no signals, the reason is no_events only when unknown_minutes is 0, otherwise it is the reason of the longest unknown interval. The _",
+  "judge": "reject: In engine/src/guna_engine/sleep_bouts.py, change the no-bout branch to set reason = 'no_events' only when `unknown_minutes == 0` (i.e. `not unknown`); when unknown intervals exist, always set reason to the reason of the longest unknown interval. Remove the `_collector_ran` override or make it have no effect on the required reason contract. | Add a regression test where heartbeats exist and report `screen_session` as 'ok' but no screen_session/unlock events are present, asserting status == 'no_phone_data', reason is the longest unknown interval's reason (expected 'no_data'), unknown_minutes > 0, and awakenings is None rather than 'no_events'."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.779
+}

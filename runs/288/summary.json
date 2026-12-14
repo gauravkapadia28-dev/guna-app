@@ -1,0 +1,75 @@
+{
+ "issue": 288,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [
+  "sensitive: word:samsung"
+ ],
+ "files": [
+  "engine/src/guna_engine/night_hr.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/regularity.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/src/guna_engine/coverage.py",
+  "engine/tests/test_night_hr.py",
+  "engine/tests/test_regularity.py",
+  "engine/tests/missing_data.py",
+  "engine/tests/test_missing_data.py",
+  "engine/tests/test_bridge.py",
+  "engine/tests/test_bridge_contract.py",
+  "engine/tests/test_state_now.py",
+  "engine/tests/test_passive.py",
+  "engine/tests/synthetic_week.py",
+  "engine/docs/night_hr.md",
+  "engine/docs/bridge.md",
+  "engine/docs/regularity.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/tests/missing_data.py",
+  "engine/docs/night_hr.md",
+  "engine/docs/bridge.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/tests/test_night_hr.py",
+  "engine/tests/missing_data.py",
+  "engine/docs/night_hr.md",
+  "engine/docs/bridge.md"
+ ],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n..................                                                       [100%]\n3114 passed in 183.75s (0:03:03)\n",
+ "changed": [
+  "engine/src/guna_engine/night_hr.py"
+ ],
+ "pr": 349,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "spend": 0.7118,
+ "outcome": "waiting for Claude"
+}

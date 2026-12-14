@@ -1,0 +1,31 @@
+{
+ "issue": 173,
+ "outcome": "merged",
+ "pr": 351,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "error": "builder call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"summary\": \"Implements issue #173: per-claim evidence builders in analysis/claims.py for property (paired log-score test of ledger variants vs ledger_quality), measure (summed lag effect on the do\u1e63a '"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": " outcome = days.get(next_day)\n    |\nhelp: Replace `.items()` with `.keys()`\n    |\n740 |     clear: list[tuple[datetime, float | None]] = []\n    -     for day, value in days.items():\n741 +     for day in days.keys():\n742 |         next_day = day + timedelta(days=1)\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n1 unsafe fix available with `--fix --unsafe-fixes`.\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/claims.py:5\nerror: engine/src/guna_engine/analysis/claims.py: patch does not apply\n\nby content: engine/src/guna_engine/analysis/claims.py: hunk not found:\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.ab"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Both independent reviewers approve and no defects found. | All acceptance criteria are covered by tests: evidence for each claim kind, monthly scheduling, and two-check learned pair warning. | Hard rules are respected: no networking, synthetic data only, no prompts, no dangerous suggestions, classical rules are prior, missing data is unknown, style rules are met. | Integration tests for the monthly check, runner scheduling, and residual warnings pass; local and CI are green."
+ },
+ "escalate": [],
+ "spend": 0.981
+}

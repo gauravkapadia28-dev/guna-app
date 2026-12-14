@@ -1,0 +1,26 @@
+{
+ "issue": 328,
+ "outcome": "CI red",
+ "pr": 393,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "apply": "no edits given"
+  },
+  {
+   "ci_fix": 2,
+   "apply": "no edits given"
+  }
+ ],
+ "ci": "red",
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "spend": 2.8323
+}

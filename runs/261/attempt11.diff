@@ -1,0 +1,17 @@
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+@@ -149,9 +149,10 @@
+                             viewModelStoreOwner = top,
+                             factory = viewModelFactory {
+                                 initializer {
+-                                    SuggestionsViewModel(app.engine) {
+-                                        app.startup.await() is StartupState.Ready
+-                                    }
++                                    SuggestionsViewModel(
++                                        app.engine,
++                                        ready = { app.startup.await() is StartupState.Ready },
++                                    )
+                                 }
+                             },
+                         ),

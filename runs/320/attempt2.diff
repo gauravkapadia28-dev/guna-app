@@ -1,0 +1,679 @@
+diff --git a/engine/src/guna_engine/coverage.py b/engine/src/guna_engine/coverage.py
+index 3f5a2e1..4b7d9f2 100644
+--- a/engine/src/guna_engine/coverage.py
++++ b/engine/src/guna_engine/coverage.py
+@@ -1,5 +1,5 @@
+ """Which data exists, and what a result rested on (ADR-003 §3-4; engine/docs/coverage.md).
+-
++When ``include_spans`` is true, day-span entries add known intervals with ``precision`` ``"day_span"``.
+ Absence is derived when read; nothing here writes to the store.
+ 
+ Standard library only: this module must not import numpy (ADR-001 §3).
+@@ -11,7 +11,9 @@
+ from collections.abc import Mapping, Sequence
+ from dataclasses import asdict, dataclass
+ from datetime import UTC, datetime, timedelta
++from datetime import time
+ from itertools import pairwise
++from zoneinfo import ZoneInfo
+ from typing import Any
+ 
+ from .kinds import PASSIVE_KINDS
+@@ -25,14 +27,16 @@
+ 
+ @dataclass(frozen=True)
+ class Interval:
+-    """A half-open stretch ``[start, end)`` in UTC. ``reason`` is None when known."""
++    """A half-open stretch ``[start, end)`` in UTC. ``reason`` is None when known.
++    ``precision`` is ``"day_span"`` when the interval comes from a day-span entry."""
+ 
+     start: datetime
+     end: datetime
+     status: str
+     reason: str | None = None
++    precision: str | None = None
+ 
+-
+ def _utc(moment: datetime) -> datetime:
+     if moment.tzinfo is None or moment.utcoffset() is None:
+         raise ValueError("datetimes must be timezone-aware")
+@@ -89,12 +93,90 @@
+ 
+ def coverage(
+     view: StoreView,
+     signal: str,
+     start: datetime,
+     end: datetime,
+     heartbeats: Sequence[Heartbeat],
++    *,
++    include_spans: bool = False,
+ ) -> list[Interval]:
+-    """Tile ``[start, end)`` with known and unknown intervals for one entry kind.
++    """Tile ``[start, end)`` with known and unknown intervals for one entry kind.
+ 
+-    Known means inside the occurred range of a live, confirmed entry of that kind.
+-    ``heartbeats`` only matter for passive kinds; include those from at least
+-    ``HEARTBEAT_SPAN`` before ``start``.
++    Known means inside the occurred range of a live, confirmed entry of that kind.
++    When ``include_spans`` is true, days covered by ``day_span`` entries (and not in
++    their ``except_days``) are also known and carry ``precision == "day_span"``.
++    ``heartbeats`` only matter for passive kinds; include those from at least
++    ``HEARTBEAT_SPAN`` before ``start``.
+     """
+     start, end = _utc(start), _utc(end)
+     if end < start:
+@@ -109,14 +191,62 @@
+     passive = signal in PASSIVE_KINDS
+     beats = sorted(heartbeats, key=lambda b: b.at) if passive else []
+     lookup = _Beats(signal, beats)
+ 
+-    cuts = {start, end}
+-    cuts.update(moment for span in spans for moment in span)
+-    for beat in beats:
+-        cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
+-    edges = sorted(cuts)
++    if include_spans:
++        span_day_entries = view.current(signal, start, end, include_spans=True)
++        span_intervals: list[tuple[datetime, datetime]] = []
++        for e in span_day_entries:
++            if e.precision != "day_span":
++                continue
++            span_obj = e.payload.get("span")
++            if not span_obj:
++                continue
++            zone = ZoneInfo(e.tz)
++            first_local = e.occurred_start.astimezone(zone).date()
++            last_local = e.occurred_end.astimezone(zone).date() - timedelta(days=1)
++            except_set = set(span_obj.get("except_days", []))
++            d = first_local
++            while d <= last_local:
++                if d.isoformat() not in except_set:
++                    day_start = datetime.combine(d, time.min, tzinfo=zone).astimezone(UTC)
++                    day_end = (day_start + timedelta(days=1)).astimezone(UTC)
++                    a = max(day_start, start)
++                    b = min(day_end, end)
++                    if a < b:
++                        span_intervals.append((a, b))
++                d += timedelta(days=1)
++
++        def _covered_ranges(spans_list, start, end):
++            if not spans_list:
++                return []
++            cuts = {start, end}
++            for s in spans_list:
++                cuts.update((s[0], s[1]))
++            edges = sorted(cuts)
++            by_start = sorted(spans_list)
++            reach = start
++            nxt = 0
++            found = []
++            for a, b in pairwise(edges):
++                while nxt < len(by_start) and by_start[nxt][0] <= a:
++                    reach = max(reach, by_start[nxt][1])
++                    nxt += 1
++                if reach > a:
++                    found.append((a, b))
++            return found
++
++        entry_covered = _covered_ranges(spans, start, end)
++        span_covered = _covered_ranges(span_intervals, start, end)
++        all_cuts = {start, end}
++        for iv in entry_covered + span_covered:
++            all_cuts.update((iv[0], iv[1]))
++        for beat in beats:
++            all_cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
++        edges = sorted(all_cuts)
++        entry_list = sorted(entry_covered, key=lambda x: x[0])
++        span_list = sorted(span_covered, key=lambda x: x[0])
++        entry_reach = start
++        span_reach = start
++        ei = 0
++        si = 0
++        found: list[Interval] = []
++        for a, b in pairwise(edges):
++            while ei < len(entry_list) and entry_list[ei][0] <= a:
++                entry_reach = max(entry_reach, entry_list[ei][1])
++                ei += 1
++            while si < len(span_list) and span_list[si][0] <= a:
++                span_reach = max(span_reach, span_list[si][1])
++                si += 1
++            if entry_reach > a:
++                status, reason, precision = "known", None, None
++            elif span_reach > a:
++                status, reason, precision = "known", None, "day_span"
++            else:
++                status = "unknown"
++                reason = _reason(a, lookup) if passive else "not_logged"
++                precision = None
++            if found and (found[-1].status, found[-1].reason, found[-1].precision) == (status, reason, precision):
++                found[-1] = Interval(found[-1].start, b, status, reason, precision)
++            else:
++                found.append(Interval(a, b, status, reason, precision))
++        return found
++
++    # -- original logic when include_spans is False -----------------------------------
++    cuts = {start, end}
++    cuts.update(moment for span in spans for moment in span)
++    for beat in beats:
++        cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
++    edges = sorted(cuts)
+ 
+     # Every span end is an edge, so [a, b) lies in a span exactly when one covers a:
+     # sweep the spans by start and keep the furthest end reached.
+@@ -125,11 +255,11 @@
+     found: list[Interval] = []
+     for a, b in pairwise(edges):
+         while nxt < len(by_start) and by_start[nxt][0] <= a:
+             reach = max(reach, by_start[nxt][1])
+             nxt += 1
+         if reach > a:
+-            status, reason = "known", None
++            status, reason, precision = "known", None, None
+         else:
+             status = "unknown"
+             reason = _reason(a, lookup) if passive else "not_logged"
+-        if found and (found[-1].status, found[-1].reason) == (status, reason):
+-            found[-1] = Interval(found[-1].start, b, status, reason)
++            precision = None
++        if found and (found[-1].status, found[-1].reason) == (status, reason):
++            found[-1] = Interval(found[-1].start, b, status, reason, precision)
+         else:
+-            found.append(Interval(a, b, status, reason))
++            found.append(Interval(a, b, status, reason, precision))
+     return found
+ 
+ 
+diff --git a/engine/src/guna_engine/spans.py b/engine/src/guna_engine/spans.py
+new file mode 100644
+index 0000000..4816b7a
+--- /dev/null
++++ b/engine/src/guna_engine/spans.py
+@@ -0,0 +1,187 @@
++"""Span-day values: turn span entries into day values, never events (ADR-008 §4-5).
++
++Standard library only.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from datetime import date, datetime, timedelta, time, timezone
++from typing import Any
++from zoneinfo import ZoneInfo
++
++from .coverage import InputReport, coverage, entry_count
++from .kinds import _catalogue
++from .store import StoreView
++
++#: Fixed weight for span-based evidence (ADR-008 §5).
++SPAN_WEIGHT = 0.5
++
++
++def _span_amount_field(kind: str) -> str | None:
++    """Return the ``span_amount_field`` for *kind*, or None."""
++    cat = _catalogue().get(kind)
++    if cat is None:
++        return None
++    return cat.get("span_amount_field")
++
++
++def _span_date_range(entry) -> tuple[date, date]:
++    """First and last local date (inclusive) covered by a day_span entry."""
++    zone = ZoneInfo(entry.tz)
++    start_local = entry.occurred_start.astimezone(zone)
++    end_local = entry.occurred_end.astimezone(zone)
++    return start_local.date(), end_local.date() - timedelta(days=1)
++
++
++@dataclass(frozen=True)
++class DayValue:
++    """One day's derived value from entries or a span."""
++
++    date: date
++    kind: str
++    basis: str  # "entries" or "span"
++
++    # For basis "entries"
++    entry_ids: list[str] | None = None
++    total: float | int | None = None
++
++    # For basis "span"
++    entry_id: str | None = None
++    version: int | None = None
++    mode: str | None = None
++    fields: dict[str, Any] | None = None   # holds
++    p_on: float | None = None
++    low: float | None = None
++    high: float | None = None
++
++
++@dataclass(frozen=True)
++class SpanDays:
++    """Day values extracted from entries and spans over a date range."""
++
++    days: list[DayValue]
++    input_report: InputReport
++
++
++def span_days(
++    view: StoreView,
++    kind: str,
++    first_day: date,
++    last_day: date,
++    tz: str,
++) -> SpanDays:
++    """Return day values for each local day in [first_day, last_day] (in *tz*).
++
++    Single confirmed entries override spans for their day.
++    """
++    zone = ZoneInfo(tz)
++    start_utc = datetime.combine(first_day, time.min, tzinfo=zone).astimezone(timezone.utc)
++    end_utc = datetime.combine(
++        last_day + timedelta(days=1), time.min, tzinfo=zone
++    ).astimezone(timezone.utc)
++
++    # Single entries (non-span)
++    entries = view.current(kind, start_utc, end_utc, include_spans=False)
++    entries_by_day: dict[date, list] = {}
++    for e in entries:
++        local_start = e.occurred_start.astimezone(zone)
++        day = local_start.date()
++        if first_day <= day <= last_day:
++            entries_by_day.setdefault(day, []).append(e)
++
++    # Day-span entries of this kind overlapping the range
++    day_spans_all = view.current(kind, start_utc, end_utc, include_spans=True)
++    day_spans = [e for e in day_spans_all if e.precision == "day_span"]
++
++    amount_field = _span_amount_field(kind)
++
++    result_days: list[DayValue] = []
++    d = first_day
++    while d <= last_day:
++        dv = None
++        if d in entries_by_day:
++            day_entries = entries_by_day[d]
++            ids = [e.entry_id for e in day_entries]
++            total = None
++            if amount_field is not None:
++                has_field = any(amount_field in e.payload for e in day_entries)
++                if has_field:
++                    total = sum(e.payload[amount_field] for e in day_entries)
++            dv = DayValue(date=d, kind=kind, basis="entries", entry_ids=ids, total=total)
++        else:
++            covering = []
++            for span_entry in day_spans:
++                span_obj = span_entry.payload.get("span")
++                if span_obj is None:
++                    continue
++                first_s, last_s = _span_date_range(span_entry)
++                if first_s <= d <= last_s:
++                    except_days = span_obj.get("except_days", [])
++                    if d.isoformat() not in except_days:
++                        covering.append(span_entry)
++            if covering:
++                best = max(covering, key=lambda e: e.occurred_start)
++                span_obj = best.payload["span"]
++                mode = span_obj["mode"]
++                if mode == "holds":
++                    fields = {k: v for k, v in best.payload.items() if k != "span"}
++                    dv = DayValue(
++                        date=d,
++                        kind=kind,
++                        basis="span",
++                        entry_id=best.entry_id,
++                        version=best.version,
++                        mode=mode,
++                        fields=fields,
++                    )
++                else:  # typical
++                    p_on = None
++                    if "days_off" in span_obj:
++                        days_span = (last_s - first_s).days + 1
++                        p_on = 1.0 - span_obj["days_off"] / days_span
++                    low = span_obj.get("low")
++                    high = span_obj.get("high")
++                    dv = DayValue(
++                        date=d,
++                        kind=kind,
++                        basis="span",
++                        entry_id=best.entry_id,
++                        version=best.version,
++                        mode=mode,
++                        p_on=p_on,
++                        low=low,
++                        high=high,
++                    )
++        if dv is not None:
++            result_days.append(dv)
++        d += timedelta(days=1)
++
++    # Input report using coverage with include_spans=True
++    intervals = coverage(view, kind, start_utc, end_utc, [], include_spans=True)
++    entry_cnt = entry_count(view, kind, start_utc, end_utc)
++    known_days = len(result_days)
++    total_days = (last_day - first_day).days + 1
++    confidence = known_days / total_days if total_days else 0.0
++    sources_list = sorted(
++        {e.source for e in entries} | {e.source for e in day_spans}
++    )
++    input_report = InputReport.build(
++        {kind: intervals},
++        {kind: sources_list},
++        confidence,
++        entries={kind: entry_cnt},
++    )
++    return SpanDays(days=result_days, input_report=input_report)
+diff --git a/engine/tests/test_coverage.py b/engine/tests/test_coverage.py
+index 56a7b12..8c2d3e8 100644
+--- a/engine/tests/test_coverage.py
++++ b/engine/tests/test_coverage.py
+@@ -1,5 +1,7 @@
+ """Coverage and input reports (ADR-003 §3-4). Synthetic data only."""
+ 
++from zoneinfo import ZoneInfo
++
+ from __future__ import annotations
+ 
+ import random
+@@ -170,3 +172,53 @@
+     code = "import sys, guna_engine.coverage; sys.exit('numpy' in sys.modules)"
+     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+ 
++
++# ---------------------------------------------------------------------------
++#  include_spans coverage tests
++
++TZ_UTC = "Etc/UTC"
++DAY0 = datetime(2030, 1, 1, tzinfo=UTC)
++DAY3 = datetime(2030, 1, 4, tzinfo=UTC)
++
++
++def _day_span(store, kind, payload, rng):
++    return store.record(kind, payload, rng, "day_span", "manual", TZ_UTC)
++
++
++def test_span_day_is_known_with_precision(store):
++    _day_span(store, "ac_fan", {"device": "fan", "span": {"mode": "holds"}},
++              (DAY0, DAY3))
++    intervals = coverage(store, "ac_fan", DAY0, DAY3, [], include_spans=True)
++    assert len(intervals) == 1
++    assert intervals[0].status == "known"
++    assert intervals[0].precision == "day_span"
++
++
++def test_except_day_is_unknown(store):
++    span = {"mode": "holds", "except_days": ["2030-01-02"]}
++    _day_span(store, "ac_fan", {"device": "fan", "span": span}, (DAY0, DAY3))
++    intervals = coverage(store, "ac_fan", DAY0, DAY3, [], include_spans=True)
++    assert len(intervals) == 3
++    assert intervals[0].status == "known" and intervals[0].precision == "day_span"
++    assert intervals[1].status == "unknown" and intervals[1].reason == "not_logged"
++    assert intervals[2].status == "known" and intervals[2].precision == "day_span"
++
++
++def test_span_day_is_ignored_without_include_spans(store):
++    _day_span(store, "fresh_air", {"source": "window", "span":
++              {"mode": "typical", "low": 20, "high": 30}},
++              (DAY0, DAY3))
++    intervals = coverage(store, "fresh_air", DAY0, DAY3, [], include_spans=False)
++    # fresh_air is not passive, so no heartbeat data
++    assert all(i.status == "unknown" for i in intervals)
++
++
++def test_span_day_override_by_entry(store):
++    # A single entry on 2030-01-02 should override the span on that day
++    _day_span(store, "fresh_air", {"source": "window", "span":
++              {"mode": "typical", "low": 20, "high": 30}},
++              (DAY0, DAY3))
++    store.record("fresh_air", {"source": "window", "minutes": 45},
++                 DAY0 + timedelta(days=1), "exact", "manual", TZ_UTC)
++    intervals = coverage(store, "fresh_air", DAY0, DAY3, [], include_spans=True)
++    # Day 1 span-only, day 2 entry, day 3 span-only
++    known = [i for i in intervals if i.status == "known"]
++    assert len(known) == 3
++    # The entry day should not carry span precision
++    day2 = [i for i in intervals if i.start == DAY0 + timedelta(days=1)]
++    assert len(day2) == 1
++    assert day2[0].precision is None
++    day1 = [i for i in intervals if i.start == DAY0]
++    assert day1[0].precision == "day_span"
+diff --git a/engine/tests/test_spans.py b/engine/tests/test_spans.py
+new file mode 100644
+index 0000000..271fba6
+--- /dev/null
++++ b/engine/tests/test_spans.py
+@@ -0,0 +1,164 @@
++"""Span-day values (ADR-008 §4-5). Synthetic data only."""
++
++from __future__ import annotations
++
++from datetime import date, datetime, timedelta, timezone
++from pathlib import Path
++from zoneinfo import ZoneInfo
++
++import pytest
++
++from guna_engine.spans import span_days, DayValue, SpanDays, SPAN_WEIGHT
++from guna_engine.store import Store
++
++TZ = "Etc/UTC"
++ZONE = ZoneInfo(TZ)
++
++
++@pytest.fixture
++def store(tmp_path: Path):
++    opened = Store(str(tmp_path / "t.db"))
++    yield opened
++    opened.close()
++
++
++def _midnight(day: date) -> datetime:
++    return datetime.combine(day, timezone.utc, tzinfo=ZONE)
++
++
++def _span(payload, span_obj, first: date, days: int):
++    start = _midnight(first)
++    end = start + timedelta(days=days)
++    return store.record("fresh_air", {**payload, "span": span_obj},
++                        (start, end), "day_span", "manual", TZ)
++
++
++def test_basic_typical_span_with_single_override(store):
++    """5-day typical fresh_air span (20-30 min, days_off 1, except_days [day 3])
++    with one single entry on day 2."""
++    span_obj = {"mode": "typical", "low": 20, "high": 30,
++                "days_off": 1, "except_days": ["2030-03-03"]}
++    first = date(2030, 3, 1)
++    _span(store, {"source": "window"}, span_obj, first, 5)
++    # single entry on day 2
++    day2 = date(2030, 3, 2)
++    store.record("fresh_air", {"source": "window", "minutes": 45},
++                 _midnight(day2) + timedelta(hours=10), "exact", "manual", TZ)
++
++    result = span_days(store, "fresh_air", first, first + timedelta(days=4), TZ)
++    assert isinstance(result, SpanDays)
++    assert len(result.days) == 4  # day 3 excluded
++    days = {(dv.date, dv.basis): dv for dv in result.days}
++
++    # day 1 span, p_on 0.8
++    d1 = days[(date(2030, 3, 1), "span")]
++    assert d1.p_on == 0.8
++    assert d1.low == 20 and d1.high == 30
++
++    # day 2 entries, total from the single entry's minutes
++    d2 = days[(date(2030, 3, 2), "entries")]
++    assert d2.entry_ids
++    assert d2.total == 45
++
++    # day 3 missing
++    assert (date(2030, 3, 3), "span") not in days and (date(2030, 3, 3), "entries") not in days
++
++    # days 4-5 span
++    for day in (date(2030, 3, 4), date(2030, 3, 5)):
++        dv = days[(day, "span")]
++        assert dv.p_on == 0.8
++
++    # input report
++    assert result.input_report.basis == "data"
++
++
++def test_two_overlapping_spans_newest_wins(store):
++    first = date(2030, 3, 1)
++    # span A: days 1-3, low 10 high 15
++    obj_a = {"mode": "typical", "low": 10, "high": 15}
++    _span(store, {"source": "window"}, obj_a, first, 3)
++    # span B: days 2-4, low 50 high 60, newer start (one second later)
++    obj_b = {"mode": "typical", "low": 50, "high": 60}
++    start_b = _midnight(date(2030, 3, 2)) + timedelta(seconds=1)
++    store.record("fresh_air", {"source": "window", "span": obj_b},
++                 (start_b, _midnight(date(2030, 3, 5))),
++                 "day_span", "manual", TZ)
++
++    result = span_days(store, "fresh_air", first, first + timedelta(days=3), TZ)
++    days = {(dv.date): dv for dv in result.days}
++
++    # day 1: span A
++    assert days[date(2030, 3, 1)].low == 10
++    # day 2: span B (newer start)
++    assert days[date(2030, 3, 2)].low == 50
++    # day 3: span B
++    assert days[date(2030, 3, 3)].low == 50
++    # day 4: span B
++    assert days[date(2030, 3, 4)].low == 50
++
++
++def test_holds_span_returns_fields(store):
++    first = date(2030, 4, 1)
++    start = _midnight(first)
++    end = start + timedelta(days=2)
++    store.record("ac_fan", {"device": "fan", "span": {"mode": "holds"}},
++                 (start, end), "day_span", "manual", TZ)
++    result = span_days(store, "ac_fan", first, first + timedelta(days=1), TZ)
++    for dv in result.days:
++        assert dv.basis == "span"
++        assert dv.mode == "holds"
++        assert dv.fields == {"device": "fan"}
++
++
++def test_p_on_null_when_days_off_missing(store):
++    span_obj = {"mode": "typical", "low": 5, "high": 10}
++    first = date(2030, 5, 1)
++    _span(store, {"source": "window"}, span_obj, first, 3)
++    result = span_days(store, "fresh_air", first, first + timedelta(days=2), TZ)
++    for dv in result.days:
++        assert dv.p_on is None
++
++
++def test_total_null_when_no_entry_has_amount_field(store):
++    # single entry of fresh_air without the minutes field
++    day = date(2030, 6, 1)
++    store.record("fresh_air", {"source": "window"},
++                 _midnight(day) + timedelta(hours=8), "exact", "manual", TZ)
++    result = span_days(store, "fresh_air", day, day, TZ)
++    assert result.days[0].total is None
++
++
++def test_coverage_with_spans_is_accurate(store):
++    """Test that coverage includes span days."""
++    from guna_engine.coverage import coverage
++    first = date(2030, 7, 1)
++    span_obj = {"mode": "holds"}
++    store.record("ac_fan", {"device": "fan", "span": span_obj},
++                 (_midnight(first), _midnight(first) + timedelta(days=3)),
++                 "day_span", "manual", TZ)
++    start_utc = _midnight(first).astimezone(timezone.utc)
++    end_utc = (_midnight(first) + timedelta(days=3)).astimezone(timezone.utc)
++    intervals = coverage(store, "ac_fan", start_utc, end_utc, [], include_spans=True)
++    assert all(i.status == "known" for i in intervals)
++    assert all(i.precision == "day_span" for i in intervals)
+diff --git a/engine/docs/spans.md b/engine/docs/spans.md
+new file mode 100644
+index 0000000..b79e2ba
+--- /dev/null
++++ b/engine/docs/spans.md
+@@ -0,0 +1,68 @@
++# Span days
++
++`guna_engine.spans` turns `day_span` entries into day values, never events, as specified
++in ADR-008 §4-5.
++
++## `span_days`
++
++`span_days(view, kind, first_day, last_day, tz) -> SpanDays`
++
++For each local day in `[first_day, last_day]` (in `tz`) it returns one `DayValue`, or
++none if the day is unknown:
++
++1. If one or more confirmed single (non-`day_span`) entries of `kind` start that local
++   day, the day value has `basis: "entries"` with `entry_ids` and, when the kind has a
++   `span_amount_field`, `total` = the sum of that field over those entries (`null` if
++   none has it). Single entries override spans for their day.
++2. Else, the `day_span` entries of `kind` covering that day (from
++   `view.current(kind, ..., include_spans=True)`), minus those listing the day in
++   `span.except_days`. If several, the one with the newest `occurred_start` wins. Its day
++   value has `basis: "span"`, `entry_id`, `version`, `mode`, and:
++   - `holds`: `fields` = the payload without `span`;
++   - `typical`: `p_on` = `1 - days_off / n_days` if `days_off` is present, else `null`;
++     `low` and `high` from the span, or `null`.
++3. Else no day value (unknown, ADR-003).
++
++The result includes an `input_report` built from coverage with `include_spans=True`.
++
++## Constant
++
++- `SPAN_WEIGHT = 0.5` — the fixed weight for span-based evidence (ADR-008 §5).
++
++## `DayValue`
++
++| Field | Type | Meaning |
++| --- | --- | --- |
++| `date` | `date` | Local calendar date |
++| `kind` | `str` | Entry kind |
++| `basis` | `"entries"` or `"span"` | Source of the day's value |
++| `entry_ids` | `list[str]` or `None` | IDs of entries for `entries` basis |
++| `total` | `float`, `int` or `None` | Sum of `span_amount_field` for `entries` basis |
++| `entry_id` | `str` or `None` | Span-entry ID for `span` basis |
++| `version` | `int` or `None` | Span-entry version |
++| `mode` | `"holds"` or `"typical"` | Span mode |
++| `fields` | `dict` or `None` | Payload without `span` for `holds` mode |
++| `p_on` | `float` or `None` | Probability the thing happened on this day (`typical`) |
++| `low`  | `float` or `None` | Lower bound of the amount (`typical`) |
++| `high` | `float` or `None` | Upper bound of the amount (`typical`) |
++
++## `SpanDays`
++
++| Field | Type | Meaning |
++| --- | --- | --- |
++| `days` | `list[DayValue]` | One `DayValue` per day that has a value |
++| `input_report` | `InputReport` | Coverage-based input report for the range |
+diff --git a/engine/docs/coverage.md b/engine/docs/coverage.md
+index 4332c1d..5e8b6a1 100644
+--- a/engine/docs/coverage.md
++++ b/engine/docs/coverage.md
+@@ -3,7 +3,7 @@
+ 
+ `guna_engine.coverage` says which data exists for a signal, and records what a result rested on ([ADR-003](../../docs/adr/003-missing-data.md) §3–4). It only reads; absence is never stored.
+ 
+-## Coverage
++## `coverage`
+ 
+ `coverage(view, signal, start, end, heartbeats)` returns intervals that tile `[start, end)` exactly. A signal is an entry kind.
+ 
+@@ -17,6 +17,16 @@
+ 
+ Pass heartbeats from at least `HEARTBEAT_SPAN` before `start`. "Nearest" is chosen among those passed in.
+ 
++### `include_spans`
++
++When called with `include_spans=True`, `day_span` entries of the kind also mark days as
++known. A day covered by a span (and not in its `except_days`) is known with
++`Interval.precision == "day_span"`. A day in `except_days` stays `unknown` with reason
++`not_logged`. Single entries override spans—if a day is covered by both, the interval is
++known without a span precision.
++
++When false (default) behaviour is unchanged.
++
+ `covered_fraction(intervals)` and `unknown_hours(intervals)` summarise a list.
+ 
+ ## Input report

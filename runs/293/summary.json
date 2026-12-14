@@ -1,0 +1,69 @@
+{
+ "issue": 293,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/hrv.py",
+  "engine/tests/test_hrv.py",
+  "engine/docs/hrv.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/tests/test_night_hr.py",
+  "engine/docs/night_hr.md",
+  "docs/adr/003-missing-data.md",
+  "engine/tests/test_heartbeats.py",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/__init__.py",
+  "engine/pyproject.toml",
+  "engine/src/guna_engine/hrv.py",
+  "engine/docs/hrv.md",
+  "engine/src/guna_engine/hrv.py",
+  "engine/tests/test_hrv.py",
+  "engine/docs/hrv.md"
+ ],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n....................                                                     [100%]\n3260 passed in 182.40s (0:03:02)\n",
+ "changed": [
+  "engine/docs/hrv.md",
+  "engine/src/guna_engine/hrv.py",
+  "engine/tests/test_hrv.py"
+ ],
+ "pr": 350,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria are met (clean_ibis, rmssd, night_hrv handle artefact dropping, insufficient data, gaps, ADR-003 missing as None, basis prior).",
+    "Tests cover all listed synthetic cases and pass on CI and local.",
+    "Hard rules (on-device only, no personal data, no timed prompts, no overwrites) are upheld.",
+    "No defects identified by reviews or by diff inspection."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met (clean_ibis, rmssd, night_hrv handle artefact dropping, insufficient data, gaps, ADR-003 missing as None, basis prior). | Tests cover all listed synthetic cases and pass on CI and local. | Hard rules (on-device only, no personal data, no timed prompts, no overwrites) are upheld. | No defects identified by reviews or by diff inspection."
+ },
+ "outcome": "merged",
+ "spend": 0.7527
+}

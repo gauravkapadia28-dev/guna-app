@@ -1,0 +1,202 @@
+diff --git a/engine/src/guna_engine/data/entry_kinds.json b/engine/src/guna_engine/data/entry_kinds.json
+--- a/engine/src/guna_engine/data/entry_kinds.json
++++ b/engine/src/guna_engine/data/entry_kinds.json
+@@ -1,3 +1,3 @@
+ {
+   "version": 1,
+   "source": "Design doc: Inputs table (main tab) and The food entry (Food tab). Field ranges are this app's own.",
+@@ -1,3 +1,3 @@
+     {
+       "id": "laughing",
+       "label": "Laughed in conversation",
+       "drafts_from": [],
+       "min_fields": 0,
+-      "fields": []
++      "fields": [
++        {
++          "name": "context",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "conversation",
++            "watching_reading",
++            "alone_thinking",
++            "other"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "fresh_air",
+       "label": "Fresh air",
+       "drafts_from": [],
+       "min_fields": 0,
+       "fields": [
+         {
+           "name": "source",
+           "type": "enum",
+           "required": true,
+           "values": [
+             "window",
+             "walk",
+             "ride"
+           ]
+         },
+         {
+           "name": "minutes",
+           "type": "int",
+           "required": false,
+           "min": 0,
+           "max": 1440
+         }
+       ]
+     },
+diff --git a/data/kinds/entry_kinds.json b/data/kinds/entry_kinds.json
+--- a/data/kinds/entry_kinds.json
++++ b/data/kinds/entry_kinds.json
+@@ -1,3 +1,3 @@
+ {
+   "version": 1,
+   "source": "Design doc: Inputs table (main tab) and The food entry (Food tab). Field ranges are this app's own.",
+@@ -1,3 +1,3 @@
+     {
+       "id": "laughing",
+       "label": "Laughed in conversation",
+       "drafts_from": [],
+       "min_fields": 0,
+-      "fields": []
++      "fields": [
++        {
++          "name": "context",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "conversation",
++            "watching_reading",
++            "alone_thinking",
++            "other"
++          ]
++        }
++      ]
+     },
+     {
+       "id": "fresh_air",
+       "label": "Fresh air",
+       "drafts_from": [],
+       "min_fields": 0,
+       "fields": [
+         {
+           "name": "source",
+           "type": "enum",
+           "required": true,
+           "values": [
+             "window",
+             "walk",
+             "ride"
+           ]
+         },
+         {
+           "name": "minutes",
+           "type": "int",
+           "required": false,
+           "min": 0,
+           "max": 1440
+         }
+       ]
+     },
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+@@ -60,6 +60,7 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
+     ("food" to "company") to "With whom",
+     ("food_after" to "effects") to "How did it sit?",
+     ("exercise" to "minutes") to "Minutes (optional)",
++    ("laughing" to "context") to "Where",
+ )
+ 
+ @Composable
+ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
+diff --git a/engine/tests/test_entry_kinds.py b/engine/tests/test_entry_kinds.py
+--- a/engine/tests/test_entry_kinds.py
++++ b/engine/tests/test_entry_kinds.py
+@@ -190,3 +190,13 @@ def test_medicine_dose_skip_fields(doc: dict[str, Any]) -> None:
+     assert skip["values"] == [
+         "planned_break",
+         "around_substance",
+         "forgot",
+         "ran_out",
+         "side_effects",
+         "other",
+     ]
++
++
++def test_laughing_context_field(doc: dict[str, Any]) -> None:
++    kind = next(k for k in doc["kinds"] if k["id"] == "laughing")
++    assert kind["min_fields"] == 0
++    assert kind["drafts_from"] == []
++    (context,) = kind["fields"]
++    assert (context["name"], context["type"], context["required"]) == ("context", "enum", False)
++    assert context["values"] == ["conversation", "watching_reading", "alone_thinking", "other"]
+diff --git a/engine/tests/test_kinds.py b/engine/tests/test_kinds.py
+--- a/engine/tests/test_kinds.py
++++ b/engine/tests/test_kinds.py
+@@ -300,3 +300,20 @@ def test_substance_strength_fields_are_checked(field: str, value: Any) -> None:
+     refused("substance", {"substance": "alcohol", field: value}, field)
++
++
++def test_laughing_context_is_optional() -> None:
++    """ADR-003: a laughing entry with no context is unknown, not zero."""
++    validate("laughing", {})
++
++
++@pytest.mark.parametrize(
++    "value", ["conversation", "watching_reading", "alone_thinking", "other"]
++)
++def test_laughing_context_values(value: str) -> None:
++    validate("laughing", {"context": value})
++
++
++def test_laughing_context_unknown_value_is_refused() -> None:
++    refused("laughing", {"context": "napping"}, "context")
+diff --git a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+--- a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+@@ -110,3 +110,15 @@ class FormTest {
+     fun theStomachFieldRoundTrips() {
+         val substance = kind("substance")
+         val payload = json("""{"substance":"caffeine","stomach":"empty"}""")
+         assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
+     }
++
++    @Test
++    fun laughingContextIsOptionalAndRoundTrips() {
++        val laughing = kind("laughing")
++        assertTrue(checkPayload(laughing, FormInput()).ok)
++        assertEquals(json("{}"), checkPayload(laughing, FormInput()).payload)
++        for (value in listOf("conversation", "watching_reading", "alone_thinking", "other")) {
++            val payload = json("""{"context":"$value"}""")
++            assertEquals(payload, checkPayload(laughing, inputFrom(laughing, payload)).payload)
++        }
++    }
+diff --git a/app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt b/app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt
+--- a/app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt
+@@ -330,3 +330,15 @@ class ViewModelTest {
+             assertTrue(id, check.ok)
+             assertEquals(id, json(payload), check.payload)
+         }
+     }
++
++    @Test
++    fun laughingContextIsSavedWhenPicked() {
++        val engine = fake(
++            "store.record" to Fixtures.ok(
++                Fixtures.entry(kind = "laughing", payload = """{"context":"watching_reading"}"""),
++            ),
++        )
++        val model = form(engine, "laughing")
++        model.change("context") { it.withValue("context", JsonPrimitive("watching_reading")) }
++        model.save()
++
++        assertEquals(json("""{"context":"watching_reading"}"""), recorded(engine)["payload"])
++    }

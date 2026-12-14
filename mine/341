@@ -1,0 +1,1 @@
+Sonnet sub-agent; written on claude/sonnet-341, reviewed by Claude (Opus). rotation.py has no promotion margin in score units, so heavy_value uses runner.PROMOTION_GAP = 0.1 nats (marked ours); the Kotlin backlog parser now skips the nested by_priority object.

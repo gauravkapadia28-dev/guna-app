@@ -1,0 +1,26 @@
+{
+ "issue": 266,
+ "outcome": "merged",
+ "pr": 348,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: unit tests cover arms triggering washout, learned/default washout texts, disabled active arm, exact spec in register call, and field error display. | CI is green. | Hard rules are respected: no networking, no personal data, no reminders, two clocks, safety gates, classical rules as priors, missing data reported. | The implementation matches the spec: arms from G0 measures, unit selection, washout proposal with learned/default basis, outcomes with direction choice, length and start defaults, error handling, and plain explanation. | Both independent reviews pass with no problems."
+ },
+ "escalate": [],
+ "spend": 0.6085
+}

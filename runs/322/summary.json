@@ -1,0 +1,119 @@
+{
+ "issue": 322,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 57 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was not found; first line: \"// Dummy replacement to avoid error; we'll handle differently.\"\nedit 58 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 9 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; first line: 'val dayRange: WhenChoice.DayRange? = null,'\nedit 15 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; fir"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 6 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; first line: 'import app.guna.tracker.entry.dayRangeOf'\nedit 28 (app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt): search block was not found; first line:"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 0 (app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt): search block was not found; first line: 'data class KindSpec('\nedit 20 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was not found; first line: 'import androidx.comp"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Form.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/EntryVersion.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/WhenTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "engine/src/guna_engine/kinds.py",
+  "engine/docs/spans.md",
+  "docs/adr/008-spans-stretches-and-summaries.md"
+ ],
+ "size": "M",
+ "spend": 2.391,
+ "pr": 387,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/EntryVersion.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Span.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/When.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/WhenControl.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/SpanTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+     "problem": "The java.time.LocalDate import sits between kotlinx imports, which breaks lexicographic import ordering."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+     "problem": "Several lines in SpanFields (the SpanNumber calls) exceed the 100-column Kotlin official style limit, and the import of describeOccurred is out of order after spanMode."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/Span.kt",
+     "problem": "endEarlierArgs silently drops a stored days_off that exceeds the remaining days. The new version is kept, but the user is not told their entered value was removed."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+     "problem": "failed() only maps invalid_args on span fields beside the span controls. A span refusal reported as invalid_payload with field 'span' falls through to the generic 'Not saved' banner, not beside the field as the spec asks."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+     "problem": "End earlier with a picked date before the span's From shows 'Pick a day before the span's last day', which is misleading for a date before the start."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Acceptance criteria met: a typical fresh_air span builds the expected store.record JSON with precision, midnight ends, span object; a holds ac_fan span has no low/high; Not this day builds a store.edit adding the date, sorted and unique; each validation message appears.",
+    "CI green.",
+    "No hard rules broken. No out-of-scope changes.",
+    "Reviewer B's minor issues are style or minor UX concerns, not blocking defects per the judging criteria (do not reject for style).",
+    "The misleading error message for endEarlier picking a date before the start is a minor UX issue that doesn't prevent the feature from functioning correctly, and the spec does not explicitly require a specific message."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Acceptance criteria met: a typical fresh_air span builds the expected store.record JSON with precision, midnight ends, span object; a holds ac_fan span has no low/high; Not this day builds a store.edit adding the date, sorted and unique; each validation message appears. | CI green. | No hard rules broken. No out-of-scope changes. | Reviewer B's minor issues are style or minor UX concerns, not blocking defects per the judging criteria (do not reject for style). | The misleading error message for endEarlier picking a date before the start is a minor UX issue that doesn't prevent the feature from functioning correctly, and the spec does not explicitly require a specific message."
+ },
+ "outcome": "merged"
+}

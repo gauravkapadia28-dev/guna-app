@@ -1,0 +1,621 @@
+--- a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+@@ -30,6 +30,8 @@
+ import app.guna.tracker.health.HealthConnectCheckScreen
+ import app.guna.tracker.health.HealthPermissionsScreen
++import app.guna.tracker.menu.SuggestionsScreen
++import app.guna.tracker.menu.SuggestionsViewModel
+ import app.guna.tracker.menu.WarningsSection
+ import app.guna.tracker.menu.WarningsViewModel
+ import app.guna.tracker.phone.PhoneSignalsScreen
+@@ -51,6 +53,7 @@
+     data object Settings : Screen
+     data object Claims : Screen
++    data object Suggestions : Screen
+     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
+     data object Recap : Screen
+     data class Detail(val entryId: String) : Screen
+@@ -160,6 +163,25 @@
+                     Screen.Claims -> ClaimsScreen(
+                         model = viewModel(
+                             viewModelStoreOwner = top,
+                             factory = viewModelFactory {
+                                 initializer {
+                                     ClaimsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
+                                 }
+                             },
+                         ),
+                     )
++                    Screen.Suggestions -> SuggestionsScreen(
++                        model = viewModel(
++                            viewModelStoreOwner = top,
++                            factory = viewModelFactory {
++                                initializer {
++                                    SuggestionsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
++                                }
++                            },
++                        ),
++                        warnings = viewModel(
++                            viewModelStoreOwner = top,
++                            factory = viewModelFactory {
++                                initializer {
++                                    WarningsViewModel(app.engine) { app.startup.await() is StartupState.Ready }
++                                }
++                            },
++                        ),
++                    )
+                     Screen.Drafts -> DraftsScreen(
+                         model = viewModel(
+                             viewModelStoreOwner = top,
+--- a/app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt
+@@ -66,6 +66,10 @@
+     ) {
+         item(span = { GridItemSpan(maxLineSpan) }) {
+             Column(Modifier.padding(top = 16.dp)) {
++                // Today's menu, built only when he opens it; nothing here asks him for anything.
++                FilledTonalButton(onClick = { open(Screen.Suggestions) }) {
++                    Text("Suggestions")
++                }
+                 Text("Log", style = MaterialTheme.typography.headlineSmall)
+                 current.message?.let { Text(it) }
+                 warnings()
+--- /dev/null
++++ b/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt
+@@ -0,0 +1,232 @@
++package app.guna.tracker.menu
++
++import androidx.lifecycle.ViewModel
++import androidx.lifecycle.viewModelScope
++import app.guna.tracker.engine.Engine
++import app.guna.tracker.engine.EngineResult
++import app.guna.tracker.engine.string
++import java.time.Instant
++import java.time.ZoneId
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.asStateFlow
++import kotlinx.coroutines.launch
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonElement
++import kotlinx.serialization.json.JsonNull
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.buildJsonObject
++import kotlinx.serialization.json.intOrNull
++import kotlinx.serialization.json.put
++import kotlinx.serialization.json.putJsonObject
++
++/** A source behind a menu item: a classical text with its verse, or a study with a link. */
++sealed interface Source {
++    data class Classical(
++        val text: String,
++        val verse: String,
++        val checkedAgainst: String,
++    ) : Source
++
++    data class Study(val study: String, val url: String) : Source
++}
++
++/** One part of a set: what it is, what it is for and where it comes from. */
++data class Member(
++    val id: String,
++    val english: String,
++    val role: String,
++    val stepText: String?,
++    val note: String?,
++    val sources: List<Source>,
++    val needs: List<String>,
++    val needsNote: String?,
++    val watchDays: Int?,
++)
++
++/** One option set: its members and the balance of its parts. */
++data class MenuSet(val slot: Int, val members: List<Member>, val purityText: String?)
++
++/** Today's menu: the state line, the sets in slot order, and the signals it lacked. */
++data class Menu(val stateText: String?, val sets: List<MenuSet>, val missing: List<String>)
++
++/** What the suggestions screen shows. */
++sealed interface SuggestionsState {
++    data object Loading : SuggestionsState
++    data class Ready(val menu: Menu) : SuggestionsState
++    data class Failed(val message: String) : SuggestionsState
++}
++
++/** The kind of an entry that records a measure he did or didn't do. */
++const val MEASURE_LOG_KIND = "measure_log"
++
++/** The two statuses a measure log carries. */
++const val STATUS_DONE = "done"
++const val STATUS_NOT_DONE = "not_done"
++
++/**
++ * Reads a `menu.today` answer into plain data. Null when the answer is not an object; anything
++ * missing inside is read as unknown, never as zero (ADR-003).
++ */
++fun parseMenu(result: JsonElement): Menu? {
++    val root = result as? JsonObject ?: return null
++    val sets = (root["sets"] as? JsonArray).orEmpty()
++        .mapIndexedNotNull { index, element -> parseSet(element, index) }
++        .sortedBy { it.slot }
++    return Menu(
++        stateText = (root["state"] as? JsonObject)?.string("text"),
++        sets = sets,
++        missing = parseMissing(root["report"]),
++    )
++}
++
++private fun parseSet(element: JsonElement, index: Int): MenuSet? {
++    val set = element as? JsonObject ?: return null
++    val listed = (set["members"] as? JsonArray).orEmpty().mapNotNull(::parseMember)
++    // Some answers name the anchor on its own instead of inside `members`.
++    val members = listed.ifEmpty { set["anchor"]?.let(::parseMember)?.let(::listOf).orEmpty() }
++    return MenuSet(
++        slot = (set["slot"] as? JsonPrimitive)?.intOrNull ?: index,
++        members = members,
++        // The purity wording is the set's; a member's own is used when the set has none.
++        purityText = set.string("purity_text")
++            ?: (set["members"] as? JsonArray).orEmpty()
++                .firstNotNullOfOrNull { (it as? JsonObject)?.string("purity_text") },
++    )
++}
++
++private fun parseMember(element: JsonElement): Member? {
++    val member = element as? JsonObject ?: return null
++    val id = member.string("id") ?: member.string("measure_id") ?: return null
++    val dependencies = member["dependencies"] as? JsonObject
++    return Member(
++        id = id,
++        english = member.string("english") ?: id,
++        role = member.string("role").orEmpty(),
++        stepText = member.string("step_text"),
++        note = member.string("note"),
++        sources = (member["sources"] as? JsonArray).orEmpty().mapNotNull(::parseSource),
++        needs = parseNeeds(dependencies),
++        needsNote = dependencies?.string("note"),
++        watchDays = (member["watch_days"] as? JsonPrimitive)?.intOrNull,
++    )
++}
++
++private fun parseNeeds(dependencies: JsonObject?): List<String> =
++    (dependencies?.get("needs") as? JsonArray).orEmpty()
++        .mapNotNull { textOf(it)?.takeIf(String::isNotBlank) }
++
++private fun parseSource(element: JsonElement): Source? {
++    val source = element as? JsonObject ?: return null
++    val study = source.string("study")
++    if (study != null) return Source.Study(study, source.string("url").orEmpty())
++    val text = source.string("text") ?: return null
++    return Source.Classical(
++        text = text,
++        verse = source.string("verse").orEmpty(),
++        checkedAgainst = source.string("checked_against").orEmpty(),
++    )
++}
++
++private fun parseMissing(element: JsonElement?): List<String> =
++    ((element as? JsonObject)?.get("missing") as? JsonArray).orEmpty()
++        .mapNotNull { textOf(it) ?: (it as? JsonObject)?.string("signal") }
++
++/** The text of a JSON string, or null when it isn't one. */
++private fun textOf(element: JsonElement?): String? =
++    (element as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
++
++/** The label for a member's role, or null for a role the app doesn't know. */
++fun roleLabel(role: String): String? = when (role) {
++    "anchor" -> "Main"
++    "support" -> "Support"
++    "compensator" -> "Balances"
++    else -> null
++}
++
++/** A source as one line: a classical citation as text and verse, or a study's words. */
++fun sourceLabel(source: Source): String = when (source) {
++    is Source.Classical ->
++        listOf(source.text, source.verse).filter { it.isNotBlank() }.joinToString(" ")
++    is Source.Study -> source.study
++}
++
++/** "Needs: a, b (why)", or null when the member needs nothing. */
++fun needsLine(needs: List<String>, note: String?): String? {
++    if (needs.isEmpty()) return null
++    val why = note?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
++    return "Needs: ${needs.joinToString(", ")}$why"
++}
++
++/** The line under a G1 measure: a week of watching for signs of a high (hard rule 5). */
++fun watchLine(days: Int): String = "Afterwards, watch for signs of a high for $days days."
++
++/** The line under a member he has already logged in this session. */
++fun loggedLine(status: String): String =
++    if (status == STATUS_DONE) "Logged: done" else "Logged: not done"
++
++/** What the screen shows when the menu has no sets, with the signals the engine lacked. */
++fun emptyMessage(missing: List<String>): String =
++    "Nothing to suggest right now." +
++        if (missing.isEmpty()) "" else "\nMissing: ${missing.joinToString(", ")}"
++
++/**
++ * Today's menu. Built when he opens the screen, never on a schedule: the app doesn't ask him for
++ * anything (hard rule 3). What he did with a suggestion is recorded only when he taps.
++ */
++class SuggestionsViewModel(
++    private val engine: Engine,
++    private val ready: suspend () -> Boolean,
++) : ViewModel() {
++    private val mutableState = MutableStateFlow<SuggestionsState>(SuggestionsState.Loading)
++
++    /** The menu, or why it isn't there. */
++    val state: StateFlow<SuggestionsState> = mutableState.asStateFlow()
++
++    private val mutableLogged = MutableStateFlow<Map<String, String>>(emptyMap())
++
++    /** What he logged this session, by member id; the screen needs no read-back for it. */
++    val logged: StateFlow<Map<String, String>> = mutableLogged.asStateFlow()
++
++    fun refresh() {
++        viewModelScope.launch {
++            if (!ready()) return@launch
++            mutableState.value = when (val answer = engine.call("menu.today")) {
++                is EngineResult.Ok -> parseMenu(answer.result)?.let { SuggestionsState.Ready(it) }
++                    ?: SuggestionsState.Failed("the engine gave no menu")
++                is EngineResult.Err -> SuggestionsState.Failed(answer.message)
++            }
++        }
++    }
++
++    /** Records one entry for [memberId]: he did it or he didn't. Nothing is pre-filled. */
++    fun log(memberId: String, done: Boolean) {
++        viewModelScope.launch {
++            val status = if (done) STATUS_DONE else STATUS_NOT_DONE
++            val args = buildJsonObject {
++                put("kind", MEASURE_LOG_KIND)
++                put("source", "manual")
++                put("occurred_at", Instant.now().toString())
++                put("occurred_precision", "exact")
++                put("zone", ZoneId.systemDefault().id)
++                putJsonObject("payload") {
++                    put("measure_id", memberId)
++                    put("status", status)
++                }
++            }
++            // A failed write leaves the buttons as they were, so he can tap again.
++            if (engine.call("store.record", args) is EngineResult.Ok) {
++                mutableLogged.value = mutableLogged.value + (memberId to status)
++            }
++        }
++    }
++}
+--- /dev/null
++++ b/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsScreen.kt
+@@ -0,0 +1,124 @@
++package app.guna.tracker.menu
++
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.Spacer
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.width
++import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.lazy.items
++import androidx.compose.material3.Card
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.collectAsState
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.key
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.LocalUriHandler
++import androidx.compose.ui.unit.dp
++
++/**
++ * Today's menu: what the engine suggests, what each part is for and where it comes from. Nothing
++ * is recorded until he taps (hard rule 3), and every item shows its sources (hard rule 6).
++ */
++@Composable
++fun SuggestionsScreen(model: SuggestionsViewModel, warnings: WarningsViewModel) {
++    val state by model.state.collectAsState()
++    val logged by model.logged.collectAsState()
++    LaunchedEffect(Unit) { model.refresh() }
++    LazyColumn(
++        modifier = Modifier.fillMaxSize().padding(16.dp),
++        verticalArrangement = Arrangement.spacedBy(12.dp),
++    ) {
++        item { Text("Suggestions", style = MaterialTheme.typography.headlineSmall) }
++        when (val current = state) {
++            SuggestionsState.Loading -> item { Text("Building today's menu...") }
++            is SuggestionsState.Failed -> item {
++                Text("Suggestions aren't available: ${current.message}")
++            }
++            is SuggestionsState.Ready -> {
++                current.menu.stateText?.let { text -> item { Text(text) } }
++                if (current.menu.sets.isEmpty()) {
++                    item { Text(emptyMessage(current.menu.missing)) }
++                }
++                items(current.menu.sets, key = { it.slot }) { set ->
++                    SetCard(set, logged) { memberId, done ->
++                        model.log(memberId, done)
++                        // What he just logged can change the warnings, so read them again.
++                        warnings.refresh()
++                    }
++                }
++            }
++        }
++        // The warnings sit under the cards, as they do on the home screen.
++        item { WarningsSection(warnings) }
++    }
++}
++
++@Composable
++private fun SetCard(set: MenuSet, logged: Map<String, String>, log: (String, Boolean) -> Unit) {
++    Card(Modifier.fillMaxWidth()) {
++        Column(
++            modifier = Modifier.padding(12.dp),
++            verticalArrangement = Arrangement.spacedBy(12.dp),
++        ) {
++            set.members.forEach { member ->
++                key(member.id) { MemberBlock(member, logged[member.id], log) }
++            }
++            set.purityText?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
++        }
++    }
++}
++
++@Composable
++private fun MemberBlock(member: Member, logged: String?, log: (String, Boolean) -> Unit) {
++    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
++        Row(verticalAlignment = Alignment.CenterVertically) {
++            Text(member.english, style = MaterialTheme.typography.titleMedium)
++            roleLabel(member.role)?.let { label ->
++                Spacer(Modifier.width(8.dp))
++                Text(label, style = MaterialTheme.typography.labelMedium)
++            }
++        }
++        member.stepText?.let { Text(it) }
++        member.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
++        if (member.sources.isNotEmpty()) {
++            var shown by remember { mutableStateOf(false) }
++            TextButton(onClick = { shown = !shown }) { Text("Sources") }
++            if (shown) {
++                member.sources.forEach { SourceLine(it) }
++            }
++        }
++        needsLine(member.needs, member.needsNote)?.let {
++            Text(it, style = MaterialTheme.typography.bodySmall)
++        }
++        member.watchDays?.let { Text(watchLine(it), style = MaterialTheme.typography.bodySmall) }
++        Row {
++            TextButton(onClick = { log(member.id, true) }) { Text("Did it") }
++            TextButton(onClick = { log(member.id, false) }) { Text("Didn't") }
++        }
++        logged?.let { Text(loggedLine(it), style = MaterialTheme.typography.bodySmall) }
++    }
++}
++
++@Composable
++private fun SourceLine(source: Source) {
++    val uriHandler = LocalUriHandler.current
++    val link = (source as? Source.Study)?.url.orEmpty()
++    if (link.isBlank()) {
++        Text(sourceLabel(source), style = MaterialTheme.typography.bodySmall)
++    } else {
++        TextButton(onClick = { uriHandler.openUri(link) }) { Text(sourceLabel(source)) }
++    }
++}
+--- /dev/null
++++ b/app/src/test/kotlin/app/guna/tracker/menu/SuggestionsViewModelTest.kt
+@@ -0,0 +1,188 @@
++package app.guna.tracker.menu
++
++import app.guna.tracker.engine.EngineFake
++import java.time.Duration
++import java.time.Instant
++import java.time.ZoneId
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.ExperimentalCoroutinesApi
++import kotlinx.coroutines.test.UnconfinedTestDispatcher
++import kotlinx.coroutines.test.resetMain
++import kotlinx.coroutines.test.setMain
++import kotlinx.serialization.json.jsonObject
++import kotlinx.serialization.json.jsonPrimitive
++import org.junit.After
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Test
++
++@OptIn(ExperimentalCoroutinesApi::class)
++class SuggestionsViewModelTest {
++    @Before
++    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
++
++    @After
++    fun tearDown() = Dispatchers.resetMain()
++
++    private fun ok(result: String) = """{"v":1,"id":"1","ok":true,"result":$result}"""
++
++    private fun engine(menu: String) = EngineFake(
++        mapOf(
++            "menu.today" to ok(menu),
++            "store.record" to ok("""{"entry_id":"e1"}"""),
++        ),
++    )
++
++    private fun suggestions(menu: String) = SuggestionsViewModel(engine(menu), { true })
++
++    private val menu = """
++        {
++          "state": {"text": "Cool and dry"},
++          "sets": [
++            {
++              "slot": 2,
++              "purity_text": "One part pushes a dosha up; another part answers it.",
++              "members": [
++                {
++                  "id": "warm_water",
++                  "english": "Warm water",
++                  "role": "anchor",
++                  "step_text": "Sip through the morning.",
++                  "note": "Settles the stomach.",
++                  "sources": [
++                    {"text": "Caraka Samhita", "verse": "Su. 5.12", "checked_against": "2024"},
++                    {"study": "A small trial of warm drinks", "url": "https://example.org/trial"}
++                  ],
++                  "dependencies": {
++                    "needs": ["sleep logged"],
++                    "note": "a short night changes the step"
++                  }
++                }
++              ]
++            },
++            {
++              "slot": 1,
++              "purity_text": "Nothing in this set is known to push a dosha up.",
++              "members": [
++                {"id": "walk", "english": "A short walk", "role": "anchor", "watch_days": 7},
++                {"id": "sit", "english": "Sit quietly", "role": "support"}
++              ]
++            }
++          ],
++          "report": {"missing": ["sleep", "mood"]}
++        }
++    """.trimIndent()
++
++    private fun parsed(model: SuggestionsViewModel): Menu =
++        (model.state.value as SuggestionsState.Ready).menu
++
++    @Test
++    fun twoSetsComeBackInSlotOrderWithRoles() {
++        val model = suggestions(menu)
++
++        model.refresh()
++
++        val result = parsed(model)
++        assertEquals("Cool and dry", result.stateText)
++        assertEquals(listOf(1, 2), result.sets.map { it.slot })
++        assertEquals(listOf("anchor", "support"), result.sets[0].members.map { it.role })
++        assertEquals(listOf("sleep", "mood"), result.missing)
++    }
++
++    @Test
++    fun aMemberKeepsItsStepNoteNeedsSourcesAndPurity() {
++        val model = suggestions(menu)
++
++        model.refresh()
++
++        val result = parsed(model)
++        val water = result.sets[1].members[0]
++        assertEquals("Sip through the morning.", water.stepText)
++        assertEquals("Settles the stomach.", water.note)
++        assertEquals(
++            "Needs: sleep logged (a short night changes the step)",
++            needsLine(water.needs, water.needsNote),
++        )
++        assertEquals("Caraka Samhita Su. 5.12", sourceLabel(water.sources[0]))
++        assertEquals("A small trial of warm drinks", sourceLabel(water.sources[1]))
++        assertEquals(
++            "One part pushes a dosha up; another part answers it.",
++            result.sets[1].purityText,
++        )
++    }
++
++    @Test
++    fun aWatchedMemberCarriesTheWatchLine() {
++        val model = suggestions(menu)
++
++        model.refresh()
++
++        val walk = parsed(model).sets[0].members[0]
++        assertEquals(7, walk.watchDays)
++        assertEquals(
++            "Afterwards, watch for signs of a high for 7 days.",
++            watchLine(walk.watchDays ?: 0),
++        )
++    }
++
++    @Test
++    fun roleLabelsArePlainWords() {
++        assertEquals("Main", roleLabel("anchor"))
++        assertEquals("Support", roleLabel("support"))
++        assertEquals("Balances", roleLabel("compensator"))
++        assertNull(roleLabel("something_else"))
++    }
++
++    @Test
++    fun didItRecordsADoneMeasure() {
++        val fake = engine(menu)
++        val model = SuggestionsViewModel(fake, { true })
++        model.refresh()
++
++        model.log("warm_water", true)
++
++        val (op, args) = fake.calls.last()
++        assertEquals("store.record", op)
++        assertEquals("measure_log", args["kind"]!!.jsonPrimitive.content)
++        assertEquals("manual", args["source"]!!.jsonPrimitive.content)
++        assertEquals("exact", args["occurred_precision"]!!.jsonPrimitive.content)
++        assertEquals(ZoneId.systemDefault().id, args["zone"]!!.jsonPrimitive.content)
++        val occurred = Instant.parse(args["occurred_at"]!!.jsonPrimitive.content)
++        assertTrue("occurred_at is now", Duration.between(occurred, Instant.now()).seconds < 60)
++        val payload = args["payload"]!!.jsonObject
++        assertEquals("warm_water", payload["measure_id"]!!.jsonPrimitive.content)
++        assertEquals("done", payload["status"]!!.jsonPrimitive.content)
++        assertEquals("Logged: done", loggedLine(model.logged.value.getValue("warm_water")))
++    }
++
++    @Test
++    fun didntRecordsANotDoneMeasure() {
++        val fake = engine(menu)
++        val model = SuggestionsViewModel(fake, { true })
++        model.refresh()
++
++        model.log("walk", false)
++
++        val payload = fake.calls.last().second["payload"]!!.jsonObject
++        assertEquals("walk", payload["measure_id"]!!.jsonPrimitive.content)
++        assertEquals("not_done", payload["status"]!!.jsonPrimitive.content)
++        assertEquals("Logged: not done", loggedLine(model.logged.value.getValue("walk")))
++    }
++
++    @Test
++    fun anEmptyMenuSaysSoWithWhatWasMissing() {
++        val model = suggestions("""{"state":{"text":"Quiet"},"sets":[],"report":{"missing":["sleep"]}}""")
++
++        model.refresh()
++
++        val result = parsed(model)
++        assertTrue(result.sets.isEmpty())
++        assertEquals("Nothing to suggest right now.\nMissing: sleep", emptyMessage(result.missing))
++    }
++
++    @Test
++    fun anErrorCarriesTheEngineMessage() {
++        val error = """{"v":1,"id":"1","ok":false,"error":{"code":"internal","message":"no store"}}"""
++        val model = SuggestionsViewModel(EngineFake(mapOf("menu.today" to error)), { true })
++
++        model.refresh()
++
++        assertEquals("no store", (model.state.value as SuggestionsState.Failed).message)
++    }
++
++    @Test
++    fun asksNothingBeforeTheEngineIsReady() {
++        val fake = engine(menu)
++
++        SuggestionsViewModel(fake, { false }).refresh()
++
++        assertTrue(fake.calls.isEmpty())
++    }
++}

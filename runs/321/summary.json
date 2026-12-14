@@ -1,0 +1,139 @@
+{
+ "issue": 321,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/pairs.py:328\nerror: engine/src/guna_engine/analysis/pairs.py: patch does not apply\nerror: patch failed: engine/docs/exposures.md:17\nerror: engine/docs/exposures.md: patch does not apply\nerror: patch failed: engine/t"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "ed\")\nE               guna_engine.kinds.PayloadError: status is required\n\nengine/src/guna_engine/kinds.py:117: PayloadError\n=========================== short test summary info ============================\nFAILED engine/tests/test_exposures.py::test_typical_measure_span_gives_weighted_rows\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 590 passed in 9.36s\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/tests/test_exposures.py:294\nerror: engine/tests/test_exposures.py: patch does not apply\n\nby content: engine/tests/test_exposures.py: hunk not found:\n    report = exposures(store, T0, END).input_report\n    assert any(m.signal == \"stomach\" fo"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: warning: recount: unexpected line: 2.40.1\n\nerror: corrupt patch at line 147\n\nby content: engine/src/guna_engine/exposures.py: hunk not found:\n    if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):\n        missing.append(MissingInput(\"stomach"
+  }
+ ],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "files": [
+  "engine/src/guna_engine/exposures.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/src/guna_engine/analysis/methods/dlr.py",
+  "engine/src/guna_engine/analysis/methods/base.py",
+  "engine/src/guna_engine/analysis/pairs.py",
+  "engine/src/guna_engine/analysis/fits.py",
+  "engine/docs/exposures.md",
+  "engine/tests/test_exposures.py",
+  "engine/tests/test_dlr.py",
+  "engine/tests/test_pairs.py",
+  "engine/tests/test_fits.py",
+  "engine/tests/test_spans.py",
+  "engine/tests/synthetic_week.py",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/exposures.py",
+  "engine/src/guna_engine/exposures.py",
+  "engine/src/guna_engine/analysis/methods/dlr.py",
+  "engine/src/guna_engine/analysis/pairs.py",
+  "engine/src/guna_engine/analysis/fits.py",
+  "engine/docs/exposures.md"
+ ],
+ "size": "M",
+ "spend": 2.0938,
+ "pr": 360,
+ "changed": [
+  "engine/docs/exposures.md",
+  "engine/src/guna_engine/analysis/fits.py",
+  "engine/src/guna_engine/analysis/methods/dlr.py",
+  "engine/src/guna_engine/analysis/pairs.py",
+  "engine/src/guna_engine/exposures.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/tests/test_exposures.py",
+  "engine/tests/test_fits.py",
+  "engine/tests/test_pairs.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/exposures.py",
+     "problem": "Span rows are never filtered for mode: spec says mode typical only, but _span_rows is called for all day_span days where basis==span; holds-mode spans yield basis span too (fields present, p_on None) and get marked unknown, so spurious span_p_on_unknown flags arise for holds spans. Also the span_days basis check does not restrict measure rows to typical mode, misreporting missing inputs for ac_fan-style holds spans."
+    },
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/analysis/methods/dlr.py",
+     "problem": "DLR multiplies dose by row.weight in _gather, but the spec's own dlr change is applied in a way that only affects the sum; however _gather still uses rows from exposures(...) which now includes span rows with item_id but the pooled/unknown logic is unchanged; acceptable. The real defect: the weight test monkeypatches exposures_module.SPAN_WEIGHT but exposures.py imports SPAN_WEIGHT by name at import time, so monkeypatching the module attribute has no effect; the test asserts a difference that would not come from the weight change path, so the test is not a valid check of weight usage."
+    },
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/analysis/fits.py",
+     "problem": "Fade-fit exclusion is not implemented as specified: span food rows are not dropped from the item-use counts through exposures; instead _uses skips day_span food entries by precision, which only drops span entries from the count but the span_no_time report is computed from exposures rows and reports unknown_hours 24 per span day even when no fit consumes them. Fade fits never actually use exposure span rows, so the stated requirement to ignore span rows is only nominally met and the report is a fabricated signal."
+    },
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/analysis/pairs.py",
+     "problem": "Pairs drop span rows and report span_no_time, but the unknown_hours arithmetic is claimed as 24 per span day while the test asserts 24*7 for a 7-day span even though only measure days counted; more importantly the claim of span_no_time for pairs only covers measure rows, while food pairs use sittings from food entries and are untouched, which is correct. The reporting is consistent but the test test_measure_span_rows_are_dropped_and_reported does not actually verify that span rows are excluded from fit inputs, only the report and a non-measure assertion that is vacuous."
+    },
+    {
+     "severity": "major",
+     "file": "engine/tests/test_fits.py",
+     "problem": "test_fade_fit_ignores_span_measure_rows_and_reports has no assertions on the fit beyond the helper; the helper itself asserts span_no_time, but the test is conditioned on fits.fit_sweep running which needs enough data; the test is weak and does not check the release or exclusion."
+    },
+    {
+     "severity": "major",
+     "file": "engine/tests/test_exposures.py",
+     "problem": "Acceptance criterion requires no rows and span_p_on_unknown with no days_off; the test checks only the measure signal, fine, but no test covers the food span path or the weight-changes-DLR criterion via the real SPAN_WEIGHT constant."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/spans.py",
+     "problem": "fields added to DayValue for typical spans is a behaviour change for the holds branch semantics; the fields dict is now also populated for typical spans, which contradicts the DayValue contract that fields holds mode only and may leak measure_id/status into consumers that expect None."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/exposures.py",
+     "problem": "Spec says span rows only for status done; code adds nothing for not_done but the docs say a not_done span adds nothing while the input report does not list it, and the unknown check for missing measure_id is an unspecified extra."
+    }
+   ],
+   "hard_rule_concerns": [
+    "Span exposure rows feed dlr and learning from synthetic-looking spans without a confirmed-draft path check; no evident hard-rule break but the learning consumer reads span-derived values as day evidence at half weight, which is permitted by ADR-008 but the fade-fit path may still treat span days as timed evidence via the report-only exclusion."
+   ]
+  },
+  "judge": {
+   "reasons": [
+    "Span rows from span_days are not filtered to only typical mode. The spec requires only measure_log and food spans with mode typical. Holds-mode spans also have basis span and p_on=None, causing spurious span_p_on_unknown missing-input entries and incorrect processing. Fix: in _span_rows, after checking day.basis == span, skip any day with day.mode != 'typical'."
+   ],
+   "required_fixes": [
+    "In engine/src/guna_engine/exposures.py, inside _span_rows, add a guard `if day.mode != 'typical': continue` immediately after `if day.basis != 'span': continue` to ensure only typical-mode spans generate exposure rows and missing reports."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] Span rows are never filtered for mode: spec says mode typical only, but _span_rows is called for all day_span days where basis==span; holds-mode spans yield bas; [blocker] DLR multiplies dose by row.weight in _gather, but the spec's own dlr change is applied in a way that only affects the sum; however _gather still uses rows from ; [blocker] Fade-fit exclusion is not implemented as specified: span food rows are not dropped from the item-use counts through exposures; instead _uses skips day_span food; [blocker] Pairs drop span rows and report span_no_time, but the unknown_hours arithmetic is claimed as 24 per span day while the test asserts 24*7 for a 7-day span even t; [major] test",
+  "judge": "reject: In engine/src/guna_engine/exposures.py, inside _span_rows, add a guard `if day.mode != 'typical': continue` immediately after `if day.basis != 'span': continue` to ensure only typical-mode spans generate exposure rows and missing reports."
+ },
+ "outcome": "merged"
+}

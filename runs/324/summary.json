@@ -1,0 +1,89 @@
+{
+ "issue": 324,
+ "size": "M",
+ "files": [],
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "pr": 389,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/calendar/Calendar.kt",
+  "app/src/main/kotlin/app/guna/tracker/calendar/CalendarScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/calendar/CalendarViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/calendar/CalendarViewModelTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "None: no networking, no reminders, unknown days render plain, span edits create new versions via the #322 path, all test data synthetic.",
+    "summary",
+    "The diff implements the calendar screen per spec: month grid with navigation, day cells with marks/bars/draft dots, day sheet with provenance, span edits, and add-for-day. Both testable acceptance criteria are covered (ViewModel tests with EngineFake for month parsing, navigation year/month, day sheet, span edit; a rendered-strings test asserting no streak/missed/zero text). CI is green.",
+    "minor",
+    "barLabel also shows the kind on the 1st of the month (span continuation), slightly beyond the spec's 'first day' rule; harmless.",
+    "MonthGrid assumes calendar.month returns every day of the month starting at day 1 when computing leading blanks; a partial result would misalign the grid. Consider deriving lead from YearMonth instead.",
+    "The empty-day sheet text 'Nothing logged for this day' is fine (the no-'none' rule targets day cells), and the string test correctly passes over it.",
+    "AddForDayScreen reuses HomeViewModel but does not gate on engine readiness beyond HomeState; consistent with HomeScreen, so acceptable."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/calendar/Calendar.kt",
+     "problem": "ADR-003 breach: parseDay treats a missing passive_signals as 0 (day.int(\"passive_signals\") ?: 0), and count() returns 0 for an absent drafts key. A missing value must be unknown, never zero. parseDaySheet also defaults a missing confirmed flag to true, so an unconfirmed draft could display as confirmed."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/calendar/CalendarViewModel.kt",
+     "problem": "ADR-003 requires results to carry an input report of inputs used and lacking. The calendar.month input_report is ignored by parseMonth and the ViewModel, and nothing surfaces which inputs were used or missing."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/test/kotlin/app/guna/tracker/calendar/CalendarViewModelTest.kt",
+     "problem": "The \"up to 3 marks, then +n\" rule in cellMarks is not tested, though the spec requires it. There is also no test for endEarlier or closeSheet, although the spec requires the End earlier path and every public function is meant to be tested."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+     "problem": "FormViewModel gains a date parameter and a Part-day preset that the issue's Files list does not name. This is a small scope expansion, though it is needed for the add-for-day flow."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "ADR-003 violations: missing passive_signals and drafts are treated as 0, missing confirmed defaults to true which could misrepresent drafts. These must be treated as unknown, never zero or assumed true."
+   ],
+   "required_fixes": [
+    "In CalendarDay, change passiveSignals field to Int? (null when key absent) and update parseDay to use day.int(\"passive_signals\") without defaulting to 0. Adjust UI to handle null (e.g., skip showing signal count when unknown).",
+    "In CalendarDay, change drafts field to Int? (null when absent) and update parseDay to not default count() to 0 when key is missing. Adjust the drafts dot rendering to only show when (drafts ?: 0) > 0.",
+    "In DayEntry, change confirmed field to Boolean? (null when absent) and update parseDaySheet to not default to true. In provenance() handle null confirmed appropriately, e.g., do not claim it is a draft or confirmed; maybe show the source with a note 'unknown confirmation'."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] ADR-003 breach: parseDay treats a missing passive_signals as 0 (day.int(\"passive_signals\") ?: 0), and count() returns 0 for an absent drafts key. A missing valu; [major] ADR-003 requires results to carry an input report of inputs used and lacking. The calendar.month input_report is ignored by parseMonth and the ViewModel, and no; [major] The \"up to 3 marks, then +n\" rule in cellMarks is not tested, though the spec requires it. There is also no test for endEarlier or closeSheet, although the spec",
+  "judge": "reject: In CalendarDay, change passiveSignals field to Int? (null when key absent) and update parseDay to use day.int(\"passive_signals\") without defaulting to 0. Adjust UI to handle null (e.g., skip showing signal count when unknown). | In CalendarDay, change drafts field to Int? (null when absent) and update parseDay to not default count() to 0 when key is missing. Adjust the drafts dot rendering to only show when (drafts ?: 0) > 0. | In DayEntry, change confirmed field to Boolean? (null when absent) and update parseDaySheet to not default to true. In provenance() handle null confirmed appropriately, e.g., do not claim it is a draft or confirmed; maybe show the source with a note 'unknown confirmation'."
+ },
+ "outcome": "merged",
+ "spend": 2.6148
+}

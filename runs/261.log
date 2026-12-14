@@ -1,0 +1,32 @@
+{
+ "issue": 261,
+ "outcome": "CI red",
+ "pr": 346,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt:160\nerror: app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt: patch does not apply\n\npatch: patching file app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt\npatch: **** malformed patch at li"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 2,
+   "apply": "patch did not apply.\ngit apply: error: patch failed: app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt:1\nerror: app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt: patch does not apply\nerror: patch failed: app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt:151\nerror:"
+  }
+ ],
+ "ci": "red",
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "spend": 0.1412
+}

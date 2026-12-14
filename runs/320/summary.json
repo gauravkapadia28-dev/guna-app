@@ -1,0 +1,115 @@
+{
+ "issue": 320,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/coverage.py:11\nerror: engine/src/guna_engine/coverage.py: patch does not apply\n\nby content: engine/src/guna_engine/coverage.py: hunk not found:\n\u0000+# diff"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "missing ['engine/docs/spans.md', 'engine/docs/coverage.md', 'engine/tests/test_spans.py', 'engine/tests/test_coverage.py']"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "fuzzy",
+   "checks": "   guna_engine.store.store.SpanError: a holds span ends at most 30 days ahead\n\nengine/src/guna_engine/store/store.py:172: SpanError\n=========================== short test summary info ============================\nFAILED engine/tests/test_coverage.py::test_span_day_is_known_with_precision\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 374 passed in 4.16s\n"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/spans.py",
+  "engine/src/guna_engine/coverage.py",
+  "engine/docs/spans.md",
+  "engine/docs/coverage.md",
+  "engine/tests/test_spans.py",
+  "engine/tests/test_coverage.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/src/guna_engine/store/schema.py",
+  "engine/src/guna_engine/store/common.py",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/measures.py",
+  "engine/tests/test_day_span_store.py",
+  "engine/tests/test_interval_entry.py",
+  "engine/tests/test_missing_data.py",
+  "engine/tests/missing_data.py",
+  "docs/adr/008-spans-stretches-and-summaries.md",
+  "docs/adr/003-missing-data.md",
+  "engine/src/guna_engine/__init__.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/docs/spans.md",
+  "engine/src/guna_engine/spans.py",
+  "engine/src/guna_engine/coverage.py",
+  "engine/docs/spans.md",
+  "engine/docs/coverage.md",
+  "engine/tests/test_spans.py",
+  "engine/tests/test_coverage.py"
+ ],
+ "size": "M",
+ "spend": 1.7699,
+ "pr": 359,
+ "changed": [
+  "engine/docs/coverage.md",
+  "engine/docs/spans.md",
+  "engine/src/guna_engine/coverage.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/tests/test_coverage.py",
+  "engine/tests/test_spans.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/coverage.py",
+     "problem": "The include_spans branch duplicates the sweep logic of the original path, and the nested _covered_ranges helper has no type hints. Extracting both into module-level typed functions would make them easier to test."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/spans.py",
+     "problem": "_span_date_range takes an untyped entry parameter, and span_days is long with nested branches. Splitting out the typical and holds day-value builders would match the small-pure-functions style."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/docs/coverage.md",
+     "problem": "The heading '## Coverage' was renamed to '## `coverage`' with no content change. This is an unrelated edit outside the issue's scope."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/spans.py",
+     "problem": "span_days imports the private _catalogue from kinds to read span_amount_field. A public accessor in kinds.py would be cleaner."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria are met: synthetic tests for 5-day typical span with single entry override, overlapping spans (newest wins), holds span fields, and coverage with/without include_spans.",
+    "No hard-rule violations: on-device, synthetic data only, no timed prompts, two clocks, safety gates respected, missing data treated as unknown.",
+    "No bugs or unmet requirements identified by reviewers; minor style and scope comments are not defects per review guidelines.",
+    "CI is green, ruff-clean, and documentation added (spans.md) with coverage.md updated.",
+    "SPAN_WEIGHT constant and input reporting conform to ADR-008 \u00a75."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: synthetic tests for 5-day typical span with single entry override, overlapping spans (newest wins), holds span fields, and coverage with/without include_spans. | No hard-rule violations: on-device, synthetic data only, no timed prompts, two clocks, safety gates respected, missing data treated as unknown. | No bugs or unmet requirements identified by reviewers; minor style and scope comments are not defects per review guidelines. | CI is green, ruff-clean, and documentation added (spans.md) with coverage.md updated. | SPAN_WEIGHT constant and input reporting conform to ADR-008 \u00a75."
+ },
+ "outcome": "merged"
+}

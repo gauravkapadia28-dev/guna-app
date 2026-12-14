@@ -1,0 +1,97 @@
+{
+ "issue": 332,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [
+  "sensitive: docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "sensitive: word:samsung",
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "files": [
+  "engine/src/guna_engine/night_hr.py",
+  "engine/src/guna_engine/hr_tags.py",
+  "engine/src/guna_engine/sleep_bouts.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/tests/test_night_hr.py",
+  "engine/tests/test_hr_tags.py",
+  "engine/tests/test_sleep_bouts.py",
+  "engine/tests/test_wake_bouts.py",
+  "engine/tests/test_sleep_night.py",
+  "engine/tests/test_state_now.py",
+  "engine/docs/night_hr.md",
+  "engine/docs/hr_tags.md",
+  "engine/docs/sleep_bouts.md",
+  "docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/docs/night_hr.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/tests/test_night_hr.py",
+  "engine/docs/night_hr.md"
+ ],
+ "size": "S",
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n...............................................                          [100%]\n3575 passed in 225.33s (0:03:45)\n",
+ "changed": [
+  "docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "engine/docs/hr_tags.md",
+  "engine/docs/night_hr.md",
+  "engine/src/guna_engine/night_hr.py",
+  "engine/tests/test_night_hr.py"
+ ],
+ "pr": 397,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "docs/adr/009-wake-bouts-and-sleep-sources.md",
+     "problem": "The diff rewrites the text of an accepted ADR (section 5) to describe the new behaviour. The issue's Files list does not include this file, so the change is out of scope. Accepted decision records should be amended through a new ADR or a status note, not silently edited."
+    },
+    {
+     "severity": "major",
+     "file": "engine/docs/hr_tags.md",
+     "problem": "The diff edits hr_tags.md, which is not in the issue's Files list. This is a scope change beyond the stated files, even though the text is accurate."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_night_hr.py",
+     "problem": "The new helper `sleep(...)` and `_z(...)` lack type hints, and the `payload[...] = [...]` line in the helper may exceed the configured line length. Both are style issues and do not affect correctness."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "The diff changes files outside the issue scope: docs/adr/009-wake-bouts-and-sleep-sources.md and engine/docs/hr_tags.md are not listed in the issue's Files section.",
+    "The change silently rewrites the text of an accepted ADR (ADR-009 section 5). Accepted decision records should be amended through an explicit ADR/status note rather than edited inside a small follow-up."
+   ],
+   "required_fixes": [
+    "Remove the edits to docs/adr/009-wake-bouts-and-sleep-sources.md and engine/docs/hr_tags.md from this pull request, or amend the issue scope and follow the ADR amendment process in a separate agreed change.",
+    "Keep the code change limited to engine/src/guna_engine/night_hr.py, engine/tests/test_night_hr.py, and engine/docs/night_hr.md."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The diff rewrites the text of an accepted ADR (section 5) to describe the new behaviour. The issue's Files list does not include this file, so the change is out; [major] The diff edits hr_tags.md, which is not in the issue's Files list. This is a scope change beyond the stated files, even though the text is accurate.",
+  "judge": "reject: Remove the edits to docs/adr/009-wake-bouts-and-sleep-sources.md and engine/docs/hr_tags.md from this pull request, or amend the issue scope and follow the ADR amendment process in a separate agreed change. | Keep the code change limited to engine/src/guna_engine/night_hr.py, engine/tests/test_night_hr.py, and engine/docs/night_hr.md."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.9494
+}

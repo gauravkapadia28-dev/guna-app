@@ -1,0 +1,115 @@
+{
+ "issue": 319,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "rsion(store):\n>       assert SCHEMA_VERSION == 9\nE       assert 10 == 9\n\nengine/tests/test_analysis_store.py:74: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_analysis_store.py::test_a_fresh_database_is_at_the_current_version\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.27s\n"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "patch --fuzz",
+   "checks": "sion(store):\n>       assert SCHEMA_VERSION == 10\nE       assert 9 == 10\n\nengine/tests/test_analysis_store.py:74: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_analysis_store.py::test_a_fresh_database_is_at_the_current_version\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.39s\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/store/schema.py:314\nerror: engine/src/guna_engine/store/schema.py: patch does not apply\nerror: patch failed: engine/src/guna_engine/kinds.py:162\nerror: engine/src/guna_engine/kinds.py: patch does not apply\nerror: patch faile"
+  }
+ ],
+ "escalate": [
+  "sensitive: engine/src/guna_engine/store/__init__.py",
+  "sensitive: engine/src/guna_engine/store/schema.py",
+  "sensitive: engine/src/guna_engine/store/store.py",
+  "sensitive: word:CREATE TABLE",
+  "sensitive: word:ALTER TABLE",
+  "sensitive: word:schema_version",
+  "reviewers disagree"
+ ],
+ "files": [
+  "data/kinds/entry_kinds.json",
+  "data/schemas/entry_kinds.schema.json",
+  "engine/docs/bridge.md",
+  "engine/docs/store.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/store/__init__.py",
+  "engine/src/guna_engine/store/schema.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/tests/test_analysis_store.py",
+  "engine/tests/test_day_span_store.py",
+  "engine/src/guna_engine/store/common.py",
+  "engine/src/guna_engine/backup.py",
+  "engine/tests/test_store.py",
+  "engine/tests/test_kinds.py",
+  "engine/tests/test_interval_entry.py",
+  "engine/tests/test_bridge.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_backup.py",
+  "engine/tests/test_export.py",
+  "engine/tests/test_decrypt_export.py",
+  "tools/decrypt_export.py"
+ ],
+ "spend": 1.5381,
+ "pr": 358,
+ "size": "M",
+ "changed": [
+  "data/kinds/entry_kinds.json",
+  "data/schemas/entry_kinds.schema.json",
+  "engine/docs/bridge.md",
+  "engine/docs/store.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/store/__init__.py",
+  "engine/src/guna_engine/store/schema.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/tests/test_analysis_store.py",
+  "engine/tests/test_day_span_store.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/tests/test_day_span_store.py",
+     "problem": "test_a_span_survives_backup_and_export and test_an_exported_span_decrypts_intact call export.dump(store, {...}, NOW) with three positional arguments, but bridge.py calls export.dump(store, info) with two. Unless dump takes an undocumented third parameter, these tests raise TypeError, so the 'pytest -q engine passes' criterion is not met. The decrypt test also assumes tool.SALT_BYTES, NONCE_BYTES, ITERATIONS, MAGIC and a blob layout that the diff does not show."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_day_span_store.py",
+     "problem": "The '93 days -> refused' case uses days((1,1),93), which ends after the logged date, so it is refused by the typical future limit rather than the 92-day length rule. The length check is not exercised on its own; a 93-day holds span or a span ending in the past would be needed to test it."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/store/store.py",
+     "problem": "check_span is a public function with no direct unit test; it is covered only through store.record and edit."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] test_a_span_survives_backup_and_export and test_an_exported_span_decrypts_intact call export.dump(store, {...}, NOW) with three positional arguments, but bridge",
+  "judge": "accept: "
+ },
+ "outcome": "waiting for Claude"
+}

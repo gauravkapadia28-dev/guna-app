@@ -1,0 +1,479 @@
+diff --git a/data/kinds/entry_kinds.json b/data/kinds/entry_kinds.json
+index 1111111..2222222 100644
+--- a/data/kinds/entry_kinds.json
++++ b/data/kinds/entry_kinds.json
+@@ -562,6 +562,39 @@
+         {
+           "name": "setting_c",
+           "type": "int",
+           "required": false,
+           "min": 16,
+           "max": 30
+         }
+       ]
+     },
++    {
++      "id": "daylight",
++      "label": "Daylight",
++      "drafts_from": [],
++      "min_fields": 0,
++      "fields": [
++        {
++          "name": "minutes_outdoors",
++          "type": "int",
++          "required": false,
++          "min": 0,
++          "max": 1440
++        },
++        {
++          "name": "morning_light",
++          "type": "bool",
++          "required": false,
++          "help": "Outdoor daylight within 2 h of waking"
++        },
++        {
++          "name": "room_daylight",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "none",
++            "dim",
++            "bright"
++          ]
++        }
++      ]
++    },
+     {
+       "id": "measure_log",
+       "label": "Measure done or skipped",
+       "drafts_from": [],
+       "min_fields": 0,
+@@ -705,6 +738,66 @@
+           ]
+         }
+       ]
+     },
++    {
++      "id": "company",
++      "label": "Company",
++      "drafts_from": [],
++      "min_fields": 0,
++      "fields": [
++        {
++          "name": "with",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "alone",
++            "family",
++            "partner",
++            "friends",
++            "housemates",
++            "other",
++            "colleagues",
++            "strangers"
++          ]
++        },
++        {
++          "name": "minutes",
++          "type": "int",
++          "required": false,
++          "min": 0,
++          "max": 1440
++        }
++      ]
++    },
+     {
+       "id": "stay",
+       "label": "Away (land type)",
+       "drafts_from": [],
+       "min_fields": 0,
+       "interval": true,
+       "fields": [
+         {
+           "name": "land",
+           "type": "enum",
+           "required": true,
+           "values": [
+             "dry",
+             "marshy",
+             "mixed"
+           ]
+-        }
++        },
++        {
++          "name": "company",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "alone",
++            "family",
++            "partner",
++            "friends",
++            "housemates",
++            "other"
++          ]
++        }
+       ]
+     },
+     {
+       "id": "note",
+diff --git a/engine/src/guna_engine/data/entry_kinds.json b/engine/src/guna_engine/data/entry_kinds.json
+index 1111111..2222222 100644
+--- a/engine/src/guna_engine/data/entry_kinds.json
++++ b/engine/src/guna_engine/data/entry_kinds.json
+@@ -562,6 +562,39 @@
+         {
+           "name": "setting_c",
+           "type": "int",
+           "required": false,
+           "min": 16,
+           "max": 30
+         }
+       ]
+     },
++    {
++      "id": "daylight",
++      "label": "Daylight",
++      "drafts_from": [],
++      "min_fields": 0,
++      "fields": [
++        {
++          "name": "minutes_outdoors",
++          "type": "int",
++          "required": false,
++          "min": 0,
++          "max": 1440
++        },
++        {
++          "name": "morning_light",
++          "type": "bool",
++          "required": false,
++          "help": "Outdoor daylight within 2 h of waking"
++        },
++        {
++          "name": "room_daylight",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "none",
++            "dim",
++            "bright"
++          ]
++        }
++      ]
++    },
+     {
+       "id": "measure_log",
+       "label": "Measure done or skipped",
+       "drafts_from": [],
+       "min_fields": 0,
+@@ -705,6 +738,66 @@
+           ]
+         }
+       ]
+     },
++    {
++      "id": "company",
++      "label": "Company",
++      "drafts_from": [],
++      "min_fields": 0,
++      "fields": [
++        {
++          "name": "with",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "alone",
++            "family",
++            "partner",
++            "friends",
++            "housemates",
++            "other",
++            "colleagues",
++            "strangers"
++          ]
++        },
++        {
++          "name": "minutes",
++          "type": "int",
++          "required": false,
++          "min": 0,
++          "max": 1440
++        }
++      ]
++    },
+     {
+       "id": "stay",
+       "label": "Away (land type)",
+       "drafts_from": [],
+       "min_fields": 0,
+       "interval": true,
+       "fields": [
+         {
+           "name": "land",
+           "type": "enum",
+           "required": true,
+           "values": [
+             "dry",
+             "marshy",
+             "mixed"
+           ]
+-        }
++        },
++        {
++          "name": "company",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "alone",
++            "family",
++            "partner",
++            "friends",
++            "housemates",
++            "other"
++          ]
++        }
+       ]
+     },
+     {
+       "id": "note",
+diff --git a/engine/tests/missing_data.py b/engine/tests/missing_data.py
+index 1111111..2222222 100644
+--- a/engine/tests/missing_data.py
++++ b/engine/tests/missing_data.py
+@@ -115,7 +115,9 @@ def quality_ledger(view: StoreView, start: datetime, end: datetime) -> Any:
+     """``quality_reading`` as read at the end of the range."""
+     return quality_reading(view, end)
+ 
+ 
+-tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")(quality_ledger)
++tolerates_missing(
++    "food", "ac_fan", "fresh_air", "exercise", "sleep", "substance", "daylight", "company"
++)(quality_ledger)
+ 
+ 
+ def night_hr_reading(view: StoreView, start: datetime, end: datetime) -> Any:
+diff --git a/engine/tests/test_entry_kinds.py b/engine/tests/test_entry_kinds.py
+index 1111111..2222222 100644
+--- a/engine/tests/test_entry_kinds.py
++++ b/engine/tests/test_entry_kinds.py
+@@ -31,10 +31,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
+     assert isinstance(doc["source"], str) and doc["source"]
+ 
+ 
+-def test_exactly_twenty_two_unique_kinds(doc: dict[str, Any]) -> None:
++def test_exactly_twenty_four_unique_kinds(doc: dict[str, Any]) -> None:
+     ids = [kind["id"] for kind in doc["kinds"]]
+-    assert len(ids) == 22
+-    assert len(set(ids)) == 22
++    assert len(ids) == 24
++    assert len(set(ids)) == 24
+ 
+ 
+ def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
+@@ -160,18 +160,24 @@ def test_stay_fields(doc: dict[str, Any]) -> None:
+     assert kind["interval"] is True
+     assert kind["drafts_from"] == []
+     assert kind["label"] == "Away (land type)"
+-    assert len(kind["fields"]) == 1
+-    land = kind["fields"][0]
++    assert len(kind["fields"]) == 2
++    land, company = kind["fields"]
+     assert (land["name"], land["type"], land["required"]) == ("land", "enum", True)
+     assert land["values"] == ["dry", "marshy", "mixed"]
++    assert (company["name"], company["type"], company["required"]) == ("company", "enum", False)
++    assert company["values"] == ["alone", "family", "partner", "friends", "housemates", "other"]
+     assert ids[ids.index("stay") + 1] == "note"
+     from guna_engine.kinds import is_interval
+ 
+     assert is_interval("stay") is True
+ 
+ 
++def test_daylight_fields(doc: dict[str, Any]) -> None:
++    kind = next(k for k in doc["kinds"] if k["id"] == "daylight")
++    assert kind["label"] == "Daylight"
++    assert kind["drafts_from"] == []
++    assert kind["min_fields"] == 0
++    fields = {f["name"]: f for f in kind["fields"]}
++    assert set(fields) == {"minutes_outdoors", "morning_light", "room_daylight"}
++    outdoors = fields["minutes_outdoors"]
++    assert (outdoors["type"], outdoors["required"], outdoors["min"], outdoors["max"]) == (
++        "int",
++        False,
++        0,
++        1440,
++    )
++    morning = fields["morning_light"]
++    assert (morning["type"], morning["required"]) == ("bool", False)
++    room = fields["room_daylight"]
++    assert (room["type"], room["required"]) == ("enum", False)
++    assert room["values"] == ["none", "dim", "bright"]
++
++
++def test_company_fields(doc: dict[str, Any]) -> None:
++    kind = next(k for k in doc["kinds"] if k["id"] == "company")
++    assert kind["label"] == "Company"
++    assert kind["drafts_from"] == []
++    assert kind["min_fields"] == 0
++    fields = {f["name"]: f for f in kind["fields"]}
++    assert set(fields) == {"with", "minutes"}
++    with_field = fields["with"]
++    assert (with_field["type"], with_field["required"]) == ("enum", False)
++    assert with_field["values"] == [
++        "alone",
++        "family",
++        "partner",
++        "friends",
++        "housemates",
++        "other",
++        "colleagues",
++        "strangers",
++    ]
++    minutes = fields["minutes"]
++    assert (minutes["type"], minutes["required"], minutes["min"], minutes["max"]) == (
++        "int",
++        False,
++        0,
++        1440,
++    )
++
++
+ def test_season_mark_fields(doc: dict[str, Any]) -> None:
+diff --git a/engine/tests/test_kinds.py b/engine/tests/test_kinds.py
+index 1111111..2222222 100644
+--- a/engine/tests/test_kinds.py
++++ b/engine/tests/test_kinds.py
+@@ -245,3 +245,45 @@ def test_laughing_context_unknown_value_is_refused() -> None:
+     refused("laughing", {"context": "napping"}, "context")
++
++
++def test_daylight_fields_are_optional() -> None:
++    """ADR-003: a daylight entry with no fields is unknown, not zero minutes."""
++    validate("daylight", {})
++    validate(
++        "daylight",
++        {"minutes_outdoors": 30, "morning_light": True, "room_daylight": "bright"},
++    )
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("minutes_outdoors", -1),
++        ("minutes_outdoors", 1441),
++        ("minutes_outdoors", True),
++        ("morning_light", "yes"),
++        ("room_daylight", "twilight"),
++    ],
++)
++def test_daylight_fields_are_checked(field: str, value: Any) -> None:
++    refused("daylight", {field: value}, field)
++
++
++def test_company_fields_are_optional() -> None:
++    validate("company", {})
++    validate("company", {"with": "friends", "minutes": 45})
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [("with", "everyone"), ("minutes", -1), ("minutes", 1441)],
++)
++def test_company_fields_are_checked(field: str, value: Any) -> None:
++    refused("company", {field: value}, field)
++
++
++def test_stay_company_is_optional() -> None:
++    validate("stay", {"land": "dry"})
++    validate("stay", {"land": "dry", "company": "alone"})
++
++
++def test_stay_company_values() -> None:
++    for value in ("alone", "family", "partner", "friends", "housemates", "other"):
++        validate("stay", {"land": "mixed", "company": value})
++    refused("stay", {"land": "mixed", "company": "colleagues"}, "company")
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+index 1111111..2222222 100644
+--- a/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt
+@@ -55,6 +55,9 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
+     ("food_after" to "effects") to "How did it sit?",
+     ("exercise" to "minutes") to "Minutes (optional)",
+     ("laughing" to "context") to "Where",
++    ("daylight" to "minutes_outdoors") to "Minutes outdoors (optional)",
++    ("company" to "with") to "With whom",
++    ("stay" to "company") to "With whom",
+ )
+ 
+ /** Option labels that say more than the value's id, by kind, field and value. */
+diff --git a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+index 1111111..2222222 100644
+--- a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+@@ -130,4 +130,39 @@ class FormTest {
+             assertEquals(payload, checkPayload(laughing, inputFrom(laughing, payload)).payload)
+         }
+     }
++
++    @Test
++    fun daylightFieldsAreAllOptionalAndRoundTrip() {
++        val daylight = kind("daylight")
++        assertTrue(checkPayload(daylight, FormInput()).ok)
++        assertEquals(json("{}"), checkPayload(daylight, FormInput()).payload)
++        val payload = json(
++            """{"minutes_outdoors":30,"morning_light":true,"room_daylight":"bright"}"""
++        )
++        assertEquals(payload, checkPayload(daylight, inputFrom(daylight, payload)).payload)
++    }
++
++    @Test
++    fun daylightMinutesAreRangeChecked() {
++        val daylight = kind("daylight")
++        for (bad in listOf("1441", "2.5", "NaN", "x")) {
++            val check = checkPayload(daylight, FormInput().withText("minutes_outdoors", bad))
++            assertFalse(bad, check.ok)
++        }
++    }
++
++    @Test
++    fun companyFieldsAreAllOptionalAndRoundTrip() {
++        val company = kind("company")
++        assertTrue(checkPayload(company, FormInput()).ok)
++        assertEquals(json("{}"), checkPayload(company, FormInput()).payload)
++        val payload = json("""{"with":"friends","minutes":45}""")
++        assertEquals(payload, checkPayload(company, inputFrom(company, payload)).payload)
++    }
++
++    @Test
++    fun stayCompanyIsOptionalAndRoundTrips() {
++        val stay = kind("stay")
++        val base = FormInput().withValue("land", JsonPrimitive("dry"))
++        assertEquals(json("""{"land":"dry"}"""), checkPayload(stay, base).payload)
++        val payload = json("""{"land":"dry","company":"alone"}""")
++        assertEquals(payload, checkPayload(stay, inputFrom(stay, payload)).payload)
++    }
+ }
+diff --git a/app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt b/app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt
+index 1111111..2222222 100644
+--- a/app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt
+@@ -17,4 +17,18 @@ class OptionLabelTest {
+     fun otherOptionsFallBackToTheReadableId() {
+         assertEquals("Empty stomach", optionLabel("substance", "stomach", "empty_stomach"))
+     }
++
++    @Test
++    fun companyOptionsFallBackToTheReadableId() {
++        assertEquals("Alone", optionLabel("company", "with", "alone"))
++        assertEquals("Housemates", optionLabel("company", "with", "housemates"))
++        assertEquals("Strangers", optionLabel("company", "with", "strangers"))
++    }
++
++    @Test
++    fun daylightOptionsFallBackToTheReadableId() {
++        assertEquals("None", optionLabel("daylight", "room_daylight", "none"))
++        assertEquals("Dim", optionLabel("daylight", "room_daylight", "dim"))
++        assertEquals("Bright", optionLabel("daylight", "room_daylight", "bright"))
++    }
+ }

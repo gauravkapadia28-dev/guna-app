@@ -1,0 +1,89 @@
+{
+ "issue": 173,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "error": "builder call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"summary\": \"Implements issue #173: per-claim evidence builders in analysis/claims.py for property (paired log-score test of ledger variants vs ledger_quality), measure (summed lag effect on the do\u1e63a '"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": " outcome = days.get(next_day)\n    |\nhelp: Replace `.items()` with `.keys()`\n    |\n740 |     clear: list[tuple[datetime, float | None]] = []\n    -     for day, value in days.items():\n741 +     for day in days.keys():\n742 |         next_day = day + timedelta(days=1)\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n1 unsafe fix available with `--fix --unsafe-fixes`.\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/claims.py:5\nerror: engine/src/guna_engine/analysis/claims.py: patch does not apply\n\nby content: engine/src/guna_engine/analysis/claims.py: hunk not found:\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.ab"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/analysis/monthly.py",
+  "engine/src/guna_engine/analysis/claims.py",
+  "engine/src/guna_engine/analysis/pairs.py",
+  "engine/src/guna_engine/analysis/rotation.py",
+  "engine/src/guna_engine/analysis/runner.py",
+  "engine/src/guna_engine/residual.py",
+  "engine/tests/test_monthly.py",
+  "engine/tests/test_runner.py",
+  "engine/docs/monthly.md",
+  "engine/src/guna_engine/store/analysis.py",
+  "engine/src/guna_engine/analysis/lags.py",
+  "engine/src/guna_engine/analysis/stats.py",
+  "engine/src/guna_engine/analysis/schedule.py",
+  "engine/src/guna_engine/analysis/ledger.py",
+  "engine/src/guna_engine/analysis/outcomes.py",
+  "engine/tests/test_claims_registry.py",
+  "engine/tests/test_claims_state.py",
+  "engine/tests/test_claims_bh.py",
+  "engine/tests/test_claims_contrast.py",
+  "engine/tests/test_claims_pair_warning.py",
+  "engine/tests/test_claims_rank.py"
+ ],
+ "spend": 0.981,
+ "pr": 351,
+ "changed": [
+  "engine/src/guna_engine/analysis/monthly.py",
+  "engine/src/guna_engine/analysis/claims.py",
+  "engine/src/guna_engine/analysis/pairs.py",
+  "engine/src/guna_engine/analysis/rotation.py",
+  "engine/src/guna_engine/analysis/runner.py",
+  "engine/src/guna_engine/residual.py",
+  "engine/tests/test_monthly.py",
+  "engine/tests/test_runner.py",
+  "engine/docs/monthly.md"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Both independent reviewers approve and no defects found.",
+    "All acceptance criteria are covered by tests: evidence for each claim kind, monthly scheduling, and two-check learned pair warning.",
+    "Hard rules are respected: no networking, synthetic data only, no prompts, no dangerous suggestions, classical rules are prior, missing data is unknown, style rules are met.",
+    "Integration tests for the monthly check, runner scheduling, and residual warnings pass; local and CI are green."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Both independent reviewers approve and no defects found. | All acceptance criteria are covered by tests: evidence for each claim kind, monthly scheduling, and two-check learned pair warning. | Hard rules are respected: no networking, synthetic data only, no prompts, no dangerous suggestions, classical rules are prior, missing data is unknown, style rules are met. | Integration tests for the monthly check, runner scheduling, and residual warnings pass; local and CI are green."
+ },
+ "outcome": "merged"
+}

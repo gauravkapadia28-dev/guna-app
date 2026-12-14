@@ -1,0 +1,237 @@
+diff --git a/engine/src/guna_engine/data/entry_kinds.json b/engine/src/guna_engine/data/entry_kinds.json
+--- a/engine/src/guna_engine/data/entry_kinds.json
++++ b/engine/src/guna_engine/data/entry_kinds.json
+@@ -433,9 +433,24 @@
+         {
+           "name": "unit",
+           "type": "string",
+           "required": false
+-        }
++        },
++        {
++          "name": "taken",
++          "type": "bool",
++          "required": false
++        },
++        {
++          "name": "skip_reason",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "planned_break",
++            "around_substance",
++            "forgot",
++            "ran_out",
++            "side_effects",
++            "other"
++          ]
++        }
+       ]
+     },
+     {
+       "id": "body_signs",
+diff --git a/data/kinds/entry_kinds.json b/data/kinds/entry_kinds.json
+--- a/data/kinds/entry_kinds.json
++++ b/data/kinds/entry_kinds.json
+@@ -433,9 +433,24 @@
+         {
+           "name": "unit",
+           "type": "string",
+           "required": false
+-        }
++        },
++        {
++          "name": "taken",
++          "type": "bool",
++          "required": false
++        },
++        {
++          "name": "skip_reason",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "planned_break",
++            "around_substance",
++            "forgot",
++            "ran_out",
++            "side_effects",
++            "other"
++          ]
++        }
+       ]
+     },
+     {
+       "id": "body_signs",
+diff --git a/engine/src/guna_engine/medicine.py b/engine/src/guna_engine/medicine.py
+--- a/engine/src/guna_engine/medicine.py
++++ b/engine/src/guna_engine/medicine.py
+@@ -14,7 +14,9 @@
+ Only logged doses count. The profile's usual doses are never assumed taken, so a medicine
+-with nothing logged is unknown, never zero (ADR-003).
++with nothing logged is unknown, never zero (ADR-003). A dose logged as not taken (``taken``
++false) counts as a logged zero for its slot, so a skip is recorded, not read as missing.
+ 
+ Standard library only: this module must not import numpy (ADR-001 §3).
+ """
+@@ -106,10 +108,15 @@
+ 
+ def _relative_amount(payload: Mapping[str, Any], medicine: Mapping[str, Any]) -> float:
+-    """The logged amount over the profile's first dose; 1.0 when they can't be compared."""
++    """The logged amount over the profile's first dose; 1.0 when they can't be compared.
++
++    A dose logged as not taken counts 0, so the slot reads ``zero`` rather than
++    ``not_logged``: a skip is something he logged (ADR-003).
++    """
++    if payload.get("taken") is False:
++        return 0.0
+     doses = medicine.get("doses") or []
+     amount = payload.get("amount")
+     if amount is None or not doses or payload.get("unit") != doses[0]["unit"]:
+         return 1.0
+     return amount / doses[0]["amount"]
+diff --git a/engine/tests/test_medicine.py b/engine/tests/test_medicine.py
+--- a/engine/tests/test_medicine.py
++++ b/engine/tests/test_medicine.py
+@@ -119,6 +119,31 @@
+     dose(store, **payload)
+     assert exposure(store, "med-a", T0 + 180 * MINUTE).level == level
+ 
+ 
++def test_a_skipped_dose_is_a_logged_zero(store: Store) -> None:
++    medicine(store)
++    dose(store, taken=False)
++    assert exposure(store, "med-a", T0 + 180 * MINUTE) == Exposure("med-a", 0.0, "zero")
++
++
++def test_a_skipped_dose_keeps_its_reason_out_of_the_level(store: Store) -> None:
++    medicine(store)
++    dose(store, taken=False, skip_reason="forgot")
++    assert exposure(store, "med-a", T0 + 180 * MINUTE).status == "zero"
++
++
++def test_a_taken_dose_is_unaffected_by_the_new_fields(store: Store) -> None:
++    medicine(store)
++    dose(store, taken=True)
++    assert exposure(store, "med-a", T0 + 180 * MINUTE).level == 1.0
++
++
++def test_an_amount_of_zero_is_a_logged_zero(store: Store) -> None:
++    medicine(store)
++    dose(store, amount=0, unit="mg")
++    assert exposure(store, "med-a", T0 + 180 * MINUTE) == Exposure("med-a", 0.0, "zero")
++
++
+ def test_profile_without_doses_counts_one(store: Store) -> None:
+     medicine(store, doses=[])
+     dose(store, amount=5, unit="mg")
+diff --git a/engine/tests/test_entry_kinds.py b/engine/tests/test_entry_kinds.py
+--- a/engine/tests/test_entry_kinds.py
++++ b/engine/tests/test_entry_kinds.py
+@@ -155,3 +155,19 @@
+     stomach = next(f for f in kind["fields"] if f["name"] == "stomach")
+     assert (stomach["type"], stomach["required"]) == ("enum", False)
+     assert stomach["values"] == ["empty", "light", "full"]
++
++
++def test_medicine_dose_skip_fields(doc: dict[str, Any]) -> None:
++    kind = next(k for k in doc["kinds"] if k["id"] == "medicine_dose")
++    fields = {f["name"]: f for f in kind["fields"]}
++    taken = fields["taken"]
++    assert (taken["type"], taken["required"]) == ("bool", False)
++    skip = fields["skip_reason"]
++    assert (skip["type"], skip["required"]) == ("enum", False)
++    assert skip["values"] == [
++        "planned_break",
++        "around_substance",
++        "forgot",
++        "ran_out",
++        "side_effects",
++        "other",
++    ]
+diff --git a/engine/tests/test_option_sets.py b/engine/tests/test_option_sets.py
+--- a/engine/tests/test_option_sets.py
++++ b/engine/tests/test_option_sets.py
+@@ -1,6 +1,7 @@
+ """Option sets and the purity check (#112). Synthetic data only."""
+ 
++import json
+ import sqlite3
+ from datetime import UTC, datetime, timedelta
+ 
+@@ -217,3 +218,13 @@
+     with pytest.raises(NotFoundError):
+         store.offered_set("none")
+     assert "offered_sets" in store.dump_tables()
+     store.close()
++
++
++def test_no_option_set_suggests_skipping_a_medicine():
++    """Hard rule 5: nothing offered may suggest skipping or changing a medicine, so no
++    set names a skip reason (the skip fields record what he did, they never feed a menu)."""
++    for measure in load_measures().measures:
++        for state in measure.offered_in:
++            text = json.dumps(build_set(measure.id, state=state).to_json())
++            assert "skip_reason" not in text
+diff --git a/app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt b/app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt
+--- a/app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt
++++ b/app/src/main/kotlin/app/guna/tracker/entry/Medicine.kt
+@@ -36,6 +36,8 @@
+         withText("medicine_id", medicine.id)
+             .withText("amount", medicine.amount.orEmpty())
+             .withText("unit", medicine.unit.orEmpty())
++            .withValue("taken", null)
++            .withValue("skip_reason", null)
+     }
+ 
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt b/app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt
+@@ -225,5 +225,18 @@
+     }
+     if (picked.isNotEmpty() && state.medicines.none { it.id == picked }) Text("Medicine: $picked")
+     state.engineErrors["medicine_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+-    kind.fields.filter { it.name != "medicine_id" }.forEach { Field(model, state, kind.id, it) }
++    val fields = kind.fields.associateBy { it.name }
++    val notTaken = (state.input.values["taken"] as? JsonPrimitive)?.booleanOrNull == false
++    FilterChip(
++        selected = notTaken,
++        onClick = { model.setNotTaken(!notTaken) },
++        label = { Text("Not taken") },
++    )
++    // A skipped dose records why, not an amount; the engine reads taken=false as a logged zero.
++    val shown = if (notTaken) {
++        listOfNotNull(fields["skip_reason"])
++    } else {
++        listOfNotNull(fields["amount"], fields["unit"])
++    }
++    shown.forEach { Field(model, state, kind.id, it) }
+ }
+diff --git a/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt b/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
+--- a/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
++++ b/app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt
+@@ -16,6 +16,7 @@
+ import kotlinx.coroutines.flow.update
+ import kotlinx.coroutines.launch
+ import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
+ import kotlinx.serialization.json.buildJsonObject
+ import kotlinx.serialization.json.put
+@@ -124,6 +125,19 @@
+         }
+     }
+ 
++    /** Marks the dose as not taken (or taken again); either way the skip reason is cleared. */
++    fun setNotTaken(notTaken: Boolean) {
++        change("taken") { input ->
++            val marked = input
++                .withValue("taken", if (notTaken) JsonPrimitive(false) else null)
++                .withValue("skip_reason", null)
++            // A skip records no amount, so the pre-filled dose does not tag along.
++            if (notTaken) marked.withText("amount", "").withText("unit", "") else marked
++        }
++    }
++
+     private suspend fun load(): FormState {
+         val kinds = when (val answer = engine.call("kinds.list")) {
+             is EngineResult.Err -> return FormState(loadError = answer.message)
+*** End Patch

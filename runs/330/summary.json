@@ -1,0 +1,88 @@
+{
+ "issue": 330,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+  "app/src/main/kotlin/app/guna/tracker/health/HealthCollector.kt",
+  "app/src/test/kotlin/app/guna/tracker/health/HealthCollectorTest.kt",
+  "app/src/main/kotlin/app/guna/tracker/health/HealthConnectSource.kt",
+  "app/src/main/kotlin/app/guna/tracker/health/HealthConnectReport.kt",
+  "app/src/test/kotlin/app/guna/tracker/health/HealthConnectReportTest.kt",
+  "docs/adr/009-wake-bouts-and-sleep-sources.md",
+  "engine/src/guna_engine/sleep_bouts.py",
+  "engine/tests/test_wake_bouts.py",
+  "engine/docs/sleep_bouts.md",
+  "engine/docs/bridge.md",
+  "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+  "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+  "app/src/test/kotlin/app/guna/tracker/health/HealthCollectorTest.kt"
+ ],
+ "size": "S",
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+  "app/src/test/kotlin/app/guna/tracker/health/HealthCollectorTest.kt"
+ ],
+ "pr": 395,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+     "problem": "The new wake_bouts field can make the engine refuse the whole sleep draft. The engine's interval_list rules (engine/tests/test_wake_bouts.py, sleep_bouts.md) reject any bout outside the entry's occurred range and any zero-length bout (start must be strictly less than end). A stage can sit at or beyond the session edge, or two awake stages can share a start, so wakeBouts can produce a bout the store refuses. HealthCollector.upsert treats invalid_payload as a BAD_RECORD and skips it silently, so the sleep draft and its awakenings are lost. That breaks the ADR-003 rule that existing entries stay valid. Clamp bouts to the record's start and end and drop zero-length runs, and add a test for stages that fall outside the session."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+     "problem": "The bout timestamps use Instant.toString(), which keeps fractional seconds when present. The engine's _z helper and the interval_list format use whole-second UTC strings (%Y-%m-%dT%H:%M:%SZ). The acceptance criterion that the JSON matches the engine's interval_list format is only tested with whole-minute stages, so this is not covered."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/health/HealthModels.kt",
+     "problem": "wakeBouts silently truncates to 40 runs with take(), without reporting that runs were dropped. The spec asks for at most 40, so this matches it, but the input report (ADR-003) does not say that data was cut."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "wakeBouts can produce zero-length bouts (start == end) when an awake stage and the following asleep stage share the same start time, causing the engine to reject the sleep draft and lose all its data (including awakenings).",
+    "Instant.toString() may emit fractional seconds (e.g. 2026-01-02T02:00:00.123Z), which might not match the engine\u2019s whole\u2011second interval_list UTC format, violating the acceptance criterion that the JSON matches the engine\u2019s format."
+   ],
+   "required_fixes": [
+    "Extend wakeBouts signature to wakeBouts(stages: List<HcStage>, sleepStart: Instant, sleepEnd: Instant) and clip every bout\u2019s start to max(start, sleepStart) and end to min(end, sleepEnd); drop any bout where start >= end after clipping. Update passiveWrites to pass record.start and record.end.",
+    "Format bout start and end as whole\u2011second UTC strings (e.g. by truncating to seconds before toString, or using DateTimeFormatter.ISO_INSTANT with fractional\u2011second truncation), so that the JSON always ends in Z without fractional digits.",
+    "Add a test where two stages share the same start (awake then asleep) \u2013 expect no bout produced. Add a test where a stage starts before the sleep interval or ends after it, verifying clamping and zero\u2011length removal. Add a test verifying that sub\u2011second stage Instants produce whole\u2011second output."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The new wake_bouts field can make the engine refuse the whole sleep draft. The engine's interval_list rules (engine/tests/test_wake_bouts.py, sleep_bouts.md) re",
+  "judge": "reject: Extend wakeBouts signature to wakeBouts(stages: List<HcStage>, sleepStart: Instant, sleepEnd: Instant) and clip every bout\u2019s start to max(start, sleepStart) and end to min(end, sleepEnd); drop any bout where start >= end after clipping. Update passiveWrites to pass record.start and record.end. | Format bout start and end as whole\u2011second UTC strings (e.g. by truncating to seconds before toString, or using DateTimeFormatter.ISO_INSTANT with fractional\u2011second truncation), so that the JSON always ends in Z without fractional digits. | Add a test where two stages share the same start (awake then asleep) \u2013 expect no bout produced. Add a test where a stage starts before the sleep interval or ends after it, verifying clamping and zero\u2011length removal. Add a test verifying that sub\u2011second stage Instants produce whole\u2011second output."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.8933
+}

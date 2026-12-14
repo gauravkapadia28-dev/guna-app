@@ -1,0 +1,17 @@
+{
+ "issue": 329,
+ "outcome": "waiting for Claude",
+ "pr": 394,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] In _agreement, overlap_share divides by (minutes_a + minutes_b - both). When both sources have only zero-length bouts (possible with unlock-only phone bouts at ",
+  "judge": "reject: In _agreement, guard against zero total minutes (if minutes_a + minutes_b - both == 0) by setting overlap_share = 0.0 and adjusting disagree logic accordingly. Add a test with zero-length bouts. | Rewrite _bouts_json to produce output solely from _bouts_of (or a single parsed list) and use entries' 'from' field directly from the same parsed data, avoiding zip with raw payload. | In bridge._sleep_night, pad the heartbeat window by max(HEARTBEAT_SPAN, timedelta(hours=1)) to ensure phone_bouts can access enough heartbeats for collector check. | Add tests for default merge_minutes/margin_minutes being used, passing of non-default values to phone_bouts, and the zero-length bouts scenario."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 2.8685
+}

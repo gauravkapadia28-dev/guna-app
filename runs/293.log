@@ -1,0 +1,21 @@
+{
+ "issue": 293,
+ "outcome": "merged",
+ "pr": 350,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met (clean_ibis, rmssd, night_hrv handle artefact dropping, insufficient data, gaps, ADR-003 missing as None, basis prior). | Tests cover all listed synthetic cases and pass on CI and local. | Hard rules (on-device only, no personal data, no timed prompts, no overwrites) are upheld. | No defects identified by reviews or by diff inspection."
+ },
+ "escalate": [],
+ "spend": 0.7527
+}

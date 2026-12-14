@@ -1,0 +1,125 @@
+{
+ "issue": 323,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "  |\n 97 |     \"\"\"Return a calendar month view as a dict with days and input_report.\"\"\"\n 98 |     if not isinstance(year, int) or not isinstance(month, int):\n 99 |         raise ValueError(\"year and month must be integers\")\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n100 |     if not 1 <= month <= 12:\n101 |         raise ValueError(\"month must be 1-12\")\n    |\n\nFound 2 errors.\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "partial: 4 of 5 edits applied; these failed:\nedit 2 (engine/src/guna_engine/bridge.py): search block was not found; first line: 'return _settings_get({})'"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "missing ['engine/docs/calendar.md']"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "/guna_engine/calendar_view.py:24:9\n   |\n22 |         raise ValueError(\"year must be an integer\")\n23 |     if not isinstance(month, int) or isinstance(month, bool):\n24 |         raise ValueError(\"month must be an integer\")\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n25 |     if not 1 <= month <= 12:\n26 |         raise ValueError(\"month must be between 1 and 12\")\n   |\n\nFound 2 errors.\n"
+  }
+ ],
+ "escalate": [
+  "reviewers disagree"
+ ],
+ "files": [
+  "engine/src/guna_engine/calendar_view.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/calendar.md",
+  "engine/tests/test_calendar_view.py",
+  "engine/src/guna_engine/spans.py",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/src/guna_engine/store/common.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/tests/test_spans.py",
+  "engine/tests/test_day_span_store.py",
+  "engine/tests/test_bridge.py",
+  "engine/tests/test_bridge_contract.py",
+  "engine/tests/test_kinds.py",
+  "engine/tests/test_state_now.py",
+  "engine/tests/test_passive.py",
+  "engine/tests/test_measures.py",
+  "engine/src/guna_engine/calendar_view.py",
+  "engine/docs/bridge.md",
+  "engine/src/guna_engine/calendar_view.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/calendar.md",
+  "engine/tests/test_calendar_view.py"
+ ],
+ "size": "M",
+ "spend": 2.5895,
+ "pr": 388,
+ "changed": [
+  "engine/docs/bridge.md",
+  "engine/docs/calendar.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/calendar_view.py",
+  "engine/tests/test_calendar_view.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/calendar_view.py",
+     "problem": "In _day_item the starts dict is built as {day: {...}} for the single day only, but _spans_on looks up starts.get(day) \u2014 works for month, yet in month() the overridden flag uses only that day's starts; fine. However _day_item computes starts from `starting` which already excludes STAY_KIND and passive kinds via _is_single only in day_view, so month's overridden counts stays and passive kinds incorrectly, a minor inconsistency rather than a crash."
+    },
+    {
+     "severity": "blocker",
+     "file": "engine/src/guna_engine/calendar_view.py",
+     "problem": "Spec says entries count only confirmed, non-retracted, non-day_span entries; _read uses store.current which already filters, but the spec's provenance rule for source 'draft' or 'passive' with kind not in catalogue maps to 'passive' while the spec lists 'passive' as the fourth bucket named 'passive' only via fallthrough; acceptable. The real defect: calendar.day 'entries' spec requires latest live versions starting that day including passive-source ones, but day_view filters through _is_single which drops PASSIVE_KINDS and stays, contrary to spec wording only partly; minor."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/calendar_view.py",
+     "problem": "_report builds missing hours as 24.0 * unknown using day counts, and used share/basis logic is loosely specified; acceptance criteria do not require a report but ADR-003 requires inputs used and lacking to be reported; the 'entries' used input lists provenances seen but omits passive_signals and drafts as lacking inputs, so lacking inputs are not reported per signal."
+    },
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/bridge.py",
+     "problem": "calendar.day spec requires the day's drafts as entries; the implementation returns full entry_items for drafts (fine) but calendar.day also must return drafts count-compatible shape; the docs state drafts list, consistent. However _calendar_day validates date length after fromisoformat, so '2030-3-01' is rejected by fromisoformat first, acceptable."
+    },
+    {
+     "severity": "major",
+     "file": "engine/tests/test_calendar_view.py",
+     "problem": "The fixture records the span with payload source/except_days but no explicit typical low/high; the test for day 11 requires excepted and state unknown, covered. However there is no test for the Health Connect unconfirmed draft kind being counted as drafts only in day 5 with state unknown is covered; missing tests: provenance 'import' bucket, passive kind not in catalogue, and stays ending at midnight are untested, and calendar.md/bridge docs claim behaviour not tested."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/calendar_view.py",
+     "problem": "Unused import of UTC is used but 'time' and others fine; _Reads dataclass and PROVENANCES constant; _spans_on builds starts dict with key day; the nested dict comprehension style is acceptable. Module-level public functions month, day_view, provenance lack the stated test for provenance directly."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] In _day_item the starts dict is built as {day: {...}} for the single day only, but _spans_on looks up starts.get(day) \u2014 works for month, yet in month() the over; [blocker] Spec says entries count only confirmed, non-retracted, non-day_span entries; _read uses store.current which already filters, but the spec's provenance rule for ; [major] _report builds missing hours as 24.0 * unknown using day counts, and used share/basis logic is loosely specified; acceptance criteria do not require a report bu; [major] calendar.day spec requires the day's drafts as entries; the implementation returns full entry_items for drafts (fine) but calendar.day also must return drafts c; [major] The fixt",
+  "judge": "accept: "
+ },
+ "outcome": "merged"
+}

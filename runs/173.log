@@ -1,0 +1,26 @@
+{
+ "issue": 173,
+ "outcome": "local checks failed after retries",
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "error": "builder call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head='{\"summary\": \"Implements issue #173: per-claim evidence builders in analysis/claims.py for property (paired log-score test of ledger variants vs ledger_quality), measure (summed lag effect on the do\u1e63a '"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": " outcome = days.get(next_day)\n    |\nhelp: Replace `.items()` with `.keys()`\n    |\n740 |     clear: list[tuple[datetime, float | None]] = []\n    -     for day, value in days.items():\n741 +     for day in days.keys():\n742 |         next_day = day + timedelta(days=1)\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nFound 2 errors.\n1 unsafe fix available with `--fix --unsafe-fixes`.\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/analysis/claims.py:5\nerror: engine/src/guna_engine/analysis/claims.py: patch does not apply\n\nby content: engine/src/guna_engine/analysis/claims.py: hunk not found:\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.ab"
+  }
+ ],
+ "escalate": [
+  "checks failed twice"
+ ],
+ "spend": 0.9441
+}

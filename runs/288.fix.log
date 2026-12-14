@@ -1,0 +1,23 @@
+{
+ "issue": 288,
+ "outcome": "waiting for Claude",
+ "pr": 349,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "escalate": [
+  "sensitive: word:samsung"
+ ],
+ "spend": 0.7118
+}

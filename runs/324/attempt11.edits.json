@@ -1,0 +1,12 @@
+[
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/calendar/Calendar.kt",
+  "replace": "private fun parseSpan(span: JsonObject): CalendarSpan? {\n    val entryId = span.string(\"entry_id\") ?: return null\n    val kind = span.string(\"kind\") ?: return null\n    val mode = span.string(\"mode\")\n    val first = span.date(\"first\") ?: return null\n    val last = span.date(\"last\") ?: return null\n    return CalendarSpan(\n        entryId = entryId,\n        kind = kind,\n        mode = mode,\n        first = first,\n        last = last,\n        excepted = span.flag(\"excepted\"),\n        overridden = span.flag(\"overridden\"),\n    )\n}",
+  "search": "private fun parseSpan(span: JsonObject): CalendarSpan? = CalendarSpan(\n    entryId = span.string(\"entry_id\") ?: return null,\n    kind = span.string(\"kind\") ?: return null,\n    mode = span.string(\"mode\"),\n    first = span.date(\"first\") ?: return null,\n    last = span.date(\"last\") ?: return null,\n    excepted = span.flag(\"excepted\"),\n    overridden = span.flag(\"overridden\"),\n)"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/calendar/Calendar.kt",
+  "replace": "private fun parseStay(stay: JsonObject): CalendarStay? {\n    val entryId = stay.string(\"entry_id\") ?: return null\n    val land = stay.string(\"land\")\n    val first = stay.date(\"first\") ?: return null\n    val last = stay.date(\"last\") ?: return null\n    return CalendarStay(\n        entryId = entryId,\n        land = land,\n        first = first,\n        last = last,\n    )\n}",
+  "search": "private fun parseStay(stay: JsonObject): CalendarStay? = CalendarStay(\n    entryId = stay.string(\"entry_id\") ?: return null,\n    land = stay.string(\"land\"),\n    first = stay.date(\"first\") ?: return null,\n    last = stay.date(\"last\") ?: return null,\n)"
+ }
+]

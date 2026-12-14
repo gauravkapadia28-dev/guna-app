@@ -1,0 +1,17 @@
+{
+ "issue": 331,
+ "outcome": "waiting for Claude",
+ "pr": 396,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] useWakeTimes is missing in the wake-times path: when a draft sleep is confirmed, the code calls store.confirm_draft and then store.history, but finish() on fail; [major] Spec asks for the detail screen to call sleep.night and show sources; the implementation adds a separate SleepNightViewModel and a SleepNightSection but the Det; [major] Bout.from parsed with default \"manual\" when missing, which assigns a source to data that has none; per ADR-003 an absent source should be unknown rather than gi; [major] Acceptance criterion requires the disagree note to be shown and tested via the ViewModel; the note is only tested as a pure function (disagreeNote) and never th",
+  "judge": "reject: In parseBouts (SleepNight.kt), missing 'from' should not be defaulted to 'manual'. Make Bout.from nullable or use a sentinel value meaning unknown, and update fromName and other consumers to handle the unknown case."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 2.9165
+}

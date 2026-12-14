@@ -1,0 +1,98 @@
+{
+ "issue": 265,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 2,
+   "error": "builder_pro call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  },
+  {
+   "ci_fix": 1,
+   "error": "builder call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  },
+  {
+   "ci_fix": 2,
+   "error": "builder_pro call failed: bad JSON: Expecting value: line 1 column 1 (char 0); finish=length; head=''"
+  }
+ ],
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/Engine.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/test/kotlin/app/guna/tracker/engine/EngineFake.kt",
+  "engine/docs/bridge.md",
+  "docs/adr/004-analysis-engine.md",
+  "data/measures.json",
+  "engine/src/guna_engine/comparisons.py",
+  "engine/tests/test_comparisons.py",
+  "app/src/main/kotlin/app/guna/tracker/claims/ClaimsViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/claims/ClaimsScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/claims/ClaimsViewModelTest.kt",
+  "app/src/main/kotlin/app/guna/tracker/analysis/ForecastViewModel.kt",
+  "app/src/test/kotlin/app/guna/tracker/analysis/ForecastViewModelTest.kt",
+  "app/src/main/kotlin/app/guna/tracker/menu/WarningsViewModel.kt",
+  "app/src/test/kotlin/app/guna/tracker/menu/WarningsViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/ui/NavigationStressTest.kt",
+  "engine/docs/bridge.md"
+ ],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/comparison/ComparisonsScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/comparison/ComparisonsViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/comparison/ComparisonsViewModelTest.kt"
+ ],
+ "pr": 347,
+ "ci": "red",
+ "ci_log": "...\np:generateDebugAssets UP-TO-DATE\n> Task :app:generateDebugPythonMiscAssets\n> Task :app:processDebugResources\n> Task :app:generateDebugPythonRequirementsAssets\n> Task :app:generateDebugPythonSourceAssets\n> Task :app:generateDebugPythonBuildAssets\n> Task :app:mergeDebugAssets\n> Task :app:compressDebugAssets\n> Task :app:checkDebugDuplicateClasses\n> Task :app:generateDebugPythonJniLibs\n> Task :app:mergeLibDexDebug\n> Task :app:mergeDebugJniLibFolders\n> Task :app:validateSigningDebug\n> Task :app:writeDebugAppMetadata\n> Task :app:writeDebugSigningConfigVersions\n> Task :app:preDebugUnitTestBuild UP-TO-DATE\n> Task :app:mergeDebugNativeLibs\n> Task :app:javaPreCompileDebugUnitTest\n> Task :app:packageDebugUnitTestForUnitTest\n\n> Task :app:stripDebugDebugSymbols\nUnable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libchaquopy_java.so, libcrypto_chaquopy.so, libcrypto_python.so, libpython3.13.so, libsqlite3_chaquopy.so, libsqlite3_python.so, libssl_chaquopy.so, libssl_python.so.\n\n> Task :app:generateDebugUnitTestConfig\n> Task :app:desugarDebugFileDependencies\n> Task :app:mergeExtDexDebug\n> Task :app:compileDebugKotlin\n> Task :app:compileDebugJavaWithJavac\n> Task :app:dexBuilderDebug\n> Task :app:mergeDebugGlobalSynthetics\n> Task :app:processDebugJavaRes\n> Task :app:bundleDebugClassesToRuntimeJar\n> Task :app:bundleDebugClassesToCompileJar\n> Task :app:mergeProjectDexDebug\n> Task :app:mergeDebugJavaResource\n> Task :app:packageDebug\n> Task :app:createDebugApkListingFileRedirect\n> Task :app:assembleDebug\n\n> Task :app:compileDebugUnitTestKotlin FAILED\ne: file:///home/runner/work/guna-app/guna-app/app/src/test/kotlin/app/guna/tracker/comparison/ComparisonsViewModelTest.kt:34:13 Syntax error: Property getter or setter expected.\ngradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797226048958.json\n\n[Incubating] Problems report is available at: file:///home/runner/work/guna-app/guna-app/build/reports/problems/problems-report.html\n\nFAILURE: Build failed with an exception.\n\n* What went wrong:\nExecution failed for task ':app:compileDebugUnitTestKotlin'.\n> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction\n   > Compilation error. See log for more details\n\n* Try:\n> Run with --stacktrace option to get the stack trace.\n> Run with --info or --debug option to get more log output.\n> Run with --scan to get full insights.\n> Get more help at https://help.gradle.org.\n\nDeprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.\n\nYou can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.\n\nFor more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.\n\nBUILD FAILED in 1m 9s\n53 actionable tasks: 53 executed\n\n```",
+ "spend": 0.5516,
+ "outcome": "CI red",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "Hard rule 3: no notifications or reminders anywhere in the diff \u2014 compliant.",
+    "Hard rule 6: outcome lines only show diff/CI/n with 'interim'; a test explicitly asserts no 'proven'/'established' wording \u2014 compliant.",
+    "Hard rule 1: no networking, no new dependencies, standard-library/Compose only \u2014 compliant.",
+    "Hard rule 2: only synthetic measure ids/names in tests and fixtures \u2014 compliant."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria met: unit tests cover list with active/stopped, today's arm, withheld, null, result with two outcomes and interim, stop sends id, error message shown.",
+    "Hard rules satisfied: no networking, no personal data, no notifications, no proven/established wording (tested), no medicine/fasting suggestions, missing data handled as unknown.",
+    "CI green, both reviewers pass with no problems."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria met: unit tests cover list with active/stopped, today's arm, withheld, null, result with two outcomes and interim, stop sends id, error message shown. | Hard rules satisfied: no networking, no personal data, no notifications, no proven/established wording (tested), no medicine/fasting suggestions, missing data handled as unknown. | CI green, both reviewers pass with no problems."
+ }
+}

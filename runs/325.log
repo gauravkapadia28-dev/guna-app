@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/claude/harness/build.py", line 743, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/harness/build.py", line 671, in main
+    s = run_issue(n)
+  File "/home/claude/harness/build.py", line 587, in run_issue
+    return finish(n, s, run, issue, files, approach, branch)
+  File "/home/claude/harness/build.py", line 593, in finish
+    ci_state, ci_out = wait_ci(pr)
+                       ~~~~~~~^^^^
+  File "/home/claude/harness/build.py", line 395, in wait_ci
+    if gh(f"{R}/pulls/{pr}")["head"]["sha"] == sha:
+       ~~^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/harness/build.py", line 66, in gh
+    raise RuntimeError(f"gh api {path} failed: {p.stderr[:300]}")
+RuntimeError: gh api repos/gauravkapadia28-dev/guna-app/pulls/390 failed: gh: Not Found (HTTP 404)
+

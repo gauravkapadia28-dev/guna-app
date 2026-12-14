@@ -1,0 +1,33 @@
+{
+ "issue": 314,
+ "outcome": "waiting for Claude",
+ "pr": 316,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: app/src/main/AndroidManifest.xml:5\nerror: app/src/main/AndroidManifest.xml: patch does not apply\nerror: patch failed: app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt:24\nerror: app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "fail: [blocker] Spec item 2 and the acceptance criterion require updating the CI workflow so the APK permission check fails if the merged APK requests either permission, but th",
+  "reviewer_b": "pass: ",
+  "judge": "accept: The diff correctly implements the removal of ACCESS_NETWORK_STATE via tools:node=\"remove\" in the manifest, extends the Gradle task to check both INTERNET and ACCESS_NETWORK_STATE, and updates ManifestPrivacyTest to assert only removals are allowed. The CI workflow does not need a separate change because the Gradle task is already executed during the build, and CI runs the build; thus CI will fail if either permission is requested, satisfying the acceptance criteria. The missing CI file modification is not a functional defect."
+ },
+ "escalate": [
+  "sensitive: app/build.gradle.kts",
+  "sensitive: app/src/main/AndroidManifest.xml",
+  "sensitive: app/src/test/kotlin/app/guna/tracker/ManifestPrivacyTest.kt",
+  "sensitive: word:android\\.permission",
+  "sensitive: word:\\bINTERNET\\b",
+  "reviewers disagree"
+ ],
+ "spend": 0.0286
+}

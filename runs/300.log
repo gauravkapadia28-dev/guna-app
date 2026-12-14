@@ -1,0 +1,21 @@
+{
+ "issue": 300,
+ "outcome": "merged",
+ "pr": 353,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "escalate": [],
+ "spend": 1.0797
+}

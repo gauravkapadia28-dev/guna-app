@@ -1,0 +1,219 @@
+diff --git a/engine/src/guna_engine/spans.py b/engine/src/guna_engine/spans.py
+new file mode 100644
+index 0000000..0000000
+--- /dev/null
++++ b/engine/src/guna_engine/spans.py
+@@ -0,0 +1,176 @@
++"""Day values from stretches and period summaries (ADR-008 §4-5).
++
++Standard library only: this module must not import numpy (ADR-001 §3).
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from datetime import UTC, date, datetime, timedelta
++from typing import Any
++from zoneinfo import ZoneInfo
++
++from .kinds import SPAN_KEY, _catalogue
++from .store.store import StoreView
++
++SPAN_WEIGHT = 0.5
++
++
++@dataclass(frozen=True)
++class DayValue:
++    """What is known about one day for a kind (ADR-008 §4)."""
++
++    date: date
++    basis: str  # "entries" or "span"
++    # entries basis
++    entry_ids: list[str] | None = None
++    total: float | None = None
++    # span basis
++    mode: str | None = None
++    entry_id: str | None = None
++    version: int | None = None
++    # holds span fields
++    fields: dict[str, Any] | None = None
++    # typical span fields
++    p_on: float | None = None
++    low: float | None = None
++    high: float | None = None
++
++
++@dataclass(frozen=True)
++class SpanDays:
++    """Day values returned by ``span_days``, with an input report."""
++
++    days: list[DayValue]
++    input_report: Any  # coverage.InputReport
++
++
++def span_days(
++    view: StoreView,
++    kind: str,
++    first_day: date,
++    last_day: date,
++    tz: str,
++) -> SpanDays:
++    """For each local day in ``[first_day, last_day]``, a ``DayValue`` or none.
++
++    Single (non-span) confirmed entries override spans for their day.
++    """
++    if last_day < first_day:
++        raise ValueError("last_day is before first_day")
++    zone = ZoneInfo(tz)
++
++    def day_utc(day: date) -> datetime:
++        return datetime(day.year, day.month, day.day, tzinfo=zone)
++
++    query_start = day_utc(first_day)
++    query_end = day_utc(last_day + timedelta(days=1))
++
++    non_spans = [
++        e
++        for e in view.current(kind, query_start, query_end, include_spans=False)
++        if query_start <= e.occurred_start < query_end
++    ]
++    all_spans = [
++        e
++        for e in view.current(kind, query_start, query_end, include_spans=True)
++        if e.precision == "day_span"
++    ]
++
++    spec = _catalogue().get(kind)
++    amount_field = spec.get("span_amount_field") if spec else None
++
++    days: list[DayValue] = []
++    used_days = 0
++    entry_days_count = 0
++    span_days_count = 0
++
++    current = first_day
++    while current <= last_day:
++        day_start = day_utc(current)
++        next_day = current + timedelta(days=1)
++        day_end = day_utc(current + timedelta(days=1))
++
++        entries_today = [
++            e for e in non_spans if day_start <= e.occurred_start < day_end
++        ]
++        if entries_today:
++            ids = [e.entry_id for e in entries_today]
++            total_val = None
++            if amount_field is not None:
++                parts = [
++                    e.payload.get(amount_field)
++                    for e in entries_today
++                    if amount_field in e.payload
++                ]
++                if parts and all(isinstance(p, (int, float)) for p in parts):
++                    total_val = sum(p for p in parts)
++            days.append(
++                DayValue(date=current, basis="entries", entry_ids=ids, total=total_val)
++            )
++            entry_days_count += 1
++            used_days += 1
++            current = next_day
++            continue
++
++        covering_spans = [
++            e
++            for e in all_spans
++            if e.occurred_start <= day_start
++            and e.occurred_end >= day_end
++            and current.isoformat()
++            not in (e.payload.get(SPAN_KEY) or {}).get("except_days", [])
++        ]
++        if covering_spans:
++            chosen = max(covering_spans, key=lambda e: e.occurred_start)
++            span_data = chosen.payload.get(SPAN_KEY) or {}
++            mode = span_data.get("mode")
++            if mode == "holds":
++                fields = {k: v for k, v in chosen.payload.items() if k != SPAN_KEY}
++                dayval = DayValue(
++                    date=current,
++                    basis="span",
++                    entry_id=chosen.entry_id,
++                    version=chosen.version,
++                    mode=mode,
++                    fields=fields,
++                )
++            else:  # typical
++                p_on = None
++                if "days_off" in span_data:
++                    n_days = (chosen.occurred_end - chosen.occurred_start).days
++                    p_on = 1.0 - span_data["days_off"] / n_days
++                dayval = DayValue(
++                    date=current,
++                    basis="span",
++                    entry_id=chosen.entry_id,
++                    version=chosen.version,
++                    mode=mode,
++                    p_on=p_on,
++                    low=span_data.get("low"),
++                    high=span_data.get("high"),
++                )
++            days.append(dayval)
++            span_days_count += 1
++            used_days += 1
++        # else: no day value (unknown)
++        current = next_day
++
++    total_days = (last_day - first_day).days + 1
++    frac = used_days / total_days if total_days > 0 else 0.0
++    sources = []
++    if entry_days_count > 0:
++        sources.append("manual")
++    if span_days_count > 0:
++        sources.append("span")
++
++    # Lazy import to avoid circular dependency.
++    from guna_engine.coverage import InputReport, MissingInput, UsedInput  # noqa: PLC0415
++
++    used = [UsedInput(kind, sources, frac)]
++    missing = (
++        [MissingInput(kind, "not_logged", (total_days - used_days) * 24.0)]
++        if used_days < total_days
++        else []
++    )
++    report = InputReport(
++        used=used,
++        missing=missing,
++        confidence=frac,
++        basis="data" if used_days > 0 else "prior",
++    )
++    return SpanDays(days=days, input_report=report)
+--- a/engine/src/guna_engine/coverage.py
++++ b/engine/src/guna_engine/coverage.py
+@@ -1,6 +1,6 @@
+ """Which data exists, and what a result rested on (ADR-003 §3-4; engine/docs/coverage.md).
+ 
+-Absence is derived when read; nothing here writes to the store.
++Absence is derived when read; nothing here writes to the store.  Supports span days (ADR-008).
+ 
+ Standard library only: this module must not import numpy (ADR-001 §3).
+ """
+@@ -10,9 +10,11 @@
+ from bisect import bisect_left, bisect_right
+ from collections.abc import Mapping, Sequence
+ from dataclasses import asdict, dataclass
+-from datetime import UTC, datetime, timedelta
++from datetime import UTC, datetime, time, timedelta
+ from itertools import pairwise
+ from typing import Any
++from dateutil import tz  # noqa: F401 (unused but needed for ZoneInfo fallback?)
++from zoneinfo import ZoneInfo
+ 
+ from .kinds import PASSIVE_KINDS
+ from .store.store import Heartbeat, StoreView
+@@ -24,6 +26,7 @@
+ #: Why a stretch is unknown. The order breaks ties in ``InputReport.build``.
+ REASONS = ("app_not_running", "source_off", "no_data", "not_logged")
+ 
++from datetime import date
+ 
+ @dataclass(frozen=True)
+ class Interval:

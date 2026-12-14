@@ -1,0 +1,77 @@
+[
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "search": "enum class PhoneSignal(val kind: String) {\n    SCREEN(\"screen_session\"),\n    APP_USE(\"app_use_day\"),",
+  "replace": "enum class PhoneSignal(val kind: String) {\n    SCREEN(\"screen_session\"),\n    UNLOCK(\"unlock\"),\n    APP_USE(\"app_use_day\"),"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "search": "enum class UsageType {\n    SCREEN_ON, SCREEN_OFF, RESUMED, PAUSED, SERVICE_START, SERVICE_STOP, SHUTDOWN, STARTUP,\n}",
+  "replace": "enum class UsageType {\n    SCREEN_ON, SCREEN_OFF, UNLOCK, RESUMED, PAUSED, SERVICE_START, SERVICE_STOP, SHUTDOWN, STARTUP,\n}"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "search": "interface PhoneSource {\n    fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>>",
+  "replace": "interface PhoneSource {\n    /** False when this Android version has no unlock events (below API 28). */\n    val unlocksSupported: Boolean get() = true\n\n    fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>>"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/AndroidPhoneSource.kt",
+  "search": "class AndroidPhoneSource(private val context: Context) : PhoneSource {\n    override fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>> {",
+  "replace": "class AndroidPhoneSource(private val context: Context) : PhoneSource {\n    override val unlocksSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P\n\n    override fun usage(from: Instant, to: Instant): PhoneRead<List<UsageEvent>> {"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/AndroidPhoneSource.kt",
+  "search": "        UsageEvents.Event.SCREEN_NON_INTERACTIVE -> UsageType.SCREEN_OFF\n        UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageType.RESUMED",
+  "replace": "        UsageEvents.Event.SCREEN_NON_INTERACTIVE -> UsageType.SCREEN_OFF\n        UsageEvents.Event.KEYGUARD_HIDDEN -> UsageType.UNLOCK\n        UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageType.RESUMED"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/Aggregate.kt",
+  "search": "    return ScreenSessions(closed, since)\n}\n\n/**\n * Each package's spans between a start and its matching stop, per component. A span still",
+  "replace": "    return ScreenSessions(closed, since)\n}\n\n/** The times of unlock events, sorted and unique (ADR-009 section 1). */\nfun unlocks(events: List<UsageEvent>): List<Instant> =\n    events.filter { it.type == UsageType.UNLOCK }.map { it.at }.distinct().sorted()\n\n/**\n * Each package's spans between a start and its matching stop, per component. A span still"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+  "search": "        val statuses = mutableMapOf<String, String>()\n        statuses.apply {\n            put(PhoneSignal.SCREEN.kind, status { screen(now, zone) })\n            val usage = usageTotals(today, zone)",
+  "replace": "        val statuses = mutableMapOf<String, String>()\n        // Screen sessions and unlocks share one read window, so it is taken before either runs.\n        val from = watermark.screen ?: now.minus(FIRST_SCREEN_READ)\n        statuses.apply {\n            put(PhoneSignal.SCREEN.kind, status { screen(from, now, zone) })\n            put(PhoneSignal.UNLOCK.kind, status { unlock(from, now, zone) })\n            val usage = usageTotals(today, zone)"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+  "search": "    private suspend fun screen(now: Instant, zone: ZoneId): String {\n        val from = watermark.screen ?: now.minus(FIRST_SCREEN_READ)\n        val events = when (val read = source.usage(from, now)) {",
+  "replace": "    private suspend fun screen(from: Instant, now: Instant, zone: ZoneId): String {\n        val events = when (val read = source.usage(from, now)) {"
+ },
+ {
+  "path": "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+  "search": "        val done = sessions.openSince ?: sessions.closed.lastOrNull()?.end\n        if (done != null) watermark.screen = done\n        return SignalStatus.OK\n    }\n\n    /** The finished days still to be written for this kind, oldest first. */",
+  "replace": "        val done = sessions.openSince ?: sessions.closed.lastOrNull()?.end\n        if (done != null) watermark.screen = done\n        return SignalStatus.OK\n    }\n\n    /**\n     * Unlocks are the strongest phone sign of being awake (ADR-009 section 1). Each is written\n     * as its own exact instant; the store dedupes by external ref, so a re-read is harmless.\n     */\n    private suspend fun unlock(from: Instant, now: Instant, zone: ZoneId): String {\n        if (!source.unlocksSupported) return SignalStatus.NO_SOURCE\n        val events = when (val read = source.usage(from, now)) {\n            is PhoneRead.Off -> return read.status\n            is PhoneRead.Data -> read.value\n        }\n        for (at in unlocks(events)) {\n            write(\n                PhoneSignal.UNLOCK,\n                \"phone:${PhoneSignal.UNLOCK.kind}:${at.toEpochMilli()}\",\n                Span(at, at),\n                modified = at,\n                zone,\n                buildJsonObject {},\n            )\n        }\n        return SignalStatus.OK\n    }\n\n    /** The finished days still to be written for this kind, oldest first. */"
+ },
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/phone/AggregateTest.kt",
+  "search": "        assertEquals(listOf(Span(at(2), at(2, 10)), Span(at(5), at(5, 1))), sessions.closed)\n        assertEquals(at(6), sessions.openSince)\n    }\n\n    @Test\n    fun appUseClipsToTheDayAndNeverCountsAMinuteTwice() {",
+  "replace": "        assertEquals(listOf(Span(at(2), at(2, 10)), Span(at(5), at(5, 1))), sessions.closed)\n        assertEquals(at(6), sessions.openSince)\n    }\n\n    @Test\n    fun unlockEventsBecomeSortedUniqueInstantsAndLeaveScreenSessionsAlone() {\n        val events = listOf(\n            event(at(9), UsageType.UNLOCK),\n            event(at(7), UsageType.UNLOCK),\n            event(at(9), UsageType.UNLOCK),\n            event(at(8), UsageType.SCREEN_ON),\n            event(at(8, 30), UsageType.SCREEN_OFF),\n        )\n\n        assertEquals(listOf(at(7), at(9)), unlocks(events))\n        assertEquals(listOf(Span(at(8), at(8, 30))), screenSessions(events).closed)\n    }\n\n    @Test\n    fun appUseClipsToTheDayAndNeverCountsAMinuteTwice() {"
+ },
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+  "search": "    private class FakeSource(\n        var usage: PhoneRead<List<UsageEvent>> = PhoneRead.Off(\"no_permission\"),\n        var calendar: PhoneRead<List<CalendarInstance>> = PhoneRead.Off(\"no_permission\"),\n        var calls: PhoneRead<List<CallRow>> = PhoneRead.Off(\"no_permission\"),\n        var pressure: PhoneRead<Double?> = PhoneRead.Off(\"no_sensor\"),\n    ) : PhoneSource {\n        override fun usage(from: Instant, to: Instant) = usage",
+  "replace": "    private class FakeSource(\n        override var unlocksSupported: Boolean = true,\n        var usage: PhoneRead<List<UsageEvent>> = PhoneRead.Off(\"no_permission\"),\n        var calendar: PhoneRead<List<CalendarInstance>> = PhoneRead.Off(\"no_permission\"),\n        var calls: PhoneRead<List<CallRow>> = PhoneRead.Off(\"no_permission\"),\n        var pressure: PhoneRead<Double?> = PhoneRead.Off(\"no_sensor\"),\n    ) : PhoneSource {\n        override fun usage(from: Instant, to: Instant) = usage"
+ },
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+  "search": "            mapOf(\n                \"screen_session\" to \"no_permission\",\n                \"app_use_day\" to \"no_permission\",",
+  "replace": "            mapOf(\n                \"screen_session\" to \"no_permission\",\n                \"unlock\" to \"no_permission\",\n                \"app_use_day\" to \"no_permission\","
+ },
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+  "search": "        assertEquals(json(\"\"\"{\"seconds\":300}\"\"\"), engine.calls.single().second[\"payload\"])\n        assertEquals(again, mark.screen)\n    }\n\n    @Test\n    fun aHeartbeatWithoutSignalsLeavesTheFieldOut() = runTest {",
+  "replace": "        assertEquals(json(\"\"\"{\"seconds\":300}\"\"\"), engine.calls.single().second[\"payload\"])\n        assertEquals(again, mark.screen)\n    }\n\n    @Test\n    fun unlocksAreWrittenAsExactInstantsWithTheEpochMillisRef() = runTest {\n        val first = now.minusSeconds(120)\n        val second = now.minusSeconds(60)\n        val source = FakeSource(\n            usage = PhoneRead.Data(\n                listOf(\n                    UsageEvent(second, UsageType.UNLOCK),\n                    UsageEvent(first, UsageType.UNLOCK),\n                    UsageEvent(first, UsageType.UNLOCK),\n                ),\n            ),\n        )\n        val engine = engine()\n\n        collector(source, engine).collect()\n\n        assertEquals(\n            listOf(\"phone:unlock:${first.toEpochMilli()}\", \"phone:unlock:${second.toEpochMilli()}\"),\n            refs(engine),\n        )\n        assertEquals(\n            json(\n                \"\"\"{\"kind\":\"unlock\",\"payload\":{},\"\"\" +\n                    \"\"\"\"occurred\":{\"start\":\"$first\",\"end\":\"$first\",\"tz\":\"UTC\"},\"\"\" +\n                    \"\"\"\"external_ref\":\"phone:unlock:${first.toEpochMilli()}\",\"\"\" +\n                    \"\"\"\"modified_at\":\"$first\"}\"\"\",\n            ),\n            engine.calls.first().second,\n        )\n    }\n\n    @Test\n    fun aRerunWritesTheSameUnlockRefsSoTheStoreDedupes() = runTest {\n        val at = now.minusSeconds(60)\n        val source = FakeSource(usage = PhoneRead.Data(listOf(UsageEvent(at, UsageType.UNLOCK))))\n        val engine = engine()\n        val collector = collector(source, engine)\n\n        collector.collect()\n        val first = refs(engine)\n        engine.calls.clear()\n        collector.collect()\n\n        assertEquals(listOf(\"phone:unlock:${at.toEpochMilli()}\"), first)\n        assertEquals(first, refs(engine))\n    }\n\n    @Test\n    fun unlocksAreNoSourceBelowApi28() = runTest {\n        val engine = engine()\n        val source = FakeSource(unlocksSupported = false, usage = PhoneRead.Data(emptyList()))\n\n        val statuses = collector(source, engine).collect()\n\n        assertEquals(\"no_source\", statuses[\"unlock\"])\n        assertEquals(emptyList<Any>(), engine.calls)\n    }\n\n    @Test\n    fun aHeartbeatWithoutSignalsLeavesTheFieldOut() = runTest {"
+ },
+ {
+  "path": "engine/src/guna_engine/kinds.py",
+  "search": "        # Phone signals\n        \"screen_session\",\n        \"app_use_day\",",
+  "replace": "        # Phone signals\n        \"screen_session\",\n        \"unlock\",\n        \"app_use_day\","
+ },
+ {
+  "path": "engine/tests/test_passive.py",
+  "search": "def test_record_passive_accepts_spo2_and_stores_its_payload(store):\n    status, entry = store.record_passive(\"spo2\", {\"percent\": 97.0}, T0, \"hc:spo2:a\", MOD, \"Etc/UTC\")\n    assert (status, entry.source) == (\"added\", \"passive\")\n    assert [e.payload for e in store.current(\"spo2\")] == [{\"percent\": 97.0}]",
+  "replace": "def test_record_passive_accepts_spo2_and_stores_its_payload(store):\n    status, entry = store.record_passive(\"spo2\", {\"percent\": 97.0}, T0, \"hc:spo2:a\", MOD, \"Etc/UTC\")\n    assert (status, entry.source) == (\"added\", \"passive\")\n    assert [e.payload for e in store.current(\"spo2\")] == [{\"percent\": 97.0}]\n\n\ndef test_record_passive_accepts_an_unlock(store):\n    status, entry = store.record_passive(\"unlock\", {}, (T0, T0), \"phone:unlock:1\", MOD, \"Etc/UTC\")\n    assert (status, entry.source, entry.confirmed) == (\"added\", \"passive\", True)\n    again = store.record_passive(\"unlock\", {}, (T0, T0), \"phone:unlock:1\", MOD, \"Etc/UTC\")\n    assert again[0] == \"unchanged\""
+ }
+]

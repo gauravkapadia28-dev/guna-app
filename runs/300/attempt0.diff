@@ -1,0 +1,346 @@
+diff --git a/engine/src/guna_engine/data/entry_kinds.json b/engine/src/guna_engine/data/entry_kinds.json
+--- a/engine/src/guna_engine/data/entry_kinds.json
++++ b/engine/src/guna_engine/data/entry_kinds.json
+@@ -373,13 +373,22 @@
+             "alcohol",
+             "nicotine",
+             "cannabis",
+             "other"
+           ]
+         },
++        {
++          "name": "stomach",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "empty",
++            "light",
++            "full"
++          ],
++          "help": "How full the stomach was when it was taken"
++        },
+         {
+           "name": "amount",
+           "type": "number",
+           "required": false,
+           "min": 0,
+           "max": 1000
+         },
+diff --git a/data/kinds/entry_kinds.json b/data/kinds/entry_kinds.json
+--- a/data/kinds/entry_kinds.json
++++ b/data/kinds/entry_kinds.json
+@@ -373,13 +373,22 @@
+             "alcohol",
+             "nicotine",
+             "cannabis",
+             "other"
+           ]
+         },
++        {
++          "name": "stomach",
++          "type": "enum",
++          "required": false,
++          "values": [
++            "empty",
++            "light",
++            "full"
++          ],
++          "help": "How full the stomach was when it was taken"
++        },
+         {
+           "name": "amount",
+           "type": "number",
+           "required": false,
+           "min": 0,
+           "max": 1000
+         },
+diff --git a/engine/src/guna_engine/exposures.py b/engine/src/guna_engine/exposures.py
+--- a/engine/src/guna_engine/exposures.py
++++ b/engine/src/guna_engine/exposures.py
+@@ -33,6 +33,15 @@
+ #: Density of ethanol, g/mL (ours; the standard figure at room temperature).
+ ETHANOL_DENSITY = 0.789
+ 
++#: How long before a substance a meal still counts as filling the stomach (ours).
++STOMACH_WINDOW = timedelta(hours=3)
++
++#: Portions that read as a light stomach; the rest read as full (ours).
++LIGHT_PORTIONS = frozenset({"small"})
++
++#: The stomach reading when food is seen but its size is not known (ours).
++FED = "fed"
++
+ 
+ def alcohol_grams(payload: Mapping[str, Any]) -> float | None:
+     """Grams of ethanol in a drink: ``volume_ml × abv_percent / 100 × 0.789``.
+@@ -45,6 +54,25 @@
+     if volume is None or abv is None:
+         return None
+     return volume * abv / 100 * ETHANOL_DENSITY
+ 
+ 
++def stomach_reading(occurred_at: datetime, food: Sequence[Entry]) -> tuple[str | None, bool]:
++    """The stomach state read from food in the 3 hours before ``occurred_at``.
++
++    Returns ``(value, inferred)``. ``value`` is ``"light"`` or ``"full"`` when the
++    nearest food entry has a portion, ``"fed"`` when it has none (he ate, the degree is
++    unknown), and None when no food is found: unknown, never empty (ADR-003).
++    """
++    window = [
++        e for e in food if occurred_at - STOMACH_WINDOW <= e.occurred_start <= occurred_at
++    ]
++    if not window:
++        return None, False
++    nearest = max(window, key=lambda e: e.occurred_start)
++    portion = nearest.payload.get("portion")
++    if portion is None:
++        return FED, True
++    return ("light" if portion in LIGHT_PORTIONS else "full"), True
++
++
+ @dataclass(frozen=True)
+ class Exposure:
+     """One item on one local day."""
+@@ -65,6 +93,11 @@
+     habit_level: float | None = None
+     paced_share: float | None = None
+     name: str | None = None
++    #: How full the stomach was: "empty", "light", "full", "fed" (food seen, size
++    #: unknown), or None when nothing is known (ADR-003).
++    stomach: str | None = None
++    #: True when ``stomach`` was read from food rather than logged.
++    stomach_inferred: bool = False
+ 
+ 
+ @dataclass(frozen=True)
+ class Exposures:
+@@ -175,17 +208,30 @@
+-def _substance_rows(logs: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
+-    """One row per substance log; alcohol's dose is grams of ethanol, not the raw unit."""
++def _substance_rows(
++    logs: Sequence[Entry], food: Sequence[Entry], zone: ZoneInfo
++) -> list[Exposure]:
++    """One row per substance log; alcohol's dose is grams of ethanol, not the raw unit.
++
++    The stomach state is the logged ``stomach`` when present, else read from food in the
++    3 hours before (``stomach_reading``); a missing reading stays None (ADR-003).
++    """
+     rows = []
+     for entry in logs:
+         payload = entry.payload
+         name = payload["substance"]
+         dose = alcohol_grams(payload) if name == "alcohol" else payload.get("amount")
++        logged = payload.get("stomach")
++        if logged is not None:
++            stomach, inferred = logged, False
++        else:
++            stomach, inferred = stomach_reading(entry.occurred_start, food)
+         rows.append(
+             Exposure(
+                 day=_local_day(entry.occurred_start, zone),
+                 item_id=name,
+                 kind=SUBSTANCE,
+                 dose=dose,
+                 source=SELF_STARTED,
++                stomach=stomach,
++                stomach_inferred=inferred,
+             )
+         )
+     return rows
+@@ -196,16 +242,23 @@
+     A measure done within 24 hours after an offered set that holds it is ``offered_set``
+     (its id and state are kept); otherwise ``self_started``. A paced change gives the day's
+-    share as the dose. Key signals: ``measure_log`` and ``food``; the report lists measures
+-    offered in the range and never logged.
++    share as the dose. A substance's stomach state is the logged ``stomach``, else read
++    from food in the 3 hours before it. Key signals: ``measure_log`` and ``food``; the
++    report lists measures offered in the range and never logged.
+     """
+     zone = _zone(tz)
+     first, last = _local_day(start, zone), _local_day(end, zone)
+     lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
+     logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
+-    meals = [e for e in view.current("food", lo, hi) if lo <= e.occurred_start < hi]
++    # Food from a little before the range, so a substance at its start can still be read.
++    food = [
++        e
++        for e in view.current("food", lo - STOMACH_WINDOW, hi)
++        if lo - STOMACH_WINDOW <= e.occurred_start < hi
++    ]
++    meals = [e for e in food if lo <= e.occurred_start < hi]
+     substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
+     sets = [s for s in view.offered_sets() if s.offered_at < hi]
+     rows = (
+         _measure_rows(view, logs, sets, zone, tz)
+         + _food_rows(view, meals, zone)
+-        + _substance_rows(substances, zone)
++        + _substance_rows(substances, food, zone)
+     )
+     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
+ 
+@@ -226,7 +279,12 @@
+     missing = [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in unlogged]
+     if not logs:
+         missing.append(MissingInput("measure_log", "not_logged", 0.0))
+     if not meals:
+         missing.append(MissingInput("food", "not_logged", 0.0))
++    substance_rows = [r for r in rows if r.kind == SUBSTANCE]
++    if any(r.stomach_inferred for r in substance_rows):
++        used.append(UsedInput("stomach", ["inferred"], 0.0))
++    if any(r.stomach is None and not r.stomach_inferred for r in substance_rows):
++        missing.append(MissingInput("stomach", "not_logged", 0.0))
+     confidence = 1 - len(unlogged) / len(offered_ids) if offered_ids else float(bool(rows))
+     return Exposures(rows, InputReport(used, missing, confidence, "data" if used else "prior"))
+diff --git a/engine/tests/test_exposures.py b/engine/tests/test_exposures.py
+--- a/engine/tests/test_exposures.py
++++ b/engine/tests/test_exposures.py
+@@ -1,10 +1,11 @@
+ """Per-item daily exposures (#169). Synthetic data only."""
+ 
+ from datetime import UTC, date, datetime, timedelta
++from types import SimpleNamespace
+ 
+ import pytest
+ 
+-from guna_engine.exposures import alcohol_grams, exposures
++from guna_engine.exposures import FED, alcohol_grams, exposures, stomach_reading
+ from guna_engine.habituation import start_change
+ from guna_engine.option_sets import build_set, offer
+ from guna_engine.store import Store
+@@ -36,6 +37,12 @@
+ def eat(store, *items, portion="usual", at=T0 + 4 * HOUR):
+     payload = {"items": list(items), "portion": portion}
+     return store.record("food", payload, at, "exact", "manual", "UTC")
+ 
+ 
++def substance(store, name="caffeine", at=T0 + HOUR, **extra):
++    return store.record(
++        "substance", {"substance": name, **extra}, at, "exact", "manual", "UTC"
++    )
++
++
+ def rows(store, **kw):
+     return exposures(store, T0, END, **kw).rows
+ 
+@@ -XXX,3 +XXX,65 @@
+         "UTC",
+     )
+     (row,) = rows(store)
+     assert (row.kind, row.item_id) == ("substance", "cannabis")
++
++
++def test_logged_stomach_wins_over_food(store):
++    eat(store, "rice", portion="large", at=T0)
++    substance(store, "caffeine", at=T0 + HOUR, stomach="empty")
++    (row,) = [r for r in rows(store) if r.kind == "substance"]
++    assert row.stomach == "empty"
++    assert row.stomach_inferred is False
++
++
++def test_stomach_inferred_from_a_large_meal(store):
++    eat(store, "rice", portion="large", at=T0)
++    substance(store, "caffeine", at=T0 + HOUR)
++    (row,) = [r for r in rows(store) if r.kind == "substance"]
++    assert row.stomach == "full"
++    assert row.stomach_inferred is True
++
++
++def test_stomach_inferred_from_a_small_meal(store):
++    eat(store, "fruit", portion="small", at=T0)
++    substance(store, "caffeine", at=T0 + HOUR)
++    (row,) = [r for r in rows(store) if r.kind == "substance"]
++    assert row.stomach == "light"
++
++
++def test_stomach_unknown_without_food(store):
++    substance(store, "caffeine")
++    (row,) = [r for r in rows(store) if r.kind == "substance"]
++    assert row.stomach is None
++    assert row.stomach_inferred is False
++
++
++def test_food_outside_the_three_hour_window_is_ignored(store):
++    eat(store, "rice", portion="large", at=T0 - timedelta(hours=4))
++    substance(store, "caffeine", at=T0)
++    (row,) = [r for r in rows(store) if r.kind == "substance"]
++    assert row.stomach is None
++
++
++def test_stomach_reading_window_and_unknown():
++    assert stomach_reading(T0, []) == (None, False)
++    late = SimpleNamespace(occurred_start=T0 - timedelta(hours=4), payload={"portion": "large"})
++    assert stomach_reading(T0, [late]) == (None, False)
++    near = SimpleNamespace(occurred_start=T0 - timedelta(hours=1), payload={"portion": "large"})
++    assert stomach_reading(T0, [near]) == ("full", True)
++
++
++def test_stomach_reading_fed_without_a_size():
++    food = [SimpleNamespace(occurred_start=T0 - timedelta(hours=1), payload={"items": ["rice"]})]
++    assert stomach_reading(T0, food) == (FED, True)
++
++
++def test_inferred_stomach_is_reported(store):
++    eat(store, "rice", portion="large", at=T0)
++    substance(store, "caffeine", at=T0 + HOUR)
++    report = exposures(store, T0, END).input_report
++    assert any(u.signal == "stomach" for u in report.used)
++    assert all(m.signal != "stomach" for m in report.missing)
++
++
++def test_unknown_stomach_is_reported(store):
++    substance(store, "caffeine")
++    report = exposures(store, T0, END).input_report
++    assert any(m.signal == "stomach" for m in report.missing)
+diff --git a/engine/tests/test_entry_kinds.py b/engine/tests/test_entry_kinds.py
+--- a/engine/tests/test_entry_kinds.py
++++ b/engine/tests/test_entry_kinds.py
+@@ -XXX,3 +XXX,10 @@
+     (season,) = kind["fields"]
+     assert (season["name"], season["type"], season["required"]) == ("season", "enum", True)
+     assert season["values"] == ["shishira", "vasanta", "grishma", "varsha", "sharad", "hemanta"]
++
++
++def test_substance_stomach_field(doc: dict[str, Any]) -> None:
++    kind = next(k for k in doc["kinds"] if k["id"] == "substance")
++    stomach = next(f for f in kind["fields"] if f["name"] == "stomach")
++    assert (stomach["type"], stomach["required"]) == ("enum", False)
++    assert stomach["values"] == ["empty", "light", "full"]
+diff --git a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+--- a/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
++++ b/app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt
+@@ -XXX,12 +XXX,15 @@
+         ).map { it.name }
+ 
+         assertEquals(
+-            listOf("substance", "amount", "unit", "volume_ml", "abv_percent"),
++            listOf("substance", "stomach", "amount", "unit", "volume_ml", "abv_percent"),
+             names("alcohol"),
+         )
+-        assertEquals(listOf("substance", "amount", "unit", "form", "share"), names("cannabis"))
+-        assertEquals(listOf("substance", "amount", "unit"), names("caffeine"))
+-        assertEquals(listOf("substance", "amount", "unit"), names(null))
++        assertEquals(
++            listOf("substance", "stomach", "amount", "unit", "form", "share"),
++            names("cannabis"),
++        )
++        assertEquals(listOf("substance", "stomach", "amount", "unit"), names("caffeine"))
++        assertEquals(listOf("substance", "stomach", "amount", "unit"), names(null))
+     }
+ 
+     @Test
+@@ -XXX,7 +XXX,14 @@
+     fun alcoholAndCannabisStrengthFieldsRoundTrip() {
+         val substance = kind("substance")
+         val alcohol = json("""{"substance":"alcohol","volume_ml":330,"abv_percent":5}""")
+         assertEquals(alcohol, checkPayload(substance, inputFrom(substance, alcohol)).payload)
+         val cannabis = json("""{"substance":"cannabis","form":"joint_mixed","share":1.5}""")
+         assertEquals(cannabis, checkPayload(substance, inputFrom(substance, cannabis)).payload)
+     }
++
++    @Test
++    fun theStomachFieldRoundTrips() {
++        val substance = kind("substance")
++        val payload = json("""{"substance":"caffeine","stomach":"empty"}""")
++        assertEquals(payload, checkPayload(substance, inputFrom(substance, payload)).payload)
++    }
+ }

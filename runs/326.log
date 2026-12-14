@@ -1,0 +1,20 @@
+{
+ "issue": 326,
+ "outcome": "CI red",
+ "pr": 391,
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "apply": "edits did not apply (nothing was changed):\nedit 0: app/src/test/java/com/guna/app/FormTest.kt does not exist (use search \"\" to create it)\nedit 1: app/src/test/java/com/guna/app/entry/FormTest.kt does not exist (use search \"\" to create it)\nedit 2: app/src/main/java/com/guna/app/Form.kt does not exist"
+  },
+  {
+   "ci_fix": 2,
+   "apply": "no edits given"
+  }
+ ],
+ "ci": "red",
+ "escalate": [
+  "CI red after 2 fix rounds"
+ ],
+ "spend": 2.6652
+}

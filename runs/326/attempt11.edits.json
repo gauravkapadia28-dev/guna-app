@@ -1,0 +1,22 @@
+[
+ {
+  "path": "app/src/test/java/com/guna/app/FormTest.kt",
+  "search": "\"string_list\"",
+  "replace": "\"string_list\", \"interval_list\""
+ },
+ {
+  "path": "app/src/test/java/com/guna/app/entry/FormTest.kt",
+  "search": "\"string_list\"",
+  "replace": "\"string_list\", \"interval_list\""
+ },
+ {
+  "path": "app/src/main/java/com/guna/app/Form.kt",
+  "search": "\"string_list\"",
+  "replace": "\"string_list\", \"interval_list\""
+ },
+ {
+  "path": "app/src/main/java/com/guna/app/entry/Form.kt",
+  "search": "\"string_list\"",
+  "replace": "\"string_list\", \"interval_list\""
+ }
+]

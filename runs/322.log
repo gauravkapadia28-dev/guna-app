@@ -1,0 +1,35 @@
+{
+ "issue": 322,
+ "outcome": "merged",
+ "pr": 387,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 57 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was not found; first line: \"// Dummy replacement to avoid error; we'll handle differently.\"\nedit 58 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 9 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; first line: 'val dayRange: WhenChoice.DayRange? = null,'\nedit 15 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; fir"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 6 (app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt): search block was not found; first line: 'import app.guna.tracker.entry.dayRangeOf'\nedit 28 (app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt): search block was not found; first line:"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "edits did not apply (nothing was changed):\nedit 0 (app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt): search block was not found; first line: 'data class KindSpec('\nedit 20 (app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt): search block was not found; first line: 'import androidx.comp"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Acceptance criteria met: a typical fresh_air span builds the expected store.record JSON with precision, midnight ends, span object; a holds ac_fan span has no low/high; Not this day builds a store.edit adding the date, sorted and unique; each validation message appears. | CI green. | No hard rules broken. No out-of-scope changes. | Reviewer B's minor issues are style or minor UX concerns, not blocking defects per the judging criteria (do not reject for style). | The misleading error message for endEarlier picking a date before the start is a minor UX issue that doesn't prevent the feature from functioning correctly, and the spec does not explicitly require a specific message."
+ },
+ "escalate": [],
+ "spend": 2.391
+}

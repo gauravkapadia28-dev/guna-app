@@ -1,0 +1,396 @@
+diff --git a/engine/src/guna_engine/exposures.py b/engine/src/guna_engine/exposures.py
+--- a/engine/src/guna_engine/exposures.py
++++ b/engine/src/guna_engine/exposures.py
+@@ -15,6 +15,7 @@ from .quality_ledger import _eaten, _portion_weight
+ from .store import Entry, OfferedSet, StoreView
++from .spans import SPAN_WEIGHT, span_days
+ 
+ #: A measure done within this long after an offered set that holds it came from the set
+ #: (ours; the same 24 hours ``residual`` reads).
+@@ -80,6 +81,10 @@ class Exposure:
+     #: True when ``stomach`` was read from food rather than logged.
+     stomach_inferred: bool = False
++    #: True when this row came from a whole-day span summary, never an exact event.
++    from_span: bool = False
++    #: Weight for day-scale learning; span evidence is half-weighted (ADR-008 §5).
++    weight: float = 1.0
+ 
+ 
+ @dataclass(frozen=True)
+@@ -244,6 +249,36 @@ def _substance_rows(logs: Sequence[Entry], food: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
+     return rows
+ 
+ 
++def _span_exposure_rows(
++    view: StoreView, first: date, last: date, tz: str, kind: str
++) -> tuple[list[Exposure], bool]:
++    """Rows from typical ``kind`` spans, one per span day, and whether ``p_on`` was unknown.
++
++    Only ``basis == "span"`` days are used; single entries already make ordinary rows.
++    A span day with ``p_on`` None makes no row and sets the unknown flag (ADR-003).
++    """
++    found = span_days(view, kind, first, last, tz)
++    rows: list[Exposure] = []
++    unknown = False
++    for value in found.days:
++        if value.basis != "span" or value.mode != "typical":
++            continue
++        if value.p_on is None:
++            unknown = True
++            continue
++        fields = value.fields or {}
++        if kind == MEASURE:
++            item_id = fields.get("measure_id")
++            if item_id is None:
++                unknown = True
++                continue
++            rows.append(
++                Exposure(
++                    day=value.date,
++                    item_id=item_id,
++                    kind=MEASURE,
++                    dose=value.p_on,
++                    source=SELF_STARTED,
++                    from_span=True,
++                    weight=SPAN_WEIGHT,
++                )
++            )
++        elif kind == FOOD:
++            for name in fields.get("items", ()):
++                text = str(name).strip()
++                if text:
++                    rows.append(
++                        Exposure(
++                            day=value.date,
++                            item_id=None,
++                            kind=FOOD,
++                            dose=value.p_on,
++                            source=SELF_STARTED,
++                            name=text,
++                            from_span=True,
++                            weight=SPAN_WEIGHT,
++                        )
++                    )
++    return rows, unknown
++
++
+ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+@@ -267,10 +302,13 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
+     meals = [e for e in food if lo <= e.occurred_start < hi]
+     substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
+     sets = [s for s in view.offered_sets() if s.offered_at < hi]
++    span_measure, measure_unknown = _span_exposure_rows(view, first, last, tz, MEASURE)
++    span_food, food_unknown = _span_exposure_rows(view, first, last, tz, FOOD)
+     rows = (
+         _measure_rows(view, logs, sets, zone, tz)
+         + _food_rows(view, meals, zone)
+         + _substance_rows(substances, food, zone)
++        + span_measure
++        + span_food
+     )
+     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
+ 
+-    logged = {e.payload["measure_id"] for e in logs}
++    logged = {e.payload["measure_id"] for e in logs}
++    logged |= {r.item_id for r in span_measure if r.item_id is not None}
+     offered_here = [s for s in sets if lo <= s.offered_at < hi]
+     offered_ids = {m["id"] for s in offered_here for m in s.record["members"]}
+     unlogged = sorted(offered_ids - logged)
+     used = []
+-    if logs:
+-        used.append(UsedInput("measure_log", sorted({e.source for e in logs}), 0.0))
+-    if meals:
+-        used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
++    measure_sources = sorted({e.source for e in logs})
++    if span_measure:
++        measure_sources = sorted({*measure_sources, "span"})
++    if measure_sources:
++        used.append(UsedInput("measure_log", measure_sources, 0.0))
++    food_sources = sorted({e.source for e in meals})
++    if span_food:
++        food_sources = sorted({*food_sources, "span"})
++    if food_sources:
++        used.append(UsedInput("food", food_sources, 0.0))
+     if substances:
+         used.append(UsedInput("substance", sorted({e.source for e in substances}), 0.0))
+     missing = [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in unlogged]
+-    if not logs:
++    if not logs and not span_measure:
+         missing.append(MissingInput("measure_log", "not_logged", 0.0))
+-    if not meals:
++    if not meals and not span_food:
+         missing.append(MissingInput("food", "not_logged", 0.0))
++    if measure_unknown:
++        missing.append(MissingInput("measure_log", "span_p_on_unknown", 0.0))
++    if food_unknown:
++        missing.append(MissingInput("food", "span_p_on_unknown", 0.0))
+     substance_rows = [r for r in rows if r.kind == SUBSTANCE]
+     if any(r.stomach_inferred for r in substance_rows):
+         used.append(UsedInput("stomach", ["inferred"], 0.0))
+diff --git a/engine/src/guna_engine/spans.py b/engine/src/guna_engine/spans.py
+--- a/engine/src/guna_engine/spans.py
++++ b/engine/src/guna_engine/spans.py
+@@ -143,6 +143,7 @@ def span_days(
+                 else:  # typical
++                    fields = {k: v for k, v in best.payload.items() if k != "span"}
+                     p_on = None
+                     if "days_off" in span_obj:
+                         best_first, best_last = _span_date_range(best)
+@@ -164,6 +165,7 @@ def span_days(
+                         p_on=p_on,
+                         low=low,
+                         high=high,
++                        fields=fields,
+                     )
+         if dv is not None:
+             result_days.append(dv)
+diff --git a/engine/src/guna_engine/analysis/methods/dlr.py b/engine/src/guna_engine/analysis/methods/dlr.py
+--- a/engine/src/guna_engine/analysis/methods/dlr.py
++++ b/engine/src/guna_engine/analysis/methods/dlr.py
+@@ -89,6 +89,10 @@ Series = Mapping[date, float | None]
+ Text = Mapping[date, str | None]
+ 
+ 
++def _weighted_dose(dose: float | None, weight: float) -> float | None:
++    """One exposure row's dose multiplied by its day-scale weight."""
++    return None if dose is None else dose * weight
++
++
+ def _known(series: Series | Text | None, days: Sequence[date]) -> int:
+@@ -393,9 +397,10 @@ def _gather(view: StoreView, origin: datetime, tgt: Target, zone: Any) -> dict[str, Any]:
+         if row.item_id is None:
+             continue
+         have = doses.setdefault(row.item_id, {})
+         # An unknown dose makes the whole day unknown, whatever order the rows come in.
+         so_far = have.get(row.day, 0.0)
+-        have[row.day] = None if row.dose is None or so_far is None else so_far + row.dose
++        dose = _weighted_dose(row.dose, row.weight)
++        have[row.day] = None if dose is None or so_far is None else so_far + dose
+         if row.habit_level is not None:
+             habit.setdefault(row.item_id, {})[row.day] = row.habit_level
+     for day in {r.day for r in rows}:
+diff --git a/engine/src/guna_engine/analysis/pairs.py b/engine/src/guna_engine/analysis/pairs.py
+--- a/engine/src/guna_engine/analysis/pairs.py
++++ b/engine/src/guna_engine/analysis/pairs.py
+@@ -393,6 +393,15 @@ def _phases(view: StoreView, now: datetime) -> list[tuple[datetime, float]]:
+     ]
+ 
+ 
++def _span_exposure_days(view: StoreView, now: datetime) -> int:
++    """Span-based exposure days in the measure window, for the input report."""
++    zone = local_zone(view, now)
++    tz = getattr(zone, "key", "UTC")
++    rows = exposures(view, now - timedelta(days=MEASURE_DAYS), now, tz).rows
++    return len({row.day for row in rows if row.from_span})
++
++
+ def _meal_outcomes(view: StoreView) -> dict[str, list[str]]:
+@@ -508,7 +517,7 @@ def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
+     done: dict[Any, dict[str, float]] = {}
+     state: dict[Any, str] = {}
+     for row in exposures(view, now - timedelta(days=MEASURE_DAYS), now, tz).rows:
+-        if row.kind != MEASURE or row.item_id is None or row.dose is None:
++        if row.from_span or row.kind != MEASURE or row.item_id is None or row.dose is None:
+             continue
+         done.setdefault(row.day, {})[row.item_id] = float(row.dose > 0)
+         if row.state_at_offer:
+@@ -573,6 +582,8 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
+     measures = _measure_results(view, now)
+     results += measures
++    span_days = _span_exposure_days(view, now)
++    if span_days:
++        missing.append(MissingInput("exposures", "span_no_time", 0.0))
+ 
+     rated = sum(s.outcome is not None for s in sittings)
+     used = [UsedInput("food", [], 0.0)] if sittings else []
+diff --git a/engine/src/guna_engine/analysis/fits.py b/engine/src/guna_engine/analysis/fits.py
+--- a/engine/src/guna_engine/analysis/fits.py
++++ b/engine/src/guna_engine/analysis/fits.py
+@@ -265,7 +265,7 @@ def _uses(view: StoreView, origin: datetime) -> Counter[str]:
+     dishes = view.profile_items("dishes")
+     counts: Counter[str] = Counter()
+-    for entry in view.current("food", None, origin):
++    for entry in view.current("food", None, origin, include_spans=False):
+         for text in entry.payload.get("items") or []:
+             counts.update(set(eaten_food_ids(text.strip(), dishes)))
+     return counts
+@@ -307,7 +307,7 @@ class _Problem:
+     """The data of one fit: what the four targets observed and the ledger's days."""
+ 
+     def __init__(self, view: StoreView, origin: datetime) -> None:
+         self.view = view
+         self.origin = origin
+         phases, sources = _phases(view, origin)
+         self.targets = [target(t) for t in TARGET_DOSHA]
+         self.rows: dict[str, list[tuple[datetime, float, float | None]]] = {}
+         reports = []
+         for tgt in self.targets:
+@@ -326,7 +326,13 @@ class _Problem:
+         gaps = [] if phases else [MissingInput(PHASE_KIND, "no_data", 0.0)]
+         if phases:
+             reports.append(InputReport([UsedInput(PHASE_KIND, sources, 1.0)], [], 1.0, "data"))
+-        self.report = _merge(*reports, extra_missing=gaps)
++        extra_missing = [*gaps]
++        if self.targets:
++            from ...exposures import exposures as exposure_rows
++            zone = local_zone(view, origin, self.targets[0].kind)
++            tz = getattr(zone, "key", "UTC")
++            span_rows = exposure_rows(view, origin - timedelta(days=TRAIL_DAYS), origin, tz).rows
++            if any(row.from_span for row in span_rows):
++                extra_missing.append(MissingInput("exposures", "span_no_time", 0.0))
++        self.report = _merge(*reports, extra_missing=extra_missing)
+         # The days counted are those the ledger rests on at the starting parameters.
+         self.known: set[datetime] = set()
+diff --git a/engine/docs/exposures.md b/engine/docs/exposures.md
+--- a/engine/docs/exposures.md
++++ b/engine/docs/exposures.md
+@@ -17,6 +17,8 @@
+ | `paced_share` | The step's share while a paced change runs (`habituation.current_step`), else `None` |
++| `from_span` | True when a day comes from a whole-day span summary, never an exact event (ADR-008) |
++| `weight` | Day-scale evidence weight; span rows are 0.5, ordinary rows are 1.0 (ADR-008 §5) |
+ 
+ The latest log of a measure on a day decides it. No log gives no row: unknown, never a zero dose
+ (ADR-003). The input report lists measures offered in the range and never logged
+ (`measure_log:<id>`, `not_logged`). Season and place context are added by the regression, not here.
++
++Typical `measure_log` and `food` spans add one row per span day with `from_span=True` and
++`weight=0.5`. The dose is `p_on`; when `p_on` is missing no row is made and the report lists
++`span_p_on_unknown` for that signal. Timed consumers drop these rows and report
++`span_no_time`.
+diff --git a/engine/tests/test_exposures.py b/engine/tests/test_exposures.py
+--- a/engine/tests/test_exposures.py
++++ b/engine/tests/test_exposures.py
+@@ -212,6 +212,15 @@ def eat_weight(store, portion):
+     return _portion_weight({"portion": portion})
+ 
+ 
++def span_measure(store, measure_id, days_off=None, first=date(2030, 3, 1), days=7):
++    start = datetime(first.year, first.month, first.day, tzinfo=UTC)
++    span = {"mode": "typical"}
++    if days_off is not None:
++        span["days_off"] = days_off
++    payload = {"measure_id": measure_id, "status": "done", "span": span}
++    return store.record("measure_log", payload, (start, start + timedelta(days=days)), "day_span", "manual", "UTC")
++
++
+ def test_dish_gives_each_ingredient_its_share(store):
+@@ -294,6 +303,42 @@ def test_unknown_stomach_is_reported(store):
+     report = exposures(store, T0, END).input_report
+     assert any(m.signal == "stomach" for m in report.missing)
+ 
+ 
++def test_typical_measure_span_gives_weighted_rows(store):
++    span_measure(store, "abhyanga", days_off=2)
++    start = datetime(2030, 3, 1, tzinfo=UTC)
++    found = [
++        r
++        for r in exposures(store, start, start + timedelta(days=7)).rows
++        if r.item_id == "abhyanga"
++    ]
++    assert len(found) == 7
++    assert all(r.dose == pytest.approx(5 / 7) for r in found)
++    assert all(r.from_span and r.weight == pytest.approx(0.5) for r in found)
++    assert all(r.source == "self_started" for r in found)
++
++
++def test_measure_span_without_days_off_makes_no_rows_and_reports_unknown(store):
++    span_measure(store, "abhyanga")
++    start = datetime(2030, 3, 1, tzinfo=UTC)
++    result = exposures(store, start, start + timedelta(days=7))
++    assert all(r.item_id != "abhyanga" for r in result.rows)
++    assert any(
++        m.signal == "measure_log" and m.reason == "span_p_on_unknown"
++        for m in result.input_report.missing
++    )
++
++
++def test_food_span_gives_one_weighted_row_per_item(store):
++    start = datetime(2030, 3, 1, tzinfo=UTC)
++    store.record(
++        "food",
++        {
++            "items": ["wheat", "barley"],
++            "portion": "usual",
++            "span": {"mode": "typical", "days_off": 2},
++        },
++        (start, start + timedelta(days=7)),
++        "day_span",
++        "manual",
++        "UTC",
++    )
++    found = [r for r in exposures(store, start, start + timedelta(days=7)).rows if r.kind == "food"]
++    assert {r.name for r in found} == {"wheat", "barley"}
++    assert len([r for r in found if r.name == "wheat"]) == 7
++    assert all(r.dose == pytest.approx(5 / 7) and r.from_span and r.weight == .5 for r in found)
++
++
+ def test_inferred_stomach_is_reported(store):
+diff --git a/engine/tests/test_dlr.py b/engine/tests/test_dlr.py
+--- a/engine/tests/test_dlr.py
++++ b/engine/tests/test_dlr.py
+@@ -200,6 +200,11 @@ def test_predict_uses_every_column():
+         predict_dlr(fit, values)
+ 
+ 
++def test_weighted_dose_makes_span_rows_half_weight():
++    assert _weighted_dose(None, 0.5) is None
++    assert _weighted_dose(2.0, 0.5) == 1.0
++    assert _weighted_dose(2.0, 1.0) == 2.0
++
++
+ @pytest.mark.parametrize("sd", [0, -1.0, float("inf")])
+ def test_bad_target_sd_is_refused(sd):
+diff --git a/engine/tests/test_pairs.py b/engine/tests/test_pairs.py
+--- a/engine/tests/test_pairs.py
++++ b/engine/tests/test_pairs.py
+@@ -111,6 +111,25 @@ def test_pair_effects_and_claims_end_to_end():
+         with_store.close()
+ 
+ 
++def test_pair_effects_reports_span_no_time():
++    store = Store(":memory:")
++    try:
++        start = datetime(2030, 2, 28, tzinfo=UTC)
++        store.record(
++            "measure_log",
++            {"measure_id": "abhyanga", "status": "done", "span": {"mode": "typical", "days_off": 0}},
++            (start, start + timedelta(days=1)),
++            "day_span",
++            "manual",
++            "UTC",
++        )
++        found = pair_effects(store, T0)
++        assert [r for r in found["results"] if r["source"] == "measure"] == []
++        assert any(
++            m.signal == "exposures" and m.reason == "span_no_time"
++            for m in found["input_report"].missing
++        )
++    finally:
++        store.close()
++
++
+ def test_measure_pairs_need_logged_not_done_days():
+     store = Store(":memory:")
+     try:
+diff --git a/engine/tests/test_fits.py b/engine/tests/test_fits.py
+--- a/engine/tests/test_fits.py
++++ b/engine/tests/test_fits.py
+@@ -168,6 +168,23 @@ def test_the_fit_follows_the_data_not_the_prior(store: Store) -> None:
+     assert strong > 1.0 > weak
+ 
+ 
++def test_food_span_does_not_count_as_tau_uses(store: Store) -> None:
++    store.record(
++        "food",
++        {"items": ["shali_rice"], "portion": "usual", "span": {"mode": "typical", "days_off": 0}},
++        (D0, D0 + DAY),
++        "day_span",
++        "manual",
++        "UTC",
++    )
++    uses = fits._uses(store, origin(2))
++    assert uses["shali_rice"] == 0
++    assert not any(p.scope == "shali_rice" for p in fits.parameters(uses))
++
++
+ def test_with_little_data_nothing_is_released_and_everything_is_prior(store: Store) -> None:

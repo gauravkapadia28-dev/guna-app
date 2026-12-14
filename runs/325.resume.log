@@ -1,0 +1,21 @@
+{
+ "issue": 325,
+ "outcome": "merged",
+ "pr": 390,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria met | No hard-rule violations | CI green and local tests pass | Reviewer concerns are minor and not blocking"
+ },
+ "escalate": [],
+ "spend": 2.6406
+}

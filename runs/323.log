@@ -1,0 +1,40 @@
+{
+ "issue": 323,
+ "outcome": "waiting for Claude",
+ "pr": 388,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "  |\n 97 |     \"\"\"Return a calendar month view as a dict with days and input_report.\"\"\"\n 98 |     if not isinstance(year, int) or not isinstance(month, int):\n 99 |         raise ValueError(\"year and month must be integers\")\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n100 |     if not 1 <= month <= 12:\n101 |         raise ValueError(\"month must be 1-12\")\n    |\n\nFound 2 errors.\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "partial: 4 of 5 edits applied; these failed:\nedit 2 (engine/src/guna_engine/bridge.py): search block was not found; first line: 'return _settings_get({})'"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "missing ['engine/docs/calendar.md']"
+  },
+  {
+   "k": 3,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "/guna_engine/calendar_view.py:24:9\n   |\n22 |         raise ValueError(\"year must be an integer\")\n23 |     if not isinstance(month, int) or isinstance(month, bool):\n24 |         raise ValueError(\"month must be an integer\")\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n25 |     if not 1 <= month <= 12:\n26 |         raise ValueError(\"month must be between 1 and 12\")\n   |\n\nFound 2 errors.\n"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] In _day_item the starts dict is built as {day: {...}} for the single day only, but _spans_on looks up starts.get(day) \u2014 works for month, yet in month() the over; [blocker] Spec says entries count only confirmed, non-retracted, non-day_span entries; _read uses store.current which already filters, but the spec's provenance rule for ; [major] _report builds missing hours as 24.0 * unknown using day counts, and used share/basis logic is loosely specified; acceptance criteria do not require a report bu; [major] calendar.day spec requires the day's drafts as entries; the implementation returns full entry_items for drafts (fine) but calendar.day also must return drafts c; [major] The fixt",
+  "judge": "accept: "
+ },
+ "escalate": [
+  "reviewers disagree"
+ ],
+ "spend": 2.5895
+}

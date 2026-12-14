@@ -1,0 +1,6 @@
+#333: Engine: entry_ref target kinds (ref_kinds) and a date field type
+
+Written by Claude (Opus) ahead of the queue; ruff and the full engine suite pass locally.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013zovQYGAXzzwS1UHaRgYnX

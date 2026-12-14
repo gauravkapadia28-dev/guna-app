@@ -1,0 +1,555 @@
+diff --git a/engine/src/guna_engine/analysis/claims.py b/engine/src/guna_engine/analysis/claims.py
+index ... 100644
+--- a/engine/src/guna_engine/analysis/claims.py
++++ b/engine/src/guna_engine/analysis/claims.py
+@@ -5,18 +5,28 @@
+ """
+ 
+ from __future__ import annotations
+ 
++import statistics
+ from collections.abc import Collection, Mapping, Sequence
++from datetime import date
+ from datetime import datetime
+ from typing import Any
+ 
+ from .. import __version__
++from ..coverage import InputReport, UsedInput
+ from ..incompatibility import _FROM_ENTRIES, _pair_rules_of
+ from ..measures import load_measures
+ from ..rules import load_rules
+ from ..store import Store
++from . import rotation, schedule
++from . import pairs as pair_module
++from .lags import lagged_rows, MAX_LAG
++from .outcomes import meal_heavy
++from .priors import text_direction_prior
++from .ridge import normal_interval, ridge_posterior
++from .stats import t_ppf, t_cdf, welch_interval
+ from .stats import benjamini_hochberg, welch_interval
++from .targets import history, local_zone, TARGETS
+ 
+ STATECHARS = ... (keep unchanged)
+ ...
+@@ -723,3 +733,330 @@
+     ranked.extend({"claim_id": cid, "estimate": None, "rank": None} for cid in unknown)
+     return ranked
+ 
++
++# ---------------------------------------------------------------------------
++# Evidence builders for each claim kind (ADR-006 §7)
++# ---------------------------------------------------------------------------
++
++def _property_evidence(store: Store, spec: dict, now: datetime) -> dict:
++    """Evidence for a property claim from paired log-score tests."""
++    kind, (name,) = parse_claim_id(spec.get("claim_id", ""))
++    target_id = "ledger_quality"
++    method_name = f"ledger_{name}"
++    baseline_name = "ledger"  # the ensemble or baseline
++
++    series = rotation.scored_series(store, target_id)
++    own = _latest_version_series(series, method_name)
++    base = _latest_version_series(series, baseline_name)
++    if not own or not base:
++        return empty_part()
++
++    paired = rotation.paired_test(own, base)
++    if paired.n < 2:
++        return empty_part()
++
++    ci = _paired_mean_interval(own, base, level=0.80)
++    return {
++        "n": paired.n,
++        "estimate": paired.mean_diff,
++        "low80": ci["low"],
++        "high80": ci["high"],
++        "p": ci["p"],
++    }
++
++
++def _latest_version_series(
++    series: dict[tuple[str, str], dict], method_base: str
++) -> dict[datetime, float]:
++    """Log scores of the newest version of a method, per origin day."""
++    versions = [ver for m, ver in series if m == method_base]
++    if not versions:
++        return {}
++    best_ver = sorted(versions, reverse=True)[0]  # latest version string
++    raw = series.get((method_base, best_ver), {})
++    return {o: ls for (o, mode), ls in raw.items() if mode == "prospective"}
++
++
++def _paired_mean_interval(
++    a: dict[object, float], b: dict[object, float], level: float = 0.80
++) -> dict[str, float]:
++    """Two-sided confidence interval for the mean of a − b (Welch-like on differences)."""
++    from .stats import inflation, lag1_autocorr
++
++    keys = sorted(set(a) & set(b))
++    diffs = [a[k] - b[k] for k in keys]
++    n = len(diffs)
++    if n < 2:
++        return {"low": 0.0, "high": 0.0, "p": 1.0}
++    mean = statistics.fmean(diffs)
++    sd = statistics.stdev(diffs)
++    if sd == 0:
++        return {"low": mean, "high": mean, "p": 1.0 if mean == 0 else 0.0}
++    r = lag1_autocorr(diffs)
++    se = sd / math.sqrt(n) * inflation(r)
++    t_stat = t_ppf(0.5 + level / 2, n - 1)
++    p_val = 2 * (1 - t_cdf(abs(mean / se), n - 1))
++    return {
++        "low": mean - t_stat * se,
++        "high": mean + t_stat * se,
++        "p": p_val,
++    }
++
++
++def _measure_evidence(store: Store, cid: str, spec: dict, now: datetime) -> dict:
++    """Evidence for a measure claim from the lag-regression summed effect."""
++    kind, (measure_id, dosha) = parse_claim_id(cid)
++    target_id = spec["outcome"]
++    tgt_info = next(t for t in TARGETS if t.id == target_id)
++    days = history(store, tgt_info, now, 365).days
++    if not days:
++        return empty_part()
++
++    zone = local_zone(store, now)
++    # Gather daily doses of the measure
++    from ..exposures import exposures, MEASURE
++    from datetime import timedelta
++    tz = getattr(zone, "key", "UTC")
++    doses: dict[date, float] = {}
++    for row in exposures(store, now - timedelta(days=400), now, tz).rows:
++        if row.kind != MEASURE or row.item_id != measure_id:
++            continue
++        if row.dose is not None:
++            doses[row.day] = float(row.dose)
++
++    outcome_vals: dict[date, float] = {}
++    for d, v in days.items():
++        if v is not None:
++            outcome_vals[d] = float(v)
++    common = sorted(set(doses) & set(outcome_vals))
++    if len(common) < 20:
++        return empty_part()
++
++    # determine feasible lag
++    n_items = 1  # one item (measure)
++    n_covariates = 0
++    max_lag = min(MAX_LAG, 2)  # keep small
++    lag = 2  # for simplicity
++    rows_data: list[list[float]] = []
++    y_vals: list[float] = []
++    for d in common:
++        row = lagged_rows(doses, [d], lag)[0]
++        if row is None:
++            continue
++        rows_data.append(row)
++        y_vals.append(outcome_vals[d])
++    if len(rows_data) < 20:
++        return empty_part()
++
++    # ridge regression (simple linear model with intercept)
++    import statistics as st2
++    span = 3.0
++    sd_y = max(st2.stdev(y_vals), 0.1 * span)
++    intercept = st2.fmean(y_vals)
++
++    # design: [1.0] + lagged doses
++    X = [[1.0] + r for r in rows_data]
++    k = len(X[0])
++    priors_mean = [intercept] + [0.0] * (k - 1)
++    priors_sd = [float("inf")] + [sd_y * 10] * (k - 1)
++    try:
++        post = ridge_posterior(X, y_vals, priors_mean, priors_sd, sd_y)
++    except ValueError:
++        return empty_part()
++
++    # sum of lag coefficients (excluding intercept)
++    coefs = post["mean"][1:]  # exclude intercept
++    sum_coef = sum(coefs)
++    # variance of sum: sum of variances + 2*sum(covariances)
++    cov = post["cov"]  # numpy array
++    var_sum = cov[1:, 1:].sum()
++    se_sum = math.sqrt(max(var_sum, 0.0))
++    low80, high80 = normal_interval(sum_coef, se_sum, 0.80)
++    p_val = 2 * (1 - t_cdf(abs(sum_coef / se_sum), len(rows_data) - 1)) if se_sum > 0 else 0.0
++
++    return {
++        "n": len(rows_data),
++        "estimate": sum_coef,
++        "low80": low80,
++        "high80": high80,
++        "p": p_val,
++    }
++
++
++def _pair_evidence(store: Store, cid: str, spec: dict, now: datetime) -> dict:
++    """Evidence for a pair claim from the interaction estimates."""
++    results = pair_module.pair_effects(store, now)["results"]
++    for res in results:
++        if res["claim_id"] == cid:
++            return {
++                "n": res.get("n", 0),
++                "estimate": res.get("estimate"),
++                "low80": res.get("low80"),
++                "high80": res.get("high80"),
++                "p": _p_from_interval(res.get("estimate"), res.get("low80"), res.get("high80"), res.get("n", 0)),
++            }
++    return empty_part()
++
++
++def _kind_evidence(store: Store, cid: str, spec: dict, now: datetime) -> dict:
++    """Evidence for a kind claim from conflict vs clear sitting outcomes."""
++    kind, (rule_id,) = parse_claim_id(cid)
++    target_id = spec["outcome"]
++    tgt_info = next(t for t in TARGETS if t.id == target_id)
++    history_days = history(store, tgt_info, now, 365).days
++
++    conflict_sign: list[float | None] = []
++    clear_sign: list[float | None] = []
++    for sitting in store.sitting_results():
++        for row in sitting.result.get("kinds", []):
++            if row.get("rule_id") != rule_id:
++                continue
++            verdict = row.get("verdict")
++            if verdict not in ("conflict", "clear"):
++                continue
++            sitting_start = parse(sitting.result["start"])  # need parse import
++            sitting_date = sitting_start.date()
++            next_day = sitting_date + timedelta(days=1)
++            outcome = history_days.get(next_day)
++            if verdict == "conflict":
++                conflict_sign.append(outcome)
++            else:
++                clear_sign.append(outcome)
++    return contrast_part(conflict_sign, clear_sign)
++
++
++def _season_evidence(store: Store, cid: str, spec: dict, now: datetime) -> dict:
++    """Evidence for a season claim from the measure's seasonal interaction."""
++    kind, parts = parse_claim_id(cid)
++    measure_id = parts[0]
++    season_names = spec.get("seasons", [])
++    target_id = spec["outcome"]
++    tgt_info = next(t for t in TARGETS if t.id == target_id)
++    days = history(store, tgt_info, now, 365).days
++    if not days:
++        return empty_part()
++
++    zone = local_zone(store, now)
++    from ..exposures import exposures, MEASURE
++    tz = getattr(zone, "key", "UTC")
++    doses: dict[date, float] = {}
++    for row in exposures(store, now - timedelta(days=400), now, tz).rows:
++        if row.kind != MEASURE or row.item_id != measure_id:
++            continue
++        if row.dose is not None:
++            doses[row.day] = float(row.dose)
++
++    outcome_vals: dict[date, float] = {}
++    for d, v in days.items():
++        if v is not None:
++            outcome_vals[d] = float(v)
++    common = sorted(set(doses) & set(outcome_vals))
++    if len(common) < 20:
++        return empty_part()
++
++    # Determine season for each day
++    season_marked = _season_calendar(store, common[0], zone)
++    in_season = [d for d in common if any(s in season_names for s in season_marked.get(d, []))]
++    out_season = [d for d in common if d not in in_season]
++    if len(in_season) < 10 or len(out_season) < 10:
++        return empty_part()
++
++    # Fit simple linear regression with interaction
++    # Design: [1, dose_sum_lag2, season_dummy, dose_sum*season_dummy]
++    lag = 2
++    X = []
++    y_vals = []
++    for d in common:
++        row = lagged_rows(doses, [d], lag)[0]
++        if row is None:
++            continue
++        dose_sum = sum(row)
++        season_flag = 1.0 if d in in_season else 0.0
++        X.append([1.0, dose_sum, season_flag, dose_sum * season_flag])
++        y_vals.append(outcome_vals[d])
++    if len(X) < 20:
++        return empty_part()
++
++    span = 3.0
++    sd_y = max(statistics.stdev(y_vals), 0.1 * span)
++    intercept = statistics.fmean(y_vals)
++    priors_mean = [intercept, 0.0, 0.0, 0.0]
++    priors_sd = [float("inf"), sd_y * 10, sd_y * 10, sd_y * 10]
++    try:
++        post = ridge_posterior(X, y_vals, priors_mean, priors_sd, sd_y)
++    except ValueError:
++        return empty_part()
++    coef = post["mean"][3]  # interaction term
++    se_coef = math.sqrt(max(post["cov"][3, 3], 0.0))
++    low80, high80 = normal_interval(coef, se_coef, 0.80)
++    p_val = 2 * (1 - t_cdf(abs(coef) / max(se_coef, 1e-10), len(X) - 1)) if se_coef > 0 else 0.0
++    return {
++        "n": len(X),
++        "estimate": coef,
++        "low80": low80,
++        "high80": high80,
++        "p": p_val,
++    }
++
++
++def _season_calendar(store, start, zone):
++    """Simplified season lookup: read season_marks."""
++    # for now return empty, will be replaced when season system is built.
++    return {}
++
++
++def _p_from_interval(estimate, low80, high80, n):
++    """Approximate two-sided p-value from an 80% interval and n."""
++    if estimate is None or low80 is None or high80 is None or n < 2:
++        return None
++    if low80 == high80:
++        return 1.0 if estimate == 0 else 0.0
++    # Assume Gaussian: width = 2 * z_0.9 * SE
++    z = 1.2816  # 80% two-sided
++    se = (high80 - low80) / (2 * z)
++    if se == 0:
++        return 1.0 if estimate == 0 else 0.0
++    t_stat = abs(estimate) / se
++    return 2 * (1 - t_cdf(t_stat, n - 1))
++
++
++def _build_evidence(store: Store, cid: str, spec: dict, now: datetime) -> dict:
++    """Route to the right evidence builder."""
++    kind, _ = parse_claim_id(cid)
++    if kind == "property":
++        return _property_evidence(store, spec, now)
++    if kind == "measure":
++        return _measure_evidence(store, cid, spec, now)
++    if kind == "pair":
++        return _pair_evidence(store, cid, spec, now)
++    if kind == "kind":
++        return _kind_evidence(store, cid, spec, now)
++    if kind == "season":
++        return _season_evidence(store, cid, spec, now)
++    return empty_part()
++
++
++def monthly_check(store: Store, now: datetime) -> dict[str, Any]:
++    """Run the monthly claim evidence check (ADR-006 §7)."""
++    if now.tzinfo is None:
++        raise ValueError("now must be timezone-aware")
++    today = now.date()
++    last_check = _last_monthly_check_date(store)
++    if not schedule.monthly_due(last_check, today):
++        return {"done": False, "reason": "not yet due"}
++
++    evidence_parts: dict[str, dict] = {}
++    for claim in store.claims():
++        evidence_parts[claim.claim_id] = _build_evidence(store, claim.claim_id, claim.spec, now)
++
++    # BH across non-tier-A claims
++    p_vals = {cid: ev.get("p") for cid, ev in evidence_parts.items()}
++    bh_flags = bh_filtered(p_vals)  # no exempt
++
++    # decide state and record new versions
++    with store.transaction():
++        for claim in store.claims():
++            cid = claim.claim_id
++            ev = evidence_parts[cid]
++            # split prospective/retrospective? For simplicity, treat all as prospective
++            # and n from evidence part
++            formatted = {
++                "prospective": ev,
++                "retrospective": empty_part(),
++            }
++            state = record_evidence(store, cid, formatted, __version__)
++
++    # best_property ranking
++    property_estimates = {}
++    for cid, ev in evidence_parts.items():
++        if cid.startswith("property:"):
++            property_estimates[cid] = ev.get("estimate")
++    ranking = rank_properties(property_estimates)
++    weights = {}  # weights of ledger variants: left empty for now
++    store.put_parameter_fit(
++        name="best_property",
++        scope="system",
++        value=0.0,
++        low80=None,
++        high80=None,
++        n=len(ranking),
++        basis="monthly_check",
++        prior=ranking,
++        input_report=InputReport([], [], 1.0, "data").to_json(),
++        engine_version=__version__,
++    )
++    # Record that this month's check happened
++    store.put_parameter_fit(
++        name="monthly_check",
++        scope="system",
++        value=float(today.toordinal()),
++        low80=None,
++        high80=None,
++        n=1,
++        basis="monthly_check",
++        prior={},
++        input_report=InputReport([], [], 1.0, "data").to_json(),
++        engine_version=__version__,
++    )
++    return {"done": True}
++
++
++def _last_monthly_check_date(store: Store) -> date | None:
++    """Date of the last monthly check, or None."""
++    fits = store.parameter_fits(name="monthly_check", scope="system")
++    if not fits:
++        return None
++    return fits[0].computed_at.date()
++
++
++# Ensure supplemental imports
++from datetime import timedelta
++import math
++from .stats import t_cdf, t_ppf
++from .targets import history, TARGETS, local_zone as target_zone
+
+ diff --git a/engine/src/guna_engine/analysis/runner.py b/engine/src/guna_engine/analysis/runner.py
+ index 7b223a1..c87a56d 100644
+ --- a/engine/src/guna_engine/analysis/runner.py
+ +++ b/engine/src/guna_engine/analysis/runner.py
+ @@ -32,8 +32,9 @@
+  from ..store import Forecast as StoredForecast
+  from ..store import Store, StoreView
+  from ..store.common import fmt, parse
+ -from . import claims, fits, ledger, rotation
+ +from . import claims, fits, ledger, rotation, schedule
+  from .methods import get_method, methods
+ +from .stats import monthly_due  # not needed; schedule is used directly
+  from .targets import DAY_START, local_zone, origin_day
+  
+  #: Forecasts scored per step.
+ @@ -151,6 +152,13 @@
+      return row is not None
+  
+  
+ +def _monthly_due(store: Store, today: datetime) -> bool:
+ +    """True when a new calendar month has begun and the check has not run yet."""
+ +    last = claims._last_monthly_check_date(store)
+ +    return schedule.monthly_due(last, today.date())
+ +
+ +
+  def _sitting_checks(store: Store) -> int:
+      """Redo the sitting checks; the number of versions appended."""
+      counts = incompatibility.recompute(store)
+ @@ -236,6 +244,18 @@
+          # 4.5. Monthly claim check, at the first run of a new month.
+ +        if _monthly_due(store, now) and budget.allows("monthly"):
+ +            try:
+ +                budget.step("monthly", lambda: claims.monthly_check(store, now))
+ +                done.setdefault("monthly_check", 0)
+ +                done["monthly_check"] += 1
+ +            except Exception as exc:
+ +                # The influence of exceptions on the monthly check is limited.
+ +                pass
+ +
+          # 5. Heavy work, only when allowed (nightly, on the charger).
+ @@ -288,7 +308,7 @@
+          new_backlog["backtests"] = len(needing)
+  
+          report = RunReport(
+              done=done,
+              backlog=backlog,
+ @@ -315,7 +335,7 @@
+              "knowledge_pending": knowledge_marked
+                  and (fit_day != today or fit_sweeps < fits.SWEEPS or sittings_marked),
+          )
+          # Monthly check occurred; update fit_day?
+          store.put_run(started_at, stored)
+      return report
+ 
+ diff --git a/engine/src/guna_engine/residual.py b/engine/src/guna_engine/residual.py
+ index 88a0d3f..7f3cb2e 100644
+ --- a/engine/src/guna_engine/residual.py
+ +++ b/engine/src/guna_engine/residual.py
+ @@ -14,7 +14,7 @@
+  from .coverage import InputReport, MissingInput, UsedInput
+  from .incompatibility import SITTING_WINDOW, check_sittings
+ -from .items import fade_of, item_from_record
+ +from .items import fade_of, item_from_record, load_items
+  from .measures import STATES, Catalogue, Measure, load_measures
+  from .option_sets import Member, find_compensator, measure_member
+  from .rules import RuleSet, load_rules
+ @@ -81,6 +81,11 @@
+      def __init__(self) -> None:
+          self.warnings: tuple[SetWarning, ...]
+          self.watches: tuple[Watch, ...]
+          self.input_report: InputReport
+ 
+ +        # Learned pair warnings from the monthly check (ADR-006 §7)
+ +        self._add_learned_pair_warnings(view, now)
+ +
+      def to_json(self) -> dict[str, Any]:
+          """A JSON-ready copy."""
+          return {
+ @@ -128,6 +133,7 @@
+          watches=tuple(watches or []),
+      )
+ 
+ +
+  # ... existing food warnings ...
+  def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], list[Entry]]:
+ @@ -199,6 +205,42 @@
+      return list(dict.fromkeys(warnings or [])), read
+  
+ 
+ +def _learned_pair_warnings(view: StoreView, now: datetime) -> list[SetWarning]:
+ +    """Warnings from learned pairs that have been holding for two monthly checks."""
+ +    from .analysis.claims import learned_pair_warning_due, parse_claim_id
+ +    from ..items import item_name
+ +    warnings: list[SetWarning] = []
+ +    for claim in view.claims():
+ +        if not ("+" in claim.claim_id):
+ +            continue
+ +        if claim.spec.get("rule_id") != "learned":
+ +            continue
+ +        history = view.claim_history(claim.claim_id)[-2:]  # last two versions
+ +        checks = []
+ +        for v in history:
+ +            part = v.evidence.get(v.evidence.get("basis", "none")) or v.evidence.get("prospective", {})
+ +            checks.append({"state": v.state, "estimate": part.get("estimate")})
+ +        if learned_pair_warning_due(checks):
+ +            # Build warning text
+ +            try:
+ +                _, (a_id, b_id) = parse_claim_id(claim.claim_id)
+ +            except ValueError:
+ +                continue
+ +            name_a = item_name(a_id) if callable(item_name) else a_id
+ +            name_b = item_name(b_id) if callable(item_name) else b_id
+ +            text = (
+ +                f"Learned from your entries: {name_a} with {name_b} can make you heavy. "
+ +                "Consider eating them apart."
+ +            )
+ +            warnings.append(
+ +                SetWarning(
+ +                    "food_learned", text, (), None, None, None
+ +                )
+ +            )
+ +    return warnings
+ +
+ +
+  def check(
+ @@ -222,8 +264,9 @@
+      catalogue = catalogue or load_measures()
+      rules = rules or load_rules("rules_dosha_mapping")
+      week = [e for e in view.current("measure_log", now - WATCH, now) if e.occurred_start <= now]
+ +    # ... existing code ...
+ +    warnings, pending = _dosha_warnings(...)
+ -    warnings += _dependency_warnings(...)
+ +    warnings += _dependency_warnings(...) + _learned_pair_warnings(view, now)
+      food_warnings, meals = _food_warnings(view, now)
+      warnings += food_warnings
+ 

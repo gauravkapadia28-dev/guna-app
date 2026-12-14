@@ -1,0 +1,91 @@
+{
+ "issue": 325,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/AndroidPhoneSource.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/Aggregate.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/Heartbeat.kt",
+  "app/src/test/kotlin/app/guna/tracker/phone/AggregateTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+  "engine/src/guna_engine/kinds.py",
+  "engine/tests/test_kinds.py",
+  "engine/tests/test_passive.py",
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "engine/src/guna_engine/kinds.py",
+  "engine/tests/test_kinds.py",
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "app/src/test/kotlin/app/guna/tracker/phone/AggregateTest.kt",
+  "engine/src/guna_engine/kinds.py"
+ ],
+ "size": "S",
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n.....                                                                    [100%]\n3389 passed in 256.76s (0:04:16)\n",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/phone/Aggregate.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/AndroidPhoneSource.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+  "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+  "app/src/test/kotlin/app/guna/tracker/phone/AggregateTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+  "engine/src/guna_engine/kinds.py",
+  "engine/tests/test_passive.py"
+ ],
+ "pr": 390,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/phone/PhoneCollector.kt",
+     "problem": "The unlock read window reuses the screen watermark, which only advances on closed sessions or an open session start. An unlock whose usage event is flushed late, with a timestamp before that watermark, would be skipped on later runs. Give unlocks their own watermark or document the coupling."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/test/kotlin/app/guna/tracker/phone/PhoneCollectorTest.kt",
+     "problem": "aRerunWritesTheSameUnlockRefsSoTheStoreDedupes only checks that the same refs are emitted twice. It does not exercise store-side dedupe, so it cannot catch a real duplicate write."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/phone/PhoneModels.kt",
+     "problem": "The UsageType enum line may exceed the configured line length after the UNLOCK addition; confirm with ruff or ktlint."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria met",
+    "No hard-rule violations",
+    "CI green and local tests pass",
+    "Reviewer concerns are minor and not blocking"
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria met | No hard-rule violations | CI green and local tests pass | Reviewer concerns are minor and not blocking"
+ },
+ "outcome": "merged",
+ "spend": 2.6406
+}

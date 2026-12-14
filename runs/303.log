@@ -1,0 +1,29 @@
+{
+ "issue": 303,
+ "outcome": "waiting for Claude",
+ "pr": 355,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "fail: [major] Spec requires the 'Where' options to be labelled 'In conversation', 'Watching or reading', 'On my own', 'Other'. The diff only adds the field title; the chips r; [major] The existing test recentCardsShowTheTimeAndUpToTwoValues was changed from expecting 'Logged \u00b7 2026-01-04 08:00' to '2026-01-04 08:00' for an empty-payload laugh",
+  "reviewer_b": "pass: ",
+  "judge": "reject: Map the enum values to the specified UI labels (e.g., 'conversation' -> 'In conversation', 'watching_reading' -> 'Watching or reading', 'alone_thinking' -> 'On my own') either by changing enum keys or adding a label map. | Revert the unrelated change to recentCardsShowTheTimeAndUpToTwoValues test assertion or ensure it is justified by a corresponding production change (out of scope)."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 1.1861
+}

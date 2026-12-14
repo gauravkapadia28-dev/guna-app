@@ -1,0 +1,27 @@
+{
+ "issue": 319,
+ "outcome": "local checks failed after retries",
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "rsion(store):\n>       assert SCHEMA_VERSION == 9\nE       assert 10 == 9\n\nengine/tests/test_analysis_store.py:74: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_analysis_store.py::test_a_fresh_database_is_at_the_current_version\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.27s\n"
+  },
+  {
+   "k": 1,
+   "role": "builder",
+   "apply": "patch --fuzz",
+   "checks": "sion(store):\n>       assert SCHEMA_VERSION == 10\nE       assert 9 == 10\n\nengine/tests/test_analysis_store.py:74: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_analysis_store.py::test_a_fresh_database_is_at_the_current_version\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.39s\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_pro",
+   "apply": "patch did not apply.\ngit apply: error: patch failed: engine/src/guna_engine/store/schema.py:314\nerror: engine/src/guna_engine/store/schema.py: patch does not apply\nerror: patch failed: engine/src/guna_engine/kinds.py:162\nerror: engine/src/guna_engine/kinds.py: patch does not apply\nerror: patch faile"
+  }
+ ],
+ "escalate": [
+  "checks failed twice"
+ ],
+ "spend": 1.4932
+}

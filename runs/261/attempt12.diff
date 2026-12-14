@@ -1,0 +1,25 @@
+diff --git a/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt b/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt
+index 1234567..89abcde 100644
+--- a/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt
++++ b/app/src/main/kotlin/app/guna/tracker/menu/SuggestionsViewModel.kt
+@@ -1,7 +1,7 @@
+ class SuggestionsViewModel(
+     private val engine: Engine,
+-    private val ready: () -> Boolean,
++    private val ready: suspend () -> Boolean,
+     private val now: () -> Instant = { Instant.now() },
+     private val zone: () -> ZoneId = { ZoneId.systemDefault() },
+ ) : ViewModel() {
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+index 2234567..34bcdef 100644
+--- a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+@@ -151,7 +151,7 @@
+                                 initializer {
+                                     SuggestionsViewModel(
+                                         app.engine,
+-                                        zone = { app.startup.await() is StartupState.Ready },
++                                        ready = { app.startup.await() is StartupState.Ready },
+                                     )
+                                 }
+                             },

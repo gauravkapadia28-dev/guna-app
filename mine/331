@@ -1,0 +1,1 @@
+Written by a Claude Sonnet sub-agent from Claude's brief; reviewed by Claude (Opus): ViewModel flow (confirm draft, then re-read payload, then edit), clamping, overlap check, unknown awakenings never 0. App-only (Kotlin), new sleep/ package; codes against the sleep.night shape pinned on #329. CI is the compiler.

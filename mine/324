@@ -1,0 +1,1 @@
+Written by Claude (Opus). App-only (Kotlin): calendar package (parsers, CalendarViewModel, CalendarScreen with month grid and day sheet), Calendar button on home, AddForDay kind picker, and the add form preset to a chosen day (time must be picked before saving). Span edits reuse the #322 path. Tests: CalendarViewModelTest. CI is the compiler.

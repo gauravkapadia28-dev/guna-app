@@ -1,0 +1,7 @@
+Written by Claude (Opus). Sources checked:
+1. tastes.json now agrees with Ca. Vi. 1.6 (the engine's taste_dosha rules, checked 2026-12-07): sour and salty raise pitta and kapha, pungent raises vata and pitta. raises_in_excess is renamed raises. A new test keeps the file in step with rules_dosha_mapping.json.
+2. two_lows.json, read on carakasamhitaonline.com (Vatavyadhi Chikitsa, verses 59-99), 2026-12-14:
+   - Ca. Ci. 28.85 says that waste-filled channels obstruct vata, so it is moved downward. It does not name avarana; the avarana section starts at 28.61. The text and source now say this.
+   - 28.75-82 (treatment of unobstructed vata, tied to depletion by 28.59) is confirmed.
+   - The caution not to dry out or provoke vata is added as mapping ours, resting on 28.88. The avarana treatment verses after 28.99 are not yet checked.
+3. Not confirmed, so the labels stay ours: virya_dosha_* against A.H. Su. 9 (the source page refused access) and the sancaya mapping against Dalhana on Su. Su. 21 (no accessible text).

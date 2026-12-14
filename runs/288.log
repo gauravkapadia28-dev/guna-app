@@ -1,0 +1,24 @@
+{
+ "issue": 288,
+ "outcome": "waiting for Claude",
+ "pr": 349,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "fail: [major] The diff contains only night_hr.py. None of the other required files appear: no `state.night_hr` op registered in bridge.py, no engine/tests/test_night_hr.py, n; [major] `_report` sets `basis` to `\"data\"` whenever any main sleep exists (`\"data\" if mains else \"prior\"`). The spec and ADR-003 say no sleep OR no heart rate at all gi",
+  "reviewer_b": "fail: [blocker] The new night_heart_rate function is not registered as a bridge operation (missing @op decorator for state.night_hr).; [blocker] Documentation does not list the new op `state.night_hr`.; [blocker] Documentation file for night_hr is missing.; [blocker] The missing-data harness does not register the new night_heart_rate function with tolerates_missing(\"sleep\", \"heart_rate\").; [blocker] No tests for night_hr are present; acceptance criteria tests are missing.",
+  "judge": "reject: Register `state.night_hr` bridge op in `engine/src/guna_engine/bridge.py` with `@op(\"state.night_hr\")` and a handler that calls `night_heart_rate`, validates `days` (3-60, else `invalid_args` with `detail.field: days`), and returns the reading as JSON. | Create `engine/tests/test_night_hr.py` with synthetic tests covering: 32 full buckets giving `bpm_low` 52, `covered` 1.0; 10 buckets giving `null` values; bucket straddling sleep start ignored; nap same day ignored; retracted sleep ignored; `days: 2` gives `invalid_args`. | Register `night_heart_rate` in `engine/tests/missing_data.py` with `tolerates_missing(\"sleep\", \"heart_rate\")`. | Create `engine/docs/night_hr.md` documenting the reading. | Update `engine/docs/bridge.md` to list `state.night_hr` op. | Fix `_report` basis logic: set `basis` to `\"prior\"` if there are no main sleeps OR no heart_rate entries at all; otherwise `\"data\"`. | "
+ },
+ "escalate": [
+  "sensitive: word:samsung",
+  "judge reject"
+ ],
+ "spend": 0.6625
+}

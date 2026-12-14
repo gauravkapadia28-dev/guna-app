@@ -1,0 +1,26 @@
+{
+ "issue": 318,
+ "outcome": "merged",
+ "pr": 357,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "git apply",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Reviews A and B both pass | CI green | Acceptance criteria met based on reviews and diff | No real defects found"
+ },
+ "escalate": [],
+ "spend": 1.3497
+}

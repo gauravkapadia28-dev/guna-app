@@ -1,0 +1,24 @@
+{
+ "issue": 330,
+ "outcome": "waiting for Claude",
+ "pr": 395,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The new wake_bouts field can make the engine refuse the whole sleep draft. The engine's interval_list rules (engine/tests/test_wake_bouts.py, sleep_bouts.md) re",
+  "judge": "reject: Extend wakeBouts signature to wakeBouts(stages: List<HcStage>, sleepStart: Instant, sleepEnd: Instant) and clip every bout\u2019s start to max(start, sleepStart) and end to min(end, sleepEnd); drop any bout where start >= end after clipping. Update passiveWrites to pass record.start and record.end. | Format bout start and end as whole\u2011second UTC strings (e.g. by truncating to seconds before toString, or using DateTimeFormatter.ISO_INSTANT with fractional\u2011second truncation), so that the JSON always ends in Z without fractional digits. | Add a test where two stages share the same start (awake then asleep) \u2013 expect no bout produced. Add a test where a stage starts before the sleep interval or ends after it, verifying clamping and zero\u2011length removal. Add a test verifying that sub\u2011second stage Instants produce whole\u2011second output."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 2.8933
+}

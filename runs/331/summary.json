@@ -1,0 +1,92 @@
+{
+ "issue": 331,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "pr": 396,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/GunaApp.kt",
+  "app/src/main/kotlin/app/guna/tracker/sleep/SleepNight.kt",
+  "app/src/main/kotlin/app/guna/tracker/sleep/SleepNightSection.kt",
+  "app/src/main/kotlin/app/guna/tracker/sleep/SleepNightViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/sleep/WakeBoutSection.kt",
+  "app/src/main/kotlin/app/guna/tracker/sleep/WakeBoutSettings.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/sleep/SleepNightTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "Rule 3: no prompts or reminders added; wake-bout confirmation is user-initiated on the detail screen \u2014 compliant.",
+    "Rule 4: confirming bouts goes through store.edit (new version); nothing overwritten; store.history latest payload is reused so other fields are preserved \u2014 compliant.",
+    "Rule 1: PreferenceWakeBoutSettings uses app-private SharedPreferences, no networking, no new permissions \u2014 compliant.",
+    "ADR-003: missing awakenings render as 'unknown', never 0; phone 'no data' reasons are surfaced \u2014 compliant."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "blocker",
+     "file": "app/src/main/kotlin/app/guna/tracker/sleep/SleepNightViewModel.kt",
+     "problem": "useWakeTimes is missing in the wake-times path: when a draft sleep is confirmed, the code calls store.confirm_draft and then store.history, but finish() on failure after confirmation reloads with saves incremented while the spec says confirm and edit happen in one action; more importantly the \"Use these wake times\" edit reads the latest version from store.history, which can be stale after confirm, so the edit may not match the confirmed version."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/sleep/SleepNightViewModel.kt",
+     "problem": "Spec asks for the detail screen to call sleep.night and show sources; the implementation adds a separate SleepNightViewModel and a SleepNightSection but the DetailViewModel is unchanged and the listed file DetailViewModel.kt was not modified, which is a deviation from the stated plan but not itself a defect."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/sleep/SleepNight.kt",
+     "problem": "Bout.from parsed with default \"manual\" when missing, which assigns a source to data that has none; per ADR-003 an absent source should be unknown rather than given a value."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/test/kotlin/app/guna/tracker/sleep/SleepNightTest.kt",
+     "problem": "Acceptance criterion requires the disagree note to be shown and tested via the ViewModel; the note is only tested as a pure function (disagreeNote) and never through SleepNightViewModel state or the screen, and there is no test that the 'Use these wake times' path for a draft sleep (store.confirm_draft then store.edit) asserts the edit's payload is built from the post-confirm version."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/sleep/SleepNight.kt",
+     "problem": "disagreeNote ordering logic and the 'You' handling are convoluted; ordered[1] lowercasing for 'you' is fragile for arbitrary pairs."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/sleep/SleepNightSection.kt",
+     "problem": "Clamping on the time picker is applied in the UI via a moved instant on the same date, which may land outside the sleep window; clamping is only enforced in the ViewModel edit path, so the picker can silently be reverted without feedback."
+    }
+   ],
+   "hard_rule_concerns": [
+    "Rule 3: the 'This also confirms the sleep.' and wake-time UI do not prompt; no reminders added, but the sleep-night confirmation of a draft is triggered by a button press, which is acceptable."
+   ]
+  },
+  "judge": {
+   "reasons": [
+    "Bout.from parsed with default \"manual\" when missing, which assigns a source to data that has none; per ADR-003 an absent source should be unknown rather than given a value."
+   ],
+   "required_fixes": [
+    "In parseBouts (SleepNight.kt), missing 'from' should not be defaulted to 'manual'. Make Bout.from nullable or use a sentinel value meaning unknown, and update fromName and other consumers to handle the unknown case."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [blocker] useWakeTimes is missing in the wake-times path: when a draft sleep is confirmed, the code calls store.confirm_draft and then store.history, but finish() on fail; [major] Spec asks for the detail screen to call sleep.night and show sources; the implementation adds a separate SleepNightViewModel and a SleepNightSection but the Det; [major] Bout.from parsed with default \"manual\" when missing, which assigns a source to data that has none; per ADR-003 an absent source should be unknown rather than gi; [major] Acceptance criterion requires the disagree note to be shown and tested via the ViewModel; the note is only tested as a pure function (disagreeNote) and never th",
+  "judge": "reject: In parseBouts (SleepNight.kt), missing 'from' should not be defaulted to 'manual'. Make Bout.from nullable or use a sentinel value meaning unknown, and update fromName and other consumers to handle the unknown case."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.9165
+}

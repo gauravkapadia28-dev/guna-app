@@ -1,0 +1,366 @@
+--- a/engine/src/guna_engine/night_hr.py
++++ b/engine/src/guna_engine/night_hr.py
+@@ -92,31 +92,45 @@ def _bpm(bucket: Entry) -> float | None:
+     if isinstance(value, bool) or not isinstance(value, (int, float)):
+         return None
+     return value
+ 
+ 
+-def _inside(buckets: list[Entry], sleep: Entry) -> list[float]:
+-    """``bpm_avg`` of the buckets whose whole interval lies inside ``sleep``."""
+-    values: list[float] = []
+-    for bucket in buckets:
+-        if bucket.occurred_start < sleep.occurred_start:
+-            continue
+-        if bucket.occurred_end > sleep.occurred_end:
+-            continue
+-        value = _bpm(bucket)
+-        if value is not None:
+-            values.append(value)
+-    return values
+-
+-
+-def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
+-    values = _inside(buckets, sleep)
+-    length = (sleep.occurred_end - sleep.occurred_start).total_seconds()
+-    covered = min(1.0, len(values) * BUCKET_MIN * 60 / length) if length > 0 else 0.0
+-    if covered < MIN_COVERED:
+-        return NightHr(day.isoformat(), None, None, covered)
+-    return NightHr(day.isoformat(), min(values), statistics.fmean(values), covered)
+-
+-
+-def _report(days: int, mains: dict[date, Entry], buckets: list[Entry], known: int) -> InputReport:
+-    """``sleep`` and ``heart_rate`` as used or missing (ADR-003 §4)."""
+-    inputs: list[UsedInput] = []
+-    missing: list[MissingInput] = []
+-    if mains:
+-        sources = sorted({e.source for e in mains.values()})
+-        inputs.append(UsedInput(SLEEP_KIND, sources, len(mains) / days))
+-    if len(mains) < days:
+-        missing.append(MissingInput(SLEEP_KIND, "not_logged", (days - len(mains)) * 24.0))
+-    if buckets:
+-        sources = sorted({e.source for e in buckets})
+-        inputs.append(UsedInput(HEART_RATE_KIND, sources, known / days))
+-    if known < days:
+-        missing.append(MissingInput(HEART_RATE_KIND, "no_data", (days - known) * 24.0))
+-    return InputReport(inputs, missing, known / days, "data" if mains else "prior")
++def _inside(buckets: list[Entry], sleep: Entry) -> list[Entry]:
++    """The buckets whose whole interval lies inside ``sleep``."""
++    return [
++        bucket
++        for bucket in buckets
++        if bucket.occurred_start >= sleep.occurred_start
++        and bucket.occurred_end <= sleep.occurred_end
++    ]
++
++
++def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
++    inside = _inside(buckets, sleep)
++    values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]
++    length = (sleep.occurred_end - sleep.occurred_start).total_seconds()
++    covered = min(1.0, len(inside) * BUCKET_MIN * 60 / length) if length > 0 else 0.0
++    if covered < MIN_COVERED or not values:
++        return NightHr(day.isoformat(), None, None, covered)
++    return NightHr(day.isoformat(), min(values), statistics.fmean(values), covered)
++
++
++def _report(
++    days: int,
++    mains: dict[date, Entry],
++    nights: list[NightHr],
++    buckets: list[Entry],
++    known: int,
++) -> InputReport:
++    """``sleep`` and ``heart_rate`` as used or missing (ADR-003 §4)."""
++    inputs: list[UsedInput] = []
++    missing: list[MissingInput] = []
++    if mains:
++        sources = sorted({e.source for e in mains.values()})
++        inputs.append(UsedInput(SLEEP_KIND, sources, len(mains) / days))
++    if len(mains) < days:
++        missing.append(MissingInput(SLEEP_KIND, "not_logged", (days - len(mains)) * 24.0))
++    if buckets:
++        sources = sorted({e.source for e in buckets})
++        inputs.append(UsedInput(HEART_RATE_KIND, sources, known / days))
++    # Missing heart-rate hours: the uncovered share of each known night, never a whole
++    # day per night (ADR-003). With no sleep and no heart rate at all, the window is
++    # wholly unknown.
++    by_day = {night.date: night for night in nights}
++    uncovered = 0.0
++    for day, sleep in mains.items():
++        night = by_day.get(day.isoformat())
++        if night is None:
++            continue
++        hours = (sleep.occurred_end - sleep.occurred_start).total_seconds() / 3600
++        uncovered += hours * (1.0 - night.covered)
++    if not buckets and not mains:
++        uncovered = days * 24.0
++    if uncovered > 0:
++        missing.append(MissingInput(HEART_RATE_KIND, "no_data", uncovered))
++    return InputReport(inputs, missing, known / days, "data" if mains and buckets else "prior")
+ 
+ 
+ def _text(days: int, nights: list[NightHr], known: int) -> str:
+@@ -150,7 +164,7 @@ def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -
+         nights=nights,
+         nights_known=known,
+         text=_text(days, nights, known),
+-        input_report=_report(days, mains, buckets, known),
++        input_report=_report(days, mains, nights, buckets, known),
+     )
+--- a/engine/src/guna_engine/bridge.py
++++ b/engine/src/guna_engine/bridge.py
+@@ -14,6 +14,7 @@ from . import (
+     knowledge,
+     measures,
+     menu,
++    night_hr,
+     pack,
+     regularity,
+     residual,
+@@ -447,6 +448,17 @@ def _state_regularity(args: Args) -> Any:
+     return regularity.regularity(_store(), _now_arg(args), days).to_json()
+ 
+ 
++@op("state.night_hr")
++def _state_night_hr(args: Args) -> Any:
++    days = _opt(args, "days", int, "a whole number of days")
++    if days is None:
++        days = night_hr.DEFAULT_DAYS
++    if not night_hr.MIN_DAYS <= days <= night_hr.MAX_DAYS:
++        raise _bad(
++            f"days is a whole number from {night_hr.MIN_DAYS} to {night_hr.MAX_DAYS}", "days"
++        )
++    return night_hr.night_heart_rate(_store(), _now_arg(args), days).to_json()
++
++
+ @op("menu.warnings")
+ def _menu_warnings(args: Args) -> Any:
+     return residual.check(_store(), _now_arg(args)).to_json()
+--- a/engine/tests/missing_data.py
++++ b/engine/tests/missing_data.py
+@@ -13,6 +13,7 @@ from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
+ from guna_engine.analysis.targets import target
+ from guna_engine.kriyakala import sanchaya_signs
+ from guna_engine.medicine import medicine_state
++from guna_engine.night_hr import night_heart_rate
+ from guna_engine.quality_ledger import quality_reading
+ from guna_engine.state_now import state_now
+ from guna_engine.store import StoreView
+@@ -118,6 +119,15 @@ tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance"
+ 
+ 
++def night_hr_reading(view: StoreView, start: datetime, end: datetime) -> Any:
++    """``night_heart_rate`` as read at the end of the range."""
++    return night_heart_rate(view, end)
++
++
++tolerates_missing("sleep", "heart_rate")(night_hr_reading)
++
++
+ def medicine_exposure(view: StoreView, start: datetime, end: datetime) -> Any:
+     """``medicine_state`` at the last day of the synthetic week.
+--- /dev/null
++++ b/engine/tests/test_night_hr.py
+@@ -0,0 +1,134 @@
++"""state.night_hr: night heart rate from buckets inside confirmed sleep. Synthetic data."""
++
++import json
++from collections.abc import Iterator
++from contextlib import closing
++from datetime import UTC, datetime, timedelta
++
++import pytest
++
++from guna_engine import bridge
++from guna_engine.bridge import handle
++from guna_engine.night_hr import night_heart_rate
++from guna_engine.store import Store
++
++#: Midday, so the night that ended this morning is inside the window.
++NOW = datetime(2020, 3, 20, 12, 0, tzinfo=UTC)
++#: One night, 23:00 to 07:00, exactly 32 fifteen-minute buckets long.
++NIGHT_START = datetime(2020, 3, 19, 23, 0, tzinfo=UTC)
++NIGHT_END = datetime(2020, 3, 20, 7, 0, tzinfo=UTC)
++BUCKET = timedelta(minutes=15)
++
++
++@pytest.fixture
++def store() -> Iterator[Store]:
++    with closing(Store(":memory:")) as s:
++        yield s
++
++
++def sleep(store: Store, start: datetime, end: datetime):
++    return store.record("sleep", {}, (start, end), "exact", "manual", "UTC")
++
++
++def hr(store: Store, start: datetime, bpms: list[int], ref: str = "hc:hr") -> None:
++    """One passive 15-minute heart-rate bucket per bpm, from ``start``."""
++    for n, bpm in enumerate(bpms):
++        at = start + n * BUCKET
++        store.record_passive(
++            "heart_rate",
++            {"bpm_min": bpm - 5, "bpm_avg": bpm, "bpm_max": bpm + 20},
++            (at, at + BUCKET),
++            f"{ref}:{n}",
++            at + BUCKET,
++            "UTC",
++        )
++
++
++def test_full_coverage_gives_low_and_mean(store):
++    sleep(store, NIGHT_START, NIGHT_END)
++    bpms = [60] * 32
++    bpms[7] = 52
++    hr(store, NIGHT_START, bpms)
++    reading = night_heart_rate(store, NOW)
++    assert reading.days == 14 and reading.nights_known == 1
++    night = reading.nights[0]
++    assert night.date == "2020-03-20"
++    assert night.bpm_low == 52
++    assert night.bpm_mean == pytest.approx((31 * 60 + 52) / 32)
++    assert night.covered == 1.0
++    assert reading.text == (
++        "Night heart rate known for 1 of 14 nights; lowest about 52 bpm last night."
++    )
++    assert reading.input_report.basis == "data"
++
++
++def test_thin_coverage_gives_null_values(store):
++    sleep(store, NIGHT_START, NIGHT_END)
++    hr(store, NIGHT_START, [60] * 10)
++    reading = night_heart_rate(store, NOW)
++    assert reading.nights_known == 0
++    night = reading.nights[0]
++    assert night.bpm_low is None and night.bpm_mean is None
++    assert night.covered == pytest.approx(10 * 15 / 480)
++    assert "unknown" in reading.text
++
++
++def test_a_bucket_straddling_the_sleep_start_is_ignored(store):
++    sleep(store, NIGHT_START, NIGHT_END)
++    early = NIGHT_START - timedelta(minutes=5)
++    store.record_passive(
++        "heart_rate",
++        {"bpm_min": 40, "bpm_avg": 45, "bpm_max": 90},
++        (early, early + BUCKET),
++        "hc:hr:early",
++        early + BUCKET,
++        "UTC",
++    )
++    hr(store, NIGHT_START, [60] * 32)
++    night = night_heart_rate(store, NOW).nights[0]
++    assert night.bpm_low == 60
++    assert night.covered == 1.0
++
++
++def test_a_nap_the_same_day_is_ignored(store):
++    sleep(store, NIGHT_START, NIGHT_END)
++    nap_start = datetime(2020, 3, 20, 14, 0, tzinfo=UTC)
++    sleep(store, nap_start, nap_start + timedelta(hours=1))
++    hr(store, NIGHT_START, [60] * 32)
++    hr(store, nap_start, [45] * 4, ref="hc:nap")
++    reading = night_heart_rate(store, NOW)
++    assert len(reading.nights) == 1
++    night = reading.nights[0]
++    assert night.bpm_low == 60 and night.covered == 1.0
++
++
++def test_a_retracted_sleep_is_ignored(store):
++    entry = sleep(store, NIGHT_START, NIGHT_END)
++    hr(store, NIGHT_START, [60] * 32)
++    store.retract(entry.entry_id)
++    reading = night_heart_rate(store, NOW)
++    assert reading.nights == [] and reading.nights_known == 0
++    assert reading.input_report.basis == "prior"
++
++
++def test_no_sleep_or_heart_rate_is_prior(store):
++    reading = night_heart_rate(store, NOW)
++    assert reading.nights == [] and reading.input_report.basis == "prior"
++    assert "No sleep logged" in reading.text
++
++
++def test_bad_arguments_and_naive_time(store):
++    with pytest.raises(ValueError):
++        night_heart_rate(store, NOW, days=2)
++    with pytest.raises(ValueError):
++        night_heart_rate(store, NOW.replace(tzinfo=None))
++
++
++def test_bridge_op(tmp_path):
++    def call(op, args):
++        return json.loads(handle(json.dumps({"v": 1, "id": "r", "op": op, "args": args})))
++
++    previous = bridge._engine.store, bridge._engine.path
++    bridge._engine.store, bridge._engine.path = None, None
++    try:
++        assert call("engine.open", {"path": str(tmp_path / "s.db")})["ok"]
++        now = "2020-03-20T12:00:00Z"
++        response = call("state.night_hr", {"now": now})
++        assert response["ok"], response
++        assert response["result"]["days"] == 14
++        assert response["result"]["nights"] == []
++        assert response["result"]["input_report"]["basis"] == "prior"
++        assert call("state.night_hr", {"now": now, "days": 30})["result"]["days"] == 30
++        for bad in (2, 61, "7", True):
++            error = call("state.night_hr", {"now": now, "days": bad})["error"]
++            assert error["code"] == "invalid_args" and error["detail"]["field"] == "days"
++    finally:
++        if bridge._engine.store is not None:
++            bridge._engine.store.close()
++        bridge._engine.store, bridge._engine.path = previous
+--- /dev/null
++++ b/engine/docs/night_hr.md
+@@ -0,0 +1,48 @@
++# Night heart rate
++
++`night_heart_rate(view, now, days=14)` (bridge op `state.night_hr`) reads a nightly heart
++rate from the heart-rate buckets that fall inside a confirmed sleep, over the last `days`
++local days (3 to 60), ending today. Some sources (Samsung Health among them) write heart
++rate and sleep to Health Connect but no HRV and no resting heart rate, so this gives the
++engine a night body signal from them. The lowest heart rate of the night is a standard
++resting-heart-rate proxy. The rule is ours, not classical; nothing consumes it yet.
++
++## Input
++
++- Confirmed, non-retracted `sleep` entries of any source (manual, passive, confirmed drafts).
++- `heart_rate` passive rows whose payload holds `bpm_min`, `bpm_avg` and `bpm_max`, each
++  covering 15 minutes.
++
++The local zone is the zone of his latest sleep entry (UTC if none).
++
++## Nights
++
++Per local day, the main sleep is the longest sleep ending that day; a nap is ignored. The
++heart-rate buckets for a night are those whose whole interval lies inside that main sleep;
++a bucket that only partly overlaps is left out.
++
++## Per night
++
++- `bpm_low`: the lowest `bpm_avg` among the night's buckets.
++- `bpm_mean`: the mean of their `bpm_avg`.
++- `covered`: `(bucket count x 15 min) / sleep length`, capped at 1.
++
++When `covered < 0.5`, `bpm_low` and `bpm_mean` are `null`: too little of the night is
++covered to read a value, and a gap is unknown, never zero (ADR-003). A night with enough
++coverage but no usable `bpm_avg` is `null` too.
++
++## Output and input report
++
++`{days, nights: [{date, bpm_low, bpm_mean, covered}], nights_known, text, input_report}`,
++with `nights` oldest first and one entry per local day with a main sleep. `nights_known`
++counts the nights with values. `sleep` is used when any night is known; `heart_rate` is
++used when any bucket exists. Missing hours for `heart_rate` are the uncovered share of each
++known night. `confidence` is `nights_known / days`; `basis` is `data` when there are both
++main sleeps and heart-rate rows, otherwise `prior`. `text` is one plain sentence and says
++what is missing when nothing is known.
+--- a/engine/docs/bridge.md
++++ b/engine/docs/bridge.md
+@@ -58,6 +58,7 @@
+ - `state.now` `{now?}`: one reading of the current state from the last 7 days of phase ratings (`state.md`). Returns `{state, band, latest_phase, latest_day, slope, low_kind, text, input_report}`. `state` is a menu state or `null` (offer only what suits every state); `band` is `low`, `rising`, `sliding`, `steady`, `high` or `unknown`. `text` is ready to show. Nothing is stored.
+ - `state.regularity` `{days?, now?}`: sleep regularity over the last `days` local days (7 to 60, default 14; else `invalid_args`, `detail.field: days`), from confirmed sleep entries (`regularity.md`). Returns `{days, days_known, pairs_n, sri, wake_sd_min, bed_sd_min, mid_sd_min, text, input_report}`; each score is `null` until it has enough data, and `text` says what is missing. Nothing is stored.
++- `state.night_hr` `{days?, now?}`: night heart rate over the last `days` local nights (3 to 60, default 14; else `invalid_args`, `detail.field: days`), from heart-rate buckets inside confirmed sleep (`night_hr.md`). Returns `{days, nights: [{date, bpm_low, bpm_mean, covered}], nights_known, text, input_report}`; a night with too little coverage has `null` values, and `text` says what is missing. Nothing is stored.
+ - `menu.today` `{now?}`: today's menu of up to three option sets (`menu.md`). The first call in a menu day (from 04:00 local) builds and freezes it; later calls return the same sets. Returns `{menu_id, day, state, sets: [{set_id, slot, mechanism, offer_probability, purity: {verdict, reasons}, purity_text, members: [{id, english, role, gate, step, step_text, when, note, sources, watch_days}], dependencies: [{of, needs, note}]}], input_report}`. `state` has the shape `state.now` returns. `when` is an extra condition of the measure, or `null`. `sets` is `[]` when nothing can be offered. Nothing is built unless the app asks.
+ - `menu.warnings` `{now?}`: what the measures and food logged in the last 24 hours leave pushing the wrong way (`residual.md`). Returns `{warnings: [{kind, text, measure_ids, dosha, set_id, fix_id}], watches: [{measure_id, english, gate, since, until}], input_report}`. `kind` is `compensator_skipped`, `uncompensated` or `dependency_skipped` for measures, and `food_pair`, `food_caution` or `food_kind` for food; `dosha`, `set_id` and `fix_id` may be `null` (always, for food). `text` is ready to show. Nothing is stored and nothing is notified: the app asks when it is opened (hard rule 3).

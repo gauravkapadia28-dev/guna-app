@@ -1,0 +1,940 @@
+diff --git a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+--- a/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
++++ b/app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt
+@@ -25,9 +25,11 @@ import app.guna.tracker.backup.BackupSection
+ import app.guna.tracker.claims.ClaimsScreen
+ import app.guna.tracker.claims.ClaimsViewModel
+ import app.guna.tracker.comparison.ComparisonDetailScreen
+ import app.guna.tracker.comparison.ComparisonDetailViewModel
++import app.guna.tracker.comparison.ComparisonSetupScreen
++import app.guna.tracker.comparison.ComparisonSetupViewModel
+ import app.guna.tracker.comparison.ComparisonsScreen
+ import app.guna.tracker.comparison.ComparisonsViewModel
+ import app.guna.tracker.debug.DebugScreen
+ import app.guna.tracker.engine.StartupState
+ import app.guna.tracker.entry.DetailViewModel
+@@ -56,8 +58,9 @@ sealed interface Screen {
+     data object Settings : Screen
+     data object Claims : Screen
+     data object Comparisons : Screen
++    data object ComparisonSetup : Screen
+     data class ComparisonDetail(val comparisonId: String) : Screen
+     data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
+     data object Recap : Screen
+     data class Detail(val entryId: String) : Screen
+@@ -238,6 +241,21 @@ fun AppScreen(explainHealth: Boolean = false) {
+                         ),
+                         open = { id -> nav.open(Screen.ComparisonDetail(id)) },
+                     )
++                    Screen.ComparisonSetup -> ComparisonSetupScreen(
++                        model = viewModel(
++                            viewModelStoreOwner = top,
++                            factory = viewModelFactory {
++                                initializer {
++                                    ComparisonSetupViewModel(app.engine) {
++                                        app.startup.await() is StartupState.Ready
++                                    }
++                                }
++                            },
++                        ),
++                        started = { id -> nav.replace(top, Screen.ComparisonDetail(id)) },
++                    )
+                     is Screen.ComparisonDetail -> ComparisonDetailScreen(
+                         model = viewModel(
+                             viewModelStoreOwner = top,
+                             factory = viewModelFactory {
+@@ -253,7 +271,6 @@ fun AppScreen(explainHealth: Boolean = false) {
+                                 }
+                             },
+                         ),
+                     )
+                     Screen.Drafts -> DraftsScreen(
+diff --git a/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModel.kt b/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModel.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModel.kt
+@@ -0,0 +1,353 @@
++package app.guna.tracker.comparison
++
++import androidx.lifecycle.ViewModel
++import androidx.lifecycle.viewModelScope
++import app.guna.tracker.engine.Engine
++import app.guna.tracker.engine.EngineResult
++import app.guna.tracker.engine.string
++import java.time.LocalDate
++import java.time.ZoneId
++import kotlinx.coroutines.flow.MutableStateFlow
++import kotlinx.coroutines.flow.StateFlow
++import kotlinx.coroutines.flow.asStateFlow
++import kotlinx.coroutines.flow.update
++import kotlinx.coroutines.launch
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonElement
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.JsonPrimitive
++import kotlinx.serialization.json.buildJsonArray
++import kotlinx.serialization.json.buildJsonObject
++import kotlinx.serialization.json.contentOrNull
++import kotlinx.serialization.json.intOrNull
++import kotlinx.serialization.json.put
++
++/** How many measures a comparison may hold, and how long each part may run (ADR-004 §2). */
++const val MIN_ARMS = 2
++const val MAX_ARMS = 4
++const val MIN_BLOCK_DAYS = 2
++const val MAX_BLOCK_DAYS = 7
++const val MIN_WASHOUT_HOURS = 0
++const val MAX_WASHOUT_HOURS = 72
++const val MIN_TARGET_BLOCKS = 6
++const val MAX_TARGET_BLOCKS = 60
++const val DEFAULT_TARGET_BLOCKS = 14
++const val MAX_SECONDARY = 3
++
++const val UNIT_DAY = "day"
++const val UNIT_BLOCK = "block"
++const val ROLE_PRIMARY = "primary"
++const val ROLE_SECONDARY = "secondary"
++const val BETTER_HIGHER = "higher"
++const val BETTER_LOWER = "lower"
++
++/** The plain words at the top of the form; three sentences at most. */
++const val COMPARISON_SETUP_EXPLANATION =
++    "The app draws which measure each day or block gets. " +
++        "You decide each day whether to follow it. " +
++        "Logging what you did keeps the comparison honest."
++
++/** One G0 measure he can pick as an arm, as `measures.list` words it. */
++data class MeasureOption(
++    val id: String,
++    val english: String,
++    val mechanism: String,
++    val inAnotherComparison: Boolean = false,
++)
++
++/** The measures of one mechanism, as they are shown. */
++data class MeasureGroup(val mechanism: String, val measures: List<MeasureOption>)
++
++/**
++ * The fixed outcome rows the form offers (issue #266). Mood and energy have no preset
++ * direction: for him a rise can be the start of a high, so the form has to ask.
++ */
++enum class OutcomeRow(val label: String, val kind: String, val field: String, val better: String?) {
++    MOOD("Mood", "mood_moment", "mood", null),
++    ENERGY("Energy", "mood_moment", "energy", null),
++    SLEEP_QUALITY("Sleep quality", "sleep", "quality", BETTER_HIGHER),
++    VATA_SIGNS("Vāta signs", "body_signs", "signs.vata", BETTER_LOWER),
++    PITTA_SIGNS("Pitta signs", "body_signs", "signs.pitta", BETTER_LOWER),
++    KAPHA_SIGNS("Kapha signs", "body_signs", "signs.kapha", BETTER_LOWER),
++}
++
++/** One row's role, and the direction he chose where the direction is his to choose. */
++data class OutcomeChoice(
++    val row: OutcomeRow,
++    val role: String? = null,
++    val better: String? = null,
++)
++
++/** The direction that counts as better for this row, or null if he has not said yet. */
++fun OutcomeChoice.betterOf(): String? = row.better ?: better
++
++/** Everything the setup form holds. */
++data class ComparisonSetupState(
++    val loading: Boolean = true,
++    val loadError: String? = null,
++    val groups: List<MeasureGroup> = emptyList(),
++    val arms: List<String> = emptyList(),
++    val unitType: String = UNIT_DAY,
++    val blockDays: Int = 3,
++    val washoutHours: Int = 0,
++    val washoutBasis: String? = null,
++    val washoutN: Int = 0,
++    val armsUnlearned: List<String> = emptyList(),
++    val washoutError: String? = null,
++    val outcomes: List<OutcomeChoice> = OutcomeRow.entries.map { OutcomeChoice(it) },
++    val targetBlocks: Int = DEFAULT_TARGET_BLOCKS,
++    val start: LocalDate? = null,
++    val tz: String = ZoneId.systemDefault().id,
++    val starting: Boolean = false,
++    val fieldErrors: Map<String, String> = emptyMap(),
++    val error: String? = null,
++    val startedId: String? = null,
++) {
++    /** The unit as `comparison.register` and `comparison.propose_washout` take it. */
++    val unit: JsonObject
++        get() = if (unitType == UNIT_BLOCK) {
++            buildJsonObject {
++                put("type", UNIT_BLOCK)
++                put("days", blockDays)
++            }
++        } else {
++            buildJsonObject { put("type", UNIT_DAY) }
++        }
++
++    val primaryCount: Int get() = outcomes.count { it.role == ROLE_PRIMARY }
++    val secondaryCount: Int get() = outcomes.count { it.role == ROLE_SECONDARY }
++    val chosen: List<OutcomeChoice> get() = outcomes.filter { it.role != null }
++    val missingBetter: List<OutcomeRow> get() = chosen.filter { it.betterOf() == null }.map { it.row }
++
++    val canStart: Boolean
++        get() = !loading && loadError == null &&
++            arms.size in MIN_ARMS..MAX_ARMS &&
++            primaryCount == 1 && secondaryCount <= MAX_SECONDARY && missingBetter.isEmpty() &&
++            (unitType == UNIT_DAY || blockDays in MIN_BLOCK_DAYS..MAX_BLOCK_DAYS) &&
++            washoutHours in MIN_WASHOUT_HOURS..MAX_WASHOUT_HOURS &&
++            targetBlocks in MIN_TARGET_BLOCKS..MAX_TARGET_BLOCKS &&
++            start != null && !starting && startedId == null
++}
++
++/** [measures] under their mechanisms, each mechanism in first-seen order. */
++fun groupByMechanism(measures: List<MeasureOption>): List<MeasureGroup> =
++    measures.groupBy { it.mechanism }
++        .map { (mechanism, list) -> MeasureGroup(mechanism, list.sortedBy { it.english }) }
++
++/** The measures in a `measures.list` answer; null if it does not have that shape. */
++fun parseMeasures(result: JsonElement): List<MeasureOption>? {
++    val measures = (result as? JsonObject)?.get("measures") as? JsonArray ?: return null
++    return measures.mapNotNull { item ->
++        val obj = item as? JsonObject ?: return@mapNotNull null
++        val id = obj.string("id") ?: return@mapNotNull null
++        val english = obj.string("english") ?: return@mapNotNull null
++        MeasureOption(id, english, obj.string("mechanism").orEmpty())
++    }
++}
++
++/** The arms named in a `comparison.get` or `comparison.list` answer; none if absent. */
++fun armsOf(result: JsonElement): List<String> {
++    val spec = (result as? JsonObject)?.get("spec") as? JsonObject ?: return emptyList()
++    val arms = spec["arms"] as? JsonArray ?: return emptyList()
++    return arms.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
++}
++
++/** What `comparison.propose_washout` answered. */
++data class Washout(val hours: Int, val basis: String, val n: Int, val armsUnlearned: List<String>)
++
++/** The washout in a `comparison.propose_washout` answer; null if it does not fit. */
++fun parseWashout(result: JsonElement): Washout? {
++    val obj = result as? JsonObject ?: return null
++    val hours = (obj["hours"] as? JsonPrimitive)?.intOrNull ?: return null
++    val basis = obj.string("basis") ?: return null
++    val n = (obj["n"] as? JsonPrimitive)?.intOrNull ?: 0
++    val unlearned = (obj["arms_unlearned"] as? JsonArray)
++        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
++    return Washout(hours, basis, n, unlearned)
++}
++
++/** The id in a `comparison.register` answer; null if it does not have one. */
++fun registeredComparisonId(result: JsonElement): String? =
++    (result as? JsonObject)?.string("comparison_id")
++
++/** The line above the washout field. */
++fun washoutSuggestion(state: ComparisonSetupState): String? =
++    state.washoutBasis?.let { "Suggested washout: ${state.washoutHours} h" }
++
++/** Where the suggested washout came from. */
++fun washoutBasisText(state: ComparisonSetupState): String? = when (state.washoutBasis) {
++    "learned" -> "from what the app has learned about how long these last (n = ${state.washoutN})"
++    "default" -> "a default, nothing learned yet"
++    else -> null
++}
++
++/** The English name of an arm id, or the id itself if it is not in the list. */
++fun measureName(state: ComparisonSetupState, id: String): String =
++    state.groups.flatMap { it.measures }.firstOrNull { it.id == id }?.english ?: id
++
++/** The arms with no learned fade time yet, by name (ADR-003). */
++fun unlearnedNames(state: ComparisonSetupState): List<String> =
++    state.armsUnlearned.map { measureName(state, it) }
++
++/** The spec `comparison.register` takes, built from the form exactly. */
++fun specOf(state: ComparisonSetupState): JsonObject = buildJsonObject {
++    put("arms", buildJsonArray { state.arms.forEach { add(JsonPrimitive(it)) } })
++    put("unit", state.unit)
++    put("start", state.start?.toString().orEmpty())
++    put("tz", state.tz)
++    put("washout_hours", state.washoutHours)
++    put("outcomes", buildJsonArray { state.chosen.forEach { add(outcomeJson(it)) } })
++    put("target_blocks", state.targetBlocks)
++}
++
++/** One outcome row as the engine takes it. */
++fun outcomeJson(choice: OutcomeChoice): JsonObject = buildJsonObject {
++    put("kind", choice.row.kind)
++    put("field", choice.row.field)
++    choice.betterOf()?.let { put("better", it) }
++    choice.role?.let { put("role", it) }
++}
++
++/** Sets up a randomised comparison from engine answers only (ADR-004 §2, issue #266). */
++class ComparisonSetupViewModel(
++    private val engine: Engine,
++    private val ready: suspend () -> Boolean = { true },
++    private val zone: ZoneId = ZoneId.systemDefault(),
++    private val today: () -> LocalDate = { LocalDate.now(zone) },
++) : ViewModel() {
++    private val mutableState = MutableStateFlow(
++        ComparisonSetupState(start = today().plusDays(1), tz = zone.id),
++    )
++    val state: StateFlow<ComparisonSetupState> = mutableState.asStateFlow()
++
++    init {
++        viewModelScope.launch { load() }
++    }
++
++    private suspend fun load() {
++        if (!ready()) return
++        val args = buildJsonObject { put("gate", "G0") }
++        val measures = when (val answer = engine.call("measures.list", args)) {
++            is EngineResult.Err -> {
++                mutableState.update {
++                    it.copy(loading = false, loadError = "Measures aren't available: ${answer.message}")
++                }
++                return
++            }
++            is EngineResult.Ok -> parseMeasures(answer.result)
++        }
++        if (measures == null) {
++            mutableState.update {
++                it.copy(loading = false, loadError = "The measure list could not be read")
++            }
++            return
++        }
++        val active = loadActiveArms()
++        val options = measures.map { it.copy(inAnotherComparison = it.id in active) }
++        mutableState.update { it.copy(loading = false, groups = groupByMechanism(options)) }
++    }
++
++    private suspend fun loadActiveArms(): Set<String> {
++        val listed = engine.call("comparison.list", buildJsonObject { put("status", "active") })
++        if (listed !is EngineResult.Ok) return emptySet()
++        val items = (listed.result as? JsonObject)?.get("comparisons") as? JsonArray
++            ?: return emptySet()
++        val arms = mutableSetOf<String>()
++        for (item in items) {
++            val obj = item as? JsonObject ?: continue
++            val fromList = armsOf(obj)
++            if (fromList.isNotEmpty()) {
++                arms += fromList
++                continue
++            }
++            val id = obj.string("comparison_id") ?: continue
++            val got = engine.call("comparison.get", buildJsonObject { put("comparison_id", id) })
++            if (got is EngineResult.Ok) arms += armsOf(got.result)
++        }
++        return arms
++    }
++
++    /** Picks or unpicks an arm; an arm of an active comparison cannot be picked. */
++    fun toggleArm(id: String) {
++        val current = mutableState.value
++        val option = current.groups.flatMap { it.measures }.firstOrNull { it.id == id } ?: return
++        if (option.inAnotherComparison) return
++        val arms = when {
++            id in current.arms -> current.arms - id
++            current.arms.size < MAX_ARMS -> current.arms + id
++            else -> return
++        }
++        mutableState.update {
++            it.copy(arms = arms, fieldErrors = it.fieldErrors - "arms", error = null)
++        }
++        proposeWashout()
++    }
++
++    fun setUnit(type: String) {
++        if (type != UNIT_DAY && type != UNIT_BLOCK) return
++        mutableState.update { it.copy(unitType = type, fieldErrors = it.fieldErrors - "unit") }
++        proposeWashout()
++    }
++
++    fun setBlockDays(days: Int) {
++        mutableState.update { it.copy(blockDays = days.coerceIn(MIN_BLOCK_DAYS, MAX_BLOCK_DAYS)) }
++        proposeWashout()
++    }
++
++    fun setWashoutHours(hours: Int) {
++        mutableState.update {
++            it.copy(
++                washoutHours = hours.coerceIn(MIN_WASHOUT_HOURS, MAX_WASHOUT_HOURS),
++                fieldErrors = it.fieldErrors - "washout_hours",
++            )
++        }
++    }
++
++    fun setTargetBlocks(blocks: Int) {
++        mutableState.update {
++            it.copy(
++                targetBlocks = blocks.coerceIn(MIN_TARGET_BLOCKS, MAX_TARGET_BLOCKS),
++                fieldErrors = it.fieldErrors - "target_blocks",
++            )
++        }
++    }
++
++    fun setStart(date: LocalDate) {
++        mutableState.update { it.copy(start = date, fieldErrors = it.fieldErrors - "start") }
++    }
++
++    /** Gives a row a role, or takes it out; only one row is primary at a time. */
++    fun setOutcomeRole(row: OutcomeRow, role: String?) {
++        if (role != null && role != ROLE_PRIMARY && role != ROLE_SECONDARY) return
++        mutableState.update { current ->
++            current.copy(
++                outcomes = current.outcomes.map { choice ->
++                    when {
++                        choice.row == row -> choice.copy(role = role)
++                        role == ROLE_PRIMARY && choice.role == ROLE_PRIMARY ->
++                            choice.copy(role = null)
++                        else -> choice
++                    }
++                },
++                fieldErrors = current.fieldErrors.filterKeys { !it.startsWith("outcomes") },
++            )
++        }
++    }
++
++    /** Answers "which way is better" for a row that has no preset direction. */
++    fun setOutcomeBetter(row: OutcomeRow, better: String) {
++        if (better != BETTER_HIGHER && better != BETTER_LOWER) return
++        mutableState.update { current ->
++            current.copy(
++                outcomes = current.outcomes.map {
++                    if (it.row == row) it.copy(better = better) else it
++                },
++                fieldErrors = current.fieldErrors.filterKeys { !it.startsWith("outcomes") },
++            )
++        }
++    }
++
++    private fun proposeWashout() {
++        val current = mutableState.value
++        if (current.arms.size < MIN_ARMS) {
++            mutableState.update { it.copy(washoutBasis = null, washoutError = null) }
++            return
++        }
++        val arms = current.arms
++        val unit = current.unit
++        viewModelScope.launch {
++            val args = buildJsonObject {
++                put("arms", buildJsonArray { arms.forEach { add(JsonPrimitive(it)) } })
++                put("unit", unit)
++            }
++            when (val answer = engine.call("comparison.propose_washout", args)) {
++                is EngineResult.Ok -> parseWashout(answer.result)?.let { washout ->
++                    mutableState.update {
++                        it.copy(
++                            washoutHours = washout.hours,
++                            washoutBasis = washout.basis,
++                            washoutN = washout.n,
++                            armsUnlearned = washout.armsUnlearned,
++                            washoutError = null,
++                        )
++                    }
++                }
++                is EngineResult.Err ->
++                    mutableState.update { it.copy(washoutError = answer.message) }
++            }
++        }
++    }
++
++    /** Registers the comparison as the form stands, if it is complete. */
++    fun start() {
++        val current = mutableState.value
++        if (!current.canStart) return
++        val spec = specOf(current)
++        mutableState.update { it.copy(starting = true, fieldErrors = emptyMap(), error = null) }
++        viewModelScope.launch {
++            if (!ready()) {
++                mutableState.update { it.copy(starting = false) }
++                return@launch
++            }
++            val args = buildJsonObject { put("spec", spec) }
++            when (val answer = engine.call("comparison.register", args)) {
++                is EngineResult.Ok -> {
++                    val id = registeredComparisonId(answer.result)
++                    mutableState.update {
++                        if (id == null) {
++                            it.copy(starting = false, error = "The comparison could not be read")
++                        } else {
++                            it.copy(starting = false, startedId = id)
++                        }
++                    }
++                }
++                is EngineResult.Err -> mutableState.update { failed(it, answer) }
++            }
++        }
++    }
++
++    private fun failed(state: ComparisonSetupState, error: EngineResult.Err): ComparisonSetupState {
++        val field = error.detail?.string("field")
++        return if (error.code == "invalid_args" && field != null) {
++            state.copy(starting = false, fieldErrors = mapOf(field to error.message))
++        } else {
++            state.copy(starting = false, error = "Not started: ${error.message}")
++        }
++    }
++}
+diff --git a/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupScreen.kt b/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupScreen.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/kotlin/app/guna/tracker/comparison/ComparisonSetupScreen.kt
+@@ -0,0 +1,211 @@
++package app.guna.tracker.comparison
++
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.layout.Row
++import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.fillMaxWidth
++import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.Button
++import androidx.compose.material3.Checkbox
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.OutlinedTextField
++import androidx.compose.material3.RadioButton
++import androidx.compose.material3.Text
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.collectAsState
++import androidx.compose.runtime.getValue
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.unit.dp
++import java.time.LocalDate
++
++/** The form that sets up a randomised comparison (ADR-004 §2). It never reminds or notifies. */
++@Composable
++fun ComparisonSetupScreen(model: ComparisonSetupViewModel, started: (String) -> Unit) {
++    val state by model.state.collectAsState()
++    LaunchedEffect(state.startedId) { state.startedId?.let(started) }
++    Column(
++        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
++        verticalArrangement = Arrangement.spacedBy(12.dp),
++    ) {
++        Text("New comparison", style = MaterialTheme.typography.headlineSmall)
++        Text(COMPARISON_SETUP_EXPLANATION, style = MaterialTheme.typography.bodyMedium)
++        if (state.loading) {
++            Text("Loading...")
++        } else {
++            state.loadError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++            ArmsSection(state, model::toggleArm)
++            UnitSection(state, model::setUnit, model::setBlockDays)
++            WashoutSection(state, model::setWashoutHours)
++            OutcomesSection(state, model::setOutcomeRole, model::setOutcomeBetter)
++            LengthSection(state, model::setTargetBlocks, model::setStart)
++            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++            Button(onClick = model::start, enabled = state.canStart) { Text("Start") }
++        }
++    }
++}
++
++@Composable
++private fun ArmsSection(state: ComparisonSetupState, toggle: (String) -> Unit) {
++    Text("Measures to compare", style = MaterialTheme.typography.titleMedium)
++    state.fieldErrors["arms"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    state.groups.forEach { group ->
++        Text(group.mechanism, style = MaterialTheme.typography.labelLarge)
++        group.measures.forEach { measure ->
++            Row(
++                Modifier.fillMaxWidth().clickable(enabled = !measure.inAnotherComparison) {
++                    toggle(measure.id)
++                },
++                verticalAlignment = Alignment.CenterVertically,
++            ) {
++                Checkbox(
++                    checked = measure.id in state.arms,
++                    onCheckedChange = null,
++                    enabled = !measure.inAnotherComparison,
++                )
++                Text(
++                    if (measure.inAnotherComparison) {
++                        "${measure.english} (in another comparison)"
++                    } else {
++                        measure.english
++                    },
++                )
++            }
++        }
++    }
++}
++
++@Composable
++private fun UnitSection(
++    state: ComparisonSetupState,
++    setUnit: (String) -> Unit,
++    setBlockDays: (Int) -> Unit,
++) {
++    Text("Unit", style = MaterialTheme.typography.titleMedium)
++    state.fieldErrors["unit"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    ChoiceRow("Days", state.unitType == UNIT_DAY) { setUnit(UNIT_DAY) }
++    ChoiceRow("Blocks", state.unitType == UNIT_BLOCK) { setUnit(UNIT_BLOCK) }
++    if (state.unitType == UNIT_BLOCK) {
++        OutlinedTextField(
++            value = state.blockDays.toString(),
++            onValueChange = { text -> text.toIntOrNull()?.let(setBlockDays) },
++            label = { Text("Days per block (2–7)") },
++            singleLine = true,
++        )
++    }
++}
++
++@Composable
++private fun WashoutSection(state: ComparisonSetupState, setHours: (Int) -> Unit) {
++    Text("Washout", style = MaterialTheme.typography.titleMedium)
++    washoutSuggestion(state)?.let { Text(it) }
++    washoutBasisText(state)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
++    if (state.armsUnlearned.isNotEmpty()) {
++        Text(
++            "Not learned yet: " + unlearnedNames(state).joinToString(", "),
++            style = MaterialTheme.typography.bodySmall,
++        )
++    }
++    state.washoutError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    state.fieldErrors["washout_hours"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    OutlinedTextField(
++        value = state.washoutHours.toString(),
++        onValueChange = { text -> text.toIntOrNull()?.let(setHours) },
++        label = { Text("Hours (0–72)") },
++        singleLine = true,
++    )
++}
++
++@Composable
++private fun OutcomesSection(
++    state: ComparisonSetupState,
++    setRole: (OutcomeRow, String?) -> Unit,
++    setBetter: (OutcomeRow, String) -> Unit,
++) {
++    Text("Outcomes", style = MaterialTheme.typography.titleMedium)
++    Text("One primary, up to three secondary.", style = MaterialTheme.typography.bodySmall)
++    state.outcomes.forEach { choice ->
++        Text(choice.row.label, style = MaterialTheme.typography.labelLarge)
++        ChoiceRow("Primary", choice.role == ROLE_PRIMARY) { setRole(choice.row, ROLE_PRIMARY) }
++        ChoiceRow("Secondary", choice.role == ROLE_SECONDARY) {
++            setRole(choice.row, ROLE_SECONDARY)
++        }
++        ChoiceRow("Not this one", choice.role == null) { setRole(choice.row, null) }
++        if (choice.role != null && choice.row.better == null) {
++            Text(
++                "Which way is better for this comparison?",
++                style = MaterialTheme.typography.bodySmall,
++            )
++            ChoiceRow("Higher", choice.better == BETTER_HIGHER) {
++                setBetter(choice.row, BETTER_HIGHER)
++            }
++            ChoiceRow("Lower", choice.better == BETTER_LOWER) {
++                setBetter(choice.row, BETTER_LOWER)
++            }
++        }
++    }
++    state.fieldErrors.entries.firstOrNull { it.key.startsWith("outcomes") }?.let {
++        Text(it.value, color = MaterialTheme.colorScheme.error)
++    }
++}
++
++@Composable
++private fun LengthSection(
++    state: ComparisonSetupState,
++    setBlocks: (Int) -> Unit,
++    setStart: (LocalDate) -> Unit,
++) {
++    Text("Length", style = MaterialTheme.typography.titleMedium)
++    state.fieldErrors["target_blocks"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    OutlinedTextField(
++        value = state.targetBlocks.toString(),
++        onValueChange = { text -> text.toIntOrNull()?.let(setBlocks) },
++        label = { Text("Target blocks (6–60)") },
++        singleLine = true,
++    )
++    state.fieldErrors["start"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
++    OutlinedTextField(
++        value = state.start?.toString().orEmpty(),
++        onValueChange = { text ->
++            runCatching { LocalDate.parse(text) }.getOrNull()?.let(setStart)
++        },
++        label = { Text("Start (YYYY-MM-DD)") },
++        singleLine = true,
++    )
++    Text("Time zone: ${state.tz}", style = MaterialTheme.typography.bodySmall)
++}
++
++@Composable
++private fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit) {
++    Row(
++        Modifier.fillMaxWidth().clickable(onClick = onSelect),
++        verticalAlignment = Alignment.CenterVertically,
++    ) {
++        RadioButton(selected = selected, onClick = null)
++        Text(label)
++    }
++}
+diff --git a/app/src/test/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModelTest.kt b/app/src/test/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModelTest.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/test/kotlin/app/guna/tracker/comparison/ComparisonSetupViewModelTest.kt
+@@ -0,0 +1,214 @@
++package app.guna.tracker.comparison
++
++import app.guna.tracker.engine.EngineFake
++import java.time.LocalDate
++import java.time.ZoneId
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.ExperimentalCoroutinesApi
++import kotlinx.coroutines.test.UnconfinedTestDispatcher
++import kotlinx.coroutines.test.resetMain
++import kotlinx.coroutines.test.setMain
++import kotlinx.serialization.json.JsonArray
++import kotlinx.serialization.json.JsonObject
++import kotlinx.serialization.json.jsonPrimitive
++import org.junit.After
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNull
++import org.junit.Assert.assertTrue
++import org.junit.Before
++import org.junit.Test
++
++@OptIn(ExperimentalCoroutinesApi::class)
++class ComparisonSetupViewModelTest {
++    @Before
++    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
++
++    @After
++    fun tearDown() = Dispatchers.resetMain()
++
++    private val today = LocalDate.of(2030, 1, 2)
++    private val zone = ZoneId.of("UTC")
++
++    private val measures = """
++        {"measures":[
++          {"id":"measure-a","english":"A walk after lunch","mechanism":"movement","gate":"G0"},
++          {"id":"measure-b","english":"Warm oil massage","mechanism":"touch","gate":"G0"},
++          {"id":"measure-c","english":"Early dinner","mechanism":"food","gate":"G0"}
++        ]}
++    """.trimIndent()
++
++    private val washoutDefault =
++        """{"hours":0,"basis":"default","tau_hours":null,"n":0,"arms_unlearned":["measure-a","measure-b"]}"""
++    private val washoutLearned =
++        """{"hours":30,"basis":"learned","tau_hours":10.0,"n":40,"arms_unlearned":[]}"""
++
++    private fun ok(result: String) = """{"v":1,"id":"1","ok":true,"result":$result}"""
++
++    private fun err(code: String, message: String, field: String? = null): String {
++        val detail = field?.let { """{"field":"$it"}""" } ?: "null"
++        return """{"v":1,"id":"1","ok":false,"error":{"code":"$code","message":"$message","detail":$detail}}"""
++    }
++
++    private fun fake(
++        measures: String = this.measures,
++        list: String = """{"comparisons":[]}""",
++        get: String = """{"spec":{"arms":[]},"status":"active","version":1,"units":[]}""",
++        washout: String = washoutDefault,
++        register: String = """{"comparison_id":"c9"}""",
++    ) = EngineFake(
++        mapOf(
++            "measures.list" to ok(measures),
++            "comparison.list" to ok(list),
++            "comparison.get" to ok(get),
++            "comparison.propose_washout" to ok(washout),
++            "comparison.register" to ok(register),
++        ),
++    )
++
++    private fun model(engine: EngineFake) = ComparisonSetupViewModel(
++        engine = engine,
++        ready = { true },
++        zone = zone,
++        today = { today },
++    )
++
++    @Test
++    fun loadsMeasuresGroupedByMechanism() {
++        val state = model(fake()).state.value
++        assertEquals(listOf("movement", "touch", "food"), state.groups.map { it.mechanism })
++        assertEquals("A walk after lunch", state.groups[0].measures[0].english)
++        assertEquals(LocalDate.of(2030, 1, 3), state.start)
++        assertEquals("UTC", state.tz)
++    }
++
++    @Test
++    fun armsChangeTriggersProposeWashout() {
++        val engine = fake()
++        val vm = model(engine)
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        val call = engine.calls.last { it.first == "comparison.propose_washout" }
++        val arms = (call.second["arms"] as JsonArray).map { it.jsonPrimitive.content }
++        assertEquals(listOf("measure-a", "measure-b"), arms)
++        assertEquals("day", (call.second["unit"] as JsonObject)["type"]!!.jsonPrimitive.content)
++    }
++
++    @Test
++    fun changingTheUnitAsksForAWashoutAgain() {
++        val engine = fake()
++        val vm = model(engine)
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        val before = engine.calls.count { it.first == "comparison.propose_washout" }
++        vm.setUnit(UNIT_BLOCK)
++        val after = engine.calls.count { it.first == "comparison.propose_washout" }
++        assertEquals(before + 1, after)
++        val call = engine.calls.last { it.first == "comparison.propose_washout" }
++        assertEquals("""{"type":"block","days":3}""", (call.second["unit"] as JsonObject).toString())
++    }
++
++    @Test
++    fun oneArmDoesNotAskForAWashout() {
++        val engine = fake()
++        val vm = model(engine)
++        vm.toggleArm("measure-a")
++        assertTrue(engine.calls.none { it.first == "comparison.propose_washout" })
++        assertNull(vm.state.value.washoutBasis)
++    }
++
++    @Test
++    fun learnedWashoutIsShownWithItsBasis() {
++        val vm = model(fake(washout = washoutLearned))
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        val state = vm.state.value
++        assertEquals(30, state.washoutHours)
++        assertEquals("learned", state.washoutBasis)
++        assertEquals("Suggested washout: 30 h", washoutSuggestion(state))
++        assertEquals(
++            "from what the app has learned about how long these last (n = 40)",
++            washoutBasisText(state),
++        )
++    }
++
++    @Test
++    fun defaultWashoutSaysNothingLearned() {
++        val vm = model(fake())
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        val state = vm.state.value
++        assertEquals("default", state.washoutBasis)
++        assertEquals("a default, nothing learned yet", washoutBasisText(state))
++        assertEquals(listOf("A walk after lunch", "Warm oil massage"), unlearnedNames(state))
++    }
++
++    @Test
++    fun aMeasureInAnActiveComparisonIsDisabled() {
++        val list = """{"comparisons":[{"comparison_id":"c1","status":"active"}]}"""
++        val get = """{"spec":{"arms":["measure-a"]},"status":"active","version":1,"units":[]}"""
++        val vm = model(fake(list = list, get = get))
++        val option = vm.state.value.groups.flatMap { it.measures }.first { it.id == "measure-a" }
++        assertTrue(option.inAnotherComparison)
++        vm.toggleArm("measure-a")
++        assertTrue(vm.state.value.arms.isEmpty())
++    }
++
++    @Test
++    fun startCarriesTheExactSpec() {
++        val engine = fake()
++        val vm = model(engine)
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-c")
++        vm.setUnit(UNIT_BLOCK)
++        vm.setBlockDays(4)
++        vm.setWashoutHours(6)
++        vm.setTargetBlocks(20)
++        vm.setOutcomeRole(OutcomeRow.MOOD, ROLE_PRIMARY)
++        vm.setOutcomeBetter(OutcomeRow.MOOD, BETTER_LOWER)
++        vm.setOutcomeRole(OutcomeRow.SLEEP_QUALITY, ROLE_SECONDARY)
++        vm.start()
++        val call = engine.calls.last { it.first == "comparison.register" }
++        val spec = call.second["spec"] as JsonObject
++        assertEquals("""["measure-a","measure-c"]""", spec["arms"].toString())
++        assertEquals("""{"type":"block","days":4}""", spec["unit"].toString())
++        assertEquals(""""2030-01-03"""", spec["start"].toString())
++        assertEquals(""""UTC"""", spec["tz"].toString())
++        assertEquals("6", spec["washout_hours"].toString())
++        assertEquals("20", spec["target_blocks"].toString())
++        val outcomes = spec["outcomes"] as JsonArray
++        assertEquals(2, outcomes.size)
++        assertEquals(
++            """{"kind":"mood_moment","field":"mood","better":"lower","role":"primary"}""",
++            outcomes[0].toString(),
++        )
++        assertEquals(
++            """{"kind":"sleep","field":"quality","better":"higher","role":"secondary"}""",
++            outcomes[1].toString(),
++        )
++        assertEquals("c9", vm.state.value.startedId)
++    }
++
++    @Test
++    fun anInvalidArgsErrorShowsNextToItsField() {
++        val engine = EngineFake(
++            mapOf(
++                "measures.list" to ok(measures),
++                "comparison.list" to ok("""{"comparisons":[]}"""),
++                "comparison.propose_washout" to ok(washoutDefault),
++                "comparison.register" to err(
++                    "invalid_args",
++                    "arms are two or three measures",
++                    field = "arms",
++                ),
++            ),
++        )
++        val vm = model(engine)
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        vm.setOutcomeRole(OutcomeRow.MOOD, ROLE_PRIMARY)
++        vm.setOutcomeBetter(OutcomeRow.MOOD, BETTER_HIGHER)
++        vm.start()
++        val state = vm.state.value
++        assertEquals("arms are two or three measures", state.fieldErrors["arms"])
++        assertNull(state.startedId)
++        assertFalse(state.starting)
++    }
++
++    @Test
++    fun choosingAPrimaryClearsTheEarlierOne() {
++        val vm = model(fake())
++        vm.setOutcomeRole(OutcomeRow.MOOD, ROLE_PRIMARY)
++        vm.setOutcomeRole(OutcomeRow.ENERGY, ROLE_PRIMARY)
++        assertEquals(1, vm.state.value.primaryCount)
++        assertEquals(ROLE_PRIMARY, vm.state.value.outcomes.first { it.row == OutcomeRow.ENERGY }.role)
++        assertNull(vm.state.value.outcomes.first { it.row == OutcomeRow.MOOD }.role)
++    }
++
++    @Test
++    fun moodWillNotStartWithoutADirection() {
++        val vm = model(fake())
++        vm.toggleArm("measure-a")
++        vm.toggleArm("measure-b")
++        vm.setOutcomeRole(OutcomeRow.MOOD, ROLE_PRIMARY)
++        assertFalse(vm.state.value.canStart)
++        assertEquals(listOf(OutcomeRow.MOOD), vm.state.value.missingBetter)
++        vm.setOutcomeBetter(OutcomeRow.MOOD, BETTER_HIGHER)
++        assertTrue(vm.state.value.canStart)
++    }
++
++    @Test
++    fun washoutHoursAreClampedToTheAllowedRange() {
++        val vm = model(fake())
++        vm.setWashoutHours(99)
++        assertEquals(MAX_WASHOUT_HOURS, vm.state.value.washoutHours)
++        vm.setWashoutHours(-5)
++        assertEquals(MIN_WASHOUT_HOURS, vm.state.value.washoutHours)
++    }
++
++    @Test
++    fun targetBlocksAreClamped() {
++        val vm = model(fake())
++        vm.setTargetBlocks(2)
++        assertEquals(MIN_TARGET_BLOCKS, vm.state.value.targetBlocks)
++        vm.setTargetBlocks(99)
++        assertEquals(MAX_TARGET_BLOCKS, vm.state.value.targetBlocks)
++    }
++
++    @Test
++    fun aFailedMeasureListIsShown() {
++        val engine = EngineFake(mapOf("measures.list" to err("internal", "boom")))
++        val state = model(engine).state.value
++        assertEquals("Measures aren't available: boom", state.loadError)
++        assertFalse(state.canStart)
++    }
++}

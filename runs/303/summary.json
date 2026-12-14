@@ -1,0 +1,80 @@
+{
+ "issue": 303,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "fuzzy",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 1,
+   "role": "builder",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/kinds.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_kinds.py",
+  "engine/tests/test_data_contract.py",
+  "engine/tests/test_bridge_kinds.py",
+  "engine/tests/test_reference_data.py",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Form.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt"
+ ],
+ "local_checks": "...\n................... [ 93%]\n........................................................................ [ 95%]\n........................................................................ [ 97%]\n......................................................................   [100%]\n3310 passed in 202.23s (0:03:22)\n",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/FormTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/ui/OptionLabelTest.kt",
+  "data/kinds/entry_kinds.json",
+  "engine/src/guna_engine/data/entry_kinds.json",
+  "engine/tests/test_entry_kinds.py",
+  "engine/tests/test_kinds.py"
+ ],
+ "pr": 355,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: "
+ },
+ "spend": 1.2075,
+ "outcome": "merged"
+}
