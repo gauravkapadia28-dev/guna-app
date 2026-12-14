@@ -20,14 +20,21 @@ NIGHT_END = datetime(2020, 3, 20, 7, 0, tzinfo=UTC)
 BUCKET = timedelta(minutes=15)
 
 
+def _z(moment: datetime) -> str:
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 @pytest.fixture
 def store() -> Iterator[Store]:
     with closing(Store(":memory:")) as s:
         yield s
 
 
-def sleep(store: Store, start: datetime, end: datetime):
-    return store.record("sleep", {}, (start, end), "exact", "manual", "UTC")
+def sleep(store: Store, start: datetime, end: datetime, bouts=None):
+    payload: dict = {}
+    if bouts is not None:
+        payload["wake_bouts"] = [{"start": _z(a), "end": _z(b), "from": "manual"} for a, b in bouts]
+    return store.record("sleep", payload, (start, end), "exact", "manual", "UTC")
 
 
 def hr(store: Store, start: datetime, bpms: list[int], ref: str = "hc:hr") -> None:
@@ -60,6 +67,20 @@ def test_full_coverage_gives_low_and_mean(store):
         "Night heart rate known for 1 of 14 nights; lowest about 52 bpm last night."
     )
     assert reading.input_report.basis == "data"
+
+
+def test_a_wake_bout_drops_the_buckets_it_overlaps(store):
+    # A bout 03:10-03:18 overlaps the buckets 03:00-03:15 and 03:15-03:30.
+    bout = (datetime(2020, 3, 20, 3, 10, tzinfo=UTC), datetime(2020, 3, 20, 3, 18, tzinfo=UTC))
+    sleep(store, NIGHT_START, NIGHT_END, bouts=[bout])
+    bpms = [60] * 32
+    bpms[16] = 40  # 03:00-03:15: overlaps the bout, so awake in sleep
+    bpms[17] = 40  # 03:15-03:30: overlaps the bout, so awake in sleep
+    hr(store, NIGHT_START, bpms)
+    night = night_heart_rate(store, NOW).nights[0]
+    assert night.bpm_low == 60
+    assert night.bpm_mean == 60
+    assert night.covered == pytest.approx(30 * 15 / (480 - 8))
 
 
 def test_thin_coverage_gives_null_values(store):

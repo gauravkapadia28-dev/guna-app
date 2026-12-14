@@ -1,8 +1,8 @@
 # Night heart rate
 
 `night_heart_rate(view, now, days=14)` (bridge op `state.night_hr`) reads a nightly heart
-rate from the heart-rate buckets that fall inside a confirmed sleep, over the last `days`
-local days (3 to 60), ending today. Some sources (Samsung Health among them) write heart
+rate from the heart-rate buckets tagged `asleep` inside a confirmed sleep, over the last
+`days` local days (3 to 60), ending today. Some sources (Samsung Health among them) write heart
 rate and sleep to Health Connect but no HRV and no resting heart rate, so this gives the
 engine a night body signal from them. The lowest heart rate of the night is a standard
 resting-heart-rate proxy. The rule is ours, not classical; nothing consumes it yet.
@@ -18,14 +18,17 @@ The local zone is the zone of his latest sleep entry (UTC if none).
 ## Nights
 
 Per local day, the main sleep is the longest sleep ending that day; a nap is ignored. The
-heart-rate buckets for a night are those whose whole interval lies inside that main sleep;
-a bucket that only partly overlaps is left out.
+heart-rate buckets for a night are those `hr_tags` tagged `asleep` inside that main sleep
+([ADR-009 §5](../../docs/adr/009-wake-bouts-and-sleep-sources.md)): a bucket that overlaps a
+confirmed `wake_bouts` item is `awake_in_sleep` and is left out, and a bucket that only
+partly overlaps the sleep is untagged and left out too.
 
 ## Per night
 
-- `bpm_low`: the lowest `bpm_avg` among the night's buckets.
+- `bpm_low`: the lowest `bpm_avg` among the night's asleep buckets.
 - `bpm_mean`: the mean of their `bpm_avg`.
-- `covered`: `(bucket count x 15 min) / sleep length`, capped at 1.
+- `covered`: `(asleep bucket count x 15 min) / (sleep length - confirmed wake-bout
+  minutes)`, capped at 1.
 
 When `covered < 0.5`, `bpm_low` and `bpm_mean` are `null`: too little of the night is
 covered to read a value, and a gap is unknown, never zero (ADR-003). A night with enough

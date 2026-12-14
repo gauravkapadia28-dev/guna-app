@@ -66,7 +66,7 @@ New pure function `hr_tags(view, start, end)`. It tags each `heart_rate` 15-minu
 - `awake`: outside every confirmed sleep, and overlapping a screen session or containing an unlock. Phone activity proves awake;
 - untagged (`null`): everything else, including buckets outside any confirmed sleep with no phone activity, and buckets that straddle a sleep's start or end. Unknown, never assumed awake or asleep.
 
-`state.night_hr` (#288) keeps its own rule (whole buckets inside the main sleep). A follow-up issue switches it to `asleep` buckets once this lands, and its docs say so.
+`state.night_hr` (#288) reads only the `asleep` buckets inside the main sleep (#332), with `covered` measured against the sleep length minus its confirmed wake bouts.
 
 ## Consequences
 
