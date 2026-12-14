@@ -1755,8 +1755,35 @@
    "cost": 0.0282327001,
    "in": 28063,
    "out": 4441
+  },
+  {
+   "t": "2026-12-14T18:52:25Z",
+   "tag": "#333:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00371615,
+   "in": 21131,
+   "out": 1093
+  },
+  {
+   "t": "2026-12-14T18:52:40Z",
+   "tag": "#333:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0048131,
+   "in": 33191,
+   "out": 2988
+  },
+  {
+   "t": "2026-12-14T18:53:46Z",
+   "tag": "#333:judge",
+   "role": "judge",
+   "model": "deepseek/deepseek-v4-pro",
+   "cost": 0.010732588482,
+   "in": 22777,
+   "out": 3115
   }
  ],
- "sum_cost": 2.853398,
- "key_delta": 2.949366
+ "sum_cost": 2.87266,
+ "key_delta": 2.988509
 }

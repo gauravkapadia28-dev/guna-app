@@ -3,7 +3,10 @@
  "size": "S",
  "files": [],
  "attempts": [],
- "escalate": [],
+ "escalate": [
+  "sensitive: engine/src/guna_engine/store/store.py",
+  "judge reject"
+ ],
  "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n....................................................................     [100%]\n3596 passed in 240.22s (0:04:00)\n",
  "pr": 398,
  "changed": [
@@ -13,5 +16,65 @@
   "engine/src/guna_engine/store/store.py",
   "engine/tests/test_entry_kinds.py",
   "engine/tests/test_ref_kinds_and_dates.py"
- ]
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "],",
+    "minor_issues:[",
+    "kinds.parse_date",
+    " accepts 10-character ISO week dates like \"2026-W01-1\" (date.fromisoformat does since 3.11), which contradicts the documented \"exactly YYYY-MM-DD\" shape; consider also requiring value[4] == '-' and value[7] == '-'. Not covered by the acceptance criteria, so not failing.",
+    "The JSON schema allows ref_kinds on any field type and min/max_days_after on non-date fields; harmless since the store ignores them there."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/store/store.py",
+     "problem": "check_dates is public but has no direct test. It is only exercised through record and edit. date_fields in kinds.py is also public and has no direct test. The project rule is that every public function is tested."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/store/store.py",
+     "problem": "The retracted-target refusal applies only when ref_kinds is set. The issue text can be read as making it unconditional. The implementation matches the 'behave as before' criterion and is tested that way, but the reading should be confirmed and stated in store.md."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/store/store.py",
+     "problem": "A stray blank line was added before check_dates(...) in both record and edit. It is harmless but not tidy."
+    },
+    {
+     "severity": "minor",
+     "file": "data/schemas/entry_kinds.schema.json",
+     "problem": "The schema accepts ref_kinds, min_days_after and max_days_after on any field type, not only on entry_ref and date. The engine ignores them elsewhere, so a catalogue mistake would pass silently."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "parse_date accepts ISO week dates like '2026-W01-1' (len 10) even though the spec requires YYYY-MM-DD; this lets non-conforming date values pass validation.",
+    "New public functions check_dates (in store/store.py) and date_fields (in kinds.py) lack direct unit tests, violating the project rule that every public function is tested."
+   ],
+   "required_fixes": [
+    "In parse_date, after the length check add `if value[4] != '-' or value[7] != '-': return None` to enforce the YYYY-MM-DD pattern and reject week dates and other 10-char formats that date.fromisoformat would incorrectly accept.",
+    "Write unit tests for check_dates (store/store.py) and date_fields (kinds.py) exercising at least the bounding logic and the empty-list case to meet the 'every public function tested' rule."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "reject: In parse_date, after the length check add `if value[4] != '-' or value[7] != '-': return None` to enforce the YYYY-MM-DD pattern and reject week dates and other 10-char formats that date.fromisoformat would incorrectly accept. | Write unit tests for check_dates (store/store.py) and date_fields (kinds.py) exercising at least the bounding logic and the empty-list case to meet the 'every public function tested' rule."
+ },
+ "outcome": "waiting for Claude",
+ "spend": 2.9885
 }

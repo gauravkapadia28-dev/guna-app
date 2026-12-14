@@ -1,0 +1,17 @@
+{
+ "issue": 333,
+ "outcome": "waiting for Claude",
+ "pr": 398,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "reject: In parse_date, after the length check add `if value[4] != '-' or value[7] != '-': return None` to enforce the YYYY-MM-DD pattern and reject week dates and other 10-char formats that date.fromisoformat would incorrectly accept. | Write unit tests for check_dates (store/store.py) and date_fields (kinds.py) exercising at least the bounding logic and the empty-list case to meet the 'every public function tested' rule."
+ },
+ "escalate": [
+  "sensitive: engine/src/guna_engine/store/store.py",
+  "judge reject"
+ ],
+ "spend": 2.9885
+}
