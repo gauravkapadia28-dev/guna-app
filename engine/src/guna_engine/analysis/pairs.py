@@ -309,13 +309,17 @@ def _food_pairs(sittings: Sequence[_Sitting]) -> list[tuple[str, str]]:
     return [(p["a"], p["b"]) for p in co_occurring_pairs(s.foods for s in sittings)]
 
 
-def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
+def _measure_results(view: StoreView, now: datetime) -> tuple[list[dict[str, Any]], int]:
     """Each eligible measure pair on each sign target of the following day."""
     zone = local_zone(view, now)
     tz = getattr(zone, "key", "UTC")
     done: dict[Any, dict[str, float]] = {}
     state: dict[Any, str] = {}
+    span_measure_days: set[Any] = set()
     for row in exposures(view, now - timedelta(days=MEASURE_DAYS), now, tz).rows:
+        if row.from_span:
+            span_measure_days.add(row.day)
+            continue
         if row.kind != MEASURE or row.item_id is None or row.dose is None:
             continue
         done.setdefault(row.day, {})[row.item_id] = float(row.dose > 0)
@@ -323,7 +327,7 @@ def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
             state[row.day] = row.state_at_offer
     pairs = co_occurring_pairs([i for i, v in day.items() if v] for day in done.values())
     if not pairs:
-        return []
+        return [], len(span_measure_days)
     phases = _phases(view, now)
     found = []
     for tgt in (t for t in TARGETS if t.dosha):
@@ -353,7 +357,7 @@ def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
                     **fit_pair(units, binary=False),
                 }
             )
-    return found
+    return found, len(span_measure_days)
 
 
 def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
@@ -385,7 +389,7 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
         }
         for a, b in _food_pairs(sittings)
     ]
-    measures = _measure_results(view, now)
+    measures, span_measure_days = _measure_results(view, now)
     results += measures
 
     rated = sum(s.outcome is not None for s in sittings)
@@ -398,6 +402,8 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
         missing.append(MissingInput("food_after", "not_logged", share))
     if measures:
         used.append(UsedInput("measure_log", [], 0.0))
+    if span_measure_days:
+        missing.append(MissingInput("exposures", "span_no_time", span_measure_days / MEASURE_DAYS))
     if any(s.phase is None for s in sittings):
         missing.append(MissingInput("phase_rating", "not_logged", 0.0))
     confidence = rated / len(sittings) if sittings else 0.0

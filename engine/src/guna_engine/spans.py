@@ -145,6 +145,7 @@ def span_days(
                         p_on = 1.0 - span_obj["days_off"] / days_span
                     low = span_obj.get("low")
                     high = span_obj.get("high")
+                    fields = {k: v for k, v in best.payload.items() if k != "span"}
                     dv = DayValue(
                         date=d,
                         kind=kind,
@@ -152,6 +153,7 @@ def span_days(
                         entry_id=best.entry_id,
                         version=best.version,
                         mode=mode,
+                        fields=fields,
                         p_on=p_on,
                         low=low,
                         high=high,

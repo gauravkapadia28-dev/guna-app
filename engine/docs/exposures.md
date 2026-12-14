@@ -14,7 +14,14 @@ them (hard rule 4).
 | `others_done` | Other members of the same set done that day |
 | `habit_level` | `habituation.habit(...).level` read at the start of the day, so the day's own dose isn't in it |
 | `paced_share` | The step's share while a paced change runs (`habituation.current_step`), else `None` |
+| `from_span` | `True` when the row came from a `day_span` entry's typical days, else `False` |
+| `weight` | Usually 1.0; `0.5` for span rows ([ADR-008](docs/adr/008-spans-stretches-and-summaries.md)) |
 
 The latest log of a measure on a day decides it. No log gives no row: unknown, never a zero dose
 (ADR-003). The input report lists measures offered in the range and never logged
 (`measure_log:<id>`, `not_logged`). Season and place context are added by the regression, not here.
+
+Span entries with precision `day_span` and mode `typical` add one `Exposure` per span
+day (ADR-008 §5): `measure_log` rows carry the span's `measure_id`, `food` rows one row
+per payload item, and every span row has `from_span=True` and `weight=0.5`. A span with
+no `days_off` gives no rows and the input report lists `span_p_on_unknown`.

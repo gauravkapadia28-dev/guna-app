@@ -286,3 +286,50 @@ def test_unknown_stomach_is_reported(store):
     substance(store, "caffeine")
     report = exposures(store, T0, END).input_report
     assert any(m.signal == "stomach" for m in report.missing)
+
+
+S0 = datetime(2030, 3, 1, tzinfo=UTC)  # span days start at local midnight
+
+
+def span_measure(store, measure_id, days_off=2, start=S0, days=7, status="done"):
+    span = {"mode": "typical"}
+    if days_off is not None:
+        span["days_off"] = days_off
+    payload = {"measure_id": measure_id, "status": status, "span": span}
+    return store.record(
+        "measure_log",
+        payload,
+        (start, start + days * DAY),
+        "day_span",
+        "manual",
+        "UTC",
+    )
+
+
+def test_typical_measure_span_gives_weighted_rows(store, clock):
+    clock[0] = S0 + 10 * DAY  # a typical span can't end after today
+    span_measure(store, "abhyanga", days_off=2)
+    result = exposures(store, S0, S0 + 7 * DAY)
+    span_rows = [r for r in result.rows if r.kind == "measure"]
+    assert len(span_rows) == 7
+    assert all(r.from_span and r.weight == 0.5 for r in span_rows)
+    assert all(r.dose == pytest.approx(5 / 7) for r in span_rows)
+    assert all(r.source == "self_started" for r in span_rows)
+
+
+def test_typical_not_done_span_gives_no_rows(store, clock):
+    clock[0] = S0 + 10 * DAY  # a typical span can't end after today
+    span_measure(store, "abhyanga", days_off=2, status="not_done")
+    result = exposures(store, S0, S0 + 7 * DAY)
+    assert not [r for r in result.rows if r.from_span]
+
+
+def test_span_without_days_off_reports_span_p_on_unknown(store, clock):
+    clock[0] = S0 + 10 * DAY  # a typical span can't end after today
+    span_measure(store, "abhyanga", days_off=None)
+    result = exposures(store, S0, S0 + 7 * DAY)
+    assert not [r for r in result.rows if r.from_span]
+    assert any(
+        m.signal == "measure_log" and m.reason == "span_p_on_unknown"
+        for m in result.input_report.missing
+    )
