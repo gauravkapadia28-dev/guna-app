@@ -31,7 +31,7 @@ private const val LIST =
     """{"comparisons":[""" +
         """{"comparison_id":"c1","version":1,"status":"active","spec":{"arms":["measure-a","measure-b"],"unit":{"type":"day"}}},""" +
         """{"comparison_id":"c2","version":1,"status":"stopped","spec":{"arms":["measure-a","none"],"unit":{"type":"block","days":3}}}""" +
-        "]}"""
+        """]}"""
 
 private const val GET =
     """{"comparison_id":"c1","version":1,"status":"active","spec":{"arms":["measure-a","measure-b"],"unit":{"type":"day"}},"units":[]}"""
