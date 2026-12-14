@@ -1,0 +1,148 @@
+"""state.night_hr: night heart rate from buckets inside confirmed sleep. Synthetic data."""
+
+import json
+from collections.abc import Iterator
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from guna_engine import bridge
+from guna_engine.bridge import handle
+from guna_engine.night_hr import night_heart_rate
+from guna_engine.store import Store
+
+#: Midday, so the night that ended this morning is inside the window.
+NOW = datetime(2020, 3, 20, 12, 0, tzinfo=UTC)
+#: One night, 23:00 to 07:00, exactly 32 fifteen-minute buckets long.
+NIGHT_START = datetime(2020, 3, 19, 23, 0, tzinfo=UTC)
+NIGHT_END = datetime(2020, 3, 20, 7, 0, tzinfo=UTC)
+BUCKET = timedelta(minutes=15)
+
+
+@pytest.fixture
+def store() -> Iterator[Store]:
+    with closing(Store(":memory:")) as s:
+        yield s
+
+
+def sleep(store: Store, start: datetime, end: datetime):
+    return store.record("sleep", {}, (start, end), "exact", "manual", "UTC")
+
+
+def hr(store: Store, start: datetime, bpms: list[int], ref: str = "hc:hr") -> None:
+    """One passive 15-minute heart-rate bucket per bpm, from ``start``."""
+    for n, bpm in enumerate(bpms):
+        at = start + n * BUCKET
+        store.record_passive(
+            "heart_rate",
+            {"bpm_min": bpm - 5, "bpm_avg": bpm, "bpm_max": bpm + 20},
+            (at, at + BUCKET),
+            f"{ref}:{n}",
+            at + BUCKET,
+            "UTC",
+        )
+
+
+def test_full_coverage_gives_low_and_mean(store):
+    sleep(store, NIGHT_START, NIGHT_END)
+    bpms = [60] * 32
+    bpms[7] = 52
+    hr(store, NIGHT_START, bpms)
+    reading = night_heart_rate(store, NOW)
+    assert reading.days == 14 and reading.nights_known == 1
+    night = reading.nights[0]
+    assert night.date == "2020-03-20"
+    assert night.bpm_low == 52
+    assert night.bpm_mean == pytest.approx((31 * 60 + 52) / 32)
+    assert night.covered == 1.0
+    assert reading.text == (
+        "Night heart rate known for 1 of 14 nights; lowest about 52 bpm last night."
+    )
+    assert reading.input_report.basis == "data"
+
+
+def test_thin_coverage_gives_null_values(store):
+    sleep(store, NIGHT_START, NIGHT_END)
+    hr(store, NIGHT_START, [60] * 10)
+    reading = night_heart_rate(store, NOW)
+    assert reading.nights_known == 0
+    night = reading.nights[0]
+    assert night.bpm_low is None and night.bpm_mean is None
+    assert night.covered == pytest.approx(10 * 15 / 480)
+    assert "unknown" in reading.text
+
+
+def test_a_bucket_straddling_the_sleep_start_is_ignored(store):
+    sleep(store, NIGHT_START, NIGHT_END)
+    early = NIGHT_START - timedelta(minutes=5)
+    store.record_passive(
+        "heart_rate",
+        {"bpm_min": 40, "bpm_avg": 45, "bpm_max": 90},
+        (early, early + BUCKET),
+        "hc:hr:early",
+        early + BUCKET,
+        "UTC",
+    )
+    hr(store, NIGHT_START, [60] * 32)
+    night = night_heart_rate(store, NOW).nights[0]
+    assert night.bpm_low == 60
+    assert night.covered == 1.0
+
+
+def test_a_nap_the_same_day_is_ignored(store):
+    sleep(store, NIGHT_START, NIGHT_END)
+    nap_start = datetime(2020, 3, 20, 14, 0, tzinfo=UTC)
+    sleep(store, nap_start, nap_start + timedelta(hours=1))
+    hr(store, NIGHT_START, [60] * 32)
+    hr(store, nap_start, [45] * 4, ref="hc:nap")
+    reading = night_heart_rate(store, NOW)
+    assert len(reading.nights) == 1
+    night = reading.nights[0]
+    assert night.bpm_low == 60 and night.covered == 1.0
+
+
+def test_a_retracted_sleep_is_ignored(store):
+    entry = sleep(store, NIGHT_START, NIGHT_END)
+    hr(store, NIGHT_START, [60] * 32)
+    store.retract(entry.entry_id)
+    reading = night_heart_rate(store, NOW)
+    assert reading.nights == [] and reading.nights_known == 0
+    assert reading.input_report.basis == "prior"
+
+
+def test_no_sleep_or_heart_rate_is_prior(store):
+    reading = night_heart_rate(store, NOW)
+    assert reading.nights == [] and reading.input_report.basis == "prior"
+    assert "No sleep logged" in reading.text
+
+
+def test_bad_arguments_and_naive_time(store):
+    with pytest.raises(ValueError):
+        night_heart_rate(store, NOW, days=2)
+    with pytest.raises(ValueError):
+        night_heart_rate(store, NOW.replace(tzinfo=None))
+
+
+def test_bridge_op(tmp_path):
+    def call(op, args):
+        return json.loads(handle(json.dumps({"v": 1, "id": "r", "op": op, "args": args})))
+
+    previous = bridge._engine.store, bridge._engine.path
+    bridge._engine.store, bridge._engine.path = None, None
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "s.db")})["ok"]
+        now = "2020-03-20T12:00:00Z"
+        response = call("state.night_hr", {"now": now})
+        assert response["ok"], response
+        assert response["result"]["days"] == 14
+        assert response["result"]["nights"] == []
+        assert response["result"]["input_report"]["basis"] == "prior"
+        assert call("state.night_hr", {"now": now, "days": 30})["result"]["days"] == 30
+        for bad in (2, 61, "7", True):
+            error = call("state.night_hr", {"now": now, "days": bad})["error"]
+            assert error["code"] == "invalid_args" and error["detail"]["field"] == "days"
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store, bridge._engine.path = previous
