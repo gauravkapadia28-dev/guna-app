@@ -53,7 +53,7 @@ A `day_span` entry is a stretch (`holds`: something that held every day, such as
 `current()` leaves `day_span` entries out unless it is called with `include_spans=True`, so no reader takes a span for an event. Edits make new versions, as for any entry (hard rule 4). Schema v10 rebuilt `entry_versions` to allow the new precision; every row, index and append-only trigger is unchanged.
 - `retract(entry_id)`: new version with `retracted=1`. A retracted entry cannot be edited, so its `external_ref` can be reused.
 - `confirm_draft(entry_id)`: new version with `confirmed=1` (source stays `draft`).
-- `current(kind=None, start=None, end=None)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id.
+- `current(kind=None, start=None, end=None, *, include_spans=False)`: latest non-retracted, confirmed version of each entry whose occurred range overlaps `[start, end]`, ordered by occurred start then id. `day_span` entries only with `include_spans=True`.
 - `drafts()`: latest unconfirmed, non-retracted drafts.
 - `history(entry_id)`: all versions, oldest first.
 - `live_by_external_ref(ref)`: the latest version of the live entry with that ref (drafts included), or `None`. Collectors use it to version or retract an entry when its source record changes or disappears.
