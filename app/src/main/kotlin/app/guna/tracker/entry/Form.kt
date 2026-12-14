@@ -102,3 +102,15 @@ private fun numberProblem(field: FieldSpec): String {
 
 private fun plain(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
+
+/** The substance fields that apply to the picked substance; the others are hidden. */
+fun substanceFields(kind: KindSpec, input: FormInput): List<FieldSpec> {
+    val picked = (input.values["substance"] as? JsonPrimitive)?.content
+    return kind.fields.filter { field ->
+        when (field.name) {
+            "volume_ml", "abv_percent" -> picked == "alcohol"
+            "form", "share" -> picked == "cannabis"
+            else -> true
+        }
+    }
+}

@@ -10,9 +10,10 @@ here. Standard library only (ADR-001 §3).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, UsedInput
@@ -25,8 +26,25 @@ from .store import Entry, OfferedSet, StoreView
 SET_WINDOW = timedelta(hours=24)
 MEASURE = "measure"
 FOOD = "food"
+SUBSTANCE = "substance"
 OFFERED = "offered_set"
 SELF_STARTED = "self_started"
+
+#: Density of ethanol, g/mL (ours; the standard figure at room temperature).
+ETHANOL_DENSITY = 0.789
+
+
+def alcohol_grams(payload: Mapping[str, Any]) -> float | None:
+    """Grams of ethanol in a drink: ``volume_ml × abv_percent / 100 × 0.789``.
+
+    None when either ``volume_ml`` or ``abv_percent`` is missing: unknown, never zero
+    (ADR-003). A zero ABV is a known 0.0.
+    """
+    volume = payload.get("volume_ml")
+    abv = payload.get("abv_percent")
+    if volume is None or abv is None:
+        return None
+    return volume * abv / 100 * ETHANOL_DENSITY
 
 
 @dataclass(frozen=True)
@@ -154,6 +172,25 @@ def _food_rows(view: StoreView, meals: Sequence[Entry], zone: ZoneInfo) -> list[
     ]
 
 
+def _substance_rows(logs: Sequence[Entry], zone: ZoneInfo) -> list[Exposure]:
+    """One row per substance log; alcohol's dose is grams of ethanol, not the raw unit."""
+    rows = []
+    for entry in logs:
+        payload = entry.payload
+        name = payload["substance"]
+        dose = alcohol_grams(payload) if name == "alcohol" else payload.get("amount")
+        rows.append(
+            Exposure(
+                day=_local_day(entry.occurred_start, zone),
+                item_id=name,
+                kind=SUBSTANCE,
+                dose=dose,
+                source=SELF_STARTED,
+            )
+        )
+    return rows
+
+
 def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") -> Exposures:
     """The exposures of the local days from ``start`` to ``end``, with an input report.
 
@@ -167,8 +204,13 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
     lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
     logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
     meals = [e for e in view.current("food", lo, hi) if lo <= e.occurred_start < hi]
+    substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
     sets = [s for s in view.offered_sets() if s.offered_at < hi]
-    rows = _measure_rows(view, logs, sets, zone, tz) + _food_rows(view, meals, zone)
+    rows = (
+        _measure_rows(view, logs, sets, zone, tz)
+        + _food_rows(view, meals, zone)
+        + _substance_rows(substances, zone)
+    )
     rows.sort(key=lambda r: (r.day, r.kind, r.item_id or "", r.name or ""))
 
     logged = {e.payload["measure_id"] for e in logs}
@@ -180,6 +222,8 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
         used.append(UsedInput("measure_log", sorted({e.source for e in logs}), 0.0))
     if meals:
         used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
+    if substances:
+        used.append(UsedInput("substance", sorted({e.source for e in substances}), 0.0))
     missing = [MissingInput(f"measure_log:{i}", "not_logged", 0.0) for i in unlogged]
     if not logs:
         missing.append(MissingInput("measure_log", "not_logged", 0.0))

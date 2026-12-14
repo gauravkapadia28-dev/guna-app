@@ -28,6 +28,7 @@ import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.KindSpec
 import app.guna.tracker.entry.MEDICINE_KIND
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.substanceFields
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -67,6 +68,10 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     // The meal a `food_after` is about is set when the form is opened.
     if (kind.id == FOOD_AFTER_KIND) {
         kind.fields.filter { it.name != "meal" }.forEach { Field(model, state, kind.id, it) }
+        return
+    }
+    if (kind.id == "substance") {
+        SubstanceFields(model, state, kind)
         return
     }
     if (kind.id == "body_signs") {
@@ -229,4 +234,10 @@ private fun MedicineFields(model: FormViewModel, state: FormState, kind: KindSpe
     if (picked.isNotEmpty() && state.medicines.none { it.id == picked }) Text("Medicine: $picked")
     state.engineErrors["medicine_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     kind.fields.filter { it.name != "medicine_id" }.forEach { Field(model, state, kind.id, it) }
+}
+
+/** The substance form: only the fields of the picked substance. */
+@Composable
+private fun SubstanceFields(model: FormViewModel, state: FormState, kind: KindSpec) {
+    substanceFields(kind, state.input).forEach { Field(model, state, kind.id, it) }
 }
