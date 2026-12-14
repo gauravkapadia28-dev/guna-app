@@ -884,6 +884,47 @@
       ]
     },
     {
+      "id": "effect_check",
+      "label": "How strongly now",
+      "drafts_from": [],
+      "min_fields": 2,
+      "fields": [
+        {
+          "name": "exposure",
+          "type": "entry_ref",
+          "required": true,
+          "ref_kinds": [
+            "substance",
+            "measure_log",
+            "food",
+            "exercise",
+            "medicine_dose"
+          ]
+        },
+        {
+          "name": "mind",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Mood lift, clarity, altered thinking. 0 is not at all."
+        },
+        {
+          "name": "body",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Body and coordination. 0 is not at all."
+        },
+        {
+          "name": "wearing_off",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    {
       "id": "stay",
       "label": "Away (land type)",
       "drafts_from": [],
