@@ -27,6 +27,7 @@ from . import (
     knowledge,
     measures,
     menu,
+    night_hr,
     pack,
     regularity,
     residual,
@@ -647,6 +648,18 @@ def _state_regularity(args: Args) -> Any:
             f"days is a whole number from {regularity.MIN_DAYS} to {regularity.MAX_DAYS}", "days"
         )
     return regularity.regularity(_store(), _now_arg(args), days).to_json()
+
+
+@op("state.night_hr")
+def _state_night_hr(args: Args) -> Any:
+    days = _opt(args, "days", int, "a whole number of days")
+    if days is None:
+        days = night_hr.DEFAULT_DAYS
+    if not night_hr.MIN_DAYS <= days <= night_hr.MAX_DAYS:
+        raise _bad(
+            f"days is a whole number from {night_hr.MIN_DAYS} to {night_hr.MAX_DAYS}", "days"
+        )
+    return night_hr.night_heart_rate(_store(), _now_arg(args), days).to_json()
 
 
 @op("menu.warnings")

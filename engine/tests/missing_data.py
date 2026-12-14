@@ -17,6 +17,7 @@ from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.medicine import medicine_state
+from guna_engine.night_hr import night_heart_rate
 from guna_engine.quality_ledger import quality_reading
 from guna_engine.state_now import state_now
 from guna_engine.store import StoreView
@@ -105,6 +106,14 @@ def quality_ledger(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("food", "ac_fan", "fresh_air", "exercise", "sleep", "substance")(quality_ledger)
+
+
+def night_hr_reading(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``night_heart_rate`` as read at the end of the range."""
+    return night_heart_rate(view, end)
+
+
+tolerates_missing("sleep", "heart_rate")(night_hr_reading)
 
 
 def medicine_exposure(view: StoreView, start: datetime, end: datetime) -> Any:

@@ -106,30 +106,33 @@ def _bpm(bucket: Entry) -> float | None:
     return value
 
 
-def _inside(buckets: list[Entry], sleep: Entry) -> list[float]:
-    """``bpm_avg`` of the buckets whose whole interval lies inside ``sleep``."""
-    values: list[float] = []
-    for bucket in buckets:
-        if bucket.occurred_start < sleep.occurred_start:
-            continue
-        if bucket.occurred_end > sleep.occurred_end:
-            continue
-        value = _bpm(bucket)
-        if value is not None:
-            values.append(value)
-    return values
+def _inside(buckets: list[Entry], sleep: Entry) -> list[Entry]:
+    """The buckets whose whole interval lies inside ``sleep``."""
+    return [
+        bucket
+        for bucket in buckets
+        if bucket.occurred_start >= sleep.occurred_start
+        and bucket.occurred_end <= sleep.occurred_end
+    ]
 
 
 def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
-    values = _inside(buckets, sleep)
+    inside = _inside(buckets, sleep)
+    values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]
     length = (sleep.occurred_end - sleep.occurred_start).total_seconds()
-    covered = min(1.0, len(values) * BUCKET_MIN * 60 / length) if length > 0 else 0.0
-    if covered < MIN_COVERED:
+    covered = min(1.0, len(inside) * BUCKET_MIN * 60 / length) if length > 0 else 0.0
+    if covered < MIN_COVERED or not values:
         return NightHr(day.isoformat(), None, None, covered)
     return NightHr(day.isoformat(), min(values), statistics.fmean(values), covered)
 
 
-def _report(days: int, mains: dict[date, Entry], buckets: list[Entry], known: int) -> InputReport:
+def _report(
+    days: int,
+    mains: dict[date, Entry],
+    nights: list[NightHr],
+    buckets: list[Entry],
+    known: int,
+) -> InputReport:
     """``sleep`` and ``heart_rate`` as used or missing (ADR-003 §4)."""
     inputs: list[UsedInput] = []
     missing: list[MissingInput] = []
@@ -141,9 +144,22 @@ def _report(days: int, mains: dict[date, Entry], buckets: list[Entry], known: in
     if buckets:
         sources = sorted({e.source for e in buckets})
         inputs.append(UsedInput(HEART_RATE_KIND, sources, known / days))
-    if known < days:
-        missing.append(MissingInput(HEART_RATE_KIND, "no_data", (days - known) * 24.0))
-    return InputReport(inputs, missing, known / days, "data" if mains else "prior")
+    # Missing heart-rate hours: the uncovered share of each known night, never a whole
+    # day per night (ADR-003). With no sleep and no heart rate at all, the window is
+    # wholly unknown.
+    by_day = {night.date: night for night in nights}
+    uncovered = 0.0
+    for day, sleep in mains.items():
+        night = by_day.get(day.isoformat())
+        if night is None:
+            continue
+        hours = (sleep.occurred_end - sleep.occurred_start).total_seconds() / 3600
+        uncovered += hours * (1.0 - night.covered)
+    if not buckets and not mains:
+        uncovered = days * 24.0
+    if uncovered > 0:
+        missing.append(MissingInput(HEART_RATE_KIND, "no_data", uncovered))
+    return InputReport(inputs, missing, known / days, "data" if mains and buckets else "prior")
 
 
 def _text(days: int, nights: list[NightHr], known: int) -> str:
@@ -193,5 +209,5 @@ def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -
         nights=nights,
         nights_known=known,
         text=_text(days, nights, known),
-        input_report=_report(days, mains, buckets, known),
+        input_report=_report(days, mains, nights, buckets, known),
     )
