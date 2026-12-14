@@ -63,6 +63,12 @@ internal fun HomeContent(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.padding(top = 16.dp)) {
+                FilledTonalButton(
+                    onClick = { open(Screen.Suggestions) },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                ) {
+                    Text("Suggestions")
+                }
                 Text("Log", style = MaterialTheme.typography.headlineSmall)
                 current.message?.let { Text(it) }
                 warnings()

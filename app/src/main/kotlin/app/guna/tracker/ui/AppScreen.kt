@@ -35,6 +35,8 @@ import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.health.HealthConnectCheckScreen
 import app.guna.tracker.health.HealthPermissionsScreen
+import app.guna.tracker.menu.SuggestionsScreen
+import app.guna.tracker.menu.SuggestionsViewModel
 import app.guna.tracker.menu.WarningsSection
 import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
@@ -47,6 +49,7 @@ import app.guna.tracker.settings.SourcePreferenceViewModel
 
 sealed interface Screen {
     data object Home : Screen
+    data object Suggestions : Screen
     data object EngineDetails : Screen
     data object HealthConnectCheck : Screen
     data object HealthPermissions : Screen
@@ -141,6 +144,29 @@ fun AppScreen(explainHealth: Boolean = false) {
                             ),
                         )
                     }
+                    Screen.Suggestions -> SuggestionsScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    SuggestionsViewModel(
+                                        app.engine,
+                                        ready = { app.startup.await() is StartupState.Ready },
+                                    )
+                                }
+                            },
+                        ),
+                        warnings = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer {
+                                    WarningsViewModel(app.engine) {
+                                        app.startup.await() is StartupState.Ready
+                                    }
+                                }
+                            },
+                        ),
+                    )
                     Screen.EngineDetails -> DebugScreen()
                     Screen.HealthConnectCheck -> HealthConnectCheckScreen()
                     Screen.HealthPermissions -> HealthPermissionsScreen()
