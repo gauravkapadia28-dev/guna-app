@@ -93,6 +93,8 @@ class FormViewModel(
     private val clock: () -> Instant = Instant::now,
     private val preset: FormInput = FormInput(),
     private val levels: LevelStore = MemoryLevelStore(),
+    /** The day a new entry is for, as from the calendar; null for today. */
+    private val date: LocalDate? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
@@ -155,29 +157,25 @@ class FormViewModel(
             ?: return FormState(loadError = "No form for $kindId")
         val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
         if (entryId == null) {
+            val day = date ?: now.toLocalDate()
             // An interval kind starts empty: "now" would read as going to bed at wake time.
-            val dayRange = if (kindId == STAY_KIND) {
-                WhenChoice.DayRange(now.toLocalDate(), now.toLocalDate())
-            } else {
-                null
-            }
-            val interval = if (kind.interval && dayRange == null) {
-                WhenChoice.Interval(now.toLocalDate())
+            val dayRange = if (kindId == STAY_KIND) WhenChoice.DayRange(day, day) else null
+            val interval = if (kind.interval && dayRange == null) WhenChoice.Interval(day) else null
+            // A day from the calendar has no time yet: he picks one before it can be saved.
+            val onDay = if (date != null && dayRange == null && interval == null) {
+                WhenChoice.Part(day, DayPart.MORNING)
             } else {
                 null
             }
             return FormState(
                 kind = kind,
                 input = preset,
-                choice = dayRange ?: interval ?: WhenChoice.Now,
-                reference = now,
+                choice = dayRange ?: interval ?: onDay ?: WhenChoice.Now,
+                reference = if (date != null) date.atTime(now.toLocalTime()) else now,
                 interval = interval,
                 dayRange = dayRange,
-                span = if (kind.spanMode != null) {
-                    WhenChoice.Span(now.toLocalDate(), now.toLocalDate())
-                } else {
-                    null
-                },
+                span = if (kind.spanMode != null) WhenChoice.Span(day, day) else null,
+                whenError = onDay?.let { "Pick when on $day" },
             )
         }
 
