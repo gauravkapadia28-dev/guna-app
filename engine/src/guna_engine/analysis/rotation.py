@@ -315,9 +315,12 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
     """The ledger he can see: per target, each method's state, weight, counts and scores.
 
     Counts are scored forecasts by mode; the mean log score is over prospective
-    forecasts whose origin falls in the 60 days before ``now``.
+    forecasts whose origin falls in the 60 days before ``now``. ``input_report.missing``
+    lists ``{"signal": "backtests", "reason": "pending", "count": n}`` for a shadow method
+    with fewer than 15 scored backtests, ``n`` being how many it lacks.
     """
     since = now - timedelta(days=RETIRE_DAYS)
+    registered = {m.name: m.version for m in methods()}
     rows: list[dict[str, object]] = []
     for tgt in TARGETS:
         series = scored_series(store, tgt.id)
@@ -327,6 +330,16 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
             own = series.get((method, version), {})
             recent = [ls for (o, mode), ls in own.items() if mode == "prospective" and o >= since]
             state = states.get((method, version))
+            scored_backtest = sum(1 for _, m in own if m == "backtest")
+            pending = (
+                MAX_BACKTEST - scored_backtest
+                if state is not None
+                and state.state == "shadow"
+                and method not in BASELINES
+                and scored_backtest < MAX_BACKTEST
+                and registered.get(method) == version
+                else 0
+            )
             rows.append(
                 {
                     "target": tgt.id,
@@ -337,9 +350,18 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
                     else ("scored" if method == ENSEMBLE else "shadow"),
                     "weight": state.weight if state else 0.0,
                     "scored_prospective": sum(1 for _, m in own if m == "prospective"),
-                    "scored_backtest": sum(1 for _, m in own if m == "backtest"),
+                    "scored_backtest": scored_backtest,
                     "mean_log_score_60d": statistics.fmean(recent) if recent else None,
                     "reason": state.reason if state else None,
+                    # ADR-004 §5a.7: a shadow method still short of backtests says so (#341).
+                    "input_report": {
+                        "used": [],
+                        "missing": (
+                            [{"signal": "backtests", "reason": "pending", "count": pending}]
+                            if pending
+                            else []
+                        ),
+                    },
                 }
             )
     return rows

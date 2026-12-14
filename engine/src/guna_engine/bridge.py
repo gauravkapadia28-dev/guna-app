@@ -550,7 +550,11 @@ def _analysis_run(args: Args) -> Any:
     if isinstance(budget, bool) or not 1 <= budget <= 600_000:
         raise _bad("budget_ms is a whole number from 1 to 600000", "budget_ms")
     heavy = _opt(args, "allow_heavy", bool, "true or false") or False
-    return runner.run(_store(), _now_arg(args), budget, allow_heavy=heavy).to_json()
+    level = _opt(args, "max_priority", int, "a whole number from 1 to 5")
+    if level is not None and (isinstance(level, bool) or not 1 <= level <= 5):
+        raise _bad("max_priority is a whole number from 1 to 5", "max_priority")
+    report = runner.run(_store(), _now_arg(args), budget, allow_heavy=heavy, max_priority=level)
+    return report.to_json()
 
 
 @op("analysis.forecast_today")
