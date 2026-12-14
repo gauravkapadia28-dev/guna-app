@@ -33,6 +33,33 @@ import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
 
+/** Picks the kind of a new entry for [date] (from the calendar's day sheet). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AddForDayScreen(model: HomeViewModel, date: java.time.LocalDate, pick: (String) -> Unit) {
+    val state by model.state.collectAsState()
+    LaunchedEffect(Unit) { model.refresh() }
+    when (val current = state) {
+        HomeState.Loading -> Message("Starting engine...")
+        is HomeState.Blocked -> Message("The engine could not start.\n\n${current.message}")
+        is HomeState.Ready -> Column(
+            Modifier.fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Add an entry for $date", style = MaterialTheme.typography.headlineSmall)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                current.tiles.forEach { tile ->
+                    // A tap only opens the form; nothing is stored until Save.
+                    FilledTonalButton(onClick = { pick(tile.kind) }) { Text(tile.label) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composable () -> Unit = {}) {
     val state by model.state.collectAsState()
@@ -114,6 +141,7 @@ internal fun HomeContent(
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             FlowRow {
+                TextButton(onClick = { open(Screen.Calendar) }) { Text("Calendar") }
                 TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
                 TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
                 TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }

@@ -19,6 +19,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.backup.BackupSection
 import app.guna.tracker.backup.BackupViewModel
+import app.guna.tracker.calendar.CalendarScreen
+import app.guna.tracker.calendar.CalendarViewModel
 import app.guna.tracker.analysis.ForecastSection
 import app.guna.tracker.analysis.ForecastViewModel
 import app.guna.tracker.claims.ClaimsScreen
@@ -66,7 +68,16 @@ sealed interface Screen {
     data object Comparisons : Screen
     data object ComparisonSetup : Screen
     data class ComparisonDetail(val comparisonId: String) : Screen
-    data class Form(val kind: String, val entryId: String? = null, val meal: String? = null) : Screen
+    /** [date] presets a new entry's day, as from the calendar. */
+    data class Form(
+        val kind: String,
+        val entryId: String? = null,
+        val meal: String? = null,
+        val date: java.time.LocalDate? = null,
+    ) : Screen
+    data object Calendar : Screen
+    /** Picks the kind of a new entry for [date]. */
+    data class AddForDay(val date: java.time.LocalDate) : Screen
     data object Recap : Screen
     data class Detail(val entryId: String) : Screen
 }
@@ -295,6 +306,7 @@ fun AppScreen(explainHealth: Boolean = false) {
                                         screen.entryId,
                                         preset = screen.meal?.let { aboutMeal(it) } ?: FormInput(),
                                         levels = PreferenceLevelStore(app),
+                                        date = screen.date,
                                     )
                                 }
                             },
@@ -302,6 +314,25 @@ fun AppScreen(explainHealth: Boolean = false) {
                         done = { nav.close(top) },
                         recap = { nav.replace(top, Screen.Recap) },
                     )
+                    Screen.Calendar -> CalendarScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { CalendarViewModel(app.engine) }
+                            },
+                        ),
+                        openEntry = { id -> nav.open(Screen.Detail(id)) },
+                        addForDay = { date -> nav.open(Screen.AddForDay(date)) },
+                    )
+                    is Screen.AddForDay -> AddForDayScreen(
+                        model = viewModel(
+                            viewModelStoreOwner = top,
+                            factory = viewModelFactory {
+                                initializer { HomeViewModel(app.engine, { app.startup.await() }) }
+                            },
+                        ),
+                        date = screen.date,
+                    ) { kind -> nav.replace(top, Screen.Form(kind, date = screen.date)) }
                     Screen.Recap -> RecapScreen(
                         model = viewModel(
                             viewModelStoreOwner = top,
