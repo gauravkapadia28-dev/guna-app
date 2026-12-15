@@ -11,6 +11,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -240,6 +241,83 @@ class AnalysisLoopTest {
     fun workNamesAreUnique() {
         assertEquals(ANALYSIS_WORK_NAMES.size, ANALYSIS_WORK_NAMES.toSet().size)
         assertTrue(ANALYSIS_WORK_NAMES.none { it == "collector" })
+    }
+
+    @Test
+    fun chargingWorkNameIsRegistered() {
+        assertTrue(ANALYSIS_WORK_NAMES.contains("analysis-charging"))
+        assertTrue(ANALYSIS_WORK_NAMES.contains(WORK_ANALYSIS_CHARGING))
+    }
+
+    @Test
+    fun chargingFallbackNeeds36HoursWithoutANightlyRun() {
+        val now = 1_000_000_000_000L
+        val hour = 60L * 60 * 1000
+        assertFalse(needsChargingFallback(now - 35 * hour, now))
+        assertTrue(needsChargingFallback(now - 36 * hour, now))
+        assertTrue(needsChargingFallback(null, now))
+    }
+
+    @Test
+    fun chargingFallbackIsEnqueuedAfterHeavyBacklog() {
+        val now = 1_000_000_000_000L
+        val heavy = RunReport(
+            done = emptyMap(),
+            backlog = emptyMap(),
+            elapsedMs = 0,
+            stoppedByBudget = false,
+            byPriority = mapOf(5 to 1L),
+        )
+        assertTrue(shouldEnqueueChargingFallback(now, now, heavy))
+        assertFalse(
+            shouldEnqueueChargingFallback(now, now, heavy.copy(byPriority = mapOf(5 to 0L))),
+        )
+        assertTrue(
+            shouldEnqueueChargingFallback(null, now, heavy.copy(byPriority = emptyMap())),
+        )
+    }
+
+    @Test
+    fun aRecentFallbackRunStopsTheChainWhenNoHeavyWorkIsLeft() {
+        val now = 1_000_000_000_000L
+        val hour = 60L * 60 * 1000
+        val done = RunReport(
+            done = emptyMap(),
+            backlog = emptyMap(),
+            elapsedMs = 0,
+            stoppedByBudget = false,
+            byPriority = mapOf(5 to 0L),
+        )
+        val staleNightly = now - 48 * hour
+        // A charging-fallback run just completed and left no heavy work: no new job.
+        assertFalse(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, now), now, done))
+        // The same, with heavy work still left: the chain continues.
+        val left = done.copy(byPriority = mapOf(5 to 3L))
+        assertTrue(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, now), now, left))
+        // Neither has run for 36 hours: enqueue.
+        assertTrue(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, null), now, done))
+        assertEquals(null, lastHeavyRun(null, null))
+    }
+
+    @Test
+    fun chargingModeAppliesTheThermalGuard() = runTest {
+        val clock = FakeClock()
+        val engine = ScriptedEngine(clock, listOf(99))
+        runAnalysis(
+            engine,
+            AnalysisMode.CHARGING,
+            phone(charging = true, thermal = 3),
+            today,
+            OffChargerCap(MemoryDailyMs()),
+        ) { clock.now }
+        assertTrue(engine.priorities.isNotEmpty())
+        assertTrue(engine.priorities.all { it == 2 })
+    }
+
+    @Test
+    fun lastCompletedKeysArePerTrigger() {
+        assertEquals("last_completed_open", lastCompletedKey(AnalysisMode.OPEN))
+        assertEquals("last_completed_charging", lastCompletedKey(AnalysisMode.CHARGING))
     }
 
     @Test
