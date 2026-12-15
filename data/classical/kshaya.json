@@ -303,7 +303,12 @@
     {
       "dosha": "vata",
       "field": "body_signs.heaviness",
-      "reads": "kapha gaurava rising (the opposing doṣa, 18.52)",
+      "reads": "gaurava",
+      "via": {
+        "dosha": "kapha",
+        "how": "opposing_rise",
+        "note": "Heaviness is kapha's gaurava rising, the opposing doṣa's rise that Ca. Sū. 18.52 reads as vāta running low."
+      },
       "mapping": "ours"
     },
     {

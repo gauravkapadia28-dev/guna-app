@@ -42,7 +42,12 @@ def test_rule_is_18_52(data: dict[str, Any]) -> None:
 
 
 def test_every_piece_reads_a_known_function_and_is_ours(data: dict[str, Any]) -> None:
-    ids = {f["id"] for fs in data["functions"].values() for f in fs}
+    ids = {dosha: {f["id"] for f in fs} for dosha, fs in data["functions"].items()}
     for piece in data["app_pieces"]:
         assert piece["mapping"] == "ours"
-        assert piece["reads"].split()[0] in ids | {"kapha"}, piece
+        via = piece.get("via")
+        # Its own doṣa's function, or the opposing doṣa's function rising (Ca. Sū. 18.52).
+        owner = via["dosha"] if via else piece["dosha"]
+        assert piece["reads"] in ids[owner], piece
+        if via:
+            assert via["how"] == "opposing_rise" and via["dosha"] != piece["dosha"], piece

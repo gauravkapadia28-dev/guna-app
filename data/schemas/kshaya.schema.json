@@ -155,7 +155,33 @@
             "type": "string"
           },
           "reads": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "via": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dosha",
+              "how",
+              "note"
+            ],
+            "properties": {
+              "dosha": {
+                "enum": [
+                  "vata",
+                  "pitta",
+                  "kapha"
+                ]
+              },
+              "how": {
+                "const": "opposing_rise"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           },
           "mapping": {
             "const": "ours"
