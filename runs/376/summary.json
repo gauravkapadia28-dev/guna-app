@@ -64,5 +64,58 @@
   "engine/tests/test_measures.py",
   "engine/tests/test_menu.py"
  ],
- "pr": 423
+ "pr": 423,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/menu.py",
+     "problem": "Spec item 4 asked for reading.candidate_doshas to be passed as channels to candidates_for. The code instead folds the routes into the catalogue once via resolve_channels, and candidates_for is unchanged. The outcome is equivalent and reaches compensators too, and docs/menu.md explains the choice, but it departs from the spec's stated mechanism."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/state_now.py",
+     "problem": "candidate_doshas always includes vata for high and rising bands (HIGH_CHANNELS), so in the real reading path abhyanga and head_foot_oil are open in every high or rising state. The spec's acceptance test covers the case with no vata, which the live reading never produces. This matches the spec wording and #375 design, but the practical reach of the route is wider than the 'when the reading supports it' goal suggests and should be noted in review."
+    },
+    {
+     "severity": "minor",
+     "file": "data/measures.json",
+     "problem": "offered_via_channel entries carry no mapping marker. The route is ours (ADR-012 \u00a76), and hard rule 6 expects classical priors and our mappings to be distinguishable. The docs say it is ours, but the data does not record it."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/items.py",
+     "problem": "items.py was changed to validate guna_action, but the spec's Files list did not include it. The change is small and needed by the new property, so it is a scope note rather than a defect."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "All acceptance criteria and spec requirements for #376 are met, and local (4233 passed) and CI checks are green.",
+    "Hard rules 4 and 5 are preserved: offerable() and resolve_channels() enforce OFFERABLE_GATES before checking offered_via_channel, the validator rejects non-empty routes on G2/G3 measures, and resolve_channels() returns a per-reading Catalogue copy without mutating stored data or frozen offers.",
+    "Reviewer B's note on menu.py using resolve_channels() instead of modifying candidates_for() is not a defect: folding the channel route into offered_in once per reading in menu_today() achieves the exact same eligibility for anchors while also making compensators in option_sets.build_set() channel-aware without breaking existing signatures.",
+    "Reviewer B's notes on state_now.candidate_doshas (pre-existing #375 behavior), offered_via_channel lacking a mapping field (matches exact schema/data format specified in items 1-2), and items.py being updated alongside item_profile.schema.json (necessary validator alignment for spec item 5) are not defects."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria and spec requirements for #376 are met, and local (4233 passed) and CI checks are green. | Hard rules 4 and 5 are preserved: offerable() and resolve_channels() enforce OFFERABLE_GATES before checking offered_via_channel, the validator rejects non-empty routes on G2/G3 measures, and resolve_channels() returns a per-reading Catalogue copy without mutating stored data or frozen offers. | Reviewer B's note on menu.py using resolve_channels() instead of modifying candidates_for() is not a defect: folding the channel route into offered_in once per reading in menu_today() achieves the exact same eligibility for anchors while also making compensators in option_sets.build_set() channel-aware without breaking existing signatures. | Reviewer B's notes on state_now.candidate_doshas (pre-existing #375 behavior), offered_via_channel lacking a mapping field (matches exact schema"
+ },
+ "outcome": "merged",
+ "spend": 6.2359
 }

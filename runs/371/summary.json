@@ -1,0 +1,88 @@
+{
+ "issue": 371,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/Engine.kt",
+  "app/src/test/kotlin/app/guna/tracker/engine/EngineFake.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "engine/docs/state.md",
+  "engine/src/guna_engine/agni.py",
+  "app/src/main/kotlin/app/guna/tracker/ui/Layout.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt"
+ ],
+ "size": "S",
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt"
+ ],
+ "pr": 424,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+     "problem": "The spec says the agni line goes on the home screen's state card, but HomeScreen has no state card. The line is added as a TextButton in the header item, so the placement differs from the spec's wording."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+     "problem": "The dialog's 'Used' and 'Missing' lines list input kinds and signals (e.g. 'food', 'food.hunger_before') from input_report, not the individual signs named in the spec. This matches the report's granularity, but it is not the sign-level list the spec describes."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+     "problem": "The Text('Missing: ...ifEmpty { \"none\" }') line sits near the 100-character limit; check ktlint/ruff-style line length."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+     "problem": "The state.agni bridge op is not added in this diff; the change relies on #368 having shipped it. The engine JSON shape (label, signs[].known, input_report.used/missing) is assumed to match that op and should be confirmed against it."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "HomeViewModel calls state.agni via Engine, maps sama/tikshna/manda/vishama/mixed to the exact specified reading lines with '(7 days, N signs)' where N is the count of known signs, and returns null for unknown or engine errors.",
+    "HomeScreen renders the agni line as a clickable TextButton in the top header section (since HomeScreen has no separate state card) and opens an AlertDialog showing used and missing entries parsed from input_report.",
+    "The parsed fields in agniLine() (label, signs[].known, input_report.used[].kind, input_report.missing[].signal) match engine/src/guna_engine/agni.py (AgniReading.to_json() and _report()).",
+    "ViewModelTest covers all five labels, unknown returning null, and engine error returning null, and CI is green.",
+    "Reviewer B's concerns are non-blocking: placing the line in the header fits HomeScreen's existing layout, using input_report matches the spec ('from input_report'), the JSON shape matches agni.py, and line length is a style matter with CI already green."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: HomeViewModel calls state.agni via Engine, maps sama/tikshna/manda/vishama/mixed to the exact specified reading lines with '(7 days, N signs)' where N is the count of known signs, and returns null for unknown or engine errors. | HomeScreen renders the agni line as a clickable TextButton in the top header section (since HomeScreen has no separate state card) and opens an AlertDialog showing used and missing entries parsed from input_report. | The parsed fields in agniLine() (label, signs[].known, input_report.used[].kind, input_report.missing[].signal) match engine/src/guna_engine/agni.py (AgniReading.to_json() and _report()). | ViewModelTest covers all five labels, unknown returning null, and engine error returning null, and CI is green. | Reviewer B's concerns are non-blocking: placing the line in the header fits HomeScreen's existing layout, using input_report matches the spec ('from i"
+ },
+ "outcome": "merged",
+ "spend": 6.9558
+}

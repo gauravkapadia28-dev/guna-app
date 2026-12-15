@@ -1,0 +1,21 @@
+{
+ "issue": 378,
+ "outcome": "merged",
+ "pr": 425,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria and spec items are met: HomeViewModel reads guna and candidate_doshas from state.now, maps all seven guna labels to the specified strings, omits the line on unknown or engine error, and shows candidate_doshas in order only when band is high or rising. | HomeScreen displays both the guna reading line and optional candidate doshas line as clickable buttons that open an AlertDialog showing Used and Missing signals from input_report. | ViewModelTest covers all guna label mappings, unknown label handling, band filtering and ordering for candidate_doshas, input_report evidence parsing, and engine error fallback; CI is green. | Reviewer B's minor note about passing unrecognised dosha ids through in candidateDoshasText is not a defect against the spec or engine contract. | No hard rules or ADR-003 requirements are violated."
+ },
+ "escalate": [],
+ "spend": 7.0103
+}

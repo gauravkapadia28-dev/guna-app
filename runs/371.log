@@ -1,0 +1,21 @@
+{
+ "issue": 371,
+ "outcome": "merged",
+ "pr": 424,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: HomeViewModel calls state.agni via Engine, maps sama/tikshna/manda/vishama/mixed to the exact specified reading lines with '(7 days, N signs)' where N is the count of known signs, and returns null for unknown or engine errors. | HomeScreen renders the agni line as a clickable TextButton in the top header section (since HomeScreen has no separate state card) and opens an AlertDialog showing used and missing entries parsed from input_report. | The parsed fields in agniLine() (label, signs[].known, input_report.used[].kind, input_report.missing[].signal) match engine/src/guna_engine/agni.py (AgniReading.to_json() and _report()). | ViewModelTest covers all five labels, unknown returning null, and engine error returning null, and CI is green. | Reviewer B's concerns are non-blocking: placing the line in the header fits HomeScreen's existing layout, using input_report matches the spec ('from i"
+ },
+ "escalate": [],
+ "spend": 6.9558
+}

@@ -1,0 +1,20 @@
+[
+ {
+  "k": 0,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "     Expected: 1.835 \u00b1 1.8e-06\n\nengine/tests/test_gunas_methods.py:119: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_a_known_channel_shifts_its_signs_and_an_unknown_one_does_not\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 816 passed in 106.43s (0:01:46)\n"
+ },
+ {
+  "k": 1,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "      Expected: 1.835 \u00b1 1.8e-06\n\nengine/tests/test_gunas_methods.py:87: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_a_known_channel_shifts_its_signs_and_an_unknown_one_does_not\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 813 passed in 107.32s (0:01:47)\n"
+ },
+ {
+  "k": 2,
+  "role": "builder_sol",
+  "apply": "edits",
+  "checks": "ta'\nE         \nE         - data\nE         + prior\n\nengine/tests/test_gunas_methods.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_energy_shift_and_unchanged_mood[rajas-0.3]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 812 passed in 107.52s (0:01:47)\n"
+ }
+]

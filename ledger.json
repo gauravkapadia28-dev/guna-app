@@ -2826,9 +2826,171 @@
    "cost": 0.138977115,
    "in": 106232,
    "out": 29201
+  },
+  {
+   "t": "2026-12-15T05:08:00Z",
+   "tag": "#376:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00925202,
+   "in": 65804,
+   "out": 1395
+  },
+  {
+   "t": "2026-12-15T05:08:27Z",
+   "tag": "#376:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0120223,
+   "in": 93638,
+   "out": 5317
+  },
+  {
+   "t": "2026-12-15T05:08:43Z",
+   "tag": "#376:judge",
+   "role": "judge",
+   "model": "google/gemini-4-hydrogen",
+   "cost": 0.1313715,
+   "in": 75016,
+   "out": 2513
+  },
+  {
+   "t": "2026-12-15T05:09:14Z",
+   "tag": "#377:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "cost": 0.0018467,
+   "in": 6327,
+   "out": 2428
+  },
+  {
+   "t": "2026-12-15T05:13:05Z",
+   "tag": "#377:builder_pro:backup",
+   "role": "backup",
+   "model": "qwen/qwen4-max",
+   "cost": 0.1432296,
+   "in": 50301,
+   "out": 16737
+  },
+  {
+   "t": "2026-12-15T05:19:00Z",
+   "tag": "#377:builder_pro",
+   "role": "builder_pro",
+   "model": "moonshotai/kimi-k3.1-pro",
+   "cost": 0.1610896,
+   "in": 47499,
+   "out": 7457
+  },
+  {
+   "t": "2026-12-15T05:21:51Z",
+   "tag": "#377:builder_sol",
+   "role": "builder_sol",
+   "model": "openai/gpt-6.2-sol",
+   "cost": 0.1733535,
+   "in": 47018,
+   "out": 5581
+  },
+  {
+   "t": "2026-12-15T05:24:42Z",
+   "tag": "#377:builder_sol",
+   "role": "builder_sol",
+   "model": "openai/gpt-6.2-sol",
+   "cost": 0.1729235,
+   "in": 47050,
+   "out": 5530
+  },
+  {
+   "t": "2026-12-15T05:26:52Z",
+   "tag": "#371:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "cost": 0.0011628,
+   "in": 6256,
+   "out": 374
+  },
+  {
+   "t": "2026-12-15T05:28:07Z",
+   "tag": "#371:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "cost": 0.01281748,
+   "in": 18359,
+   "out": 22063
+  },
+  {
+   "t": "2026-12-15T05:32:44Z",
+   "tag": "#371:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.0026751,
+   "in": 17154,
+   "out": 204
+  },
+  {
+   "t": "2026-12-15T05:32:58Z",
+   "tag": "#371:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0043237,
+   "in": 28932,
+   "out": 2861
+  },
+  {
+   "t": "2026-12-15T05:33:11Z",
+   "tag": "#371:judge",
+   "role": "judge",
+   "model": "google/gemini-4-hydrogen",
+   "cost": 0.046467,
+   "in": 20978,
+   "out": 2000
+  },
+  {
+   "t": "2026-12-15T05:33:28Z",
+   "tag": "#378:plan",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "cost": 0.0018136,
+   "in": 6221,
+   "out": 2383
+  },
+  {
+   "t": "2026-12-15T05:34:38Z",
+   "tag": "#378:builder",
+   "role": "builder",
+   "model": "deepseek/deepseek-v4.1-flash-1214",
+   "cost": 0.0076406,
+   "in": 15834,
+   "out": 15143
+  },
+  {
+   "t": "2026-12-15T05:39:16Z",
+   "tag": "#378:reviewer_a",
+   "role": "reviewer_a",
+   "model": "z-ai/glm-5.3-flash",
+   "cost": 0.00235105,
+   "in": 14857,
+   "out": 245
+  },
+  {
+   "t": "2026-12-15T05:39:23Z",
+   "tag": "#378:reviewer_b",
+   "role": "reviewer_b",
+   "model": "anthropic/claude-haiku-5.5",
+   "cost": 0.0031974,
+   "in": 25644,
+   "out": 1266
+  },
+  {
+   "t": "2026-12-15T05:39:34Z",
+   "tag": "#378:judge",
+   "role": "judge",
+   "model": "google/gemini-4-hydrogen",
+   "cost": 0.039552,
+   "in": 18178,
+   "out": 1638
   }
  ],
- "sum_cost": 6.083224,
- "key_delta": 13.133865,
+ "sum_cost": 7.010315,
+ "key_delta": 15.449128,
  "note": "baseline rebased 14 Dec 22:2x UTC: OPENROUTER_API_KEY was replaced after a worker restart; spend carried over from the old key (3.0430 + two #340 reviewer calls)"
 }

@@ -66,3 +66,4 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
 - A fresh container needs `pip install --break-system-packages -e "engine[dev]"` before any run, or every attempt fails on missing ruff (cost $0.66 once).
 - Picks rewritten after conflict resolution: mine/370.picks c5dd751, 374 aacb974, 375 d3af615 (all merged now).
 - Spend counts sum_cost only (Gaurav, 15 Dec). key_delta keeps rising from outside use.
+- #377: all 4 builder attempts failed engine/tests/test_gunas_methods.py (wrong expected values/basis, runner stored nothing). Needs a Claude fix or a fresh build; #383-#385 may depend on it. runs/377/summary.json has the failures.

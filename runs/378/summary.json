@@ -1,0 +1,74 @@
+{
+ "issue": 378,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/Engine.kt",
+  "app/src/main/kotlin/app/guna/tracker/engine/EngineClient.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/Layout.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/Fixtures.kt",
+  "app/src/test/kotlin/app/guna/tracker/engine/EngineFake.kt",
+  "app/src/test/kotlin/app/guna/tracker/NoPromptApiTest.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt"
+ ],
+ "size": "S",
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/HomeScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt"
+ ],
+ "pr": 425,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "none"
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+     "problem": "candidateDoshasText passes unrecognised dosha ids through unchanged, so an unexpected engine value would be shown raw in the candidates line. This is untested and the spec does not cover it."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "All acceptance criteria and spec items are met: HomeViewModel reads guna and candidate_doshas from state.now, maps all seven guna labels to the specified strings, omits the line on unknown or engine error, and shows candidate_doshas in order only when band is high or rising.",
+    "HomeScreen displays both the guna reading line and optional candidate doshas line as clickable buttons that open an AlertDialog showing Used and Missing signals from input_report.",
+    "ViewModelTest covers all guna label mappings, unknown label handling, band filtering and ordering for candidate_doshas, input_report evidence parsing, and engine error fallback; CI is green.",
+    "Reviewer B's minor note about passing unrecognised dosha ids through in candidateDoshasText is not a defect against the spec or engine contract.",
+    "No hard rules or ADR-003 requirements are violated."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria and spec items are met: HomeViewModel reads guna and candidate_doshas from state.now, maps all seven guna labels to the specified strings, omits the line on unknown or engine error, and shows candidate_doshas in order only when band is high or rising. | HomeScreen displays both the guna reading line and optional candidate doshas line as clickable buttons that open an AlertDialog showing Used and Missing signals from input_report. | ViewModelTest covers all guna label mappings, unknown label handling, band filtering and ordering for candidate_doshas, input_report evidence parsing, and engine error fallback; CI is green. | Reviewer B's minor note about passing unrecognised dosha ids through in candidateDoshasText is not a defect against the spec or engine contract. | No hard rules or ADR-003 requirements are violated."
+ },
+ "outcome": "merged",
+ "spend": 7.0103
+}

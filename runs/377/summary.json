@@ -1,0 +1,61 @@
+{
+ "issue": 377,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "     Expected: 1.835 \u00b1 1.8e-06\n\nengine/tests/test_gunas_methods.py:119: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_a_known_channel_shifts_its_signs_and_an_unknown_one_does_not\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 816 passed in 106.43s (0:01:46)\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "      Expected: 1.835 \u00b1 1.8e-06\n\nengine/tests/test_gunas_methods.py:87: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_a_known_channel_shifts_its_signs_and_an_unknown_one_does_not\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 813 passed in 107.32s (0:01:47)\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_sol",
+   "apply": "edits",
+   "checks": "ta'\nE         \nE         - data\nE         + prior\n\nengine/tests/test_gunas_methods.py:58: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_energy_shift_and_unchanged_mood[rajas-0.3]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 812 passed in 107.52s (0:01:47)\n"
+  },
+  {
+   "k": 3,
+   "role": "builder_sol",
+   "apply": "edits",
+   "checks": "ved is not None\nE           assert (None is not None)\n\nengine/tests/test_gunas_methods.py:186: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_gunas_methods.py::test_runner_stores_and_scores_both_methods\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 826 passed in 109.03s (0:01:49)\n"
+  }
+ ],
+ "escalate": [
+  "checks failed twice"
+ ],
+ "files": [
+  "engine/src/guna_engine/analysis/methods/gunas.py",
+  "engine/src/guna_engine/analysis/methods/__init__.py",
+  "engine/src/guna_engine/analysis/methods/agni.py",
+  "engine/src/guna_engine/analysis/methods/base.py",
+  "engine/src/guna_engine/analysis/methods/baselines.py",
+  "engine/src/guna_engine/analysis/runner.py",
+  "engine/src/guna_engine/analysis/targets.py",
+  "engine/src/guna_engine/analysis/ledger.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/src/guna_engine/gunas.py",
+  "engine/src/guna_engine/data/mahagunas.json",
+  "engine/docs/gunas.md",
+  "engine/tests/test_gunas_methods.py",
+  "engine/tests/test_agni_method.py",
+  "engine/tests/test_runner.py",
+  "engine/tests/test_gunas.py",
+  "engine/tests/test_state_now.py",
+  "engine/tests/test_mahagunas_data.py",
+  "engine/src/guna_engine/analysis/methods/gunas.py",
+  "engine/docs/gunas.md",
+  "engine/src/guna_engine/analysis/methods/gunas.py",
+  "engine/src/guna_engine/analysis/methods/__init__.py",
+  "engine/docs/gunas.md",
+  "engine/tests/test_gunas_methods.py"
+ ],
+ "size": "M",
+ "outcome": "local checks failed after retries",
+ "spend": 6.8883
+}

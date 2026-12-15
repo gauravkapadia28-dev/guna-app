@@ -1,0 +1,27 @@
+{
+ "issue": 376,
+ "outcome": "merged",
+ "pr": 423,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": " one more item: 'abhyanga'\nE         Use -v to get more diff\n\nengine/tests/test_menu.py:239: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_menu.py::test_a_high_offers_oil_only_when_vata_is_a_candidate\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1381 passed in 126.00s (0:02:05)\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria and spec requirements for #376 are met, and local (4233 passed) and CI checks are green. | Hard rules 4 and 5 are preserved: offerable() and resolve_channels() enforce OFFERABLE_GATES before checking offered_via_channel, the validator rejects non-empty routes on G2/G3 measures, and resolve_channels() returns a per-reading Catalogue copy without mutating stored data or frozen offers. | Reviewer B's note on menu.py using resolve_channels() instead of modifying candidates_for() is not a defect: folding the channel route into offered_in once per reading in menu_today() achieves the exact same eligibility for anchors while also making compensators in option_sets.build_set() channel-aware without breaking existing signatures. | Reviewer B's notes on state_now.candidate_doshas (pre-existing #375 behavior), offered_via_channel lacking a mapping field (matches exact schema"
+ },
+ "escalate": [],
+ "spend": 6.2359
+}
