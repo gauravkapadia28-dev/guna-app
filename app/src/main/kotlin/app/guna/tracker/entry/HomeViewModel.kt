@@ -43,6 +43,14 @@ data class AgniLine(
     val missing: List<String>,
 )
 
+/** The guṇa reading line, optional candidate doṣas, and the signs behind it. */
+data class GunaLine(
+    val text: String,
+    val candidates: String?,
+    val used: List<String>,
+    val missing: List<String>,
+)
+
 sealed interface HomeState {
     data object Loading : HomeState
     data class Blocked(val message: String) : HomeState
@@ -54,6 +62,8 @@ sealed interface HomeState {
         val draftCount: Int = 0,
         /** The agni reading, or null when the engine gave none. */
         val agni: AgniLine? = null,
+        /** The guṇa reading, or null when the engine gave none. */
+        val guna: GunaLine? = null,
     ) : HomeState
 }
 
@@ -102,6 +112,18 @@ fun agniReadingText(label: String): String? = when (label) {
     else -> null
 }
 
+/** The reading line for a guṇa label; null for unknown or an unrecognised label. */
+fun gunaReadingText(label: String): String? = when (label) {
+    "rajas" -> "Mind reads as rajas (driven, wanting)"
+    "tamas" -> "Mind reads as tamas (dull, heavy)"
+    "vata" -> "Restless, with vāta body signs"
+    "kapha" -> "Slow, with kapha body signs"
+    "pitta" -> "Heat signs (pitta)"
+    "sattva" -> "Mind reads as settled"
+    "mixed" -> "Mind signs are mixed"
+    else -> null
+}
+
 private fun labels(element: JsonElement?, vararg keys: String): List<String> {
     val array = element as? JsonArray ?: return emptyList()
     return array.mapNotNull { item ->
@@ -129,6 +151,34 @@ fun agniLine(result: JsonElement): AgniLine? {
         used = used,
         missing = missing,
     )
+}
+
+private val doshaNames = mapOf("vata" to "vāta", "pitta" to "pitta", "kapha" to "kapha")
+
+private fun candidateDoshasText(element: JsonElement?): String? {
+    val names = labels(element, "dosha", "id", "name")
+        .map { doshaNames[it] ?: it }
+        .filter { it.isNotBlank() }
+    if (names.isEmpty()) return null
+    return "Could be: ${names.joinToString(", ")}"
+}
+
+/** Reads `state.now` into the guṇa reading line and candidate doṣas; null when there is none. */
+fun gunaLine(result: JsonElement): GunaLine? {
+    val obj = result as? JsonObject ?: return null
+    val guna = obj["guna"] as? JsonObject ?: return null
+    val label = guna.string("label") ?: return null
+    val text = gunaReadingText(label) ?: return null
+    val band = guna.string("band")
+    val candidates = if (band == "high" || band == "rising") {
+        candidateDoshasText(obj["candidate_doshas"])
+    } else {
+        null
+    }
+    val report = guna["input_report"] as? JsonObject
+    val used = labels(report?.get("used"), "kind", "signal", "id", "name")
+    val missing = labels(report?.get("missing"), "signal", "kind", "id", "name")
+    return GunaLine(text, candidates, used, missing)
 }
 
 class HomeViewModel(
@@ -169,17 +219,28 @@ class HomeViewModel(
         val drafts = (engine.call("store.drafts") as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
         val agni = agniLineOrNull()
+        val guna = gunaLineOrNull()
         return HomeState.Ready(
             stableTiles(kinds, entries),
             recent,
             draftCount = drafts?.size ?: 0,
             agni = agni,
+            guna = guna,
         )
     }
 
     /** The agni line, or null when the engine can't give one; a missing line is never an error. */
     private suspend fun agniLineOrNull(): AgniLine? = try {
         (engine.call("state.agni") as? EngineResult.Ok)?.let { agniLine(it.result) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    /** The guṇa line, or null when the engine can't give one; a missing line is never an error. */
+    private suspend fun gunaLineOrNull(): GunaLine? = try {
+        (engine.call("state.now") as? EngineResult.Ok)?.let { gunaLine(it.result) }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
