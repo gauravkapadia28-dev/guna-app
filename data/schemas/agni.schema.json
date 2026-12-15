@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agni.schema.json",
+  "title": "Agni: the digestive fire signs, weights and thresholds (ADR-011)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "source",
+    "states",
+    "window_days",
+    "signs",
+    "thresholds",
+    "strong",
+    "forecast_shift"
+  ],
+  "$defs": {
+    "mapping": {
+      "enum": ["classical", "ours"]
+    },
+    "stateId": {
+      "enum": ["sama", "tikshna", "manda", "vishama"]
+    },
+    "stateScores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sama", "tikshna", "manda", "vishama"],
+      "properties": {
+        "sama": {"type": "number"},
+        "tikshna": {"type": "number"},
+        "manda": {"type": "number"},
+        "vishama": {"type": "number"}
+      }
+    }
+  },
+  "properties": {
+    "version": {"const": 1},
+    "source": {"type": "string", "minLength": 1},
+    "states": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sanskrit", "english", "dosha", "source", "mapping"],
+        "properties": {
+          "id": {"$ref": "#/$defs/stateId"},
+          "sanskrit": {"type": "string", "minLength": 1},
+          "english": {"type": "string", "minLength": 1},
+          "dosha": {"enum": ["vata", "pitta", "kapha", null]},
+          "source": {"type": "string", "minLength": 1},
+          "mapping": {"$ref": "#/$defs/mapping"}
+        }
+      },
+      "allOf": [
+        {"contains": {"type": "object", "properties": {"id": {"const": "sama"}}, "required": ["id"]}},
+        {"contains": {"type": "object", "properties": {"id": {"const": "tikshna"}}, "required": ["id"]}},
+        {"contains": {"type": "object", "properties": {"id": {"const": "manda"}}, "required": ["id"]}},
+        {"contains": {"type": "object", "properties": {"id": {"const": "vishama"}}, "required": ["id"]}}
+      ]
+    },
+    "window_days": {"type": "integer", "minimum": 1},
+    "signs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "states", "weight", "min_entries", "mapping"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "states": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"$ref": "#/$defs/stateId"}
+          },
+          "weight": {"type": "number", "exclusiveMinimum": 0},
+          "min_entries": {"type": "integer", "minimum": 1},
+          "mapping": {"$ref": "#/$defs/mapping"}
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_known_signs",
+        "label_min_score",
+        "label_margin",
+        "sama_below",
+        "baseline_weight",
+        "mapping"
+      ],
+      "properties": {
+        "min_known_signs": {"type": "integer", "minimum": 1},
+        "label_min_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "label_margin": {"type": "number", "minimum": 0, "maximum": 1},
+        "sama_below": {"type": "number", "minimum": 0, "maximum": 1},
+        "baseline_weight": {"type": "number", "minimum": 0, "maximum": 1},
+        "mapping": {"$ref": "#/$defs/mapping"}
+      }
+    },
+    "strong": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sama", "tikshna", "manda", "vishama", "mapping", "source"],
+      "properties": {
+        "sama": {"type": "boolean"},
+        "tikshna": {"type": "boolean"},
+        "manda": {"type": "boolean"},
+        "vishama": {"type": "boolean"},
+        "mapping": {"$ref": "#/$defs/mapping"},
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "forecast_shift": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meal_after.heavy.next_day", "bowel.next_day", "sd_scale", "mapping"],
+      "properties": {
+        "meal_after.heavy.next_day": {"$ref": "#/$defs/stateScores"},
+        "bowel.next_day": {"$ref": "#/$defs/stateScores"},
+        "sd_scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bowel.next_day": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["vishama"],
+              "properties": {
+                "vishama": {"type": "number", "exclusiveMinimum": 0}
+              }
+            }
+          }
+        },
+        "mapping": {"$ref": "#/$defs/mapping"}
+      }
+    }
+  }
+}

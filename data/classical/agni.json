@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "source": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1.8; Caraka, Vimānasthāna 6.12",
+  "states": [
+    {"id": "sama", "sanskrit": "sama", "english": "balanced", "dosha": null, "source": "A.H. Sū. 1.8; Ca. Vi. 6.12", "mapping": "classical"},
+    {"id": "tikshna", "sanskrit": "tīkṣṇa", "english": "sharp", "dosha": "pitta", "source": "A.H. Sū. 1.8; Ca. Vi. 6.12", "mapping": "classical"},
+    {"id": "manda", "sanskrit": "manda", "english": "slow", "dosha": "kapha", "source": "A.H. Sū. 1.8; Ca. Vi. 6.12", "mapping": "classical"},
+    {"id": "vishama", "sanskrit": "viṣama", "english": "irregular", "dosha": "vata", "source": "A.H. Sū. 1.8; Ca. Vi. 6.12", "mapping": "classical"}
+  ],
+  "window_days": 7,
+  "signs": [
+    {"id": "hunger_high", "states": ["tikshna"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "hunger_low", "states": ["manda"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "hunger_swings", "states": ["vishama"], "weight": 1, "min_entries": 4, "mapping": "ours"},
+    {"id": "not_digested", "states": ["manda"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "quick_hunger", "states": ["tikshna"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "heavy_after", "states": ["manda"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "bloated_after", "states": ["vishama"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "hard_or_gas", "states": ["vishama"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "loose", "states": ["tikshna"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "appetite", "states": ["tikshna", "manda"], "weight": 1, "min_entries": 3, "mapping": "ours"},
+    {"id": "bloating", "states": ["vishama"], "weight": 1, "min_entries": 3, "mapping": "ours"}
+  ],
+  "thresholds": {"min_known_signs": 3, "label_min_score": 0.4, "label_margin": 0.15, "sama_below": 0.2, "baseline_weight": 0.5, "mapping": "ours"},
+  "strong": {"sama": true, "tikshna": true, "manda": false, "vishama": false, "mapping": "ours", "source": "Ca. Sū. 26.106 names strong digestion without naming the states"},
+  "forecast_shift": {
+    "meal_after.heavy.next_day": {"manda": 0.15, "tikshna": -0.10, "vishama": 0.05, "sama": -0.05},
+    "bowel.next_day": {"manda": 0.0, "tikshna": 0.7, "vishama": -0.3, "sama": 0.0},
+    "sd_scale": {"bowel.next_day": {"vishama": 1.3}},
+    "mapping": "ours"
+  }
+}
