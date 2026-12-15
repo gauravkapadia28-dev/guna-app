@@ -1,0 +1,39 @@
+{
+ "issue": 374,
+ "outcome": "waiting for Claude",
+ "pr": 421,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The window in _window() excludes back-filled entries but not day_span entries. The spec requires confirmed, non-retracted, non-day_span, not back-filled entries",
+  "judge": "reject: engine/src/guna_engine/gunas.py: in _window(), exclude day_span entries by adding `e.precision != \"day_span\"` to the filter condition (i.e. `if e.precision != \"day_span\" and not e.backfilled and start <= e.occurred_start < end`). | engine/tests/test_gunas.py: add test coverage (in test_window_edges_and_excluded_entries or a dedicated test) verifying that entries with `backfilled=True` and entries with `precision=\"day_span\"` inside `[at - 24h, at)` are excluded from the reading."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 5.2761
+}
+{
+ "issue": 374,
+ "outcome": "waiting for Claude",
+ "pr": 421,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The issue's label step 'Fewer than 2 known pieces \u2192 unknown' counts known pieces, but the code counts known fields (`known_fields`), so a shared field such as `",
+  "judge": "accept: All acceptance criteria, bridge wiring (`state.gunas` in `engine/src/guna_engine/bridge.py` and `engine/docs/bridge.md`), documentation (`engine/docs/gunas.md`), missing-data harness registration (`engine/tests/missing_data.py`), and tests (`engine/tests/test_gunas.py`) are implemented and verified with 4204 passing tests and green CI. | Reviewer B's major objection to counting `known_fields` instead of `len(known)` pieces in `engine/src/guna_engine/gunas.py` is rejected: counting pieces instead of fields would break two explicit acceptance criteria in the issue. With `racing=3, racing_object='about_nothing'` and no body signs, only one piece (`vata.racing`) is known while two fields (`mind.racing`, `mind.racing_object`) are logged; counting pieces would return `unknown` instead of the required `mixed` (`test_racing_about_nothing_without_body_signs_is_mixed`). Conversely, logging one sha"
+ },
+ "consult": {
+  "points": 8,
+  "accepted": 5,
+  "edits": 4,
+  "notes_for_claude": "The label prose says to count known pieces and compare the full v\u0101ta score, but applying both literally makes the racing-only acceptance case `unknown`, not `mixed`. This patch preserves the branch's documented interpretation: count distinct contributing fields and use the body-only v\u0101ta score for that label branch. Confirm that interpretation against ADR-012 before changing those semantics."
+ },
+ "escalate": [
+  "reviewers disagree"
+ ],
+ "spend": 5.587
+}

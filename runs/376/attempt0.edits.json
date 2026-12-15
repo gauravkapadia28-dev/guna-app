@@ -1,0 +1,177 @@
+[
+ {
+  "path": "data/schemas/measures.schema.json",
+  "search": "        \"offered_in\": {\"type\": \"array\", \"uniqueItems\": true, \"items\": {\"$ref\": \"#/$defs/state\"}},",
+  "replace": "        \"offered_in\": {\"type\": \"array\", \"uniqueItems\": true, \"items\": {\"$ref\": \"#/$defs/state\"}},\n        \"offered_via_channel\": {\n          \"description\": \"Optional channel route (ADR-012 \u00a76): states the measure reaches only when the reading names that body do\u1e63a among its candidate_doshas. The gate is unchanged; G2 and G3 carry none.\",\n          \"type\": \"object\",\n          \"additionalProperties\": false,\n          \"minProperties\": 1,\n          \"properties\": {\n            \"vata\": {\"type\": \"array\", \"minItems\": 1, \"uniqueItems\": true, \"items\": {\"$ref\": \"#/$defs/state\"}},\n            \"pitta\": {\"type\": \"array\", \"minItems\": 1, \"uniqueItems\": true, \"items\": {\"$ref\": \"#/$defs/state\"}},\n            \"kapha\": {\"type\": \"array\", \"minItems\": 1, \"uniqueItems\": true, \"items\": {\"$ref\": \"#/$defs/state\"}}\n          }\n        },"
+ },
+ {
+  "path": "data/schemas/measures.schema.json",
+  "search": "          \"else\": {\"properties\": {\"offered_in\": {\"maxItems\": 0}}}",
+  "replace": "          \"else\": {\n            \"properties\": {\n              \"offered_in\": {\"maxItems\": 0},\n              \"offered_via_channel\": {\"maxProperties\": 0}\n            }\n          }"
+ },
+ {
+  "path": "data/measures.json",
+  "search": "      \"note\": \"Room-temperature oil in hot weather (ours).\"\n    },",
+  "replace": "      \"note\": \"Room-temperature oil in hot weather (ours).\",\n      \"offered_via_channel\": {\n        \"vata\": [\n          \"rising\",\n          \"high\"\n        ]\n      }\n    },"
+ },
+ {
+  "path": "data/measures.json",
+  "search": "      \"when\": \"Before bed\",\n      \"sense_kind\": \"add\",\n      \"season_rules\": [\n        {\n          \"seasons\": [\n            \"sharad\"\n          ],\n          \"rule\": \"avoid\",",
+  "replace": "      \"offered_via_channel\": {\n        \"vata\": [\n          \"rising\",\n          \"high\"\n        ]\n      },\n      \"when\": \"Before bed\",\n      \"sense_kind\": \"add\",\n      \"season_rules\": [\n        {\n          \"seasons\": [\n            \"sharad\"\n          ],\n          \"rule\": \"avoid\","
+ },
+ {
+  "path": "data/measures.json",
+  "search": "        \"id\": \"sattvavajaya\",\n        \"english\": \"Steering the senses away from what agitates and toward what settles\",\n        \"sanskrit\": \"sattv\u0101vajaya\",\n        \"item_class\": \"measure\",\n        \"properties\": {},",
+  "replace": "        \"id\": \"sattvavajaya\",\n        \"english\": \"Steering the senses away from what agitates and toward what settles\",\n        \"sanskrit\": \"sattv\u0101vajaya\",\n        \"item_class\": \"measure\",\n        \"properties\": {\n          \"guna_action\": {\n            \"source\": \"Ca. S\u016b. 11.54: sattv\u0101vajaya (mahagunas.json guna_actions)\",\n            \"mapping\": \"classical\",\n            \"acts_on\": {\n              \"rajas\": \"decrease\",\n              \"tamas\": \"decrease\"\n            },\n            \"acts_on_mapping\": \"ours\"\n          }\n        },"
+ },
+ {
+  "path": "engine/src/guna_engine/data/measures.json",
+  "search": "      \"note\": \"Room-temperature oil in hot weather (ours).\"\n    },",
+  "replace": "      \"note\": \"Room-temperature oil in hot weather (ours).\",\n      \"offered_via_channel\": {\n        \"vata\": [\n          \"rising\",\n          \"high\"\n        ]\n      }\n    },"
+ },
+ {
+  "path": "engine/src/guna_engine/data/measures.json",
+  "search": "      \"when\": \"Before bed\",\n      \"sense_kind\": \"add\",\n      \"season_rules\": [\n        {\n          \"seasons\": [\n            \"sharad\"\n          ],\n          \"rule\": \"avoid\",",
+  "replace": "      \"offered_via_channel\": {\n        \"vata\": [\n          \"rising\",\n          \"high\"\n        ]\n      },\n      \"when\": \"Before bed\",\n      \"sense_kind\": \"add\",\n      \"season_rules\": [\n        {\n          \"seasons\": [\n            \"sharad\"\n          ],\n          \"rule\": \"avoid\","
+ },
+ {
+  "path": "engine/src/guna_engine/data/measures.json",
+  "search": "        \"id\": \"sattvavajaya\",\n        \"english\": \"Steering the senses away from what agitates and toward what settles\",\n        \"sanskrit\": \"sattv\u0101vajaya\",\n        \"item_class\": \"measure\",\n        \"properties\": {},",
+  "replace": "        \"id\": \"sattvavajaya\",\n        \"english\": \"Steering the senses away from what agitates and toward what settles\",\n        \"sanskrit\": \"sattv\u0101vajaya\",\n        \"item_class\": \"measure\",\n        \"properties\": {\n          \"guna_action\": {\n            \"source\": \"Ca. S\u016b. 11.54: sattv\u0101vajaya (mahagunas.json guna_actions)\",\n            \"mapping\": \"classical\",\n            \"acts_on\": {\n              \"rajas\": \"decrease\",\n              \"tamas\": \"decrease\"\n            },\n            \"acts_on_mapping\": \"ours\"\n          }\n        },"
+ },
+ {
+  "path": "data/schemas/item_profile.schema.json",
+  "search": "            \"actions\": {\n              \"type\": \"array\",\n              \"minItems\": 1,\n              \"items\": {\n                \"$ref\": \"#/$defs/push\"\n              }\n            }\n          }\n        }\n      }\n    },",
+  "replace": "            \"actions\": {\n              \"type\": \"array\",\n              \"minItems\": 1,\n              \"items\": {\n                \"$ref\": \"#/$defs/push\"\n              }\n            }\n          }\n        },\n        \"guna_action\": {\n          \"description\": \"Informational: the measure's action on the mind's gu\u1e47as, from mahagunas.json guna_actions (ADR-012 \u00a76). Nothing reads it yet.\",\n          \"allOf\": [\n            {\n              \"$ref\": \"#/$defs/provenance\"\n            }\n          ],\n          \"type\": \"object\",\n          \"required\": [\n            \"acts_on\"\n          ],\n          \"unevaluatedProperties\": false,\n          \"properties\": {\n            \"source\": true,\n            \"mapping\": true,\n            \"acts_on\": {\n              \"type\": \"object\",\n              \"minProperties\": 1,\n              \"additionalProperties\": false,\n              \"properties\": {\n                \"sattva\": {\"enum\": [\"increase\", \"decrease\"]},\n                \"rajas\": {\"enum\": [\"increase\", \"decrease\"]},\n                \"tamas\": {\"enum\": [\"increase\", \"decrease\"]}\n              }\n            },\n            \"acts_on_mapping\": {\"$ref\": \"#/$defs/mapping\"}\n          }\n        }\n      }\n    },"
+ },
+ {
+  "path": "data/schemas/item_profile.schema.json",
+  "search": "                  \"required\": [\n                    \"dosha_action\"\n                  ]\n                }\n              }\n            }\n          }\n        }\n      ]",
+  "replace": "                  \"required\": [\n                    \"dosha_action\"\n                  ]\n                }\n              }\n            }\n          }\n        },\n        {\n          \"if\": {\n            \"properties\": {\n              \"item_class\": {\n                \"const\": \"measure\"\n              }\n            }\n          },\n          \"else\": {\n            \"properties\": {\n              \"properties\": {\n                \"not\": {\n                  \"required\": [\n                    \"guna_action\"\n                  ]\n                }\n              }\n            }\n          }\n        }\n      ]"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "instance is recognised, and are never offerable.",
+  "replace": "instance is recognised, and are never offerable. A measure may also list\n``offered_via_channel``: states it reaches only when the reading names that body-do\u1e63a\nchannel (ADR-012 \u00a76). The gate is checked first and is never loosened."
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "from collections.abc import Mapping\nfrom dataclasses import dataclass",
+  "replace": "from collections.abc import Mapping, Sequence\nfrom dataclasses import dataclass, field"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "OFFERABLE_GATES = (\"G0\", \"G1\")",
+  "replace": "OFFERABLE_GATES = (\"G0\", \"G1\")\n#: The body-do\u1e63a channels a measure may be offered through (ADR-012 \u00a76).\nDOSHA_CHANNELS = (\"vata\", \"pitta\", \"kapha\")"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "MEASURE_PROPERTIES = (\"guna\", \"dosha_action\", \"prabhava\")",
+  "replace": "MEASURE_PROPERTIES = (\"guna\", \"dosha_action\", \"guna_action\", \"prabhava\")"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "    id: str\n    english: str\n    gate: str\n    offered_in: frozenset[str]\n    data: Mapping[str, Any]\n\n    @property\n    def item(self) -> Mapping[str, Any]:\n        \"\"\"The ADR-005 item record.\"\"\"\n        return self.data[\"item\"]\n\n\ndef offerable(measure: Measure, state: str) -> bool:\n    \"\"\"Whether a measure may appear on a menu in this state (G0 or G1, state listed).\"\"\"\n    if state not in STATES:\n        raise ValueError(f\"unknown state {state!r}\")\n    return measure.gate in OFFERABLE_GATES and state in measure.offered_in",
+  "replace": "    id: str\n    english: str\n    gate: str\n    offered_in: frozenset[str]\n    data: Mapping[str, Any]\n    #: States reached only through a named body-do\u1e63a channel (ADR-012 \u00a76); empty by default.\n    offered_via_channel: Mapping[str, frozenset[str]] = field(default_factory=dict)\n\n    @property\n    def item(self) -> Mapping[str, Any]:\n        \"\"\"The ADR-005 item record.\"\"\"\n        return self.data[\"item\"]\n\n\ndef offerable(\n    measure: Measure, state: str, channels: Sequence[str] | None = None\n) -> bool:\n    \"\"\"Whether a measure may appear on a menu in this state.\n\n    The gate comes first and never changes: only G0 and G1 can be offered (hard rule 5).\n    Then the state must be listed in ``offered_in``, or ``channels`` (the reading's\n    ``candidate_doshas``) must name a channel whose ``offered_via_channel`` lists the\n    state (ADR-012 \u00a76). With no channels the route is closed: an unknown reading is\n    never a licence (ADR-003).\n    \"\"\"\n    if state not in STATES:\n        raise ValueError(f\"unknown state {state!r}\")\n    if measure.gate not in OFFERABLE_GATES:\n        return False\n    if state in measure.offered_in:\n        return True\n    return any(\n        state in measure.offered_via_channel.get(channel, ()) for channel in channels or ()\n    )"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "    def offered_for(self, state: str) -> tuple[Measure, ...]:\n        \"\"\"Every measure that may be offered in this state, in file order.\"\"\"\n        return tuple(m for m in self.measures if offerable(m, state))",
+  "replace": "    def offered_for(\n        self, state: str, channels: Sequence[str] | None = None\n    ) -> tuple[Measure, ...]:\n        \"\"\"Every measure that may be offered in this state, in file order.\n\n        ``channels`` opens the channel route (ADR-012 \u00a76); the gates are unchanged.\n        \"\"\"\n        return tuple(m for m in self.measures if offerable(m, state, channels))"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "                offered_in=frozenset(e[\"offered_in\"]),\n                data=e,\n            )",
+  "replace": "                offered_in=frozenset(e[\"offered_in\"]),\n                data=e,\n                offered_via_channel={\n                    channel: frozenset(states)\n                    for channel, states in e.get(\"offered_via_channel\", {}).items()\n                },\n            )"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "    elif extra := sorted(set(properties) - set(MEASURE_PROPERTIES)):\n        problems.append(\n            f\"{where}: a measure carries only guna, dosha_action or prabhava, not {', '.join(extra)}\"\n        )",
+  "replace": "    elif extra := sorted(set(properties) - set(MEASURE_PROPERTIES)):\n        problems.append(\n            f\"{where}: a measure carries only guna, dosha_action, guna_action or prabhava, \"\n            f\"not {', '.join(extra)}\"\n        )"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "def _entry_problems(where: str, entry: Mapping[str, Any]) -> list[str]:",
+  "replace": "def _channel_problems(where: str, gate: object, via: object) -> list[str]:\n    \"\"\"Checks on the optional channel route (ADR-012 \u00a76); absent means there is no route.\"\"\"\n    if not isinstance(via, dict) or not set(via) <= set(DOSHA_CHANNELS):\n        return [f\"{where}: offered_via_channel names only vata, pitta or kapha\"]\n    problems: list[str] = []\n    for channel, states in via.items():\n        if (\n            not isinstance(states, list)\n            or not states\n            or not all(isinstance(s, str) for s in states)\n            or not set(states) <= set(STATES)\n        ):\n            problems.append(f\"{where}: offered_via_channel[{channel}] must list known states\")\n        elif len(set(states)) != len(states):\n            problems.append(f\"{where}: offered_via_channel[{channel}] repeats a state\")\n    if gate in (\"G2\", \"G3\") and via:\n        problems.append(\n            f\"{where}: a {gate} measure is never offered, so offered_via_channel stays empty\"\n        )\n    return problems\n\n\ndef _entry_problems(where: str, entry: Mapping[str, Any]) -> list[str]:"
+ },
+ {
+  "path": "engine/src/guna_engine/measures.py",
+  "search": "    if gate in (\"G2\", \"G3\") and offered:\n        problems.append(f\"{where}: a {gate} measure is never offered, so offered_in stays empty\")",
+  "replace": "    if gate in (\"G2\", \"G3\") and offered:\n        problems.append(f\"{where}: a {gate} measure is never offered, so offered_in stays empty\")\n    problems += _channel_problems(where, gate, entry.get(\"offered_via_channel\", {}))"
+ },
+ {
+  "path": "engine/src/guna_engine/items.py",
+  "search": "    \"dosha_action\": (\"measure\", \"action\", \"environment\"),\n}",
+  "replace": "    \"dosha_action\": (\"measure\", \"action\", \"environment\"),\n    \"guna_action\": (\"measure\",),\n}"
+ },
+ {
+  "path": "engine/src/guna_engine/items.py",
+  "search": "        if prop == \"prabhava\" and not _text(value.get(\"note\")):\n            problems.append(f\"{where}: prabhava needs a note naming the exception\")\n    return problems",
+  "replace": "        if prop == \"prabhava\" and not _text(value.get(\"note\")):\n            problems.append(f\"{where}: prabhava needs a note naming the exception\")\n    elif prop == \"guna_action\":\n        acts = value.get(\"acts_on\")\n        if (\n            not isinstance(acts, dict)\n            or not acts\n            or not set(acts) <= {\"sattva\", \"rajas\", \"tamas\"}\n            or not all(v in (\"increase\", \"decrease\") for v in acts.values())\n        ):\n            problems.append(\n                f\"{where}: guna_action acts_on names sattva, rajas or tamas \"\n                \"and increase or decrease\"\n            )\n        if value.get(\"acts_on_mapping\", \"ours\") not in (\"classical\", \"ours\"):\n            problems.append(f\"{where}: guna_action acts_on_mapping must be classical or ours\")\n    return problems"
+ },
+ {
+  "path": "engine/src/guna_engine/menu.py",
+  "search": "from .measures import Catalogue, Measure, load_measures",
+  "replace": "from .measures import Catalogue, Measure, load_measures, offerable"
+ },
+ {
+  "path": "engine/src/guna_engine/menu.py",
+  "search": "def _unconditional(measure: Measure) -> bool:",
+  "replace": "def eligible_measures(\n    catalogue: Catalogue, state: str | None, channels: Sequence[str] = ()\n) -> tuple[Measure, ...]:\n    \"\"\"The measures this state allows, with the channel route (ADR-012 \u00a76).\n\n    ``channels`` is the reading's ``candidate_doshas``: a v\u0101ta measure reaches a high only\n    when the reading names v\u0101ta. With no state read, only measures offered in every state\n    qualify and the route stays closed (ADR-003: unknown is not a licence). Gates never\n    change; compensators are still drawn without the route.\n    \"\"\"\n    if state is None:\n        return candidates_for(catalogue, state)\n    return tuple(m for m in catalogue.measures if offerable(m, state, channels))\n\n\ndef _unconditional(measure: Measure) -> bool:"
+ },
+ {
+  "path": "engine/src/guna_engine/menu.py",
+  "search": "    eligible = candidates_for(catalogue, state)",
+  "replace": "    eligible = eligible_measures(catalogue, state, reading.candidate_doshas)"
+ },
+ {
+  "path": "engine/docs/measures.md",
+  "search": "| `when` | An extra condition, such as hot weather or after a short night |",
+  "replace": "| `offered_via_channel` | Optional: `{vata/pitta/kapha: [states]}`. States it reaches only when the reading names that body do\u1e63a among its candidates (ADR-012 \u00a76). Absent for most measures; always empty for G2 and G3 |\n| `when` | An extra condition, such as hot weather or after a short night |"
+ },
+ {
+  "path": "engine/docs/measures.md",
+  "search": "G2 and G3 entries exist so that a self-started instance is recognised and opens the watch;\n`offerable(measure, state)` is false for them in every state.",
+  "replace": "G2 and G3 entries exist so that a self-started instance is recognised and opens the watch;\n`offerable(measure, state, channels=None)` is false for them in every state, whatever a\nchannel route says.\n\n## The channel route (ADR-012 \u00a76)\n\n`offerable` checks the gate first \u2014 only G0 and G1 can ever be offered \u2014 and then asks\nwhether `offered_in` lists the state, or one of `channels` names a body do\u1e63a whose\n`offered_via_channel` lists it. `channels` is the reading's `candidate_doshas`\n(`state_now`, #375): a high is not fixed to pitta, so `abhyanga` and `head_foot_oil` carry\n`{\"vata\": [\"rising\", \"high\"]}` and can reach a v\u0101ta-driven high, while a high without v\u0101ta\namong its candidates does not offer them. With no channels given the route is closed: an\nunknown reading is never a licence (ADR-003). `Catalogue.offered_for(state, channels)`\npasses the same argument through. Gates, season rules, cautions and the touch ceiling are\nunchanged, and a missing `offered_via_channel` means no route, not an empty one."
+ },
+ {
+  "path": "engine/docs/measures.md",
+  "search": "Items carry only `dosha_action` where a text states it (the V\u0101ta, Pitta and Kapha regimens of\nA.H. S\u016b. 13) and an `operation` where Ca. S\u016b. 22's classes clearly apply.",
+  "replace": "Items carry only `dosha_action` where a text states it (the V\u0101ta, Pitta and Kapha regimens of\nA.H. S\u016b. 13), `guna_action` where `mahagunas.json`'s `guna_actions` names the measure\n(informational, carrying that file's source; nothing reads it yet) and an `operation` where\nCa. S\u016b. 22's classes clearly apply."
+ },
+ {
+  "path": "engine/docs/menu.md",
+  "search": "1. The state comes from `state.now`. When unknown, only measures offered in all five states\n   are candidates, for anchors and compensators alike.",
+  "replace": "1. The state comes from `state.now`. When unknown, only measures offered in all five states\n   are candidates, for anchors and compensators alike. When a state is read,\n   `eligible_measures(catalogue, state, reading.candidate_doshas)` also admits the channel\n   route (ADR-012 \u00a76): a measure whose `offered_via_channel` lists the state for one of the\n   reading's candidate do\u1e63as is a candidate. So a high whose candidates include v\u0101ta can\n   offer `abhyanga` or `head_foot_oil`, and a high without v\u0101ta cannot. Gates never change,\n   the route stays closed when no state is read, and compensators are drawn without it."
+ },
+ {
+  "path": "engine/tests/test_measures.py",
+  "search": "import copy\nimport json\nfrom pathlib import Path\n\nimport pytest\n\nfrom guna_engine.measures import (\n    STATES,\n    SUPERNATURAL,\n    load_measures,\n    offerable,\n    validate_measures,\n)",
+  "replace": "import copy\nimport json\nfrom dataclasses import replace\nfrom pathlib import Path\n\nimport pytest\n\nfrom guna_engine.items import validate_item\nfrom guna_engine.measures import (\n    STATES,\n    SUPERNATURAL,\n    Catalogue,\n    load_measures,\n    offerable,\n    validate_measures,\n)"
+ },
+ {
+  "path": "engine/tests/test_measures.py",
+  "search": "def test_by_id_raises_for_an_unknown_measure(catalogue) -> None:\n    with pytest.raises(KeyError):\n        catalogue.by_id(\"crystal_healing\")",
+  "replace": "def test_by_id_raises_for_an_unknown_measure(catalogue) -> None:\n    with pytest.raises(KeyError):\n        catalogue.by_id(\"crystal_healing\")\n\n\n# --- the channel route (#376, ADR-012 \u00a76) --------------------------------------------------\n\n\ndef test_the_channel_route_lets_vata_measures_reach_highs(catalogue) -> None:\n    for measure_id in (\"abhyanga\", \"head_foot_oil\"):\n        measure = catalogue.by_id(measure_id)\n        assert measure.offered_via_channel == {\"vata\": frozenset({\"rising\", \"high\"})}\n        assert offerable(measure, \"low_depletion\")\n        for state in (\"rising\", \"high\"):\n            assert not offerable(measure, state), (measure_id, state)\n            assert offerable(measure, state, [\"vata\"]), (measure_id, state)\n            assert not offerable(measure, state, [\"pitta\"]), (measure_id, state)\n            assert not offerable(measure, state, []), (measure_id, state)\n            assert measure not in catalogue.offered_for(state)\n            assert measure in catalogue.offered_for(state, [\"vata\"])\n\n\ndef test_a_measure_without_a_channel_route_is_unchanged(catalogue) -> None:\n    measure = catalogue.by_id(\"cool_breeze\")\n    assert measure.offered_via_channel == {}\n    assert offerable(measure, \"high\") and offerable(measure, \"high\", [\"vata\"])\n    assert not offerable(measure, \"low_depletion\", [\"vata\"])\n\n\n@pytest.mark.parametrize(\"gate\", [\"G2\", \"G3\"])\ndef test_a_channel_route_never_opens_a_closed_gate(catalogue, gate: str) -> None:\n    closed = replace(\n        catalogue.by_id(\"abhyanga\"),\n        gate=gate,\n        offered_in=frozenset(),\n        offered_via_channel={\"vata\": frozenset({\"rising\", \"high\"})},\n    )\n    synthetic = Catalogue(source=\"synthetic test catalogue\", measures=(closed,))\n    for state in STATES:\n        for channels in (None, [], [\"vata\"], [\"vata\", \"pitta\", \"kapha\"]):\n            assert not offerable(closed, state, channels), (gate, state, channels)\n        assert synthetic.offered_for(state, [\"vata\"]) == ()\n\n\ndef test_sattvavajaya_carries_the_guna_action_from_mahagunas(catalogue) -> None:\n    actions = json.loads(\n        (ROOT / \"data\" / \"classical\" / \"mahagunas.json\").read_text(encoding=\"utf-8\")\n    )[\"guna_actions\"]\n    named = next(a for a in actions if a[\"id\"] == \"sattvavajaya\")\n    item = catalogue.by_id(\"sattvavajaya\").item\n    prop = item[\"properties\"][\"guna_action\"]\n    assert prop[\"acts_on\"] == named[\"acts_on\"]\n    assert prop[\"mapping\"] == named[\"mapping\"]\n    assert named[\"source\"][\"verse\"] in prop[\"source\"]\n    assert validate_item(item) == []\n\n\ndef test_a_bad_guna_action_is_refused(catalogue) -> None:\n    record = copy.deepcopy(catalogue.by_id(\"sattvavajaya\").item)\n    record[\"properties\"][\"guna_action\"][\"acts_on\"] = {\"rajas\": \"sideways\"}\n    assert any(\"guna_action\" in p for p in validate_item(record))"
+ },
+ {
+  "path": "engine/tests/test_measures.py",
+  "search": "            \"only guna, dosha_action or prabhava\",",
+  "replace": "            \"only guna, dosha_action\","
+ },
+ {
+  "path": "engine/tests/test_measures.py",
+  "search": "        (lambda d: d[\"measures\"].append(copy.deepcopy(d[\"measures\"][0])), \"duplicate id\"),",
+  "replace": "        (lambda d: d[\"measures\"].append(copy.deepcopy(d[\"measures\"][0])), \"duplicate id\"),\n        (\n            lambda d: _entry(d, \"abhyanga\").update(offered_via_channel={\"manas\": [\"high\"]}),\n            \"vata, pitta or kapha\",\n        ),\n        (\n            lambda d: _entry(d, \"abhyanga\").update(offered_via_channel={\"vata\": [\"manic\"]}),\n            \"known states\",\n        ),\n        (\n            lambda d: _entry(d, \"abhyanga\").update(offered_via_channel={\"vata\": []}),\n            \"known states\",\n        ),\n        (\n            lambda d: _entry(d, \"abhyanga\").update(offered_via_channel={\"vata\": [\"high\", \"high\"]}),\n            \"repeats a state\",\n        ),\n        (\n            lambda d: _entry(d, \"fasting\").update(offered_via_channel={\"vata\": [\"high\"]}),\n            \"never offered\",\n        ),"
+ },
+ {
+  "path": "engine/tests/test_menu.py",
+  "search": "from guna_engine.measures import STATES, load_measures",
+  "replace": "from guna_engine.measures import STATES, Catalogue, load_measures"
+ },
+ {
+  "path": "engine/tests/test_menu.py",
+  "search": "def test_purity_wording():\n    assert purity_text(\"weakened\", [\"a\", \"b\"]) == \"Weaker: a; b.\"\n    assert purity_text(\"pure\", []).startswith(\"Nothing in this set\")",
+  "replace": "def test_purity_wording():\n    assert purity_text(\"weakened\", [\"a\", \"b\"]) == \"Weaker: a; b.\"\n    assert purity_text(\"pure\", []).startswith(\"Nothing in this set\")\n\n\n# --- the channel route (#376, ADR-012 \u00a76) --------------------------------------------------\n\n\ndef force_channels(monkeypatch, state, channels):\n    def reading(view, now):\n        real = state_now(view, now)\n        return StateReading(\n            state,\n            real.band,\n            None,\n            None,\n            None,\n            None,\n            real.text,\n            real.input_report,\n            candidate_doshas=list(channels),\n        )\n\n    monkeypatch.setattr(menu, \"state_now\", reading)\n\n\ndef test_eligible_measures_uses_the_channel_route():\n    with_vata = {m.id for m in menu.eligible_measures(CATALOGUE, \"high\", [\"vata\"])}\n    with_pitta = {m.id for m in menu.eligible_measures(CATALOGUE, \"high\", [\"pitta\"])}\n    assert {\"abhyanga\", \"head_foot_oil\"} <= with_vata\n    assert not {\"abhyanga\", \"head_foot_oil\"} & with_pitta\n    assert \"slow_breathing\" in with_vata and \"slow_breathing\" in with_pitta\n\n\ndef test_eligible_measures_without_a_state_ignores_channels():\n    assert {m.id for m in menu.eligible_measures(CATALOGUE, None, [\"vata\"])} == ALL_STATES\n\n\ndef test_a_high_offers_oil_only_when_vata_is_a_candidate(monkeypatch):\n    # A synthetic one-measure catalogue makes the draw certain; a winter day suits the oils.\n    winter = datetime(2030, 1, 10, 12, 0, tzinfo=UTC)\n    oil = Catalogue(source=\"synthetic test catalogue\", measures=(CATALOGUE.by_id(\"abhyanga\"),))\n    answers = {}\n    for channels in ([\"vata\"], [\"pitta\"]):\n        force_channels(monkeypatch, \"high\", channels)\n        with closing(Store(\":memory:\", clock=lambda: winter)) as s:\n            answers[tuple(channels)] = menu_today(s, winter, seed=1, catalogue=oil)\n    assert ids(answers[(\"vata\",)]) == [\"abhyanga\"]\n    assert answers[(\"pitta\",)][\"sets\"] == []"
+ }
+]

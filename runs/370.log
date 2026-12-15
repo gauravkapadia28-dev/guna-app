@@ -1,0 +1,14 @@
+{
+ "issue": 370,
+ "outcome": "merged",
+ "pr": 420,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met and verified by unit and ledger tests in engine/tests/test_agni_method.py and engine/tests/test_runner.py, with 4060 local tests passing and CI green. | engine/src/guna_engine/analysis/methods/agni.py implements AgniMethod with stdlib-only imports, shifts mu and scales sigma from agni_data()['forecast_shift'], clips mu to [target.lo, target.hi], falls back to climatology with basis 'prior' on climatology prior or unknown/mixed readings, and merges input reports per ADR-003. | AGNI is registered in engine/src/guna_engine/analysis/methods/__init__.py and engine/docs/agni.md documents the Forecasts section with classical citations and explicit prior framing. | Reviewer B's points do not warrant rejection: CI is green (disproving any ruff line-length failure on engine/tests/test_runner.py), Gaussian targets only carry type/mu/sigma, and the docstring path refe"
+ },
+ "escalate": [],
+ "spend": 5.1396
+}

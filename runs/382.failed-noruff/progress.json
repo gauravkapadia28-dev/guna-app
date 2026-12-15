@@ -1,0 +1,20 @@
+[
+ {
+  "k": 0,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+ },
+ {
+  "k": 1,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+ },
+ {
+  "k": 2,
+  "role": "builder_sol",
+  "apply": "edits",
+  "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+ }
+]

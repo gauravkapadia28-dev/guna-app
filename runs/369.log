@@ -1,0 +1,14 @@
+{
+ "issue": 369,
+ "outcome": "merged",
+ "pr": 419,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: [major] Removing agni_estimate from UNSUPPLIED changes _kind's fallback for any other incompatibility kind whose inputs_required includes agni_estimate. Such a kind now",
+  "judge": "accept: All spec requirements and acceptance criteria for #369 are met: agni_estimate is removed from UNSUPPLIED, _digestion and _kind evaluate viruddha_digestion with mapping='ours', _attenuators sets strong_digestion from agni.strong, _input_report records agni_estimate when readable, and engine/docs/rules.md is updated. | Reviewer B's major concern about removing agni_estimate from UNSUPPLIED affecting other kinds is dropped: removing agni_estimate from UNSUPPLIED is explicitly required by Spec item 1 because the engine now supplies it, and _kind is designed to report kind_check when all required inputs of an unimplemented kind are supplied (documented in engine/docs/rules.md). | Reviewer B's minor points about _digestion's parameter list and _is_heavy's dict lookup are non-blocking: passing the already-computed reading, dishes, and catalogue from check_sittings preserves existing check signa"
+ },
+ "escalate": [],
+ "spend": 5.0954
+}

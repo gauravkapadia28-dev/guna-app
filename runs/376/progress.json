@@ -1,0 +1,8 @@
+[
+ {
+  "k": 0,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": " one more item: 'abhyanga'\nE         Use -v to get more diff\n\nengine/tests/test_menu.py:239: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_menu.py::test_a_high_offers_oil_only_when_vata_is_a_candidate\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1381 passed in 126.00s (0:02:05)\n"
+ }
+]

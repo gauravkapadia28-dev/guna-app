@@ -1,0 +1,61 @@
+{
+ "issue": 375,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n.......................................                                  [100%]\n4215 passed in 168.21s (0:02:48)\n",
+ "pr": 422,
+ "changed": [
+  "data/measures.json",
+  "data/schemas/measures.schema.json",
+  "engine/docs/bridge.md",
+  "engine/docs/state.md",
+  "engine/src/guna_engine/data/measures.json",
+  "engine/src/guna_engine/state_now.py",
+  "engine/tests/test_state_now.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/state_now.py",
+     "problem": "Spec item 2 says the state's input report merges the gu\u1e47a reading's report. The unknown-band early return does not merge it. state.md documents this as deliberate, but the spec wording is broader, so the author should confirm the intent."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/docs/bridge.md",
+     "problem": "bridge.md was changed to document the new state.now fields. This is reasonable but sits slightly outside the listed files; it is documentation of the output contract, so it is acceptable."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "engine/src/guna_engine/state_now.py implements guna and candidate_doshas as specified for high, rising, low, and other bands, keeps text unchanged, and merges guna.input_report once per signal when a state is read.",
+    "Reviewer B's note about not merging guna.input_report on the unknown-band early return is not a defect: merging it there would break the existing test_no_ratings_is_unknown assertion that report.missing contains only phase_rating, which would violate the acceptance criterion that existing state_now tests pass unchanged, and engine/docs/state.md documents this behavior.",
+    "Reviewer B's note about engine/docs/bridge.md is not a defect: updating bridge.md keeps the documented state.now return shape aligned with the implementation.",
+    "data/measures.json, engine/src/guna_engine/data/measures.json, data/schemas/measures.schema.json, engine/docs/state.md, and engine/tests/test_state_now.py cover all specification items and acceptance criteria, and all 4215 tests and CI checks pass."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: engine/src/guna_engine/state_now.py implements guna and candidate_doshas as specified for high, rising, low, and other bands, keeps text unchanged, and merges guna.input_report once per signal when a state is read. | Reviewer B's note about not merging guna.input_report on the unknown-band early return is not a defect: merging it there would break the existing test_no_ratings_is_unknown assertion that report.missing contains only phase_rating, which would violate the acceptance criterion that existing state_now tests pass unchanged, and engine/docs/state.md documents this behavior. | Reviewer B's note about engine/docs/bridge.md is not a defect: updating bridge.md keeps the documented state.now return shape aligned with the implementation. | data/measures.json, engine/src/guna_engine/data/measures.json, data/schemas/measures.schema.json, engine/docs/state.md, and engine/tests/test_state_"
+ },
+ "outcome": "merged",
+ "spend": 5.684
+}

@@ -1,0 +1,22 @@
+[
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "        if not e.backfilled and start <= e.occurred_start < end",
+  "replace": "        if e.precision != \"day_span\" and not e.backfilled and start <= e.occurred_start < end"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "from contextlib import closing\nfrom datetime import UTC, datetime, timedelta",
+  "replace": "from contextlib import closing\nfrom dataclasses import replace\nfrom datetime import UTC, datetime, timedelta"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "from guna_engine.store import Store",
+  "replace": "from guna_engine.store import Entry, Store"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "def test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:",
+  "replace": "def test_backfilled_entry_inside_window_is_ignored(store: Store) -> None:\n    store.record(\n        \"mind\",\n        {\"wanting\": 3, \"irritation\": 3},\n        AT - timedelta(hours=1),\n        \"exact\",\n        \"manual\",\n        \"UTC\",\n        backfilled=True,\n    )\n    reading = guna_reading(store, AT)\n    assert reading.label == \"unknown\"\n    assert reading.mind[\"rajas\"] is None\n    assert reading.input_report.used == []\n\n\ndef test_day_span_inside_window_is_ignored(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:\n    hours_ago = 12  # This window contains midnight UTC.\n    entry_id = log(store, \"mind\", hours_ago, wanting=3, irritation=3)\n    assert guna_reading(store, AT).label == \"rajas\"\n    original_current = Store.current\n\n    def current(self: Store, *args: Any, **kwargs: Any) -> list[Entry]:\n        # Supply a span at the read boundary without depending on kind-specific span validation.\n        return [\n            replace(e, precision=\"day_span\", occurred_end=e.occurred_start + timedelta(days=1))\n            if e.entry_id == entry_id\n            else e\n            for e in original_current(self, *args, **kwargs)\n        ]\n\n    monkeypatch.setattr(Store, \"current\", current)\n    reading = guna_reading(store, AT)\n    assert reading.label == \"unknown\"\n    assert reading.mind[\"rajas\"] is None\n    assert reading.input_report.used == []\n\n\ndef test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:"
+ }
+]

@@ -1,0 +1,69 @@
+{
+ "issue": 370,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n............................                                             [100%]\n4060 passed in 163.30s (0:02:43)\n",
+ "pr": 420,
+ "changed": [
+  "engine/docs/agni.md",
+  "engine/src/guna_engine/analysis/methods/__init__.py",
+  "engine/src/guna_engine/analysis/methods/agni.py",
+  "engine/tests/test_agni_method.py",
+  "engine/tests/test_runner.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/docs/agni.md",
+     "problem": "The spec asks that engine/docs/dlr.md or the methods doc list the new method where the others are listed. The diff only adds a Forecasts section to agni.md and does not update that list."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/analysis/methods/agni.py",
+     "problem": "The module docstring says forecast_shift ships in data/agni.json, but engine/docs/agni.md says the numbers live in data/classical/agni.json. One of the two references is wrong, and the diff does not show where forecast_shift is defined."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_runner.py",
+     "problem": "The updated comment line is about 102 characters including indentation, which may exceed the configured ruff line length of 100 if that is the limit."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/analysis/methods/agni.py",
+     "problem": "The shifted distribution is rebuilt as a dict with only type, mu and sigma. Any other keys climatology's distribution carries are silently dropped. This is harmless if climatology emits only those keys, but it is a fragile assumption."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "All acceptance criteria are met and verified by unit and ledger tests in engine/tests/test_agni_method.py and engine/tests/test_runner.py, with 4060 local tests passing and CI green.",
+    "engine/src/guna_engine/analysis/methods/agni.py implements AgniMethod with stdlib-only imports, shifts mu and scales sigma from agni_data()['forecast_shift'], clips mu to [target.lo, target.hi], falls back to climatology with basis 'prior' on climatology prior or unknown/mixed readings, and merges input reports per ADR-003.",
+    "AGNI is registered in engine/src/guna_engine/analysis/methods/__init__.py and engine/docs/agni.md documents the Forecasts section with classical citations and explicit prior framing.",
+    "Reviewer B's points do not warrant rejection: CI is green (disproving any ruff line-length failure on engine/tests/test_runner.py), Gaussian targets only carry type/mu/sigma, and the docstring path reference in agni.py and missing cross-link in an unspecified methods doc (not listed in the issue's Files section) are minor non-blocking notes."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met and verified by unit and ledger tests in engine/tests/test_agni_method.py and engine/tests/test_runner.py, with 4060 local tests passing and CI green. | engine/src/guna_engine/analysis/methods/agni.py implements AgniMethod with stdlib-only imports, shifts mu and scales sigma from agni_data()['forecast_shift'], clips mu to [target.lo, target.hi], falls back to climatology with basis 'prior' on climatology prior or unknown/mixed readings, and merges input reports per ADR-003. | AGNI is registered in engine/src/guna_engine/analysis/methods/__init__.py and engine/docs/agni.md documents the Forecasts section with classical citations and explicit prior framing. | Reviewer B's points do not warrant rejection: CI is green (disproving any ruff line-length failure on engine/tests/test_runner.py), Gaussian targets only carry type/mu/sigma, and the docstring path refe"
+ },
+ "outcome": "merged",
+ "spend": 5.1396
+}

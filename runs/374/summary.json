@@ -1,0 +1,67 @@
+{
+ "issue": 374,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree"
+ ],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n............................                                             [100%]\n4204 passed in 161.18s (0:02:41)\n",
+ "pr": 421,
+ "changed": [
+  "engine/docs/bridge.md",
+  "engine/docs/gunas.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/gunas.py",
+  "engine/tests/missing_data.py",
+  "engine/tests/test_gunas.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/gunas.py",
+     "problem": "The issue's label step 'Fewer than 2 known pieces \u2192 unknown' counts known pieces, but the code counts known fields (`known_fields`), so a shared field such as `low_signs.slow_start` or `body_signs.thermal` counts once. For example, `thermal` 3 alone gives two known pieces (pitta.heat=1, vata.cold=0) but the label is `unknown`, and the spec would score it. This changes labels without an acceptance criterion or the issue asking for it."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/gunas.py",
+     "problem": "Step 4's 'v\u0101ta \u2265 0.33' is computed from the body v\u0101ta pieces with racing excluded (`body_vata`), not the v\u0101ta channel score the issue names. This is needed to satisfy the 'about_nothing, no body signs \u2192 mixed' criterion and is documented in gunas.md, so it is noted here, not failed."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "All acceptance criteria, bridge wiring (`state.gunas` in `engine/src/guna_engine/bridge.py` and `engine/docs/bridge.md`), documentation (`engine/docs/gunas.md`), missing-data harness registration (`engine/tests/missing_data.py`), and tests (`engine/tests/test_gunas.py`) are implemented and verified with 4204 passing tests and green CI.",
+    "Reviewer B's major objection to counting `known_fields` instead of `len(known)` pieces in `engine/src/guna_engine/gunas.py` is rejected: counting pieces instead of fields would break two explicit acceptance criteria in the issue. With `racing=3, racing_object='about_nothing'` and no body signs, only one piece (`vata.racing`) is known while two fields (`mind.racing`, `mind.racing_object`) are logged; counting pieces would return `unknown` instead of the required `mixed` (`test_racing_about_nothing_without_body_signs_is_mixed`). Conversely, logging one shared field such as `low_signs.slow_start=3` produces two pieces (`tamas.slow_start`, `kapha.slow_start`); counting fields ensures one logged field returns `unknown` with basis `prior` as required (`test_shared_slow_start_counts_once_toward_the_minimum`), and this rule is explicitly documented in `engine/docs/gunas.md`.",
+    "Reviewer B's minor note about `body_vata` excluding `vata.racing` in `_label()` is also required by the `racing=3, about_nothing, no body signs -> mixed` acceptance criterion and is documented in `engine/docs/gunas.md`."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The issue's label step 'Fewer than 2 known pieces \u2192 unknown' counts known pieces, but the code counts known fields (`known_fields`), so a shared field such as `",
+  "judge": "accept: All acceptance criteria, bridge wiring (`state.gunas` in `engine/src/guna_engine/bridge.py` and `engine/docs/bridge.md`), documentation (`engine/docs/gunas.md`), missing-data harness registration (`engine/tests/missing_data.py`), and tests (`engine/tests/test_gunas.py`) are implemented and verified with 4204 passing tests and green CI. | Reviewer B's major objection to counting `known_fields` instead of `len(known)` pieces in `engine/src/guna_engine/gunas.py` is rejected: counting pieces instead of fields would break two explicit acceptance criteria in the issue. With `racing=3, racing_object='about_nothing'` and no body signs, only one piece (`vata.racing`) is known while two fields (`mind.racing`, `mind.racing_object`) are logged; counting pieces would return `unknown` instead of the required `mixed` (`test_racing_about_nothing_without_body_signs_is_mixed`). Conversely, logging one sha"
+ },
+ "spend": 5.587,
+ "consult": {
+  "points": 8,
+  "accepted": 5,
+  "edits": 4,
+  "notes_for_claude": "The label prose says to count known pieces and compare the full v\u0101ta score, but applying both literally makes the racing-only acceptance case `unknown`, not `mixed`. This patch preserves the branch's documented interpretation: count distinct contributing fields and use the body-only v\u0101ta score for that label branch. Confirm that interpretation against ADR-012 before changing those semantics."
+ },
+ "outcome": "waiting for Claude"
+}

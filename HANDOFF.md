@@ -58,3 +58,11 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
 - Backup: Qwen4-Max (`backup`) is tried once when a builder, consultant or judge call fails outright.
 - Claude's own work: start queues, read summaries and consultant notes, sign off sensitive changes, resolve pick conflicts. Keep Claude's reading short.
 - In a new session, update the Claude-Session link in build.py (commit()) and sonnet_brief.md.
+
+## State at pause (15 Dec, second session)
+- Merged this session: #382 (PR 418), #369 (419), #370 (420), #374 (421, Claude signed off: counts fields not pieces, per the judge), #375.
+- #376 was building when Gaurav asked to pause; the queue loop was stopped after it. Check runs/376/summary.json: if merged, carry on; if waiting for Claude, sign off or resume.
+- Next: `./queue.sh 376 377 371 378 383 384 385` (skip any already merged).
+- A fresh container needs `pip install --break-system-packages -e "engine[dev]"` before any run, or every attempt fails on missing ruff (cost $0.66 once).
+- Picks rewritten after conflict resolution: mine/370.picks c5dd751, 374 aacb974, 375 d3af615 (all merged now).
+- Spend counts sum_cost only (Gaurav, 15 Dec). key_delta keeps rising from outside use.

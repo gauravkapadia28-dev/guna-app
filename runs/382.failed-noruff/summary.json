@@ -1,0 +1,64 @@
+{
+ "issue": 382,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_sol",
+   "apply": "edits",
+   "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+  },
+  {
+   "k": 3,
+   "role": "builder_sol",
+   "apply": "edits",
+   "checks": "ruff check:\n/usr/local/bin/python3: No module named ruff\n"
+  }
+ ],
+ "escalate": [
+  "checks failed twice"
+ ],
+ "files": [
+  "engine/src/guna_engine/kshaya.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/kshaya.md",
+  "engine/tests/test_kshaya.py",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/two_lows.py",
+  "engine/src/guna_engine/agni.py",
+  "engine/src/guna_engine/pack.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/src/guna_engine/data/kshaya.json",
+  "engine/src/guna_engine/knowledge.py",
+  "engine/src/guna_engine/store/store.py",
+  "engine/tests/test_two_lows.py",
+  "engine/tests/test_agni.py",
+  "engine/tests/test_bridge.py",
+  "engine/tests/test_missing_data.py",
+  "engine/src/guna_engine/data/__init__.py",
+  "engine/src/guna_engine/kshaya.py",
+  "engine/docs/kshaya.md",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/kshaya.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/kshaya.md",
+  "engine/tests/test_kshaya.py",
+  "engine/tests/missing_data.py"
+ ],
+ "size": "M",
+ "outcome": "local checks failed after retries",
+ "spend": 7.2801
+}

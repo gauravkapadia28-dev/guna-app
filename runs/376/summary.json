@@ -1,0 +1,68 @@
+{
+ "issue": 376,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": " one more item: 'abhyanga'\nE         Use -v to get more diff\n\nengine/tests/test_menu.py:239: AssertionError\n=========================== short test summary info ============================\nFAILED engine/tests/test_menu.py::test_a_high_offers_oil_only_when_vata_is_a_candidate\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1381 passed in 126.00s (0:02:05)\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "data/measures.json",
+  "data/schemas/measures.schema.json",
+  "data/classical/mahagunas.json",
+  "data/schemas/item_profile.schema.json",
+  "engine/src/guna_engine/data/measures.json",
+  "engine/src/guna_engine/data/mahagunas.json",
+  "engine/src/guna_engine/measures.py",
+  "engine/src/guna_engine/menu.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/src/guna_engine/items.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/measures.md",
+  "engine/docs/menu.md",
+  "engine/tests/test_measures.py",
+  "engine/tests/test_menu.py",
+  "engine/tests/test_data_contract.py",
+  "engine/tests/test_mahagunas_data.py",
+  "engine/tests/test_bridge_measures.py",
+  "data/schemas/measures.schema.json",
+  "data/measures.json",
+  "engine/src/guna_engine/measures.py",
+  "engine/src/guna_engine/menu.py",
+  "engine/docs/measures.md",
+  "engine/docs/menu.md",
+  "data/measures.json",
+  "data/schemas/measures.schema.json",
+  "engine/src/guna_engine/measures.py",
+  "engine/src/guna_engine/menu.py",
+  "engine/docs/measures.md",
+  "engine/docs/menu.md",
+  "engine/tests/test_measures.py",
+  "engine/tests/test_menu.py"
+ ],
+ "size": "M",
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n.........................................................                [100%]\n4233 passed in 166.53s (0:02:46)\n",
+ "changed": [
+  "data/measures.json",
+  "data/schemas/item_profile.schema.json",
+  "data/schemas/measures.schema.json",
+  "engine/docs/measures.md",
+  "engine/docs/menu.md",
+  "engine/src/guna_engine/data/measures.json",
+  "engine/src/guna_engine/items.py",
+  "engine/src/guna_engine/measures.py",
+  "engine/src/guna_engine/menu.py",
+  "engine/tests/test_measures.py",
+  "engine/tests/test_menu.py"
+ ],
+ "pr": 423
+}

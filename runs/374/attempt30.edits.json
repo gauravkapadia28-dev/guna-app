@@ -1,0 +1,52 @@
+[
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "        if not e.backfilled and start <= e.occurred_start < end",
+  "replace": "        if e.precision != \"day_span\" and not e.backfilled and start <= e.occurred_start < end"
+ },
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "        _Piece(\"vata.bowel\", \"vata\", _flag(bool(bowel), dry_bowel), (\"bowel.bristol\",)),",
+  "replace": "        _Piece(\n            \"vata.bowel\", \"vata\", _flag(bool(bowel), dry_bowel), (\"bowel.bristol\", \"bowel.gas\")\n        ),"
+ },
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "        _Piece(\"pitta.bowel\", \"pitta\", _flag(bool(bristols), loose), (\"bowel.bristol\",)),",
+  "replace": "        _Piece(\"pitta.bowel\", \"pitta\", _flag(bool(bowel), loose), (\"bowel.bristol\",)),"
+ },
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "    # A field two pieces share (slow_start, thermal) counts once toward the minimum.\n    known_fields = {f for p in known for f in p.fields}",
+  "replace": "    # Count each logged field once, even when it contributes to multiple pieces.\n    known_fields = {f for p in known for f in p.fields if _logged(window, f)}"
+ },
+ {
+  "path": "engine/src/guna_engine/gunas.py",
+  "search": "    missing_fields = list(\n        dict.fromkeys(\n            f for p in pieces if p.value is None for f in p.fields if not _logged(window, f)\n        )\n    )",
+  "replace": "    # A known bowel flag does not imply that all its underlying fields were logged.\n    missing_fields = list(dict.fromkeys(f for p in pieces for f in p.fields if not _logged(window, f)))"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "from contextlib import closing\nfrom datetime import UTC, datetime, timedelta\nfrom pathlib import Path\nfrom typing import Any",
+  "replace": "from contextlib import closing\nfrom dataclasses import replace\nfrom datetime import UTC, datetime, timedelta\nfrom pathlib import Path\nfrom typing import Any\nfrom unittest.mock import Mock"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "from guna_engine.store import Store",
+  "replace": "from guna_engine.store import Entry, Store"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "def test_sleep_awakenings_from_count_or_wake_bouts(store: Store) -> None:",
+  "replace": "def test_gas_only_bowel_sets_flags_without_imputing_bristol(store: Store) -> None:\n    log(store, \"bowel\", gas=True)\n    reading = guna_reading(store, AT)\n    assert piece(reading, \"vata.bowel\")[\"value\"] == 1.0\n    assert piece(reading, \"pitta.bowel\")[\"value\"] == 0.0\n    assert piece(reading, \"pitta.bowel\")[\"known\"] is True\n    assert reading.label == \"unknown\"  # only one field was logged\n    assert reading.input_report.confidence == pytest.approx(2 / 16)\n    assert [u.signal for u in reading.input_report.used] == [\"bowel\"]\n    missing = {m.signal: m for m in reading.input_report.missing}\n    assert \"bowel.gas\" not in missing\n    assert missing[\"bowel.bristol\"].reason == \"not_logged\"\n    assert missing[\"bowel.bristol\"].unknown_hours == 0.0\n\n\ndef test_sleep_awakenings_from_count_or_wake_bouts(store: Store) -> None:"
+ },
+ {
+  "path": "engine/tests/test_gunas.py",
+  "search": "def test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:",
+  "replace": "def test_backfilled_entries_inside_window_count_for_nothing(store: Store) -> None:\n    store.record(\n        \"mind\",\n        {\"wanting\": 3, \"irritation\": 3},\n        AT - timedelta(hours=1),\n        \"exact\",\n        \"manual\",\n        \"UTC\",\n        backfilled=True,\n    )\n    reading = guna_reading(store, AT)\n    assert reading.label == \"unknown\"\n    assert reading.input_report.used == []\n\n\ndef test_day_span_entries_inside_window_count_for_nothing(store: Store) -> None:\n    entry_id = log(store, \"mind\", 12, wanting=3, irritation=3)\n    assert guna_reading(store, AT).label == \"rajas\"\n\n    def current(*args: Any, **kwargs: Any) -> list[Entry]:\n        # Inject a span at the view boundary without relying on span payload validation.\n        return [\n            replace(e, precision=\"day_span\", occurred_end=e.occurred_start + timedelta(days=1))\n            if e.entry_id == entry_id\n            else e\n            for e in store.current(*args, **kwargs)\n        ]\n\n    view = Mock(wraps=store)\n    view.current.side_effect = current\n    reading = guna_reading(view, AT)\n    assert reading.label == \"unknown\"\n    assert reading.input_report.used == []\n\n\ndef test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:"
+ },
+ {
+  "path": "engine/docs/gunas.md",
+  "search": "A score is the mean of its known pieces, or `null` with none, never 0.",
+  "replace": "The bowel flags describe qualifying observations in the window. A bowel entry can give a flag of 0 even when Bristol was not logged; the Bristol field is still reported as missing.\n\nA score is the mean of its known pieces, or `null` with none."
+ }
+]

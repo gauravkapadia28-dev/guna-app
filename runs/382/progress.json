@@ -1,0 +1,14 @@
+[
+ {
+  "k": 0,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "e.record() got multiple values for argument 'source'\n\nengine/tests/test_kshaya.py:33: TypeError\n=========================== short test summary info ============================\nFAILED engine/tests/test_kshaya.py::test_window_excludes_old_future_backfilled_draft_and_retracted\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1143 passed in 104.59s (0:01:44)\n"
+ },
+ {
+  "k": 1,
+  "role": "builder_pro",
+  "apply": "edits",
+  "checks": "              guna_engine.kinds.PayloadError: mood is required\n\nengine/src/guna_engine/kinds.py:190: PayloadError\n=========================== short test summary info ============================\nFAILED engine/tests/test_kshaya.py::test_piece_formulas_and_json_shape - guna...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1144 passed in 104.62s (0:01:44)\n"
+ }
+]

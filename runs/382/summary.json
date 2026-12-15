@@ -1,0 +1,116 @@
+{
+ "issue": 382,
+ "attempts": [
+  {
+   "k": 0,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "e.record() got multiple values for argument 'source'\n\nengine/tests/test_kshaya.py:33: TypeError\n=========================== short test summary info ============================\nFAILED engine/tests/test_kshaya.py::test_window_excludes_old_future_backfilled_draft_and_retracted\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1143 passed in 104.59s (0:01:44)\n"
+  },
+  {
+   "k": 1,
+   "role": "builder_pro",
+   "apply": "edits",
+   "checks": "              guna_engine.kinds.PayloadError: mood is required\n\nengine/src/guna_engine/kinds.py:190: PayloadError\n=========================== short test summary info ============================\nFAILED engine/tests/test_kshaya.py::test_piece_formulas_and_json_shape - guna...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1144 passed in 104.62s (0:01:44)\n"
+  },
+  {
+   "k": 2,
+   "role": "builder_sol",
+   "apply": "edits",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "files": [
+  "engine/src/guna_engine/kshaya.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/kshaya.md",
+  "engine/tests/test_kshaya.py",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/two_lows.py",
+  "engine/src/guna_engine/agni.py",
+  "engine/src/guna_engine/pack.py",
+  "engine/src/guna_engine/state_now.py",
+  "engine/src/guna_engine/data/kshaya.json",
+  "engine/tests/test_two_lows.py",
+  "engine/tests/test_kshaya_data.py",
+  "engine/tests/test_agni.py",
+  "engine/tests/test_bridge.py",
+  "engine/tests/test_missing_data.py",
+  "engine/src/guna_engine/kshaya.py",
+  "engine/docs/kshaya.md",
+  "engine/tests/missing_data.py",
+  "engine/src/guna_engine/kshaya.py",
+  "engine/src/guna_engine/bridge.py",
+  "engine/docs/bridge.md",
+  "engine/docs/kshaya.md",
+  "engine/tests/test_kshaya.py",
+  "engine/tests/missing_data.py"
+ ],
+ "size": "M",
+ "local_checks": "...\n................... [ 96%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n...........                                                              [100%]\n4043 passed in 157.27s (0:02:37)\n",
+ "changed": [
+  "engine/docs/bridge.md",
+  "engine/docs/kshaya.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/kshaya.py",
+  "engine/tests/missing_data.py",
+  "engine/tests/test_kshaya.py"
+ ],
+ "pr": 418,
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/kshaya.py",
+     "problem": "The public dataclass KshayaReading exposes the private types _Dosha and _Piece in its field annotations. Making them public, or dropping the leading underscore, would match the rest of the codebase."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/kshaya.py",
+     "problem": "A baseline-listed do\u1e63a whose signs already read low gets its basis overwritten to baseline. This matches the spec's literal wording and is tested, but the spec is ambiguous on this point, so it is worth noting in the docs."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/kshaya.py",
+     "problem": "The agni piece's missing entry is reported with kind 'agni', which is not a declared input kind. The harness folds this, so it is harmless, but the report would be cleaner if it named the underlying kind."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/kshaya.py",
+     "problem": "The _WindowView.__getattr__ delegation hides attribute typos on the wrapper. Explicitly forwarding only the methods agni needs would be safer."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "verdict": "accept",
+   "reasons": [
+    "engine/src/guna_engine/kshaya.py implements kshaya_reading(view, at) -> KshayaReading using standard library only, filtering the 7-day window via _WindowView for confirmed, non-retracted, non-backfilled, non-day_span entries and computing all 11 pieces from kshaya.json.",
+    "Labeling, baseline fallback (overriding to low with basis 'baseline' when not 'not_low', and recording pack.baseline only when baseline-only), and input_report fields (missing '<kind>.<field>' with reason 'not_logged', confidence, and data/prior basis) match the specification.",
+    "Bridge op state.kshaya is registered in engine/src/guna_engine/bridge.py, documented in engine/docs/bridge.md and engine/docs/kshaya.md, and registered in engine/tests/missing_data.py.",
+    "All acceptance criteria are covered by engine/tests/test_kshaya.py, local pytest passed (4043 passed), and CI is green.",
+    "Reviewer B's minor remarks (private dataclass names _Dosha/_Piece in KshayaReading annotations, baseline basis precedence over signs already reading low, agni.label in missing, and _WindowView.__getattr__) are style preferences or match the literal issue specification and documented contract, not defects."
+   ],
+   "required_fixes": []
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: engine/src/guna_engine/kshaya.py implements kshaya_reading(view, at) -> KshayaReading using standard library only, filtering the 7-day window via _WindowView for confirmed, non-retracted, non-backfilled, non-day_span entries and computing all 11 pieces from kshaya.json. | Labeling, baseline fallback (overriding to low with basis 'baseline' when not 'not_low', and recording pack.baseline only when baseline-only), and input_report fields (missing '<kind>.<field>' with reason 'not_logged', confidence, and data/prior basis) match the specification. | Bridge op state.kshaya is registered in engine/src/guna_engine/bridge.py, documented in engine/docs/bridge.md and engine/docs/kshaya.md, and registered in engine/tests/missing_data.py. | All acceptance criteria are covered by engine/tests/test_kshaya.py, local pytest passed (4043 passed), and CI is green. | Reviewer B's minor remarks (private da"
+ },
+ "outcome": "merged",
+ "spend": 5.0374
+}

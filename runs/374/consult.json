@@ -1,0 +1,76 @@
+{
+ "points": [
+  {
+   "source": "reviewer_a",
+   "point": "Pass; no hard-rule concerns.",
+   "verdict": "reject",
+   "reason": "The read-only bridge handler and cited prior mapping raise no actionable concern, but the pass misses `_window()`: its predicate checks `backfilled` and `occurred_start`, not `precision`, contrary to issue §1 and hard rule 4."
+  },
+  {
+   "source": "reviewer_b",
+   "point": "`_window()` does not exclude `day_span` entries.",
+   "verdict": "accept",
+   "reason": "`view.current(kind, start, end)` supplies confirmed, non-retracted entries, but `_window()` only adds `not e.backfilled` and the start-time bounds. An in-window span can therefore supply pieces."
+  },
+  {
+   "source": "reviewer_b",
+   "point": "`pitta.bowel` should be zero when a bowel entry lacks Bristol.",
+   "verdict": "reject",
+   "reason": "`_flag(bool(bristols), loose)` returns 1 for a logged Bristol of 6 or higher and 0 for a logged non-hit. The failed fixture confirms ordinary bowel records require Bristol; if a view supplies an entry without it, retaining `null` avoids treating an unobserved value as a negative under ADR-003."
+  },
+  {
+   "source": "reviewer_b",
+   "point": "Tests do not cover exclusion of back-filled or `day_span` entries.",
+   "verdict": "accept",
+   "reason": "`test_window_edges_and_excluded_entries()` creates only exact, non-back-filled records through `log()`. The separate draft and retraction test does not exercise either exclusion."
+  },
+  {
+   "source": "judge",
+   "point": "Add the explicit `day_span` check to `_window()`.",
+   "verdict": "accept",
+   "reason": "The docstring already promises non-span entries, but the comprehension lacks `e.precision != \"day_span\"`. The store's documented `current` contract does not provide that exclusion."
+  },
+  {
+   "source": "judge",
+   "point": "Add regression coverage for in-window back-filled and `day_span` inputs.",
+   "verdict": "accept",
+   "reason": "The existing edge test covers timing, and `test_draft_and_retracted_entries_count_for_nothing()` covers entry status. Neither presents an in-window back-filled record or span to the reading."
+  },
+  {
+   "source": "judge",
+   "point": "Drop the proposed change to `pitta.bowel` when Bristol is absent.",
+   "verdict": "reject",
+   "reason": "There is no scoring defect to fix here. The judge's rationale matches `_flag(bool(bristols), loose)`: absent Bristol stays unknown, and a valid bowel record with a logged non-hit scores zero."
+  },
+  {
+   "source": "pytest (previous edits)",
+   "point": "The gas-only bowel fixture fails with `PayloadError: bristol is required`.",
+   "verdict": "accept",
+   "reason": "The traceback reaches required-field validation in `kinds.py` before `guna_reading()` runs. The failing test is absent from the restored files; this replacement does not reintroduce it or change the bowel schema."
+  }
+ ],
+ "edits": [
+  {
+   "path": "engine/src/guna_engine/gunas.py",
+   "search": "        if not e.backfilled and start <= e.occurred_start < end",
+   "replace": "        if e.precision != \"day_span\" and not e.backfilled and start <= e.occurred_start < end"
+  },
+  {
+   "path": "engine/tests/test_gunas.py",
+   "search": "from contextlib import closing\nfrom datetime import UTC, datetime, timedelta",
+   "replace": "from contextlib import closing\nfrom dataclasses import replace\nfrom datetime import UTC, datetime, timedelta"
+  },
+  {
+   "path": "engine/tests/test_gunas.py",
+   "search": "from guna_engine.store import Store",
+   "replace": "from guna_engine.store import Entry, Store"
+  },
+  {
+   "path": "engine/tests/test_gunas.py",
+   "search": "def test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:",
+   "replace": "def test_backfilled_entry_inside_window_is_ignored(store: Store) -> None:\n    store.record(\n        \"mind\",\n        {\"wanting\": 3, \"irritation\": 3},\n        AT - timedelta(hours=1),\n        \"exact\",\n        \"manual\",\n        \"UTC\",\n        backfilled=True,\n    )\n    reading = guna_reading(store, AT)\n    assert reading.label == \"unknown\"\n    assert reading.mind[\"rajas\"] is None\n    assert reading.input_report.used == []\n\n\ndef test_day_span_inside_window_is_ignored(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:\n    hours_ago = 12  # This window contains midnight UTC.\n    entry_id = log(store, \"mind\", hours_ago, wanting=3, irritation=3)\n    assert guna_reading(store, AT).label == \"rajas\"\n    original_current = Store.current\n\n    def current(self: Store, *args: Any, **kwargs: Any) -> list[Entry]:\n        # Supply a span at the read boundary without depending on kind-specific span validation.\n        return [\n            replace(e, precision=\"day_span\", occurred_end=e.occurred_start + timedelta(days=1))\n            if e.entry_id == entry_id\n            else e\n            for e in original_current(self, *args, **kwargs)\n        ]\n\n    monkeypatch.setattr(Store, \"current\", current)\n    reading = guna_reading(store, AT)\n    assert reading.label == \"unknown\"\n    assert reading.mind[\"rajas\"] is None\n    assert reading.input_report.used == []\n\n\ndef test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:"
+  }
+ ],
+ "summary": "The guṇa reading now excludes `day_span` entries as well as back-filled entries. The tests exercise both exclusions inside the 24-hour window: the back-filled case uses a real store record, and the span case supplies an entry at the read boundary so it tests the engine filter rather than store validation. Bowel scoring is unchanged, and the invalid gas-only fixture from the previous attempt is not reintroduced. The revised tests were not run here.",
+ "notes_for_claude": "The label prose says to count known pieces and compare the full vāta score, but applying both literally makes the racing-only acceptance case `unknown`, not `mixed`. This patch preserves the branch's documented interpretation: count distinct contributing fields and use the body-only vāta score for that label branch. Confirm that interpretation against ADR-012 before changing those semantics."
+}
