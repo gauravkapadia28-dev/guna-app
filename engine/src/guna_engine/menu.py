@@ -22,7 +22,7 @@ from typing import Any
 
 from .analysis.targets import local_zone, origin_day
 from .coverage import InputReport, MissingInput, UsedInput
-from .measures import Catalogue, Measure, load_measures
+from .measures import Catalogue, Measure, load_measures, resolve_channels
 from .option_sets import OptionSet, build_set, candidates_for, offer
 from .rules import load_rules
 from .seasons import season_on
@@ -157,6 +157,10 @@ def menu_today(
 
     reading = state_now(store, now)
     state = reading.state
+    # The channel route (ADR-012 §6, #376): a high the reading rests on vāta can be met by
+    # the Vāta regimen. Folded into offered_in for this reading only, so eligibility is the
+    # same for anchors and compensators; gates never change and nothing is written back.
+    catalogue = resolve_channels(catalogue, state, reading.candidate_doshas)
     preference = source_preference(store)
     held_out = _held_out(store)
     season_day = season_on(store, day)

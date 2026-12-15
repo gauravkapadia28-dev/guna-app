@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from guna_engine import bridge, menu
 from guna_engine.analysis.pairs import _state_at
 from guna_engine.bridge import handle
-from guna_engine.measures import STATES, load_measures
+from guna_engine.measures import STATES, Catalogue, load_measures
 from guna_engine.menu import menu_today, purity_text
 from guna_engine.option_sets import build_set
 from guna_engine.state_now import StateReading, state_now
@@ -31,6 +32,26 @@ def force_state(monkeypatch, state):
     def reading(view, now):
         real = state_now(view, now)
         return StateReading(state, real.band, None, None, None, None, real.text, real.input_report)
+
+    monkeypatch.setattr(menu, "state_now", reading)
+
+
+def force_channels(monkeypatch, state, channels):
+    """A reading of ``state`` resting on these candidate doṣas (#375, #376)."""
+
+    def reading(view, now):
+        real = state_now(view, now)
+        return StateReading(
+            state,
+            real.band,
+            None,
+            None,
+            None,
+            None,
+            real.text,
+            real.input_report,
+            candidate_doshas=list(channels),
+        )
 
     monkeypatch.setattr(menu, "state_now", reading)
 
@@ -211,3 +232,45 @@ def test_the_bridge_op(tmp_path):
         bridge._engine.store.close()
         bridge._engine.store = None
         bridge._engine.path = None
+
+
+# --- The channel route (#376, ADR-012 §6) --------------------------------------------------
+
+
+def test_a_high_offers_oil_only_when_vata_is_a_candidate(monkeypatch):
+    # A synthetic one-measure catalogue makes the draw certain; winter suits the oils.
+    winter = datetime(2030, 1, 10, 12, 0, tzinfo=UTC)
+    oil = Catalogue(source="synthetic test catalogue", measures=(CATALOGUE.by_id("abhyanga"),))
+    answers = {}
+    for channel in ("vata", "pitta"):
+        force_channels(monkeypatch, "high", [channel])
+        with closing(Store(":memory:", clock=lambda: winter)) as s:
+            answers[channel] = menu_today(s, winter, seed=1, catalogue=oil)
+    assert ids(answers["vata"]) == ["abhyanga"]
+    assert answers["vata"]["state"]["candidate_doshas"] == ["vata"]
+    assert answers["pitta"]["sets"] == []
+    assert answers["pitta"]["state"]["candidate_doshas"] == ["pitta"]
+
+
+def test_a_high_with_no_candidate_doshas_offers_no_oil(monkeypatch):
+    winter = datetime(2030, 1, 10, 12, 0, tzinfo=UTC)
+    oil = Catalogue(source="synthetic test catalogue", measures=(CATALOGUE.by_id("abhyanga"),))
+    force_channels(monkeypatch, "high", [])
+    with closing(Store(":memory:", clock=lambda: winter)) as s:
+        assert menu_today(s, winter, seed=1, catalogue=oil)["sets"] == []
+
+
+@pytest.mark.parametrize("gate", ["G2", "G3"])
+def test_a_gated_measure_with_a_channel_route_never_reaches_a_menu(monkeypatch, gate):
+    winter = datetime(2030, 1, 10, 12, 0, tzinfo=UTC)
+    gated = replace(
+        CATALOGUE.by_id("abhyanga"),
+        gate=gate,
+        offered_in=frozenset(),
+        offered_via_channel={"vata": frozenset({"rising", "high"})},
+    )
+    force_channels(monkeypatch, "high", ["vata"])
+    with closing(Store(":memory:", clock=lambda: winter)) as s:
+        answer = menu_today(s, winter, seed=1, catalogue=Catalogue("synthetic", (gated,)))
+        assert answer["sets"] == []
+        assert s.offered_sets() == []
