@@ -66,8 +66,8 @@ def run(store: Store, clock: Clock, budget_ms: int = 60_000, **kw) -> runner.Run
 def test_an_empty_store_gives_zero_counts_and_records_the_run(store, clock):
     report = run(store, clock)
     assert report.done["scored"] == 0 and report.done["recomputed"] == 0
-    # The ledger variants, dlr, kalman_level and bocpd start in shadow, so each needs backtests.
-    shadows = len(LEDGER_METHODS) + 3  # and dlr, kalman_level and bocpd
+    # The ledger variants, dlr, kalman_level, bocpd and agni start in shadow, so each needs backtests.
+    shadows = len(LEDGER_METHODS) + 4  # and dlr, kalman_level, bocpd, agni
     assert report.backlog == {
         "recompute": 0,
         "forecasts_due": 0,
