@@ -1,6 +1,6 @@
-#338: App: "Earlier times like this" screen
+#368: Engine: agni_estimate from logged signs (agni.py, state.agni)
 
-Sonnet sub-agent; written on claude/sonnet-338 on top of #337, reviewed by Claude (Opus): read-only screen, unknown shown as 'unknown', no advice words (tested); Opus limited the button to measures that were done, per the spec.
+Sonnet sub-agent; written on claude/sonnet-368, reviewed by Claude (Opus): four states from logged signs only as specified; window takes confirmed, live, non-back-filled entries (day spans already left out by current()); fewer than the minimum signs reads as unknown with missing inputs named; baseline from the personal pack adds half-weight evidence only to states with a known sign and never makes a sign known; bridge op state.agni with tests.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH

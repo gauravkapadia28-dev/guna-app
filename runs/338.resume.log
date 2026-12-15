@@ -1,0 +1,24 @@
+{
+ "issue": 338,
+ "outcome": "merged",
+ "pr": 407,
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "error": "builder_pro call failed: HTTP 429: b'{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"deepseek/deepseek-v4-pro is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"p"
+  },
+  {
+   "ci_fix": 2,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: Implements ADR-010 section 3 read-only 'Earlier times like this' view for substance, food, measure_log (done) and exercise entries, with the current exposure top card, three amount-based groups, row details and unknown rendering as required. | ViewModel tests with EngineFake cover engine call arguments, grouping and row order, empty group skipping, no-earlier state, unknown values never blank or zero, level comparison, effect checks, follow-up signs/sleep, errors and waiting for startup. | A test asserts the generated screen text and error/loading text contain no occurrence of 'should', 'try' or 'recommend', satisfying the no-advice acceptance criterion and hard rule 5. | New code uses the existing Engine interface for local data only; no networking, permissions, analytics, cloud or data-leaving code was added, and no personal data examples are introduced. | CI is green and both provided"
+ },
+ "escalate": [],
+ "spend": 3.4478
+}

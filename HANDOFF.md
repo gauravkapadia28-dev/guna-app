@@ -41,3 +41,11 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
   - #322: "End earlier" before a span's start gives a misleading message; fix it in a small follow-up.
   - Remind Gaurav at the end to make the repo private again; it is temporarily public.
 - When everything is merged: ask Gaurav for the review spec and run the review with what is left of the $10.
+
+## State at pause (15 Dec, ~02:45 UTC)
+- Merged: batch 1 (#333–#344) and batch 2 #365, #366, #367, #372, #373, #380, #381.
+- #368: PR 417, Opus fixed the panel points (commit f4533f0); merge on green CI (`python3 build.py merge 368`) if not yet merged.
+- Adopted, waiting for the queue, in order: #369, #370 (stacked on #368), #374, #375 (stacked on #374). Run `./queue.sh 369 370 374 375`; the picks carry only each issue's own commit. Expect pick conflicts in engine/tests/missing_data.py and bridge.py/bridge.md (#368 and #374 both add a reading); keep both sides.
+- Next: Sonnet for #382 (after 368, 373, 380, 381), #376 and #377 (after 375); builder for #371 (after 368) and #378 (after 375); then #383, #384, #385.
+- Follow-ups to open: the instants that `to_json` writes (two_lows, agni, gunas) end in +00:00, not the bridge's Z. #322 "End earlier" before a span's start gives a misleading message.
+- Spend: $5.79 by key_delta (sum_cost $3.69); outside use of the key inflates key_delta.
