@@ -684,6 +684,49 @@
           "name": "crying_release",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "racing",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "How fast your mind is running. 0 is calm."
+        },
+        {
+          "name": "racing_object",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "about_something",
+            "about_nothing",
+            "unsure"
+          ],
+          "help": "Is it running at something (wanting, comparing, irritated by someone) or at nothing in particular?"
+        },
+        {
+          "name": "wanting",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Wanting more, comparing, restless pursuit."
+        },
+        {
+          "name": "irritation",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Irritated or angry at something."
+        },
+        {
+          "name": "inertia",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Can't get going; dull or unwilling."
         }
       ]
     },
