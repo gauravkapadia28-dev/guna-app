@@ -37,6 +37,9 @@ private const val KEY_MODE = "mode"
 private const val PREFERENCES = "analysis"
 private const val KEY_LAST_REPORT = "last_report"
 
+private fun triggerKey(mode: AnalysisMode, field: String): String =
+    "trigger_${mode.name.lowercase()}_$field"
+
 /** Off-charger milliseconds for one day at a time, in app preferences. */
 class PreferenceDailyMs(context: Context) : DailyMs {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -53,6 +56,22 @@ class PreferenceDailyMs(context: Context) : DailyMs {
 fun lastAnalysisReport(context: Context): String? =
     context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(KEY_LAST_REPORT, null)
 
+/** Each trigger's last run, budget and reason, for the debug screen. Missing values stay null. */
+fun lastTriggerRuns(context: Context): List<TriggerRun> {
+    val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    return AnalysisMode.entries.map { mode ->
+        val atKey = triggerKey(mode, "at")
+        val budgetKey = triggerKey(mode, "budget")
+        val reasonKey = triggerKey(mode, "reason")
+        TriggerRun(
+            mode = mode,
+            lastRunMs = if (preferences.contains(atKey)) preferences.getLong(atKey, 0L) else null,
+            budgetMs = if (preferences.contains(budgetKey)) preferences.getLong(budgetKey, 0L) else null,
+            reason = preferences.getString(reasonKey, null),
+        )
+    }
+}
+
 /**
  * Runs the analysis queue within one trigger's budget. Silent: no notification, no foreground
  * service, nothing asked of him (hard rule 3; ADR-004 section 5).
@@ -65,10 +84,11 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
         val mode = inputData.getString(KEY_MODE)
             ?.let { name -> AnalysisMode.entries.firstOrNull { it.name == name } }
             ?: AnalysisMode.PERIODIC
+        val conditions = phoneConditions(applicationContext)
         val result = runAnalysis(
             app.engine,
             mode,
-            conditions = phoneConditions(applicationContext),
+            conditions = conditions,
             today = LocalDate.now(),
             cap = OffChargerCap(PreferenceDailyMs(applicationContext)),
             elapsedMs = SystemClock::elapsedRealtime,
@@ -80,6 +100,12 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
             editor.putLong(lastCompletedKey(mode), now)
         }
         result.lastJson?.let { json -> editor.putString(KEY_LAST_REPORT, json) }
+        // A failed attempt keeps the last good run on the debug screen; the next trigger retries.
+        if (result.error == null) {
+            editor.putLong(triggerKey(mode, "at"), now)
+            editor.putLong(triggerKey(mode, "budget"), result.budgetMs)
+            editor.putString(triggerKey(mode, "reason"), result.reason ?: "unknown")
+        }
         editor.apply()
         fun completed(of: AnalysisMode): Long? {
             val key = lastCompletedKey(of)

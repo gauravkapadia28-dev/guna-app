@@ -203,6 +203,26 @@ class AnalysisLoopTest {
     }
 
     @Test
+    fun theGrantedOffChargerBudgetIsReportedAfterTheCap() = runTest {
+        suspend fun grant(usedToday: Long): LoopResult {
+            val clock = FakeClock()
+            val store = MemoryDailyMs().apply { days[today] = usedToday }
+            // 85%, screen off: a 180 s allowance; PERIODIC has 30 s in all.
+            return runAnalysis(ScriptedEngine(clock, listOf(99)), AnalysisMode.PERIODIC,
+                phone(battery = 85), today, OffChargerCap(store)) { clock.now }
+        }
+        val open = grant(0)  // the trigger's own total is the limit
+        assertEquals(30_000L, open.budgetMs)
+        assertTrue(open.reason!!.endsWith(": 29 s"))
+        val capped = grant(170_000)  // 10 s left of today's allowance
+        assertEquals(10_500L, capped.budgetMs)
+        assertTrue(capped.reason!!.endsWith(": 10 s"))
+        val spent = grant(180_000)  // nothing left: priorities 1-2 only
+        assertEquals(500L, spent.budgetMs)
+        assertTrue(spent.reason!!.endsWith(": 0 s"))
+    }
+
+    @Test
     fun noPriorityThreeAndFourWhenTheBatteryIsLow() = runTest {
         val clock = FakeClock()
         val engine = ScriptedEngine(clock, listOf(99))

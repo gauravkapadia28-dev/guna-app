@@ -2,7 +2,10 @@ package app.guna.tracker.debug
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.guna.tracker.analysis.TriggerRun
+import app.guna.tracker.analysis.backlogByPriorityLine
 import app.guna.tracker.analysis.backlogLine
+import app.guna.tracker.analysis.triggerLine
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineInfo
 import app.guna.tracker.engine.EngineResult
@@ -36,6 +39,10 @@ sealed interface DebugState {
         val entriesError: String? = null,
         /** The analysis backlog from the last background run (ADR-004 section 5). */
         val analysis: String? = null,
+        /** The backlog by priority from the last report, or unknown. */
+        val backlogByPriority: String? = null,
+        /** One line per trigger: last run, budget and reason. */
+        val triggers: List<String> = emptyList(),
     ) : DebugState
 }
 
@@ -43,6 +50,8 @@ class DebugViewModel(
     private val engine: Engine,
     private val lastAnalysis: () -> String? = { null },
     private val crashLog: CrashLog? = null,
+    private val triggerRuns: () -> List<TriggerRun> = { emptyList() },
+    private val now: () -> Long = { System.currentTimeMillis() },
     private val startup: suspend () -> StartupState,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<DebugState>(DebugState.Loading)
@@ -72,16 +81,42 @@ class DebugViewModel(
             is StartupState.Failed -> return DebugState.Blocked(started.message)
             is StartupState.Ready -> started.info
         }
-        val analysis = lastAnalysis()?.let { backlogLine(it) ?: "Last analysis report unreadable" }
+        val report = lastAnalysis()
+        val analysis = report?.let { backlogLine(it) ?: "Last analysis report unreadable" }
+        val byPriority = report?.let {
+            backlogByPriorityLine(it) ?: "Backlog by priority unreadable"
+        }
+        val current = now()
+        val triggers = triggerRuns().map { triggerLine(it, current) }
         return when (val answer = engine.call("store.current")) {
             is EngineResult.Err ->
-                DebugState.Ready(info, emptyList(), "${answer.code}: ${answer.message}", analysis)
+                DebugState.Ready(
+                    info,
+                    emptyList(),
+                    "${answer.code}: ${answer.message}",
+                    analysis,
+                    byPriority,
+                    triggers,
+                )
             is EngineResult.Ok -> {
                 val rows = latestEntries(answer.result)
                 if (rows == null) {
-                    DebugState.Ready(info, emptyList(), "store.current gave no entry list", analysis)
+                    DebugState.Ready(
+                        info,
+                        emptyList(),
+                        "store.current gave no entry list",
+                        analysis,
+                        byPriority,
+                        triggers,
+                    )
                 } else {
-                    DebugState.Ready(info, rows, analysis = analysis)
+                    DebugState.Ready(
+                        info,
+                        rows,
+                        analysis = analysis,
+                        backlogByPriority = byPriority,
+                        triggers = triggers,
+                    )
                 }
             }
         }
