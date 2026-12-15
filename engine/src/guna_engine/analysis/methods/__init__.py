@@ -6,6 +6,7 @@ from .baselines import CLIMATOLOGY, PERSISTENCE
 from .bocpd import BOCPD
 from .dlr import DLR
 from .effect import EFFECT_METHODS
+from .gunas import GUNAS, HIGH_PITTA
 from .kalman import KALMAN
 from .ledger import LEDGER_METHODS
 
@@ -15,6 +16,8 @@ register_method(KALMAN)
 register_method(DLR)
 register_method(BOCPD)
 register_method(AGNI)
+register_method(GUNAS)
+register_method(HIGH_PITTA)
 for _method in (*LEDGER_METHODS, *EFFECT_METHODS):
     register_method(_method)
 
@@ -23,6 +26,8 @@ __all__ = [
     "BOCPD",
     "CLIMATOLOGY",
     "DLR",
+    "GUNAS",
+    "HIGH_PITTA",
     "KALMAN",
     "PERSISTENCE",
     "Forecast",
