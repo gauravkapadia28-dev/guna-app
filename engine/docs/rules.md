@@ -51,7 +51,8 @@ check `unknown`, never `clear`.
 | `food.freshness`, `cooking_quality` | New food entry fields | No |
 | `meal_sequence` | Order of items within and across food entries of a sitting | Partly |
 | `local_humidity`, `local_temperature` | Measured or entered weather | No |
-| `agni_estimate`, `state_estimate` | State estimation (stage 3) | No |
+| `agni_estimate` | Agni estimate from logged signs (#368) | Yes |
+| `state_estimate` | State estimation (stage 3) | No |
 | `eating_history` | Past food entries | Yes |
 | `bowel_history`, `bowel_log` | Bowel entries | Yes |
 | `exercise_log`, `sleep_log` | Exercise and sleep entries | Yes |
@@ -64,7 +65,9 @@ removes it. The analysis run (`analysis.run`) calls it when a food entry changed
 last run, and otherwise once a local day, which picks up dish changes. Its report counts the
 versions appended as `sittings`.
 
-Attenuators are context and never change a verdict. Two can be read today: `small_quantity`
+Attenuators are context and never change a verdict. Three can be read today:
+`strong_digestion` (the agni estimate's `strong` flag at the sitting's start: `present` when
+true, `absent` when false, `unknown` when the estimate is unknown or mixed), `small_quantity`
 (every entry's portion is small) and `habituation` (Ca. Sū. 26.106). Habituation is
 `present` when every item of some conflicting pair is an established habit at the sitting's
 start (`guna_engine.habituation`), `absent` when every conflicting item's habit is known and
@@ -90,6 +93,13 @@ Choices that are ours:
 - **`viruddha_order`** reads hunger and digestion from the sitting's first entry, and is
   never `clear`, because urination is not logged.
 - **`viruddha_rules`** is a conflict when he ate outside with people.
+- **`viruddha_digestion`** (reading is ours) compares the sitting with
+  `agni_estimate(view, first entry's start)`. The meal is heavy when any entry's portion is
+  `large` or `overfull`, or an eaten catalogue item (dish ingredients included) has
+  `heavy` on the `heavy_light` axis of its guna profile. `conflict`: heavy and agni is
+  `manda` or `vishama`. `clear`: agni is `sama`, `tikshna`, `manda` or `vishama`, no
+  conflict, every entry has a portion and every item resolved. Otherwise `unknown`, listing
+  `agni_estimate` (label unknown or mixed), `food.portion` and/or `item_properties`.
 - A kind with every input but no check yet reports `kind_check` as missing.
 
 ## What the rules don't cover

@@ -332,3 +332,99 @@ def test_a_tag_picked_for_the_whole_entry_names_no_food(store):
     label, result = habituation_of(store)
     assert row(result, "pairs", "pair_fish_milk")["verdict"] == "conflict"
     assert label == "unknown"
+
+
+def prior(store, kind, payload, days_ago):
+    at = T0 - timedelta(days=days_ago)
+    return store.record(kind, payload, (at, at), "exact", "manual", "UTC")
+
+
+def seed_agni(store, label):
+    """Prior entries that read as ``manda`` or ``tikshna`` (the signs of test_agni.py)."""
+    hungers, extra = {"manda": ([0, 1, 0, 1, 0], "yes"), "tikshna": ([3, 3, 2, 3, 3], "yes")}[label]
+    for number, hunger in enumerate(hungers):
+        fields = {"items": ["Dish 9"], "portion": "usual", "hunger_before": hunger}
+        if label == "manda":
+            fields["previous_digested"] = "not_yet" if number < 3 else extra
+        else:
+            fields["since_last_meal"] = "1h_to_3h"
+        prior(store, "food", fields, 1 + number * 0.1)
+    if label == "manda":
+        meal = prior(store, "food", {"items": ["Dish 9"], "portion": "usual"}, 3).entry_id
+        for number in range(3):
+            prior(store, "food_after", {"meal": meal, "effects": ["heavy"]}, 0.5 + number * 0.1)
+    else:
+        for number in range(3):
+            prior(store, "bowel", {"bristol": 6}, 0.5 + number * 0.1)
+
+
+def sitting_at_t0(store):
+    found = check_sittings(store, start=T0)
+    assert len(found) == 1
+    return found[0][1]
+
+
+def test_large_meal_with_manda_agni_is_a_conflict_and_not_strong(store):
+    seed_agni(store, "manda")
+    eat(store, 0, ["Dish 1"], portion="large")
+    result = sitting_at_t0(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"], kind["mapping"]) == ("conflict", [], "ours")
+    assert "strong_digestion" in result["attenuators"]["absent"]
+
+
+def test_light_usual_meal_with_tikshna_agni_is_clear_and_strong(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Barley"], portion="usual")
+    result = sitting_at_t0(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("clear", [])
+    assert "strong_digestion" in result["attenuators"]["present"]
+    report = check_sittings(store, start=T0)[0][2]
+    assert "agni_estimate" in [u["signal"] for u in report["used"]]
+
+
+def test_heavy_catalogue_item_with_manda_agni_is_a_conflict(store):
+    seed_agni(store, "manda")
+    eat(store, 0, ["Cow's milk"], portion="usual")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert kind["verdict"] == "conflict"
+
+
+def test_heavy_meal_with_strong_agni_is_not_a_conflict(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Cow's milk"], portion="large")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert kind["verdict"] == "clear"
+
+
+def test_too_few_signs_is_unknown_never_clear(store):
+    eat(store, 0, ["Barley"], portion="usual")
+    result = only(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("unknown", ["agni_estimate"])
+    assert "strong_digestion" in result["attenuators"]["unknown"]
+    report = check_sittings(store)[0][2]
+    assert "agni_estimate" in [m["signal"] for m in report["missing"]]
+    assert "agni_estimate" not in [u["signal"] for u in report["used"]]
+
+
+def test_unresolved_item_or_missing_portion_is_unknown_with_what_is_missing(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Dish 1"], portion="usual")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("unknown", ["item_properties"])
+
+
+def test_missing_portion_leaves_digestion_unknown():
+    from guna_engine.incompatibility import _digestion
+
+    reading = SimpleNamespace(label="sama")
+    sitting = [SimpleNamespace(payload={"items": []})]
+    assert _digestion(sitting, reading, [], []) == ("unknown", ["food.portion"])
+
+
+def test_strong_digestion_attenuator_reads_the_flag():
+    sitting = [SimpleNamespace(payload={"portion": "usual"})]
+    for strong, label in ((True, "present"), (False, "absent"), (None, "unknown")):
+        assert "strong_digestion" in _attenuators(sitting, None, strong)[label]
