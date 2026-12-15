@@ -39,10 +39,14 @@ once per reading, before the source preference and the draw; the catalogue on di
 changed, and a G2 or G3 measure is never offerable however the channels read. With no state
 read, or no candidate doṣas, nothing is opened (ADR-003).
 
+## Held back while a doṣa runs low (ADR-013 §5, #383)
+
+When the kṣaya reading reads a doṣa as `low`, every eligible measure that lowers it is held back: it is neither an anchor nor a compensator. The menu JSON lists them in `held_back: [{"measure_id", "dosha", "reason": "kshaya"}]`, one row per measure and doṣa; with nothing low it is `[]` and the menu is as before. Gates never change. Arms of running comparisons stay held out as before.
+
 ## What is frozen
 
 Each set's record in `offered_sets` carries `menu`: `{menu_id, day, slot, policy, seed,
-offer_probability, approximate, candidates_n, mechanisms_n, dropped, state}`. `seed` is a
+offer_probability, approximate, candidates_n, mechanisms_n, dropped, held_back, state}`. `seed` is a
 decimal string for `random.Random`; `state` is the whole `state.now` reading.
 
 `note`, `sources` and `mechanism` in the answer are looked up in the catalogue when read.

@@ -10,6 +10,7 @@ measures logged in the last 24 hours and says what now pushes the wrong way.
 | The set's compensator logged as not done | `compensator_skipped` |
 | A rise with no planned partner (self-started, or a weakened set) | `uncompensated` |
 | A dependency logged as not done after its member was done | `dependency_skipped` |
+| A done measure that lowers a doṣa the kṣaya reading reads as low (ADR-013 §4) | `lowers_low`, one per measure and doṣa, saying whether the low comes from his signs or his baseline; the kṣaya inputs join the input report while a doṣa reads low |
 | A G1, G2 or G3 measure done | A 7-day watch in `watches`, partner or not |
 
 The smallest fix is one G0 measure that may be offered in the set's state (in every state

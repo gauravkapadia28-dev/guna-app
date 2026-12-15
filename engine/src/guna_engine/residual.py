@@ -28,6 +28,7 @@ from typing import Any
 from .coverage import InputReport, MissingInput, UsedInput
 from .incompatibility import SITTING_WINDOW, _names, check_sittings
 from .items import fade_of, item_from_record
+from .kshaya import KshayaReading, kshaya_reading
 from .measures import STATES, Catalogue, Measure, load_measures
 from .option_sets import Member, find_compensator, measure_member
 from .rules import RuleSet, load_rules
@@ -222,6 +223,52 @@ def _dosha_warnings(
     return warnings, list(dict.fromkeys(pending))
 
 
+def _low_warnings(
+    done: dict[str, Entry],
+    logs: Sequence[Entry],
+    sets: Sequence[OfferedSet],
+    catalogue: Catalogue,
+    rules: RuleSet,
+    reading: KshayaReading,
+) -> list[SetWarning]:
+    """A done measure that lowers a doṣa read as low (kṣaya, ADR-013 §4): one per pair."""
+    measures = {m.id: m for m in catalogue.measures}
+    warnings: list[SetWarning] = []
+    for measure_id in done:
+        if measure_id not in measures:
+            continue
+        measure = measures[measure_id]
+        lowers = measure_member(measure, "support", rules).lowers()
+        source = next(
+            (
+                s
+                for s in reversed(sets)
+                if any(p["id"] == measure_id for p in s.record["members"])
+                and _done(_since(logs, s).get(measure_id))
+            ),
+            None,
+        )
+        for dosha in reading.low:
+            if dosha not in lowers:
+                continue
+            basis = reading.doshas[dosha].basis
+            where = "from your baseline" if basis == "baseline" else "from your signs"
+            text = (
+                f"{measure.english}: done. It lowers {dosha}, which reads as low (kṣaya, {where})."
+            )
+            warnings.append(
+                SetWarning(
+                    "lowers_low",
+                    text,
+                    (measure_id,),
+                    dosha,
+                    source.set_id if source else None,
+                    None,
+                )
+            )
+    return warnings
+
+
 def _dependency_warnings(
     now: datetime, logs: Sequence[Entry], sets: Sequence[OfferedSet], catalogue: Catalogue
 ) -> list[SetWarning]:
@@ -374,6 +421,8 @@ def check(
     warnings, pending = _dosha_warnings(
         now, done, logs, sets, catalogue, rules, _held_out(view), source_preference(view)
     )
+    low = kshaya_reading(view, now)
+    warnings += _low_warnings(done, logs, sets, catalogue, rules, low)
     warnings += _dependency_warnings(now, logs, sets, catalogue)
     food_warnings, meals = _food_warnings(view, now)
     warnings += food_warnings
@@ -393,6 +442,12 @@ def check(
         missing.append(MissingInput("measure_log", "not_logged", WINDOW / timedelta(hours=1)))
     if meals:
         used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
+    if low.low:
+        # A doṣa reads low, so the kṣaya inputs bear on this check and join its report;
+        # confidence and basis stay the check's.
+        used += [u for u in low.input_report.used if u.signal not in {x.signal for x in used}]
+        gaps = {x.signal for x in missing}
+        missing += [g for g in low.input_report.missing if g.signal not in gaps]
     confidence = 1 - len(unknown) / len(done) if done else 0.0
     report = InputReport(used, missing, confidence, "data" if logs or meals else "prior")
     return Residual(tuple(warnings), _watches(week, catalogue), report)

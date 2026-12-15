@@ -22,8 +22,9 @@ from typing import Any
 
 from .analysis.targets import local_zone, origin_day
 from .coverage import InputReport, MissingInput, UsedInput
+from .kshaya import kshaya_reading
 from .measures import Catalogue, Measure, load_measures, resolve_channels
-from .option_sets import OptionSet, build_set, candidates_for, offer
+from .option_sets import OptionSet, build_set, candidates_for, measure_member, offer
 from .rules import load_rules
 from .seasons import season_on
 from .settings import apply_source_preference, source_preference
@@ -132,8 +133,24 @@ def _answer(frozen: Sequence[OfferedSet], catalogue: Catalogue) -> dict[str, Any
         "day": menu["day"],
         "state": menu["state"],
         "sets": sets,
+        "held_back": menu.get("held_back", []),
         "input_report": _merge(reports).to_json(),
     }
+
+
+def held_back(measures: Sequence[Measure], low: Sequence[str], rules: Any) -> list[dict[str, str]]:
+    """Measures that lower a doṣa read as low (kṣaya), one row per measure and doṣa (ADR-013 §5).
+
+    While a doṣa reads low, menus offer nothing that lowers it further, as anchor or
+    compensator. Gates never change; this only holds measures back.
+    """
+    rows: list[dict[str, str]] = []
+    for measure in measures:
+        lowers = measure_member(measure, "support", rules).lowers()
+        rows += [
+            {"measure_id": measure.id, "dosha": d, "reason": "kshaya"} for d in low if d in lowers
+        ]
+    return rows
 
 
 def menu_today(
@@ -167,8 +184,10 @@ def menu_today(
     rules = load_rules("rules_dosha_mapping")
 
     eligible = candidates_for(catalogue, state)
+    held = held_back(eligible, kshaya_reading(store, now).low, rules)
+    blocked = held_out | {row["measure_id"] for row in held}
     preferred = apply_source_preference(eligible, preference)
-    candidates = [m for m in preferred if m.id not in held_out and _unconditional(m)]
+    candidates = [m for m in preferred if m.id not in blocked and _unconditional(m)]
 
     built: dict[str, dict[str, OptionSet]] = {}
     dropped: list[dict[str, str]] = []
@@ -178,7 +197,7 @@ def menu_today(
                 measure.id,
                 state=state,
                 season_day=season_day,
-                held_out=held_out,
+                held_out=blocked,
                 preference=preference,
                 catalogue=catalogue,
                 rules=rules,
@@ -203,6 +222,7 @@ def menu_today(
             "day": day.isoformat(),
             "state": reading.to_json(),
             "sets": [],
+            "held_back": held,
             "input_report": report,
         }
 
@@ -228,6 +248,7 @@ def menu_today(
                 "candidates_n": len(choices),
                 "mechanisms_n": len(mechanisms),
                 "dropped": dropped,
+                "held_back": held,
                 "state": reading.to_json(),
             },
         )
