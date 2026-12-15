@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "source": "Caraka Saṃhitā, Sūtrasthāna 18.49–52 (normal functions of the doṣas and the signs of their decrease), with 17.62",
+  "functions": {
+    "vata": [
+      {
+        "id": "utsaha",
+        "sanskrit": "utsāha",
+        "english": "enthusiasm",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "ucchvasa",
+        "sanskrit": "ucchvāsa",
+        "english": "breathing in",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "nihshvasa",
+        "sanskrit": "niḥśvāsa",
+        "english": "breathing out",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "cheshta",
+        "sanskrit": "ceṣṭā",
+        "english": "movement",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "dhatugati",
+        "sanskrit": "dhātugati",
+        "english": "even movement of the tissues",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "moksha",
+        "sanskrit": "mokṣa",
+        "english": "timely elimination",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.49",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      }
+    ],
+    "pitta": [
+      {
+        "id": "darshana",
+        "sanskrit": "darśana",
+        "english": "vision",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "pakti",
+        "sanskrit": "pakti",
+        "english": "digestion",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "ushma",
+        "sanskrit": "ūṣmā",
+        "english": "warmth",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "kshut",
+        "sanskrit": "kṣut",
+        "english": "hunger",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "trishna",
+        "sanskrit": "tṛṣṇā",
+        "english": "thirst",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "dehamardava",
+        "sanskrit": "dehamārdava",
+        "english": "softness of the body",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "prabha",
+        "sanskrit": "prabhā",
+        "english": "lustre",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "prasada",
+        "sanskrit": "prasāda",
+        "english": "clarity",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "medha",
+        "sanskrit": "medhā",
+        "english": "intelligence",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.50",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      }
+    ],
+    "kapha": [
+      {
+        "id": "sneha",
+        "sanskrit": "sneha",
+        "english": "unctuousness",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "bandha",
+        "sanskrit": "bandha",
+        "english": "binding",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "sthiratva",
+        "sanskrit": "sthiratva",
+        "english": "firmness",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "gaurava",
+        "sanskrit": "gaurava",
+        "english": "heaviness",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "vrishata",
+        "sanskrit": "vṛṣatā",
+        "english": "virility",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "bala",
+        "sanskrit": "bala",
+        "english": "strength",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "kshama",
+        "sanskrit": "kṣamā",
+        "english": "forbearance",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "dhriti",
+        "sanskrit": "dhṛti",
+        "english": "steadiness",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      },
+      {
+        "id": "alobha",
+        "sanskrit": "alobha",
+        "english": "freedom from greed",
+        "source": {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+          "verse": "Ca. Sū. 18.51",
+          "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+        },
+        "mapping": "classical"
+      }
+    ]
+  },
+  "rule": {
+    "english": "A decreased doṣa shows the loss of its own normal functions, or a rise in the functions of the doṣa opposed to it.",
+    "source": {
+      "text": "Caraka Saṃhitā, Sūtrasthāna 18",
+      "verse": "Ca. Sū. 18.52",
+      "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+    },
+    "also": {
+      "text": "Caraka Saṃhitā, Sūtrasthāna 17",
+      "verse": "Ca. Sū. 17.62",
+      "checked_against": "Devanagari with the page's explanatory text on siva.sh (Caraka Saṃhitā, Sūtrasthāna 18.49–53 and 17.62), checked 2026-12-14"
+    },
+    "mapping": "classical"
+  },
+  "app_pieces": [
+    {
+      "dosha": "vata",
+      "field": "mood_moment.energy<=-2",
+      "reads": "utsaha",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "vata",
+      "field": "low_signs.slow_start",
+      "reads": "cheshta",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "vata",
+      "field": "body_signs.heaviness",
+      "reads": "gaurava",
+      "via": {
+        "dosha": "kapha",
+        "how": "opposing_rise",
+        "note": "Heaviness is kapha's gaurava rising, the opposing doṣa's rise that Ca. Sū. 18.52 reads as vāta running low."
+      },
+      "mapping": "ours"
+    },
+    {
+      "dosha": "pitta",
+      "field": "agni.manda",
+      "reads": "pakti",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "pitta",
+      "field": "body_signs.appetite",
+      "reads": "kshut",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "pitta",
+      "field": "body_signs.thermal<=-1",
+      "reads": "ushma",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "pitta",
+      "field": "low_signs.fog",
+      "reads": "medha",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "kapha",
+      "field": "body_signs.dryness",
+      "reads": "sneha",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "kapha",
+      "field": "low_signs.weakness",
+      "reads": "bala",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "kapha",
+      "field": "mind.irritation",
+      "reads": "kshama",
+      "mapping": "ours"
+    },
+    {
+      "dosha": "kapha",
+      "field": "mind.wanting",
+      "reads": "alobha",
+      "mapping": "ours"
+    }
+  ],
+  "thresholds": {
+    "window_days": 7,
+    "low_min": 0.4,
+    "not_low_below": 0.2,
+    "min_known": 2,
+    "mapping": "ours"
+  },
+  "forecast_shift": {
+    "low": -0.3,
+    "mapping": "ours"
+  }
+}
