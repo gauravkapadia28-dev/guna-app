@@ -116,7 +116,7 @@ def _window(view: StoreView, kind: str, start: datetime, end: datetime) -> list[
     return [
         e
         for e in view.current(kind, start, end)
-        if not e.backfilled and start <= e.occurred_start < end
+        if e.precision != "day_span" and not e.backfilled and start <= e.occurred_start < end
     ]
 
 

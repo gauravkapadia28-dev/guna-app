@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from contextlib import closing
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,7 @@ import pytest
 
 from guna_engine import bridge
 from guna_engine.gunas import GunaReading, guna_reading, thresholds
-from guna_engine.store import Store
+from guna_engine.store import Entry, Store
 
 AT = datetime(2026, 3, 1, 12, tzinfo=UTC)
 NOW = datetime(2026, 4, 1, tzinfo=UTC)
@@ -151,6 +152,44 @@ def test_window_edges_and_excluded_entries(store: Store) -> None:
     assert guna_reading(store, AT).label == "unknown"
     log(store, "mind", 24, wanting=3, irritation=3)  # exactly at the start counts
     assert guna_reading(store, AT).label == "rajas"
+
+
+def test_backfilled_entry_inside_window_is_ignored(store: Store) -> None:
+    store.record(
+        "mind",
+        {"wanting": 3, "irritation": 3},
+        AT - timedelta(hours=1),
+        "exact",
+        "manual",
+        "UTC",
+        backfilled=True,
+    )
+    reading = guna_reading(store, AT)
+    assert reading.label == "unknown"
+    assert reading.mind["rajas"] is None
+    assert reading.input_report.used == []
+
+
+def test_day_span_inside_window_is_ignored(store: Store, monkeypatch: pytest.MonkeyPatch) -> None:
+    hours_ago = 12  # This window contains midnight UTC.
+    entry_id = log(store, "mind", hours_ago, wanting=3, irritation=3)
+    assert guna_reading(store, AT).label == "rajas"
+    original_current = Store.current
+
+    def current(self: Store, *args: Any, **kwargs: Any) -> list[Entry]:
+        # Supply a span at the read boundary without depending on kind-specific span validation.
+        return [
+            replace(e, precision="day_span", occurred_end=e.occurred_start + timedelta(days=1))
+            if e.entry_id == entry_id
+            else e
+            for e in original_current(self, *args, **kwargs)
+        ]
+
+    monkeypatch.setattr(Store, "current", current)
+    reading = guna_reading(store, AT)
+    assert reading.label == "unknown"
+    assert reading.mind["rajas"] is None
+    assert reading.input_report.used == []
 
 
 def test_draft_and_retracted_entries_count_for_nothing(store: Store) -> None:
