@@ -52,12 +52,41 @@ def test_sixteen_types_seven_six_three(data: dict[str, Any]) -> None:
 
 
 def test_every_classical_claim_has_a_checked_source(data: dict[str, Any]) -> None:
-    for node in _classical(data):
+    found = _classical(data)
+    assert len(found) >= 3 + 3 + 16 + 1  # the guṇas, their qualities, the types, sattvāvajaya
+    for node in found:
         source = node.get("source")
-        verse = source["verse"] if isinstance(source, dict) else node.get("verse")
-        assert verse, node
-        if isinstance(source, dict):
-            assert source["checked_against"].strip(), node
+        assert isinstance(source, dict), node
+        assert source["text"].strip() and source["verse"].strip(), node
+        assert source["checked_against"].strip(), node
+
+
+def test_each_guna_has_qualities_and_signs(data: dict[str, Any]) -> None:
+    for guna in data["gunas"]:
+        assert guna["qualities"] and guna["signs"], guna["id"]
+        for item in guna["qualities"] + guna["signs"]:
+            assert item["mapping"] in ("classical", "ours")
+            assert item["source"]["checked_against"].strip()
+
+
+def test_rajas_and_tamas_cite_caraka_and_ashtanga_hridaya(data: dict[str, Any]) -> None:
+    for guna in data["gunas"]:
+        if guna["role"] == "dosha_of_mind":
+            verses = {s["verse"] for s in guna["role_sources"]}
+            assert verses == {"Ca. Sū. 1.57", "A.H. Sū. 1.21"}, guna["id"]
+
+
+def test_types_have_names_and_their_own_sources(data: dict[str, Any]) -> None:
+    types = data["constitution_types"]["types"]
+    assert len({t["name"] for t in types}) == 16
+    assert all(t["source"]["verse"].startswith("Ca. Śā. 4.") for t in types)
+
+
+def test_unchecked_actions_are_not_classical(data: dict[str, Any]) -> None:
+    actions = {a["id"]: a for a in data["guna_actions"]}
+    assert actions["sattvavajaya"]["mapping"] == "classical"
+    opposite = actions["opposite_emotions"]
+    assert opposite["mapping"] == "ours" and opposite["source"] is None
 
 
 def test_app_links_are_ours(data: dict[str, Any]) -> None:

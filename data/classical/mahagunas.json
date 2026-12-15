@@ -1,22 +1,81 @@
 {
   "version": 1,
-  "source": "Caraka Saṃhitā: Sūtrasthāna 1.57 (rajas and tamas, the doṣas of the mind), Sūtrasthāna 11.54 (sattvāvajaya), Śārīrasthāna 4.36–40 (the three kinds of mind and their sixteen types)",
+  "source": "Caraka Saṃhitā: Sūtrasthāna 1.57 and Aṣṭāṅga Hṛdaya Sūtrasthāna 1.21 (rajas and tamas, the doṣas of the mind), Sūtrasthāna 11.54 (sattvāvajaya), Śārīrasthāna 4.36–40 (the three kinds of mind and their sixteen types)",
   "gunas": [
     {
       "id": "sattva",
       "sanskrit": "sattva",
       "english": "the clear, balanced mind",
       "role": "balanced",
-      "defining_quality": {
-        "sanskrit": "kalyāṇāṃśa",
-        "english": "auspiciousness; free of fault (adoṣa)",
-        "source": {
-          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
-          "verse": "Ca. Śā. 4.36",
-          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+      "qualities": [
+        {
+          "sanskrit": "kalyāṇāṃśa",
+          "english": "auspiciousness; free of fault (adoṣa)",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.36",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "classical"
+        }
+      ],
+      "signs": [
+        {
+          "english": "clean",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
         },
-        "mapping": "classical"
-      },
+        {
+          "english": "truthful",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "self-controlled",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "free from anger, greed and envy",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "even-minded toward all",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "anger and joy only at fitting times",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.37",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        }
+      ],
+      "signs_note": "Each sign is gathered from the descriptions of this guṇa's types; the text lists them per type, so the grouping is ours.",
       "source": {
         "text": "Caraka Saṃhitā, Śārīrasthāna 4",
         "verse": "Ca. Śā. 4.36",
@@ -29,44 +88,177 @@
       "sanskrit": "rajas",
       "english": "the driven mind",
       "role": "dosha_of_mind",
-      "defining_quality": {
-        "sanskrit": "roṣāṃśa",
-        "english": "anger, a furious temper",
-        "source": {
-          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
-          "verse": "Ca. Śā. 4.36",
-          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+      "qualities": [
+        {
+          "sanskrit": "roṣāṃśa",
+          "english": "anger, a furious temper",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.36",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "classical"
+        }
+      ],
+      "signs": [
+        {
+          "english": "anger and intolerance",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
         },
-        "mapping": "classical"
-      },
+        {
+          "english": "jealousy",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "cruelty",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "self-praise",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "overindulgence in food and regimen",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "unsteadiness",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        }
+      ],
+      "signs_note": "Each sign is gathered from the descriptions of this guṇa's types; the text lists them per type, so the grouping is ours.",
       "source": {
         "text": "Caraka Saṃhitā, Sūtrasthāna 1",
         "verse": "Ca. Sū. 1.57",
         "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
       },
-      "mapping": "classical"
+      "mapping": "classical",
+      "role_sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 1",
+          "verse": "Ca. Sū. 1.57",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
+        },
+        {
+          "text": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1",
+          "verse": "A.H. Sū. 1.21",
+          "checked_against": "Sanskrit text on sa.wikisource.org (अष्टाङ्गहृदयम्, सूत्रस्थानम्, अध्यायः १, verse २१: रजस् तमश् च मनसो द्वौ च दोषाव् उदाहृतौ), checked 2026-12-15"
+        }
+      ]
     },
     {
       "id": "tamas",
       "sanskrit": "tamas",
       "english": "the dulled mind",
       "role": "dosha_of_mind",
-      "defining_quality": {
-        "sanskrit": "mohāṃśa",
-        "english": "bewilderment, delusion",
-        "source": {
-          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
-          "verse": "Ca. Śā. 4.36",
-          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+      "qualities": [
+        {
+          "sanskrit": "mohāṃśa",
+          "english": "bewilderment, delusion",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.36",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "classical"
+        }
+      ],
+      "signs": [
+        {
+          "english": "sluggishness",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.39",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
         },
-        "mapping": "classical"
-      },
+        {
+          "english": "dullness of intellect",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.39",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "excessive sleep",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.39",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "greed for food",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.39",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        },
+        {
+          "english": "timidity",
+          "source": {
+            "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+            "verse": "Ca. Śā. 4.39",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+          },
+          "mapping": "ours"
+        }
+      ],
+      "signs_note": "Each sign is gathered from the descriptions of this guṇa's types; the text lists them per type, so the grouping is ours.",
       "source": {
         "text": "Caraka Saṃhitā, Sūtrasthāna 1",
         "verse": "Ca. Sū. 1.57",
         "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
       },
-      "mapping": "classical"
+      "mapping": "classical",
+      "role_sources": [
+        {
+          "text": "Caraka Saṃhitā, Sūtrasthāna 1",
+          "verse": "Ca. Sū. 1.57",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Deerghanjiviteeya Adhyaya), checked 2026-12-14"
+        },
+        {
+          "text": "Aṣṭāṅga Hṛdaya, Sūtrasthāna 1",
+          "verse": "A.H. Sū. 1.21",
+          "checked_against": "Sanskrit text on sa.wikisource.org (अष्टाङ्गहृदयम्, सूत्रस्थानम्, अध्यायः १, verse २१: रजस् तमश् च मनसो द्वौ च दोषाव् उदाहृतौ), checked 2026-12-15"
+        }
+      ]
     }
   ],
   "constitution_types": {
@@ -79,114 +271,194 @@
     "types": [
       {
         "id": "brahma",
+        "name": "Brāhma",
         "guna": "sattva",
         "description": "Clean, truthful, self-controlled, learned; free from anger, greed and envy; even-minded toward all.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "arsha",
+        "name": "Ārṣa",
         "guna": "sattva",
         "description": "Given to study, vows and hospitality; free from ego, attachment and greed.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "aindra",
+        "name": "Aindra",
         "guna": "sattva",
         "description": "Authoritative speech; brave, energetic, far-sighted; pursues the aims of life.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "yamya",
+        "name": "Yāmya",
         "guna": "sattva",
         "description": "Keeps to proper conduct, prompt, not aggressive; free from attachment, jealousy and aversion.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "varuna",
+        "name": "Vāruṇa",
         "guna": "sattva",
         "description": "Brave, patient, clean; fond of water; shows anger and joy at fitting times.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "kaubera",
+        "name": "Kaubera",
         "guna": "sattva",
         "description": "Holds position, honour and comforts; virtuous and clean; openly shows annoyance and pleasure.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "gandharva",
+        "name": "Gāndharva",
         "guna": "sattva",
         "description": "Fond of dance, music, poetry, stories, scents and adornment.",
-        "verse": "Ca. Śā. 4.37",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.37",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "asura",
+        "name": "Āsura",
         "guna": "rajas",
         "description": "Brave but cruel, jealous, deceitful, unkind, self-praising.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "rakshasa",
+        "name": "Rākṣasa",
         "guna": "rajas",
         "description": "Intolerant, attacks weak points, cruel, overeats, jealous.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "paishacha",
+        "name": "Paiśāca",
         "guna": "rajas",
         "description": "Voracious, unclean, fearful yet frightening, eats an abnormal diet.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "sarpa",
+        "name": "Sārpa",
         "guna": "rajas",
         "description": "Brave when angry, cowardly otherwise; sharp reactions, hard-working.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "praita",
+        "name": "Praita",
         "guna": "rajas",
         "description": "Intense craving for food, mean, jealous, inactive.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "shakuna",
+        "name": "Śākuna",
         "guna": "rajas",
         "description": "Passionate, overindulgent in food and regimen, unstable, intolerant.",
-        "verse": "Ca. Śā. 4.38",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.38",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "pashava",
+        "name": "Pāśava",
         "guna": "tamas",
         "description": "Forbidding, unintelligent, poor conduct and diet, excessive sex and sleep.",
-        "verse": "Ca. Śā. 4.39",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.39",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "matsya",
+        "name": "Mātsya",
         "guna": "tamas",
         "description": "Timid, unintelligent, greedy for food, restless, fond of water.",
-        "verse": "Ca. Śā. 4.39",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.39",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       },
       {
         "id": "vanaspatya",
+        "name": "Vānaspatya",
         "guna": "tamas",
         "description": "Sluggish, indulgent in food, lacking in intellect.",
-        "verse": "Ca. Śā. 4.39",
+        "source": {
+          "text": "Caraka Saṃhitā, Śārīrasthāna 4",
+          "verse": "Ca. Śā. 4.39",
+          "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Mahatigarbhavakranti Sharira), checked 2026-12-14"
+        },
         "mapping": "classical"
       }
     ]
@@ -208,6 +480,16 @@
       "mapping": "classical",
       "acts_on_mapping": "ours",
       "note": "The text defines the therapy; which guṇa it lowers is our reading."
+    },
+    {
+      "id": "opposite_emotions",
+      "english": "Replacing an emotion with its opposite",
+      "acts_on": {
+        "rajas": "decrease"
+      },
+      "source": null,
+      "mapping": "ours",
+      "note": "Named in Ca. Ci. 9 (Unmāda); the verse could not be read at the source on 2026-12-15 (carakasamhitaonline.com unavailable), so it stays ours until checked at the verse."
     },
     {
       "id": "external_pacing",

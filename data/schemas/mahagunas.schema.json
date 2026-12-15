@@ -65,7 +65,8 @@
           "sanskrit",
           "english",
           "role",
-          "defining_quality",
+          "qualities",
+          "signs",
           "source",
           "mapping"
         ],
@@ -89,35 +90,74 @@
               "dosha_of_mind"
             ]
           },
-          "defining_quality": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "sanskrit",
-              "english",
-              "source",
-              "mapping"
-            ],
-            "properties": {
-              "sanskrit": {
-                "type": "string"
-              },
-              "english": {
-                "type": "string"
-              },
-              "source": {
-                "$ref": "#/$defs/source"
-              },
-              "mapping": {
-                "$ref": "#/$defs/mapping"
+          "qualities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sanskrit",
+                "english",
+                "source",
+                "mapping"
+              ],
+              "properties": {
+                "sanskrit": {
+                  "type": "string"
+                },
+                "english": {
+                  "type": "string"
+                },
+                "source": {
+                  "$ref": "#/$defs/source"
+                },
+                "mapping": {
+                  "$ref": "#/$defs/mapping"
+                }
               }
             }
+          },
+          "signs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "english",
+                "source",
+                "mapping"
+              ],
+              "properties": {
+                "english": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "$ref": "#/$defs/source"
+                },
+                "mapping": {
+                  "$ref": "#/$defs/mapping"
+                }
+              }
+            }
+          },
+          "signs_note": {
+            "type": "string"
           },
           "source": {
             "$ref": "#/$defs/source"
           },
           "mapping": {
             "$ref": "#/$defs/mapping"
+          },
+          "role_sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/source"
+            }
           }
         }
       }
@@ -146,15 +186,20 @@
             "additionalProperties": false,
             "required": [
               "id",
+              "name",
               "guna",
               "description",
-              "verse",
+              "source",
               "mapping"
             ],
             "properties": {
               "id": {
                 "type": "string",
                 "pattern": "^[a-z_]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
               },
               "guna": {
                 "enum": [
@@ -167,8 +212,8 @@
                 "type": "string",
                 "minLength": 1
               },
-              "verse": {
-                "type": "string"
+              "source": {
+                "$ref": "#/$defs/source"
               },
               "mapping": {
                 "$ref": "#/$defs/mapping"
