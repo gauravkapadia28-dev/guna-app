@@ -267,6 +267,12 @@ def with_baseline(state: str = "manda") -> dict[str, Any]:
     return data
 
 
+def with_low_doshas(doshas: list[str] | None = None) -> dict[str, Any]:
+    data = example()
+    data["baseline"] = {"low_doshas": {"doshas": ["kapha"] if doshas is None else doshas}}
+    return data
+
+
 def test_baseline_agni_is_stored_and_read(store: Store) -> None:
     result = import_pack(store, with_baseline("manda"))
     assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
@@ -286,6 +292,41 @@ def test_baseline_agni_versions_on_change(store: Store) -> None:
     assert [v["state"] for v in store.profile_history("baseline", "agni")] == ["manda", "sama"]
 
 
+def test_baseline_low_doshas_is_stored_and_read(store: Store) -> None:
+    result = import_pack(store, with_low_doshas())
+    assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    assert pack.baseline_low_doshas(store) == ["kapha"]
+    assert pack.baseline_agni(store) is None
+    assert store.profile_items("baseline") == [{"doshas": ["kapha"]}]
+
+
+def test_baseline_low_doshas_is_empty_without_the_section(store: Store) -> None:
+    import_pack(store, example())
+    assert pack.baseline_low_doshas(store) == []
+
+
+def test_baseline_low_doshas_versions_on_change(store: Store) -> None:
+    import_pack(store, with_low_doshas(["kapha"]))
+    changed = with_low_doshas(["vata", "pitta"])
+    assert import_pack(store, changed)["by_section"]["baseline"]["updated"] == 1
+    assert pack.baseline_low_doshas(store) == ["vata", "pitta"]
+    assert [v["doshas"] for v in store.profile_history("baseline", "low_doshas")] == [
+        ["kapha"],
+        ["vata", "pitta"],
+    ]
+
+
+def test_baseline_agni_and_low_doshas_coexist(store: Store) -> None:
+    data = example()
+    data["baseline"] = {
+        "agni": {"state": "manda"},
+        "low_doshas": {"doshas": ["kapha"]},
+    }
+    import_pack(store, data)
+    assert pack.baseline_agni(store) == "manda"
+    assert pack.baseline_low_doshas(store) == ["kapha"]
+
+
 @pytest.mark.parametrize(
     ("baseline", "path"),
     [
@@ -294,6 +335,13 @@ def test_baseline_agni_versions_on_change(store: Store) -> None:
         ({"agni": {}}, "baseline.agni.state"),
         ({"agni": {"state": "manda", "extra": 1}}, "baseline.agni.extra"),
         ({"agni": "manda"}, "baseline.agni"),
+        ({"low_doshas": {"doshas": ["kapha", "kapha"]}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": []}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": ["kapha", "unknown"]}}, "baseline.low_doshas.doshas[1]"),
+        ({"low_doshas": {"doshas": ["kapha", 1]}}, "baseline.low_doshas.doshas[1]"),
+        ({"low_doshas": {}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": ["kapha"], "extra": 1}}, "baseline.low_doshas.extra"),
+        ({"low_doshas": "kapha"}, "baseline.low_doshas"),
     ],
 )
 def test_invalid_baseline_imports_nothing(
@@ -311,6 +359,18 @@ def test_bridge_pack_import_with_baseline(tmp_path: Path) -> None:
     try:
         assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
         result = call("pack.import", {"pack": with_baseline("tikshna")})["result"]
+        assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store = None
+        bridge._engine.path = None
+
+
+def test_bridge_pack_import_with_low_doshas(tmp_path: Path) -> None:
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
+        result = call("pack.import", {"pack": with_low_doshas()})["result"]
         assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
     finally:
         if bridge._engine.store is not None:
