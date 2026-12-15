@@ -278,6 +278,28 @@ class AnalysisLoopTest {
     }
 
     @Test
+    fun aRecentFallbackRunStopsTheChainWhenNoHeavyWorkIsLeft() {
+        val now = 1_000_000_000_000L
+        val hour = 60L * 60 * 1000
+        val done = RunReport(
+            done = emptyMap(),
+            backlog = emptyMap(),
+            elapsedMs = 0,
+            stoppedByBudget = false,
+            byPriority = mapOf(5 to 0L),
+        )
+        val staleNightly = now - 48 * hour
+        // A charging-fallback run just completed and left no heavy work: no new job.
+        assertFalse(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, now), now, done))
+        // The same, with heavy work still left: the chain continues.
+        val left = done.copy(byPriority = mapOf(5 to 3L))
+        assertTrue(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, now), now, left))
+        // Neither has run for 36 hours: enqueue.
+        assertTrue(shouldEnqueueChargingFallback(lastHeavyRun(staleNightly, null), now, done))
+        assertEquals(null, lastHeavyRun(null, null))
+    }
+
+    @Test
     fun chargingModeAppliesTheThermalGuard() = runTest {
         val clock = FakeClock()
         val engine = ScriptedEngine(clock, listOf(99))

@@ -81,13 +81,14 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
         }
         result.lastJson?.let { json -> editor.putString(KEY_LAST_REPORT, json) }
         editor.apply()
-        val nightlyKey = lastCompletedKey(AnalysisMode.NIGHTLY)
-        val lastNightly = if (preferences.contains(nightlyKey)) {
-            preferences.getLong(nightlyKey, 0L)
-        } else {
-            null
+        fun completed(of: AnalysisMode): Long? {
+            val key = lastCompletedKey(of)
+            return if (preferences.contains(key)) preferences.getLong(key, 0L) else null
         }
-        if (shouldEnqueueChargingFallback(lastNightly, now, result.last)) {
+        val lastHeavy =
+            lastHeavyRun(completed(AnalysisMode.NIGHTLY), completed(AnalysisMode.CHARGING))
+        // A failed run isn't chained: the next trigger retries it.
+        if (result.error == null && shouldEnqueueChargingFallback(lastHeavy, now, result.last)) {
             enqueueChargingFallback(applicationContext)
         }
         // A failed run is retried by the next trigger.

@@ -22,7 +22,18 @@ const val CHARGING_FALLBACK_MS = 36L * 60 * 60 * 1000
 fun needsChargingFallback(lastNightly: Long?, now: Long): Boolean =
     lastNightly == null || now - lastNightly >= CHARGING_FALLBACK_MS
 
-/** True when the charging fallback should be enqueued after a run (ADR-004 5a). */
+/**
+ * When heavy work last ran: the later of the last completed nightly and charging-fallback runs,
+ * or null if neither has. A fallback run counts, so it doesn't re-enqueue itself while the nightly
+ * job keeps missing.
+ */
+fun lastHeavyRun(lastNightly: Long?, lastCharging: Long?): Long? =
+    listOfNotNull(lastNightly, lastCharging).maxOrNull()
+
+/**
+ * True when the charging fallback should be enqueued after a run (ADR-004 5a). Pass
+ * [lastHeavyRun] as [lastNightly].
+ */
 fun shouldEnqueueChargingFallback(lastNightly: Long?, now: Long, report: RunReport?): Boolean =
     needsChargingFallback(lastNightly, now) || report?.heavyBacklog == true
 
