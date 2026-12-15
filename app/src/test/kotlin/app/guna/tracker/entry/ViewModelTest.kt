@@ -44,6 +44,7 @@ class ViewModelTest {
                 "kinds.list" to Fixtures.kinds,
                 "store.drafts" to Fixtures.entries("entries"),
                 "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+                "state.now" to Fixtures.error("unknown_op", "unknown op"),
                 *answers,
             ),
         )
@@ -66,6 +67,27 @@ class ViewModelTest {
                 """"signs":[$signs],"baseline":null,"thresholds_mapping":"ours",""" +
                 """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
                 """"confidence":0.5,"basis":"data"}}""",
+        )
+    }
+
+    private fun stateNow(
+        label: String,
+        band: String = "steady",
+        candidates: List<String> = emptyList(),
+        used: List<String> = listOf("mind", "sleep"),
+        missing: List<String> = listOf("body_signs.thermal"),
+    ): String {
+        val usedJson = used.joinToString(",") {
+            """{"kind":"$it","sources":["manual"],"coverage":1.0}"""
+        }
+        val missingJson = missing.joinToString(",") {
+            """{"signal":"$it","reason":"not_logged","hours":0.0}"""
+        }
+        val candidatesJson = candidates.joinToString(",") { "\"$it\"" }
+        return Fixtures.ok(
+            """{"at":"2026-01-05T10:00:00Z","guna":{"label":"$label","band":"$band",""" +
+                """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
+                """"confidence":0.5,"basis":"data"}},"candidate_doshas":[$candidatesJson]}""",
         )
     }
 
@@ -122,6 +144,106 @@ class ViewModelTest {
         val unknownModel = HomeViewModel(unknown, { ready })
         unknownModel.refresh()
         assertEquals(null, (unknownModel.state.value as HomeState.Ready).agni)
+    }
+
+    @Test
+    fun gunaLabelsMapToReadingLinesAndUnknownShowsNothing() {
+        val expected = mapOf(
+            "rajas" to "Mind reads as rajas (driven, wanting)",
+            "tamas" to "Mind reads as tamas (dull, heavy)",
+            "vata" to "Restless, with vāta body signs",
+            "kapha" to "Slow, with kapha body signs",
+            "pitta" to "Heat signs (pitta)",
+            "sattva" to "Mind reads as settled",
+            "mixed" to "Mind signs are mixed",
+        )
+        for ((label, text) in expected) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow(label),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals(text, line?.text)
+        }
+
+        val unknown = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow("unknown"),
+        )
+        val unknownModel = HomeViewModel(unknown, { ready })
+        unknownModel.refresh()
+        assertEquals(null, (unknownModel.state.value as HomeState.Ready).guna)
+    }
+
+    @Test
+    fun candidateDoshasAppearOnlyInHighOrRisingBands() {
+        for (band in listOf("high", "rising")) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow("rajas", band = band, candidates = listOf("vata", "pitta")),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals("Could be: vāta, pitta", line?.candidates)
+        }
+
+        for (band in listOf("low", "falling", "steady", "unknown")) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow("rajas", band = band, candidates = listOf("vata", "pitta")),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals(null, line?.candidates)
+        }
+
+        val ordered = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow("rajas", band = "high", candidates = listOf("pitta", "vata")),
+        )
+        val orderedModel = HomeViewModel(ordered, { ready })
+        orderedModel.refresh()
+        assertEquals(
+            "Could be: pitta, vāta",
+            (orderedModel.state.value as HomeState.Ready).guna?.candidates,
+        )
+    }
+
+    @Test
+    fun gunaEvidenceShowsUsedAndMissing() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow(
+                "rajas",
+                used = listOf("mind", "sleep"),
+                missing = listOf("body_signs.thermal"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        val line = (model.state.value as HomeState.Ready).guna
+        assertEquals(listOf("mind", "sleep"), line?.used)
+        assertEquals(listOf("body_signs.thermal"), line?.missing)
+    }
+
+    @Test
+    fun aGunaEngineErrorShowsNoLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        assertEquals(null, (model.state.value as HomeState.Ready).guna)
     }
 
     @Test
@@ -189,6 +311,7 @@ class ViewModelTest {
             "store.drafts" to Fixtures.entries("entries"),
             "store.current" to Fixtures.entries("entries"),
             "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+            "state.now" to Fixtures.error("unknown_op", "unknown op"),
         )
         val engine = EngineFake(answers)
         val model = HomeViewModel(engine, { ready })

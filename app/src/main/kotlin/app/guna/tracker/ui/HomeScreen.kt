@@ -87,7 +87,9 @@ internal fun HomeContent(
         LocalDensity.current.fontScale,
     )
     var showAgni by remember { mutableStateOf(false) }
+    var showGuna by remember { mutableStateOf(false) }
     val agni = current.agni
+    val guna = current.guna
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -121,6 +123,29 @@ internal fun HomeContent(
                             },
                             confirmButton = {
                                 TextButton(onClick = { showAgni = false }) { Text("Close") }
+                            },
+                        )
+                    }
+                }
+                guna?.let { line ->
+                    TextButton(onClick = { showGuna = true }) { Text(line.text) }
+                    line.candidates?.let { candidates ->
+                        TextButton(onClick = { showGuna = true }) { Text(candidates) }
+                    }
+                }
+                if (showGuna) {
+                    guna?.let { line ->
+                        AlertDialog(
+                            onDismissRequest = { showGuna = false },
+                            title = { Text("Mind signs") },
+                            text = {
+                                Column {
+                                    Text("Used: ${line.used.joinToString().ifEmpty { "none" }}")
+                                    Text("Missing: ${line.missing.joinToString().ifEmpty { "none" }}")
+                                }
+                            },
+                            confirmButton = {
+                                TextButton(onClick = { showGuna = false }) { Text("Close") }
                             },
                         )
                     }
