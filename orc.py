@@ -12,25 +12,36 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LEDGER = HERE / "ledger.json"
-HARD_STOP = 10.0
+HARD_STOP = 15.0  # raised from $10 with Gaurav's yes (15 Dec), for consultant models
 PRE_CALL_MARGIN = 0.25  # refuse a new call once spend is within this of the stop
 
 QUANT_OK = ["fp8", "bf16", "fp16", "fp32"]  # no 4-bit, no unknown
 FLASH_CAP = {"prompt": 0.15, "completion": 0.60}  # DeepSeek V4.1 Flash 1214 list price, $/M
 PRO_CAP = {"prompt": 1.05, "completion": 2.10}  # fp8 V4 Pro endpoints: $0.88-1.04 / $1.75-2.08
+KIMI_CAP = {"prompt": 2.0, "completion": 10.5}  # K3.1 Pro at fp8/bf16 (Morph, DeepInfra, BaseTen)
+SOL_CAP = {"prompt": 2.0, "completion": 10.0}  # GPT-6.2 Sol list price
+HYDRO_CAP = {"prompt": 1.5, "completion": 7.5}  # Gemini 4 Hydrogen list price
+QWEN_CAP = {"prompt": 1.5, "completion": 4.5}  # Qwen4-Max list price
 
 MODELS = {
     "builder": ("deepseek/deepseek-v4.1-flash-1214", FLASH_CAP, "high"),
-    "builder_pro": ("deepseek/deepseek-v4-pro", PRO_CAP, "high"),
+    # Consultant models (Gaurav's yes, 15 Dec): Kimi builds medium issues, GPT-6.2 Sol takes
+    # over after two failed attempts and triages escalations, Gemini judges, Qwen backs up.
+    "builder_pro": ("moonshotai/kimi-k3.1-pro", KIMI_CAP, "high"),
+    "builder_sol": ("openai/gpt-6.2-sol", SOL_CAP, "high"),
+    "consultant": ("openai/gpt-6.2-sol", SOL_CAP, "high"),
     "reviewer_a": ("z-ai/glm-5.3-flash", FLASH_CAP, "medium"),
     "reviewer_b": ("anthropic/claude-haiku-5.5", FLASH_CAP, "medium"),
-    "judge": ("deepseek/deepseek-v4-pro", PRO_CAP, "medium"),
+    "judge": ("google/gemini-4-hydrogen", HYDRO_CAP, "high"),
+    "backup": ("qwen/qwen4-max", QWEN_CAP, "high"),
 }
+#: A role whose call fails outright (provider down, rate limit) is retried once on its backup.
+FALLBACK = {"builder_pro": "backup", "builder_sol": "backup", "consultant": "backup", "judge": "backup"}
 
 
 #: Closed-weight models are served only by their makers and clouds, which publish no
 #: quantization ("unknown"); the 4-bit filter applies to open-weight models.
-CLOSED_WEIGHTS = ("anthropic/", "openai/gpt-6")
+CLOSED_WEIGHTS = ("anthropic/", "openai/gpt-6", "google/gemini", "qwen/qwen4-max")
 
 REASONING_TOKENS = {"high": 16000, "medium": 6000, "low": 2000}
 
@@ -107,6 +118,18 @@ def _extract_json(text: str) -> dict:
 
 
 def call(role: str, system: str, user: str, schema: dict, tag: str, max_tokens: int = 32000) -> dict:
+    """One chat call returning parsed JSON; on outright failure, once more on the role's backup."""
+    try:
+        return _call(role, system, user, schema, tag, max_tokens)
+    except BudgetStop:
+        raise
+    except RuntimeError:
+        if role not in FALLBACK:
+            raise
+        return _call(FALLBACK[role], system, user, schema, f"{tag}:backup", max_tokens)
+
+
+def _call(role: str, system: str, user: str, schema: dict, tag: str, max_tokens: int) -> dict:
     """One chat call returning parsed JSON matching `schema` (validated loosely by caller)."""
     led = load_ledger()
     if spend(led) >= HARD_STOP - PRE_CALL_MARGIN:

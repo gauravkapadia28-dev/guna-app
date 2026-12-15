@@ -2493,9 +2493,45 @@
    "cost": 0.02507163596,
    "in": 27624,
    "out": 4126
+  },
+  {
+   "t": "2026-12-15T03:17:51Z",
+   "tag": "smoke:builder_pro",
+   "role": "builder_pro",
+   "model": "moonshotai/kimi-k3.1-pro",
+   "cost": 0.0005985,
+   "in": 195,
+   "out": 24
+  },
+  {
+   "t": "2026-12-15T03:17:52Z",
+   "tag": "smoke:builder_sol",
+   "role": "builder_sol",
+   "model": "openai/gpt-6.2-sol",
+   "cost": 0.000226,
+   "in": 53,
+   "out": 12
+  },
+  {
+   "t": "2026-12-15T03:17:54Z",
+   "tag": "smoke:judge",
+   "role": "judge",
+   "model": "google/gemini-4-hydrogen",
+   "cost": 0.0010575,
+   "in": 200,
+   "out": 101
+  },
+  {
+   "t": "2026-12-15T03:17:56Z",
+   "tag": "smoke:backup",
+   "role": "backup",
+   "model": "qwen/qwen4-max",
+   "cost": 0.0001995,
+   "in": 92,
+   "out": 16
   }
  ],
- "sum_cost": 3.69154,
- "key_delta": 5.794184,
+ "sum_cost": 3.69362,
+ "key_delta": 6.130331,
  "note": "baseline rebased 14 Dec 22:2x UTC: OPENROUTER_API_KEY was replaced after a worker restart; spend carried over from the old key (3.0430 + two #340 reviewer calls)"
 }

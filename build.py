@@ -4,6 +4,7 @@
 Usage:
   build.py run <issue>        # claim, build, check, PR, CI (with fix rounds), panel, merge or escalate
   build.py panel <issue>      # re-run the panel on the PR's current diff
+  build.py consult <issue>    # escalation triage: the consultant checks panel points, fixes real ones, CI, panel
   build.py merge <issue>      # squash-merge the PR (after Claude's own pass)
   build.py spend              # print spend so far
 Writes runs/<issue>/summary.json and prints a short summary only.
@@ -189,7 +190,43 @@ REVIEW_SYS = f"""You review a pull request diff for the guna-app repo against it
 Verdict "fail" only for real defects (bugs, missing acceptance criteria, missing tests, hard-rule breaks, out-of-scope changes). Style nits are "minor" and do not fail. Respond with JSON only."""
 
 JUDGE_SYS = f"""You are the judge for a pull request in guna-app. You get the issue, the diff, the local and CI check results, and two independent reviews. Decide accept or reject. Reject only for real defects that a reviewer showed or that you find (bugs, unmet acceptance criteria, missing tests, hard-rule breaks, out-of-scope changes); list required fixes concretely. Do not reject for style.
+Verify every point against the code before you rely on it: find the lines in the diff or the related files that show the defect. Reviewers are often wrong; drop a point the code disproves (for example a filter that a called function already applies, or a test that already exists under another name) and say so in your reasons. A required fix must name the file and what to change. If an earlier consultant round is shown, do not repeat a point it rejected unless you can show from the code that its reason is wrong.
 {HARD_RULES}
+Respond with JSON only."""
+
+
+CONSULT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "points": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "source": {"type": "string"},
+                    "point": {"type": "string"},
+                    "verdict": {"type": "string", "enum": ["accept", "reject"]},
+                    "reason": {"type": "string"},
+                },
+                "required": ["source", "point", "verdict", "reason"],
+                "additionalProperties": False,
+            },
+        },
+        "edits": BUILD_SCHEMA["properties"]["edits"],
+        "summary": {"type": "string"},
+        "notes_for_claude": {"type": "string"},
+    },
+    "required": ["points", "edits", "summary", "notes_for_claude"],
+    "additionalProperties": False,
+}
+
+CONSULT_SYS = f"""You are the senior consultant for a pull request in the guna-app repo that the automatic panel escalated. You get the issue (the spec), the PR diff, the current files on the PR branch, the panel's reviews and judge verdict, and any CI failure.
+{HARD_RULES}
+Your job:
+1. Take every point the reviewers and the judge raised (and any CI failure). For each, check it against the code and the spec yourself: quote or name the lines that prove or disprove it. Verdict "accept" only for a real defect against the spec, the hard rules, the ADRs or correctness; "reject" when the code disproves it, the spec asks otherwise, or it is style or out of scope. Give a short, concrete reason a reviewer can check.
+2. Fix every accepted point with search/replace edits against the CURRENT files as shown, including tests that would fail without the fix. Keep fixes minimal and in scope; follow the spec where a reviewer disagrees with it.
+3. Edit rules: each edit is {{"path", "search", "replace"}}; "search" is copied EXACTLY from the file as shown and occurs once; "search": "" with the whole file in "replace" creates or rewrites a file. Never touch CI workflows, signing, keystores or release files.
+4. "summary": one paragraph on what you changed. "notes_for_claude": anything the lead engineer must decide or check (spec ambiguities, a hard-rule question, a change you were unsure of); empty if none.
 Respond with JSON only."""
 
 
@@ -208,7 +245,7 @@ def build(n: int, issue: str, files: list[str], approach: str, feedback: str, ro
         user += ("\n\n## Your previous attempt failed\nUnless the note below says otherwise, your earlier edits "
                  "were undone: produce a complete new set of edits against the files exactly as shown above.\n\n"
                  + feedback)
-    return orc.call(role, BUILDER_SYS, user, BUILD_SCHEMA, f"#{n}:{role}", 40000 if role == "builder_pro" else 64000)
+    return orc.call(role, BUILDER_SYS, user, BUILD_SCHEMA, f"#{n}:{role}", 64000)
 
 
 # ---------- git and checks ----------
@@ -455,6 +492,10 @@ def panel(n: int, issue: str, diff: str, checks: str, files: list[str] | None = 
             parts.append(f"===== {f} (before the change) =====\n{txt}")
         ctx = "\n\n## Related files before the change (check the diff against their contracts: keys, signatures, JSON shapes)\n" + "\n\n".join(parts)
     user = f"{issue}\n\n## Checks\n{checks}\n\n## Diff\n{diff}{ctx}"
+    consulted = RUNS / str(n) / "consult.json"
+    if consulted.exists():
+        points = json.loads(consulted.read_text()).get("points", [])
+        user += "\n\n## Earlier consultant round (points it accepted were fixed in this diff)\n" + json.dumps(points, indent=1, ensure_ascii=False)
     out = {}
     for role in ("reviewer_a", "reviewer_b"):
         try:
@@ -478,7 +519,7 @@ def save(run: Path, s: dict) -> None:
 
 
 def brief(s: dict) -> None:
-    keys = ["issue", "outcome", "pr", "attempts", "ci", "panel_short", "escalate", "spend"]
+    keys = ["issue", "outcome", "pr", "attempts", "ci", "panel_short", "consult", "escalate", "spend"]
     print(json.dumps({k: s.get(k) for k in keys if k in s}, indent=1))
 
 
@@ -534,8 +575,12 @@ def run_issue(n: int) -> dict:
     repair = False
     for k in range(tries):
         (run / "progress.json").write_text(json.dumps(s["attempts"], indent=1))  # readable mid-run
-        # Medium issues go to V4 Pro from the start; Flash truncates or drops files on them.
-        role = "builder_pro" if medium or k == tries - 1 else "builder"
+        # Medium issues go to Kimi from the start, GPT-6.2 Sol after two failed attempts;
+        # small ones to Flash, Kimi for the last try.
+        if medium:
+            role = "builder_pro" if k < 2 else "builder_sol"
+        else:
+            role = "builder_pro" if k == tries - 1 else "builder"
         show = files
         if repair:  # keep the applied edits; show the current files, new ones included
             _, now = sh("git status --porcelain -uall")
@@ -607,7 +652,10 @@ def finish(n: int, s: dict, run: Path, issue: str, files: list[str], approach: s
     fixes = 0
     while ci_state == "red" and fixes < MAX_CI_FIXES:
         fixes += 1
-        role = "builder_pro" if fixes == MAX_CI_FIXES or s.get("size") == "M" else "builder"
+        if s.get("size") == "M":
+            role = "builder_sol" if fixes == MAX_CI_FIXES else "builder_pro"
+        else:
+            role = "builder_pro" if fixes == MAX_CI_FIXES else "builder"
         sh(f"git checkout -q {branch}")
         cur_files = list(dict.fromkeys(files + s["changed"]))
         fb = f"The diff was applied and pushed, and CI failed. The files you see are the CURRENT state (with your change). Produce edits against them that fix the failure.\n{ci_out}"
@@ -661,6 +709,65 @@ def finish(n: int, s: dict, run: Path, issue: str, files: list[str], approach: s
     s["spend"] = round(orc.spend(), 4)
     save(run, s)
     return s
+
+
+def _consult_round(n: int, issue: str, s: dict, files: list[str], extra: str) -> dict:
+    ctx, _ = read_files(["CLAUDE.md", *files])
+    panel_out = json.dumps(s.get("panel", {}), indent=1, ensure_ascii=False)
+    user = (f"{issue}\n\n## Escalated because\n{s.get('escalate')}\n\n## Panel\n{panel_out}\n\n"
+            f"## CI\n{s.get('ci', '')}\n{s.get('ci_log', '')}\n\n## PR diff\n{pr_diff(s['pr'])}\n\n"
+            f"## Current files on the PR branch\n{ctx}")
+    if extra:
+        user += "\n\n## Your previous edits failed; they were undone. Produce a complete new set.\n" + extra
+    return orc.call("consultant", CONSULT_SYS, user, CONSULT_SCHEMA, f"#{n}:consultant", 64000)
+
+
+def consult(n: int) -> dict:
+    """Escalation triage: the consultant checks each panel point, fixes the real ones, then CI and the panel."""
+    run = RUNS / str(n)
+    s = json.loads((run / "summary.json").read_text())
+    _, issue = issue_text(n)
+    branch = f"claude/build-{n}"
+    sh("git fetch -q origin " + branch)
+    sh(f"git checkout -q -B {branch} origin/{branch}")
+    files = list(dict.fromkeys(s.get("files", []) + s.get("changed", []) + diff_paths_from_pr(s["pr"])))
+    files = [f for f in files if not forbidden(f) and (REPO / f).exists()]
+    extra, res, good = "", {}, False
+    for k in range(2):
+        res = _consult_round(n, issue, s, files, extra)
+        if not res.get("edits"):
+            good = True
+            break
+        ok, how = apply_edits(res["edits"], run, 30 + k)
+        if not ok:
+            extra = how[:3000]
+            continue
+        _, changed = sh("git status --porcelain -uall")
+        good, out = local_checks(sorted({l[3:].strip() for l in changed.splitlines()}))
+        if good:
+            break
+        extra = tail(out, 4000)
+        sh("git reset -q --hard && git clean -qfd -e personal")
+    (run / "consult.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    if not good:
+        s["outcome"] = "waiting for Claude"
+        s["escalate"] = s.get("escalate", []) + ["consultant fixes failed checks"]
+        s["spend"] = round(orc.spend(), 4)
+        save(run, s)
+        return s
+    if res.get("edits"):
+        commit(n, "consultant review fixes", res.get("summary", ""))
+        push(branch)
+    lines = [f"- **{p['verdict'].capitalize()}** ({p['source']}): {p['point']} — {p['reason']}" for p in res.get("points", [])]
+    body = ("Consultant review of the escalated panel (an automatic step; Claude signs off sensitive changes).\n\n"
+            + "\n".join(lines) + f"\n\n{res.get('summary', '')}\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_")
+    gh(f"{R}/issues/{s['pr']}/comments", "-X", "POST", "-f", f"body={body}")
+    s["consult"] = {"points": len(res.get("points", [])), "accepted": sum(p["verdict"] == "accept" for p in res.get("points", [])),
+                    "edits": len(res.get("edits", [])), "notes_for_claude": res.get("notes_for_claude", "")}
+    s["escalate"] = [e for e in s.get("escalate", []) if e.startswith("sensitive")]
+    s.pop("outcome", None)
+    s["changed"] = sorted(set(s.get("changed", [])) | set(diff_paths_from_pr(s["pr"])))
+    return finish(n, s, run, issue, s.get("files", []), "", branch)
 
 
 def diff_paths_from_pr(pr: int) -> list[str]:
@@ -720,6 +827,8 @@ def main() -> None:
             s.pop("outcome", None)
             s["changed"] = sorted(set(s.get("changed", [])) | set(diff_paths_from_pr(s["pr"])))
             brief(finish(n, s, run, issue, files, "", branch))
+        elif cmd == "consult":  # escalation triage by the consultant model, then CI and the panel
+            brief(consult(n))
         elif cmd == "adopt":  # Claude fixed an attempt by hand on the branch: commit, PR, CI, panel
             run = RUNS / str(n)
             s = json.loads((run / "summary.json").read_text())

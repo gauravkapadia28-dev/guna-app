@@ -49,3 +49,12 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
 - Next: Sonnet for #382 (after 368, 373, 380, 381), #376 and #377 (after 375); builder for #371 (after 368) and #378 (after 375); then #383, #384, #385.
 - Follow-ups to open: the instants that `to_json` writes (two_lows, agni, gunas) end in +00:00, not the bridge's Z. #322 "End earlier" before a span's start gives a misleading message.
 - Spend: $5.79 by key_delta (sum_cost $3.69); outside use of the key inflates key_delta.
+
+## Process change approved by Gaurav (15 Dec), to save Claude usage
+- Cap raised to $15 (orc.HARD_STOP). Spend counts key_delta; outside use of the key inflates it.
+- Medium issues: no Sonnet sub-agents. `build.py run` builds them with Kimi K3.1 Pro (`builder_pro`, fp8/bf16 providers only, about $2/$10.5 per M), GPT-6.2 Sol (`builder_sol`) after two failed attempts and for the last CI fix. Small issues: Flash builder, Kimi for the last try.
+- Judge: Gemini 4 Hydrogen (high), told to verify each point against the code and drop disproved ones. Reviewers unchanged (GLM 5.3 Flash, Haiku 5.5).
+- Escalations: `queue.sh` runs `build.py consult <n>` once when an issue is escalated for anything but a sensitive path. The consultant (GPT-6.2 Sol, high) accepts or rejects each panel point against the code, fixes the accepted ones with tests, runs local checks, pushes, posts a PR comment, then CI and the panel run again. Non-sensitive: merges if the panel passes. Sensitive paths still stop for Claude's sign-off: read runs/<n>/summary.json (consult.notes_for_claude) and the diff, then `python3 build.py merge <n>`.
+- Backup: Qwen4-Max (`backup`) is tried once when a builder, consultant or judge call fails outright.
+- Claude's own work: start queues, read summaries and consultant notes, sign off sensitive changes, resolve pick conflicts. Keep Claude's reading short.
+- In a new session, update the Claude-Session link in build.py (commit()) and sonnet_brief.md.

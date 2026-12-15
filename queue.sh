@@ -30,6 +30,13 @@ PY
   fi
   rc=$?
   out=$(python3 -c "import json;print(json.load(open('runs/$n/summary.json')).get('outcome'))" 2>/dev/null)
+  # Escalated for a reason other than a sensitive path: the consultant triages once before Claude.
+  if [ "$out" = "waiting for Claude" ] && [ ! -f runs/$n/consult.json ] && python3 -c "import json,sys;s=json.load(open('runs/$n/summary.json'));sys.exit(0 if any(not e.startswith('sensitive') for e in s.get('escalate',[])) and s.get('pr') else 1)"; then
+    echo "#$n consulting ($(python3 build.py spend))"
+    python3 build.py consult "$n" >> runs/$n.log 2>&1
+    rc=$?
+    out=$(python3 -c "import json;print(json.load(open('runs/$n/summary.json')).get('outcome'))" 2>/dev/null)
+  fi
   echo "#$n rc=$rc outcome=$out $(python3 build.py spend)"
   if [ "$out" != "merged" ]; then tail -60 runs/$n.log; exit 1; fi
 done
