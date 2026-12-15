@@ -1,0 +1,16 @@
+{
+ "issue": 338,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "pr": 407,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/similar/SimilarScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/similar/SimilarViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/test/kotlin/app/guna/tracker/similar/SimilarViewModelTest.kt"
+ ]
+}

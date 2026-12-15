@@ -1,0 +1,14 @@
+{
+ "issue": 337,
+ "outcome": "merged",
+ "pr": 404,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: synthetic ordering matches the spec, alcohol grams are computed from volume and ABV, days_since_previous is null for the first logged exposure, and no recommendation field appears in rows. | The implementation is read-only, uses only standard library and internal modules, and respects hard rules: no networking or personal data, entries are never prompted, edits create versions rather than overwriting, and no medicine or other safety suggestions are made. | Tests are comprehensive and pass locally and in CI; public functions are covered by tests. | Reviewer B's notes are minor interpretation or style points that do not constitute bugs or unmet requirements."
+ },
+ "escalate": [],
+ "spend": 3.2285
+}

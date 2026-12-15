@@ -1,6 +1,6 @@
-#341: Engine: analysis.run max_priority, heavy work by value, checkpointed backtests
+#338: App: "Earlier times like this" screen
 
-Sonnet sub-agent; written on claude/sonnet-341, reviewed by Claude (Opus). rotation.py has no promotion margin in score units, so heavy_value uses runner.PROMOTION_GAP = 0.1 nats (marked ours); the Kotlin backlog parser now skips the nested by_priority object.
+Sonnet sub-agent; written on claude/sonnet-338 on top of #337, reviewed by Claude (Opus): read-only screen, unknown shown as 'unknown', no advice words (tested); Opus limited the button to measures that were done, per the spec.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH

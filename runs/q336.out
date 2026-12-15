@@ -1,0 +1,18 @@
+#336 rc=0 outcome=waiting for Claude spend $3.2716 over 226 calls (sum_cost 3.1959, key_delta 3.2716)
+{
+ "issue": 336,
+ "outcome": "waiting for Claude",
+ "pr": 405,
+ "attempts": [],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The spec says both effect methods start in shadow and are scored and rotated like other methods. _decide_state pins effect_baseline to shadow permanently on eff",
+  "judge": "reject: Remove the EFFECT_REFERENCE permanent shadow pin in _decide_state, or amend the issue/ADR and acceptance criteria to explicitly authorize effect_baseline staying shadow as the yardstick. As written, both effect methods must be rotated like other methods. | Fix rotation.summary so effect-check targets do not report a 'backtests pending' missing input, because effect forecasts are made per check and are not replayable. Add a test for the summary input_report on effect targets. | Change _decide_state reason strings to name the actual reference method on effect targets, e.g. effect_baseline instead of climatology. | Add tests covering the intended rotation behaviour for both effect methods and the corrected summary/reason strings."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 3.2716
+}

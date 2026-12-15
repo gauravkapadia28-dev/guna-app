@@ -1,0 +1,96 @@
+{
+ "issue": 335,
+ "size": "M",
+ "files": [],
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 2,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "pr": 406,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/entry/Catalogue.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/EffectCheck.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/EntryVersion.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/entry/HomeViewModel.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/DetailScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/EffectCheckFields.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/FormScreen.kt",
+  "app/src/main/kotlin/app/guna/tracker/ui/KindFields.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/EffectCheckTest.kt",
+  "app/src/test/kotlin/app/guna/tracker/entry/ViewModelTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "],",
+    "minor_notes:[",
+    "FormViewModel.withExposure calls kinds.list a second time although load() already parsed the catalogue; the labels could be passed through instead.",
+    "recentExposures filters only on occurred.start >= since; an entry with a future start (data error) would still be listed.",
+    "DetailViewModel.checks suppresses the checks list entirely for a retracted exposure (isExposure is false), so history of checks becomes invisible after retraction; arguably intended but worth a look.",
+    "The diff touches files beyond the issue's Files list (HomeViewModel.kt, AppScreen.kt, EntryVersion.kt, new EffectCheck.kt/EffectCheckFields.kt); all changes are needed for the feature, so treated as in scope."
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/EffectCheck.kt",
+     "problem": "recentExposures filters only on occurred.start >= since and never excludes starts after now, so a future-dated exposure would appear in the 24-hour picker."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/DetailViewModel.kt",
+     "problem": "checks() reads every live effect_check via store.current and filters in memory, and it does so on every load of any exposure. It also relies on store.current accepting a kind argument, which is not verified in this diff. Engine-side support should be confirmed in #334."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/entry/FormViewModel.kt",
+     "problem": "withExposure does not check that a preset or edited exposure id is actually one of the allowed kinds; a bad id just shows no name, and the form can still be saved with it."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/test/kotlin/app/guna/tracker/entry/EffectCheckTest.kt",
+     "problem": "Some fixture lines exceed typical line length limits (for example the skipped measure_log entryAt call), so ktlint/line-length checks may flag them."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria are met: ViewModel tests cover store.record JSON, save disabled without mind or body, the 24-hour picker filters by kind and time, and checks list parsing.",
+    "The effect check form defaults to now, the time remains editable, Mind and Body ratings and Wearing off are optional, and missing ratings are unknown rather than zero.",
+    "Only live exposure entries offer How strongly now?, and measure_log requires status done, matching ADR-010 and hard rule 3.",
+    "No hard rules are broken: no networking code, examples are synthetic, entries are user-initiated, edits create new versions, and no unsafe suggestions are introduced.",
+    "Minor review notes about the helper future-start filter, extra kinds.list call, and checks on retracted exposures do not cause acceptance failure and are not blockers."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: ViewModel tests cover store.record JSON, save disabled without mind or body, the 24-hour picker filters by kind and time, and checks list parsing. | The effect check form defaults to now, the time remains editable, Mind and Body ratings and Wearing off are optional, and missing ratings are unknown rather than zero. | Only live exposure entries offer How strongly now?, and measure_log requires status done, matching ADR-010 and hard rule 3. | No hard rules are broken: no networking code, examples are synthetic, entries are user-initiated, edits create new versions, and no unsafe suggestions are introduced. | Minor review notes about the helper future-start filter, extra kinds.list call, and checks on retracted exposures do not cause acceptance failure and are not blockers."
+ },
+ "outcome": "merged",
+ "spend": 3.3953
+}

@@ -1,0 +1,72 @@
+{
+ "issue": 336,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "local_checks": "...\n................... [ 95%]\n........................................................................ [ 97%]\n........................................................................ [ 99%]\n..............                                                           [100%]\n3686 passed in 170.94s (0:02:50)\n",
+ "pr": 405,
+ "changed": [
+  "engine/docs/effect_checks.md",
+  "engine/src/guna_engine/analysis/fits.py",
+  "engine/src/guna_engine/analysis/ledger.py",
+  "engine/src/guna_engine/analysis/methods/__init__.py",
+  "engine/src/guna_engine/analysis/methods/effect.py",
+  "engine/src/guna_engine/analysis/rotation.py",
+  "engine/src/guna_engine/analysis/runner.py",
+  "engine/src/guna_engine/analysis/targets.py",
+  "engine/src/guna_engine/effect_checks.py",
+  "engine/tests/test_effect_forecasts.py",
+  "engine/tests/test_forecast_ledger.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "engine/src/guna_engine/analysis/rotation.py",
+     "problem": "The spec says both effect methods start in shadow and are scored and rotated like other methods. _decide_state pins effect_baseline to shadow permanently on effect targets (the EFFECT_REFERENCE branch), so it can never be promoted or retired. That contradicts the rotation spec, and no ADR or issue text authorises it. The docs and tests treat the pin as intended, so it is a spec deviation, not an accidental bug."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/tests/test_effect_forecasts.py",
+     "problem": "The band_of assertion line is about 103 characters and may exceed the pyproject line length. Ruff cleanliness is claimed but not shown in the checks."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "rotation.py special-cases effect_baseline to stay in shadow permanently on effect targets, but issue #336 says both effect methods start in shadow and are scored and rotated like other methods. This is an out-of-scope spec deviation, not authorized by the issue or ADR text.",
+    "rotation.summary still reports pending backtests for every non-baseline shadow method, including effect methods, even though runner._needs_backtests and the added docs skip backtests for effect targets. Users would see 15 pending backtests that can never run for these targets.",
+    "The promotion and retirement reason strings in _decide_state still say the method beat or fell below climatology when the reference on effect targets is effect_baseline, so the written state reason is misleading."
+   ],
+   "required_fixes": [
+    "Remove the EFFECT_REFERENCE permanent shadow pin in _decide_state, or amend the issue/ADR and acceptance criteria to explicitly authorize effect_baseline staying shadow as the yardstick. As written, both effect methods must be rotated like other methods.",
+    "Fix rotation.summary so effect-check targets do not report a 'backtests pending' missing input, because effect forecasts are made per check and are not replayable. Add a test for the summary input_report on effect targets.",
+    "Change _decide_state reason strings to name the actual reference method on effect targets, e.g. effect_baseline instead of climatology.",
+    "Add tests covering the intended rotation behaviour for both effect methods and the corrected summary/reason strings."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] The spec says both effect methods start in shadow and are scored and rotated like other methods. _decide_state pins effect_baseline to shadow permanently on eff",
+  "judge": "reject: Remove the EFFECT_REFERENCE permanent shadow pin in _decide_state, or amend the issue/ADR and acceptance criteria to explicitly authorize effect_baseline staying shadow as the yardstick. As written, both effect methods must be rotated like other methods. | Fix rotation.summary so effect-check targets do not report a 'backtests pending' missing input, because effect forecasts are made per check and are not replayable. Add a test for the summary input_report on effect targets. | Change _decide_state reason strings to name the actual reference method on effect targets, e.g. effect_baseline instead of climatology. | Add tests covering the intended rotation behaviour for both effect methods and the corrected summary/reason strings."
+ },
+ "outcome": "merged",
+ "spend": 3.2716
+}

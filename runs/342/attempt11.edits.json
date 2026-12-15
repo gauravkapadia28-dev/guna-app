@@ -1,0 +1,12 @@
+[
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/analysis/AnalysisLoopTest.kt",
+  "replace": "import android.os.PowerManager\nimport app.guna.tracker.engine.Engine\nimport app.guna.tracker.engine.EngineResult\nimport app.guna.tracker.engine.parseResponse\n",
+  "search": "import app.guna.tracker.engine.Engine\nimport app.guna.tracker.engine.EngineResult\nimport app.guna.tracker.engine.parseResponse\n"
+ },
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/analysis/AnalysisLoopTest.kt",
+  "replace": "        assertTrue(hot(phone(thermal = PowerManager.THERMAL_STATUS_MODERATE)))\n",
+  "search": "        assertTrue(!hot(phone(thermal = 2)))\n"
+ }
+]

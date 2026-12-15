@@ -1,0 +1,7 @@
+[
+ {
+  "path": "app/src/test/kotlin/app/guna/tracker/entry/EffectCheckTest.kt",
+  "replace": "    @Test\n    fun saveStaysOffUntilMindOrBodyIsSet() = runEffectCheckTest {\n        val engine = fake(\n            \"store.history\" to Fixtures.entries(\"versions\", coffee),\n            \"store.record\" to Fixtures.ok(Fixtures.entry(kind = EFFECT_CHECK_KIND)),\n        )\n        val model = checkForm(engine)",
+  "search": "    @Test\n    fun saveStaysOffUntilMindOrBodyIsSet() = runEffectCheckTest {\n        val engine = fake(\"store.history\" to Fixtures.entries(\"versions\", coffee))\n        val model = checkForm(engine)"
+ }
+]

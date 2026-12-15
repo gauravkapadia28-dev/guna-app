@@ -1,0 +1,24 @@
+#342 rc=0 outcome=waiting for Claude spend $3.1938 over 220 calls (sum_cost 3.0927, key_delta 3.1938)
+{
+ "issue": 342,
+ "outcome": "waiting for Claude",
+ "pr": 403,
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] runAnalysis returns early when first.error != null, but the spec says priorities 1-2 run first; the error path is fine, however the off-charger branch uses firs; [major] The spec says the off-charger loop uses min(remaining trigger total, today's remaining allowance) and that OffChargerCap takes the allowance as its cap; the imp; [major] Acceptance criterion 'under thermal MODERATE only max_priority 2 calls are made' is tested only with a fake that returns priorities 2 on hot phones; the test do",
+  "judge": "reject: Change the runAnalysis off-charger branch so a missing by_priority/backlog34 remains unknown, not zero. Do not use ?: 0L before calling offChargerAllowanceMs; either skip the priority 3-4 loop conservatively when backlog34 is unknown and report the missing input, or make offChargerAllowanceMs accept nullable backlog34 and propagate unknown without treating it as no backlog. | Add a test where the engine report does not include by_priority or backlog34 cannot be read, and assert that priority 3-4 off-charger work is not silently skipped as if the backlog were zero."
+ },
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "spend": 3.1938
+}

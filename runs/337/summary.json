@@ -1,0 +1,64 @@
+{
+ "issue": 337,
+ "size": "M",
+ "files": [],
+ "attempts": [],
+ "escalate": [],
+ "local_checks": "...\n................... [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n............................................................             [100%]\n3660 passed in 174.50s (0:02:54)\n",
+ "pr": 404,
+ "changed": [
+  "engine/docs/bridge.md",
+  "engine/docs/similar.md",
+  "engine/src/guna_engine/bridge.py",
+  "engine/src/guna_engine/similar.py",
+  "engine/tests/test_similar.py"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": []
+  },
+  "reviewer_b": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/similar.py",
+     "problem": "_report returns confidence 1.0 with basis 'prior' when there are no rows. That reads as complete knowledge when nothing was found, so it should report unknown or zero confidence instead."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/similar.py",
+     "problem": "similar_exposures calls view.current(latest.kind) before checking that the kind is an exposure kind, so a non-exposure entry is loaded in full before being refused. Moving the KINDS check first would be clearer."
+    },
+    {
+     "severity": "minor",
+     "file": "engine/src/guna_engine/similar.py",
+     "problem": "amount_match returns 'unknown' when units differ. The spec only says amounts are compared in the same unit, so treating a different unit as unknown is an interpretation that should be stated in the spec or the docs."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "All acceptance criteria are met: synthetic ordering matches the spec, alcohol grams are computed from volume and ABV, days_since_previous is null for the first logged exposure, and no recommendation field appears in rows.",
+    "The implementation is read-only, uses only standard library and internal modules, and respects hard rules: no networking or personal data, entries are never prompted, edits create versions rather than overwriting, and no medicine or other safety suggestions are made.",
+    "Tests are comprehensive and pass locally and in CI; public functions are covered by tests.",
+    "Reviewer B's notes are minor interpretation or style points that do not constitute bugs or unmet requirements."
+   ],
+   "required_fixes": [],
+   "verdict": "accept"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: synthetic ordering matches the spec, alcohol grams are computed from volume and ABV, days_since_previous is null for the first logged exposure, and no recommendation field appears in rows. | The implementation is read-only, uses only standard library and internal modules, and respects hard rules: no networking or personal data, entries are never prompted, edits create versions rather than overwriting, and no medicine or other safety suggestions are made. | Tests are comprehensive and pass locally and in CI; public functions are covered by tests. | Reviewer B's notes are minor interpretation or style points that do not constitute bugs or unmet requirements."
+ },
+ "outcome": "merged",
+ "spend": 3.2285
+}

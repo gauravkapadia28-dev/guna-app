@@ -1,0 +1,83 @@
+{
+ "issue": 342,
+ "size": "M",
+ "files": [],
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "escalate": [
+  "reviewers disagree",
+  "judge reject"
+ ],
+ "local_checks": "no engine files changed; engine checks skipped (app is checked in CI)",
+ "pr": 403,
+ "changed": [
+  "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+  "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisWorker.kt",
+  "app/src/test/kotlin/app/guna/tracker/analysis/AnalysisLoopTest.kt"
+ ],
+ "ci": "green",
+ "panel": {
+  "reviewer_a": {
+   "verdict": "pass",
+   "criteria_met": true,
+   "problems": [],
+   "hard_rule_concerns": [
+    "none: no networking, no prompts, synthetic test data only, on-device scheduling unchanged in spirit"
+   ]
+  },
+  "reviewer_b": {
+   "verdict": "fail",
+   "criteria_met": false,
+   "problems": [
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+     "problem": "runAnalysis returns early when first.error != null, but the spec says priorities 1-2 run first; the error path is fine, however the off-charger branch uses first.last?.backlog34() which yields 0 when the engine report lacks by_priority, so backlog34 is treated as zero rather than unknown; spec ADR-003 requires unknown not zero, and offChargerAllowanceMs returns 0 for backlog 0, silently skipping priority 3-4 work."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+     "problem": "The spec says the off-charger loop uses min(remaining trigger total, today's remaining allowance) and that OffChargerCap takes the allowance as its cap; the implementation computes allowance from first.last, which is the last report only, so a first run that ends with no last report (no runs) gives backlog 0 and no priority 3-4 work. This is an edge-case correctness gap not covered by tests."
+    },
+    {
+     "severity": "major",
+     "file": "app/src/test/kotlin/app/guna/tracker/analysis/AnalysisLoopTest.kt",
+     "problem": "Acceptance criterion 'under thermal MODERATE only max_priority 2 calls are made' is tested only with a fake that returns priorities 2 on hot phones; the test does not assert that the cap was spent case; the 'off the charger with cap spent, priorities 1-2 still run' test exists, but the allowance-table test does not check the 'cap 360 s' case as a value (only <= max) and heavy-never-off-charger test uses a backlog where priority 5 is never requested, which passes trivially."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+     "problem": "Spec item 2 for hot() and the PowerManager constant: the import of android.os.PowerManager is placed out of lexical order and the test file imports PowerManager in a plain JVM unit test, which may fail without Robolectric since PowerManager.THERMAL_STATUS_MODERATE is an Android constant; CI status is reported green so this may be fine but is worth verifying."
+    },
+    {
+     "severity": "minor",
+     "file": "app/src/main/kotlin/app/guna/tracker/analysis/AnalysisLoop.kt",
+     "problem": "The AnalysisLoop doc comment line exceeds the usual 100-char limit after the edit and the stale 'allow_heavy' wording was removed; the RunReport.remaining fallback still treats unknown keys as priority 3, which is an undocumented assumption."
+    }
+   ],
+   "hard_rule_concerns": []
+  },
+  "judge": {
+   "reasons": [
+    "Hard-rule ADR-003 break: runAnalysis uses first.last?.backlog34() ?: 0L, treating an unknown/missing by_priority backlog as zero. offChargerAllowanceMs then returns 0 when backlog34 is 0, so priority 3-4 off-charger work is silently skipped. Missing data must stay unknown and never be converted to zero."
+   ],
+   "required_fixes": [
+    "Change the runAnalysis off-charger branch so a missing by_priority/backlog34 remains unknown, not zero. Do not use ?: 0L before calling offChargerAllowanceMs; either skip the priority 3-4 loop conservatively when backlog34 is unknown and report the missing input, or make offChargerAllowanceMs accept nullable backlog34 and propagate unknown without treating it as no backlog.",
+    "Add a test where the engine report does not include by_priority or backlog34 cannot be read, and assert that priority 3-4 off-charger work is not silently skipped as if the backlog were zero."
+   ],
+   "verdict": "reject"
+  }
+ },
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "fail: [major] runAnalysis returns early when first.error != null, but the spec says priorities 1-2 run first; the error path is fine, however the off-charger branch uses firs; [major] The spec says the off-charger loop uses min(remaining trigger total, today's remaining allowance) and that OffChargerCap takes the allowance as its cap; the imp; [major] Acceptance criterion 'under thermal MODERATE only max_priority 2 calls are made' is tested only with a fake that returns priorities 2 on hot phones; the test do",
+  "judge": "reject: Change the runAnalysis off-charger branch so a missing by_priority/backlog34 remains unknown, not zero. Do not use ?: 0L before calling offChargerAllowanceMs; either skip the priority 3-4 loop conservatively when backlog34 is unknown and report the missing input, or make offChargerAllowanceMs accept nullable backlog34 and propagate unknown without treating it as no backlog. | Add a test where the engine report does not include by_priority or backlog34 cannot be read, and assert that priority 3-4 off-charger work is not silently skipped as if the backlog were zero."
+ },
+ "outcome": "merged",
+ "spend": 3.1938
+}

@@ -1,0 +1,25 @@
+{
+ "issue": 335,
+ "outcome": "merged",
+ "pr": 406,
+ "attempts": [
+  {
+   "ci_fix": 1,
+   "role": "builder_pro",
+   "checks": "pass"
+  },
+  {
+   "ci_fix": 2,
+   "role": "builder_pro",
+   "checks": "pass"
+  }
+ ],
+ "ci": "green",
+ "panel_short": {
+  "reviewer_a": "pass: ",
+  "reviewer_b": "pass: ",
+  "judge": "accept: All acceptance criteria are met: ViewModel tests cover store.record JSON, save disabled without mind or body, the 24-hour picker filters by kind and time, and checks list parsing. | The effect check form defaults to now, the time remains editable, Mind and Body ratings and Wearing off are optional, and missing ratings are unknown rather than zero. | Only live exposure entries offer How strongly now?, and measure_log requires status done, matching ADR-010 and hard rule 3. | No hard rules are broken: no networking code, examples are synthetic, entries are user-initiated, edits create new versions, and no unsafe suggestions are introduced. | Minor review notes about the helper future-start filter, extra kinds.list call, and checks on retracted exposures do not cause acceptance failure and are not blockers."
+ },
+ "escalate": [],
+ "spend": 3.3953
+}
