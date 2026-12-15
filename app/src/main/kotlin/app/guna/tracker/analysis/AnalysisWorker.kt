@@ -23,9 +23,15 @@ import java.util.concurrent.TimeUnit
 const val WORK_ANALYSIS_OPEN = "analysis-open"
 const val WORK_ANALYSIS_PERIODIC = "analysis-periodic"
 const val WORK_ANALYSIS_NIGHTLY = "analysis-nightly"
+const val WORK_ANALYSIS_CHARGING = "analysis-charging"
 
 /** Every unique work name the analysis uses; each trigger has its own, so jobs never pile up. */
-val ANALYSIS_WORK_NAMES = listOf(WORK_ANALYSIS_OPEN, WORK_ANALYSIS_PERIODIC, WORK_ANALYSIS_NIGHTLY)
+val ANALYSIS_WORK_NAMES = listOf(
+    WORK_ANALYSIS_OPEN,
+    WORK_ANALYSIS_PERIODIC,
+    WORK_ANALYSIS_NIGHTLY,
+    WORK_ANALYSIS_CHARGING,
+)
 
 private const val KEY_MODE = "mode"
 private const val PREFERENCES = "analysis"
@@ -67,9 +73,22 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
             cap = OffChargerCap(PreferenceDailyMs(applicationContext)),
             elapsedMs = SystemClock::elapsedRealtime,
         )
-        result.lastJson?.let { json ->
-            applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-                .edit().putString(KEY_LAST_REPORT, json).apply()
+        val preferences = applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val editor = preferences.edit()
+        if (result.error == null) {
+            editor.putLong(lastCompletedKey(mode), now)
+        }
+        result.lastJson?.let { json -> editor.putString(KEY_LAST_REPORT, json) }
+        editor.apply()
+        val nightlyKey = lastCompletedKey(AnalysisMode.NIGHTLY)
+        val lastNightly = if (preferences.contains(nightlyKey)) {
+            preferences.getLong(nightlyKey, 0L)
+        } else {
+            null
+        }
+        if (shouldEnqueueChargingFallback(lastNightly, now, result.last)) {
+            enqueueChargingFallback(applicationContext)
         }
         // A failed run is retried by the next trigger.
         return Result.success()
@@ -140,4 +159,20 @@ fun runAnalysisOnOpen(context: Context) {
         }
         .build()
     WorkManager.getInstance(context).enqueueUniqueWork(WORK_ANALYSIS_OPEN, ExistingWorkPolicy.KEEP, request)
+}
+
+/**
+ * One-shot heavy work for when charging and idle never coincide (ADR-004 5a). Charging only, no
+ * idle constraint, no foreground service and no notification.
+ */
+fun enqueueChargingFallback(context: Context) {
+    val request = OneTimeWorkRequestBuilder<AnalysisWorker>()
+        .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
+        .setInputData(modeData(AnalysisMode.CHARGING))
+        .build()
+    WorkManager.getInstance(context).enqueueUniqueWork(
+        WORK_ANALYSIS_CHARGING,
+        ExistingWorkPolicy.KEEP,
+        request,
+    )
 }

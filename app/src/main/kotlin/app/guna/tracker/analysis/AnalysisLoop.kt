@@ -15,6 +15,20 @@ import kotlinx.serialization.json.put
 /** The most one `analysis.run` call may take, so other bridge calls interleave (ADR-004 section 5). */
 const val STEP_MS = 500L
 
+/** A nightly run older than this triggers the charging fallback (ADR-004 5a). */
+const val CHARGING_FALLBACK_MS = 36L * 60 * 60 * 1000
+
+/** True when no nightly run has completed, or the last one is at least 36 hours old. */
+fun needsChargingFallback(lastNightly: Long?, now: Long): Boolean =
+    lastNightly == null || now - lastNightly >= CHARGING_FALLBACK_MS
+
+/** True when the charging fallback should be enqueued after a run (ADR-004 5a). */
+fun shouldEnqueueChargingFallback(lastNightly: Long?, now: Long, report: RunReport?): Boolean =
+    needsChargingFallback(lastNightly, now) || report?.heavyBacklog == true
+
+/** The analysis preference key holding when [mode] last completed, as epoch millis. */
+fun lastCompletedKey(mode: AnalysisMode): String = "last_completed_${mode.name.lowercase()}"
+
 /** Base of the off-charger allowance a day, before the battery and screen factors (ADR-004 5a). */
 const val OFF_CHARGER_BASE_MS = 120_000L
 
@@ -52,6 +66,9 @@ data class RunReport(
         if (byPriority.isEmpty()) return null
         return (byPriority[3] ?: 0L) + (byPriority[4] ?: 0L)
     }
+
+    /** True when priority 5 work is left (ADR-004 5a). */
+    val heavyBacklog: Boolean get() = (byPriority[5] ?: 0L) > 0L
 
     val didSomething: Boolean get() = done.values.any { it > 0 }
 }
@@ -192,6 +209,7 @@ enum class AnalysisMode(val totalMs: Long, val chargingPriority: Int) {
     OPEN(3_000, 4),
     PERIODIC(30_000, 4),
     NIGHTLY(600_000, 5),
+    CHARGING(600_000, 5),
 }
 
 private fun merge(first: LoopResult, second: LoopResult): LoopResult = LoopResult(
