@@ -27,6 +27,7 @@ from . import (
     comparisons_analysis,
     export,
     food,
+    gunas,
     hunches,
     knowledge,
     kshaya,
@@ -701,6 +702,13 @@ def _state_kshaya(args: Args) -> Any:
     at = args.get("at")
     moment = datetime.now(UTC) if at is None else _instant(at, "at")
     return kshaya.kshaya_reading(_store(), moment).to_json()
+
+
+@op("state.gunas")
+def _state_gunas(args: Args) -> Any:
+    at = args.get("at")
+    moment = datetime.now(UTC) if at is None else _instant(at, "at")
+    return gunas.guna_reading(_store(), moment).to_json()
 
 
 @op("menu.today")

@@ -19,6 +19,7 @@ from guna_engine.agni import agni_estimate
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.coverage import MissingInput
+from guna_engine.gunas import guna_reading
 from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.kshaya import kshaya_reading
 from guna_engine.medicine import medicine_state
@@ -161,6 +162,23 @@ def doshas_running_low(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("mood_moment", "low_signs", "body_signs", "mind")(doshas_running_low)
+
+
+def guna_kind(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``guna_reading`` a day before the end of the range, with missing fields named by kind.
+
+    Like ``medicine_exposure``: the reading looks back 24 hours and ``end`` is a day past the
+    week. The reading names each missing field as ``kind.field`` (ADR-012); the harness
+    compares kinds, so the report is folded to kind names here.
+    """
+    reading = guna_reading(view, end - timedelta(days=1))
+    report = reading.input_report
+    kinds = dict.fromkeys(m.signal.split(".")[0] for m in report.missing)
+    folded = replace(report, missing=[MissingInput(kind, "not_logged", 0.0) for kind in kinds])
+    return SimpleNamespace(input_report=folded)
+
+
+tolerates_missing("mind", "low_signs", "body_signs", "bowel", "sleep")(guna_kind)
 
 
 def state_reading(view: StoreView, start: datetime, end: datetime) -> Any:
