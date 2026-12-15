@@ -29,6 +29,7 @@ from . import (
     food,
     hunches,
     knowledge,
+    kshaya,
     measures,
     menu,
     night_hr,
@@ -693,6 +694,13 @@ def _state_agni(args: Args) -> Any:
     at = args.get("at")
     moment = datetime.now(UTC) if at is None else _instant(at, "at")
     return agni.agni_estimate(_store(), moment).to_json()
+
+
+@op("state.kshaya")
+def _state_kshaya(args: Args) -> Any:
+    at = args.get("at")
+    moment = datetime.now(UTC) if at is None else _instant(at, "at")
+    return kshaya.kshaya_reading(_store(), moment).to_json()
 
 
 @op("menu.today")

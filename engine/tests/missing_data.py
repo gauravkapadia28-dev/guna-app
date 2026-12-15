@@ -20,6 +20,7 @@ from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.coverage import MissingInput
 from guna_engine.kriyakala import sanchaya_signs
+from guna_engine.kshaya import kshaya_reading
 from guna_engine.medicine import medicine_state
 from guna_engine.night_hr import night_heart_rate
 from guna_engine.quality_ledger import quality_reading
@@ -149,6 +150,17 @@ def low_kind(view: StoreView, start: datetime, end: datetime) -> Any:
 
 
 tolerates_missing("low_signs", "body_signs", "sleep")(low_kind)
+
+
+def doshas_running_low(view: StoreView, start: datetime, end: datetime) -> Any:
+    """Fold the kṣaya reading's missing fields to kinds for the harness."""
+    report = kshaya_reading(view, end).input_report
+    kinds = dict.fromkeys(m.signal.split(".")[0] for m in report.missing)
+    folded = [MissingInput(kind, "not_logged", 0.0) for kind in kinds]
+    return SimpleNamespace(input_report=replace(report, missing=folded))
+
+
+tolerates_missing("mood_moment", "low_signs", "body_signs", "mind")(doshas_running_low)
 
 
 def state_reading(view: StoreView, start: datetime, end: datetime) -> Any:
