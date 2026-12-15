@@ -45,6 +45,7 @@ class ViewModelTest {
                 "store.drafts" to Fixtures.entries("entries"),
                 "state.agni" to Fixtures.error("unknown_op", "unknown op"),
                 "state.now" to Fixtures.error("unknown_op", "unknown op"),
+                "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
                 *answers,
             ),
         )
@@ -111,6 +112,51 @@ class ViewModelTest {
         assertEquals("mood_moment", state.tiles[1].kind)
         assertTrue(state.tiles.none { it.kind in KINDS_WITHOUT_TILE })
         assertEquals(listOf("a2", "a1"), state.recent.map { it.entryId })
+    }
+
+    private fun kshaya(): String = Fixtures.ok(
+        """
+        {"at":"2026-01-02T00:00:00Z","low":["kapha","vata"],"thresholds_mapping":"ours",
+         "doshas":{
+           "kapha":{"label":"low","score":0.7,"basis":"signs","pieces":[
+             {"id":"dryness","value":1.0,"known":true},
+             {"id":"weakness","value":0.6,"known":true},
+             {"id":"irritation","value":null,"known":false}]},
+           "vata":{"label":"low","score":null,"basis":"baseline","pieces":[
+             {"id":"energy","value":null,"known":false}]},
+           "pitta":{"label":"unknown","score":null,"basis":null,"pieces":[]}},
+         "input_report":{"used":[],"missing":[],"confidence":0.0,"basis":"data"}}
+        """.trimIndent(),
+    )
+
+    @Test
+    fun aLowDoshaGetsALineWithItsBasisAndUnknownGetsNone() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.kshaya" to kshaya(),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        val lines = (model.state.value as HomeState.Ready).kshaya
+        assertEquals(
+            listOf("Kapha reads as low (signs: 2)", "Vāta reads as low (from your baseline)"),
+            lines.map { it.text },
+        )
+        assertEquals(listOf("dryness", "weakness"), lines[0].known)
+        assertEquals(listOf("irritation"), lines[0].missing)
+        assertTrue(lines.none { it.dosha == "pitta" })
+    }
+
+    @Test
+    fun anEngineErrorGivesNoKshayaLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+        assertEquals(emptyList<KshayaLine>(), (model.state.value as HomeState.Ready).kshaya)
     }
 
     @Test

@@ -40,3 +40,7 @@ If a doṣa reads low only because of the baseline, the report lists `pack.basel
 as used. Report confidence is the fraction of known pieces, not a probability of
 being low. Report basis is `data` if any doṣa has a score and `prior` otherwise.
 A logged zero is evidence; a missing value is not (ADR-003).
+
+## Forecasts
+
+The portfolio method `kshaya` (`analysis/methods/kshaya.py`) scores the reading by its forecasts (ADR-013 §6). It forecasts `signs.vata.next_day`, `signs.pitta.next_day` and `signs.kapha.next_day`, starting from climatology's forecast; when that is the prior it comes back as is. When the target's doṣa reads `low` (from signs or the baseline), `mu` moves by `forecast_shift.low` (−0.3, ours), clipped to the range, with basis `data`. Otherwise climatology's forecast comes back under the method's name with basis `prior`. The input report merges climatology's with the reading's.

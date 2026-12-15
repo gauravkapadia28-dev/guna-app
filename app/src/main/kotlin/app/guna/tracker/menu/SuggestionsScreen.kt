@@ -85,7 +85,23 @@ private fun MenuContent(
             }
         }
         state.menu.sets.forEach { set -> SetCard(set, state.logged, log) }
+        HeldBackList(state.menu.heldBack)
         WarningsSection(warnings)
+    }
+}
+
+/** Measures held back while a doṣa reads low: collapsed until tapped. */
+@Composable
+private fun HeldBackList(heldBack: List<HeldBack>) {
+    if (heldBack.isEmpty()) return
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick = { open = !open }) {
+        Text("Held back today (${heldBack.size})")
+    }
+    if (open) {
+        heldBack.forEach { row ->
+            Text("${row.label}: ${row.reason}", style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

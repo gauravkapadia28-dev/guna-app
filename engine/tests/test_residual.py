@@ -216,3 +216,37 @@ def test_retracting_the_meal_removes_its_warning(store):
     assert check(store, T0 + 2 * HOUR).warnings
     store.retract(meal.entry_id)
     assert check(store, T0 + 2 * HOUR).warnings == ()
+
+
+def low_kapha_baseline(store):
+    from guna_engine.pack import import_pack
+
+    import_pack(
+        store,
+        {
+            "pack_version": 1,
+            "created": "2029-12-01",
+            "baseline": {"low_doshas": {"doshas": ["kapha"]}},
+        },
+    )
+
+
+def test_a_kapha_lowering_measure_done_while_kapha_reads_low_warns(store):
+    low_kapha_baseline(store)
+    log(store, "udvartana")
+    result = check(store, T0 + 2 * HOUR)
+    found = [w for w in result.warnings if w.kind == "lowers_low"]
+    assert len(found) == 1
+    warning = found[0]
+    assert (warning.measure_ids, warning.dosha, warning.set_id) == (("udvartana",), "kapha", None)
+    assert warning.text.endswith("It lowers kapha, which reads as low (kṣaya, from your baseline).")
+    assert "pack.baseline" in {u.signal for u in result.input_report.used}
+
+
+def test_no_lowers_low_warning_without_a_low_reading(store):
+    log(store, "udvartana")
+    assert not [w for w in check(store, T0 + 2 * HOUR).warnings if w.kind == "lowers_low"]
+    for field, kind in (("dryness", "body_signs"), ("weakness", "low_signs")):
+        store.record(kind, {field: 0}, T0, "exact", "manual", "UTC")
+    store.record("mind", {"irritation": 0}, T0, "exact", "manual", "UTC")
+    assert not [w for w in check(store, T0 + 2 * HOUR).warnings if w.kind == "lowers_low"]

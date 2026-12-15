@@ -53,8 +53,21 @@ data class Member(
 /** One option set, in the slot the engine drew it for, with its purity line. */
 data class MenuSet(val slot: Int, val members: List<Member>, val purityText: String? = null)
 
+/** A measure held back today because it lowers a doṣa read as low (kṣaya, ADR-013 §5). */
+data class HeldBack(val measureId: String, val dosha: String) {
+    val label: String get() = measureId.replace('_', ' ')
+    val reason: String get() = "lowers ${doshaName(dosha)}, which reads as low"
+}
+
+private fun doshaName(id: String): String = if (id == "vata") "vāta" else id
+
 /** Today's menu: the state line, the sets in slot order, and the input report's gaps. */
-data class Menu(val stateText: String?, val sets: List<MenuSet>, val missing: List<String>)
+data class Menu(
+    val stateText: String?,
+    val sets: List<MenuSet>,
+    val missing: List<String>,
+    val heldBack: List<HeldBack> = emptyList(),
+)
 
 /** Today's menu from a `menu.today` answer; null when the answer is not an object. */
 fun parseMenu(result: JsonElement): Menu? {
@@ -66,8 +79,17 @@ fun parseMenu(result: JsonElement): Menu? {
         stateText = (root["state"] as? JsonObject)?.string("text"),
         sets = sets,
         missing = missingSignals(root["input_report"]),
+        heldBack = parseHeldBack(root["held_back"]),
     )
 }
+
+private fun parseHeldBack(element: JsonElement?): List<HeldBack> =
+    (element as? JsonArray).orEmpty().mapNotNull { item ->
+        val row = item as? JsonObject ?: return@mapNotNull null
+        val id = row.string("measure_id") ?: return@mapNotNull null
+        val dosha = row.string("dosha") ?: return@mapNotNull null
+        HeldBack(id, dosha)
+    }
 
 private fun parseSet(element: JsonElement): MenuSet? {
     val set = element as? JsonObject ?: return null

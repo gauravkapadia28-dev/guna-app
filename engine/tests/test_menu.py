@@ -274,3 +274,46 @@ def test_a_gated_measure_with_a_channel_route_never_reaches_a_menu(monkeypatch, 
         answer = menu_today(s, winter, seed=1, catalogue=Catalogue("synthetic", (gated,)))
         assert answer["sets"] == []
         assert s.offered_sets() == []
+
+
+def low_kapha_baseline(store):
+    from guna_engine.pack import import_pack
+
+    import_pack(
+        store,
+        {
+            "pack_version": 1,
+            "created": "2030-03-01",
+            "baseline": {"low_doshas": {"doshas": ["kapha"]}},
+        },
+    )
+
+
+def kapha_lowering(measure_ids):
+    from guna_engine.option_sets import measure_member
+    from guna_engine.rules import load_rules
+
+    rules = load_rules("rules_dosha_mapping")
+    measures = {m.id: m for m in CATALOGUE.measures}
+    return {
+        i for i in measure_ids if "kapha" in measure_member(measures[i], "support", rules).lowers()
+    }
+
+
+def test_a_low_kapha_holds_back_kapha_lowering_measures(store, monkeypatch):
+    force_state(monkeypatch, "low_obstruction")
+    low_kapha_baseline(store)
+    answer = menu_today(store, NOW, seed=3)
+    assert answer["sets"]
+    assert not kapha_lowering(ids(answer))
+    held = {(row["measure_id"], row["dosha"], row["reason"]) for row in answer["held_back"]}
+    assert ("udvartana", "kapha", "kshaya") in held
+    assert ("vigorous_exercise_early", "kapha", "kshaya") in held
+    assert menu_today(store, NOW, seed=3)["held_back"] == answer["held_back"]  # frozen
+
+
+def test_nothing_low_holds_nothing_back(store, monkeypatch):
+    force_state(monkeypatch, "low_obstruction")
+    answer = menu_today(store, NOW, seed=3)
+    assert answer["held_back"] == []
+    assert answer["sets"]

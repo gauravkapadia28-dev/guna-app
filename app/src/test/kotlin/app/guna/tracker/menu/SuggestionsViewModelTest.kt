@@ -58,6 +58,27 @@ class SuggestionsViewModelTest {
     }
 
     @Test
+    fun heldBackMeasuresAreParsedWithTheirReason() {
+        val fake = engine("menu.today" to ok(HELD_BACK))
+        val model = model(fake)
+
+        model.refresh()
+
+        val held = (model.state.value as SuggestionsState.Ready).menu.heldBack
+        assertEquals(listOf("udvartana", "early_run"), held.map { it.measureId })
+        assertEquals("lowers kapha, which reads as low", held[0].reason)
+        assertEquals("lowers vāta, which reads as low", held[1].reason)
+        assertEquals("early run", held[1].label)
+    }
+
+    @Test
+    fun noHeldBackKeyGivesAnEmptyList() {
+        val model = model(engine("menu.today" to ok(WATCH)))
+        model.refresh()
+        assertEquals(emptyList<HeldBack>(), (model.state.value as SuggestionsState.Ready).menu.heldBack)
+    }
+
+    @Test
     fun aWatchMemberCarriesItsDays() {
         val fake = engine("menu.today" to ok(WATCH))
         val model = model(fake)
@@ -175,5 +196,14 @@ private const val WATCH = """
     {"state":{"text":"One thing to try."},
      "sets":[{"slot":1,"members":[
        {"id":"m1","english":"Early light","role":"anchor","watch_days":7}]}],
+     "input_report":{"missing":[]}}
+"""
+
+private const val HELD_BACK = """
+    {"state":{"text":"One thing to try."},
+     "sets":[],
+     "held_back":[
+       {"measure_id":"udvartana","dosha":"kapha","reason":"kshaya"},
+       {"measure_id":"early_run","dosha":"vata","reason":"kshaya"}],
      "input_report":{"missing":[]}}
 """
