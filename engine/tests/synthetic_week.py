@@ -64,12 +64,15 @@ def _manual_rows(rng: random.Random, day: datetime, number: int) -> list[Row]:
         food = {
             "items": rng.sample(DISHES, rng.randint(1, 2)),
             "portion": rng.choice(("small", "usual", "large", "overfull")),
+            # Fixed, not drawn, so the seeded draws of every other field stay as they were.
+            "hunger_before": (number + hour) % 4,
         }
         rows.append(entry("food", food, at(hour, 3)))
     for hour in (9, 17):
         mood = {"mood": rng.randint(-3, 3), "energy": rng.randint(-3, 3)}
         rows.append(entry("mood_moment", mood, at(hour, 3)))
     signs = {name: rng.randint(0, 3) for name in ("dryness", "heaviness", "appetite")}
+    signs["bloating"] = number % 4
     rows.append(entry("body_signs", signs, at(8, 2)))
     if number % 2 == 0:
         exercise = {

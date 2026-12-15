@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import (
     __version__,
+    agni,
     backup,
     calendar_view,
     comparisons,
@@ -685,6 +686,13 @@ def _settings_set(args: Args) -> Any:
 @op("state.now")
 def _state_now(args: Args) -> Any:
     return state_now.state_now(_store(), _now_arg(args)).to_json()
+
+
+@op("state.agni")
+def _state_agni(args: Args) -> Any:
+    at = args.get("at")
+    moment = datetime.now(UTC) if at is None else _instant(at, "at")
+    return agni.agni_estimate(_store(), moment).to_json()
 
 
 @op("menu.today")
