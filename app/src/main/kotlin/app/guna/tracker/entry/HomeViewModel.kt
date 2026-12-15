@@ -5,11 +5,17 @@ import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.StartupState
+import app.guna.tracker.engine.string
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -29,6 +35,14 @@ data class Tile(val kind: String, val label: String)
 /** One recent entry; [detail] is the card's second line. */
 data class RecentRow(val entryId: String, val label: String, val detail: String)
 
+/** The agni reading line and the signs behind it; null when there is no reading to show. */
+data class AgniLine(
+    val text: String,
+    val knownSigns: Int,
+    val used: List<String>,
+    val missing: List<String>,
+)
+
 sealed interface HomeState {
     data object Loading : HomeState
     data class Blocked(val message: String) : HomeState
@@ -38,6 +52,8 @@ sealed interface HomeState {
         val message: String? = null,
         /** Detected events waiting to be confirmed. */
         val draftCount: Int = 0,
+        /** The agni reading, or null when the engine gave none. */
+        val agni: AgniLine? = null,
     ) : HomeState
 }
 
@@ -74,6 +90,45 @@ fun recentDetail(
     val values = describePayload(JsonObject(shown.toMap()), medicineNames)
     if (values.isEmpty()) return "Logged · $time"
     return (listOf(time) + values).joinToString(" · ")
+}
+
+/** The reading line for an agni label; null for unknown or an unrecognised label. */
+fun agniReadingText(label: String): String? = when (label) {
+    "sama" -> "Digestion reads as balanced"
+    "tikshna" -> "Digestion reads as sharp"
+    "manda" -> "Digestion reads as slow"
+    "vishama" -> "Digestion reads as irregular"
+    "mixed" -> "Digestion signs are mixed"
+    else -> null
+}
+
+private fun labels(element: JsonElement?, vararg keys: String): List<String> {
+    val array = element as? JsonArray ?: return emptyList()
+    return array.mapNotNull { item ->
+        when (item) {
+            is JsonPrimitive -> item.takeIf { it.isString }?.content
+            is JsonObject -> keys.firstNotNullOfOrNull { item.string(it) }
+            else -> null
+        }
+    }.distinct()
+}
+
+/** Reads the `state.agni` result into the one line the state card shows. */
+fun agniLine(result: JsonElement): AgniLine? {
+    val obj = result as? JsonObject ?: return null
+    val label = obj.string("label") ?: return null
+    val text = agniReadingText(label) ?: return null
+    val signs = (obj["signs"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+    val known = signs.count { (it["known"] as? JsonPrimitive)?.booleanOrNull == true }
+    val report = obj["input_report"] as? JsonObject
+    val used = labels(report?.get("used"), "kind", "signal")
+    val missing = labels(report?.get("missing"), "signal", "kind")
+    return AgniLine(
+        text = "$text (7 days, $known signs)",
+        knownSigns = known,
+        used = used,
+        missing = missing,
+    )
 }
 
 class HomeViewModel(
@@ -113,7 +168,22 @@ class HomeViewModel(
         }
         val drafts = (engine.call("store.drafts") as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
-        return HomeState.Ready(stableTiles(kinds, entries), recent, draftCount = drafts?.size ?: 0)
+        val agni = agniLineOrNull()
+        return HomeState.Ready(
+            stableTiles(kinds, entries),
+            recent,
+            draftCount = drafts?.size ?: 0,
+            agni = agni,
+        )
+    }
+
+    /** The agni line, or null when the engine can't give one; a missing line is never an error. */
+    private suspend fun agniLineOrNull(): AgniLine? = try {
+        (engine.call("state.agni") as? EngineResult.Ok)?.let { agniLine(it.result) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     /** [tiles] as first computed; saves after that don't re-sort them until the app restarts. */
