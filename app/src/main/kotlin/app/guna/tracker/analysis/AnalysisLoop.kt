@@ -124,7 +124,7 @@ data class LoopResult(
     val last: RunReport?,
     val lastJson: String?,
     val error: String? = null,
-    /** The trigger's total budget in ms, when known. */
+    /** The budget the trigger was granted in ms, when known. */
     val budgetMs: Long = 0,
     /** Why that budget was granted, for the debug screen. */
     val reason: String? = null,
@@ -329,13 +329,19 @@ suspend fun runAnalysis(
     val backlog34 = first.last?.backlog34() ?: UNKNOWN_BACKLOG
     val allowance = offChargerAllowanceMs(conditions, backlog34)
     val budget = minOf(left, cap.remaining(today, allowance))
-    if (budget <= 0) {
-        return first.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, allowance))
+    // Off the charger the grant is the time priorities 1-2 took plus what priorities 3-4 got
+    // after today's cap, and the reason names that second part.
+    val granted = budget.coerceAtLeast(0)
+    if (granted == 0L) {
+        return first.copy(budgetMs = first.elapsedMs, reason = budgetReason(conditions, 0))
     }
-    val second = loop.run(budget, 4)
+    val second = loop.run(granted, 4)
     cap.record(today, second.elapsedMs)
     val merged = merge(first, second)
-    return merged.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, allowance))
+    return merged.copy(
+        budgetMs = first.elapsedMs + granted,
+        reason = budgetReason(conditions, granted),
+    )
 }
 
 /** One line for the debug screen from a stored report, or null if it can't be read. */

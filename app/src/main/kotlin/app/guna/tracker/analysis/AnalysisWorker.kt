@@ -100,11 +100,12 @@ class AnalysisWorker(context: Context, parameters: WorkerParameters) :
             editor.putLong(lastCompletedKey(mode), now)
         }
         result.lastJson?.let { json -> editor.putString(KEY_LAST_REPORT, json) }
-        val budgetMs = result.budgetMs.takeIf { it > 0 } ?: mode.totalMs
-        val reason = result.reason ?: budgetReason(conditions, mode.totalMs)
-        editor.putLong(triggerKey(mode, "at"), now)
-        editor.putLong(triggerKey(mode, "budget"), budgetMs)
-        editor.putString(triggerKey(mode, "reason"), reason)
+        // A failed attempt keeps the last good run on the debug screen; the next trigger retries.
+        if (result.error == null) {
+            editor.putLong(triggerKey(mode, "at"), now)
+            editor.putLong(triggerKey(mode, "budget"), result.budgetMs)
+            editor.putString(triggerKey(mode, "reason"), result.reason ?: "unknown")
+        }
         editor.apply()
         fun completed(of: AnalysisMode): Long? {
             val key = lastCompletedKey(of)
