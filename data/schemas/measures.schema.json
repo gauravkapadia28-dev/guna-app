@@ -53,6 +53,16 @@
           "enum": ["G0", "G1", "G2", "G3"]
         },
         "offered_in": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/state"}},
+        "offered_via_channel": {
+          "description": "Optional channel route (ADR-012 §6, #376): states this measure may also be offered in when the reading names that body doṣa as a candidate. Gates never change; G2 and G3 keep it empty. Absent means no route, never a widening (ADR-003).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vata": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/state"}},
+            "pitta": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/state"}},
+            "kapha": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/state"}}
+          }
+        },
         "when": {"type": "string", "minLength": 1, "description": "A condition on top of the state, such as hot weather or after a short night"},
         "mechanism": {
           "enum": ["light", "darkness", "sleep_timing", "food", "movement", "breath", "social", "environment", "sight", "sound", "smell", "touch", "daily_care", "natural_urges", "mind"]
@@ -78,7 +88,12 @@
         {
           "if": {"properties": {"gate": {"enum": ["G0", "G1"]}}},
           "then": {"properties": {"offered_in": {"minItems": 1}}},
-          "else": {"properties": {"offered_in": {"maxItems": 0}}}
+          "else": {
+            "properties": {
+              "offered_in": {"maxItems": 0},
+              "offered_via_channel": {"maxProperties": 0}
+            }
+          }
         },
         {
           "if": {"properties": {"gate": {"const": "G1"}}},
