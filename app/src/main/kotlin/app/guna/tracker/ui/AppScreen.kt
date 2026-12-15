@@ -397,9 +397,11 @@ fun AppScreen(explainHealth: Boolean = false) {
                             viewModelStoreOwner = top,
                             factory = viewModelFactory {
                                 initializer {
-                                    SimilarViewModel(app.engine, screen.entryId) {
-                                        app.startup.await() is StartupState.Ready
-                                    }
+                                    SimilarViewModel(
+                                        app.engine,
+                                        screen.entryId,
+                                        ready = { app.startup.await() is StartupState.Ready },
+                                    )
                                 }
                             },
                         ),
