@@ -40,8 +40,34 @@ class ViewModelTest {
 
     private fun fake(vararg answers: Pair<String, String>) =
         EngineFake(
-            mapOf("kinds.list" to Fixtures.kinds, "store.drafts" to Fixtures.entries("entries"), *answers),
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "store.drafts" to Fixtures.entries("entries"),
+                "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+                *answers,
+            ),
         )
+
+    private fun agni(
+        label: String,
+        known: Int = 3,
+        used: List<String> = listOf("food", "bowel"),
+        missing: List<String> = listOf("body_signs.appetite"),
+    ): String {
+        val signs = (1..known).joinToString(",") { """{"id":"s$it","known":true}""" }
+        val usedJson = used.joinToString(",") {
+            """{"kind":"$it","sources":["manual"],"coverage":1.0}"""
+        }
+        val missingJson = missing.joinToString(",") {
+            """{"signal":"$it","reason":"not_logged","hours":0.0}"""
+        }
+        return Fixtures.ok(
+            """{"at":"2026-01-05T10:00:00Z","label":"$label","strong":null,"scores":{},""" +
+                """"signs":[$signs],"baseline":null,"thresholds_mapping":"ours",""" +
+                """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
+                """"confidence":0.5,"basis":"data"}}""",
+        )
+    }
 
     private fun form(engine: EngineFake, kind: String, entryId: String? = null) =
         FormViewModel(engine, kind, entryId, zone, clock)
@@ -63,6 +89,51 @@ class ViewModelTest {
         assertEquals("mood_moment", state.tiles[1].kind)
         assertTrue(state.tiles.none { it.kind in KINDS_WITHOUT_TILE })
         assertEquals(listOf("a2", "a1"), state.recent.map { it.entryId })
+    }
+
+    @Test
+    fun agniLabelsMapToReadingLinesAndUnknownShowsNothing() {
+        val expected = mapOf(
+            "sama" to "Digestion reads as balanced",
+            "tikshna" to "Digestion reads as sharp",
+            "manda" to "Digestion reads as slow",
+            "vishama" to "Digestion reads as irregular",
+            "mixed" to "Digestion signs are mixed",
+        )
+        for ((label, text) in expected) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.agni" to agni(label, known = 3),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).agni
+            assertEquals("$text (7 days, 3 signs)", line?.text)
+            assertEquals(3, line?.knownSigns)
+            assertEquals(listOf("food", "bowel"), line?.used)
+            assertEquals(listOf("body_signs.appetite"), line?.missing)
+        }
+
+        val unknown = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.agni" to agni("unknown", known = 0),
+        )
+        val unknownModel = HomeViewModel(unknown, { ready })
+        unknownModel.refresh()
+        assertEquals(null, (unknownModel.state.value as HomeState.Ready).agni)
+    }
+
+    @Test
+    fun anAgniEngineErrorShowsNoLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        assertEquals(null, (model.state.value as HomeState.Ready).agni)
     }
 
     @Test
@@ -117,6 +188,7 @@ class ViewModelTest {
             "kinds.list" to Fixtures.kinds,
             "store.drafts" to Fixtures.entries("entries"),
             "store.current" to Fixtures.entries("entries"),
+            "state.agni" to Fixtures.error("unknown_op", "unknown op"),
         )
         val engine = EngineFake(answers)
         val model = HomeViewModel(engine, { ready })

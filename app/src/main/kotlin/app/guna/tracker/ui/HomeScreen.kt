@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -82,6 +86,8 @@ internal fun HomeContent(
         LocalConfiguration.current.screenWidthDp,
         LocalDensity.current.fontScale,
     )
+    var showAgni by remember { mutableStateOf(false) }
+    val agni = current.agni
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -99,6 +105,26 @@ internal fun HomeContent(
                 Text("Log", style = MaterialTheme.typography.headlineSmall)
                 current.message?.let { Text(it) }
                 warnings()
+                agni?.let { line ->
+                    TextButton(onClick = { showAgni = true }) { Text(line.text) }
+                }
+                if (showAgni) {
+                    agni?.let { line ->
+                        AlertDialog(
+                            onDismissRequest = { showAgni = false },
+                            title = { Text("Digestion signs") },
+                            text = {
+                                Column {
+                                    Text("Used: ${line.used.joinToString().ifEmpty { "none" }}")
+                                    Text("Missing: ${line.missing.joinToString().ifEmpty { "none" }}")
+                                }
+                            },
+                            confirmButton = {
+                                TextButton(onClick = { showAgni = false }) { Text("Close") }
+                            },
+                        )
+                    }
+                }
                 if (current.draftCount > 0) {
                     TextButton(onClick = { open(Screen.Drafts) }) {
                         Text("Drafts (${current.draftCount})")
