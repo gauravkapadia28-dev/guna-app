@@ -38,8 +38,15 @@ sealed interface DetailState {
         val answerDue: Boolean = false,
         /** What was recorded for the hunch, once he answered. */
         val answerNote: String? = null,
+        /** What was rated, by exposure entry id, for an [EFFECT_CHECK_KIND] entry. */
+        val exposureNames: Map<String, String> = emptyMap(),
+        /** The effect checks on this entry, oldest first; empty unless it is an exposure. */
+        val checks: List<EffectCheckRow> = emptyList(),
     ) : DetailState {
         val current: EntryVersion get() = versions.last()
+
+        /** True if he can rate how strongly this entry is felt now. */
+        val canCheck: Boolean get() = isExposure(current)
     }
 }
 
@@ -164,6 +171,8 @@ class DetailViewModel(
             medicineNames = medicines.orEmpty().associate { it.id to it.name },
             mealNames = mealNames(versions),
             answerDue = answerDue(versions.last()),
+            exposureNames = exposureNames(versions, kinds.orEmpty().associate { it.id to it.label }),
+            checks = checks(versions.last()),
         )
     }
 
@@ -177,6 +186,28 @@ class DetailViewModel(
             ?.firstOrNull { it.entryId == entryId }
         // With no reading of the results, offer the question: asking twice does no harm.
         return row == null || row.status == "awaiting_outcome"
+    }
+
+    /** The effect checks that rate [exposure]; a failed read shows none. */
+    private suspend fun checks(exposure: EntryVersion): List<EffectCheckRow> {
+        if (!isExposure(exposure)) return emptyList()
+        val args = buildJsonObject { put("kind", EFFECT_CHECK_KIND) }
+        val answer = engine.call("store.current", args) as? EngineResult.Ok ?: return emptyList()
+        return checksOf(exposure, parseEntries(answer.result, "entries").orEmpty())
+    }
+
+    private suspend fun exposureNames(
+        versions: List<EntryVersion>,
+        labels: Map<String, String>,
+    ): Map<String, String> {
+        if (versions.last().kind != EFFECT_CHECK_KIND) return emptyMap()
+        val ids = versions.mapNotNull { it.payload.string("exposure") }.toSet()
+        return ids.mapNotNull { id ->
+            val args = buildJsonObject { put("entry_id", id) }
+            val answer = engine.call("store.history", args) as? EngineResult.Ok
+            val exposure = answer?.let { parseEntries(it.result, "versions") }?.lastOrNull()
+            exposure?.let { id to describeExposure(labels[it.kind], it) }
+        }.toMap()
     }
 
     private suspend fun mealNames(versions: List<EntryVersion>): Map<String, String> {

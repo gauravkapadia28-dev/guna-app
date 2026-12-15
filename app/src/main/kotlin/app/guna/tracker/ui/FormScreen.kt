@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
@@ -100,8 +101,16 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
         if (kind.id == FOOD_KIND && state.original == null) {
             TextButton(onClick = recap) { Text("Recap a past meal or day") }
         }
+        // A new effect check first picks the exposure to rate; nothing is stored until Save.
+        if (state.picksExposure) {
+            ExposurePicker(model, state)
+            return@Column
+        }
         KindFields(model, state, kind)
-        if (state.check?.tooFew == true) Text("Fill in at least ${kind.minFields}")
+        // An effect check says what it still needs itself: Mind or Body.
+        if (state.check?.tooFew == true && kind.id != EFFECT_CHECK_KIND) {
+            Text("Fill in at least ${kind.minFields}")
+        }
         WhenControl(
             choice = state.choice,
             reference = state.reference,

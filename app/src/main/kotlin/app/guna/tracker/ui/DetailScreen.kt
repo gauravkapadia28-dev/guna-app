@@ -40,6 +40,8 @@ fun DetailScreen(
     model: DetailViewModel,
     edit: (kind: String) -> Unit,
     howDidItSit: () -> Unit,
+    /** Opens "How strongly now?" for the entry shown; only offered on an exposure. */
+    effectCheck: () -> Unit = {},
     /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
     sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
 ) {
@@ -53,6 +55,7 @@ fun DetailScreen(
                 current,
                 model::retract,
                 howDidItSit,
+                effectCheck,
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
                 model::answerHunch,
@@ -65,6 +68,7 @@ private fun Details(
     state: DetailState.Ready,
     retract: () -> Unit,
     howDidItSit: () -> Unit,
+    effectCheck: () -> Unit,
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
     answerHunch: (Boolean) -> Unit,
@@ -80,7 +84,7 @@ private fun Details(
     ) {
         Text(state.label, style = MaterialTheme.typography.headlineSmall)
         if (state.current.retracted) Text("Retracted")
-        Version(state.current, state.medicineNames, state.mealNames)
+        Version(state.current, state.medicineNames, state.mealNames, state.exposureNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (!state.current.retracted) sleepSources()
         state.answerNote?.let { Text(it) }
@@ -96,6 +100,7 @@ private fun Details(
             if (state.current.kind == FOOD_KIND) {
                 Button(onClick = howDidItSit) { Text("How did it sit?") }
             }
+            if (state.canCheck) Button(onClick = effectCheck) { Text("How strongly now?") }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.editable) Button(onClick = edit) { Text("Edit") }
                 OutlinedButton(onClick = { confirming = true }) { Text("Retract") }
@@ -107,6 +112,14 @@ private fun Details(
                 }
             }
         }
+        if (state.checks.isNotEmpty()) {
+            Text(
+                "Effect checks",
+                Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            state.checks.forEach { Text(it.describe()) }
+        }
         Text(
             "History",
             Modifier.padding(top = 16.dp),
@@ -115,7 +128,7 @@ private fun Details(
         state.versions.asReversed().forEach {
             HorizontalDivider()
             Text("Version ${it.version}" + if (it.retracted) " (retraction)" else "")
-            Version(it, state.medicineNames, state.mealNames)
+            Version(it, state.medicineNames, state.mealNames, state.exposureNames)
         }
     }
     // Pickers start on the span's last day; the engine checks the day again.
@@ -149,9 +162,10 @@ private fun Version(
     version: EntryVersion,
     medicineNames: Map<String, String>,
     mealNames: Map<String, String>,
+    exposureNames: Map<String, String>,
 ) {
     Column {
-        describePayload(version.payload, medicineNames, mealNames).forEach { Text(it) }
+        describePayload(version.payload, medicineNames, mealNames, exposureNames).forEach { Text(it) }
         Text("Happened: ${describeOccurred(version.occurred)}")
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
     }

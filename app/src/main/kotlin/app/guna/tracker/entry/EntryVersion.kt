@@ -86,11 +86,12 @@ fun describeOccurred(occurred: Occurred): String {
 /** When it was logged, in [zone]. */
 fun describeLogged(loggedAt: Instant, zone: ZoneId): String = dateTime.format(loggedAt.atZone(zone))
 
-/** The payload as short lines such as `Mood: 2`; known medicines and meals are shown by name. */
+/** The payload as short lines such as `Mood: 2`; known medicines, meals and exposures are shown by name. */
 fun describePayload(
     payload: JsonObject,
     medicineNames: Map<String, String> = emptyMap(),
     mealNames: Map<String, String> = emptyMap(),
+    exposureNames: Map<String, String> = emptyMap(),
 ): List<String> = payload.entries.map { (name, value) ->
     val medicine = if (name == "medicine_id") {
         medicineNames[(value as? JsonPrimitive)?.content]
@@ -100,6 +101,8 @@ fun describePayload(
     if (medicine != null) return@map "Medicine: $medicine"
     val meal = if (name == "meal") mealNames[(value as? JsonPrimitive)?.content] else null
     if (meal != null) return@map "Meal: $meal"
+    val exposure = if (name == "exposure") exposureNames[(value as? JsonPrimitive)?.content] else null
+    if (exposure != null) return@map "Rated: $exposure"
     val text = when (value) {
         is JsonArray -> value.joinToString(", ") { (it as? JsonPrimitive)?.content ?: it.toString() }
         is JsonPrimitive -> value.content

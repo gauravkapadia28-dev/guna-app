@@ -22,6 +22,8 @@ data class FieldSpec(
     val max: Double? = null,
     val values: List<String> = emptyList(),
     val help: String? = null,
+    /** The kinds an `entry_ref` field may point at; empty when it takes any (or is no reference). */
+    val refKinds: List<String> = emptyList(),
 ) {
     /** True for an int small enough to pick by segment; other numbers are typed. */
     val segmented: Boolean
@@ -78,6 +80,8 @@ private fun parseField(element: JsonElement): FieldSpec? {
         values = (field["values"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonPrimitive)?.content },
         help = field.string("help"),
+        refKinds = (field["ref_kinds"] as? JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.content },
     )
 }
 

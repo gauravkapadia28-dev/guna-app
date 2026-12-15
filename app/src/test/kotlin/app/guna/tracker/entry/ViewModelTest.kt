@@ -381,6 +381,8 @@ class ViewModelTest {
     fun aMedicineEntryShowsTheMedicineByName() {
         val engine = fake(
             "pack.medicines" to medicines,
+            // A dose is an exposure, so its detail screen also looks for effect checks on it.
+            "store.current" to Fixtures.entries("entries"),
             "store.history" to Fixtures.entries(
                 "versions",
                 Fixtures.entry(kind = "medicine_dose", payload = """{"medicine_id":"med-a"}"""),
