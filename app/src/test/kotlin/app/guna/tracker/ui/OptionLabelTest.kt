@@ -30,4 +30,14 @@ class OptionLabelTest {
         assertEquals("Dim", optionLabel("daylight", "room_daylight", "dim"))
         assertEquals("Bright", optionLabel("daylight", "room_daylight", "bright"))
     }
+
+    @Test
+    fun mindRacingObjectUsesTheSpecLabels() {
+        assertEquals("About something", optionLabel("mind", "racing_object", "about_something"))
+        assertEquals(
+            "About nothing in particular",
+            optionLabel("mind", "racing_object", "about_nothing"),
+        )
+        assertEquals("Not sure", optionLabel("mind", "racing_object", "unsure"))
+    }
 }

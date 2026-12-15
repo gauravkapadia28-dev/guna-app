@@ -312,3 +312,40 @@ def test_stay_company_values() -> None:
     for value in ("alone", "family", "partner", "friends", "housemates", "other"):
         validate("stay", {"land": "mixed", "company": value})
     refused("stay", {"land": "mixed", "company": "colleagues"}, "company")
+
+
+def test_mind_sign_fields_are_optional() -> None:
+    """ADR-012 §2: the five mind signs are optional; a missing one is unknown, not zero."""
+    validate("mind", {"racing": 2})
+    validate(
+        "mind",
+        {
+            "racing": 2,
+            "racing_object": "about_something",
+            "wanting": 1,
+            "irritation": 0,
+            "inertia": 3,
+        },
+    )
+
+
+def test_old_mind_entries_still_validate() -> None:
+    validate(
+        "mind",
+        {"immersed_hours": 2, "overthinking_no_output": True, "crying_release": False},
+    )
+
+
+@pytest.mark.parametrize("field", ["racing", "wanting", "irritation", "inertia"])
+@pytest.mark.parametrize("value", [-1, 4, True, "2"])
+def test_mind_sign_fields_are_checked(field: str, value: Any) -> None:
+    refused("mind", {field: value}, field)
+
+
+@pytest.mark.parametrize("value", ["about_something", "about_nothing", "unsure"])
+def test_mind_racing_object_values(value: str) -> None:
+    validate("mind", {"racing_object": value})
+
+
+def test_mind_racing_object_unknown_value_is_refused() -> None:
+    refused("mind", {"racing_object": "about_everything"}, "racing_object")

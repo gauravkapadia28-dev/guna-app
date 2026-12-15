@@ -78,6 +78,9 @@ private val optionLabels: Map<Triple<String, String, String>, String> = mapOf(
     Triple("laughing", "context", "watching_reading") to "Watching or reading",
     Triple("laughing", "context", "alone_thinking") to "On my own",
     Triple("laughing", "context", "other") to "Other",
+    Triple("mind", "racing_object", "about_something") to "About something",
+    Triple("mind", "racing_object", "about_nothing") to "About nothing in particular",
+    Triple("mind", "racing_object", "unsure") to "Not sure",
 )
 
 /** The label shown on an option chip: its own label, or the value's id made readable. */
