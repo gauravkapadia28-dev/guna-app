@@ -97,6 +97,12 @@ def _check(rule: Mapping[str, Any], value: Any, path: str) -> None:
     if rule.get("type") == "array":
         if len(value) < rule.get("minItems", 0):
             raise PackError(where, f"needs at least {rule['minItems']} item(s)")
+        if rule.get("uniqueItems"):
+            seen: list[Any] = []
+            for item in value:
+                if item in seen:
+                    raise PackError(where, "must not repeat items")
+                seen.append(item)
         for index, item in enumerate(value):
             _check(rule["items"], item, f"{path}[{index}]")
 
@@ -181,9 +187,16 @@ def import_pack(store: Store, data: Any) -> dict[str, Any]:
 
 
 def baseline_agni(view: StoreView) -> str | None:
-    """His usual agni state from the personal pack (ADR-011 §3), or None when unset.
+    """His usual agni state from the personal pack (ADR-011 §3), or None when unset."""
+    for item in view.profile_items("baseline"):
+        if "state" in item:
+            return item["state"]
+    return None
 
-    The pack's ``baseline`` section holds only ``agni``, so the section's single item is it.
-    """
-    items = view.profile_items("baseline")
-    return items[0]["state"] if items else None
+
+def baseline_low_doshas(view: StoreView) -> list[str]:
+    """His known low doṣas from the personal pack (ADR-013 §3), or [] when unset."""
+    for item in view.profile_items("baseline"):
+        if "doshas" in item:
+            return list(item["doshas"])
+    return []

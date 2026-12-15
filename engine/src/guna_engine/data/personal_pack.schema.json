@@ -121,6 +121,19 @@
           "properties": {
             "state": {"enum": ["sama", "tikshna", "manda", "vishama"]}
           }
+        },
+        "low_doshas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doshas"],
+          "properties": {
+            "doshas": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"enum": ["vata", "pitta", "kapha"]}
+            }
+          }
         }
       }
     }
