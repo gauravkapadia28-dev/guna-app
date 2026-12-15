@@ -1,60 +1,90 @@
 {
   "version": 1,
-  "source": "Caraka, Sūtrasthāna 26.43 (taste effects on doṣas, as tabulated in the build issue #6)",
+  "source": "Caraka, Vimānasthāna 1.6 (taste effects on doṣas; the engine's rules_dosha_mapping.json taste_dosha rules), with the wording of Sūtrasthāna 26.43 in the notes",
   "tastes": [
     {
       "id": "sweet",
       "english": "Sweet",
       "sanskrit": "madhura",
-      "lowers": ["vata", "pitta"],
-      "raises_in_excess": ["kapha"],
+      "lowers": [
+        "vata",
+        "pitta"
+      ],
+      "raises": [
+        "kapha"
+      ],
       "notes": "",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     },
     {
       "id": "sour",
       "english": "Sour",
       "sanskrit": "amla",
-      "lowers": ["vata"],
-      "raises_in_excess": ["pitta"],
+      "lowers": [
+        "vata"
+      ],
+      "raises": [
+        "pitta",
+        "kapha"
+      ],
       "notes": "liquefies kapha",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     },
     {
       "id": "salty",
       "english": "Salty",
       "sanskrit": "lavaṇa",
-      "lowers": ["vata"],
-      "raises_in_excess": ["pitta"],
+      "lowers": [
+        "vata"
+      ],
+      "raises": [
+        "pitta",
+        "kapha"
+      ],
       "notes": "liquefies kapha",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     },
     {
       "id": "pungent",
       "english": "Pungent",
       "sanskrit": "kaṭu",
-      "lowers": ["kapha"],
-      "raises_in_excess": ["vata"],
+      "lowers": [
+        "kapha"
+      ],
+      "raises": [
+        "vata",
+        "pitta"
+      ],
       "notes": "",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     },
     {
       "id": "bitter",
       "english": "Bitter",
       "sanskrit": "tikta",
-      "lowers": ["pitta", "kapha"],
-      "raises_in_excess": ["vata"],
+      "lowers": [
+        "pitta",
+        "kapha"
+      ],
+      "raises": [
+        "vata"
+      ],
       "notes": "",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     },
     {
       "id": "astringent",
       "english": "Astringent",
       "sanskrit": "kaṣāya",
-      "lowers": ["kapha", "pitta"],
-      "raises_in_excess": ["vata"],
+      "lowers": [
+        "pitta",
+        "kapha"
+      ],
+      "raises": [
+        "vata"
+      ],
       "notes": "",
-      "source": "Caraka, Sūtrasthāna 26.43"
+      "source": "Caraka, Vimānasthāna 1.6; notes from Sūtrasthāna 26.43"
     }
   ]
 }
