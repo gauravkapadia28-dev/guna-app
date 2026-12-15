@@ -88,6 +88,7 @@ internal fun HomeContent(
     )
     var showAgni by remember { mutableStateOf(false) }
     var showGuna by remember { mutableStateOf(false) }
+    var shownKshaya by remember { mutableStateOf<String?>(null) }
     val agni = current.agni
     val guna = current.guna
     LazyVerticalGrid(
@@ -149,6 +150,24 @@ internal fun HomeContent(
                             },
                         )
                     }
+                }
+                current.kshaya.forEach { line ->
+                    TextButton(onClick = { shownKshaya = line.dosha }) { Text(line.text) }
+                }
+                current.kshaya.firstOrNull { it.dosha == shownKshaya }?.let { line ->
+                    AlertDialog(
+                        onDismissRequest = { shownKshaya = null },
+                        title = { Text("Running-low signs") },
+                        text = {
+                            Column {
+                                Text("Known: ${line.known.joinToString().ifEmpty { "none" }}")
+                                Text("Missing: ${line.missing.joinToString().ifEmpty { "none" }}")
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { shownKshaya = null }) { Text("Close") }
+                        },
+                    )
                 }
                 if (current.draftCount > 0) {
                     TextButton(onClick = { open(Screen.Drafts) }) {

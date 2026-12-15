@@ -51,6 +51,14 @@ data class GunaLine(
     val missing: List<String>,
 )
 
+/** One doṣa the kṣaya reading reads as low, and the pieces behind it (ADR-013 §7). */
+data class KshayaLine(
+    val dosha: String,
+    val text: String,
+    val known: List<String>,
+    val missing: List<String>,
+)
+
 sealed interface HomeState {
     data object Loading : HomeState
     data class Blocked(val message: String) : HomeState
@@ -64,6 +72,8 @@ sealed interface HomeState {
         val agni: AgniLine? = null,
         /** The guṇa reading, or null when the engine gave none. */
         val guna: GunaLine? = null,
+        /** One line per doṣa read as low; empty when none is or the engine gave none. */
+        val kshaya: List<KshayaLine> = emptyList(),
     ) : HomeState
 }
 
@@ -181,6 +191,27 @@ fun gunaLine(result: JsonElement): GunaLine? {
     return GunaLine(text, candidates, used, missing)
 }
 
+/** Reads `state.kshaya` into one line per doṣa in `low`; unknown and not_low give none. */
+fun kshayaLines(result: JsonElement): List<KshayaLine> {
+    val obj = result as? JsonObject ?: return emptyList()
+    val doshas = obj["doshas"] as? JsonObject ?: return emptyList()
+    return labels(obj["low"]).mapNotNull { id ->
+        val dosha = doshas[id] as? JsonObject ?: return@mapNotNull null
+        if (dosha.string("label") != "low") return@mapNotNull null
+        val pieces = (dosha["pieces"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+        val isKnown = { p: JsonObject -> (p["known"] as? JsonPrimitive)?.booleanOrNull == true }
+        val known = pieces.filter(isKnown).mapNotNull { it.string("id") }
+        val missing = pieces.filterNot(isKnown).mapNotNull { it.string("id") }
+        val name = (doshaNames[id] ?: id).replaceFirstChar { it.uppercase() }
+        val text = when (dosha.string("basis")) {
+            "signs" -> "$name reads as low (signs: ${known.size})"
+            "baseline" -> "$name reads as low (from your baseline)"
+            else -> return@mapNotNull null
+        }
+        KshayaLine(id, text, known, missing)
+    }
+}
+
 class HomeViewModel(
     private val engine: Engine,
     private val startup: suspend () -> StartupState,
@@ -220,13 +251,24 @@ class HomeViewModel(
             ?.let { parseEntries(it.result, "entries") }
         val agni = agniLineOrNull()
         val guna = gunaLineOrNull()
+        val kshaya = kshayaLinesOrEmpty()
         return HomeState.Ready(
             stableTiles(kinds, entries),
             recent,
             draftCount = drafts?.size ?: 0,
             agni = agni,
             guna = guna,
+            kshaya = kshaya,
         )
+    }
+
+    /** The kṣaya lines, or none when the engine can't give them; never an error. */
+    private suspend fun kshayaLinesOrEmpty(): List<KshayaLine> = try {
+        (engine.call("state.kshaya") as? EngineResult.Ok)?.let { kshayaLines(it.result) }.orEmpty()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyList()
     }
 
     /** The agni line, or null when the engine can't give one; a missing line is never an error. */
