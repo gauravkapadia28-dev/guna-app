@@ -8,5 +8,5 @@
 - Stay inside the issue's scope and Files list (plus tests/docs it implies).
 - Finish with ONE commit: `git -c user.name="$(git -C /home/user/guna-app config user.name)" -c user.email="$(git -C /home/user/guna-app config user.email)" commit -m "#<n>: <issue title>"` then a blank line and the two lines:
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_013zovQVsYgetfyDVnAKvTdH
+Claude-Session: https://claude.ai/code/session_013zovQVgm3EZ5KaDCkvmqBf
 - Report back briefly: files changed, test results (targeted and full), and each spec point where you had to choose, with your choice.
