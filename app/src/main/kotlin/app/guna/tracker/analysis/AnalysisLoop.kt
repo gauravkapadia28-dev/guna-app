@@ -4,6 +4,7 @@ import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import android.os.PowerManager
 import java.time.LocalDate
+import java.util.Locale
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -123,6 +124,10 @@ data class LoopResult(
     val last: RunReport?,
     val lastJson: String?,
     val error: String? = null,
+    /** The trigger's total budget in ms, when known. */
+    val budgetMs: Long = 0,
+    /** Why that budget was granted, for the debug screen. */
+    val reason: String? = null,
 )
 
 /**
@@ -207,6 +212,58 @@ fun offChargerAllowanceMs(c: PhoneConditions, backlog34: Long): Long {
     return minOf(ms, OFF_CHARGER_MAX_MS)
 }
 
+/** The thermal status as words, or the headroom when that is what made the phone hot. */
+private fun thermalName(c: PhoneConditions): String {
+    val status = when (c.thermalStatus) {
+        0 -> "none"
+        1 -> "light"
+        2 -> "moderate"
+        3 -> "severe"
+        4 -> "critical"
+        5 -> "emergency"
+        6 -> "shutdown"
+        else -> "unknown"
+    }
+    if (c.thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE) return status
+    val headroom = c.thermalHeadroom
+    if (headroom != null && !headroom.isNaN() && headroom >= HOT_HEADROOM) {
+        return "headroom ${String.format(Locale.US, "%.2f", headroom)}"
+    }
+    return status
+}
+
+/**
+ * Why a trigger got the budget it did, for the debug screen (ADR-004 5a item 7). Hot phones run
+ * only priorities 1-2; charging runs the trigger's full budget; off the charger the allowance is
+ * named with the battery, screen and thermal state.
+ */
+fun budgetReason(c: PhoneConditions, allowanceMs: Long): String {
+    if (hot(c)) return "thermal ${thermalName(c)}: priorities 1–2 only"
+    if (c.charging) return "charging"
+    val battery = c.batteryPercent?.let { "$it%" } ?: "unknown"
+    val screen = if (c.interactive) "screen on" else "screen off"
+    return "battery $battery, $screen, thermal ${thermalName(c)}: ${allowanceMs / 1000} s"
+}
+
+/** How long ago a stored run was, or "never" when it has not run (ADR-003). */
+fun relativeTime(lastRunMs: Long?, now: Long): String {
+    if (lastRunMs == null) return "never"
+    val elapsed = (now - lastRunMs).coerceAtLeast(0L)
+    return when {
+        elapsed < 60_000 -> "${elapsed / 1000} s ago"
+        elapsed < 3_600_000 -> "${elapsed / 60_000} m ago"
+        elapsed < 86_400_000 -> "${elapsed / 3_600_000} h ago"
+        else -> "${elapsed / 86_400_000} d ago"
+    }
+}
+
+/** One debug line for a trigger: "Nightly: 2 h ago, 600 s (charging)". */
+fun triggerLine(run: TriggerRun, now: Long): String {
+    val budget = run.budgetMs?.let { "${it / 1000} s" } ?: "unknown"
+    val reason = run.reason ?: "unknown"
+    return "${run.mode.label}: ${relativeTime(run.lastRunMs, now)}, $budget ($reason)"
+}
+
 /** Off-charger time already used today, against an allowance given at the call (ADR-004 5a). */
 class OffChargerCap(private val store: DailyMs) {
     fun remaining(day: LocalDate, allowanceMs: Long): Long =
@@ -222,6 +279,17 @@ enum class AnalysisMode(val totalMs: Long, val chargingPriority: Int) {
     NIGHTLY(600_000, 5),
     CHARGING(600_000, 5),
 }
+
+/** One trigger's last run, as stored for the debug screen. Missing values are null (ADR-003). */
+data class TriggerRun(
+    val mode: AnalysisMode,
+    val lastRunMs: Long?,
+    val budgetMs: Long?,
+    val reason: String?,
+)
+
+private val AnalysisMode.label: String
+    get() = name.lowercase().replaceFirstChar { it.uppercase() }
 
 private fun merge(first: LoopResult, second: LoopResult): LoopResult = LoopResult(
     runs = first.runs + second.runs,
@@ -249,19 +317,25 @@ suspend fun runAnalysis(
     val loop = AnalysisLoop(engine, elapsedMs)
     val first = loop.run(mode.totalMs, 2)
     val left = mode.totalMs - first.elapsedMs
-    if (first.error != null || left <= 0 || hot(conditions)) return first
+    if (first.error != null || left <= 0 || hot(conditions)) {
+        return first.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, 0))
+    }
     if (conditions.charging) {
-        return merge(first, loop.run(left, mode.chargingPriority))
+        val merged = merge(first, loop.run(left, mode.chargingPriority))
+        return merged.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, mode.totalMs))
     }
     // A report that doesn't say how much priority 3-4 work is left may still hold some: an
     // unknown backlog is not read as none (ADR-003). Battery, screen and the cap still bound it.
     val backlog34 = first.last?.backlog34() ?: UNKNOWN_BACKLOG
     val allowance = offChargerAllowanceMs(conditions, backlog34)
     val budget = minOf(left, cap.remaining(today, allowance))
-    if (budget <= 0) return first
+    if (budget <= 0) {
+        return first.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, allowance))
+    }
     val second = loop.run(budget, 4)
     cap.record(today, second.elapsedMs)
-    return merge(first, second)
+    val merged = merge(first, second)
+    return merged.copy(budgetMs = mode.totalMs, reason = budgetReason(conditions, allowance))
 }
 
 /** One line for the debug screen from a stored report, or null if it can't be read. */
@@ -271,4 +345,16 @@ fun backlogLine(json: String): String? {
     val parts = listOf("recompute", "forecasts_due", "unscored", "backtests")
         .joinToString(", ") { "${it.replace('_', ' ')} ${report.backlog[it] ?: 0}" }
     return "Backlog: $parts (last run ${report.elapsedMs} ms)"
+}
+
+/** One line for the debug screen with the backlog by priority, or null if unreadable. */
+fun backlogByPriorityLine(json: String): String? {
+    val report = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(json) }
+        .getOrNull()?.let(::parseRunReport) ?: return null
+    if (report.byPriority.isEmpty()) return "Backlog by priority: unknown"
+    val parts = (1..5).joinToString(", ") { priority ->
+        val count = report.byPriority[priority]
+        "p$priority ${count ?: "unknown"}"
+    }
+    return "Backlog by priority: $parts"
 }
