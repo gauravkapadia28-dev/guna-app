@@ -76,8 +76,12 @@ def load_ledger() -> dict:
 
 
 def spend(led: dict | None = None) -> float:
+    """The build's own spend: the sum of its calls' reported costs (Gaurav, 15 Dec).
+
+    key_delta is still tracked and printed, but other use of the same key no longer counts.
+    """
     led = led or load_ledger()
-    return max(led["sum_cost"], led["key_delta"])
+    return led["sum_cost"]
 
 
 def _record(role: str, model: str, cost: float, usage: dict, tag: str) -> float:

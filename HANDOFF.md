@@ -51,7 +51,7 @@ Continue the attended guna-app build session (gauravkapadia28-dev/guna-app). The
 - Spend: $5.79 by key_delta (sum_cost $3.69); outside use of the key inflates key_delta.
 
 ## Process change approved by Gaurav (15 Dec), to save Claude usage
-- Cap raised to $15 (orc.HARD_STOP). Spend counts key_delta; outside use of the key inflates it.
+- Cap raised to $15 (orc.HARD_STOP). Spend counts the build's own calls only (ledger sum_cost), Gaurav's choice on 15 Dec; key_delta is still printed but other use of the key doesn't count.
 - Medium issues: no Sonnet sub-agents. `build.py run` builds them with Kimi K3.1 Pro (`builder_pro`, fp8/bf16 providers only, about $2/$10.5 per M), GPT-6.2 Sol (`builder_sol`) after two failed attempts and for the last CI fix. Small issues: Flash builder, Kimi for the last try.
 - Judge: Gemini 4 Hydrogen (high), told to verify each point against the code and drop disproved ones. Reviewers unchanged (GLM 5.3 Flash, Haiku 5.5).
 - Escalations: `queue.sh` runs `build.py consult <n>` once when an issue is escalated for anything but a sensitive path. The consultant (GPT-6.2 Sol, high) accepts or rejects each panel point against the code, fixes the accepted ones with tests, runs local checks, pushes, posts a PR comment, then CI and the panel run again. Non-sensitive: merges if the panel passes. Sensitive paths still stop for Claude's sign-off: read runs/<n>/summary.json (consult.notes_for_claude) and the diff, then `python3 build.py merge <n>`.
