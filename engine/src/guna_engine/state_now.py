@@ -10,12 +10,13 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 from __future__ import annotations
 
 import statistics
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, UsedInput
+from .gunas import CHANNELS, guna_reading
 from .store.store import Entry, StoreView
 from .two_lows import LowReading, classify_low
 
@@ -30,6 +31,9 @@ SLOPE_DAYS = 3
 SLOPE_STEP = 1.0
 #: A latest value from this up is in the high band; below 0 is the low band.
 HIGH_FROM = 2
+
+#: The body doṣas a high or rising state may rest on, vāta before pitta (ours, ADR-012 §5).
+HIGH_CHANNELS = ("vata", "pitta")
 
 #: Two-lows label -> menu state. Other labels leave the state unknown.
 LOW_STATES = {"depletion": "low_depletion", "obstruction": "low_obstruction"}
@@ -58,6 +62,10 @@ class StateReading:
     low_kind: str | None
     text: str
     input_report: InputReport
+    #: ``gunas.guna_reading(...).to_json()``: the mind's gunas and the body channels (ADR-012).
+    guna: dict[str, Any] = field(default_factory=dict)
+    #: Body doṣas the state may rest on, most likely first (ours; ADR-012 §5). Never one fixed.
+    candidate_doshas: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         """A JSON-ready copy."""
@@ -122,6 +130,32 @@ def _text(band: str, low_kind: str | None, slope: float | None, span: int) -> st
     return f"{lead} ({basis})."
 
 
+def candidate_doshas(band: str, guna_candidates: list[str]) -> list[str]:
+    """Body doṣas a band may rest on (ours, ADR-012 §5): high or rising is not fixed to pitta.
+
+    High or rising: vāta and pitta both (kapha is not a candidate there), those the guṇa
+    reading names first. Low: vāta (the two-lows reading's lows), then any other named
+    channel. Other bands: as named.
+    """
+    named = [c for c in guna_candidates if c in CHANNELS]
+    if band in ("high", "rising"):
+        first = [c for c in named if c in HIGH_CHANNELS]
+        return first + [c for c in HIGH_CHANNELS if c not in first]
+    if band == "low":
+        return ["vata"] + [c for c in named if c != "vata"]
+    return named
+
+
+def _merge(report: InputReport, other: InputReport) -> InputReport:
+    """``report`` with the used and missing inputs of ``other`` added, once per signal."""
+    used, missing = list(report.used), list(report.missing)
+    seen_used = {u.signal for u in used}
+    seen_missing = {m.signal for m in missing}
+    used += [u for u in other.used if u.signal not in seen_used]
+    missing += [m for m in other.missing if m.signal not in seen_missing]
+    return InputReport(used, missing, report.confidence, report.basis)
+
+
 def _report(days: dict[date, Entry], used: bool, low: LowReading | None) -> InputReport:
     """``phase_rating`` as used or missing, with the two-lows report merged in (ADR-003 §4).
 
@@ -150,10 +184,22 @@ def state_now(view: StoreView, now: datetime) -> StateReading:
         raise ValueError("now must be timezone-aware")
     now = now.astimezone(UTC)
     days = _daily(view, now)
+    guna = guna_reading(view, now)
     ordered = sorted(days, reverse=True)
     if not ordered or _age(days[ordered[0]], now) > LATEST_MAX_AGE:
+        # The guna report is not merged here: with no state read, the report names only
+        # the missing phase ratings.
         return StateReading(
-            None, "unknown", None, None, None, None, _UNKNOWN_TEXT, _report(days, False, None)
+            None,
+            "unknown",
+            None,
+            None,
+            None,
+            None,
+            _UNKNOWN_TEXT,
+            _report(days, False, None),
+            guna.to_json(),
+            candidate_doshas("unknown", guna.candidates),
         )
 
     latest = int(days[ordered[0]].payload["phase"])
@@ -177,5 +223,7 @@ def state_now(view: StoreView, now: datetime) -> StateReading:
         slope=slope,
         low_kind=low_kind,
         text=_text(band, low_kind, slope, span),
-        input_report=_report(days, True, low),
+        input_report=_merge(_report(days, True, low), guna.input_report),
+        guna=guna.to_json(),
+        candidate_doshas=candidate_doshas(band, guna.candidates),
     )

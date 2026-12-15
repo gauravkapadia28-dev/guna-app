@@ -70,7 +70,9 @@
         "watch_days": {"const": 7},
         "variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "cautions": {"type": "array", "items": {"$ref": "#/$defs/caution"}},
-        "note": {"type": "string", "minLength": 1}
+        "note": {"type": "string", "minLength": 1},
+        "note_mapping": {"const": "ours", "description": "The mapping the note states is ours, not classical (ADR-012 §5)"},
+        "competing": {"type": "string", "minLength": 1, "description": "A competing reading of the same note (ADR-012 §5)"}
       },
       "allOf": [
         {

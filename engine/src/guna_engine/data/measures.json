@@ -1193,7 +1193,9 @@
         "classical_text_only"
       ],
       "sense_kind": "add",
-      "note": "The classical use is for Pitta (rising, high). Also counts as outdoor time."
+      "note": "The classical use is for Pitta (rising, high). Also counts as outdoor time.",
+      "note_mapping": "ours",
+      "competing": "Vāta can also drive highs (ADR-012)"
     },
     {
       "item": {
