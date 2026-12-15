@@ -37,3 +37,13 @@ In this order:
 ## Input report
 
 `used` lists each kind that gave a known piece; `missing` lists each unknown field not logged as `{signal: "<kind>.<field>", reason: "not_logged", unknown_hours: 0}`; `confidence` is known pieces over all 16; `basis` is `data` unless the label is `unknown`, then `prior`.
+
+## Forecasts
+
+Two portfolio methods (`analysis/methods/gunas.py`) turn the competing readings into forecasts, so the ledger scores them side by side (ADR-012 §7). Both start from climatology's forecast; when that is the prior it comes back as is. The shifts are ours, in `forecast_shift` of `data/mahagunas.json`. `mu` is clipped to the target's range and `sigma` is kept. The input report merges climatology's with the reading's.
+
+- `gunas` forecasts `mood.next_day`, `energy.next_day`, `signs.vata.next_day` and `signs.pitta.next_day` from the guṇa reading at the origin:
+  - energy: rajas +0.3, tamas −0.3, any other label +0; mood +0 (kept so the ledger scores it);
+  - vāta and pitta signs: +0.5 × (channel score − 0.33) when that channel is known, else +0;
+  - an `unknown` reading gives climatology's forecast with basis `prior`.
+- `high_pitta` forecasts the vāta and pitta signs from `state_now`'s band: `high` or `rising` moves pitta +0.3 and vāta +0; any other band gives climatology's forecast with basis `prior`.
