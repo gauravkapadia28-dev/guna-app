@@ -55,3 +55,14 @@ Each known sign gives evidence from 0 to 1. A sign with fewer entries than its
 `missing` lists each unknown sign as `<kind>.<field>` with reason `not_logged`; signs read
 from one field share its entry. `confidence` is known signs divided by 11. `basis` is `data`
 when the label is not `unknown`, else `prior`.
+
+## Forecasts
+
+Method `agni` (`guna_engine.analysis.methods.agni`, #370; ADR-004 §3, ADR-011 §5) scores the reading by its forecasts. It forecasts `meal_after.heavy.next_day` and `bowel.next_day` and starts in shadow like any new method.
+
+1. Climatology's forecast is the base. When that is the prior (fewer than 3 known days), it is returned as is, under the name `agni`, basis `prior`.
+2. `agni_estimate(view, origin)` is read. A label of `unknown` or `mixed` gives climatology's forecast with basis `prior`: no direction, no shift.
+3. Otherwise `mu` moves by `forecast_shift[target][label]` and is clipped to the target's range; `sigma` is multiplied by `forecast_shift.sd_scale[target][label]` when one is set (today: `bowel.next_day`, vishama, 1.3). Basis `data`. The shifts are ours, priors to test.
+4. The input report merges climatology's with the reading's (used and missing side by side; confidence is the lower of the two).
+
+The runner, rotation and ledger treat it like every other method; nothing there changed.
