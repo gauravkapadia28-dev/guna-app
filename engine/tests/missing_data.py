@@ -10,12 +10,15 @@ Register every public estimation or menu function here, naming the entry kinds i
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 from guna_engine.agni import agni_estimate
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
+from guna_engine.coverage import MissingInput
 from guna_engine.kriyakala import sanchaya_signs
 from guna_engine.medicine import medicine_state
 from guna_engine.night_hr import night_heart_rate
@@ -160,8 +163,15 @@ tolerates_missing("phase_rating")(state_reading)
 
 
 def agni_reading(view: StoreView, start: datetime, end: datetime) -> Any:
-    """``agni_estimate`` as read at the end of the range."""
-    return agni_estimate(view, end)
+    """``agni_estimate`` as read at the end of the range, with missing signs named by kind.
+
+    The reading names each missing sign as ``kind.field`` (ADR-011 §2); the harness compares
+    kinds, so the report is folded to kind names here.
+    """
+    report = agni_estimate(view, end).input_report
+    kinds = dict.fromkeys(m.signal.split(".")[0] for m in report.missing)
+    folded = [MissingInput(kind, "not_logged", 0.0) for kind in kinds]
+    return SimpleNamespace(input_report=replace(report, missing=folded))
 
 
 tolerates_missing("food", "food_after", "bowel", "body_signs")(agni_reading)

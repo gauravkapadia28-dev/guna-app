@@ -52,6 +52,6 @@ Each known sign gives evidence from 0 to 1. A sign with fewer entries than its
 ## Input report (ADR-003)
 
 `used` lists each kind (`food`, `food_after`, `bowel`, `body_signs`) that gave a known sign.
-`missing` lists each unknown sign as `<kind>.<field>` with reason `not_logged`; a kind with
-nothing logged in the window is listed once as the kind itself. `confidence` is known signs
-divided by 11. `basis` is `data` when at least one sign is known, else `prior`.
+`missing` lists each unknown sign as `<kind>.<field>` with reason `not_logged`; signs read
+from one field share its entry. `confidence` is known signs divided by 11. `basis` is `data`
+when the label is not `unknown`, else `prior`.

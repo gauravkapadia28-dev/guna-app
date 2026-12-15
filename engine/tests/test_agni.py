@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from guna_engine import bridge
-from guna_engine.agni import agni_estimate
+from guna_engine.agni import SIGN_SOURCE, agni_data, agni_estimate
 from guna_engine.bridge import handle
 from guna_engine.pack import import_pack
 from guna_engine.store import Store
@@ -91,7 +91,8 @@ def test_too_few_signs_is_unknown(store):
     assert not any(s["known"] for s in reading.signs)
     assert all(s["evidence"] == {} and s["value"] is None for s in reading.signs)
     signals = {m.signal for m in reading.input_report.missing}
-    assert {"food.hunger_before", "food_after", "bowel", "body_signs"} <= signals
+    assert {"food.hunger_before", "food_after.effects", "bowel.bristol"} <= signals
+    assert {"body_signs.appetite", "body_signs.bloating"} <= signals
     assert reading.input_report.confidence == 0.0
 
 
@@ -99,12 +100,25 @@ def test_empty_store_is_unknown_and_all_kinds_missing(store):
     reading = agni_estimate(store, NOW)
     assert reading.label == "unknown"
     assert {m.signal for m in reading.input_report.missing} == {
-        "food",
-        "food_after",
-        "bowel",
-        "body_signs",
+        f"{kind}.{field}" for kind, field in SIGN_SOURCE.values()
     }
     assert all(m.reason == "not_logged" for m in reading.input_report.missing)
+
+
+def test_known_signs_below_the_minimum_keep_basis_prior(store):
+    for number in range(3):
+        put(store, "body_signs", {"appetite": 0, "bloating": 2}, days_ago=0.5 + number * 0.1)
+    reading = agni_estimate(store, NOW)
+    assert reading.label == "unknown"
+    assert any(s["known"] for s in reading.signs)
+    assert reading.input_report.basis == "prior"
+    assert [u.signal for u in reading.input_report.used] == ["body_signs"]
+
+
+def test_agni_data_is_the_shipped_file():
+    data = agni_data()
+    assert {s["id"] for s in data["signs"]} == set(SIGN_SOURCE)
+    assert data["thresholds"]["mapping"] == "ours"
 
 
 def test_min_entries_is_respected(store):

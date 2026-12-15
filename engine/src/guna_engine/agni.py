@@ -313,8 +313,14 @@ def _label(scores: dict[str, float | None], known: int, thresholds: dict[str, An
 
 
 def _report(
-    view: StoreView, window: Window, signs: list[dict[str, Any]], start: datetime, at: datetime
+    view: StoreView,
+    window: Window,
+    signs: list[dict[str, Any]],
+    span: tuple[datetime, datetime],
+    label: str,
 ) -> InputReport:
+    """Kinds that gave a known sign; each unknown sign's ``kind.field`` once (ADR-011 §2)."""
+    start, at = span
     known_kinds = {SIGN_SOURCE[s["id"]][0] for s in signs if s["known"]}
     used = [
         UsedInput(
@@ -331,13 +337,13 @@ def _report(
         if sign["known"]:
             continue
         kind, field = SIGN_SOURCE[sign["id"]]
-        # A kind with nothing logged in the window is missing as a whole.
-        signal = f"{kind}.{field}" if window[kind] else kind
+        signal = f"{kind}.{field}"  # signs read from one field share its signal
         if signal not in seen:
             seen.add(signal)
             missing.append(MissingInput(signal, "not_logged", 0.0))
     known = sum(s["known"] for s in signs)
-    return InputReport(used, missing, known / len(signs), "data" if known else "prior")
+    basis = "prior" if label == "unknown" else "data"
+    return InputReport(used, missing, known / len(signs), basis)
 
 
 def agni_estimate(view: StoreView, at: datetime) -> AgniReading:
@@ -369,5 +375,5 @@ def agni_estimate(view: StoreView, at: datetime) -> AgniReading:
         signs=signs,
         baseline=baseline,
         thresholds_mapping=thresholds["mapping"],
-        input_report=_report(view, window, signs, start, at),
+        input_report=_report(view, window, signs, (start, at), label),
     )
