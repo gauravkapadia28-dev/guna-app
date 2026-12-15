@@ -259,3 +259,61 @@ def test_changed_medicine_effect_makes_version_two(store: Store) -> None:
         "direction": "down",
         "size": "large",
     }
+
+
+def with_baseline(state: str = "manda") -> dict[str, Any]:
+    data = example()
+    data["baseline"] = {"agni": {"state": state}}
+    return data
+
+
+def test_baseline_agni_is_stored_and_read(store: Store) -> None:
+    result = import_pack(store, with_baseline("manda"))
+    assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    assert pack.baseline_agni(store) == "manda"
+    assert store.profile_items("baseline") == [{"state": "manda"}]
+
+
+def test_baseline_agni_is_none_without_the_section(store: Store) -> None:
+    import_pack(store, example())
+    assert pack.baseline_agni(store) is None
+
+
+def test_baseline_agni_versions_on_change(store: Store) -> None:
+    import_pack(store, with_baseline("manda"))
+    assert import_pack(store, with_baseline("sama"))["by_section"]["baseline"]["updated"] == 1
+    assert pack.baseline_agni(store) == "sama"
+    assert [v["state"] for v in store.profile_history("baseline", "agni")] == ["manda", "sama"]
+
+
+@pytest.mark.parametrize(
+    ("baseline", "path"),
+    [
+        ({"agni": {"state": "wild"}}, "baseline.agni.state"),
+        ({"pitta": {"state": "manda"}}, "baseline.pitta"),
+        ({"agni": {}}, "baseline.agni.state"),
+        ({"agni": {"state": "manda", "extra": 1}}, "baseline.agni.extra"),
+        ({"agni": "manda"}, "baseline.agni"),
+    ],
+)
+def test_invalid_baseline_imports_nothing(
+    store: Store, baseline: dict[str, Any], path: str
+) -> None:
+    data = example()
+    data["baseline"] = baseline
+    with pytest.raises(PackError) as caught:
+        import_pack(store, data)
+    assert caught.value.path == path
+    assert counts(store) == (0, 0)
+
+
+def test_bridge_pack_import_with_baseline(tmp_path: Path) -> None:
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
+        result = call("pack.import", {"pack": with_baseline("tikshna")})["result"]
+        assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store = None
+        bridge._engine.path = None

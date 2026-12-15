@@ -18,9 +18,9 @@ from functools import cache
 from importlib import resources
 from typing import Any
 
-from .store import Store
+from .store import Store, StoreView
 
-SECTIONS = ("medicines", "phase_history", "dishes")
+SECTIONS = ("medicines", "phase_history", "dishes", "baseline")
 PHASE_TZ = "Etc/UTC"
 _OUTCOMES = ("added", "updated", "unchanged")
 
@@ -109,6 +109,8 @@ def validate_pack(data: Any) -> None:
     """
     _check(_schema(), data, "")
     for section in SECTIONS:
+        if section == "baseline":
+            continue
         seen: set[str] = set()
         for index, item in enumerate(data.get(section, [])):
             if item["id"] in seen:
@@ -161,6 +163,11 @@ def import_pack(store: Store, data: Any) -> dict[str, Any]:
     by_section = {section: dict.fromkeys(_OUTCOMES, 0) for section in SECTIONS}
     with store.transaction():
         for section in SECTIONS:
+            if section == "baseline":
+                for item_id, item in data.get("baseline", {}).items():
+                    outcome = store.put_profile_item("baseline", item_id, item)
+                    by_section["baseline"][outcome] += 1
+                continue
             for item in data.get(section, []):
                 previous = store.profile_history(section, item["id"])
                 outcome = store.put_profile_item(section, item["id"], item)
@@ -171,3 +178,12 @@ def import_pack(store: Store, data: Any) -> dict[str, Any]:
                     _write_phase_entry(store, item)
     totals = {name: sum(counts[name] for counts in by_section.values()) for name in _OUTCOMES}
     return {**totals, "by_section": by_section}
+
+
+def baseline_agni(view: StoreView) -> str | None:
+    """His usual agni state from the personal pack (ADR-011 §3), or None when unset.
+
+    The pack's ``baseline`` section holds only ``agni``, so the section's single item is it.
+    """
+    items = view.profile_items("baseline")
+    return items[0]["state"] if items else None
