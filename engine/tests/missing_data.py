@@ -13,6 +13,7 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
+from guna_engine.agni import agni_estimate
 from guna_engine.analysis.methods import CLIMATOLOGY, PERSISTENCE
 from guna_engine.analysis.targets import target
 from guna_engine.kriyakala import sanchaya_signs
@@ -156,3 +157,11 @@ def state_reading(view: StoreView, start: datetime, end: datetime) -> Any:
 # band, and its report names only what the result rested on. The low band is checked in
 # ``test_missing_data.py`` (``test_a_low_state_reading_reports_the_two_lows_inputs``).
 tolerates_missing("phase_rating")(state_reading)
+
+
+def agni_reading(view: StoreView, start: datetime, end: datetime) -> Any:
+    """``agni_estimate`` as read at the end of the range."""
+    return agni_estimate(view, end)
+
+
+tolerates_missing("food", "food_after", "bowel", "body_signs")(agni_reading)
