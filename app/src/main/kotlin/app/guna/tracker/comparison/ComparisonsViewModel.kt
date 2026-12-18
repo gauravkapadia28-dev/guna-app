@@ -34,6 +34,22 @@ data class ComparisonRow(
     val todayText: String?,
 )
 
+/** One unit's raw outcome and adherence, for plotting raw points in comparison detail. */
+data class UnitPoint(
+    val unitIndex: Int,
+    val arm: String,
+    val outcome: Double?,
+    val adherence: String,
+    val lowCoverage: Boolean = false,
+)
+
+/** Raw observations for one outcome. */
+data class OutcomePoints(
+    val label: String,
+    val role: String,
+    val points: List<UnitPoint>,
+)
+
 /** One comparison's detail: the spec in words, the schedule and the result. */
 data class ComparisonDetail(
     val id: String,
@@ -44,6 +60,7 @@ data class ComparisonDetail(
     val plainWords: List<String>,
     val outcomeLines: List<String>,
     val unknownText: String?,
+    val outcomePoints: List<OutcomePoints> = emptyList(),
 )
 
 sealed interface ComparisonsState {
@@ -198,17 +215,65 @@ fun outcomeLine(effect: JsonObject, interim: Boolean): String {
     return parts.joinToString(", ")
 }
 
-/** The outcome lines for a comparison's result, in the order the engine gives them. */
-fun outcomeLines(result: JsonObject, interim: Boolean): List<String> {
-    val itt = result["itt"] as? JsonArray ?: return emptyList()
-    return itt.mapNotNull { (it as? JsonObject)?.let { effect -> outcomeLine(effect, interim) } }
+private fun outcomeLabel(outcome: JsonObject?): String {
+    val field = outcome?.string("field")
+    if (!field.isNullOrBlank()) return field.replace('_', ' ')
+    val kind = outcome?.string("kind")?.replace('_', ' ') ?: "outcome"
+    val agg = outcome?.string("agg")
+    return if (!agg.isNullOrBlank()) "$kind ($agg)" else kind
 }
 
-/** The line for units with no outcome logged, or null when there are none. */
+private fun outcomesArray(result: JsonObject): List<JsonObject> =
+    (result["outcomes"] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
+
+/** The outcome lines for a comparison's result, reading `result.outcomes[i].itt`. */
+fun outcomeLines(result: JsonObject, interim: Boolean): List<String> {
+    val outcomes = outcomesArray(result)
+    if (outcomes.isEmpty()) return emptyList()
+    val includeLabel = outcomes.size > 1
+    return outcomes.flatMap { outcome ->
+        val label = outcomeLabel(outcome["outcome"] as? JsonObject)
+        val itt = outcome["itt"] as? JsonArray ?: return@flatMap emptyList()
+        itt.mapNotNull { item ->
+            (item as? JsonObject)?.let { effect ->
+                val line = outcomeLine(effect, interim)
+                if (includeLabel) "$label: $line" else line
+            }
+        }
+    }
+}
+
+/** The line for units with no outcome logged (from primary outcome, or first), or null when zero. */
 fun unknownWords(result: JsonObject): String? {
-    val n = (result["n_unknown"] as? JsonPrimitive)?.intOrNull ?: return null
+    val outcomes = outcomesArray(result)
+    val chosen = outcomes.firstOrNull { it.string("role") == "primary" } ?: outcomes.firstOrNull()
+        ?: return null
+    val n = (chosen["n_unknown"] as? JsonPrimitive)?.intOrNull ?: return null
     return if (n > 0) "$n units with no outcome logged" else null
 }
+
+/** Parses per-outcome raw unit observations when present in `result.outcomes`. */
+fun outcomePoints(result: JsonObject): List<OutcomePoints> =
+    outcomesArray(result).mapNotNull { outcome ->
+        val raw = outcome["observations"] as? JsonArray ?: return@mapNotNull null
+        val points = raw.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val index = (obj["unit_index"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
+            val arm = obj.string("arm") ?: return@mapNotNull null
+            UnitPoint(
+                unitIndex = index,
+                arm = arm,
+                outcome = (obj["outcome"] as? JsonPrimitive)?.doubleOrNull,
+                adherence = obj.string("adherence") ?: "unknown",
+                lowCoverage = (obj["low_coverage"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            )
+        }
+        OutcomePoints(
+            label = outcomeLabel(outcome["outcome"] as? JsonObject),
+            role = outcome.string("role") ?: "secondary",
+            points = points,
+        )
+    }
 
 /** The plain words the engine gives, one line per outcome. */
 fun plainWords(answer: JsonElement): List<String> {
@@ -236,6 +301,7 @@ fun parseDetail(
         plainWords = plainWords(answer),
         outcomeLines = result?.let { outcomeLines(it, interim) } ?: emptyList(),
         unknownText = result?.let(::unknownWords),
+        outcomePoints = result?.let(::outcomePoints) ?: emptyList(),
     )
 }
 

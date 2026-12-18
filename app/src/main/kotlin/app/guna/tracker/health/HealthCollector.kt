@@ -30,6 +30,7 @@ data class ChangesPage(
 interface HealthSource {
     fun available(): Boolean
     suspend fun granted(): Set<Signal>
+    suspend fun grantedBackgroundRead(): Boolean = true
     suspend fun changesToken(signal: Signal): String
     suspend fun read(signal: Signal, from: Instant, to: Instant): List<HcRecord>
     suspend fun changes(signal: Signal, token: String): ChangesPage
@@ -50,17 +51,51 @@ private val BAD_RECORD = setOf("invalid_args", "invalid_payload")
  * Copies Health Connect into the engine: measurements as passive rows, events as drafts.
  * Each signal is read on its own, so one refusal or failure never stops the others.
  */
+/**
+ * Deduplicates overlapping passive aggregate records by [priority] package order.
+ * Draft event signals (`SLEEP`, `EXERCISE`, `SEXUAL_ACTIVITY`) are NEVER deduplicated
+ * so sleep sources stay side by side (ADR-009).
+ */
+fun applySourcePriority(
+    signal: Signal,
+    records: List<HcRecord>,
+    priority: List<String>,
+): List<HcRecord> {
+    if (signal.draft || priority.isEmpty() || records.size <= 1) return records
+    fun rank(origin: String?): Int {
+        if (origin == null) return priority.size + 1
+        val idx = priority.indexOf(origin)
+        return if (idx >= 0) idx else priority.size
+    }
+    fun windowKey(r: HcRecord): Pair<Long, Long>? = when (r) {
+        is HcRecord.Steps -> r.start.epochSecond to r.end.epochSecond
+        is HcRecord.Hrv -> r.at.epochSecond to r.at.epochSecond
+        is HcRecord.Spo2 -> r.at.epochSecond to r.at.epochSecond
+        else -> null
+    }
+    val ranked = records.sortedBy { rank(it.origin) }
+    val seen = mutableSetOf<Pair<Long, Long>>()
+    return ranked.filter { record ->
+        val key = windowKey(record) ?: return@filter true
+        seen.add(key)
+    }
+}
+
 class HealthCollector(
     private val source: HealthSource,
     private val engine: Engine,
     private val tokens: TokenStore,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Instant = Instant::now,
+    private val syncEnabled: () -> Boolean = { true },
+    private val sourcePriority: () -> List<String> = { emptyList() },
+    private val onOriginsDiscovered: (Set<String>) -> Unit = {},
 ) {
     private val running = Mutex()
 
     /** One run. Returns each signal's [SignalStatus], for the heartbeat (issue #27). */
     suspend fun collect(): Map<Signal, String> = running.withLock {
+        if (!syncEnabled()) return@withLock Signal.entries.associateWith { SignalStatus.NO_SOURCE }
         if (!source.available()) return@withLock Signal.entries.associateWith { SignalStatus.NO_SOURCE }
         val granted = attempt { source.granted() }
             ?: return@withLock Signal.entries.associateWith { SignalStatus.ERROR }
@@ -112,7 +147,10 @@ class HealthCollector(
         // First run, or the token expired. The new token is taken before reading, so nothing slips between.
         val next = source.changesToken(signal)
         val now = clock()
-        source.read(signal, now.minus(FIRST_READ), now).forEach { upsert(signal, it, changed = false) }
+        val read = source.read(signal, now.minus(FIRST_READ), now)
+        val origins = read.mapNotNull { it.origin }.toSet()
+        if (origins.isNotEmpty()) onOriginsDiscovered(origins)
+        applySourcePriority(signal, read, sourcePriority()).forEach { upsert(signal, it, changed = false) }
         tokens.set(signal, next)
     }
 

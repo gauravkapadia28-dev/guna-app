@@ -91,7 +91,8 @@ private fun phaseLine(name: String, probs: JsonObject): String? {
     for (entry in byLabel) if (entry.second > best.second) best = entry
     val label = if (best.first > 0) "+${best.first}" else "${best.first}"
     val percent = round(best.second * 100).toInt()
-    return "$name: most likely $label ($percent%)"
+    val ofTen = round(best.second * 10).toInt()
+    return "$name: most likely $label (about $ofTen of 10, $percent%)"
 }
 
 /** The forecast lines for one `analysis.forecast_today` answer, in the screen's order. */

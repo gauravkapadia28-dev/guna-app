@@ -42,6 +42,7 @@ enum class ExerciseType(val value: String) {
 sealed interface HcRecord {
     val id: String
     val modified: Instant
+    val origin: String?
 
     data class Sleep(
         override val id: String,
@@ -49,6 +50,7 @@ sealed interface HcRecord {
         val start: Instant,
         val end: Instant,
         val stages: List<HcStage> = emptyList(),
+        override val origin: String? = null,
     ) : HcRecord
 
     data class Exercise(
@@ -57,12 +59,14 @@ sealed interface HcRecord {
         val start: Instant,
         val end: Instant,
         val type: ExerciseType,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class SexualActivity(
         override val id: String,
         override val modified: Instant,
         val at: Instant,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class Steps(
@@ -71,12 +75,14 @@ sealed interface HcRecord {
         val start: Instant,
         val end: Instant,
         val count: Long,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class HeartRate(
         override val id: String,
         override val modified: Instant,
         val samples: List<Pair<Instant, Long>>,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class Hrv(
@@ -84,12 +90,14 @@ sealed interface HcRecord {
         override val modified: Instant,
         val at: Instant,
         val rmssdMs: Double,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class SkinTemperature(
         override val id: String,
         override val modified: Instant,
         val deltas: List<Pair<Instant, Double>>,
+        override val origin: String? = null,
     ) : HcRecord
 
     data class Spo2(
@@ -97,6 +105,7 @@ sealed interface HcRecord {
         override val modified: Instant,
         val at: Instant,
         val percent: Double,
+        override val origin: String? = null,
     ) : HcRecord
 }
 

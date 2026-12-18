@@ -5,7 +5,10 @@ import app.guna.tracker.analysis.runAnalysisOnOpen
 import app.guna.tracker.analysis.scheduleAnalysis
 import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
+import app.guna.tracker.backup.scheduleBackup
 import app.guna.tracker.debug.CrashLog
+import app.guna.tracker.ui.DisplayPreferences
+import app.guna.tracker.ui.PreferenceDisplayStore
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineClient
 import app.guna.tracker.engine.StartupState
@@ -26,6 +29,7 @@ import app.guna.tracker.phone.rewind
 import app.guna.tracker.phone.scheduleCollector
 import app.guna.tracker.sleep.PreferenceWakeBoutSettings
 import app.guna.tracker.sleep.WakeBoutSettings
+import app.guna.tracker.widget.GunaWidget
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
@@ -46,8 +50,17 @@ open class GunaApp : Application() {
     open val engine: Engine by lazy { EngineClient(newEngineDispatcher(), ::callBridge) }
 
     private val healthCollector: HealthCollector by lazy {
-        HealthCollector(HealthConnectSource(this), engine, PreferenceTokenStore(this))
+        HealthCollector(
+            source = HealthConnectSource(this),
+            engine = engine,
+            tokens = PreferenceTokenStore(this),
+            syncEnabled = { displayPreferences.hcSyncEnabled.value },
+            sourcePriority = { displayPreferences.hcSourcePriority.value },
+            onOriginsDiscovered = { displayPreferences.addHcDiscoveredOrigins(it) },
+        )
     }
+
+    val displayPreferences: DisplayPreferences by lazy { PreferenceDisplayStore(this) }
 
     private val phoneCollector: PhoneCollector by lazy {
         PhoneCollector(AndroidPhoneSource(this), engine, PreferenceWatermark(this))
@@ -99,6 +112,7 @@ open class GunaApp : Application() {
     protected open fun scheduleBackgroundWork() {
         scheduleCollector(this)
         scheduleAnalysis(this)
+        scheduleBackup(this, backupPreferences.schedule)
     }
 
     /** Reads Health Connect once; null if the engine or the run failed. */
@@ -136,7 +150,10 @@ open class GunaApp : Application() {
     open fun appOpened() {
         val at = Instant.now()
         scope.launch {
-            if (startup.await() is StartupState.Ready) heartbeat(engine, BEAT_APP_OPEN, at)
+            if (startup.await() is StartupState.Ready) {
+                heartbeat(engine, BEAT_APP_OPEN, at)
+                GunaWidget.syncFromEngine(this@GunaApp, engine)
+            }
             collect()
             runAnalysisOnOpen(this@GunaApp)
         }

@@ -141,7 +141,8 @@ def habit(
     meals = [e for e in _window(view, "food", now, window_days) if item_id in _foods(e, dishes)]
     used = [e for e in logs if counts_as_done(e)] + meals
     done_days = {_day(e) for e in used}
-    skip_days = {_day(e) for e in logs if not counts_as_done(e)} - done_days
+    # Explicit "skipped" (rest/travel/reserve) is unknown, never "not_done" (ADR-003).
+    skip_days = {_day(e) for e in logs if e.payload.get("status") == "not_done"} - done_days
     known = bool(used or skip_days)
     level = min(len(done_days) / window_days, 1.0) if known else None
     established: bool | None = None

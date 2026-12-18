@@ -854,7 +854,8 @@
           "required": true,
           "values": [
             "done",
-            "not_done"
+            "not_done",
+            "skipped"
           ]
         },
         {

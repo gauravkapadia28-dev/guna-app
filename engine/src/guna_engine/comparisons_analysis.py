@@ -153,6 +153,7 @@ def adherence(
     inside = _inside(pool, unit.unit_start, unit.unit_end)
     measures = {a for a in arms if a != NO_MEASURE}
     done = {e.payload.get("measure_id") for e in inside if e.payload.get("status") == "done"}
+    # Explicit "skipped" (rest/travel/context) stays unknown adherence, never not_followed (ADR-003).
     skipped = {e.payload.get("measure_id") for e in inside if e.payload.get("status") == "not_done"}
     if unit.arm == NO_MEASURE:
         if done & measures:
@@ -368,6 +369,7 @@ class OutcomeResult:
     carry_over: CarryOver | None = None
     covered: list[UnitCoverage] = field(default_factory=list)
     low_coverage_units: list[int] = field(default_factory=list)
+    observations: list[UnitObservation] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -517,6 +519,7 @@ def analyse_schedule(
                     if o.covered is not None
                 ],
                 low_coverage_units=[o.unit_index for o in observations if o.low_coverage],
+                observations=list(observations),
             )
         )
         kind = outcome["kind"]
@@ -594,6 +597,12 @@ def plain_words(result: ComparisonResult, outcome_label: str, index: int = 0) ->
     parts.append(f"{counted}.")
     if outcome.exploratory:
         parts.append("Exploratory.")
+    arm_counts: dict[str, int] = {}
+    for eff in outcome.itt:
+        arm_counts.update(eff.n_by_arm)
+    known_total = sum(arm_counts.values())
+    if any(eff.basis == "data" for eff in outcome.itt) and known_total < 15:
+        parts.append("Early data — fewer than 15 paired units.")
     if result.stopped_early:
         parts.append("Stopped early.")
     elif result.interim:

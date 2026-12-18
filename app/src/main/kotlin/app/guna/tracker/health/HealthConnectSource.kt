@@ -84,25 +84,31 @@ private fun awake(stage: Int): Boolean? = when (stage) {
 private fun reduce(record: Record): HcRecord? {
     val id = record.metadata.id
     val modified = record.metadata.lastModifiedTime
+    val origin = record.metadata.dataOrigin.packageName
     return when (record) {
         is SleepSessionRecord -> HcRecord.Sleep(
             id, modified, record.startTime, record.endTime,
             record.stages.map { HcStage(it.startTime, awake(it.stage)) },
+            origin = origin,
         )
         is ExerciseSessionRecord -> HcRecord.Exercise(
             id, modified, record.startTime, record.endTime, exerciseType(record.exerciseType),
+            origin = origin,
         )
-        is SexualActivityRecord -> HcRecord.SexualActivity(id, modified, record.time)
-        is StepsRecord -> HcRecord.Steps(id, modified, record.startTime, record.endTime, record.count)
+        is SexualActivityRecord -> HcRecord.SexualActivity(id, modified, record.time, origin = origin)
+        is StepsRecord -> HcRecord.Steps(
+            id, modified, record.startTime, record.endTime, record.count, origin = origin,
+        )
         is HeartRateRecord -> HcRecord.HeartRate(
-            id, modified, record.samples.map { it.time to it.beatsPerMinute },
+            id, modified, record.samples.map { it.time to it.beatsPerMinute }, origin = origin,
         )
         is HeartRateVariabilityRmssdRecord ->
-            HcRecord.Hrv(id, modified, record.time, record.heartRateVariabilityMillis)
+            HcRecord.Hrv(id, modified, record.time, record.heartRateVariabilityMillis, origin = origin)
         is SkinTemperatureRecord -> HcRecord.SkinTemperature(
-            id, modified, record.deltas.map { it.time to it.delta.inCelsius },
+            id, modified, record.deltas.map { it.time to it.delta.inCelsius }, origin = origin,
         )
-        is OxygenSaturationRecord -> HcRecord.Spo2(id, modified, record.time, record.percentage.value)
+        is OxygenSaturationRecord ->
+            HcRecord.Spo2(id, modified, record.time, record.percentage.value, origin = origin)
         else -> null
     }
 }
@@ -117,6 +123,11 @@ class HealthConnectSource(private val context: Context) : HealthSource {
     override suspend fun granted(): Set<Signal> {
         val granted = client.permissionController.getGrantedPermissions()
         return Signal.entries.filter { readPermission(it) in granted }.toSet()
+    }
+
+    override suspend fun grantedBackgroundRead(): Boolean {
+        val granted = client.permissionController.getGrantedPermissions()
+        return BACKGROUND_READ in granted
     }
 
     override suspend fun changesToken(signal: Signal): String =

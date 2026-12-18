@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 from .coverage import InputReport, MissingInput, UsedInput
 from .kinds import PASSIVE_KINDS, _catalogue
+from .logical_day import logical_day
 from .store.store import Entry, StoreView
 
 #: Provenance buckets of single entries (#323).
@@ -36,8 +37,10 @@ class _Reads:
     drafts: list[Entry]
 
 
-def _local_date(moment: datetime, zone: ZoneInfo) -> date:
-    return moment.astimezone(zone).date()
+def _local_date(moment: datetime, zone: ZoneInfo, rollover_hour: int = 0) -> date:
+    if rollover_hour == 0:
+        return moment.astimezone(zone).date()
+    return logical_day(moment, zone.key, rollover_hour)
 
 
 def _last_day(entry: Entry, zone: ZoneInfo) -> date:
@@ -124,10 +127,12 @@ def _is_single(entry: Entry) -> bool:
     return entry.kind != STAY_KIND and entry.kind not in PASSIVE_KINDS
 
 
-def _by_day(entries: list[Entry], zone: ZoneInfo) -> dict[date, list[Entry]]:
+def _by_day(
+    entries: list[Entry], zone: ZoneInfo, rollover_hour: int = 0
+) -> dict[date, list[Entry]]:
     days: dict[date, list[Entry]] = {}
     for entry in entries:
-        days.setdefault(_local_date(entry.occurred_start, zone), []).append(entry)
+        days.setdefault(_local_date(entry.occurred_start, zone, rollover_hour), []).append(entry)
     return days
 
 
@@ -175,14 +180,20 @@ def _report(days: list[dict[str, Any]]) -> dict[str, Any]:
     return InputReport(used, missing, share, "data" if used else "prior").to_json()
 
 
-def month(store: StoreView, year: int, month_number: int, tz: str) -> dict[str, Any]:
+def month(
+    store: StoreView,
+    year: int,
+    month_number: int,
+    tz: str,
+    rollover_hour: int = 0,
+) -> dict[str, Any]:
     """``calendar.month``: one item per local day of the month in ``tz`` (#323)."""
     zone = ZoneInfo(tz)
     first = date(year, month_number, 1)
     last = date(year, month_number, monthrange(year, month_number)[1])
     reads = _read(store, first, last, zone)
-    singles = _by_day(reads.singles, zone)
-    drafts = _by_day(reads.drafts, zone)
+    singles = _by_day(reads.singles, zone, rollover_hour)
+    drafts = _by_day(reads.drafts, zone, rollover_hour)
     catalogue = _catalogue()
     days = [
         _day_item(first + timedelta(days=i), reads, zone, singles, drafts, catalogue)
@@ -205,17 +216,18 @@ def _entry_item(entry: Entry) -> dict[str, Any]:
     }
 
 
-def day_view(store: StoreView, day: date, tz: str) -> dict[str, Any]:
+def day_view(store: StoreView, day: date, tz: str, rollover_hour: int = 0) -> dict[str, Any]:
     """``calendar.day``: the entries, drafts, spans and stays of one local day (#323)."""
     zone = ZoneInfo(tz)
     reads = _read(store, day, day, zone)
-    starting = _by_day(reads.singles, zone).get(day, [])
+    by_day = _by_day(reads.singles, zone, rollover_hour)
+    starting = by_day.get(day, [])
     singles = [e for e in starting if _is_single(e)]
     starts = {day: {e.kind for e in singles}}
     spans = _spans_on(day, reads, starts)
     stays = _stays_on(day, reads, zone)
     passive = sum(1 for e in starting if e.kind in PASSIVE_KINDS)
-    item = _day_item(day, reads, zone, _by_day(reads.singles, zone), {}, _catalogue())
+    item = _day_item(day, reads, zone, by_day, {}, _catalogue())
     return {
         "date": day.isoformat(),
         "entries": [_entry_item(e) for e in singles],

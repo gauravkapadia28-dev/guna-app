@@ -310,6 +310,6 @@ class HunchViewModelTest {
             summaryLines(data.all!!).first(),
         )
         assertEquals("0–20%: none yet", bandLine(data.calibration[0]))
-        assertEquals("60–80%: 1 hunch, you said 70%, happened 100%", bandLine(data.calibration[1]))
+        assertEquals("60–80%: 1 hunch, you said 70%, happened 100% (about 10 of 10)", bandLine(data.calibration[1]))
     }
 }

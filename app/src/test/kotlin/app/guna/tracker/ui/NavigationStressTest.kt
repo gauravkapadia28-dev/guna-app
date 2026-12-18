@@ -140,6 +140,7 @@ class NavigationStressTest {
     fun engineDetailsShowsCopiesAndClearsTheCrashRecord() {
         app.crashLog.record(IllegalStateException("synthetic failure"))
 
+        tap("More")
         tap("Engine details")
         waitFor("Last crash")
         tap("Copy")

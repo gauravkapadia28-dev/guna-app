@@ -22,6 +22,7 @@ data class EntryVersion(
     val loggedAt: Instant,
     val retracted: Boolean,
     val source: String,
+    val backfilled: Boolean = false,
 )
 
 /** Reads one entry object, or null if it isn't one. */
@@ -43,6 +44,7 @@ fun parseEntry(element: JsonElement): EntryVersion? {
         loggedAt = instant(entry.string("logged_at")) ?: return null,
         retracted = (entry["retracted"] as? JsonPrimitive)?.booleanOrNull ?: false,
         source = entry.string("source") ?: return null,
+        backfilled = (entry["backfilled"] as? JsonPrimitive)?.booleanOrNull ?: false,
     )
 }
 

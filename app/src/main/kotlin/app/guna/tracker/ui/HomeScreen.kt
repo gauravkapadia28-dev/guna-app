@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,10 +15,15 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
+
+private const val DEFAULT_HOME_RECENT = 5
 
 /** Picks the kind of a new entry for [date] (from the calendar's day sheet). */
 @OptIn(ExperimentalLayoutApi::class)
@@ -65,13 +74,26 @@ fun AddForDayScreen(model: HomeViewModel, date: java.time.LocalDate, pick: (Stri
 }
 
 @Composable
-fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composable () -> Unit = {}) {
+fun HomeScreen(
+    model: HomeViewModel,
+    open: (Screen) -> Unit,
+    today: @Composable () -> Unit = {},
+    warnings: @Composable () -> Unit = {},
+    forecast: @Composable () -> Unit = {},
+) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
     when (val current = state) {
         HomeState.Loading -> Message("Starting engine...")
         is HomeState.Blocked -> Message("The engine could not start.\n\n${current.message}")
-        is HomeState.Ready -> HomeContent(current, open, warnings)
+        is HomeState.Ready -> HomeContent(
+            current = current,
+            open = open,
+            today = today,
+            warnings = warnings,
+            forecast = forecast,
+            onSaveTilePrefs = model::saveTilePrefs,
+        )
     }
 }
 
@@ -80,7 +102,10 @@ fun HomeScreen(model: HomeViewModel, open: (Screen) -> Unit, warnings: @Composab
 internal fun HomeContent(
     current: HomeState.Ready,
     open: (Screen) -> Unit,
+    today: @Composable () -> Unit = {},
     warnings: @Composable () -> Unit = {},
+    forecast: @Composable () -> Unit = {},
+    onSaveTilePrefs: (pinned: List<String>, hidden: List<String>) -> Unit = { _, _ -> },
 ) {
     val columns = homeColumns(
         LocalConfiguration.current.screenWidthDp,
@@ -89,8 +114,18 @@ internal fun HomeContent(
     var showAgni by remember { mutableStateOf(false) }
     var showGuna by remember { mutableStateOf(false) }
     var shownKshaya by remember { mutableStateOf<String?>(null) }
+    var readingsRevealed by rememberSaveable { mutableStateOf(false) }
+    var showAllKinds by rememberSaveable { mutableStateOf(false) }
+    var manageTiles by remember { mutableStateOf(false) }
+    var showAllRecent by rememberSaveable { mutableStateOf(false) }
+    var showMoreLinks by rememberSaveable { mutableStateOf(false) }
+
     val agni = current.agni
     val guna = current.guna
+    val showReadings = readingsRevealed || current.hasCheckInToday
+    val displayedTiles = if (showAllKinds) current.tiles else current.homeTiles()
+    val visibleRecent = if (showAllRecent) current.recent else current.recent.take(DEFAULT_HOME_RECENT)
+
     LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -98,61 +133,103 @@ internal fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.padding(top = 16.dp)) {
-                FilledTonalButton(
-                    onClick = { open(Screen.Suggestions) },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            Column(
+                Modifier.padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Suggestions")
+                    Text("Today", style = MaterialTheme.typography.headlineSmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (current.draftCount > 0) {
+                            TextButton(onClick = { open(Screen.Drafts) }) {
+                                Text("Drafts (${current.draftCount})")
+                            }
+                        }
+                        OutlinedButton(onClick = { open(Screen.Suggestions) }) {
+                            Text("Suggestions")
+                        }
+                    }
                 }
-                Text("Log", style = MaterialTheme.typography.headlineSmall)
                 current.message?.let { Text(it) }
+                // Safety warnings stay visible even before check-in (hard rule 5).
                 warnings()
-                agni?.let { line ->
-                    TextButton(onClick = { showAgni = true }) { Text(line.text) }
-                }
-                if (showAgni) {
-                    agni?.let { line ->
-                        AlertDialog(
-                            onDismissRequest = { showAgni = false },
-                            title = { Text("Digestion signs") },
-                            text = {
-                                Column {
-                                    Text("Used: ${line.used.joinToString().ifEmpty { "none" }}")
-                                    Text("Missing: ${line.missing.joinToString().ifEmpty { "none" }}")
+                today()
+
+                // Readings & Forecast stay collapsed before today's check-in to prevent anchoring.
+                Card(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Readings & Forecast", style = MaterialTheme.typography.titleSmall)
+                            if (!current.hasCheckInToday) {
+                                TextButton(onClick = { readingsRevealed = !readingsRevealed }) {
+                                    Text(if (readingsRevealed) "Hide" else "Reveal")
                                 }
-                            },
-                            confirmButton = {
-                                TextButton(onClick = { showAgni = false }) { Text("Close") }
-                            },
-                        )
-                    }
-                }
-                guna?.let { line ->
-                    TextButton(onClick = { showGuna = true }) { Text(line.text) }
-                    line.candidates?.let { candidates ->
-                        TextButton(onClick = { showGuna = true }) { Text(candidates) }
-                    }
-                }
-                if (showGuna) {
-                    guna?.let { line ->
-                        AlertDialog(
-                            onDismissRequest = { showGuna = false },
-                            title = { Text("Mind signs") },
-                            text = {
-                                Column {
-                                    Text("Used: ${line.used.joinToString().ifEmpty { "none" }}")
-                                    Text("Missing: ${line.missing.joinToString().ifEmpty { "none" }}")
+                            }
+                        }
+                        if (!showReadings) {
+                            Text(
+                                "Hidden until you save today's check-in, or tap Reveal to view now.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            agni?.let { line ->
+                                TextButton(onClick = { showAgni = true }) { Text(line.text) }
+                            }
+                            guna?.let { line ->
+                                TextButton(onClick = { showGuna = true }) { Text(line.text) }
+                                line.candidates?.let { candidates ->
+                                    TextButton(onClick = { showGuna = true }) { Text(candidates) }
                                 }
-                            },
-                            confirmButton = {
-                                TextButton(onClick = { showGuna = false }) { Text("Close") }
-                            },
-                        )
+                            }
+                            current.kshaya.forEach { line ->
+                                TextButton(onClick = { shownKshaya = line.dosha }) { Text(line.text) }
+                            }
+                            forecast()
+                        }
                     }
                 }
-                current.kshaya.forEach { line ->
-                    TextButton(onClick = { shownKshaya = line.dosha }) { Text(line.text) }
+
+                if (showAgni && agni != null) {
+                    AlertDialog(
+                        onDismissRequest = { showAgni = false },
+                        title = { Text("Digestion signs") },
+                        text = {
+                            Column {
+                                Text("Used: ${agni.used.joinToString().ifEmpty { "none" }}")
+                                Text("Missing: ${agni.missing.joinToString().ifEmpty { "none" }}")
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showAgni = false }) { Text("Close") }
+                        },
+                    )
+                }
+                if (showGuna && guna != null) {
+                    AlertDialog(
+                        onDismissRequest = { showGuna = false },
+                        title = { Text("Mind signs") },
+                        text = {
+                            Column {
+                                Text("Used: ${guna.used.joinToString().ifEmpty { "none" }}")
+                                Text("Missing: ${guna.missing.joinToString().ifEmpty { "none" }}")
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showGuna = false }) { Text("Close") }
+                        },
+                    )
                 }
                 current.kshaya.firstOrNull { it.dosha == shownKshaya }?.let { line ->
                     AlertDialog(
@@ -169,51 +246,65 @@ internal fun HomeContent(
                         },
                     )
                 }
-                if (current.draftCount > 0) {
-                    TextButton(onClick = { open(Screen.Drafts) }) {
-                        Text("Drafts (${current.draftCount})")
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Quick log", style = MaterialTheme.typography.titleMedium)
+                    Row {
+                        TextButton(onClick = { manageTiles = true }) { Text("Manage tiles") }
+                        TextButton(onClick = { showAllKinds = !showAllKinds }) {
+                            Text(if (showAllKinds) "Pinned" else "All kinds (${current.tiles.size + 1})")
+                        }
                     }
                 }
             }
         }
-        items(current.tiles) { tile ->
+        items(displayedTiles) { tile ->
             FilledTonalButton(
-                // A tap only opens the form; nothing is stored until Save.
                 onClick = { open(Screen.Form(tile.kind)) },
-                // A minimum, not a fixed height: a long label makes its tile taller.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                 shape = MaterialTheme.shapes.medium,
             ) {
                 Text(tile.label, textAlign = TextAlign.Center)
             }
         }
-        item {
-            // A hunch has its own form: the generic one can't set its date.
-            FilledTonalButton(
-                onClick = { open(Screen.HunchForm) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                shape = MaterialTheme.shapes.medium,
-            ) {
-                Text("Hunch", textAlign = TextAlign.Center)
+        if (showAllKinds) {
+            item {
+                FilledTonalButton(
+                    onClick = { open(Screen.HunchForm) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text("Hunch", textAlign = TextAlign.Center)
+                }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text(
-                "Recent entries",
-                Modifier.padding(top = 16.dp),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Recent entries", style = MaterialTheme.typography.titleMedium)
+                if (current.recent.size > DEFAULT_HOME_RECENT) {
+                    TextButton(onClick = { showAllRecent = !showAllRecent }) {
+                        Text(if (showAllRecent) "Show 5" else "Show all (${current.recent.size})")
+                    }
+                }
+            }
         }
-        items(current.recent, span = { GridItemSpan(maxLineSpan) }) { row ->
+        items(visibleRecent, span = { GridItemSpan(maxLineSpan) }) { row ->
             Card(onClick = { open(Screen.Detail(row.entryId)) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
                     Text(row.label)
                     Text(
                         row.detail,
                         style = MaterialTheme.typography.bodySmall,
-                        // A long note shouldn't turn one card into a page.
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -221,20 +312,116 @@ internal fun HomeContent(
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            FlowRow {
-                TextButton(onClick = { open(Screen.Calendar) }) { Text("Calendar") }
-                TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
-                TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
-                TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
-                TextButton(onClick = { open(Screen.Claims) }) { Text("What the data says") }
-                TextButton(onClick = { open(Screen.Comparisons) }) { Text("Comparisons") }
-                TextButton(onClick = { open(Screen.HunchResults) }) { Text("Your hunches") }
-                TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
-                TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
-                TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
+            Column(Modifier.padding(vertical = 8.dp)) {
+                TextButton(onClick = { showMoreLinks = !showMoreLinks }) {
+                    Text(if (showMoreLinks) "Hide links" else "More")
+                }
+                if (showMoreLinks) {
+                    FlowRow {
+                        TextButton(onClick = { open(Screen.Habits) }) { Text("Habits") }
+                        TextButton(onClick = { open(Screen.WeeklyReview) }) { Text("Weekly review") }
+                        TextButton(onClick = { open(Screen.Pulse) }) { Text("Pulse") }
+                        TextButton(onClick = { open(Screen.Patterns) }) { Text("Patterns") }
+                        TextButton(onClick = { open(Screen.HypothesisLab) }) { Text("Hypothesis Lab") }
+                        TextButton(onClick = { open(Screen.Calendar) }) { Text("Calendar") }
+                        TextButton(onClick = { open(Screen.Drafts) }) { Text("Drafts") }
+                        TextButton(onClick = { open(Screen.HealthPermissions) }) { Text("Health Connect") }
+                        TextButton(onClick = { open(Screen.PhoneSignals) }) { Text("Phone signals") }
+                        TextButton(onClick = { open(Screen.Claims) }) { Text("What the data says") }
+                        TextButton(onClick = { open(Screen.Comparisons) }) { Text("Comparisons") }
+                        TextButton(onClick = { open(Screen.HunchResults) }) { Text("Your hunches") }
+                        TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
+                        TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
+                        TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
+                    }
+                }
             }
         }
     }
+
+    if (manageTiles) {
+        ManageTilesDialog(
+            tiles = current.tiles,
+            initialPinned = current.pinnedKinds,
+            initialHidden = current.hiddenKinds,
+            onDismiss = { manageTiles = false },
+            onSave = { pinned, hidden ->
+                manageTiles = false
+                onSaveTilePrefs(pinned, hidden)
+            },
+        )
+    }
+}
+
+@Composable
+private fun ManageTilesDialog(
+    tiles: List<app.guna.tracker.entry.Tile>,
+    initialPinned: List<String>,
+    initialHidden: List<String>,
+    onDismiss: () -> Unit,
+    onSave: (pinned: List<String>, hidden: List<String>) -> Unit,
+) {
+    var pinned by remember { mutableStateOf(initialPinned.toSet()) }
+    var hidden by remember { mutableStateOf(initialHidden.toSet()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Manage tiles") },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    "Pin kinds to show on Home, or hide kinds from the quick row (still under All kinds).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                tiles.forEach { tile ->
+                    val isPinned = tile.kind in pinned
+                    val isHidden = tile.kind in hidden
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(tile.label, Modifier.weight(1f))
+                        FilterChip(
+                            selected = isPinned,
+                            onClick = {
+                                if (isPinned) {
+                                    pinned = pinned - tile.kind
+                                } else {
+                                    pinned = pinned + tile.kind
+                                    hidden = hidden - tile.kind
+                                }
+                            },
+                            label = { Text("Pin") },
+                        )
+                        Checkbox(
+                            checked = !isHidden,
+                            onCheckedChange = { shown ->
+                                if (shown) {
+                                    hidden = hidden - tile.kind
+                                } else {
+                                    hidden = hidden + tile.kind
+                                    pinned = pinned - tile.kind
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { onSave(emptyList(), emptyList()) }) { Text("Reset defaults") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(pinned.toList(), hidden.toList()) }) { Text("Save") }
+        },
+    )
 }
 
 @Composable

@@ -6,6 +6,10 @@ import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.StartupState
 import app.guna.tracker.engine.string
+import app.guna.tracker.habits.parseHomeTiles
+import app.guna.tracker.habits.parseRolloverHour
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -74,7 +78,21 @@ sealed interface HomeState {
         val guna: GunaLine? = null,
         /** One line per doṣa read as low; empty when none is or the engine gave none. */
         val kshaya: List<KshayaLine> = emptyList(),
-    ) : HomeState
+        /** Pinned and hidden tile kind ids from `settings.home_tiles`. */
+        val pinnedKinds: List<String> = emptyList(),
+        val hiddenKinds: List<String> = emptyList(),
+        val hasCheckInToday: Boolean = false,
+    ) : HomeState {
+        /** Tiles visible on the calm Home row: pinned first, hidden excluded, capped to 6 if unconfigured. */
+        fun homeTiles(): List<Tile> {
+            val hidden = hiddenKinds.toSet()
+            val visible = tiles.filter { it.kind !in hidden }
+            if (pinnedKinds.isEmpty()) return visible.take(6)
+            val pinned = pinnedKinds.toSet()
+            val preferred = pinnedKinds.mapNotNull { id -> visible.firstOrNull { it.kind == id } }
+            return if (preferred.isNotEmpty()) preferred else visible.filter { it.kind in pinned }.ifEmpty { visible.take(6) }
+        }
+    }
 }
 
 /** Tiles for [kinds], the most often logged by hand first, otherwise in catalogue order. */
@@ -124,13 +142,13 @@ fun agniReadingText(label: String): String? = when (label) {
 
 /** The reading line for a guṇa label; null for unknown or an unrecognised label. */
 fun gunaReadingText(label: String): String? = when (label) {
-    "rajas" -> "Mind reads as rajas (driven, wanting)"
-    "tamas" -> "Mind reads as tamas (dull, heavy)"
+    "rajas" -> "Mind leans rajas (energised, driven, restless)"
+    "tamas" -> "Mind leans tamas (resting, heavy, slow)"
     "vata" -> "Restless, with vāta body signs"
     "kapha" -> "Slow, with kapha body signs"
-    "pitta" -> "Heat signs (pitta)"
-    "sattva" -> "Mind reads as settled"
-    "mixed" -> "Mind signs are mixed"
+    "pitta" -> "Warm / sharp signs (pitta)"
+    "sattva" -> "Mind leans sattva (clear, steady)"
+    "mixed" -> "Mind signs point several ways"
     else -> null
 }
 
@@ -179,7 +197,7 @@ fun gunaLine(result: JsonElement): GunaLine? {
     val guna = obj["guna"] as? JsonObject ?: return null
     val label = guna.string("label") ?: return null
     val text = gunaReadingText(label) ?: return null
-    val band = guna.string("band")
+    val band = obj.string("band")
     val candidates = if (band == "high" || band == "rising") {
         candidateDoshasText(obj["candidate_doshas"])
     } else {
@@ -252,6 +270,18 @@ class HomeViewModel(
         val agni = agniLineOrNull()
         val guna = gunaLineOrNull()
         val kshaya = kshayaLinesOrEmpty()
+        val settingsResult = (engine.call("settings.get") as? EngineResult.Ok)?.result
+        val (pinned, hidden) = settingsResult?.let { parseHomeTiles(it) }
+            ?: (emptyList<String>() to emptyList())
+        val rollover = settingsResult?.let { parseRolloverHour(it) } ?: DEFAULT_ROLLOVER_HOUR
+        val zone = ZoneId.systemDefault()
+        val checkInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs", "sleep")
+        val today = logicalDate(Instant.now(), zone, rollover)
+        val hasToday = entries.any {
+            it.source == "manual" &&
+                it.kind in checkInKinds &&
+                logicalDate(it.occurred.start, zone, rollover) == today
+        }
         return HomeState.Ready(
             stableTiles(kinds, entries),
             recent,
@@ -259,7 +289,28 @@ class HomeViewModel(
             agni = agni,
             guna = guna,
             kshaya = kshaya,
+            pinnedKinds = pinned,
+            hiddenKinds = hidden,
+            hasCheckInToday = hasToday,
         )
+    }
+
+    /** Saves pinned and hidden Home tiles via `settings.set` and refreshes Home state. */
+    fun saveTilePrefs(pinned: List<String>, hidden: List<String>) {
+        viewModelScope.launch {
+            val args = buildJsonObject {
+                put(
+                    "home_tiles",
+                    buildJsonObject {
+                        put("pinned", JsonArray(pinned.distinct().map { JsonPrimitive(it) }))
+                        put("hidden", JsonArray(hidden.distinct().map { JsonPrimitive(it) }))
+                    },
+                )
+            }
+            if (engine.call("settings.set", args) is EngineResult.Ok) {
+                mutableState.value = load()
+            }
+        }
     }
 
     /** The kṣaya lines, or none when the engine can't give them; never an error. */

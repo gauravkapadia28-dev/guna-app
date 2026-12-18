@@ -126,6 +126,21 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
         )
         listOf("occurred", "precision").firstNotNullOfOrNull { state.engineErrors[it] }
             ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (state.original == null && state.defaultBackfilled) {
+            val isBack = state.backfilledOverride ?: true
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = isBack,
+                    onClick = { model.setBackfilledOverride(true) },
+                    label = { Text("Backfilled") },
+                )
+                FilterChip(
+                    selected = !isBack,
+                    onClick = { model.setBackfilledOverride(false) },
+                    label = { Text("Logged right away") },
+                )
+            }
+        }
         if (state.spanned != null) SpanFields(model, state)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(onClick = model::save, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {

@@ -167,7 +167,11 @@ fun bandLine(band: CalibrationBand): String {
     val range = "${band.low}–${band.high}%"
     if (band.n == 0) return "$range: none yet"
     val sure = band.meanConfidence?.let { String.format(Locale.ROOT, "%.0f%%", it) } ?: "unknown"
-    return "$range: ${hunchCount(band.n)}, you said $sure, happened ${percent(band.shareHappened)}"
+    val happened = band.shareHappened?.let {
+        val ofTen = kotlin.math.round(it * 10).toInt()
+        "${percent(it)} (about $ofTen of 10)"
+    } ?: "none"
+    return "$range: ${hunchCount(band.n)}, you said $sure, happened $happened"
 }
 
 sealed interface HunchResultsState {

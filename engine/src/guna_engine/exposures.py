@@ -146,6 +146,9 @@ def _measure_rows(
     sourced = {key: _source_set(e, sets) for key, e in latest.items()}
     rows = []
     for (day, item), entry in latest.items():
+        if entry.payload.get("status") == "skipped":
+            # Explicit rest/travel/context skip is unknown dose, never 0.0 (ADR-003).
+            continue
         done = counts_as_done(entry)
         step = current_step(view, item, entry.occurred_start, tz) if done else None
         share = step.fraction if step is not None and step.paced else None

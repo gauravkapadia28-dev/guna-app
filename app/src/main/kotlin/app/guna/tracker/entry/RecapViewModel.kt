@@ -65,14 +65,20 @@ class RecapViewModel(
     private val engine: Engine,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val clock: () -> Instant = Instant::now,
+    private val rolloverHour: () -> Int = { DEFAULT_ROLLOVER_HOUR },
 ) : ViewModel() {
     private val mutableState =
-        MutableStateFlow(RecapState(date = clock().atZone(zone()).toLocalDate().minusDays(1)))
+        MutableStateFlow(
+            RecapState(date = logicalDate(clock(), zone(), rolloverHour()).minusDays(1)),
+        )
     val state: StateFlow<RecapState> = mutableState.asStateFlow()
     private var nextId = 1
+    private var loadedRolloverHour: Int? = null
 
     init {
         viewModelScope.launch {
+            loadedRolloverHour = (engine.call("settings.get") as? EngineResult.Ok)
+                ?.let { app.guna.tracker.habits.parseRolloverHour(it.result, rolloverHour()) }
             val answer = engine.call("kinds.list")
             val portions = (answer as? EngineResult.Ok)?.let { parseKinds(it.result) }
                 ?.firstOrNull { it.id == FOOD_KIND }
@@ -120,9 +126,11 @@ class RecapViewModel(
         if (!current.canSave) return
         mutableState.value = current.copy(saving = true, error = null)
         viewModelScope.launch {
+            val now = clock()
             for (row in current.rows.filterNot { it.blank }) {
-                val time = row.choice(current.date)?.let { occurred(it, zone(), clock()) }
-                    ?: continue
+                val choice = row.choice(current.date) ?: continue
+                val time = occurred(choice, zone(), now) ?: continue
+                val backfilled = isBackfilled(choice, zone(), now, loadedRolloverHour ?: rolloverHour())
                 val portion = row.portion ?: continue
                 val args = buildJsonObject {
                     put("kind", FOOD_KIND)
@@ -135,6 +143,7 @@ class RecapViewModel(
                     )
                     put("occurred", time.toJson())
                     put("source", "manual")
+                    put("backfilled", backfilled)
                 }
                 val answer = engine.call("store.record", args)
                 if (answer is EngineResult.Err) {

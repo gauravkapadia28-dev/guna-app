@@ -1,10 +1,12 @@
 package app.guna.tracker.comparison
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -91,6 +95,9 @@ fun ComparisonDetailScreen(model: ComparisonDetailViewModel) {
                 detail.unknownText?.let {
                     item { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
+                items(detail.outcomePoints) { outcome ->
+                    RawOutcomePointsCard(outcome)
+                }
                 if (detail.active) {
                     item {
                         Row {
@@ -150,5 +157,55 @@ fun ComparisonDetailScreen(model: ComparisonDetailViewModel) {
                 TextButton(onClick = { picking = false }) { Text("Cancel") }
             },
         )
+    }
+}
+
+@Composable
+private fun RawOutcomePointsCard(outcome: OutcomePoints) {
+    val known = outcome.points.mapNotNull { it.outcome }
+    if (outcome.points.isEmpty()) return
+    val min = known.minOrNull() ?: 0.0
+    val max = known.maxOrNull() ?: 1.0
+    val span = (max - min).coerceAtLeast(1e-6)
+    val arms = outcome.points.map { it.arm }.distinct()
+    val firstColor = MaterialTheme.colorScheme.primary
+    val secondColor = MaterialTheme.colorScheme.secondary
+    val missingColor = MaterialTheme.colorScheme.outline
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "Raw points: ${outcome.label} (n = ${known.size} of ${outcome.points.size})",
+                style = MaterialTheme.typography.labelMedium,
+            )
+            if (known.isNotEmpty()) {
+                Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+                    val step = if (outcome.points.size <= 1) 0f else (size.width - 20f) / (outcome.points.size - 1)
+                    outcome.points.forEachIndexed { idx, pt ->
+                        val x = 10f + idx * step
+                        val v = pt.outcome
+                        if (v == null) {
+                            drawCircle(
+                                missingColor,
+                                radius = 3.dp.toPx(),
+                                center = Offset(x, size.height - 8f),
+                                style = Stroke(1.dp.toPx()),
+                            )
+                        } else {
+                            val frac = ((v - min) / span).toFloat().coerceIn(0f, 1f)
+                            val y = size.height - 10f - frac * (size.height - 20f)
+                            val c = if (pt.arm == arms.firstOrNull()) firstColor else secondColor
+                            drawCircle(c, radius = 4.dp.toPx(), center = Offset(x, y))
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(min.toString(), style = MaterialTheme.typography.labelSmall)
+                    Text(max.toString(), style = MaterialTheme.typography.labelSmall)
+                }
+            } else {
+                Text("No logged outcomes yet.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }

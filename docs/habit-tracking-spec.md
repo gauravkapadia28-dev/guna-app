@@ -1,6 +1,6 @@
 # Guna App: Habit-Tracking Redesign Specification
 
-> **Status:** Approved spec (19 Dec 2026), ready to break into GitHub issues for the build lanes. **No app or engine code has been modified yet.**  
+> **Status:** Approved spec (19 Dec 2026). All unblocked Releases 1–3 code is implemented in the working tree (pending CI, Galaxy S23 2-week dogfooding, and `needs:gaurav` decisions `#GA`, `#GB`, `#GC.1–3`).  
 > **Codebase baseline:** `main` at `77be6db` (read-only audit, verified against live files on 19 Dec 2026).  
 > **Evidence base:**
 > - **UX Report:** `docs/Habit Tracker UX Pattern Research.pdf` (*"UI and UX Research for a Private, Āyurvedic Android Self-Tracking App"*, 50 pp.)

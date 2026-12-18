@@ -177,6 +177,13 @@ private fun Version(
         describePayload(version.payload, medicineNames, mealNames, exposureNames).forEach { Text(it) }
         Text("Happened: ${describeOccurred(version.occurred)}")
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
+        if (version.backfilled) {
+            Text(
+                "Backfilled",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 

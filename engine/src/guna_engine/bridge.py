@@ -22,13 +22,16 @@ from . import (
     __version__,
     agni,
     backup,
+    baselines,
     calendar_view,
     comparisons,
     comparisons_analysis,
     export,
     food,
     gunas,
+    habits,
     hunches,
+    hypothesis,
     knowledge,
     kshaya,
     measures,
@@ -624,7 +627,8 @@ def _calendar_month(args: Args) -> Any:
     month = _need(args, "month", int, "a whole number")
     if not 1 <= month <= 12:
         raise _bad("month must be from 1 to 12", "month")
-    return calendar_view.month(_store(), year, month, _zone_arg(args))
+    store = _store()
+    return calendar_view.month(store, year, month, _zone_arg(args), settings.rollover_hour(store))
 
 
 @op("calendar.day")
@@ -636,7 +640,8 @@ def _calendar_day(args: Args) -> Any:
         raise _bad("date must be a YYYY-MM-DD date", "date") from None
     if len(text) != 10:
         raise _bad("date must be a YYYY-MM-DD date", "date")
-    return calendar_view.day_view(_store(), day, _zone_arg(args))
+    store = _store()
+    return calendar_view.day_view(store, day, _zone_arg(args), settings.rollover_hour(store))
 
 
 # -- settings ops -----------------------------------------------------------------
@@ -644,28 +649,35 @@ def _calendar_day(args: Args) -> Any:
 
 @op("settings.get")
 def _settings_get(args: Args) -> Any:
+    store = _store()
     return {
-        "source_preference": settings.source_preference(_store()),
+        "source_preference": settings.source_preference(store),
         "source_preference_options": [
             {"value": value, "label": label} for value, label in settings.SOURCE_PREFERENCES.items()
         ],
         "source_preference_help": settings.SOURCE_PREFERENCE_HELP,
-        "home_land": settings.home_land(_store()),
+        "home_land": settings.home_land(store),
         "home_land_options": [
             {"value": value, "label": label} for value, label in settings.LAND_TYPES.items()
         ],
         "home_land_help": settings.HOME_LAND_HELP,
+        "rollover_hour": settings.rollover_hour(store),
+        "rollover_hour_help": settings.ROLLOVER_HOUR_HELP,
+        "home_tiles": settings.home_tiles(store),
     }
 
 
 @op("settings.set")
 def _settings_set(args: Args) -> Any:
-    if "source_preference" not in args and "home_land" not in args:
-        raise _bad("give source_preference or home_land")
+    allowed = {"source_preference", "home_land", "rollover_hour", "home_tiles"}
+    if not any(k in args for k in allowed):
+        raise _bad("give source_preference, home_land, rollover_hour or home_tiles")
     preference = (
         _need(args, "source_preference", str, "a string") if "source_preference" in args else None
     )
     land = _need(args, "home_land", str, "a string") if "home_land" in args else None
+    hour = _need(args, "rollover_hour", int, "a whole number") if "rollover_hour" in args else None
+    tiles_raw = _need(args, "home_tiles", dict, "an object") if "home_tiles" in args else None
     # Check everything before saving anything, so a bad value saves nothing.
     if preference is not None and preference not in settings.SOURCE_PREFERENCES:
         raise _bad(
@@ -674,12 +686,134 @@ def _settings_set(args: Args) -> Any:
         )
     if land is not None and land not in settings.LAND_TYPES:
         raise _bad("home_land must be one of " + ", ".join(settings.LAND_TYPES), "home_land")
+    if hour is not None:
+        settings.validate_rollover_hour(hour)
+    pinned: list[str] | None = None
+    hidden: list[str] | None = None
+    if tiles_raw is not None:
+        pinned = _need(tiles_raw, "pinned", list, "a list of strings")
+        hidden = _need(tiles_raw, "hidden", list, "a list of strings")
+        if not all(isinstance(k, str) and k.strip() for k in pinned):
+            raise _bad("home_tiles.pinned must be a list of strings", "home_tiles")
+        if not all(isinstance(k, str) and k.strip() for k in hidden):
+            raise _bad("home_tiles.hidden must be a list of strings", "home_tiles")
     store = _store()
     if preference is not None:
         settings.set_source_preference(store, preference)
     if land is not None:
         settings.set_home_land(store, land)
+    if hour is not None:
+        settings.set_rollover_hour(store, hour)
+    if pinned is not None and hidden is not None:
+        settings.set_home_tiles(store, pinned, hidden)
     return _settings_get({})
+
+
+# -- habits ops (Release 1) -------------------------------------------------------
+
+
+def _opt_zone(args: Args) -> str:
+    tz = _opt(args, "tz", str, "an IANA time zone name") or "UTC"
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise _bad(f"unknown time zone {tz!r}", "tz") from None
+    return tz
+
+
+@op("habits.list")
+def _habits_list(args: Args) -> Any:
+    include_archived = _opt(args, "include_archived", bool, "a boolean") or False
+    days = _opt(args, "days", int, "a whole number") or habits.DEFAULT_SUMMARY_DAYS
+    tz = _opt_zone(args)
+    store = _store()
+    return habits.habits_payload(
+        store,
+        _now_arg(args),
+        tz,
+        settings.rollover_hour(store),
+        include_archived=include_archived,
+        days=days,
+    )
+
+
+@op("habits.save")
+def _habits_save(args: Args) -> Any:
+    label = _need(args, "label", str, "a string")
+    habit = habits.save_habit(
+        _store(),
+        label=label,
+        habit_id=_opt(args, "habit_id", str, "a string"),
+        measure_id=_opt(args, "measure_id", str, "a string"),
+        status=_opt(args, "status", str, "a string") or habits.ACTIVE,
+        cadence=_opt(args, "cadence", str, "a string") or "daily",
+        target_per_week=_opt(args, "target_per_week", int, "a whole number"),
+        preferred_days=_opt(args, "preferred_days", list, "a list of weekdays"),
+        skip_reserves_per_week=_opt(args, "skip_reserves_per_week", int, "a whole number") or 0,
+        cue=_opt(args, "cue", str, "a string"),
+        first_action=_opt(args, "first_action", str, "a string"),
+        obstacle_plan=_opt(args, "obstacle_plan", str, "a string"),
+        now=_now_arg(args),
+    )
+    return habit.to_json()
+
+
+@op("habits.archive")
+def _habits_archive(args: Args) -> Any:
+    return habits.archive_habit(_store(), _need(args, "habit_id", str, "a string")).to_json()
+
+
+# -- baselines & hypothesis ops (Release 3) ---------------------------------------
+
+
+@op("baselines.series")
+def _baselines_series(args: Args) -> Any:
+    window = _opt(args, "window_days", int, "a whole number") or 14
+    span = _opt(args, "span_days", int, "a whole number") or 28
+    tz = _opt_zone(args)
+    store = _store()
+    return baselines.baselines_series(
+        store,
+        _now_arg(args),
+        tz=tz,
+        rollover_hour=settings.rollover_hour(store),
+        window_days=window,
+        span_days=span,
+    )
+
+
+@op("biometric_flags.list")
+def _biometric_flags_list(args: Args) -> Any:
+    return {"flags": baselines.list_biometric_flags(_store())}
+
+
+@op("biometric_flags.set")
+def _biometric_flags_set(args: Args) -> Any:
+    text = _need(args, "date", str, "a YYYY-MM-DD date")
+    try:
+        day = date.fromisoformat(text)
+    except ValueError:
+        raise _bad("date must be a YYYY-MM-DD date", "date") from None
+    excluded = _need(args, "excluded", bool, "a boolean")
+    reason = _opt(args, "reason", str, "a string") or "other"
+    return baselines.set_biometric_flag(_store(), day, excluded, reason)
+
+
+@op("hypothesis.compare")
+def _hypothesis_compare(args: Args) -> Any:
+    tz = _opt_zone(args)
+    store = _store()
+    return hypothesis.compare_hypothesis(
+        store,
+        trigger_measure_id=_need(args, "trigger_measure_id", str, "a string"),
+        outcome_kind=_need(args, "outcome_kind", str, "a string"),
+        outcome_field=_need(args, "outcome_field", str, "a string"),
+        now=_now_arg(args),
+        tz=tz,
+        rollover_hour=settings.rollover_hour(store),
+        lag_days=_opt(args, "lag_days", int, "a whole number") or 0,
+        lookback_days=_opt(args, "lookback_days", int, "a whole number") or 120,
+    )
 
 
 # -- menu ops ---------------------------------------------------------------------

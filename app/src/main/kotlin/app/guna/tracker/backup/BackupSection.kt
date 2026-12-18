@@ -5,10 +5,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -20,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -31,10 +35,13 @@ private val SHOWN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
 
 private fun shown(at: Instant): String = SHOWN.format(at.atZone(ZoneId.systemDefault()))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BackupSection(model: BackupViewModel, preferences: BackupPreferences) {
+    val context = LocalContext.current.applicationContext
     val state by model.state.collectAsState()
     var folder by remember { mutableStateOf(preferences.folderUri) }
+    var schedule by remember { mutableStateOf(preferences.schedule) }
     var problem by remember { mutableStateOf<String?>(null) }
     // Plain `remember`, so a passphrase never goes into saved instance state.
     var first by remember { mutableStateOf("") }
@@ -96,6 +103,26 @@ fun BackupSection(model: BackupViewModel, preferences: BackupPreferences) {
             enabled = !state.busy && folder != null && state.hasKey,
             onClick = model::backUpNow,
         ) { Text("Back up now") }
+
+        Text("Automatic backups", style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Runs silently in the background (no network, battery not low). Uses the same folder and keeps the newest $KEEP_NEWEST.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            BackupSchedule.entries.forEach { option ->
+                FilterChip(
+                    selected = schedule == option,
+                    onClick = {
+                        schedule = option
+                        preferences.schedule = option
+                        scheduleBackup(context, option)
+                    },
+                    label = { Text(option.label) },
+                )
+            }
+        }
 
         val preview = state.preview
         val asking = state.asking

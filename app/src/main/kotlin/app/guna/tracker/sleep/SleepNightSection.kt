@@ -50,7 +50,7 @@ private fun Sources(state: SleepNightState.Ready, model: SleepNightViewModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Sleep sources", style = MaterialTheme.typography.titleMedium)
         night.agreement.mapNotNull { disagreeNote(it) }.forEach {
-            Text(it, color = MaterialTheme.colorScheme.error)
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         state.message?.let { Text(it) }
 
@@ -66,7 +66,7 @@ private fun Sources(state: SleepNightState.Ready, model: SleepNightViewModel) {
                 Text("Awakenings: ${describeAwakenings(night.phone.awakenings)}")
             } else {
                 Text("Awakenings: ${describeAwakenings(night.phone.awakenings)}")
-                Text("Not confirmed", color = MaterialTheme.colorScheme.error)
+                Text("Not confirmed", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.proposed.isEmpty()) Text("All proposed wake times are dropped.")
                 state.proposed.forEachIndexed { index, bout ->
                     Row(

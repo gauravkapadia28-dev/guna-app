@@ -86,7 +86,7 @@ class ViewModelTest {
         }
         val candidatesJson = candidates.joinToString(",") { "\"$it\"" }
         return Fixtures.ok(
-            """{"at":"2026-01-05T10:00:00Z","guna":{"label":"$label","band":"$band",""" +
+            """{"at":"2026-01-05T10:00:00Z","band":"$band","guna":{"label":"$label",""" +
                 """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
                 """"confidence":0.5,"basis":"data"}},"candidate_doshas":[$candidatesJson]}""",
         )
@@ -195,13 +195,13 @@ class ViewModelTest {
     @Test
     fun gunaLabelsMapToReadingLinesAndUnknownShowsNothing() {
         val expected = mapOf(
-            "rajas" to "Mind reads as rajas (driven, wanting)",
-            "tamas" to "Mind reads as tamas (dull, heavy)",
+            "rajas" to "Mind leans rajas (energised, driven, restless)",
+            "tamas" to "Mind leans tamas (resting, heavy, slow)",
             "vata" to "Restless, with vāta body signs",
             "kapha" to "Slow, with kapha body signs",
-            "pitta" to "Heat signs (pitta)",
-            "sattva" to "Mind reads as settled",
-            "mixed" to "Mind signs are mixed",
+            "pitta" to "Warm / sharp signs (pitta)",
+            "sattva" to "Mind leans sattva (clear, steady)",
+            "mixed" to "Mind signs point several ways",
         )
         for ((label, text) in expected) {
             val engine = fake(
@@ -423,7 +423,41 @@ class ViewModelTest {
             args["occurred"],
         )
         assertEquals(JsonPrimitive("manual"), args["source"])
+        assertEquals(JsonPrimitive(true), args["backfilled"])
         assertTrue(model.state.value.saved)
+    }
+
+    @Test
+    fun postMidnightBeforeRolloverIsNotBackfilled() {
+        val afterMidnight = { Instant.parse("2026-01-05T01:30:00Z") }
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = FormViewModel(engine, "note", null, zone, afterMidnight, rolloverHour = { 3 })
+        model.change("text") { it.withText("text", "Late entry") }
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 4), DayPart.EVENING))
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
+        assertEquals(LocalDate.of(2026, 1, 4), logicalDate(afterMidnight(), zone(), 3))
+    }
+
+    @Test
+    fun currentLogicalDayEntryIsNotBackfilled() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = form(engine, "note")
+        model.change("text") { it.withText("text", "Now entry") }
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
+    }
+
+    @Test
+    fun pastDayBackfillFlagCanBeOverriddenToLoggedRightAway() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = form(engine, "note")
+        model.change("text") { it.withText("text", "Remembered") }
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 2), DayPart.EVENING))
+        assertTrue(model.state.value.defaultBackfilled)
+        model.setBackfilledOverride(false)
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
     }
 
     @Test

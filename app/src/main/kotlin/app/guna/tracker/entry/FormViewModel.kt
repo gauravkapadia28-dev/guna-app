@@ -54,6 +54,10 @@ data class FormState(
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    /** Whether the chosen time defaults to `backfilled = true` (earlier logical day). */
+    val defaultBackfilled: Boolean = false,
+    /** Optional manual override for `backfilled` on new past-day entries. */
+    val backfilledOverride: Boolean? = null,
     /** The pack's medicines; only loaded for a [MEDICINE_KIND] form. */
     val medicines: List<Medicine> = emptyList(),
     val medicinesError: String? = null,
@@ -112,9 +116,13 @@ class FormViewModel(
     private val levels: LevelStore = MemoryLevelStore(),
     /** The day a new entry is for, as from the calendar; null for today. */
     private val date: LocalDate? = null,
+    /** Logical day rollover hour (0..5); entries for an earlier logical day carry `backfilled = true`. */
+    private val rolloverHour: () -> Int = { DEFAULT_ROLLOVER_HOUR },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
+
+    private var loadedRolloverHour: Int? = null
 
     init {
         viewModelScope.launch {
@@ -226,6 +234,8 @@ class FormViewModel(
         }
         val kind = kinds?.firstOrNull { it.id == kindId }
             ?: return FormState(loadError = "No form for $kindId")
+        loadedRolloverHour = (engine.call("settings.get") as? EngineResult.Ok)
+            ?.let { app.guna.tracker.habits.parseRolloverHour(it.result, rolloverHour()) }
         val now = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.MINUTES)
         if (entryId == null) {
             val day = date ?: now.toLocalDate()
@@ -238,15 +248,17 @@ class FormViewModel(
             } else {
                 null
             }
+            val initChoice = dayRange ?: interval ?: onDay ?: WhenChoice.Now
             return FormState(
                 kind = kind,
                 input = preset,
-                choice = dayRange ?: interval ?: onDay ?: WhenChoice.Now,
+                choice = initChoice,
                 reference = if (date != null) date.atTime(now.toLocalTime()) else now,
                 interval = interval,
                 dayRange = dayRange,
                 span = if (kind.spanMode != null) WhenChoice.Span(day, day) else null,
                 whenError = onDay?.let { "Pick when on $day" },
+                defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
             )
         }
 
@@ -312,18 +324,26 @@ class FormViewModel(
         }
     }
 
+    fun setBackfilledOverride(value: Boolean?) {
+        mutableState.update { it.copy(backfilledOverride = value) }
+    }
+
     fun setWhen(choice: WhenChoice) {
         val today = today()
+        val now = clock()
         val problem = when {
             choice is WhenChoice.DayRange -> dayRangeProblem(choice, today)
-            isInFuture(choice, zone(), clock()) -> "That time is in the future"
+            isInFuture(choice, zone(), now) -> "That time is in the future"
             else -> intervalProblem(choice, zone())
         }
+        val defBackfilled = isBackfilled(choice, zone(), now, loadedRolloverHour ?: rolloverHour())
         mutableState.update {
             spanChecked(
                 it.copy(
                     choice = choice,
                     whenError = problem,
+                    defaultBackfilled = defBackfilled,
+                    backfilledOverride = if (defBackfilled) it.backfilledOverride else null,
                     engineErrors = it.engineErrors - SPAN_FIELDS,
                     error = null,
                 ),
@@ -368,7 +388,10 @@ class FormViewModel(
         val check = current.check ?: return
         if (!current.canSave) return
         val original = current.original
-        val time = occurred(current.choice, zone(), clock())
+        val now = clock()
+        val time = occurred(current.choice, zone(), now)
+        val backfilled = current.backfilledOverride
+            ?: isBackfilled(current.choice, zone(), now, loadedRolloverHour ?: rolloverHour())
         val payload = payloadOf(current, check.payload)
         if (original != null && time == null && payload == original.payload) {
             mutableState.value = current.copy(saved = true)
@@ -377,7 +400,7 @@ class FormViewModel(
         mutableState.value = current.copy(saving = true, error = null, engineErrors = emptyMap())
         viewModelScope.launch {
             val answer = if (original == null) {
-                engine.call("store.record", recordArgs(payload, time ?: return@launch))
+                engine.call("store.record", recordArgs(payload, time ?: return@launch, backfilled))
             } else {
                 engine.call("store.edit", editArgs(original.entryId, payload, time))
             }
@@ -390,11 +413,12 @@ class FormViewModel(
         }
     }
 
-    private fun recordArgs(payload: JsonObject, time: Occurred) = buildJsonObject {
+    private fun recordArgs(payload: JsonObject, time: Occurred, backfilled: Boolean) = buildJsonObject {
         put("kind", kindId)
         put("payload", payload)
         put("occurred", time.toJson())
         put("source", "manual")
+        put("backfilled", backfilled)
     }
 
     private fun editArgs(id: String, payload: JsonObject, time: Occurred?) = buildJsonObject {

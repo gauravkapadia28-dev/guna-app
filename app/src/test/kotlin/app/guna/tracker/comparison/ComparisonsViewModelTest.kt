@@ -37,10 +37,14 @@ private const val GET =
     """{"comparison_id":"c1","version":1,"status":"active","spec":{"arms":["measure-a","measure-b"],"unit":{"type":"day"}},"units":[]}"""
 
 private const val RESULT =
-    """{"result":{"arms":["measure-a","measure-b"],"reference":"measure-b","units_elapsed":6,"units_planned":10,"interim":true,"stopped_early":false,"itt":[""" +
+    """{"result":{"arms":["measure-a","measure-b"],"reference":"measure-b","units_elapsed":6,"units_planned":10,"interim":true,"stopped_early":false,"outcomes":[""" +
+        """{"outcome":{"kind":"mood_moment","field":"energy","better":"higher"},"role":"primary","exploratory":false,"itt":[""" +
         """{"arm":"measure-a","reference":"measure-b","diff":0.6,"ci80":[0.1,1.1],"n_by_arm":{"measure-a":3,"measure-b":3}},""" +
         """{"arm":"measure-b","reference":"none","diff":-0.2,"ci80":[-0.5,0.1],"n_by_arm":{"measure-b":3,"none":3}}""" +
-        """],"n_unknown":2},"plain_words":["On days with A, your energy was a little higher. This is not certain."]}"""
+        """],"n_unknown":2,"observations":[""" +
+        """{"unit_index":0,"arm":"measure-a","outcome":2.0,"adherence":"followed","low_coverage":false},""" +
+        """{"unit_index":1,"arm":"measure-b","outcome":null,"adherence":"unknown","low_coverage":false}]}]},""" +
+        """"plain_words":["On days with A, your energy was a little higher. This is not certain."]}"""
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ComparisonsViewModelTest {
@@ -144,6 +148,10 @@ class ComparisonsViewModelTest {
         assertTrue(detail.outcomeLines[0].contains("n measure-a=3, measure-b=3"))
         assertTrue(detail.outcomeLines[0].endsWith("interim"))
         assertEquals("2 units with no outcome logged", detail.unknownText)
+        assertEquals(1, detail.outcomePoints.size)
+        assertEquals(2, detail.outcomePoints[0].points.size)
+        assertEquals(2.0, detail.outcomePoints[0].points[0].outcome!!, 0.001)
+        assertNull(detail.outcomePoints[0].points[1].outcome)
     }
 
     @Test

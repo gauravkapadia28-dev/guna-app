@@ -58,7 +58,7 @@ class ForecastViewModelTest {
 
     @Test
     fun phaseShowsTheMostLikelyLabelAndTiesGoLower() {
-        assertEquals(listOf("Phase tomorrow: most likely +1 (40%)"), lines(phase))
+        assertEquals(listOf("Phase tomorrow: most likely +1 (about 4 of 10, 40%)"), lines(phase))
     }
 
     @Test
@@ -81,7 +81,7 @@ class ForecastViewModelTest {
         assertEquals(
             listOf(
                 "Mood tomorrow: about 1.0 (likely -0.8 to 2.8)",
-                "Phase tomorrow: most likely +1 (40%)",
+                "Phase tomorrow: most likely +1 (about 4 of 10, 40%)",
                 "Sleep tonight, hours: about 7.5 (likely 6.2 to 8.8)",
             ),
             out,
