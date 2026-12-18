@@ -109,6 +109,8 @@ The design is a Claude Doc, which Opus reads through the Claude Docs connector:
 
 Read an outline first, then only the sections you need. The doc contains Gaurav's personal details: they stay out of everything written to GitHub.
 
+- Habit-tracking redesign spec (approved 19 Dec 2026): [`docs/habit-tracking-spec.md`](habit-tracking-spec.md) — covers Release 1 (`Today` check-in, calmer Home with reveal gate, `rollover_hour`, `measure_log` `"skipped"`, habits/if–then, Glance widget, bug fixes), 2-week dogfooding, Releases 2–3, and `needs:gaurav` issues for direct felt-guṇa input (ADR-012) and the quiet evening prompt (hard rule 3).
+
 ## Budget
 
 Paused since 6 Dec 2026: no Usage gate check, no daily caps, no Task runs rows. Lanes keep cost down by checking GitHub for work first and stopping cheaply when idle. When the gate returns, each lane's daily cap will again be in its line on the Notion Usage gate page, which Gaurav edits.
