@@ -1,0 +1,58 @@
+# Guna Recording and Intake — Implementation Status
+
+Durable resume document for [recording-and-intake-plan.md](recording-and-intake-plan.md). Updated as each verified group lands on `main`. Baseline started at `5983a2c` (with pre-existing Batch 2 failures fixed during verification).
+
+## Owner decisions (19 Dec 2026)
+
+| Gate | Decision | Constraint |
+| --- | --- | --- |
+| `G-MIG-1` | **Approved** | Incomplete `exercise` drafts allowed only while unconfirmed (`draft_incomplete=1`); strict validation on `confirm_draft` and `merge_draft`; never manufacture `"moderate"`; preserve confirmed history and manual edits. |
+| `G-MIG-2` | **Approved** | Enforce valid, confirmed, unretracted `food` reference for new `food_after.meal` writes; preserve historical invalid rows on read; offer correction path in Detail. |
+| `G-MIG-3` | **Approved** | Versioned per-occurrence food variations with stable meal-local item identities aligned to unchanged `items`; distinguish unknown, explicitly `usual`, relative (`less`/`more`), and absolute (`spicy`); review deduplication vs repeated servings. |
+| `G-RULE-1` | **Approved** | Minimal local source provenance (`source_origin`) coordinated with `G-MIG-1` in a single `SCHEMA_VERSION` 10 → 11 migration; test v10 upgrade, backup restore, changes, overlaps, deletions, rollback compatibility. |
+| `G-INFER-1` | **Deferred** | Recording, retrieval, and descriptive comparisons only. No score adjustments. Proposal written in [food-variation-inference-proposal.md](food-variation-inference-proposal.md). |
+| `G-PRIV-1` | **Approved in principle** | Isolated-helper architecture, local intake UI, extraction contract, privacy controls, mock transport, synthetic tests only. Core APK keeps no-`INTERNET` guarantee; default off; intake-only. |
+| `G-AI-1` | **Deferred** | No live inference, API keys, accounts, purchases, or personal transmission. |
+
+## Verification toolchain (this environment)
+
+- Python: isolated scratch venv (`pytest 9.2.0`, `ruff 0.17.6`, `numpy`, `tzdata`, `cryptography`).
+- Android: JDK 17 + `%LOCALAPPDATA%\Android\Sdk` + cached Gradle `8.11.1` (runs outside sandbox; `local.properties` is git-ignored). Note: CI runs Gradle `8.14.3`.
+
+## Plan completion checklist
+
+| ID / Plan section | Status | Notes |
+| --- | --- | --- |
+| `W0-1` Recording map, companion mapping, 3 generated views, schema, tests | **Done (verifying baseline)** | `recording_map.py`, `data/kinds/recording_map.json`, `data/schemas/recording_map.schema.json`, `data/generated/recording/*`, `tools/build_recording_map.py`, `test_recording_map.py`. |
+| `W0-2` Non-breaking engine validation hardening | **Done (verifying baseline)** | `validate_span` `span_amount_field` bounds; `record_passive` `tz` change + `check_intervals`; `entry_ref` confirmed check on typed refs; `store.current` `include_spans`. |
+| `W0-3` Compose/Robolectric phone-size baseline & screenshot harness | **Pending** | Next after baseline commits. |
+| `W1-1` Home screen order, persistent `home_tiles.order`, direct `+ Note` | **Done (verifying baseline)** | `settings.py`, `HomeViewModel.kt`, `HomeScreen.kt`. |
+| `W1-2` Consistent check-in flags, morning scope, gap banner cleanup | **Done (verifying baseline)** | `TodayViewModel.kt`, `TodayScreen.kt`. |
+| `W1-3` Discrete single-line scales, large-target toggle, reachable Save | **Done (verifying baseline)** | Needs visual polish pass & screenshot review. |
+| `W1-4` Midnight rollover fix & compact `"Now"` offsets | **Done (verifying baseline)** | `LogicalDay.kt`, `WhenControl.kt`. |
+| `W1-5` Form payload correctness (`substanceFields`, empty `wake_bouts: []`, missing list) | **Done (verifying baseline)** | `Form.kt`, `FormScreen.kt`. |
+| `W1-6` Safe grouped saves, guarded Undo, practices isolation, **unsaved draft persistence** | **Partial** | Grouped save version tracking, Edit/Undo guard, practices isolation, and `saveMorning` retry done. **Remaining:** privacy-safe local unsaved draft persistence & discard/resume across rotation/process death/back nav. |
+| `W2-1` Recent complete meals (`food.recent_meals`), `ImeAction.Done`, dedupe | **Done (verifying baseline)** | Review pending-item dedupe vs repeated servings during `W2-2`. |
+| `W2-2` `G-MIG-3` food variations schema + downgrade guard + `G-MIG-2` `food_after.meal` | **Pending** | Starts after `W1-6`. |
+| `W2-3` Food variation UI (shared editor, review, history, edit, repeat-clean) | **Pending** | Depends on `W2-2`. |
+| `W2-4` Local retrieval & descriptive linked `food_after` view + invalid legacy ref correction | **Pending** | Depends on `W2-2`. |
+| `W2-5` Selective repeat/vary expansion table & regression tests | **Pending** | Depends on `W2-2`. |
+| `W3-1` `G-MIG-1` draft-only incomplete exercise + strict confirm/merge + `SCHEMA_VERSION` 11 | **Pending** | Coordinated with `W3-2`. |
+| `W3-2` `G-RULE-1` `source_origin` provenance + interval reconciliation + steps aggregate audit | **Pending** | Coordinated with `W3-1`. |
+| `W3-3` Individual HC permissions, feature-support checks, stable `connect-client` upgrade PR | **Partial** | Per-signal UI + dismissed-dialog fix + 0-granted card done. **Remaining:** feature-support checks & separate stable `connect-client` upgrade. |
+| `W3-4` Sleep stage end boundaries, HR bucket sample counts, baseline/night_hr fixes | **Partial** | `night_hr` overlapping-bucket dedup + `baselines` `tz`/`rollover_hour` done. **Remaining:** `HcStage.end`, sleep stage totals, HR sample counts & weighted mean, alternate sleep sources side by side. |
+| `W3-5` Expanded 8-signal HC diagnostic probe & updated `docs/health-connect-check.md` | **Partial** | `HealthConnectCheckScreen` resume refresh + disabled button done. **Remaining:** full 8-signal + bg read probe distinguishing denied/unsupported/empty/stale/error/disabled + updated checklist doc. |
+| `W4-1` Recap duplicates, Calendar refresh, archived-habit bug, More link | **Done (verifying baseline)** | Needs test for Recap duplicates + archived habit edit. |
+| `W4-2` Glance widget `Food`/`Note` open-editor, `singleTop`, `removeExtra`, exact retract, `discreet=true` | **Done (verifying baseline)** | Needs device verification. |
+| `W4-3` Bundled offline searchable guide & contextual links + staleness CI test | **Pending** | Build after `W1`–`W3` settle. |
+| `W5-1` Public extraction contract, local validator, synthetic suite | **Pending** | Depends on `W2-2`. |
+| `W5-2` Local composer, exact payload preview, fake transport, off switch, backup/crash safety | **Pending** | Strictly offline, default off, no `<service>` in core manifest. |
+| `W6-*` Optional remote intake helper & live ≥10-route qualification | **Deferred (`G-AI-1`)** | Architecture contract documented only; no live network, keys, or calls. |
+| **Visual polish pass** | **Pending** | Render synthetic Compose screens at 360dp, S23, dark, large font, empty/error/saved, keyboard-up; inspect PNGs and refine. |
+
+## Physical device checks remaining (Samsung Galaxy S23 + Watch8)
+
+- One-handed thumb accuracy comparison (discrete scale vs large buttons), cold/warm tap timings (phase/restedness 2, mood+energy 3, phase+both 4, practice 1, repeated meal 3, single-item food 4, repeated exercise 3, note 2+typing), TalkBack, dark mode, reduced motion, keyboard insets.
+- Paired Watch8 → Samsung Health → Health Connect delayed sync, late stages, duplicate origins, deleted workout, revocation, reboot, midnight rollover, repeat import, 7-day coverage review.
+- Glance widget cold/warm launch, lockscreen privacy, discreet mode toggle.
+- Two-week recording trial before expanding dashboards.
