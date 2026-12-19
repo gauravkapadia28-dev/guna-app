@@ -152,8 +152,10 @@ class TodayViewModelTest {
         val model = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
         model.refresh()
         model.setPhase(1)
-        assertEquals(-2, store.loadToday()?.phase)
-        assertEquals("Yesterday", store.loadToday()?.noteText)
+        val drafts = store.loadTodayDrafts()
+        assertEquals(2, drafts.size)
+        val original = drafts.first { it.noteText == "Yesterday" }
+        assertEquals(-2, original.phase)
         assertNotNull(model.state.value.pendingDraft)
     }
 
@@ -440,5 +442,53 @@ class TodayViewModelTest {
         val retractArgs = manualEngine.calls.single { it.first == "store.retract" }.second
         assertEquals(JsonPrimitive("m-sleep"), retractArgs["entry_id"])
         assertEquals(JsonPrimitive(1), retractArgs["expected_version"])
+    }
+
+    @Test
+    fun savingPhaseOrMorningPreservesOldTodayNoteAndResumingKeepsNewEdits() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake()
+
+        // Leave an unfinished Today note A.
+        val first = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        first.refresh()
+        first.setNoteText("Old unfinished note")
+
+        // Reopen, ignore banner, save morning quality and a new phase B.
+        val second = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        second.refresh()
+        assertEquals("Old unfinished note", second.state.value.pendingDraft?.noteText)
+        second.setMorningQuality(4)
+        second.saveMorning()
+        assertEquals("Old unfinished note", store.loadTodayDrafts().single().noteText)
+
+        second.setPhase(1)
+        second.saveCheckIn()
+        // Restart: old note A is still preserved.
+        val third = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        third.refresh()
+        assertEquals("Old unfinished note", third.state.value.pendingDraft?.noteText)
+
+        // Start unsaved edit B, then resume A: B stays preserved as a separate pending draft.
+        third.setNoteText("New unsaved edit B")
+        third.resumeDraft()
+        assertEquals("Old unfinished note", third.state.value.noteText)
+        assertEquals("New unsaved edit B", third.state.value.pendingDraft?.noteText)
+    }
+
+    @Test
+    fun staleDiscardRefusesToEraseConcurrentlyUpdatedDraft() {
+        val store = MemoryUnsavedDraftStore()
+        val original = store.saveTodayDraft(TodayDraft(draftId = "d-1", noteText = "v1"))
+        val engine = fake()
+        val model = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        model.refresh()
+        assertEquals("v1", model.state.value.pendingDraft?.noteText)
+
+        // Another session updates d-1 before Discard is tapped.
+        store.saveTodayDraft(original.copy(noteText = "v2"))
+        model.discardDraft()
+        assertEquals("v2", store.loadTodayDrafts().single().noteText)
+        assertTrue(model.state.value.message.orEmpty().contains("changed and was kept"))
     }
 }

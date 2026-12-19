@@ -51,8 +51,10 @@ data class FormState(
     val spanErrors: Map<String, String> = emptyMap(),
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
-    /** Non-null when an unsaved new-entry draft is available to resume or discard. */
-    val pendingDraft: FormDraft? = null,
+    /** Unresolved new-entry drafts for this shortcut, kept separate from active edits (de06204 #3). */
+    val pendingDrafts: List<FormDraft> = emptyList(),
+    /** Optional notice after resuming a draft while preserving separate unsaved edits. */
+    val draftMessage: String? = null,
     /** Set when the user explicitly clears all variations on an existing meal (A1-1). */
     val explicitClearVariations: Boolean = false,
     /** Inline undo payload after explicitly removing a food item (A2/A3-1). */
@@ -109,6 +111,9 @@ data class FormState(
     /** True for a new effect check that has no exposure yet: the picker comes first. */
     val picksExposure: Boolean
         get() = kind?.id == EFFECT_CHECK_KIND && original == null && "exposure" !in input.values
+    /** Most recent unresolved draft for this shortcut, or null when none exist. */
+    val pendingDraft: FormDraft? get() = pendingDrafts.firstOrNull()
+
     /** A stored meal using a newer variations format stays read-only, including on edit (A1-1). */
     val readOnlyUnsupported: Boolean
         get() = kind?.id == FOOD_KIND && original != null && hasUnsupportedVariations(input)
@@ -141,22 +146,38 @@ class FormViewModel(
     private var loadedRolloverHour: Int? = null
     private val presetKey: String = formPresetKey(preset)
     private val draftStorageKey: String = formDraftKey(kindId, date?.toString(), presetKey)
+    private var activeDraftId: String = newDraftId()
+    private var activeDraftRevision: Long? = null
+
+    private fun buildActiveDraft(state: FormState): FormDraft = FormDraft(
+        kindId = kindId,
+        values = state.input.values,
+        texts = state.input.texts,
+        date = date?.toString(),
+        presetKey = presetKey,
+        whenEncoded = encodeDraftChoice(state),
+        logicalDay = draftLogicalDay(state),
+        draftId = activeDraftId,
+        revision = activeDraftRevision ?: 0L,
+    )
+
+    private fun hasUnsavedActiveEdits(state: FormState): Boolean =
+        state.input != preset || activeDraftRevision != null
 
     private fun saveNewEntryDraft(state: FormState) {
         if (state.original != null || entryId != null) return
-        // Never overwrite an unresolved draft before Resume or Discard (B1-1).
-        if (state.pendingDraft != null) return
-        draftStore.saveForm(
-            FormDraft(
-                kindId = kindId,
-                values = state.input.values,
-                texts = state.input.texts,
-                date = date?.toString(),
-                presetKey = presetKey,
-                whenEncoded = encodeDraftChoice(state),
-                logicalDay = draftLogicalDay(state),
-            ),
-        )
+        // Each editor session owns its own draftId so typing/saving B never overwrites or
+        // clears an unresolved pending draft A (de06204 #3).
+        val draft = buildActiveDraft(state)
+        if (draft.isEmpty) {
+            if (activeDraftRevision != null) {
+                draftStore.clearFormDraft(draftStorageKey, activeDraftId, activeDraftRevision)
+                activeDraftRevision = null
+            }
+            return
+        }
+        val saved = draftStore.saveFormDraft(draft)
+        activeDraftRevision = saved.revision
     }
 
     /**
@@ -393,7 +414,9 @@ class FormViewModel(
                 null
             }
             val initChoice = dayRange ?: interval ?: onDay ?: WhenChoice.Now
-            val pending = draftStore.loadForm(draftStorageKey)
+            val pending = draftStore.loadFormDrafts(draftStorageKey)
+                .filter { it.draftId != activeDraftId }
+                .asReversed()
             return FormState(
                 kind = kind,
                 input = preset,
@@ -405,7 +428,7 @@ class FormViewModel(
                 whenError = onDay?.let { "Pick when on $day" },
                 rolloverHour = loadedRolloverHour ?: rolloverHour(),
                 defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
-                pendingDraft = pending,
+                pendingDrafts = pending,
             )
         }
 
@@ -480,13 +503,39 @@ class FormViewModel(
     }
 
     fun resumeDraft() {
-        val draft = mutableState.value.pendingDraft ?: return
+        mutableState.value.pendingDraft?.let { resumeDraft(it) }
+    }
+
+    /**
+     * Switches the active editor to [draft]. If the active session already has unsaved edits,
+     * those edits are saved as their own separate draft first so resuming A never silently
+     * replaces B's unsaved work (de06204 #3).
+     */
+    fun resumeDraft(draft: FormDraft) {
+        val current = mutableState.value
+        val keptPrevious = if (current.original == null && hasUnsavedActiveEdits(current)) {
+            val savedCurrent = draftStore.saveFormDraft(buildActiveDraft(current))
+            activeDraftRevision = savedCurrent.revision
+            savedCurrent
+        } else {
+            null
+        }
+        activeDraftId = draft.draftId
+        activeDraftRevision = draft.revision
         val restoredWhen = decodeWhenChoice(draft.whenEncoded)
-        mutableState.update { current ->
-            val next = current.copy(
+        val remaining = draftStore.loadFormDrafts(draftStorageKey)
+            .filter { it.draftId != activeDraftId }
+            .asReversed()
+        mutableState.update { state ->
+            val next = state.copy(
                 input = draft.toFormInput(),
-                choice = restoredWhen ?: current.choice,
-                pendingDraft = null,
+                choice = restoredWhen ?: state.choice,
+                pendingDrafts = remaining,
+                draftMessage = if (keptPrevious != null) {
+                    "Draft resumed. Your previous unsaved edits were kept as another draft."
+                } else {
+                    null
+                },
                 error = null,
             )
             if (restoredWhen != null) {
@@ -509,8 +558,25 @@ class FormViewModel(
     }
 
     fun discardDraft() {
-        draftStore.clearForm(draftStorageKey)
-        mutableState.update { it.copy(pendingDraft = null) }
+        mutableState.value.pendingDraft?.let { discardDraft(it) }
+    }
+
+    /** Compare-and-clear discard: refuses to remove a draft modified concurrently (de06204 #3). */
+    fun discardDraft(draft: FormDraft) {
+        val cleared = draftStore.clearFormDraft(
+            draftStorageKey,
+            draft.draftId,
+            expectedRevision = draft.revision,
+        )
+        val remaining = draftStore.loadFormDrafts(draftStorageKey)
+            .filter { it.draftId != activeDraftId }
+            .asReversed()
+        mutableState.update {
+            it.copy(
+                pendingDrafts = remaining,
+                draftMessage = if (cleared) null else "That draft changed and was kept.",
+            )
+        }
     }
 
     fun setBackfilledOverride(value: Boolean?) {
@@ -607,7 +673,14 @@ class FormViewModel(
             mutableState.update {
                 when (answer) {
                     is EngineResult.Ok -> {
-                        if (original == null) draftStore.clearForm(draftStorageKey)
+                        if (original == null) {
+                            draftStore.clearFormDraft(
+                                draftStorageKey,
+                                activeDraftId,
+                                expectedRevision = activeDraftRevision,
+                            )
+                            activeDraftRevision = null
+                        }
                         it.copy(saving = false, saved = true)
                     }
                     is EngineResult.Err -> failed(it, answer)

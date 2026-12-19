@@ -37,7 +37,7 @@ class DraftScratchStoreTest {
         assertEquals("kept", outOfRange?.noteText)
 
         store.saveToday(draft)
-        assertEquals(draft, store.loadToday())
+        assertEquals(draft.copy(revision = 1L), store.loadToday())
         store.saveToday(TodayDraft())
         assertNull(store.loadToday())
     }
@@ -70,11 +70,11 @@ class DraftScratchStoreTest {
         assertNull(decodeTodayDraft("not json {"))
         store.saveForm(mealA)
         store.saveForm(mealB)
-        assertEquals(mealA, store.loadForm(mealA.storageKey))
-        assertEquals(mealB, store.loadForm(mealB.storageKey))
+        assertEquals(mealA.copy(revision = 1L), store.loadForm(mealA.storageKey))
+        assertEquals(mealB.copy(revision = 1L), store.loadForm(mealB.storageKey))
         store.clearForm(mealA.storageKey)
         assertNull(store.loadForm(mealA.storageKey))
-        assertEquals(mealB, store.loadForm(mealB.storageKey))
+        assertEquals(mealB.copy(revision = 1L), store.loadForm(mealB.storageKey))
     }
 
     @Test
@@ -94,5 +94,46 @@ class DraftScratchStoreTest {
         }
         assertNull(decodeWhenChoice(encodeWhenChoice(WhenChoice.Unchanged)))
         assertNull(decodeWhenChoice("unknown:whatever"))
+    }
+
+    @Test
+    fun multipleDraftsKeepSeparateIdentitiesAndCompareAndClearHonoursRevision() {
+        val store = PrefsUnsavedDraftStore(RuntimeEnvironment.getApplication())
+        store.clearToday()
+        store.clearForm("food")
+
+        val a = store.saveTodayDraft(TodayDraft(draftId = "today-a", logicalDay = "2026-12-18", noteText = "Old note"))
+        val b = store.saveTodayDraft(TodayDraft(draftId = "today-b", logicalDay = "2026-12-19", phase = 1))
+        assertEquals(1L, a.revision)
+        assertEquals(1L, b.revision)
+
+        // Fresh PrefsUnsavedDraftStore instance simulates restart.
+        val reopened = PrefsUnsavedDraftStore(RuntimeEnvironment.getApplication())
+        assertEquals(listOf("today-a", "today-b"), reopened.loadTodayDrafts().map { it.draftId })
+
+        // Saving/updating B and clearing B leaves A untouched.
+        val b2 = reopened.saveTodayDraft(b.copy(phase = 2))
+        assertEquals(2L, b2.revision)
+        // Stale revision clear is refused.
+        assertEquals(false, reopened.clearTodayDraft("today-b", expectedRevision = 1L))
+        assertEquals(2, reopened.loadTodayDrafts().size)
+        // Current revision clear removes only B.
+        assertEquals(true, reopened.clearTodayDraft("today-b", expectedRevision = 2L))
+        assertEquals(listOf("today-a"), reopened.loadTodayDrafts().map { it.draftId })
+
+        // Legacy single-object JSON in SharedPreferences migrates gracefully as a recoverable draft.
+        val prefs = RuntimeEnvironment.getApplication()
+            .getSharedPreferences(PrefsUnsavedDraftStore.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+        prefs.edit().putString("form:food", """{"kind_id":"food","values":{},"texts":{"items":"Legacy Dal"}}""").commit()
+        val loaded = reopened.loadFormDrafts("food")
+        assertEquals(1, loaded.size)
+        assertEquals("Legacy Dal", loaded.single().texts["items"])
+        assertEquals(1L, loaded.single().revision)
+
+        // New meal draft B saved and cleared does not erase legacy meal A.
+        val mealB = reopened.saveFormDraft(FormDraft("food", emptyMap(), mapOf("items" to "Rice"), draftId = "meal-b"))
+        assertEquals(2, reopened.loadFormDrafts("food").size)
+        assertEquals(true, reopened.clearFormDraft("food", "meal-b", expectedRevision = mealB.revision))
+        assertEquals(listOf("Legacy Dal"), reopened.loadFormDrafts("food").map { it.texts["items"] })
     }
 }

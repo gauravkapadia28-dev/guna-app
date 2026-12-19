@@ -117,11 +117,17 @@ data class TodayState(
     val busyHabitIds: Set<String> = emptySet(),
     val busyUndoIds: Set<String> = emptySet(),
     val lastSavedPieces: List<SavedPiece> = emptyList(),
-    /** Non-null when an unsaved draft from an earlier session can be resumed or discarded. */
-    val pendingDraft: TodayDraft? = null,
+    /** Unresolved drafts from earlier sessions, kept separate from this session's edits (de06204 #3). */
+    val pendingDrafts: List<TodayDraft> = emptyList(),
     val message: String? = null,
     val error: String? = null,
 ) {
+    /** Most recent unresolved draft from an earlier session, or null when none exist. */
+    val pendingDraft: TodayDraft? get() = pendingDrafts.firstOrNull()
+
+    /** True when the active session holds any unsaved morning or check-in input. */
+    val hasUnsavedDraftInput: Boolean get() = morningQuality != null || hasAnyCheckInInput
+
     /** True when only one of mood/energy is picked — pair must be complete or cleared. */
     val partialMoodPair: Boolean get() = (mood != null) != (energy != null)
 
@@ -179,6 +185,8 @@ class TodayViewModel(
     val state: StateFlow<TodayState> = mutableState.asStateFlow()
 
     private var morningToggledByUser = false
+    private var activeDraftId: String = app.guna.tracker.entry.newDraftId()
+    private var activeDraftRevision: Long? = null
     private val eveningCheckInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs")
 
     fun refresh() {
@@ -266,20 +274,18 @@ class TodayViewModel(
             ?.let { parseHabits(it.result).first }
             .orEmpty()
 
-        val pending = if (!mutableState.value.hasAnyCheckInInput) {
-            draftStore.loadToday()
+        val pending = draftStore.loadTodayDrafts()
+            .filter { it.draftId != activeDraftId }
+            .mapNotNull { draft ->
                 // A crash after the watch sleep was confirmed with quality must never
-                // offer that same quality again on reopen (B1-1).
-                ?.let { draft ->
-                    if (morningSavedToday) {
-                        draft.copy(morningQuality = null).takeUnless { it.isEmpty }
-                    } else {
-                        draft
-                    }
+                // offer that same day's quality again on reopen (B1-1).
+                if (morningSavedToday && (draft.logicalDay == null || draft.logicalDay == today.toString())) {
+                    draft.copy(morningQuality = null).takeUnless { it.isEmpty }
+                } else {
+                    draft
                 }
-        } else {
-            null
-        }
+            }
+            .asReversed()
         mutableState.update {
             it.copy(
                 loading = false,
@@ -294,7 +300,7 @@ class TodayViewModel(
                 morningCollapsed = if (morningToggledByUser) it.morningCollapsed else autoCollapse,
                 morningSleepDraft = sleepDraft,
                 habits = habits,
-                pendingDraft = pending,
+                pendingDrafts = pending,
                 error = null,
             )
         }
@@ -319,27 +325,66 @@ class TodayViewModel(
         thirst = state.thirst,
         heaviness = state.heaviness,
         noteText = state.noteText,
+        draftId = activeDraftId,
+        revision = activeDraftRevision ?: 0L,
     )
+
+    private fun persistActiveDraft(state: TodayState) {
+        val draft = currentDraft(state)
+        if (draft.isEmpty) {
+            if (activeDraftRevision != null) {
+                draftStore.clearTodayDraft(activeDraftId, activeDraftRevision)
+                activeDraftRevision = null
+            }
+            return
+        }
+        val saved = draftStore.saveTodayDraft(draft)
+        activeDraftRevision = saved.revision
+    }
+
+    private fun clearActiveDraft() {
+        if (activeDraftRevision != null) {
+            draftStore.clearTodayDraft(activeDraftId, activeDraftRevision)
+            activeDraftRevision = null
+        }
+    }
 
     private fun updateAndPersist(transform: (TodayState) -> TodayState) {
         mutableState.update { current ->
             val next = transform(current)
-            // Never overwrite an unresolved draft on first keystroke (B1-1).
-            if (current.pendingDraft == null) {
-                draftStore.saveToday(currentDraft(next))
-            }
+            // Writes only this session's draftId so unresolved pending drafts stay intact (de06204 #3).
+            persistActiveDraft(next)
             next
         }
     }
 
     fun resumeDraft() {
-        val draft = mutableState.value.pendingDraft ?: return
+        mutableState.value.pendingDraft?.let { resumeDraft(it) }
+    }
+
+    /**
+     * Switches the active editor to [draft]. If the active session already has unsaved input,
+     * it is persisted under its own draftId first so resuming A never replaces B (de06204 #3).
+     */
+    fun resumeDraft(draft: TodayDraft) {
+        val current = mutableState.value
+        val keptOther = if (current.hasUnsavedDraftInput) {
+            persistActiveDraft(current)
+            true
+        } else {
+            false
+        }
+        activeDraftId = draft.draftId
+        activeDraftRevision = draft.revision
         val restoredDay = draft.logicalDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val remaining = draftStore.loadTodayDrafts()
+            .filter { it.draftId != activeDraftId }
+            .asReversed()
         mutableState.update {
             it.copy(
                 checkInExpanded = true,
                 draftLogicalDay = restoredDay ?: it.todayLogicalDay,
-                morningQuality = draft.morningQuality ?: it.morningQuality,
+                morningQuality = draft.morningQuality,
                 phase = draft.phase,
                 mood = draft.mood,
                 energy = draft.energy,
@@ -357,19 +402,33 @@ class TodayViewModel(
                 heaviness = draft.heaviness,
                 noteText = draft.noteText,
                 noteExpanded = draft.noteText.isNotBlank() || it.noteExpanded,
-                pendingDraft = null,
-                message = if (restoredDay != null && restoredDay != it.todayLogicalDay) {
-                    "Draft resumed for $restoredDay."
-                } else {
-                    "Draft resumed."
+                pendingDrafts = remaining,
+                message = when {
+                    keptOther -> "Draft resumed. Your previous unsaved edits were kept as another draft."
+                    restoredDay != null && restoredDay != it.todayLogicalDay -> "Draft resumed for $restoredDay."
+                    else -> "Draft resumed."
                 },
             )
         }
     }
 
     fun discardDraft() {
-        draftStore.clearToday()
-        mutableState.update { it.copy(pendingDraft = null, draftLogicalDay = null, message = "Draft discarded.") }
+        mutableState.value.pendingDraft?.let { discardDraft(it) }
+    }
+
+    /** Compare-and-clear discard: leaves a concurrently changed draft untouched (de06204 #3). */
+    fun discardDraft(draft: TodayDraft) {
+        val cleared = draftStore.clearTodayDraft(draft.draftId, expectedRevision = draft.revision)
+        val remaining = draftStore.loadTodayDrafts()
+            .filter { it.draftId != activeDraftId }
+            .asReversed()
+        mutableState.update {
+            it.copy(
+                pendingDrafts = remaining,
+                draftLogicalDay = if (cleared) it.draftLogicalDay else it.draftLogicalDay,
+                message = if (cleared) "Draft discarded." else "That draft changed and was kept.",
+            )
+        }
     }
 
     // -- toggles (re-tap clears to null / unknown) --------------------------------
@@ -554,7 +613,7 @@ class TodayViewModel(
                             lastMorningSaved = saved,
                             message = "Morning restedness saved ($quality/5).",
                         )
-                        draftStore.saveToday(currentDraft(next))
+                        persistActiveDraft(next)
                         next
                     }
                     onSavedCallback()
@@ -616,7 +675,7 @@ class TodayViewModel(
                         if (isEvening) savedEveningCount += 1
                         mutableState.update {
                             val cleared = clear(it)
-                            draftStore.saveToday(currentDraft(cleared))
+                            persistActiveDraft(cleared)
                             if (isEvening) cleared.copy(hasCheckInToday = true) else cleared
                         }
                         true
@@ -717,7 +776,7 @@ class TodayViewModel(
                 )
             }
             if (savedPieces.isNotEmpty()) {
-                draftStore.clearToday()
+                clearActiveDraft()
                 onSavedCallback()
             }
         }

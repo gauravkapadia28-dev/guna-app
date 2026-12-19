@@ -634,16 +634,19 @@ class FoodTest {
         val keyM2 = "food_after|today|meal:m2"
         assertEquals("2026-01-04", store.loadForm(keyM1)?.logicalDay)
 
-        // Next day: the pending draft is offered, not overwritten on first keystroke.
+        // Next day: the pending draft is offered, not overwritten by typing in a new session.
         now = Instant.parse("2026-01-05T10:00:00Z")
         val reopened = FormViewModel(
             engine, FOOD_AFTER_KIND, null, zone, { now }, aboutMeal("m1"), draftStore = store,
         )
         assertNotNull(reopened.state.value.pendingDraft)
         reopened.change("effects") { it.withValue("effects", Json.parseToJsonElement("""["fine"]""")) }
-        assertEquals(
-            "heavy",
-            ((store.loadForm(keyM1)?.values?.get("effects") as? JsonArray)?.single() as? JsonPrimitive)?.content,
+        val draftsM1 = store.loadFormDrafts(keyM1)
+        assertEquals(2, draftsM1.size)
+        assertTrue(
+            draftsM1.any {
+                ((it.values["effects"] as? JsonArray)?.single() as? JsonPrimitive)?.content == "heavy"
+            },
         )
 
         // A second linked pending entry stays separate; discarding one leaves the other.
@@ -653,7 +656,13 @@ class FoodTest {
         other.change("effects") { it.withValue("effects", Json.parseToJsonElement("""["light"]""")) }
         assertNotNull(store.loadForm(keyM2))
         reopened.discardDraft()
-        assertNull(store.loadForm(keyM1))
+        // Discarding the pending "heavy" draft removes only that draft; active "fine" stays intact.
+        assertEquals(
+            listOf("fine"),
+            store.loadFormDrafts(keyM1).map {
+                ((it.values["effects"] as? JsonArray)?.single() as? JsonPrimitive)?.content
+            },
+        )
         assertNotNull(store.loadForm(keyM2))
 
         // Resume a fresh copy of the first draft: target, time and backfilled state survive.
@@ -678,5 +687,33 @@ class FoodTest {
         val call = records(engine).last()
         assertEquals("2026-01-04T23:55:00Z", ((call["occurred"] as JsonObject)["start"] as JsonPrimitive).content)
         assertEquals(JsonPrimitive(true), call["backfilled"])
+    }
+
+    @Test
+    fun savingNewMealPreservesUnresolvedDraftAndResumingKeepsUnsavedEdits() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake()
+
+        // Leave unfinished meal A.
+        val first = FormViewModel(engine, FOOD_KIND, null, zone, clock, draftStore = store)
+        first.addFoodItem("Meal A")
+
+        // Reopen Food, ignore banner, enter and save meal B.
+        val second = FormViewModel(engine, FOOD_KIND, null, zone, clock, draftStore = store)
+        assertEquals(listOf("Meal A"), second.state.value.pendingDraft?.toFormInput()?.list("items"))
+        second.addFoodItem("Meal B")
+        second.change("portion") { it.withValue("portion", JsonPrimitive("usual")) }
+        second.save()
+
+        // Restart: meal A must still be available.
+        val third = FormViewModel(engine, FOOD_KIND, null, zone, clock, draftStore = store)
+        assertEquals(listOf("Meal A"), third.state.value.pendingDraft?.toFormInput()?.list("items"))
+
+        // Typing meal C then resuming meal A must NOT silently replace C's unsaved edits.
+        third.addFoodItem("Meal C")
+        third.resumeDraft()
+        assertEquals(listOf("Meal A"), third.state.value.input.list("items"))
+        assertEquals(listOf("Meal C"), third.state.value.pendingDraft?.toFormInput()?.list("items"))
+        assertTrue(third.state.value.draftMessage.orEmpty().contains("another draft"))
     }
 }
