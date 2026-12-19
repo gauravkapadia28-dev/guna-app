@@ -60,3 +60,38 @@ def test_bridge_op_returns_at_most_fifty(tmp_path):
     items = call("food.recent_items", {})["result"]["items"]
     assert len(items) == 50
     assert items[0] == "item 59"
+
+
+def test_recent_meals_reuses_items_and_portion_only(tmp_path):
+    from guna_engine.food import recent_meals
+
+    store = Store(str(tmp_path / "m.db"))
+    store.record(
+        "food",
+        {
+            "items": ["Rice", "Stew"],
+            "portion": "usual",
+            "temperature": "cold",
+            "hunger_before": 2,
+            "place": "home",
+        },
+        START,
+        "exact",
+        "manual",
+        "UTC",
+    )
+    store.record(
+        "food",
+        {"items": [" rice ", "stew"], "portion": "usual"},
+        START + timedelta(days=1),
+        "exact",
+        "manual",
+        "UTC",
+    )
+    gone = _food(store, ["Old dish"], 2)
+    store.retract(gone.entry_id)
+    _food(store, ["Draft dish"], 3, source="draft")
+    meals = recent_meals(store.current("food"))
+    assert len(meals) == 1
+    assert meals[0] == {"items": ["rice", "stew"], "portion": "usual", "count": 2}
+    store.close()

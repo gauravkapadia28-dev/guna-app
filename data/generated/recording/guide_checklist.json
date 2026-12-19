@@ -1,0 +1,1476 @@
+{
+  "catalogue_version": 1,
+  "excluded_areas": [
+    "passive_kinds",
+    "passive_ops",
+    "settings_and_profile_ops",
+    "unsupported_writes_for_intake"
+  ],
+  "kinds": [
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic steady",
+          "payload": {
+            "energy": 0,
+            "mood": 0
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "mood",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "name": "energy",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "name": "anxiety",
+          "reader_class": "searchable_comparable",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "mood_moment",
+      "label": "Mood now",
+      "minimum_answers": "All required: mood, energy",
+      "plain_language": "Mood now",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic baseline",
+          "payload": {
+            "phase": 0
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "phase",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-4_to_4"
+        }
+      ],
+      "id": "phase_rating",
+      "label": "Phase today",
+      "minimum_answers": "All required: phase",
+      "plain_language": "Phase today",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic morning restedness",
+          "payload": {
+            "quality": 4
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "awakenings",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "count"
+        },
+        {
+          "name": "quality",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_1_to_5"
+        },
+        {
+          "name": "sleep_aid",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "nap",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "wake_bouts",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "interval_list",
+          "unit": "utc_intervals"
+        }
+      ],
+      "id": "sleep",
+      "label": "Sleep",
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Sleep",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic walk",
+          "payload": {
+            "intensity": "light",
+            "minutes": 25,
+            "type": "walk"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "type",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "intensity",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "minutes",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "exercise",
+      "label": "Exercise",
+      "minimum_answers": "All required: type, intensity",
+      "plain_language": "Exercise",
+      "reuse_policy": "activity_type_only",
+      "sensitivity": "standard",
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic simple meal",
+          "payload": {
+            "items": [
+              "Dish 1",
+              "Dish 2"
+            ],
+            "portion": "usual"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "items",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "string_list",
+          "unit": "text_list"
+        },
+        {
+          "name": "portion",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "temperature",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "hunger_before",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "previous_digested",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "processing",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list"
+        },
+        {
+          "name": "ingredient_tags",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list"
+        },
+        {
+          "name": "eaten_with",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "string_list",
+          "unit": "text_list"
+        },
+        {
+          "name": "amount",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "name": "since_last_meal",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "place",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "company",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "liking",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "food",
+      "label": "Food",
+      "minimum_answers": "All required: items, portion",
+      "plain_language": "Food",
+      "reuse_policy": "items_and_portion_only",
+      "sensitivity": "standard",
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic post-meal check",
+          "payload": {
+            "effects": [
+              "heavy"
+            ],
+            "meal": "entry-food-1"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "meal",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "name": "effects",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum_list",
+          "unit": "enum_list"
+        }
+      ],
+      "id": "food_after",
+      "label": "After a meal",
+      "minimum_answers": "All required: meal, effects",
+      "plain_language": "After a meal",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic bowel",
+          "payload": {
+            "bristol": 4
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "bristol",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "int",
+          "unit": "bristol_1_to_7"
+        },
+        {
+          "name": "strain",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "gas",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "urge_held",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "bowel",
+      "label": "Bowel",
+      "minimum_answers": "All required: bristol",
+      "plain_language": "Bowel",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic event only",
+          "payload": {}
+        }
+      ],
+      "fields": [],
+      "id": "sexual_activity",
+      "label": "Sexual activity",
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Sexual activity",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic level",
+          "payload": {
+            "level": 2
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "level",
+          "reader_class": "history_only",
+          "required": true,
+          "type": "int",
+          "unit": "scale_0_to_4"
+        }
+      ],
+      "id": "libido",
+      "label": "Libido",
+      "minimum_answers": "All required: level",
+      "plain_language": "Libido",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic caffeine",
+          "payload": {
+            "amount": 1,
+            "substance": "caffeine",
+            "unit": "cup"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "substance",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "stomach",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "amount",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "name": "unit",
+          "reader_class": "searchable_comparable",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "name": "volume_ml",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "number",
+          "unit": "ml"
+        },
+        {
+          "name": "abv_percent",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "number",
+          "unit": "percent"
+        },
+        {
+          "name": "form",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "share",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "number",
+          "unit": "ratio"
+        }
+      ],
+      "id": "substance",
+      "label": "Substance",
+      "minimum_answers": "All required: substance",
+      "plain_language": "Substance",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic medicine",
+          "payload": {
+            "amount": 1,
+            "medicine_id": "med-a",
+            "taken": true,
+            "unit": "tab"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "medicine_id",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "string",
+          "unit": "local_id"
+        },
+        {
+          "name": "amount",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "name": "unit",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "name": "taken",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "skip_reason",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        }
+      ],
+      "id": "medicine_dose",
+      "label": "Medicine taken",
+      "minimum_answers": "All required: medicine_id",
+      "plain_language": "Medicine taken",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic single body sign",
+          "payload": {
+            "thirst": 1
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "dryness",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "stiffness",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "heaviness",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "thermal",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "name": "appetite",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "thirst",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "bloating",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "body_signs",
+      "label": "Body signs",
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Body signs",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic craving",
+          "payload": {
+            "warm_cool": -1
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "warm_cool",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "name": "heavy_light",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "name": "oily_dry",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "name": "still_moving",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "name": "company_solitude",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        }
+      ],
+      "id": "cravings",
+      "label": "Cravings",
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Cravings",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic fog",
+          "payload": {
+            "fog": 1
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "fear",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "weakness",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "brooding",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "dejection",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "tired_but_wired",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "fog",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "slow_start",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "low_signs",
+      "label": "Low signs",
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Low signs",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic racing",
+          "payload": {
+            "racing": 1,
+            "racing_object": "about_something"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "immersed_hours",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "name": "overthinking_no_output",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "crying_release",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "racing",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "racing_object",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "wanting",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "irritation",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "inertia",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "mind",
+      "label": "Mind",
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Mind",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic conversation",
+          "payload": {
+            "context": "conversation"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "context",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        }
+      ],
+      "id": "laughing",
+      "label": "Laughed in conversation",
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Laughed in conversation",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic window",
+          "payload": {
+            "minutes": 20,
+            "source": "window"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "source",
+          "reader_class": "history_only",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "minutes",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "fresh_air",
+      "label": "Fresh air",
+      "minimum_answers": "All required: source",
+      "plain_language": "Fresh air",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic fan",
+          "payload": {
+            "device": "fan"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "device",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "setting_c",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "celsius"
+        }
+      ],
+      "id": "ac_fan",
+      "label": "AC or fan",
+      "minimum_answers": "All required: device",
+      "plain_language": "AC or fan",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_options": [
+        "holds"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic daylight",
+          "payload": {
+            "minutes_outdoors": 15,
+            "morning_light": true
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "minutes_outdoors",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        },
+        {
+          "name": "morning_light",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "room_daylight",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        }
+      ],
+      "id": "daylight",
+      "label": "Daylight",
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Daylight",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic habit done",
+          "payload": {
+            "measure_id": "measure-a",
+            "status": "done"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "measure_id",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "string",
+          "unit": "local_id"
+        },
+        {
+          "name": "status",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "amount",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "name": "unit",
+          "reader_class": "searchable_comparable",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        }
+      ],
+      "id": "measure_log",
+      "label": "Measure done or skipped",
+      "minimum_answers": "All required: measure_id, status",
+      "plain_language": "Measure done or skipped",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic season start",
+          "payload": {
+            "season": "vasanta"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "season",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        }
+      ],
+      "id": "season_mark",
+      "label": "Season started",
+      "minimum_answers": "All required: season",
+      "plain_language": "Season started",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic company",
+          "payload": {
+            "minutes": 30,
+            "with": "friends"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "with",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "minutes",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "company",
+      "label": "Company",
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Company",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic effect check",
+          "payload": {
+            "exposure": "entry-sub-1",
+            "mind": 1
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "exposure",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "name": "mind",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "body",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "name": "wearing_off",
+          "reader_class": "searchable_comparable",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "effect_check",
+      "label": "How strongly now",
+      "minimum_answers": "All required: exposure",
+      "plain_language": "How strongly now",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic stay",
+          "payload": {
+            "land": "dry"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "land",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "company",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        }
+      ],
+      "id": "stay",
+      "label": "Away (land type)",
+      "minimum_answers": "All required: land",
+      "plain_language": "Away (land type)",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic note",
+          "payload": {
+            "text": "Quiet morning before work."
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "text",
+          "reader_class": "history_only",
+          "required": true,
+          "type": "string",
+          "unit": "free_text"
+        }
+      ],
+      "id": "note",
+      "label": "Note",
+      "minimum_answers": "All required: text",
+      "plain_language": "Note",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_options": [
+        "holds"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic hunch",
+          "payload": {
+            "check_by": "2030-01-10",
+            "confidence": 60,
+            "target": "phase_turn_up"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "target",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "confidence",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "int",
+          "unit": "percent"
+        },
+        {
+          "name": "check_by",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "date",
+          "unit": "date"
+        },
+        {
+          "name": "text",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        }
+      ],
+      "id": "hunch",
+      "label": "A hunch",
+      "minimum_answers": "All required: target, confidence, check_by",
+      "plain_language": "A hunch",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "examples": [
+        {
+          "label": "synthetic hunch outcome",
+          "payload": {
+            "happened": true,
+            "hunch": "entry-hunch-1"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "name": "hunch",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "name": "happened",
+          "reader_class": "used_in_calculation",
+          "required": true,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "hunch_outcome",
+      "label": "How a hunch turned out",
+      "minimum_answers": "All required: hunch, happened",
+      "plain_language": "How a hunch turned out",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    }
+  ],
+  "map_version": 1,
+  "non_form_flows": [
+    {
+      "entry_kind": "measure_log",
+      "id": "habits_measure_log",
+      "notes": "Habit definitions live in profile_items (excluded from intake); daily toggles write measure_log entries.",
+      "surface": "Today practices area and Glance widget toggles"
+    },
+    {
+      "entry_kind": "sleep",
+      "id": "sleep_wake_bout_merge",
+      "notes": "Merges phone-inferred or Health Connect wake_bouts into a confirmed sleep entry without overwriting user values.",
+      "surface": "Detail sleep sources section (sleep.night)"
+    },
+    {
+      "entry_kind": "food_after",
+      "id": "food_after_from_meal",
+      "notes": "Pre-populates meal entry_ref on device.",
+      "surface": "Detail meal action (How did it sit?)"
+    },
+    {
+      "entry_kind": "effect_check",
+      "id": "effect_check_from_exposure",
+      "notes": "Resolves exposure ref against last 24h local entries.",
+      "surface": "Detail exposure action / EffectCheckFields"
+    },
+    {
+      "entry_kind": "hunch",
+      "id": "hunch_and_outcome",
+      "notes": "Outside generic Home tiles; hunch_outcome links locally to hunch entry.",
+      "surface": "Hunch form and Detail outcome action"
+    },
+    {
+      "entry_kind": "food",
+      "id": "recap_batch_food",
+      "notes": "Batch backdated food entries with within_30min or part_of_day precision.",
+      "surface": "RecapScreen"
+    },
+    {
+      "entry_kind": "draft",
+      "id": "draft_confirm_and_merge",
+      "notes": "Confirms passive drafts (sleep, exercise, sexual_activity) or merges missing fields into an existing entry.",
+      "surface": "DraftsScreen and Today morning card"
+    }
+  ]
+}

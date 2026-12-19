@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from .store import Entry
 
 RECENT_ITEMS_LIMIT = 50
+RECENT_MEALS_LIMIT = 12
 
 
 def recent_items(entries: Iterable[Entry], limit: int = RECENT_ITEMS_LIMIT) -> list[str]:
@@ -29,3 +30,35 @@ def recent_items(entries: Iterable[Entry], limit: int = RECENT_ITEMS_LIMIT) -> l
             moment = entry.occurred_start.timestamp()
             last[item] = max(last.get(item, moment), moment)
     return sorted(uses, key=lambda i: (-uses[i], -last[i], i))[:limit]
+
+
+def recent_meals(
+    entries: Iterable[Entry], limit: int = RECENT_MEALS_LIMIT
+) -> list[dict[str, object]]:
+    """Recent complete confirmed meals for repeat entry: items and portion only.
+
+    Subjective answers, time, effects, context, and exceptions are never copied forward
+    (recording-and-intake-plan §2). Deduplicated case-insensitively by trimmed item list
+    and portion; most used first, ties broken by most recent occurrence.
+    """
+    counts: dict[tuple[tuple[str, ...], str], int] = {}
+    last: dict[tuple[tuple[str, ...], str], float] = {}
+    display: dict[tuple[tuple[str, ...], str], tuple[list[str], str]] = {}
+    for entry in entries:
+        if entry.kind != "food" or not entry.confirmed or entry.retracted:
+            continue
+        raw_items = entry.payload.get("items")
+        portion = entry.payload.get("portion")
+        if not isinstance(raw_items, list) or not isinstance(portion, str) or not portion:
+            continue
+        cleaned = [i.strip() for i in raw_items if isinstance(i, str) and i.strip()]
+        if not cleaned:
+            continue
+        key = (tuple(i.casefold() for i in cleaned), portion)
+        counts[key] = counts.get(key, 0) + 1
+        moment = entry.occurred_start.timestamp()
+        if key not in last or moment >= last[key]:
+            last[key] = moment
+            display[key] = (cleaned, portion)
+    ordered = sorted(counts, key=lambda k: (-counts[k], -last[k], k[0], k[1]))[:limit]
+    return [{"items": display[k][0], "portion": display[k][1], "count": counts[k]} for k in ordered]

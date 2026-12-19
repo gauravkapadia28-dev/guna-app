@@ -1,0 +1,3604 @@
+{
+  "catalogue_version": 1,
+  "exclusions": {
+    "passive_kinds": [
+      "app_use_day",
+      "barometer",
+      "calendar_day",
+      "calls_day",
+      "heart_rate",
+      "hrv",
+      "media_minutes_day",
+      "screen_session",
+      "skin_temp_delta",
+      "spo2",
+      "steps",
+      "unlock"
+    ],
+    "passive_ops": [
+      "store.record_passive",
+      "store.retract_external",
+      "store.heartbeat"
+    ],
+    "settings_and_profile_ops": [
+      "settings.get",
+      "settings.set",
+      "habits.save",
+      "habits.archive",
+      "biometric_flags.list",
+      "biometric_flags.set",
+      "pack.import"
+    ],
+    "unsupported_writes_for_intake": [
+      "comparison.register",
+      "comparison.propose_washout",
+      "comparison.extend",
+      "comparison.stop",
+      "analysis.run",
+      "export.dump",
+      "backup.snapshot",
+      "backup.restore"
+    ]
+  },
+  "kinds": [
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "mood"
+          ],
+          "dependencies": [
+            "energy"
+          ],
+          "help": null,
+          "max": 3,
+          "min": -3,
+          "name": "mood",
+          "plain_language": "Mood",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "mood.next_day",
+              "test": "engine/tests/test_sign_targets.py"
+            },
+            {
+              "file": "engine/src/guna_engine/baselines.py",
+              "symbol": "baselines_series",
+              "test": "engine/tests/test_baselines.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "energy"
+          ],
+          "dependencies": [
+            "mood"
+          ],
+          "help": null,
+          "max": 3,
+          "min": -3,
+          "name": "energy",
+          "plain_language": "Energy",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "energy.next_day",
+              "test": "engine/tests/test_sign_targets.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "lassitude",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            },
+            {
+              "file": "engine/src/guna_engine/baselines.py",
+              "symbol": "baselines_series",
+              "test": "engine/tests/test_baselines.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "anxious",
+            "unease"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "anxiety",
+          "plain_language": "Anxiety",
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        }
+      ],
+      "id": "mood_moment",
+      "interval": false,
+      "label": "Mood now",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: mood, energy",
+      "plain_language": "Mood now",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "phase"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 4,
+          "min": -4,
+          "name": "phase",
+          "plain_language": "Phase",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/state_now.py",
+              "symbol": "state_now",
+              "test": "engine/tests/test_state_now.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "phase.next_day",
+              "test": "engine/tests/test_sign_targets.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/changepoint.py",
+              "symbol": "_phase_days",
+              "test": "engine/tests/test_changepoint.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "_ratings",
+              "test": "engine/tests/test_hunches.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "_phase",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "scale_-4_to_4",
+          "values": null
+        }
+      ],
+      "id": "phase_rating",
+      "interval": false,
+      "label": "Phase today",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: phase",
+      "plain_language": "Phase today",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "fields": [
+        {
+          "aliases": [
+            "woke up"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 20,
+          "min": 0,
+          "name": "awakenings",
+          "plain_language": "Awakenings",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/sleep_bouts.py",
+              "symbol": "sleep_awakenings",
+              "test": "engine/tests/test_sleep_bouts.py"
+            },
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "vata.awakenings",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/baselines.py",
+              "symbol": "baselines_series",
+              "test": "engine/tests/test_baselines.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "count",
+          "values": null
+        },
+        {
+          "aliases": [
+            "rested",
+            "sleep quality"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 5,
+          "min": 1,
+          "name": "quality",
+          "plain_language": "Quality",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "sleep_quality.night",
+              "test": "engine/tests/test_sign_targets.py"
+            },
+            {
+              "file": "engine/src/guna_engine/baselines.py",
+              "symbol": "baselines_series",
+              "test": "engine/tests/test_baselines.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_1_to_5",
+          "values": null
+        },
+        {
+          "aliases": [
+            "sleep aid"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "sleep_aid",
+          "plain_language": "Sleep aid",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "daytime nap"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "nap",
+          "plain_language": "Nap",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "_night",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "exclude_if",
+              "test": "engine/tests/test_sign_targets.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "awake spells"
+          ],
+          "dependencies": [
+            "occurred_interval"
+          ],
+          "help": "Times you were awake during this sleep.",
+          "max": null,
+          "min": null,
+          "name": "wake_bouts",
+          "plain_language": "Times you were awake during this sleep.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/sleep_bouts.py",
+              "symbol": "sleep_awakenings",
+              "test": "engine/tests/test_wake_bouts.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hr_tags.py",
+              "symbol": "_bouts",
+              "test": "engine/tests/test_hr_tags.py"
+            },
+            {
+              "file": "engine/src/guna_engine/night_hr.py",
+              "symbol": "_wake_minutes",
+              "test": "engine/tests/test_night_hr.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "interval_list",
+          "unit": "utc_intervals",
+          "values": null
+        }
+      ],
+      "id": "sleep",
+      "interval": true,
+      "label": "Sleep",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Sleep",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "fields": [
+        {
+          "aliases": [
+            "workout",
+            "activity"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "type",
+          "plain_language": "Type",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "item_key",
+              "test": "engine/tests/test_effect_checks.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "same_item",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "walk",
+            "run",
+            "cycle",
+            "yoga",
+            "strength",
+            "sport",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "effort"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "intensity",
+          "plain_language": "Intensity",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "input_qualities",
+              "test": "engine/tests/test_input_qualities.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "light",
+            "moderate",
+            "vigorous"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 600,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/spans.py",
+              "symbol": "_span_amount_field",
+              "test": "engine/tests/test_spans.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "amount_of",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "minutes",
+          "values": null
+        }
+      ],
+      "id": "exercise",
+      "interval": true,
+      "label": "Exercise",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: type, intensity",
+      "plain_language": "Exercise",
+      "reuse_policy": "activity_type_only",
+      "sensitivity": "standard",
+      "span_amount_field": "minutes",
+      "span_modes": [
+        "typical"
+      ],
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [
+        "delivery_notification"
+      ],
+      "fields": [
+        {
+          "aliases": [
+            "dishes",
+            "foods"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "items",
+          "plain_language": "Items",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_items",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "_food_rows",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/habituation.py",
+              "symbol": "_foods",
+              "test": "engine/tests/test_habituation.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_names",
+              "test": "engine/tests/test_incompatibility.py"
+            },
+            {
+              "file": "engine/src/guna_engine/food.py",
+              "symbol": "recent_items",
+              "test": "engine/tests/test_food.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "_food_items",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "string_list",
+          "unit": "text_list",
+          "values": null
+        },
+        {
+          "aliases": [
+            "size",
+            "how much"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "portion",
+          "plain_language": "Portion",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_portion_weight",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "_food_rows",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_digestion",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "small",
+            "usual",
+            "large",
+            "overfull"
+          ]
+        },
+        {
+          "aliases": [
+            "serving temperature"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "temperature",
+          "plain_language": "Temperature",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_input_qualities.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_derived",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "hot",
+            "warm",
+            "room",
+            "cold"
+          ]
+        },
+        {
+          "aliases": [
+            "appetite before meal"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "hunger_before",
+          "plain_language": "Hunger before",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_hunger_high",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_meal_order",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "last meal digested"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "previous_digested",
+          "plain_language": "Previous digested",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_not_digested",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_meal_order",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "yes",
+            "not_yet",
+            "unsure"
+          ]
+        },
+        {
+          "aliases": [
+            "cooked",
+            "prepared"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "processing",
+          "plain_language": "Processing",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_input_qualities.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_derived",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "boiled",
+            "fried",
+            "roasted",
+            "fermented",
+            "raw",
+            "reheated",
+            "packaged"
+          ]
+        },
+        {
+          "aliases": [
+            "ingredients"
+          ],
+          "dependencies": [],
+          "help": "Pick everything on this list that is in it. Leave all unpicked if unsure.",
+          "max": null,
+          "min": null,
+          "name": "ingredient_tags",
+          "plain_language": "Pick everything on this list that is in it. Leave all unpicked if unsure.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_except_tastes",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_plate",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "milk",
+            "curd",
+            "buttermilk",
+            "ghee",
+            "honey",
+            "jaggery",
+            "sugar",
+            "sugarcane_juice",
+            "salt",
+            "fish",
+            "meat_domestic",
+            "meat_marsh",
+            "meat_water",
+            "meat_dryland",
+            "pork",
+            "black_gram",
+            "horse_gram",
+            "moth_bean",
+            "foxtail_millet",
+            "sprouted_grain",
+            "sesame",
+            "lotus_stalk",
+            "radish",
+            "garlic",
+            "drumstick",
+            "basil",
+            "banana",
+            "sour_fruit",
+            "black_nightshade",
+            "hot_water"
+          ]
+        },
+        {
+          "aliases": [
+            "accompaniments",
+            "sides"
+          ],
+          "dependencies": [],
+          "help": "Anything taken alongside that isn't listed above.",
+          "max": null,
+          "min": null,
+          "name": "eaten_with",
+          "plain_language": "Anything taken alongside that isn't listed above.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_names",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string_list",
+          "unit": "text_list",
+          "values": null
+        },
+        {
+          "aliases": [
+            "measure"
+          ],
+          "dependencies": [],
+          "help": "How much, in your own measure.",
+          "max": null,
+          "min": null,
+          "name": "amount",
+          "plain_language": "How much, in your own measure.",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        },
+        {
+          "aliases": [
+            "gap since last meal"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "since_last_meal",
+          "plain_language": "Since last meal",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_quick_hunger",
+              "test": "engine/tests/test_agni.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "under_1h",
+            "1h_to_3h",
+            "3h_to_6h",
+            "over_6h"
+          ]
+        },
+        {
+          "aliases": [
+            "where eaten"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "place",
+          "plain_language": "Place",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_eating_rules",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "home",
+            "office",
+            "outside"
+          ]
+        },
+        {
+          "aliases": [
+            "eaten with whom"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "company",
+          "plain_language": "Company",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_eating_rules",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "with_people"
+          ]
+        },
+        {
+          "aliases": [
+            "enjoyment"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "liking",
+          "plain_language": "Liking",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/incompatibility.py",
+              "symbol": "_palatability",
+              "test": "engine/tests/test_incompatibility.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        }
+      ],
+      "id": "food",
+      "interval": false,
+      "label": "Food",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: items, portion",
+      "plain_language": "Food",
+      "reuse_policy": "items_and_portion_only",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [
+        "typical"
+      ],
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "linked meal"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "meal",
+          "plain_language": "Meal",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/analysis/pairs.py",
+              "symbol": "_meal_outcomes",
+              "test": "engine/tests/test_pairs.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "_entries",
+              "test": "engine/tests/test_sign_targets.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
+        },
+        {
+          "aliases": [
+            "how meal felt"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "effects",
+          "plain_language": "Effects",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_heavy_after",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/outcomes.py",
+              "symbol": "meal_heavy",
+              "test": "engine/tests/test_outcomes.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "light",
+            "fine",
+            "heavy",
+            "bloated",
+            "sleepy",
+            "wired"
+          ]
+        }
+      ],
+      "id": "food_after",
+      "interval": false,
+      "label": "After a meal",
+      "local_reference_resolution": "Resolve meal to a confirmed local food entry on device.",
+      "min_fields": 0,
+      "minimum_answers": "All required: meal, effects",
+      "plain_language": "After a meal",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "stool type"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 7,
+          "min": 1,
+          "name": "bristol",
+          "plain_language": "Bristol",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_hard_or_gas",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "bowel",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "bowel.next_day",
+              "test": "engine/tests/test_sign_targets.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "bristol_1_to_7",
+          "values": null
+        },
+        {
+          "aliases": [
+            "straining"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "strain",
+          "plain_language": "Strain",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_hard_or_gas",
+              "test": "engine/tests/test_agni.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "flatulence"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "gas",
+          "plain_language": "Gas",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_hard_or_gas",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "vata.bowel",
+              "test": "engine/tests/test_gunas.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "held urge"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "urge_held",
+          "plain_language": "Urge held",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        }
+      ],
+      "id": "bowel",
+      "interval": false,
+      "label": "Bowel",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: bristol",
+      "plain_language": "Bowel",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [
+        "health_connect"
+      ],
+      "fields": [],
+      "id": "sexual_activity",
+      "interval": false,
+      "label": "Sexual activity",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Sexual activity",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "drive"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 4,
+          "min": 0,
+          "name": "level",
+          "plain_language": "Level",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "scale_0_to_4",
+          "values": null
+        }
+      ],
+      "id": "libido",
+      "interval": false,
+      "label": "Libido",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: level",
+      "plain_language": "Libido",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "drink",
+            "stimulant"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "substance",
+          "plain_language": "Substance",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "_substance_rows",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "item_key",
+              "test": "engine/tests/test_effect_checks.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "same_item",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "caffeine",
+            "alcohol",
+            "nicotine",
+            "cannabis",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "stomach fullness"
+          ],
+          "dependencies": [],
+          "help": "How full the stomach was when it was taken",
+          "max": null,
+          "min": null,
+          "name": "stomach",
+          "plain_language": "How full the stomach was when it was taken",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "_substance_rows",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "_stomach",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "empty",
+            "light",
+            "full"
+          ]
+        },
+        {
+          "aliases": [
+            "dose"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 1000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "_substance_rows",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/spans.py",
+              "symbol": "_span_amount_field",
+              "test": "engine/tests/test_spans.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "amount_of",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "number",
+          "values": null
+        },
+        {
+          "aliases": [
+            "measure unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "unit",
+          "plain_language": "Unit",
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "amount_of",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        },
+        {
+          "aliases": [
+            "volume"
+          ],
+          "dependencies": [
+            "substance==alcohol"
+          ],
+          "help": null,
+          "max": 5000,
+          "min": 0,
+          "name": "volume_ml",
+          "plain_language": "Volume ml",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "alcohol_grams",
+              "test": "engine/tests/test_exposures.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "ml",
+          "values": null
+        },
+        {
+          "aliases": [
+            "abv",
+            "strength"
+          ],
+          "dependencies": [
+            "substance==alcohol"
+          ],
+          "help": null,
+          "max": 100,
+          "min": 0,
+          "name": "abv_percent",
+          "plain_language": "Abv percent",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "alcohol_grams",
+              "test": "engine/tests/test_exposures.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "percent",
+          "values": null
+        },
+        {
+          "aliases": [
+            "form"
+          ],
+          "dependencies": [
+            "substance==cannabis"
+          ],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "form",
+          "plain_language": "Form",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "joint_pure",
+            "joint_mixed",
+            "vape",
+            "edible",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "share"
+          ],
+          "dependencies": [
+            "substance==cannabis"
+          ],
+          "help": null,
+          "max": 10,
+          "min": 0,
+          "name": "share",
+          "plain_language": "Share",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "ratio",
+          "values": null
+        }
+      ],
+      "id": "substance",
+      "interval": false,
+      "label": "Substance",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: substance",
+      "plain_language": "Substance",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": "amount",
+      "span_modes": [
+        "typical"
+      ],
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "medicine"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "medicine_id",
+          "plain_language": "Medicine id",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/medicine.py",
+              "symbol": "_exposure",
+              "test": "engine/tests/test_medicine.py"
+            },
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "item_key",
+              "test": "engine/tests/test_effect_checks.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "string",
+          "unit": "local_id",
+          "values": null
+        },
+        {
+          "aliases": [
+            "dose"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 10000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/medicine.py",
+              "symbol": "_relative_amount",
+              "test": "engine/tests/test_medicine.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "number",
+          "values": null
+        },
+        {
+          "aliases": [
+            "dose unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "unit",
+          "plain_language": "Unit",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/medicine.py",
+              "symbol": "_relative_amount",
+              "test": "engine/tests/test_medicine.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        },
+        {
+          "aliases": [
+            "took dose"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "taken",
+          "plain_language": "Taken",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/medicine.py",
+              "symbol": "_relative_amount",
+              "test": "engine/tests/test_medicine.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "why skipped"
+          ],
+          "dependencies": [
+            "taken==false"
+          ],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "skip_reason",
+          "plain_language": "Skip reason",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "planned_break",
+            "around_substance",
+            "forgot",
+            "ran_out",
+            "side_effects",
+            "other"
+          ]
+        }
+      ],
+      "id": "medicine_dose",
+      "interval": false,
+      "label": "Medicine taken",
+      "local_reference_resolution": "Resolve medicine_id against local personal pack only; always confirm taken/amount/time.",
+      "min_fields": 0,
+      "minimum_answers": "All required: medicine_id",
+      "plain_language": "Medicine taken",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "dry"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "dryness",
+          "plain_language": "Dryness",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "vata.dryness",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "stiff"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "stiffness",
+          "plain_language": "Stiffness",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "heavy"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "heaviness",
+          "plain_language": "Heaviness",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "kapha.heaviness",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "heavy_limbs",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "cold",
+            "warm",
+            "hot"
+          ],
+          "dependencies": [],
+          "help": "−3 chilled, +3 hot",
+          "max": 3,
+          "min": -3,
+          "name": "thermal",
+          "plain_language": "−3 chilled, +3 hot",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "thermal",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "low_warmth",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-3_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "hunger"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "appetite",
+          "plain_language": "Appetite",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_appetite",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "thirsty"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "thirst",
+          "plain_language": "Thirst",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "pitta.thirst",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "bloated"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "bloating",
+          "plain_language": "Bloating",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_bloating",
+              "test": "engine/tests/test_agni.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "stiff_full_abdomen",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        }
+      ],
+      "id": "body_signs",
+      "interval": false,
+      "label": "Body signs",
+      "local_reference_resolution": "none",
+      "min_fields": 1,
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Body signs",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "craving warm or cool"
+          ],
+          "dependencies": [],
+          "help": "negative = warm, positive = cool",
+          "max": 2,
+          "min": -2,
+          "name": "warm_cool",
+          "plain_language": "negative = warm, positive = cool",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "AVERSIONS",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2",
+          "values": null
+        },
+        {
+          "aliases": [
+            "craving heavy or light"
+          ],
+          "dependencies": [],
+          "help": "negative = heavy, positive = light",
+          "max": 2,
+          "min": -2,
+          "name": "heavy_light",
+          "plain_language": "negative = heavy, positive = light",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "AVERSIONS",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2",
+          "values": null
+        },
+        {
+          "aliases": [
+            "craving oily or dry"
+          ],
+          "dependencies": [],
+          "help": "negative = oily, positive = dry",
+          "max": 2,
+          "min": -2,
+          "name": "oily_dry",
+          "plain_language": "negative = oily, positive = dry",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "AVERSIONS",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2",
+          "values": null
+        },
+        {
+          "aliases": [
+            "craving rest or movement"
+          ],
+          "dependencies": [],
+          "help": "negative = still, positive = moving",
+          "max": 2,
+          "min": -2,
+          "name": "still_moving",
+          "plain_language": "negative = still, positive = moving",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/kriyakala.py",
+              "symbol": "AVERSIONS",
+              "test": "engine/tests/test_kriyakala_reading.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2",
+          "values": null
+        },
+        {
+          "aliases": [
+            "company or alone"
+          ],
+          "dependencies": [],
+          "help": "negative = company, positive = solitude",
+          "max": 2,
+          "min": -2,
+          "name": "company_solitude",
+          "plain_language": "negative = company, positive = solitude",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2",
+          "values": null
+        }
+      ],
+      "id": "cravings",
+      "interval": false,
+      "label": "Cravings",
+      "local_reference_resolution": "none",
+      "min_fields": 1,
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Cravings",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "fear"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "fear",
+          "plain_language": "Fear",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "weak"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "weakness",
+          "plain_language": "Weakness",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "brooding"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "brooding",
+          "plain_language": "Brooding",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "dejected"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 3,
+          "min": 0,
+          "name": "dejection",
+          "plain_language": "Dejection",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "wired and tired"
+          ],
+          "dependencies": [],
+          "help": "exhausted yet unable to settle",
+          "max": 3,
+          "min": 0,
+          "name": "tired_but_wired",
+          "plain_language": "exhausted yet unable to settle",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "brain fog"
+          ],
+          "dependencies": [],
+          "help": "mental fog",
+          "max": 3,
+          "min": 0,
+          "name": "fog",
+          "plain_language": "mental fog",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "tamas.fog",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "sluggish morning"
+          ],
+          "dependencies": [],
+          "help": "slow to get going this morning",
+          "max": 3,
+          "min": 0,
+          "name": "slow_start",
+          "plain_language": "slow to get going this morning",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/two_lows.py",
+              "symbol": "LOGGED_SIGNS",
+              "test": "engine/tests/test_two_lows_classifier.py"
+            },
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "tamas.slow_start",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        }
+      ],
+      "id": "low_signs",
+      "interval": false,
+      "label": "Low signs",
+      "local_reference_resolution": "none",
+      "min_fields": 1,
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Low signs",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "deep focus hours"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 24,
+          "min": 0,
+          "name": "immersed_hours",
+          "plain_language": "Immersed hours",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "hours",
+          "values": null
+        },
+        {
+          "aliases": [
+            "rumination"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "overthinking_no_output",
+          "plain_language": "Overthinking no output",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "cried"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "crying_release",
+          "plain_language": "Crying release",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "racing mind"
+          ],
+          "dependencies": [],
+          "help": "How fast your mind is running. 0 is calm.",
+          "max": 3,
+          "min": 0,
+          "name": "racing",
+          "plain_language": "How fast your mind is running. 0 is calm.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "racing",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "what mind races at"
+          ],
+          "dependencies": [
+            "racing"
+          ],
+          "help": "Is it running at something (wanting, comparing, irritated by someone) or at nothing in particular?",
+          "max": null,
+          "min": null,
+          "name": "racing_object",
+          "plain_language": "Is it running at something (wanting, comparing, irritated by someone) or at nothing in particular?",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "racing_object",
+              "test": "engine/tests/test_gunas.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "about_something",
+            "about_nothing",
+            "unsure"
+          ]
+        },
+        {
+          "aliases": [
+            "pursuit",
+            "restless wanting"
+          ],
+          "dependencies": [],
+          "help": "Wanting more, comparing, restless pursuit.",
+          "max": 3,
+          "min": 0,
+          "name": "wanting",
+          "plain_language": "Wanting more, comparing, restless pursuit.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "rajas.wanting",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "irritable",
+            "angry"
+          ],
+          "dependencies": [],
+          "help": "Irritated or angry at something.",
+          "max": 3,
+          "min": 0,
+          "name": "irritation",
+          "plain_language": "Irritated or angry at something.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "rajas.irritation",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/kshaya.py",
+              "symbol": "kshaya_signs",
+              "test": "engine/tests/test_kshaya.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "stuck",
+            "unwilling"
+          ],
+          "dependencies": [],
+          "help": "Can't get going; dull or unwilling.",
+          "max": 3,
+          "min": 0,
+          "name": "inertia",
+          "plain_language": "Can't get going; dull or unwilling.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/gunas.py",
+              "symbol": "tamas.inertia",
+              "test": "engine/tests/test_gunas.py"
+            },
+            {
+              "file": "engine/src/guna_engine/hypothesis.py",
+              "symbol": "OUTCOME_SCALES",
+              "test": "engine/tests/test_hypothesis.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        }
+      ],
+      "id": "mind",
+      "interval": false,
+      "label": "Mind",
+      "local_reference_resolution": "none",
+      "min_fields": 1,
+      "minimum_answers": "At least 1 field(s).",
+      "plain_language": "Mind",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "laughing context"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "context",
+          "plain_language": "Context",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "conversation",
+            "watching_reading",
+            "alone_thinking",
+            "other"
+          ]
+        }
+      ],
+      "id": "laughing",
+      "interval": false,
+      "label": "Laughed in conversation",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Laughed in conversation",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "air source"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "source",
+          "plain_language": "Source",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "window",
+            "walk",
+            "ride"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 1440,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_amount",
+              "test": "engine/tests/test_quality_ledger.py"
+            },
+            {
+              "file": "engine/src/guna_engine/spans.py",
+              "symbol": "_span_amount_field",
+              "test": "engine/tests/test_spans.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "minutes",
+          "values": null
+        }
+      ],
+      "id": "fresh_air",
+      "interval": false,
+      "label": "Fresh air",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: source",
+      "plain_language": "Fresh air",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_amount_field": "minutes",
+      "span_modes": [
+        "typical"
+      ],
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "cooling device"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "device",
+          "plain_language": "Device",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_matches",
+              "test": "engine/tests/test_quality_ledger.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "ac",
+            "fan"
+          ]
+        },
+        {
+          "aliases": [
+            "ac temperature"
+          ],
+          "dependencies": [
+            "device==ac"
+          ],
+          "help": null,
+          "max": 30,
+          "min": 16,
+          "name": "setting_c",
+          "plain_language": "Setting c",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "celsius",
+          "values": null
+        }
+      ],
+      "id": "ac_fan",
+      "interval": false,
+      "label": "AC or fan",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: device",
+      "plain_language": "AC or fan",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [
+        "holds"
+      ],
+      "span_options": [
+        "holds"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "outdoor time"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 1440,
+          "min": 0,
+          "name": "minutes_outdoors",
+          "plain_language": "Minutes outdoors",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "minutes",
+          "values": null
+        },
+        {
+          "aliases": [
+            "early light"
+          ],
+          "dependencies": [],
+          "help": "Outdoor daylight within 2 h of waking",
+          "max": null,
+          "min": null,
+          "name": "morning_light",
+          "plain_language": "Outdoor daylight within 2 h of waking",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        },
+        {
+          "aliases": [
+            "indoor daylight"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "room_daylight",
+          "plain_language": "Room daylight",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "none",
+            "dim",
+            "bright"
+          ]
+        }
+      ],
+      "id": "daylight",
+      "interval": false,
+      "label": "Daylight",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Daylight",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "practice",
+            "habit"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "measure_id",
+          "plain_language": "Measure id",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "measure_exposures",
+              "test": "engine/tests/test_exposures.py"
+            },
+            {
+              "file": "engine/src/guna_engine/habituation.py",
+              "symbol": "measure_habits",
+              "test": "engine/tests/test_habituation.py"
+            },
+            {
+              "file": "engine/src/guna_engine/residual.py",
+              "symbol": "residual",
+              "test": "engine/tests/test_residual.py"
+            },
+            {
+              "file": "engine/src/guna_engine/habits.py",
+              "symbol": "list_habits",
+              "test": "engine/tests/test_habits.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "same_item",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "string",
+          "unit": "local_id",
+          "values": null
+        },
+        {
+          "aliases": [
+            "done or skipped"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "status",
+          "plain_language": "Status",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/exposures.py",
+              "symbol": "measure_status",
+              "test": "engine/tests/test_skipped_status.py"
+            },
+            {
+              "file": "engine/src/guna_engine/habits.py",
+              "symbol": "list_habits",
+              "test": "engine/tests/test_habits.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "done",
+            "not_done",
+            "skipped"
+          ]
+        },
+        {
+          "aliases": [
+            "amount"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 10000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/spans.py",
+              "symbol": "_span_amount_field",
+              "test": "engine/tests/test_spans.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "amount_of",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "number",
+          "values": null
+        },
+        {
+          "aliases": [
+            "unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "unit",
+          "plain_language": "Unit",
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "amount_of",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        }
+      ],
+      "id": "measure_log",
+      "interval": false,
+      "label": "Measure done or skipped",
+      "local_reference_resolution": "Resolve measure_id against local measures catalogue / habits on device.",
+      "min_fields": 0,
+      "minimum_answers": "All required: measure_id, status",
+      "plain_language": "Measure done or skipped",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": "amount",
+      "span_modes": [
+        "typical"
+      ],
+      "span_options": [
+        "typical"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "ritu"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "season",
+          "plain_language": "Season",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/seasons.py",
+              "symbol": "_marks",
+              "test": "engine/tests/test_seasons.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "shishira",
+            "vasanta",
+            "grishma",
+            "varsha",
+            "sharad",
+            "hemanta"
+          ]
+        }
+      ],
+      "id": "season_mark",
+      "interval": false,
+      "label": "Season started",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: season",
+      "plain_language": "Season started",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "people"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "with",
+          "plain_language": "With",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other",
+            "colleagues",
+            "strangers"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": 1440,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "minutes",
+          "values": null
+        }
+      ],
+      "id": "company",
+      "interval": false,
+      "label": "Company",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "Event timestamp alone or any optional field.",
+      "plain_language": "Company",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "linked exposure"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "exposure",
+          "plain_language": "Exposure",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "check_rows",
+              "test": "engine/tests/test_effect_checks.py"
+            },
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "similar",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": [
+            "substance",
+            "measure_log",
+            "food",
+            "exercise",
+            "medicine_dose"
+          ],
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
+        },
+        {
+          "aliases": [
+            "mental effect"
+          ],
+          "dependencies": [
+            "at_least_one_of:mind,body"
+          ],
+          "help": "Mood lift, clarity, altered thinking. 0 is not at all.",
+          "max": 3,
+          "min": 0,
+          "name": "mind",
+          "plain_language": "Mood lift, clarity, altered thinking. 0 is not at all.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "SCALES",
+              "test": "engine/tests/test_effect_checks.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "effect.mind.at_check",
+              "test": "engine/tests/test_effect_forecasts.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "body effect"
+          ],
+          "dependencies": [
+            "at_least_one_of:mind,body"
+          ],
+          "help": "Body and coordination. 0 is not at all.",
+          "max": 3,
+          "min": 0,
+          "name": "body",
+          "plain_language": "Body and coordination. 0 is not at all.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/effect_checks.py",
+              "symbol": "SCALES",
+              "test": "engine/tests/test_effect_checks.py"
+            },
+            {
+              "file": "engine/src/guna_engine/analysis/targets.py",
+              "symbol": "effect.body.at_check",
+              "test": "engine/tests/test_effect_forecasts.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3",
+          "values": null
+        },
+        {
+          "aliases": [
+            "fading"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "wearing_off",
+          "plain_language": "Wearing off",
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/similar.py",
+              "symbol": "similar",
+              "test": "engine/tests/test_similar.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": false,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        }
+      ],
+      "id": "effect_check",
+      "interval": false,
+      "label": "How strongly now",
+      "local_reference_resolution": "Resolve exposure to a recent local entry of ref_kinds on device.",
+      "min_fields": 2,
+      "minimum_answers": "All required: exposure",
+      "plain_language": "How strongly now",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "desa",
+            "land type"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "land",
+          "plain_language": "Land",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/habituation.py",
+              "symbol": "place",
+              "test": "engine/tests/test_habituation.py"
+            },
+            {
+              "file": "engine/src/guna_engine/calendar_view.py",
+              "symbol": "_stays_on",
+              "test": "engine/tests/test_calendar_view.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "dry",
+            "marshy",
+            "mixed"
+          ]
+        },
+        {
+          "aliases": [
+            "staying with"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "company",
+          "plain_language": "Company",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other"
+          ]
+        }
+      ],
+      "id": "stay",
+      "interval": true,
+      "label": "Away (land type)",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: land",
+      "plain_language": "Away (land type)",
+      "reuse_policy": "category_only",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "interval"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "journal note"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "text",
+          "plain_language": "Text",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": true,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        }
+      ],
+      "id": "note",
+      "interval": false,
+      "label": "Note",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: text",
+      "plain_language": "Note",
+      "reuse_policy": "none",
+      "sensitivity": "sensitive",
+      "span_amount_field": null,
+      "span_modes": [
+        "holds"
+      ],
+      "span_options": [
+        "holds"
+      ],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day",
+        "day_span"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "prediction"
+          ],
+          "dependencies": [],
+          "help": "What you expect.",
+          "max": null,
+          "min": null,
+          "name": "target",
+          "plain_language": "What you expect.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "_judge_phase",
+              "test": "engine/tests/test_hunches.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "phase_turn_down",
+            "phase_turn_up",
+            "other_sign"
+          ]
+        },
+        {
+          "aliases": [
+            "how sure"
+          ],
+          "dependencies": [],
+          "help": "How sure you are that it happens by the check date.",
+          "max": 100,
+          "min": 0,
+          "name": "confidence",
+          "plain_language": "How sure you are that it happens by the check date.",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "brier",
+              "test": "engine/tests/test_hunches.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "int",
+          "unit": "percent",
+          "values": null
+        },
+        {
+          "aliases": [
+            "due date"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "check_by",
+          "plain_language": "Check by",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "_window",
+              "test": "engine/tests/test_hunches.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "date",
+          "unit": "date",
+          "values": null
+        },
+        {
+          "aliases": [
+            "reasoning"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "text",
+          "plain_language": "Text",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "string",
+          "unit": "free_text",
+          "values": null
+        }
+      ],
+      "id": "hunch",
+      "interval": false,
+      "label": "A hunch",
+      "local_reference_resolution": "none",
+      "min_fields": 0,
+      "minimum_answers": "All required: target, confidence, check_by",
+      "plain_language": "A hunch",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    },
+    {
+      "correction_path": "Detail -> Edit (new version) or Retract (append-only).",
+      "drafts_from": [],
+      "fields": [
+        {
+          "aliases": [
+            "linked hunch"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "hunch",
+          "plain_language": "Hunch",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "_outcome_entry",
+              "test": "engine/tests/test_hunches.py"
+            }
+          ],
+          "ref_kinds": [
+            "hunch"
+          ],
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
+        },
+        {
+          "aliases": [
+            "outcome"
+          ],
+          "dependencies": [],
+          "help": null,
+          "max": null,
+          "min": null,
+          "name": "happened",
+          "plain_language": "Happened",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/hunches.py",
+              "symbol": "_score_one",
+              "test": "engine/tests/test_hunches.py"
+            }
+          ],
+          "ref_kinds": null,
+          "required": true,
+          "type": "bool",
+          "unit": "bool",
+          "values": null
+        }
+      ],
+      "id": "hunch_outcome",
+      "interval": false,
+      "label": "How a hunch turned out",
+      "local_reference_resolution": "Resolve hunch to a confirmed local hunch entry on device.",
+      "min_fields": 0,
+      "minimum_answers": "All required: hunch, happened",
+      "plain_language": "How a hunch turned out",
+      "reuse_policy": "none",
+      "sensitivity": "standard",
+      "span_amount_field": null,
+      "span_modes": [],
+      "span_options": [],
+      "time_options": [
+        "exact",
+        "within_30min",
+        "part_of_day"
+      ]
+    }
+  ],
+  "map_version": 1,
+  "non_form_flows": [
+    {
+      "entry_kind": "measure_log",
+      "id": "habits_measure_log",
+      "notes": "Habit definitions live in profile_items (excluded from intake); daily toggles write measure_log entries.",
+      "surface": "Today practices area and Glance widget toggles"
+    },
+    {
+      "entry_kind": "sleep",
+      "id": "sleep_wake_bout_merge",
+      "notes": "Merges phone-inferred or Health Connect wake_bouts into a confirmed sleep entry without overwriting user values.",
+      "surface": "Detail sleep sources section (sleep.night)"
+    },
+    {
+      "entry_kind": "food_after",
+      "id": "food_after_from_meal",
+      "notes": "Pre-populates meal entry_ref on device.",
+      "surface": "Detail meal action (How did it sit?)"
+    },
+    {
+      "entry_kind": "effect_check",
+      "id": "effect_check_from_exposure",
+      "notes": "Resolves exposure ref against last 24h local entries.",
+      "surface": "Detail exposure action / EffectCheckFields"
+    },
+    {
+      "entry_kind": "hunch",
+      "id": "hunch_and_outcome",
+      "notes": "Outside generic Home tiles; hunch_outcome links locally to hunch entry.",
+      "surface": "Hunch form and Detail outcome action"
+    },
+    {
+      "entry_kind": "food",
+      "id": "recap_batch_food",
+      "notes": "Batch backdated food entries with within_30min or part_of_day precision.",
+      "surface": "RecapScreen"
+    },
+    {
+      "entry_kind": "draft",
+      "id": "draft_confirm_and_merge",
+      "notes": "Confirms passive drafts (sleep, exercise, sexual_activity) or merges missing fields into an existing entry.",
+      "surface": "DraftsScreen and Today morning card"
+    }
+  ]
+}

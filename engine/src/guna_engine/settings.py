@@ -133,22 +133,36 @@ def _clean_kind_list(value: object, field: str) -> list[str]:
 
 
 def home_tiles(view: StoreView) -> dict[str, list[str]]:
-    """Pinned and hidden home tile kinds; unset returns default pins and no hidden kinds."""
+    """Pinned, hidden, and optional ordered home tile kinds; unset returns defaults."""
     history = view.profile_history(SECTION, HOME_TILES)
     if not history:
         return {"pinned": list(DEFAULT_PINNED_KINDS), "hidden": []}
     latest = history[-1]
     raw_pinned = latest.get("pinned", list(DEFAULT_PINNED_KINDS))
     raw_hidden = latest.get("hidden", [])
+    raw_order = latest.get("order", [])
     pinned = [k for k in raw_pinned if isinstance(k, str) and k]
     hidden = [k for k in raw_hidden if isinstance(k, str) and k]
-    return {"pinned": pinned, "hidden": hidden}
+    order = [k for k in raw_order if isinstance(k, str) and k]
+    out: dict[str, list[str]] = {"pinned": pinned, "hidden": hidden}
+    if order:
+        out["order"] = order
+    return out
 
 
-def set_home_tiles(store: Store, pinned: list[str], hidden: list[str]) -> dict[str, list[str]]:
-    """Save pinned and hidden entry kinds. Never deletes historical entries."""
+def set_home_tiles(
+    store: Store,
+    pinned: list[str],
+    hidden: list[str],
+    order: list[str] | None = None,
+) -> dict[str, list[str]]:
+    """Save pinned, hidden, and optional ordered entry kinds. Never deletes historical entries."""
     clean_pinned = _clean_kind_list(pinned, "pinned")
     clean_hidden = [k for k in _clean_kind_list(hidden, "hidden") if k not in clean_pinned]
-    data = {"pinned": clean_pinned, "hidden": clean_hidden}
+    existing_order = home_tiles(store).get("order", [])
+    clean_order = existing_order if order is None else _clean_kind_list(order, "order")
+    data: dict[str, list[str]] = {"pinned": clean_pinned, "hidden": clean_hidden}
+    if clean_order:
+        data["order"] = clean_order
     store.put_profile_item(SECTION, HOME_TILES, data)
     return data

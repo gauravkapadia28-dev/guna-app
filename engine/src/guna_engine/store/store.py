@@ -429,6 +429,8 @@ class Store(AnalysisWrites, StoreView):
                 raise PayloadError(field, f"{field} must name an entry of kind {ref_kinds}")
             if ref_kinds is not None and target.retracted:
                 raise PayloadError(field, f"{field} names a retracted entry")
+            if ref_kinds is not None and not target.confirmed:
+                raise PayloadError(field, f"{field} names an unconfirmed draft")
 
     def _now(self) -> datetime:
         """The clock's time, but always later than the last time the store stamped.
@@ -633,10 +635,12 @@ class Store(AnalysisWrites, StoreView):
             prev.retracted
             or prev.source_modified_at is None
             or modified_at <= prev.source_modified_at
-            or (prev.payload, prev.occurred_start, prev.occurred_end) == (payload, start, end)
+            or (prev.payload, prev.occurred_start, prev.occurred_end, prev.tz)
+            == (payload, start, end, tz)
         ):
             return "unchanged", prev
         self._check_payload(kind, payload, source)
+        check_intervals(kind, payload, start, end)
         entry = Entry(
             entry_id=uuid.uuid4().hex if prev is None else prev.entry_id,
             version=1 if prev is None else prev.version + 1,

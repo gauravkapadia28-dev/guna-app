@@ -54,9 +54,13 @@ def _daily_trigger(
     rollover_hour: int,
 ) -> dict[date, bool]:
     """True for 'done', False for 'not_done'; explicit 'skipped' & unlogged stay absent."""
-    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(UTC) - timedelta(days=1)
+    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
+        UTC
+    ) - timedelta(days=1)
     out: dict[date, bool] = {}
-    for e in sorted(view.current("measure_log", start, now), key=lambda x: (x.occurred_start, x.logged_at)):
+    for e in sorted(
+        view.current("measure_log", start, now), key=lambda x: (x.occurred_start, x.logged_at)
+    ):
         if e.payload.get("measure_id") != measure_id or e.precision == "day_span":
             continue
         status = e.payload.get("status")
@@ -81,7 +85,9 @@ def _daily_outcome(
     tz: str,
     rollover_hour: int,
 ) -> dict[date, float]:
-    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(UTC) - timedelta(days=1)
+    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
+        UTC
+    ) - timedelta(days=1)
     buckets: dict[date, list[float]] = {}
     for e in view.current(kind, start, now):
         if e.precision == "day_span":
@@ -160,10 +166,18 @@ def compare_hypothesis(
     n_on, n_off = len(with_trigger), len(without_trigger)
     total_paired = n_on + n_off
     scale = OUTCOME_SCALES.get((outcome_kind, outcome_field))
-    scale_range = (scale[1] - scale[0]) if scale else (max(all_vals) - min(all_vals) if len(all_vals) >= 2 else 1.0)
+    scale_range = (
+        (scale[1] - scale[0])
+        if scale
+        else (max(all_vals) - min(all_vals) if len(all_vals) >= 2 else 1.0)
+    )
     sd = statistics.stdev(all_vals) if len(all_vals) >= 2 else 0.0
     iqr = _iqr(all_vals)
-    low_variance = total_paired >= MIN_PAIRED_DAYS and iqr == 0.0 and sd < MIN_SD_FRACTION * max(scale_range, 1e-6)
+    low_variance = (
+        total_paired >= MIN_PAIRED_DAYS
+        and iqr == 0.0
+        and sd < MIN_SD_FRACTION * max(scale_range, 1e-6)
+    )
 
     if total_paired < MIN_PAIRED_DAYS:
         status = "insufficient_data"
@@ -211,7 +225,9 @@ def compare_hypothesis(
     missing = []
     if total_paired < MIN_PAIRED_DAYS:
         missing.append(MissingInput("paired_days", "not_logged", 0.0))
-    report = InputReport(used, missing, min(total_paired / MIN_PAIRED_DAYS, 1.0), "data" if total_paired else "prior")
+    report = InputReport(
+        used, missing, min(total_paired / MIN_PAIRED_DAYS, 1.0), "data" if total_paired else "prior"
+    )
 
     return {
         "trigger_measure_id": trigger_measure_id,

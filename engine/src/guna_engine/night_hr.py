@@ -24,6 +24,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .coverage import InputReport, MissingInput, UsedInput
 from .hr_tags import ASLEEP, HrTags, hr_tags
 from .kinds import parse_utc
+from .logical_day import logical_day
 from .store.store import Entry, StoreView
 
 SLEEP_KIND = "sleep"
@@ -86,11 +87,18 @@ def _midnight(day: date, zone: tzinfo) -> datetime:
     return datetime(day.year, day.month, day.day, tzinfo=zone).astimezone(UTC)
 
 
-def _main_sleeps(sleeps: list[Entry], zone: tzinfo, window: set[date]) -> dict[date, Entry]:
+def _main_sleeps(
+    sleeps: list[Entry], zone: tzinfo, window: set[date], rollover_hour: int = 0
+) -> dict[date, Entry]:
     """The longest sleep ending each window day, so a nap loses to the night."""
     longest: dict[date, Entry] = {}
+    tz_name = getattr(zone, "key", None) or "UTC"
     for entry in sleeps:
-        day = entry.occurred_end.astimezone(zone).date()
+        day = (
+            logical_day(entry.occurred_end, tz_name, rollover_hour)
+            if rollover_hour > 0
+            else entry.occurred_end.astimezone(zone).date()
+        )
         if day not in window:
             continue
         best = longest.get(day)
@@ -145,7 +153,8 @@ def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
     values = [value for value in (_bpm(bucket) for bucket in inside) if value is not None]
     length = (sleep.occurred_end - sleep.occurred_start).total_seconds() / 60
     asleep = length - _wake_minutes(sleep)
-    covered = min(1.0, len(inside) * BUCKET_MIN / asleep) if asleep > 0 else 0.0
+    unique_windows = {(b.occurred_start, b.occurred_end) for b in inside}
+    covered = min(1.0, len(unique_windows) * BUCKET_MIN / asleep) if asleep > 0 else 0.0
     if covered < MIN_COVERED or not values:
         return NightHr(day.isoformat(), None, None, covered)
     return NightHr(day.isoformat(), min(values), statistics.fmean(values), covered)
@@ -206,7 +215,14 @@ def _text(days: int, nights: list[NightHr], known: int) -> str:
     )
 
 
-def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -> NightHrReading:
+def night_heart_rate(
+    view: StoreView,
+    now: datetime,
+    days: int = DEFAULT_DAYS,
+    *,
+    tz: str | None = None,
+    rollover_hour: int = 0,
+) -> NightHrReading:
     """Night heart rate over the last ``days`` local nights ending today (``now``).
 
     Per local day the main sleep is the longest sleep ending that day; a nap is ignored.
@@ -220,12 +236,23 @@ def night_heart_rate(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -
     if not MIN_DAYS <= days <= MAX_DAYS:
         raise ValueError(f"days must be from {MIN_DAYS} to {MAX_DAYS}")
     now = now.astimezone(UTC)
-    zone = _zone(view, now)
-    today = now.astimezone(zone).date()
+    if tz is not None:
+        try:
+            zone: tzinfo = ZoneInfo(tz)
+        except (ZoneInfoNotFoundError, ValueError, OSError):
+            zone = UTC
+    else:
+        zone = _zone(view, now)
+    tz_name = getattr(zone, "key", None) or "UTC"
+    today = (
+        logical_day(now, tz_name, rollover_hour)
+        if rollover_hour > 0
+        else now.astimezone(zone).date()
+    )
     window = [today - timedelta(days=days - 1 - n) for n in range(days)]
     start = _midnight(window[0], zone)
     sleeps = [e for e in view.current(SLEEP_KIND, start - _DAY, now) if e.occurred_start < now]
-    mains = _main_sleeps(sleeps, zone, set(window))
+    mains = _main_sleeps(sleeps, zone, set(window), rollover_hour=rollover_hour)
     buckets = list(view.current(HEART_RATE_KIND, start - _DAY, now))
     asleep = _asleep_buckets(buckets, hr_tags(view, start - _DAY, now))
 

@@ -78,7 +78,9 @@ def test_four_states_and_skipped_semantics(tmp_path):
     try:
         h = save_habit(store, label="Stretch", skip_reserves_per_week=2, now=NOW)
         key = habit_measure_key(h.habit_id)
-        store.record("measure_log", {"measure_id": key, "status": "done"}, NOW, "exact", "manual", "UTC")
+        store.record(
+            "measure_log", {"measure_id": key, "status": "done"}, NOW, "exact", "manual", "UTC"
+        )
         store.record(
             "measure_log",
             {"measure_id": key, "status": "skipped"},

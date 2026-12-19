@@ -89,7 +89,7 @@ def _clean_optional_text(value: Any, field: str, max_len: int = 240) -> str | No
     if value is None:
         return None
     if not isinstance(value, str):
-        raise ValueError(f"{field} must be a string")
+        raise ValueError(f"{field} must be a string")  # noqa: TRY004
     text = value.strip()
     if not text:
         return None
@@ -168,12 +168,18 @@ def save_habit(
             3 if target_per_week is None else target_per_week, "target_per_week", 1, 7
         )
     else:
-        target = None if target_per_week is None else _clean_int(target_per_week, "target_per_week", 1, 7)
+        target = (
+            None
+            if target_per_week is None
+            else _clean_int(target_per_week, "target_per_week", 1, 7)
+        )
     raw_days = preferred_days or []
     if not isinstance(raw_days, list):
-        raise ValueError("preferred_days must be a list of weekdays 1..7")
+        raise ValueError("preferred_days must be a list of weekdays 1..7")  # noqa: TRY004
     clean_days = sorted({_clean_int(d, "preferred_days", 1, 7) for d in raw_days})
-    reserves = _clean_int(skip_reserves_per_week, "skip_reserves_per_week", 0, MAX_RESERVES_PER_WEEK)
+    reserves = _clean_int(
+        skip_reserves_per_week, "skip_reserves_per_week", 0, MAX_RESERVES_PER_WEEK
+    )
     clean_cue = _clean_optional_text(cue, "cue")
     clean_action = _clean_optional_text(first_action, "first_action")
     clean_obstacle = _clean_optional_text(obstacle_plan, "obstacle_plan")
@@ -245,12 +251,13 @@ def habit_summary(
     today = logical_day(now, tz, rollover_hour)
     first = today - timedelta(days=days - 1)
     week_start = today - timedelta(days=6)
-    query_start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(UTC) - timedelta(days=1)
+    query_start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
+        UTC
+    ) - timedelta(days=1)
     logs = [
         e
         for e in view.current(MEASURE_LOG_KIND, query_start, now + timedelta(days=1))
-        if e.payload.get("measure_id") == habit.log_key()
-        and e.precision != "day_span"
+        if e.payload.get("measure_id") == habit.log_key() and e.precision != "day_span"
     ]
     by_day: dict[date, str] = {}
     sources: set[str] = set()

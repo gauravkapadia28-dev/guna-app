@@ -311,10 +311,12 @@ def _current(args: Args) -> Any:
     start = args.get("start")
     end = args.get("end")
     exclude_passive = _opt(args, "exclude_passive", bool, "a boolean")
+    include_spans = _opt(args, "include_spans", bool, "a boolean") or False
     entries = _store().current(
         kind,
         None if start is None else _instant(start, "start"),
         None if end is None else _instant(end, "end"),
+        include_spans=include_spans,
     )
     if exclude_passive:
         entries = [e for e in entries if e.source != "passive"]
@@ -409,6 +411,11 @@ def _heartbeats(args: Args) -> Any:
 @op("food.recent_items")
 def _food_recent_items(args: Args) -> Any:
     return {"items": food.recent_items(_store().current("food"))}
+
+
+@op("food.recent_meals")
+def _food_recent_meals(args: Args) -> Any:
+    return {"meals": food.recent_meals(_store().current("food"))}
 
 
 # -- pack ops -------------------------------------------------------------------
@@ -690,6 +697,7 @@ def _settings_set(args: Args) -> Any:
         settings.validate_rollover_hour(hour)
     pinned: list[str] | None = None
     hidden: list[str] | None = None
+    order: list[str] | None = None
     if tiles_raw is not None:
         pinned = _need(tiles_raw, "pinned", list, "a list of strings")
         hidden = _need(tiles_raw, "hidden", list, "a list of strings")
@@ -697,6 +705,10 @@ def _settings_set(args: Args) -> Any:
             raise _bad("home_tiles.pinned must be a list of strings", "home_tiles")
         if not all(isinstance(k, str) and k.strip() for k in hidden):
             raise _bad("home_tiles.hidden must be a list of strings", "home_tiles")
+        if "order" in tiles_raw:
+            order = _need(tiles_raw, "order", list, "a list of strings")
+            if not all(isinstance(k, str) and k.strip() for k in order):
+                raise _bad("home_tiles.order must be a list of strings", "home_tiles")
     store = _store()
     if preference is not None:
         settings.set_source_preference(store, preference)
@@ -705,7 +717,7 @@ def _settings_set(args: Args) -> Any:
     if hour is not None:
         settings.set_rollover_hour(store, hour)
     if pinned is not None and hidden is not None:
-        settings.set_home_tiles(store, pinned, hidden)
+        settings.set_home_tiles(store, pinned, hidden, order=order)
     return _settings_get({})
 
 

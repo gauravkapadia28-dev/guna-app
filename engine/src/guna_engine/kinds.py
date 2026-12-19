@@ -247,6 +247,15 @@ def validate_span(kind: str, span: Any, first_day: date, last_day: date) -> None
             raise bad("low and high must be numbers of at least 0")
         if span["low"] > span["high"]:
             raise bad("low must not be above high")
+        kind_spec = _catalogue().get(kind) or {}
+        amount_field = kind_spec.get("span_amount_field")
+        if amount_field is None:
+            raise bad(f"{kind} spans take no low or high amounts")
+        f_spec = field_spec(kind, amount_field) or {}
+        if "min" in f_spec and span["low"] < f_spec["min"]:
+            raise bad(f"low must be at least {f_spec['min']}")
+        if "max" in f_spec and span["high"] > f_spec["max"]:
+            raise bad(f"high must be at most {f_spec['max']}")
     days = (last_day - first_day).days + 1
     if "days_off" in span:
         off = span["days_off"]

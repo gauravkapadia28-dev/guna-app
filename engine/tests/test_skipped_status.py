@@ -69,7 +69,9 @@ def test_plain_words_flags_early_data_under_15_units() -> None:
         "arms": ["arm-a", "arm-b"],
         "target_blocks": 3,
         "washout_hours": 0,
-        "outcomes": [{"kind": "mood_moment", "field": "mood", "role": "primary", "better": "higher"}],
+        "outcomes": [
+            {"kind": "mood_moment", "field": "mood", "role": "primary", "better": "higher"}
+        ],
         "seed": 1,
     }
     result = analyse_schedule(store, "c1", spec, "active", units, NOW, draws=10)

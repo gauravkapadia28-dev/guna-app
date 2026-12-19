@@ -37,7 +37,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
 - `store.retract` `{entry_id}`: returns the retraction version.
 - `store.confirm_draft` `{entry_id}`: returns the confirmed version.
-- `store.current` `{kind?, start?, end?, exclude_passive?}` (`exclude_passive` drops `source=passive` rows): `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
+- `store.current` `{kind?, start?, end?, exclude_passive?, include_spans?}` (`exclude_passive` drops `source=passive` rows; `include_spans` defaults to `false` and includes `day_span` entries): `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
 - `store.history` `{entry_id}`: `{versions: [...]}` oldest first.
 - `store.drafts` `{}`: `{entries: [...]}` unconfirmed, non-retracted drafts.
 - `store.record_passive` `{kind, payload, occurred: {start, end, tz}, external_ref, modified_at, source?}` (`source` is `passive`, the default, or `draft`): `{status: "added"|"updated"|"unchanged", entry_id, version}`.
@@ -47,6 +47,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.heartbeat` `{what, at, signals?}`: appends a heartbeat (see `store.md`) and returns it.
 - `store.heartbeats` `{start, end}`: `{heartbeats: [{what, at, signals?}]}` with `at` in the range, oldest first.
 - `food.recent_items` `{}`: `{items: [...]}` the 50 most-used item strings of current food entries, most used first (ties: eaten most recently).
+- `food.recent_meals` `{}`: `{meals: [{items, portion, count}]}` up to 12 recent confirmed complete meals (items and portion only; never copies subjective fields, time, effects, context, or exceptions).
 - `pack.import` `{pack}`: imports a personal pack (the parsed JSON; ADR-001 §6). Returns `{added, updated, unchanged, by_section: {medicines, phase_history, dishes, baseline: {added, updated, unchanged}}}`. On any error nothing is imported and the response is `invalid_args` with `detail.field` naming the first bad field, for example `medicines[1].doses[0].amount`. The optional `baseline` section is an object whose allowed items are `agni`, with `{"state": "sama" | "tikshna" | "manda" | "vishama"}` (ADR-011 §3), and `low_doshas`, with `{"doshas": [...]}` a non-empty list of unique values from `vata`, `pitta`, `kapha` (ADR-013 §3), for example `"baseline": {"agni": {"state": "manda"}, "low_doshas": {"doshas": ["kapha"]}}`; any other item id, state or doṣa, a repeated doṣa or an empty list is refused and nothing is imported.
 - `export.dump` `{}`: `{format: "guna-export", format_version: 1, exported_at, engine, tables}`; `engine` is the `engine.info` answer and `tables` maps every table to all its rows as stored (retracted versions and unconfirmed drafts included). The result is his whole data in plain text: the app encrypts it before writing it (ADR-001 §4).
 - `pack.medicines`, `pack.dishes` `{}`: `{items: [...]}` the latest data of each item, in first-import order.
@@ -97,5 +98,15 @@ What the calendar screen shows (ADR-008 §8; `calendar.md`). Both ops only read.
 
 ## Settings
 
-- `settings.get` `{}`: `{source_preference, source_preference_options: [{value, label}], source_preference_help, home_land, home_land_options: [{value, label}], home_land_help}`. The default source preference is `both_by_data`. `home_land` is `null` until he sets it; there is no default (ADR-003).
-- `settings.set` `{source_preference?, home_land?}`: give at least one, otherwise `invalid_args`. Each one given is saved; both are checked before either is saved, so an invalid value saves nothing. Returns the same as `settings.get`.
+- `settings.get` `{}`: `{source_preference, source_preference_options: [{value, label}], source_preference_help, home_land, home_land_options: [{value, label}], home_land_help, rollover_hour, rollover_hour_help, home_tiles}`. The default source preference is `both_by_data`. `home_land` is `null` until he sets it; there is no default (ADR-003). `home_tiles` holds `{pinned, hidden, order?}` (`order` omitted when unset).
+- `settings.set` `{source_preference?, home_land?, rollover_hour?, home_tiles?}`: give at least one, otherwise `invalid_args`. Each one given is checked before any is saved, so an invalid value saves nothing. `home_tiles` takes `{pinned, hidden, order?}`. Returns the same as `settings.get`.
+
+## Habits, baselines, and hypotheses
+
+- `habits.list` `{include_archived?, days?, tz?, now?}`: lists active (and optionally archived) habits with rolling `days` summaries (default 28), `active_count`, `soft_cap`, and `over_soft_cap`.
+- `habits.save` `{label, habit_id?, measure_id?, status?, cadence?, target_per_week?, preferred_days?, skip_reserves_per_week?, cue?, first_action?, obstacle_plan?, now?}`: saves an append-only habit definition in `profile_items` (never deletes history).
+- `habits.archive` `{habit_id}`: appends `status="archived"` for the habit while keeping its history.
+- `baselines.series` `{window_days?, span_days?, tz?, now?}`: rolling median/IQR baselines across sleep, night HR, SpO2, HRV, skin temp delta, mood, and energy (default window 14 days, span 28 days).
+- `biometric_flags.list` `{}`: `{flags: [...]}` artifact/exclusion flags stored in `profile_items`.
+- `biometric_flags.set` `{date, excluded, reason?}`: marks or clears a `YYYY-MM-DD` day from biometric baselines.
+- `hypothesis.compare` `{trigger_measure_id, outcome_kind, outcome_field, tz?, now?, lag_days?, lookback_days?}`: descriptive observational comparison of `done` vs `not_done`/`skipped` days (no causal claim).

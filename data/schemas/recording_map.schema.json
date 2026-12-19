@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guna recording map companion metadata",
+  "type": "object",
+  "required": [
+    "map_version",
+    "catalogue_version",
+    "source",
+    "kinds",
+    "non_form_flows",
+    "exclusions"
+  ],
+  "properties": {
+    "map_version": { "type": "integer", "minimum": 1 },
+    "catalogue_version": { "type": "integer", "minimum": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "plain_language",
+          "min_fields",
+          "minimum_answers",
+          "time_options",
+          "span_options",
+          "local_reference_resolution",
+          "sensitivity",
+          "reuse_policy",
+          "correction_path",
+          "examples",
+          "fields"
+        ],
+        "properties": {
+          "sensitivity": { "enum": ["standard", "sensitive"] },
+          "reuse_policy": {
+            "enum": ["none", "items_and_portion_only", "activity_type_only", "category_only"]
+          },
+          "examples": { "type": "array", "minItems": 1 },
+          "fields": { "type": "object" }
+        }
+      }
+    },
+    "non_form_flows": { "type": "array", "minItems": 1 },
+    "exclusions": {
+      "type": "object",
+      "required": ["passive_kinds"],
+      "properties": {
+        "passive_kinds": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

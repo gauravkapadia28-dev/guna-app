@@ -113,7 +113,9 @@ def _daily_passive_means(
     tz: str,
     rollover_hour: int,
 ) -> tuple[dict[date, float], set[str]]:
-    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(UTC) - timedelta(days=1)
+    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
+        UTC
+    ) - timedelta(days=1)
     buckets: dict[date, list[float]] = {}
     sources: set[str] = set()
     for e in view.current(kind, start, now):
@@ -134,7 +136,9 @@ def _sleep_durations_and_quality(
     tz: str,
     rollover_hour: int,
 ) -> tuple[dict[date, float], dict[date, float], dict[date, int], set[str]]:
-    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(UTC) - timedelta(days=2)
+    start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
+        UTC
+    ) - timedelta(days=2)
     by_day_longest: dict[date, tuple[float, Any]] = {}
     quality: dict[date, float] = {}
     awakenings: dict[date, int] = {}
@@ -182,14 +186,24 @@ def baselines_series(
     sleep_h, sleep_q, sleep_awk, sleep_sources = _sleep_durations_and_quality(
         view, history_start, now, tz, rollover_hour
     )
-    hr_reading = night_heart_rate(view, now, days=min(60, span_days + window_days))
+    hr_reading = night_heart_rate(
+        view,
+        now,
+        days=min(60, span_days + window_days),
+        tz=tz,
+        rollover_hour=rollover_hour,
+    )
     night_hr_map: dict[date, float] = {}
     for n in hr_reading.nights:
         if n.bpm_low is not None:
             night_hr_map[date.fromisoformat(n.date)] = float(n.bpm_low)
 
-    spo2_raw, spo2_src = _daily_passive_means(view, "spo2", "percent", history_start, now, tz, rollover_hour)
-    hrv_raw, hrv_src = _daily_passive_means(view, "hrv", "rmssd_ms", history_start, now, tz, rollover_hour)
+    spo2_raw, spo2_src = _daily_passive_means(
+        view, "spo2", "percent", history_start, now, tz, rollover_hour
+    )
+    hrv_raw, hrv_src = _daily_passive_means(
+        view, "hrv", "rmssd_ms", history_start, now, tz, rollover_hour
+    )
     skin_raw, skin_src = _daily_passive_means(
         view, "skin_temp_delta", "celsius", history_start, now, tz, rollover_hour
     )
@@ -203,8 +217,12 @@ def baselines_series(
             else None
         )
 
-    mood_raw, mood_src = _daily_passive_means(view, "mood_moment", "mood", shown_dates[0], now, tz, rollover_hour)
-    energy_raw, _ = _daily_passive_means(view, "mood_moment", "energy", shown_dates[0], now, tz, rollover_hour)
+    mood_raw, mood_src = _daily_passive_means(
+        view, "mood_moment", "mood", shown_dates[0], now, tz, rollover_hour
+    )
+    energy_raw, _ = _daily_passive_means(
+        view, "mood_moment", "energy", shown_dates[0], now, tz, rollover_hour
+    )
 
     used: list[UsedInput] = []
     missing: list[MissingInput] = []

@@ -18,11 +18,9 @@ MAX_ROLLOVER_HOUR = 5
 def validate_rollover_hour(hour: int) -> int:
     """Return ``hour`` if it is an integer in ``0..5`` (bools refused)."""
     if isinstance(hour, bool) or not isinstance(hour, int):
-        raise ValueError("rollover_hour must be a whole number from 0 to 5")
+        raise ValueError("rollover_hour must be a whole number from 0 to 5")  # noqa: TRY004
     if not MIN_ROLLOVER_HOUR <= hour <= MAX_ROLLOVER_HOUR:
-        raise ValueError(
-            f"rollover_hour must be from {MIN_ROLLOVER_HOUR} to {MAX_ROLLOVER_HOUR}"
-        )
+        raise ValueError(f"rollover_hour must be from {MIN_ROLLOVER_HOUR} to {MAX_ROLLOVER_HOUR}")
     return hour
 
 

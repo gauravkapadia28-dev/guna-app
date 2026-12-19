@@ -12,12 +12,16 @@ def _seed(store, values_on, values_off):
     idx = 0
     for v in values_on:
         at = NOW - timedelta(days=idx)
-        store.record("measure_log", {"measure_id": "m1", "status": "done"}, at, "exact", "manual", "UTC")
+        store.record(
+            "measure_log", {"measure_id": "m1", "status": "done"}, at, "exact", "manual", "UTC"
+        )
         store.record("mood_moment", {"mood": v, "energy": 0}, at, "exact", "manual", "UTC")
         idx += 1
     for v in values_off:
         at = NOW - timedelta(days=idx)
-        store.record("measure_log", {"measure_id": "m1", "status": "not_done"}, at, "exact", "manual", "UTC")
+        store.record(
+            "measure_log", {"measure_id": "m1", "status": "not_done"}, at, "exact", "manual", "UTC"
+        )
         store.record("mood_moment", {"mood": v, "energy": 0}, at, "exact", "manual", "UTC")
         idx += 1
 
