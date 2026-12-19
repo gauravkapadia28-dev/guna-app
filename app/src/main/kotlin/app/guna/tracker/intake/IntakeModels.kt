@@ -3,6 +3,13 @@ package app.guna.tracker.intake
 import android.content.Context
 import android.content.SharedPreferences
 import app.guna.tracker.engine.string
+import app.guna.tracker.entry.FormInput
+import app.guna.tracker.entry.Occurred
+import app.guna.tracker.entry.describeOccurred
+import app.guna.tracker.entry.describePayload
+import app.guna.tracker.entry.humanise
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +70,14 @@ data class ResolvedTimeUi(
     val resolved: Boolean get() = precision != "unresolved" && start != null && end != null
 }
 
+/** Immutable snapshot binding one preview/send/review/commit cycle to a single input revision (de06204 #4). */
+data class IntakeRequestSnapshot(
+    val revision: Long,
+    val text: String,
+    val preview: String,
+    val destination: String,
+)
+
 /** Frozen reviewed context sent unchanged at commit (C5-1/C5-2). */
 data class IntakeReviewedContext(
     val now: String,
@@ -70,6 +85,32 @@ data class IntakeReviewedContext(
     val rolloverHour: Int,
     val dbId: String? = null,
 )
+
+/** Human-readable labels for catalogue kinds on the review cards. */
+private val INTAKE_KIND_LABELS = mapOf(
+    "food" to "Food",
+    "food_after" to "After a meal",
+    "phase_rating" to "Phase",
+    "mood_moment" to "Mood & energy",
+    "effect_check" to "Effect check",
+    "body_signs" to "Body signs",
+    "low_signs" to "Low signs",
+    "measure_log" to "Practice",
+    "bowel" to "Bowel",
+    "sleep" to "Sleep",
+    "exercise" to "Exercise",
+    "medicine" to "Medicine",
+    "note" to "Note",
+)
+
+val FOOD_PORTION_OPTIONS: List<Pair<String, String>> = listOf(
+    "small" to "Small",
+    "usual" to "Usual",
+    "large" to "Large",
+    "overfull" to "Overfull",
+)
+
+fun intakeKindLabel(kind: String): String = INTAKE_KIND_LABELS[kind] ?: humanise(kind)
 
 /**
  * Slice [source] using Unicode code point offsets (the same convention as the Python
@@ -82,7 +123,26 @@ fun evidenceSlice(source: String, start: Int, end: Int): String? {
     return source.substring(from, to)
 }
 
-/** Plain words for a resolved occurrence on the review card. */
+/** Local time words with real precision (no raw UTC ISO timestamps in the main review card). */
+fun describeResolvedTimeLocal(time: ResolvedTimeUi): String {
+    if (!time.resolved) {
+        return if (time.precision == "unresolved") "Needs a clearer time" else "No time yet"
+    }
+    val start = runCatching { Instant.parse(time.start!!) }.getOrNull()
+    val end = runCatching { Instant.parse(time.end!!) }.getOrNull()
+    if (start == null || end == null) return describeResolvedTime(time)
+    val tz = time.tz?.takeIf { runCatching { ZoneId.of(it) }.isSuccess } ?: "UTC"
+    val formatted = describeOccurred(Occurred(start, end, time.precision, tz))
+    val precisionLabel = when (time.precision) {
+        "part_of_day" -> "part of day"
+        "within_30min" -> "within 30 min"
+        "day_span" -> "day span"
+        else -> "exact"
+    }
+    return "$formatted ($precisionLabel)"
+}
+
+/** Technical UTC time string kept behind the optional Technical details disclosure. */
 fun describeResolvedTime(time: ResolvedTimeUi): String {
     if (!time.resolved) {
         return if (time.precision == "unresolved") "Needs a clearer time" else "No time yet"
@@ -93,6 +153,57 @@ fun describeResolvedTime(time: ResolvedTimeUi): String {
     } else {
         "${time.start} (exact, $zone)"
     }
+}
+
+/** Short recognisable label for a proposal (used to render `$temp:` meal links in plain words). */
+fun describeProposalLink(proposal: IntakeProposalUi): String {
+    val items = (proposal.payload["items"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.content }
+        .joinToString(", ")
+    val base = items.ifBlank { intakeKindLabel(proposal.kind) }
+    val whenText = proposal.resolvedTime?.takeIf { it.resolved }?.let { describeResolvedTimeLocal(it) }
+    return if (whenText != null) "$base ($whenText)" else base
+}
+
+/** Plain-language summary lines for a proposal (raw JSON, temp IDs and UTC stay in Technical details). */
+fun describeProposalLines(
+    proposal: IntakeProposalUi,
+    allProposals: List<IntakeProposalUi>,
+    portionOverride: String? = null,
+): List<String> {
+    val byId = allProposals.associateBy { it.tempId }
+    val mealNames = buildMap {
+        proposal.dependencies.forEach { depId ->
+            byId[depId]?.let { put("\$temp:$depId", describeProposalLink(it)) }
+        }
+    }
+    val effectivePayload = if (portionOverride != null && proposal.kind == "food") {
+        JsonObject(proposal.payload + ("portion" to JsonPrimitive(portionOverride)))
+    } else {
+        proposal.payload
+    }
+    return describePayload(effectivePayload, mealNames = mealNames)
+}
+
+/** Builds a [FormInput] preset to open a proposal in the ordinary editor without a model call. */
+fun proposalToFormInput(proposal: IntakeProposalUi, portionOverride: String? = null): FormInput {
+    val values = mutableMapOf<String, JsonElement>()
+    val texts = mutableMapOf<String, String>()
+    val payload = if (portionOverride != null && proposal.kind == "food") {
+        JsonObject(proposal.payload + ("portion" to JsonPrimitive(portionOverride)))
+    } else {
+        proposal.payload
+    }
+    for ((k, v) in payload.entries) {
+        if (k == "meal" && (v as? JsonPrimitive)?.content?.startsWith("\$temp:") == true) continue
+        if (k == "exposure" && (v as? JsonPrimitive)?.content?.startsWith("\$temp:") == true) continue
+        when {
+            v is JsonPrimitive && v.isString && k in setOf("text", "amount", "unit", "eaten_with", "place") ->
+                texts[k] = v.content
+            else -> values[k] = v
+        }
+    }
+    return FormInput(values = values, texts = texts)
 }
 
 data class IntakeProposalUi(

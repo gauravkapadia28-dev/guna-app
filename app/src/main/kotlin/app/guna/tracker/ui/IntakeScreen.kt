@@ -27,15 +27,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.FormInput
+import app.guna.tracker.entry.humanise
+import app.guna.tracker.intake.FOOD_PORTION_OPTIONS
 import app.guna.tracker.intake.IntakeProposalUi
 import app.guna.tracker.intake.IntakeSettingsViewModel
 import app.guna.tracker.intake.IntakeState
 import app.guna.tracker.intake.IntakeViewModel
+import app.guna.tracker.intake.describeProposalLines
+import app.guna.tracker.intake.describeProposalLink
 import app.guna.tracker.intake.describeResolvedTime
+import app.guna.tracker.intake.describeResolvedTimeLocal
 import app.guna.tracker.intake.evidenceSlice
+import app.guna.tracker.intake.intakeKindLabel
+import app.guna.tracker.intake.proposalToFormInput
 
 /** First opt-in explanation: who receives text, what remains, retention and rotation. */
 const val INTAKE_OPT_IN_TEXT =
@@ -50,7 +59,10 @@ const val INTAKE_OPT_IN_TEXT =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun IntakeScreen(model: IntakeViewModel) {
+fun IntakeScreen(
+    model: IntakeViewModel,
+    onOpenInEditor: (kind: String, preset: FormInput) -> Unit = { _, _ -> },
+) {
     val state by model.state.collectAsState()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -98,7 +110,7 @@ fun IntakeScreen(model: IntakeViewModel) {
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Write once (no conversation history)") },
             minLines = 3,
-            enabled = state.proposals.isEmpty(),
+            enabled = !state.sending && state.proposals.isEmpty(),
         )
         if (state.sensitiveHints.isNotEmpty()) {
             Text(
@@ -108,18 +120,22 @@ fun IntakeScreen(model: IntakeViewModel) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = model::saveAsNote, enabled = state.text.isNotBlank()) {
-                Text("Save as note")
+        if (state.proposals.isEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = model::saveAsNote,
+                    enabled = state.text.isNotBlank() && !state.sending,
+                ) {
+                    Text("Save as note")
+                }
+                Button(
+                    onClick = model::buildPreview,
+                    enabled = state.text.isNotBlank() && !state.sending && state.enabled,
+                ) { Text("Preview outbound payload") }
             }
-            Button(
-                onClick = model::buildPreview,
-                enabled = state.text.isNotBlank() && !state.sending && state.enabled,
-            ) { Text("Preview outbound payload") }
-        }
-        state.preview?.let { preview -> PreviewCard(state, preview, model) }
-        if (state.proposals.isNotEmpty()) {
-            ReviewSection(state, model)
+            state.preview?.let { preview -> PreviewCard(state, preview, model) }
+        } else {
+            ReviewSection(state, model, onOpenInEditor)
         }
     }
     if (state.showOptIn) {
@@ -129,14 +145,26 @@ fun IntakeScreen(model: IntakeViewModel) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ReviewSection(state: IntakeState, model: IntakeViewModel) {
-    Text("Review proposals (nothing is selected by default)", style = MaterialTheme.typography.titleSmall)
+private fun ReviewSection(
+    state: IntakeState,
+    model: IntakeViewModel,
+    onOpenInEditor: (kind: String, preset: FormInput) -> Unit,
+) {
+    Text("Review entries (nothing is selected by default)", style = MaterialTheme.typography.titleSmall)
     state.proposals.forEach { proposal ->
+        val portionOverride = state.portionOverrides[proposal.tempId]
         ProposalCard(
             proposal = proposal,
+            allProposals = state.proposals,
             selected = proposal.tempId in state.selected,
+            selectable = state.isSelectable(proposal),
+            portionOverride = portionOverride,
             sourceText = state.text,
             toggle = model::toggleSelected,
+            onPickPortion = { portion -> model.setProposalPortion(proposal.tempId, portion) },
+            onOpenInEditor = {
+                onOpenInEditor(proposal.kind, proposalToFormInput(proposal, portionOverride))
+            },
         )
     }
     if (state.unassigned.isNotEmpty()) {
@@ -149,10 +177,14 @@ private fun ReviewSection(state: IntakeState, model: IntakeViewModel) {
         Button(
             onClick = model::commitSelected,
             enabled = state.selected.isNotEmpty() && state.enabled,
+            modifier = Modifier.heightIn(min = 48.dp),
         ) {
             Text("Save selected (${state.selected.size})")
         }
-        OutlinedButton(onClick = model::dismissReview) { Text("Dismiss") }
+        OutlinedButton(
+            onClick = model::dismissReview,
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) { Text("Dismiss") }
     }
 }
 
@@ -210,53 +242,100 @@ private fun PreviewCard(state: IntakeState, preview: String, model: IntakeViewMo
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProposalCard(
     proposal: IntakeProposalUi,
+    allProposals: List<IntakeProposalUi>,
     selected: Boolean,
+    selectable: Boolean,
+    portionOverride: String?,
     sourceText: String,
     toggle: (String) -> Unit,
+    onPickPortion: (String?) -> Unit,
+    onOpenInEditor: () -> Unit,
 ) {
+    var showTechnical by rememberSaveable(proposal.tempId) { mutableStateOf(false) }
+    val byId = allProposals.associateBy { it.tempId }
+    val missingAfterOverride = if (proposal.kind == "food" && portionOverride != null) {
+        proposal.missingFields - "portion"
+    } else {
+        proposal.missingFields
+    }
+    val lines = describeProposalLines(proposal, allProposals, portionOverride)
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(proposal.kind.replace('_', ' '), style = MaterialTheme.typography.titleSmall)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(intakeKindLabel(proposal.kind), style = MaterialTheme.typography.titleSmall)
+                if (proposal.eventStatus != "completed" && proposal.eventStatus.isNotBlank()) {
+                    Text(
+                        humanise(proposal.eventStatus),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            lines.forEach { line ->
+                Text(line, style = MaterialTheme.typography.bodyMedium)
+            }
             proposal.spans.forEach { span ->
                 val evidence = evidenceSlice(sourceText, span.start, span.end) ?: span.text
                 Text(
-                    "Evidence: \u201c$evidence\u201d",
+                    "From: \u201c$evidence\u201d",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(proposal.payload.toString(), style = MaterialTheme.typography.bodySmall)
-            Text(
-                "status: ${proposal.eventStatus}" +
-                    (proposal.timePhrase?.let { " · time: $it" } ?: "") +
-                    if (proposal.uncertainFields.isNotEmpty()) {
-                        " · unsure: ${proposal.uncertainFields.joinToString()}"
-                    } else {
-                        ""
-                    },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             proposal.resolvedTime?.let { time ->
                 Text(
-                    "Resolved: ${describeResolvedTime(time)}",
+                    "When: ${describeResolvedTimeLocal(time)}",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (proposal.dependencies.isNotEmpty()) {
+                val labels = proposal.dependencies.map { depId ->
+                    byId[depId]?.let { describeProposalLink(it) } ?: "another entry"
+                }
                 Text(
-                    "Depends on: ${proposal.dependencies.joinToString { "proposal $it" }} " +
-                        "(select it too)",
+                    "Linked to: ${labels.joinToString()} (select it too)",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            if (proposal.missingFields.isNotEmpty()) {
+            if (proposal.uncertainFields.isNotEmpty()) {
                 Text(
-                    "Missing: ${proposal.missingFields.joinToString()}",
+                    "Unsure about: ${proposal.uncertainFields.joinToString { humanise(it) }}",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (missingAfterOverride.isNotEmpty()) {
+                Text(
+                    "Missing: ${missingAfterOverride.joinToString { humanise(it) }}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (
+                proposal.kind == "food" &&
+                proposal.committable &&
+                !proposal.requiresLocalConfirmation &&
+                "portion" in proposal.missingFields
+            ) {
+                Text("Choose portion", style = MaterialTheme.typography.labelMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FOOD_PORTION_OPTIONS.forEach { (value, label) ->
+                        val picked = portionOverride == value
+                        FilterChip(
+                            selected = picked,
+                            onClick = { onPickPortion(if (picked) null else value) },
+                            label = { Text(label) },
+                        )
+                    }
+                }
             }
             when {
                 proposal.requiresLocalConfirmation -> Text(
@@ -264,26 +343,76 @@ private fun ProposalCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 !proposal.committable -> Text(
-                    "${proposal.eventStatus} statements are not saved.",
+                    "${humanise(proposal.eventStatus)} statements are not saved.",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                !proposal.selectable -> {
-                    FilterChip(
-                        selected = false,
-                        enabled = false,
-                        onClick = {},
-                        label = { Text("Not selectable") },
-                    )
-                    Text(
-                        "Needs a clear resolved time and no missing fields before it can be saved.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                !selectable -> {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = false,
+                            enabled = false,
+                            onClick = {},
+                            label = { Text("Needs details") },
+                        )
+                        TextButton(
+                            onClick = onOpenInEditor,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) { Text("Open in editor") }
+                    }
                 }
-                else -> FilterChip(
-                    selected = selected,
-                    onClick = { toggle(proposal.tempId) },
-                    label = { Text(if (selected) "Selected" else "Select") },
-                )
+                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = selected,
+                        onClick = { toggle(proposal.tempId) },
+                        label = { Text(if (selected) "Selected" else "Select") },
+                    )
+                    TextButton(
+                        onClick = onOpenInEditor,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Open in editor") }
+                }
+            }
+            if (proposal.requiresLocalConfirmation) {
+                TextButton(
+                    onClick = onOpenInEditor,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Open in editor") }
+            }
+            TextButton(
+                onClick = { showTechnical = !showTechnical },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(if (showTechnical) "Hide technical details" else "Technical details")
+            }
+            if (showTechnical) {
+                Surface(tonalElevation = 1.dp, shape = MaterialTheme.shapes.small) {
+                    Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "Temp id: ${proposal.tempId}",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                        proposal.resolvedTime?.let { time ->
+                            Text(
+                                "UTC: ${describeResolvedTime(time)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace,
+                            )
+                        }
+                        if (proposal.dependencies.isNotEmpty()) {
+                            Text(
+                                "Refs: ${proposal.dependencies.joinToString { "\$temp:$it" }}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace,
+                            )
+                        }
+                        Text(
+                            proposal.payload.toString(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = FontFamily.Monospace,
+                        )
+                    }
+                }
             }
         }
     }

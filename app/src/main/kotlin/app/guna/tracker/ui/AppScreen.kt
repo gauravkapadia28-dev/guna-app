@@ -122,6 +122,8 @@ sealed interface Screen {
         /** The entry a new effect check rates. */
         val exposure: String? = null,
         val date: java.time.LocalDate? = null,
+        /** Optional prefilled form input when opening a proposal in the ordinary editor. */
+        val preset: FormInput? = null,
     ) : Screen
     data object Calendar : Screen
     /** Picks the kind of a new entry for [date]. */
@@ -559,7 +561,8 @@ fun AppScreen(
                                             app.engine,
                                             screen.kind,
                                             screen.entryId,
-                                            preset = screen.meal?.let { aboutMeal(it) }
+                                            preset = screen.preset
+                                                ?: screen.meal?.let { aboutMeal(it) }
                                                 ?: screen.exposure?.let { aboutExposure(it) }
                                                 ?: FormInput(),
                                             levels = PreferenceLevelStore(app),
@@ -666,6 +669,9 @@ fun AppScreen(
                                     }
                                 },
                             ),
+                            onOpenInEditor = { kind, preset ->
+                                nav.open(Screen.Form(kind, preset = preset))
+                            },
                         )
                         is Screen.Guide -> GuideScreen(
                             model = viewModel(

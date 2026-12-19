@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -489,5 +490,198 @@ class IntakeViewModelTest {
         assertTrue(model.state.value.message.orEmpty().contains("already saved"))
         assertFalse(model.state.value.enabled)
         assertTrue(model.state.value.text.isEmpty())
+    }
+
+    @Test
+    fun editDuringDelayedSchemaOrHintsRejectsStalePreviewWithoutWipingNewText() {
+        val settings = FakeSettings().apply { enabled = true; optInAcknowledged = true }
+        val schemaGate = CompletableDeferred<String>()
+        val hintsGate = CompletableDeferred<String>()
+        val base = engine()
+        val gatedSchema = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult =
+                when (op) {
+                    "intake.schema" -> EngineResult.Ok(Json.parseToJsonElement(schemaGate.await()))
+                    "intake.hints" -> EngineResult.Ok(Json.parseToJsonElement(hintsGate.await()))
+                    else -> base.call(op, args)
+                }
+        }
+        val model = IntakeViewModel(gatedSchema, settings, FakeTransport())
+        model.setText("Old text A")
+        model.buildPreview()
+        // Edit to B while schema is suspended.
+        model.setText("New text B")
+        schemaGate.complete(schemaJson)
+        hintsGate.complete("""{"hints":["medicine"]}""")
+        dispatcher.scheduler.runCurrent()
+        assertEquals("New text B", model.state.value.text)
+        assertNull(model.state.value.preview)
+        assertNull(model.state.value.previewSnapshot)
+        assertTrue(model.state.value.sensitiveHints.isEmpty())
+
+        // Delayed hints after editing A -> B also rejected.
+        val hintsGate2 = CompletableDeferred<String>()
+        val gatedHints = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult =
+                if (op == "intake.hints") {
+                    EngineResult.Ok(Json.parseToJsonElement(hintsGate2.await()))
+                } else {
+                    base.call(op, args)
+                }
+        }
+        val model2 = IntakeViewModel(gatedHints, settings, FakeTransport())
+        model2.setText("Meal A")
+        model2.buildPreview()
+        model2.setText("Meal B")
+        hintsGate2.complete("""{"hints":["health"]}""")
+        dispatcher.scheduler.runCurrent()
+        assertEquals("Meal B", model2.state.value.text)
+        assertNull(model2.state.value.preview)
+        assertTrue(model2.state.value.sensitiveHints.isEmpty())
+    }
+
+    @Test
+    fun editCancelAndSaveAsNoteInvalidateSendAndValidateAndBlockRepeatSend() {
+        val settings = FakeSettings().apply { enabled = true; optInAcknowledged = true }
+        val transportGate = CompletableDeferred<String>()
+        val transport = FakeTransport(gate = transportGate)
+        val validateGate = CompletableDeferred<EngineResult>()
+        val base = engine("store.record" to Fixtures.ok("""{"entry_id":"n1","version":1}"""))
+        val gated = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult =
+                if (op == "intake.validate") validateGate.await() else base.call(op, args)
+        }
+        val model = IntakeViewModel(gated, settings, transport)
+        model.setText("Text A")
+        model.buildPreview()
+        model.send()
+        // Repeat send while waiting is ignored.
+        model.send()
+        assertEquals(1, transport.sent.size)
+
+        // Edit to B before transport replies: stale reply is dropped and B stays intact.
+        model.setText("Text B")
+        transportGate.complete("""{"late":"reply"}""")
+        dispatcher.scheduler.runCurrent()
+        assertEquals("Text B", model.state.value.text)
+        assertTrue(model.state.value.proposals.isEmpty())
+        assertTrue(base.calls.none { it.first == "intake.validate" })
+
+        // Delayed validate reply after cancelSend is dropped.
+        val fastTransport = FakeTransport()
+        val model2 = IntakeViewModel(gated, settings, fastTransport)
+        model2.setText("Text C")
+        model2.buildPreview()
+        model2.send()
+        model2.cancelSend()
+        validateGate.complete(EngineResult.Ok(Json.parseToJsonElement(validated).jsonObject.getValue("result")))
+        dispatcher.scheduler.runCurrent()
+        assertTrue(model2.state.value.proposals.isEmpty())
+        assertEquals("Text C", model2.state.value.text)
+
+        // Repeat send during review is ignored.
+        val reviewTransport = FakeTransport()
+        val reviewModel = IntakeViewModel(engine(), settings, reviewTransport)
+        reviewModel.setText("Lunch was dal")
+        reviewModel.buildPreview()
+        reviewModel.send()
+        assertTrue(reviewModel.state.value.proposals.isNotEmpty())
+        reviewModel.send()
+        assertEquals(1, reviewTransport.sent.size)
+
+        // Save as note cancels in-flight preview.
+        val schemaGate = CompletableDeferred<String>()
+        val noteBase = engine("store.record" to Fixtures.ok("""{"entry_id":"n2","version":1}"""))
+        val noteGated = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult =
+                if (op == "intake.schema") {
+                    EngineResult.Ok(Json.parseToJsonElement(schemaGate.await()))
+                } else {
+                    noteBase.call(op, args)
+                }
+        }
+        val noteModel = IntakeViewModel(noteGated, settings, FakeTransport())
+        noteModel.setText("Save locally")
+        noteModel.buildPreview()
+        noteModel.saveAsNote()
+        schemaGate.complete(schemaJson)
+        dispatcher.scheduler.runCurrent()
+        assertNull(noteModel.state.value.preview)
+        assertTrue(noteModel.state.value.text.isEmpty())
+    }
+
+    @Test
+    fun inlinePortionCorrectionSavesManuallyWithoutSecondModelCallAndFormatsLocalReview() {
+        val settings = FakeSettings().apply { enabled = true; optInAcknowledged = true }
+        val transport = FakeTransport()
+        val fake = engine(
+            "intake.validate" to Fixtures.ok(
+                """
+                {"db_id":"db-1","proposals":[
+                  {"temp_id":"m1","kind":"food","payload":{"items":["dal"]},"event_status":"completed",
+                   "committable":true,"requires_local_confirmation":false,"ready_to_commit":false,
+                   "uncertain_fields":[],"missing_fields":["portion"],"unresolved_refs":[],
+                   "spans":[{"start":0,"end":3,"text":"dal"}],
+                   "resolved_time":{"precision":"part_of_day","start":"2026-01-05T06:30:00Z",
+                                    "end":"2026-01-05T10:30:00Z","tz":"Asia/Kolkata"}},
+                  {"temp_id":"a1","kind":"food_after","payload":{"meal":"${'$'}temp:m1","effects":["heavy"]},
+                   "event_status":"completed","committable":true,
+                   "requires_local_confirmation":false,"ready_to_commit":false,
+                   "uncertain_fields":[],"missing_fields":[],"unresolved_refs":["meal"],
+                   "spans":[],"resolved_time":{"precision":"part_of_day","start":"2026-01-05T06:30:00Z",
+                                              "end":"2026-01-05T10:30:00Z","tz":"Asia/Kolkata"}},
+                  {"temp_id":"med1","kind":"medicine","payload":{"taken":true},"event_status":"completed",
+                   "committable":true,"requires_local_confirmation":true,"ready_to_commit":false,
+                   "uncertain_fields":[],"missing_fields":[],"unresolved_refs":[],
+                   "spans":[],"resolved_time":{"precision":"exact","start":"2026-01-05T06:30:00Z",
+                                              "end":"2026-01-05T06:30:00Z","tz":"Asia/Kolkata"}}
+                ],"unassigned_fragments":[],"sensitive_hints":[]}
+                """.trimIndent(),
+            ),
+            "store.record" to Fixtures.ok("""{"entry_id":"meal-saved","version":1}"""),
+        )
+        val model = IntakeViewModel(fake, settings, transport)
+        model.setText("dal at lunch")
+        model.buildPreview()
+        model.send()
+
+        val (m1, a1, med1) = model.state.value.proposals
+        // Human-readable local time (+05:30 -> 12:00 to 16:00) without UTC 'Z'.
+        val localTime = describeResolvedTimeLocal(m1.resolvedTime!!)
+        assertEquals("2026-01-05 12:00 to 16:00 (part of day)", localTime)
+        assertFalse(localTime.contains("Z"))
+
+        // Recognisable meal link instead of raw $temp:m1.
+        val afterLines = describeProposalLines(a1, model.state.value.proposals)
+        assertTrue(afterLines.any { it.startsWith("Meal: dal (2026-01-05 12:00 to 16:00") })
+        assertTrue(afterLines.none { it.contains("\$temp:") })
+
+        // Medicine stays manual-only even if portion override is attempted.
+        model.setProposalPortion(med1.tempId, "usual")
+        model.toggleSelected(med1.tempId)
+        assertTrue(model.state.value.selected.isEmpty())
+
+        // Picking missing portion makes m1 selectable with no second transport call.
+        assertFalse(model.state.value.isSelectable(m1))
+        model.setProposalPortion("m1", "usual")
+        assertTrue(model.state.value.isSelectable(m1))
+        model.toggleSelected("m1")
+        model.toggleSelected("a1")
+        model.commitSelected()
+
+        assertEquals(1, transport.sent.size)
+        val recorded = fake.calls.filter { it.first == "store.record" }
+        assertEquals(2, recorded.size)
+        assertEquals("food", recorded[0].second["kind"]?.jsonPrimitive?.content)
+        assertEquals(
+            "usual",
+            (recorded[0].second["payload"] as JsonObject)["portion"]?.jsonPrimitive?.content,
+        )
+        assertEquals("food_after", recorded[1].second["kind"]?.jsonPrimitive?.content)
+        assertEquals(
+            "meal-saved",
+            (recorded[1].second["payload"] as JsonObject)["meal"]?.jsonPrimitive?.content,
+        )
+        assertEquals(2, model.state.value.committedCount)
     }
 }
