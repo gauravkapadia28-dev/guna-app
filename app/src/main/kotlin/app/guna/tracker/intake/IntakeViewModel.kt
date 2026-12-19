@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.string
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -32,6 +33,7 @@ data class IntakeState(
     val selected: Set<String> = emptySet(),
     val unassigned: List<String> = emptyList(),
     val actionId: String? = null,
+    val reviewedContext: IntakeReviewedContext? = null,
     val validationError: String? = null,
     val message: String? = null,
     val error: String? = null,
@@ -67,8 +69,61 @@ class IntakeViewModel(
     private var sendJob: Job? = null
     private var generation = 0L
 
+    init {
+        // Observe the shared enablement authority; an external off invalidates outstanding work
+        // and stale replies, and re-enable never resurrects them (C4-1).
+        viewModelScope.launch {
+            settings.capability.collect { capability ->
+                val current = mutableState.value
+                if (!capability.enabled && current.enabled) {
+                    invalidateOutstanding(
+                        message = "AI intake was turned off. Transient text and preview were cleared.",
+                    )
+                } else if (
+                    current.enabled != capability.enabled ||
+                    current.optInAcknowledged != capability.optInAcknowledged
+                ) {
+                    update {
+                        it.copy(
+                            enabled = capability.enabled,
+                            optInAcknowledged = capability.optInAcknowledged,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     private fun update(transform: (IntakeState) -> IntakeState) {
         mutableState.value = transform(mutableState.value)
+    }
+
+    private fun invalidateOutstanding(message: String) {
+        generation++
+        sendJob?.cancel()
+        sendJob = null
+        settings.clearTransient()
+        update {
+            it.copy(
+                enabled = settings.enabled,
+                optInAcknowledged = settings.optInAcknowledged,
+                showOptIn = false,
+                sending = false,
+                text = "",
+                preview = null,
+                sensitiveHints = emptyList(),
+                rawResponse = null,
+                proposals = emptyList(),
+                selected = emptySet(),
+                unassigned = emptyList(),
+                actionId = null,
+                reviewedContext = null,
+                validationError = null,
+                committedCount = null,
+                error = null,
+                message = message,
+            )
+        }
     }
 
     fun setText(text: String) {
@@ -76,7 +131,8 @@ class IntakeViewModel(
             it.copy(
                 text = text, preview = null, sensitiveHints = emptyList(), rawResponse = null,
                 proposals = emptyList(), selected = emptySet(), unassigned = emptyList(),
-                actionId = null, validationError = null, error = null, committedCount = null,
+                actionId = null, reviewedContext = null, validationError = null, error = null,
+                committedCount = null,
             )
         }
     }
@@ -107,28 +163,35 @@ class IntakeViewModel(
         generation++
         sendJob?.cancel()
         sendJob = null
-        settings.enabled = false
-        settings.clearTransient()
         update {
             it.copy(
-                enabled = false, showOptIn = false, sending = false, text = "", preview = null,
-                sensitiveHints = emptyList(), rawResponse = null, proposals = emptyList(),
-                selected = emptySet(), unassigned = emptyList(), actionId = null,
+                enabled = false, optInAcknowledged = settings.optInAcknowledged, showOptIn = false,
+                sending = false, text = "", preview = null, sensitiveHints = emptyList(),
+                rawResponse = null, proposals = emptyList(), selected = emptySet(),
+                unassigned = emptyList(), actionId = null, reviewedContext = null,
                 validationError = null, committedCount = null, error = null,
                 message = "AI intake is off. Nothing is sent and your transient text was cleared.",
             )
         }
+        settings.enabled = false
+        settings.clearTransient()
     }
 
     /** Builds the exact outbound preview and local sensitive hints without sending anything. */
     fun buildPreview() {
-        val text = mutableState.value.text
+        val current = mutableState.value
+        if (!settings.enabled || !current.enabled) {
+            update { it.copy(error = "AI intake is off. Save as note or enable it explicitly.") }
+            return
+        }
+        val text = current.text
         if (text.isBlank()) {
             update { it.copy(error = "Write something first, or save as a note.") }
             return
         }
+        val runGeneration = generation
         viewModelScope.launch {
-            if (!ready()) return@launch
+            if (!ready() || runGeneration != generation || !settings.enabled) return@launch
             val schema = schemaJson ?: when (val answer = engine.call("intake.schema")) {
                 is EngineResult.Err -> {
                     update { it.copy(error = "The intake schema could not be read: ${answer.message}") }
@@ -136,10 +199,12 @@ class IntakeViewModel(
                 }
                 is EngineResult.Ok -> answer.result.toString().also { schemaJson = it }
             }
+            if (runGeneration != generation || !settings.enabled) return@launch
             val hints = (engine.call("intake.hints", buildJsonObject { put("text", text) }) as? EngineResult.Ok)
                 ?.result?.let { (it as? JsonObject)?.get("hints") as? JsonArray }
                 ?.mapNotNull { (it as? JsonPrimitive)?.content }
                 .orEmpty()
+            if (runGeneration != generation || !settings.enabled) return@launch
             val payload = buildIntakePayload(text, schema)
             update {
                 it.copy(
@@ -165,7 +230,7 @@ class IntakeViewModel(
     fun send() {
         val current = mutableState.value
         if (current.sending) return
-        if (!current.enabled) {
+        if (!settings.enabled || !current.enabled) {
             update { it.copy(error = "AI intake is off. Save as note or enable it explicitly.") }
             return
         }
@@ -184,9 +249,17 @@ class IntakeViewModel(
         val runGeneration = ++generation
         update { it.copy(sending = true, error = null, message = null) }
         sendJob = viewModelScope.launch {
+            // Recheck the authority at dispatch (C4-1).
+            if (runGeneration != generation) return@launch
+            if (!settings.enabled || !mutableState.value.enabled) {
+                update { it.copy(sending = false, error = "AI intake is off. Nothing was sent.") }
+                return@launch
+            }
             val result = runCatching { transport.send(payload) }.getOrNull()
                 ?: IntakeTransportResult.Err("The helper did not answer.")
-            if (runGeneration != generation || !mutableState.value.enabled) return@launch
+            if (runGeneration != generation || !settings.enabled || !mutableState.value.enabled) {
+                return@launch
+            }
             when (result) {
                 is IntakeTransportResult.Err ->
                     update { it.copy(sending = false, error = result.message) }
@@ -196,19 +269,25 @@ class IntakeViewModel(
     }
 
     private suspend fun review(raw: String, text: String, runGeneration: Long) {
+        val reviewedNow = clock()
+        val reviewedTz = zone().id
+        val reviewedRollover = rolloverHour()
         val args = buildJsonObject {
             put("source_text", text)
             put("raw_response", raw)
-            put("now", clock().toString())
-            put("tz", zone().id)
-            put("rollover_hour", rolloverHour())
+            put("now", reviewedNow.toString())
+            put("tz", reviewedTz)
+            put("rollover_hour", reviewedRollover)
         }
         when (val answer = engine.call("intake.validate", args)) {
-            is EngineResult.Err -> update {
-                it.copy(
-                    sending = false, rawResponse = null, proposals = emptyList(),
-                    error = "Not reviewed: ${answer.message}",
-                )
+            is EngineResult.Err -> {
+                if (runGeneration != generation) return
+                update {
+                    it.copy(
+                        sending = false, rawResponse = null, proposals = emptyList(),
+                        reviewedContext = null, error = "Not reviewed: ${answer.message}",
+                    )
+                }
             }
             is EngineResult.Ok -> {
                 val parsed = parseIntakeValidation(answer.result)
@@ -216,6 +295,12 @@ class IntakeViewModel(
                 if (parsed == null) {
                     update { it.copy(sending = false, error = "The response could not be read") }
                 } else {
+                    val context = IntakeReviewedContext(
+                        now = reviewedNow.toString(),
+                        tz = reviewedTz,
+                        rolloverHour = reviewedRollover,
+                        dbId = parsed.dbId,
+                    )
                     update {
                         it.copy(
                             sending = false,
@@ -225,6 +310,7 @@ class IntakeViewModel(
                             unassigned = parsed.unassigned,
                             sensitiveHints = parsed.sensitiveHints.distinct(),
                             actionId = newActionId(),
+                            reviewedContext = context,
                             validationError = null,
                             error = null,
                             message = if (parsed.proposals.isEmpty()) {
@@ -243,7 +329,9 @@ class IntakeViewModel(
         sendJob?.cancel()
         sendJob = null
         generation++
-        update { it.copy(sending = false, message = "Cancelled. Nothing was saved.") }
+        update {
+            it.copy(sending = false, reviewedContext = null, message = "Cancelled. Nothing was saved.")
+        }
     }
 
     fun toggleSelected(tempId: String) {
@@ -264,7 +352,8 @@ class IntakeViewModel(
             it.copy(
                 sending = false, text = "", preview = null, rawResponse = null,
                 proposals = emptyList(), selected = emptySet(), unassigned = emptyList(),
-                actionId = null, validationError = null, committedCount = null, error = null,
+                actionId = null, reviewedContext = null, validationError = null,
+                committedCount = null, error = null,
                 message = "Dismissed. Nothing was saved and the text was cleared.",
             )
         }
@@ -302,7 +391,7 @@ class IntakeViewModel(
                         it.copy(
                             text = "", preview = null, rawResponse = null, proposals = emptyList(),
                             selected = emptySet(), unassigned = emptyList(), actionId = null,
-                            sensitiveHints = emptyList(), error = null,
+                            reviewedContext = null, sensitiveHints = emptyList(), error = null,
                             message = "Saved as a local note.",
                         )
                     }
@@ -320,33 +409,88 @@ class IntakeViewModel(
             update { it.copy(error = "Nothing is ready to save.") }
             return
         }
+        if (!settings.enabled || !current.enabled) {
+            update { it.copy(error = "AI intake is off. Save as note or enable it explicitly.") }
+            return
+        }
+        val reviewed = current.reviewedContext
+        if (reviewed == null) {
+            update { it.copy(error = "Preview and review the text again before saving.") }
+            return
+        }
         if (current.selected.isEmpty()) {
             update { it.copy(error = "Select at least one proposal, or dismiss.") }
             return
         }
+        val runGeneration = generation
         viewModelScope.launch {
+            // Recheck the authority and review generation before dispatching the commit (C4-1).
+            if (runGeneration != generation) return@launch
+            if (!settings.enabled || !mutableState.value.enabled) {
+                update { it.copy(error = "AI intake is off. Nothing was saved.") }
+                return@launch
+            }
             val args = buildJsonObject {
                 put("action_id", actionId)
                 put("source_text", current.text)
                 put("raw_response", raw)
                 put("selected_temp_ids", JsonArray(current.selected.map { JsonPrimitive(it) }))
-                put("now", clock().toString())
-                put("tz", zone().id)
-                put("rollover_hour", rolloverHour())
+                put("now", reviewed.now)
+                put("tz", reviewed.tz)
+                put("rollover_hour", reviewed.rolloverHour)
+                reviewed.dbId?.let { put("reviewed_db_id", it) }
             }
             when (val answer = engine.call("intake.commit", args)) {
-                is EngineResult.Err -> update { it.copy(error = "Not saved: ${answer.message}") }
+                is EngineResult.Err -> {
+                    if (runGeneration != generation) return@launch
+                    val detailCode = answer.detail?.string("code")
+                    if (detailCode == "stale_review") {
+                        update {
+                            it.copy(
+                                preview = null, rawResponse = null, proposals = emptyList(),
+                                selected = emptySet(), unassigned = emptyList(), actionId = null,
+                                reviewedContext = null, validationError = null,
+                                error = "The database changed since review. Preview and review again.",
+                                message = null,
+                            )
+                        }
+                    } else {
+                        update { it.copy(error = "Not saved: ${answer.message}") }
+                    }
+                }
                 is EngineResult.Ok -> {
                     val count = ((answer.result as? JsonObject)?.get("count") as? JsonPrimitive)
                         ?.content?.toIntOrNull() ?: current.selected.size
                     settings.clearTransient()
-                    update {
-                        it.copy(
-                            text = "", preview = null, rawResponse = null, proposals = emptyList(),
-                            selected = emptySet(), unassigned = emptyList(), actionId = null,
-                            sensitiveHints = emptyList(), committedCount = count, error = null,
-                            message = "Saved $count entry(s) locally.",
-                        )
+                    val stillCurrent = runGeneration == generation
+                    if (stillCurrent) {
+                        update {
+                            it.copy(
+                                text = "", preview = null, rawResponse = null,
+                                proposals = emptyList(), selected = emptySet(),
+                                unassigned = emptyList(), actionId = null, reviewedContext = null,
+                                sensitiveHints = emptyList(), committedCount = count, error = null,
+                                message = if (settings.enabled) {
+                                    "Saved $count entry(s) locally."
+                                } else {
+                                    "AI intake is off. $count reviewed entry(s) were already saved locally."
+                                },
+                            )
+                        }
+                    } else {
+                        // A transaction already committed before disable stays saved; make that
+                        // outcome visible without resurrecting the cleared review (C4-1).
+                        update {
+                            it.copy(
+                                committedCount = count,
+                                error = if (it.enabled) it.error else null,
+                                message = if (!it.enabled) {
+                                    "AI intake is off. $count reviewed entry(s) were already saved locally."
+                                } else {
+                                    it.message
+                                },
+                            )
+                        }
                     }
                 }
             }

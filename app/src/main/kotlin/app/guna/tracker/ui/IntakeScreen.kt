@@ -24,6 +24,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -31,6 +34,8 @@ import app.guna.tracker.intake.IntakeProposalUi
 import app.guna.tracker.intake.IntakeSettingsViewModel
 import app.guna.tracker.intake.IntakeState
 import app.guna.tracker.intake.IntakeViewModel
+import app.guna.tracker.intake.describeResolvedTime
+import app.guna.tracker.intake.evidenceSlice
 
 /** First opt-in explanation: who receives text, what remains, retention and rotation. */
 const val INTAKE_OPT_IN_TEXT =
@@ -69,14 +74,15 @@ fun IntakeScreen(model: IntakeViewModel) {
             if (state.enabled) {
                 "Only a payload you preview is sent, and only when you press Send."
             } else {
-                "Nothing is sent. Manual entry and Save as note always work offline."
+                "Local only: nothing is sent. Manual entry and Save as note always work offline."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!state.helperAvailable) {
             Text(
-                "No intake helper is installed, so sending stays unavailable.",
+                "Local only: no intake helper is installed, so sending stays unavailable. " +
+                    "Save as note and manual forms still work.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -108,7 +114,7 @@ fun IntakeScreen(model: IntakeViewModel) {
             }
             Button(
                 onClick = model::buildPreview,
-                enabled = state.text.isNotBlank() && !state.sending,
+                enabled = state.text.isNotBlank() && !state.sending && state.enabled,
             ) { Text("Preview outbound payload") }
         }
         state.preview?.let { preview -> PreviewCard(state, preview, model) }
@@ -126,7 +132,12 @@ fun IntakeScreen(model: IntakeViewModel) {
 private fun ReviewSection(state: IntakeState, model: IntakeViewModel) {
     Text("Review proposals (nothing is selected by default)", style = MaterialTheme.typography.titleSmall)
     state.proposals.forEach { proposal ->
-        ProposalCard(proposal, proposal.tempId in state.selected, model::toggleSelected)
+        ProposalCard(
+            proposal = proposal,
+            selected = proposal.tempId in state.selected,
+            sourceText = state.text,
+            toggle = model::toggleSelected,
+        )
     }
     if (state.unassigned.isNotEmpty()) {
         Text(
@@ -135,7 +146,10 @@ private fun ReviewSection(state: IntakeState, model: IntakeViewModel) {
         )
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = model::commitSelected, enabled = state.selected.isNotEmpty()) {
+        Button(
+            onClick = model::commitSelected,
+            enabled = state.selected.isNotEmpty() && state.enabled,
+        ) {
             Text("Save selected (${state.selected.size})")
         }
         OutlinedButton(onClick = model::dismissReview) { Text("Dismiss") }
@@ -145,17 +159,43 @@ private fun ReviewSection(state: IntakeState, model: IntakeViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PreviewCard(state: IntakeState, preview: String, model: IntakeViewModel) {
+    var showPayload by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Exact outbound payload", style = MaterialTheme.typography.titleSmall)
-            Text("Destination: ${state.destination}", style = MaterialTheme.typography.bodySmall)
+            Text("What will be sent", style = MaterialTheme.typography.titleSmall)
+            Text("Your text", style = MaterialTheme.typography.bodySmall)
             Surface(tonalElevation = 1.dp, shape = MaterialTheme.shapes.small) {
                 Text(
-                    preview,
+                    state.text,
                     modifier = Modifier.padding(8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+            Text(
+                "Destination: ${state.destination}",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                if (state.helperAvailable && state.enabled) {
+                    "Sending goes only to this helper when you press Send. Nothing else leaves the phone."
+                } else {
+                    "Local only: nothing can be sent right now. Save as note still works offline."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = { showPayload = !showPayload }) {
+                Text(if (showPayload) "Hide exact complete payload" else "Show exact complete payload")
+            }
+            if (showPayload) {
+                Surface(tonalElevation = 1.dp, shape = MaterialTheme.shapes.small) {
+                    Text(
+                        preview,
+                        modifier = Modifier.padding(8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -171,10 +211,22 @@ private fun PreviewCard(state: IntakeState, preview: String, model: IntakeViewMo
 }
 
 @Composable
-private fun ProposalCard(proposal: IntakeProposalUi, selected: Boolean, toggle: (String) -> Unit) {
+private fun ProposalCard(
+    proposal: IntakeProposalUi,
+    selected: Boolean,
+    sourceText: String,
+    toggle: (String) -> Unit,
+) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(proposal.kind.replace('_', ' '), style = MaterialTheme.typography.titleSmall)
+            proposal.spans.forEach { span ->
+                val evidence = evidenceSlice(sourceText, span.start, span.end) ?: span.text
+                Text(
+                    "Evidence: \u201c$evidence\u201d",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Text(proposal.payload.toString(), style = MaterialTheme.typography.bodySmall)
             Text(
                 "status: ${proposal.eventStatus}" +
@@ -187,6 +239,19 @@ private fun ProposalCard(proposal: IntakeProposalUi, selected: Boolean, toggle: 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            proposal.resolvedTime?.let { time ->
+                Text(
+                    "Resolved: ${describeResolvedTime(time)}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            if (proposal.dependencies.isNotEmpty()) {
+                Text(
+                    "Depends on: ${proposal.dependencies.joinToString { "proposal $it" }} " +
+                        "(select it too)",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             if (proposal.missingFields.isNotEmpty()) {
                 Text(
                     "Missing: ${proposal.missingFields.joinToString()}",
@@ -202,10 +267,18 @@ private fun ProposalCard(proposal: IntakeProposalUi, selected: Boolean, toggle: 
                     "${proposal.eventStatus} statements are not saved.",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                !proposal.selectable -> Text(
-                    "Needs local review or an edit before it can be saved.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                !proposal.selectable -> {
+                    FilterChip(
+                        selected = false,
+                        enabled = false,
+                        onClick = {},
+                        label = { Text("Not selectable") },
+                    )
+                    Text(
+                        "Needs a clear resolved time and no missing fields before it can be saved.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 else -> FilterChip(
                     selected = selected,
                     onClick = { toggle(proposal.tempId) },

@@ -15,12 +15,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 from .store import Store
-from .store.schema import LOCAL_ONLY_TABLES
+from .store.schema import LEGACY_RECEIPT_SECTION, LOCAL_ONLY_TABLES
 
 FORMAT = "guna-export"
 FORMAT_VERSION = 1
-#: Legacy profile_items section that held intake idempotency receipts before schema v12.
-LEGACY_RECEIPT_SECTION = "intake_actions"
 
 
 def dump(store: Store, engine: Mapping[str, Any], now: datetime | None = None) -> dict[str, Any]:

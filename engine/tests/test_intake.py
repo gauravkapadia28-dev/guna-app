@@ -384,3 +384,92 @@ def test_food_variations_validated_against_the_exact_kinds_rules() -> None:
     with pytest.raises(IntakeValidationError) as err:
         validate_extraction(json.dumps(orphan), text, PUBLIC_SCHEMA, now=NOW, tz="UTC")
     assert err.value.code == "bad_variation"
+
+
+def _single_food(text: str, span: dict[str, object], payload: dict[str, object]) -> str:
+    return json.dumps(
+        {
+            "schema_version": 1,
+            "proposals": [
+                {
+                    "temp_id": "m1",
+                    "kind": "food",
+                    "payload": payload,
+                    "spans": [span],
+                    "time_phrase": "at lunch",
+                    "uncertain_fields": [],
+                    "missing_fields": [],
+                    "event_status": "completed",
+                }
+            ],
+            "unassigned_fragments": [],
+        }
+    )
+
+
+def test_evidence_offsets_are_unicode_code_points_with_emoji_and_combining_marks() -> None:
+    assert PUBLIC_SCHEMA["evidence_offset_convention"] == "unicode_code_point"
+    # Emoji is one Unicode code point (two UTF-16 units); combining mark is its own code point.
+    text = "😀 Cafe\u0301 at lunch: rice"
+    needle = "Cafe\u0301 at lunch: rice"
+    start = text.index(needle)
+    assert start == 2  # emoji + space, counted as code points
+    span = {"start": start, "end": start + len(needle), "text": needle}
+    payload = {"items": ["Rice"], "portion": "usual"}
+    res = validate_extraction(
+        _single_food(text, span, payload), text, PUBLIC_SCHEMA, now=NOW, tz="UTC"
+    )
+    assert res.proposals[0].spans[0].text == needle
+    assert res.proposals[0].ready_to_commit
+
+    # A UTF-16-style start (emoji counted as two units) does not match the source slice.
+    wrong = {"start": start + 1, "end": start + 1 + len(needle), "text": needle}
+    with pytest.raises(IntakeValidationError) as err:
+        validate_extraction(
+            _single_food(text, wrong, payload), text, PUBLIC_SCHEMA, now=NOW, tz="UTC"
+        )
+    assert err.value.code in {"invented_evidence", "span_bounds"}
+
+
+def test_string_and_source_limits_use_the_actual_declared_boundaries() -> None:
+    from guna_engine import kinds
+
+    # Public schema declares the actual string limit for free-text fields.
+    food = next(k for k in PUBLIC_SCHEMA["kinds"] if k["id"] == "food")
+    amount = next(f for f in food["fields"] if f["name"] == "amount")
+    assert amount["max_length"] == kinds.MAX_STRING
+
+    text = "At lunch: " + ("a" * 3990)
+    assert len(text) == 4000
+    span = {"start": 0, "end": 9, "text": "At lunch:"}
+    base = {"items": ["Rice"], "portion": "usual"}
+    ok = validate_extraction(
+        _single_food(text, span, {**base, "amount": "x" * kinds.MAX_STRING}),
+        text,
+        PUBLIC_SCHEMA,
+        now=NOW,
+        tz="UTC",
+    )
+    assert ok.proposals[0].ready_to_commit
+    with pytest.raises(IntakeValidationError) as err:
+        validate_extraction(
+            _single_food(text, span, {**base, "amount": "x" * (kinds.MAX_STRING + 1)}),
+            text,
+            PUBLIC_SCHEMA,
+            now=NOW,
+            tz="UTC",
+        )
+    assert err.value.code == "bad_value"
+    with pytest.raises(IntakeValidationError) as err:
+        validate_extraction(
+            _single_food("x" + text, {"start": 1, "end": 10, "text": "At lunch:"}, base),
+            "x" + text,
+            PUBLIC_SCHEMA,
+            now=NOW,
+            tz="UTC",
+        )
+    assert err.value.code == "bad_source"
+    # The actual local note limit is the same MAX_STRING boundary (code points).
+    kinds.validate("note", {"text": "😀" + "a" * (kinds.MAX_STRING - 1)})
+    with pytest.raises(kinds.PayloadError):
+        kinds.validate("note", {"text": "a" * (kinds.MAX_STRING + 1)})

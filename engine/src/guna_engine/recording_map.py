@@ -318,6 +318,8 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
             ):
                 if opt_key in cat_field:
                     pub_field[opt_key] = cat_field[opt_key]
+            if cat_field["type"] == "string":
+                pub_field["max_length"] = kinds.MAX_STRING
             pub_field.update(_variation_meta(cat_field))
             public_fields.append(pub_field)
             guide_fields.append(
@@ -386,6 +388,9 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
         "map_version": map_version,
         "catalogue_version": cat_version,
         "mode": "proposal_only",
+        # Evidence spans use Unicode code point offsets into source_text (Python len),
+        # never UTF-16 code units or UTF-8 bytes (C2-1).
+        "evidence_offset_convention": "unicode_code_point",
         "excluded_by_default": sorted(DEFAULT_EXCLUDED_FROM_PUBLIC),
         "kinds": public_kinds,
     }

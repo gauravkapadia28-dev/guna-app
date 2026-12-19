@@ -26,6 +26,10 @@ MAX_RESPONSE_BYTES = 32_768
 MAX_PROPOSALS = 20
 MAX_SPANS_PER_PROPOSAL = 8
 MAX_FRAGMENTS = 20
+#: Evidence span offsets are Unicode code point indices into ``source_text`` (Python
+#: ``len``/slicing), never UTF-16 code units or UTF-8 bytes (C2-1). The packaged public
+#: schema states the same convention explicitly.
+EVIDENCE_OFFSET_CONVENTION = "unicode_code_point"
 
 EVENT_STATUSES = frozenset({"completed", "historical", "planned", "hypothetical", "negated"})
 COMMITTABLE_STATUSES = frozenset({"completed", "historical"})
@@ -105,6 +109,7 @@ def detect_sensitive_hints(text: str) -> tuple[str, ...]:
 
 
 def _check_span(raw: Any, source_text: str, label: str) -> ValidatedSpan:
+    """Validate one evidence span using Unicode code point offsets (C2-1)."""
     if not isinstance(raw, Mapping) or set(raw) != _SPAN_KEYS:
         raise IntakeValidationError("bad_span", f"{label}: span must have start, end, text")
     start, end, text = raw["start"], raw["end"], raw["text"]

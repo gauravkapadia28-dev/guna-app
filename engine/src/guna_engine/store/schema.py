@@ -434,6 +434,8 @@ BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
 
 #: Tables holding device-local operational state, excluded from exports and backup copies.
 LOCAL_ONLY_TABLES: frozenset[str] = frozenset({"intake_actions", "local_state"})
+#: Legacy profile_items section that held intake idempotency receipts before schema v12.
+LEGACY_RECEIPT_SECTION = "intake_actions"
 
 MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11, _V12)
 

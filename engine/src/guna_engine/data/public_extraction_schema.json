@@ -1,5 +1,6 @@
 {
   "catalogue_version": 1,
+  "evidence_offset_convention": "unicode_code_point",
   "excluded_by_default": [
     "libido",
     "note",
@@ -380,6 +381,7 @@
             "measure"
           ],
           "dependencies": [],
+          "max_length": 2000,
           "name": "amount",
           "plain_language": "How much, in your own measure.",
           "required": false,
@@ -661,6 +663,7 @@
           "dependencies": [
             "amount"
           ],
+          "max_length": 2000,
           "name": "unit",
           "plain_language": "Unit",
           "required": false,
@@ -751,6 +754,7 @@
             "medicine"
           ],
           "dependencies": [],
+          "max_length": 2000,
           "name": "medicine_id",
           "plain_language": "Medicine id",
           "required": true,
@@ -777,6 +781,7 @@
           "dependencies": [
             "amount"
           ],
+          "max_length": 2000,
           "name": "unit",
           "plain_language": "Unit",
           "required": false,
@@ -1397,6 +1402,7 @@
             "habit"
           ],
           "dependencies": [],
+          "max_length": 2000,
           "name": "measure_id",
           "plain_language": "Measure id",
           "required": true,
@@ -1439,6 +1445,7 @@
           "dependencies": [
             "amount"
           ],
+          "max_length": 2000,
           "name": "unit",
           "plain_language": "Unit",
           "required": false,
@@ -1697,6 +1704,7 @@
             "reasoning"
           ],
           "dependencies": [],
+          "max_length": 2000,
           "name": "text",
           "plain_language": "Text",
           "required": false,

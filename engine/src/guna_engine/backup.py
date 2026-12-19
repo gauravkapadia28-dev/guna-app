@@ -26,7 +26,13 @@ from typing import Any
 
 from . import __version__
 from .store import Store
-from .store.schema import LOCAL_ONLY_TABLES, SCHEMA_VERSION, SchemaTooNewError, migrate
+from .store.schema import (
+    LEGACY_RECEIPT_SECTION,
+    LOCAL_ONLY_TABLES,
+    SCHEMA_VERSION,
+    SchemaTooNewError,
+    migrate,
+)
 
 _SIDE_FILES = ("", "-wal", "-shm", "-journal")
 
@@ -54,18 +60,14 @@ def _clear_local_only(conn: sqlite3.Connection) -> None:
     """Remove rows of local-only tables on a *copy* (never called on the live DB).
 
     Drops and restores any append-only DELETE trigger on those tables on the copy, resets
-    their ``sqlite_sequence`` entry, and runs ``VACUUM`` so removed receipt bytes do not
-    linger in freelist pages (C5-2).
+    their ``sqlite_sequence`` entry, removes legacy intake receipts stored in
+    ``profile_items``, and runs ``VACUUM`` so removed receipt bytes do not linger in
+    freelist pages (C5-2).
     """
-    tables = {
-        r[0]
-        for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
-        if r[0] in LOCAL_ONLY_TABLES
-    }
-    if not tables:
-        return
+    existing = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    tables = sorted(name for name in existing if name in LOCAL_ONLY_TABLES)
     removed = False
-    for name in sorted(tables):
+    for name in tables:
         quoted = _quote(name)
         count = conn.execute(f"SELECT COUNT(*) FROM {quoted}").fetchone()[0]
         if count == 0:
@@ -86,6 +88,22 @@ def _clear_local_only(conn: sqlite3.Connection) -> None:
         for _, trig_sql in triggers:
             if trig_sql:
                 conn.execute(trig_sql)
+    if "profile_items" in existing:
+        legacy = conn.execute(
+            "SELECT COUNT(*) FROM profile_items WHERE section = ?", (LEGACY_RECEIPT_SECTION,)
+        ).fetchone()[0]
+        if legacy:
+            removed = True
+            triggers = conn.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type = 'trigger'"
+                " AND tbl_name = 'profile_items'"
+            ).fetchall()
+            for trig_name, _ in triggers:
+                conn.execute(f"DROP TRIGGER {_quote(trig_name)}")
+            conn.execute("DELETE FROM profile_items WHERE section = ?", (LEGACY_RECEIPT_SECTION,))
+            for _, trig_sql in triggers:
+                if trig_sql:
+                    conn.execute(trig_sql)
     if removed:
         conn.execute("VACUUM")
 

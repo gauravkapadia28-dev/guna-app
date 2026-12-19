@@ -522,7 +522,10 @@ def _intake_validate(args: Args) -> Any:
         )
     except intake.IntakeValidationError as err:
         raise BridgeError("intake_rejected", err.message, {"code": err.code}) from None
-    return intake.serialize_extraction(extraction)
+    result = intake.serialize_extraction(extraction)
+    if _engine.store is not None:
+        result["db_id"] = _engine.store.db_id
+    return result
 
 
 @op("intake.commit")
@@ -531,6 +534,7 @@ def _intake_commit(args: Args) -> Any:
     source_text = _need(args, "source_text", str, "a string")
     raw_response = _need(args, "raw_response", str, "a string")
     selected = _need(args, "selected_temp_ids", list, "a list of strings")
+    reviewed_db_id = _opt(args, "reviewed_db_id", str, "a string")
     tz = _opt(args, "tz", str, "a time zone name") or "UTC"
     try:
         ZoneInfo(tz)
@@ -546,6 +550,7 @@ def _intake_commit(args: Args) -> Any:
             now=_intake_now(args),
             tz=tz,
             rollover_hour=_intake_rollover(args),
+            reviewed_db_id=reviewed_db_id,
         )
     except intake.IntakeValidationError as err:
         raise BridgeError("intake_rejected", err.message, {"code": err.code}) from None

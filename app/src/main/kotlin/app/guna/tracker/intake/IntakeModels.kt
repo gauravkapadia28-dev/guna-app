@@ -1,7 +1,12 @@
 package app.guna.tracker.intake
 
 import android.content.Context
+import android.content.SharedPreferences
 import app.guna.tracker.engine.string
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -9,6 +14,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 /** The exact outbound intake payload: user-selected text plus fixed public schema only. */
@@ -42,6 +48,53 @@ class NoIntakeTransport : IntakeTransport {
         IntakeTransportResult.Err("AI intake is off: no helper is installed. Save as note instead.")
 }
 
+/** One evidence span; offsets are Unicode code point indices into the source text (C2-1). */
+data class IntakeEvidenceSpan(val start: Int, val end: Int, val text: String)
+
+/** The locally resolved occurrence shown before saving (C2-1). */
+data class ResolvedTimeUi(
+    val precision: String,
+    val start: String? = null,
+    val end: String? = null,
+    val tz: String? = null,
+    val date: String? = null,
+    val part: String? = null,
+) {
+    val resolved: Boolean get() = precision != "unresolved" && start != null && end != null
+}
+
+/** Frozen reviewed context sent unchanged at commit (C5-1/C5-2). */
+data class IntakeReviewedContext(
+    val now: String,
+    val tz: String,
+    val rolloverHour: Int,
+    val dbId: String? = null,
+)
+
+/**
+ * Slice [source] using Unicode code point offsets (the same convention as the Python
+ * validator), never UTF-16 code units. Returns null for out-of-range offsets.
+ */
+fun evidenceSlice(source: String, start: Int, end: Int): String? {
+    if (start < 0 || end < start || end > source.codePointCount(0, source.length)) return null
+    val from = source.offsetByCodePoints(0, start)
+    val to = source.offsetByCodePoints(0, end)
+    return source.substring(from, to)
+}
+
+/** Plain words for a resolved occurrence on the review card. */
+fun describeResolvedTime(time: ResolvedTimeUi): String {
+    if (!time.resolved) {
+        return if (time.precision == "unresolved") "Needs a clearer time" else "No time yet"
+    }
+    val zone = time.tz ?: "UTC"
+    return if (time.precision == "part_of_day") {
+        "${time.start} to ${time.end} (part of day, $zone)"
+    } else {
+        "${time.start} (exact, $zone)"
+    }
+}
+
 data class IntakeProposalUi(
     val tempId: String,
     val kind: String,
@@ -54,11 +107,23 @@ data class IntakeProposalUi(
     val missingFields: List<String>,
     val unresolvedRefs: List<String>,
     val timePhrase: String?,
+    val spans: List<IntakeEvidenceSpan> = emptyList(),
+    val resolvedTime: ResolvedTimeUi? = null,
 ) {
     /** Selectable only when complete enough locally; dependent temp refs are resolved on commit. */
     val selectable: Boolean
-        get() = committable && !requiresLocalConfirmation &&
-            (readyToCommit || (unresolvedRefs.isNotEmpty() && missingFields.isEmpty()))
+        get() = committable && !requiresLocalConfirmation && missingFields.isEmpty() &&
+            resolvedTime?.resolved == true &&
+            (readyToCommit || (unresolvedRefs.isNotEmpty() && payload.isNotEmpty()))
+
+    /** Proposal ids this payload depends on, for review display. */
+    val dependencies: List<String>
+        get() = unresolvedRefs.mapNotNull { field ->
+            (payload[field] as? JsonPrimitive)?.content
+                ?.takeIf { it.startsWith("\$temp:") }
+                ?.removePrefix("\$temp:")
+                ?.takeIf { it.isNotBlank() }
+        }
 
     val summary: String
         get() = "$kind: $payload"
@@ -68,10 +133,33 @@ data class IntakeValidationUi(
     val proposals: List<IntakeProposalUi>,
     val sensitiveHints: List<String>,
     val unassigned: List<String>,
+    val dbId: String? = null,
 )
 
 private fun JsonObject.stringList(key: String): List<String> =
     (this[key] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+
+private fun parseSpans(obj: JsonObject): List<IntakeEvidenceSpan> =
+    (obj["spans"] as? JsonArray).orEmpty().mapNotNull { element ->
+        val span = element as? JsonObject ?: return@mapNotNull null
+        val start = (span["start"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
+        val end = (span["end"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
+        val text = span.string("text") ?: return@mapNotNull null
+        IntakeEvidenceSpan(start, end, text)
+    }
+
+private fun parseResolvedTime(obj: JsonObject): ResolvedTimeUi? {
+    val resolved = obj["resolved_time"] as? JsonObject ?: return null
+    val precision = resolved.string("precision") ?: return null
+    return ResolvedTimeUi(
+        precision = precision,
+        start = resolved.string("start"),
+        end = resolved.string("end"),
+        tz = resolved.string("tz"),
+        date = resolved.string("date"),
+        part = resolved.string("part"),
+    )
+}
 
 /** Reads the local `intake.validate` result into review cards; null when malformed. */
 fun parseIntakeValidation(result: JsonElement): IntakeValidationUi? {
@@ -95,6 +183,8 @@ fun parseIntakeValidation(result: JsonElement): IntakeValidationUi? {
             missingFields = obj.stringList("missing_fields"),
             unresolvedRefs = obj.stringList("unresolved_refs"),
             timePhrase = obj.string("time_phrase"),
+            spans = parseSpans(obj),
+            resolvedTime = parseResolvedTime(obj),
         )
     }
     val unassigned = (root["unassigned_fragments"] as? JsonArray).orEmpty().mapNotNull { el ->
@@ -102,33 +192,73 @@ fun parseIntakeValidation(result: JsonElement): IntakeValidationUi? {
     }
     val hints = (root["sensitive_hints"] as? JsonArray).orEmpty()
         .mapNotNull { (it as? JsonPrimitive)?.content }
-    return IntakeValidationUi(proposals, hints, unassigned)
+    return IntakeValidationUi(proposals, hints, unassigned, root.string("db_id"))
 }
+
+/** One observable capability snapshot shared by Settings and every composer. */
+data class IntakeCapability(val enabled: Boolean, val optInAcknowledged: Boolean)
 
 /** Persistent local intake capability switch and opt-in acknowledgement; default off. */
 interface IntakeSettings {
+    /** One observable enablement authority (C4-1). */
+    val capability: StateFlow<IntakeCapability>
     var enabled: Boolean
     var optInAcknowledged: Boolean
     fun clearTransient()
 }
 
 class MemoryIntakeSettings : IntakeSettings {
-    override var enabled: Boolean = false
-    override var optInAcknowledged: Boolean = false
+    private val mutable = MutableStateFlow(IntakeCapability(false, false))
+    override val capability: StateFlow<IntakeCapability> = mutable.asStateFlow()
+
+    override var enabled: Boolean
+        get() = mutable.value.enabled
+        set(value) = mutable.update { it.copy(enabled = value) }
+
+    override var optInAcknowledged: Boolean
+        get() = mutable.value.optInAcknowledged
+        set(value) = mutable.update { it.copy(optInAcknowledged = value) }
+
     override fun clearTransient() = Unit
 }
 
 /** Private, non-backed-up preferences: no text, responses or credentials are stored here. */
 class PrefsIntakeSettings(context: Context) : IntakeSettings {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val mutable = MutableStateFlow(
+        IntakeCapability(
+            enabled = prefs.getBoolean(KEY_ENABLED, false),
+            optInAcknowledged = prefs.getBoolean(KEY_OPT_IN, false),
+        ),
+    )
+    override val capability: StateFlow<IntakeCapability> = mutable.asStateFlow()
+
+    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { changed, key ->
+        if (key == KEY_ENABLED || key == KEY_OPT_IN) {
+            mutable.value = IntakeCapability(
+                enabled = changed.getBoolean(KEY_ENABLED, false),
+                optInAcknowledged = changed.getBoolean(KEY_OPT_IN, false),
+            )
+        }
+    }
+
+    init {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
 
     override var enabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLED, false)
-        set(value) = prefs.edit().putBoolean(KEY_ENABLED, value).apply()
+        set(value) {
+            prefs.edit().putBoolean(KEY_ENABLED, value).apply()
+            mutable.update { it.copy(enabled = value) }
+        }
 
     override var optInAcknowledged: Boolean
         get() = prefs.getBoolean(KEY_OPT_IN, false)
-        set(value) = prefs.edit().putBoolean(KEY_OPT_IN, value).apply()
+        set(value) {
+            prefs.edit().putBoolean(KEY_OPT_IN, value).apply()
+            mutable.update { it.copy(optInAcknowledged = value) }
+        }
 
     override fun clearTransient() {
         prefs.edit().remove(KEY_DRAFT).remove(KEY_PREVIEW).remove(KEY_RESPONSE).apply()

@@ -1,9 +1,11 @@
 package app.guna.tracker.intake
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class IntakeSettingsState(
     val enabled: Boolean = false,
@@ -17,6 +19,18 @@ class IntakeSettingsViewModel(private val settings: IntakeSettings) : ViewModel(
         IntakeSettingsState(settings.enabled, settings.optInAcknowledged),
     )
     val state: StateFlow<IntakeSettingsState> = mutableState.asStateFlow()
+
+    init {
+        // Observe the one enablement authority so composing and Settings stay in step (C4-1).
+        viewModelScope.launch {
+            settings.capability.collect { capability ->
+                mutableState.value = mutableState.value.copy(
+                    enabled = capability.enabled,
+                    acknowledged = capability.optInAcknowledged,
+                )
+            }
+        }
+    }
 
     fun requestEnable() {
         if (mutableState.value.enabled) return
@@ -39,8 +53,8 @@ class IntakeSettingsViewModel(private val settings: IntakeSettings) : ViewModel(
     }
 
     fun disable() {
-        settings.enabled = false
         settings.clearTransient()
+        settings.enabled = false
         mutableState.value = mutableState.value.copy(enabled = false, showOptIn = false)
     }
 }
