@@ -9,7 +9,7 @@ import pytest
 
 from guna_engine import __version__, backup, bridge
 from guna_engine.store import SCHEMA_VERSION, SchemaTooNewError, Store
-from guna_engine.store.schema import MIGRATIONS
+from guna_engine.store.schema import LOCAL_ONLY_TABLES, MIGRATIONS
 
 AT = datetime(2030, 1, 2, 8, 0, tzinfo=UTC)
 LATER = datetime(2030, 1, 3, 8, 0, tzinfo=UTC)
@@ -50,7 +50,8 @@ def derived(path: str) -> None:
 
 def test_snapshot_then_restore_gives_everything_back(store: Store, tmp_path: Path) -> None:
     entry_id = fill(store)
-    before = store.dump_tables()
+    before = store.dump_tables(exclude=LOCAL_ONLY_TABLES)
+    old_db_id = store.db_id
     copy = str(tmp_path / "copy.db")
 
     assert backup.snapshot(copy, store) == {"schema_version": SCHEMA_VERSION, "engine": __version__}
@@ -64,7 +65,8 @@ def test_snapshot_then_restore_gives_everything_back(store: Store, tmp_path: Pat
         "from_schema_version": SCHEMA_VERSION,
         "stale": 0,
     }
-    assert store.dump_tables() == before
+    assert store.dump_tables(exclude=LOCAL_ONLY_TABLES) == before
+    assert store.db_id != old_db_id
     assert [e.version for e in store.history(entry_id)] == [1, 2]
     assert len(store.drafts()) == 1
     assert store.connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"

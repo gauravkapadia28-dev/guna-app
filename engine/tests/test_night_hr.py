@@ -62,11 +62,40 @@ def test_full_coverage_gives_low_and_mean(store):
     assert night.date == "2020-03-20"
     assert night.bpm_low == 52
     assert night.bpm_mean == pytest.approx((31 * 60 + 52) / 32)
+    assert night.mean_basis == "equal_buckets"
     assert night.covered == 1.0
     assert reading.text == (
         "Night heart rate known for 1 of 14 nights; lowest about 52 bpm last night."
     )
     assert reading.input_report.basis == "data"
+
+
+def test_mixed_sample_counts_fall_back_to_equal_buckets(store):
+    # Owner decision E3-2: two equal windows at 60 (count=100) and 90 (missing) -> 75.0 bpm.
+    # Sleep spans 4 buckets (60 min) so 2 buckets reach MIN_COVERED = 0.5.
+    short_end = NIGHT_START + 4 * BUCKET
+    sleep(store, NIGHT_START, short_end)
+    store.record_passive(
+        "heart_rate",
+        {"bpm_min": 58, "bpm_avg": 60, "bpm_max": 62, "samples": 100},
+        (NIGHT_START, NIGHT_START + BUCKET),
+        "hc:hr:mix0",
+        short_end,
+        "UTC",
+    )
+    store.record_passive(
+        "heart_rate",
+        {"bpm_min": 88, "bpm_avg": 90, "bpm_max": 92},
+        (NIGHT_START + BUCKET, NIGHT_START + 2 * BUCKET),
+        "hc:hr:mix1",
+        short_end,
+        "UTC",
+    )
+    night = night_heart_rate(store, NOW).nights[0]
+    assert night.bpm_low == 60
+    assert night.bpm_mean == pytest.approx(75.0)
+    assert night.mean_basis == "equal_buckets"
+    assert night.covered == pytest.approx(0.5)
 
 
 def test_a_wake_bout_drops_the_buckets_it_overlaps(store):
@@ -132,6 +161,7 @@ def test_sample_counts_weight_the_mean_and_duplicate_windows_are_deduped(store):
             )
         weighted = night_heart_rate(other, NOW).nights[0]
         assert weighted.bpm_mean == pytest.approx((100 * 9 + 60 * 31) / 40)
+        assert weighted.mean_basis == "sample_weighted"
     finally:
         other.close()
 
@@ -143,6 +173,7 @@ def test_thin_coverage_gives_null_values(store):
     assert reading.nights_known == 0
     night = reading.nights[0]
     assert night.bpm_low is None and night.bpm_mean is None
+    assert night.mean_basis is None
     assert night.covered == pytest.approx(10 * 15 / 480)
     assert "unknown" in reading.text
 

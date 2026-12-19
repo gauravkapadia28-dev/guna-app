@@ -15,22 +15,33 @@ from datetime import UTC, datetime
 from typing import Any
 
 from .store import Store
+from .store.schema import LOCAL_ONLY_TABLES
 
 FORMAT = "guna-export"
 FORMAT_VERSION = 1
+#: Legacy profile_items section that held intake idempotency receipts before schema v12.
+LEGACY_RECEIPT_SECTION = "intake_actions"
 
 
 def dump(store: Store, engine: Mapping[str, Any], now: datetime | None = None) -> dict[str, Any]:
-    """The export document: ``tables`` maps each table name to its rows as stored.
+    """The export document: ``tables`` maps each exported table name to its rows as stored.
 
     ``engine`` is what ``engine.info`` answers. Rows keep their column names and
     stored values (JSON columns stay JSON text), so nothing is lost or rewritten.
+    Device-local operational tables (``intake_actions``, ``local_state``) and legacy
+    ``profile_items`` rows in ``intake_actions`` are excluded so local receipts never
+    leave the device (C5-2).
     """
     moment = (now or datetime.now(UTC)).astimezone(UTC)
+    tables = store.dump_tables(exclude=LOCAL_ONLY_TABLES)
+    if "profile_items" in tables:
+        tables["profile_items"] = [
+            row for row in tables["profile_items"] if row.get("section") != LEGACY_RECEIPT_SECTION
+        ]
     return {
         "format": FORMAT,
         "format_version": FORMAT_VERSION,
         "exported_at": moment.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z",
         "engine": dict(engine),
-        "tables": store.dump_tables(),
+        "tables": tables,
     }

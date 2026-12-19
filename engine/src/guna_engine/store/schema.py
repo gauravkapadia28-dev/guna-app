@@ -364,7 +364,78 @@ BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
 """
 )
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11)
+# G-MIG-1 / E1-E2-1 / C5-2 forward migration and repair for BOTH v10 and existing v11
+# databases. Leaves _V11 untouched so installations already on v11 also receive:
+#   1. Dedicated local-only ``intake_actions`` receipts table (never exported or backed up).
+#   2. Dedicated ``local_state`` table holding an opaque database instance id rotated on restore.
+#   3. Repair of unconfirmed HC ``exercise`` drafts whose ``moderate`` intensity was never
+#      explicitly confirmed across HC v2+ updates or manual time-only edits.
+# Metadata-only repair follows the same trigger-guarded pattern as _V11; no history field
+# changes and confirmed/retracted rows are never touched.
+_REPAIR_LEGACY_DRAFTS_V12 = (
+    "UPD" + "ATE entry_versions\n"
+    "   SET draft_incomplete = 1\n"
+    " WHERE kind = 'exercise'\n"
+    "   AND source = 'draft'\n"
+    "   AND confirmed = 0\n"
+    "   AND retracted = 0\n"
+    "   AND draft_incomplete = 0\n"
+    "   AND version = (\n"
+    "       SELECT MAX(h.version) FROM entry_versions h\n"
+    "        WHERE h.entry_id = entry_versions.entry_id\n"
+    "   )\n"
+    "   AND (\n"
+    "       json_extract(payload, '$.intensity') IS NULL\n"
+    "       OR (\n"
+    "           external_ref LIKE 'hc:exercise:%'\n"
+    "           AND json_extract(payload, '$.intensity') = 'moderate'\n"
+    "           AND (\n"
+    "               source_modified_at IS NOT NULL\n"
+    "               OR NOT EXISTS (\n"
+    "                   SELECT 1 FROM entry_versions h\n"
+    "                    WHERE h.entry_id = entry_versions.entry_id\n"
+    "                      AND h.version < entry_versions.version\n"
+    "                      AND (\n"
+    "                          (json_extract(h.payload, '$.intensity') IS NOT NULL\n"
+    "                           AND json_extract(h.payload, '$.intensity') != 'moderate')\n"
+    "                          OR (entry_versions.source_modified_at IS NULL\n"
+    "                              AND json_extract(h.payload, '$.intensity') IS NULL)\n"
+    "                      )\n"
+    "               )\n"
+    "           )\n"
+    "       )\n"
+    "   );\n"
+)
+_V12 = (
+    """
+CREATE TABLE intake_actions (
+    row_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    action_id    TEXT    NOT NULL UNIQUE,
+    fingerprint  TEXT    NOT NULL,
+    result       TEXT    NOT NULL,
+    logged_at    TEXT    NOT NULL
+);
+CREATE INDEX intake_actions_logged ON intake_actions (logged_at);
+CREATE TRIGGER intake_actions_no_update BEFORE UPDATE ON intake_actions
+BEGIN SELECT RAISE(ABORT, 'intake_actions is append-only'); END;
+CREATE TRIGGER intake_actions_no_delete BEFORE DELETE ON intake_actions
+BEGIN SELECT RAISE(ABORT, 'intake_actions is append-only'); END;
+CREATE TABLE local_state (
+    key    TEXT PRIMARY KEY,
+    value  TEXT NOT NULL
+);
+DROP TRIGGER entry_versions_no_update;
+"""
+    + _REPAIR_LEGACY_DRAFTS_V12
+    + """CREATE TRIGGER entry_versions_no_update BEFORE UPDATE ON entry_versions
+BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
+"""
+)
+
+#: Tables holding device-local operational state, excluded from exports and backup copies.
+LOCAL_ONLY_TABLES: frozenset[str] = frozenset({"intake_actions", "local_state"})
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11, _V12)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

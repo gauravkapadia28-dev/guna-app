@@ -40,6 +40,11 @@ class HealthConnectReportTest {
 
         val old = HcRecord.Spo2("s1", now, now.minus(Duration.ofDays(5)), 97.0, origin = "com.watch")
         assertEquals(ProbeState.STALE, summarizeProbe(Signal.SPO2, 7, now, utc, true, true, listOf(old)).state)
+
+        // Intermittent signals are never marked stale solely for being infrequent (E4-1).
+        val oldEx = HcRecord.Exercise("e1", now, now.minus(Duration.ofDays(5)), now.minus(Duration.ofDays(5)).plusSeconds(1800), ExerciseType.WALK, origin = "com.watch")
+        assertEquals(ProbeState.OK, summarizeProbe(Signal.EXERCISE, 7, now, utc, true, true, listOf(oldEx)).state)
+        assertEquals("personal comparisons (step counts)", signalUsage(Signal.STEPS))
     }
 
     @Test
@@ -100,6 +105,7 @@ class HealthConnectReportTest {
             windowDays = 7,
             droppedInvalid = 1,
             lastRead = now,
+            lastSyncedAt = Instant.parse("2026-01-12T07:00:00Z"),
             persisted = 9,
         )
         val line = describeSignalProbe(probe, utc)
@@ -108,8 +114,20 @@ class HealthConnectReportTest {
         assertTrue(line.contains("origins com.sec.android.app.shealth"))
         assertTrue(line.contains("coverage 4/7 day(s)"))
         assertTrue(line.contains("1 dropped/invalid"))
+        assertTrue(line.contains("probe read 2026-01-12 12:00"))
+        assertTrue(line.contains("last synced 2026-01-12 07:00"))
         assertTrue(line.contains("persisted 9"))
         assertTrue(line.contains("used: night heart rate"))
+
+        val draftProbe = SignalProbe(
+            signal = Signal.SLEEP,
+            state = ProbeState.OK,
+            supported = true,
+            granted = true,
+            persisted = 1,
+            persistedDrafts = 2,
+        )
+        assertTrue(describeSignalProbe(draftProbe, utc).contains("persisted 1 confirmed, 2 draft"))
 
         val signals = Signal.entries.map { signal ->
             SignalProbe(signal, ProbeState.DENIED, supported = true, granted = false, windowDays = 7)
@@ -118,8 +136,13 @@ class HealthConnectReportTest {
         val text = describeReport(report, utc)
         assertTrue(text.lines().size >= 11)
         assertTrue(text.contains("Health Connect: available"))
-        assertTrue(text.contains("Background read: not granted"))
+        assertTrue(text.contains("Background read: not granted (records sync when the app opens)"))
         assertTrue(text.contains("Sleep: no permission granted"))
+
+        val bgReport = ProbeReport(signals, HcAvailability.AVAILABLE, true, true, 7, now)
+        val bgText = describeReport(bgReport, utc)
+        assertTrue(bgText.contains("Background read: granted (records can also sync in the background)"))
+        assertFalse(bgText.contains("records sync when the app opens"))
     }
 
     @Test

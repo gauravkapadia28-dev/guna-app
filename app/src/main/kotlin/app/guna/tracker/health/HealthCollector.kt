@@ -70,14 +70,34 @@ interface ProvenanceStore {
     fun lastPriority(): List<String>
     fun setLastPriority(priority: List<String>)
 
+    fun dirtyRange(signal: Signal): Pair<Instant, Instant>? = null
+    fun setDirtyRange(signal: Signal, range: Pair<Instant, Instant>?) {}
+    fun lastSyncedAt(signal: Signal): Instant? = null
+    fun setLastSyncedAt(signal: Signal, at: Instant?) {}
+    fun boundDatabaseId(): String? = null
+    fun setBoundDatabaseId(id: String?) {}
+
     fun replaceSignal(signal: Signal, records: List<RecordProvenance>) {
         this.records(signal).forEach { remove(signal, it.id) }
         records.forEach { put(it) }
+    }
+
+    fun clearAll() {
+        Signal.entries.forEach {
+            replaceSignal(it, emptyList())
+            setDirtyRange(it, null)
+            setLastSyncedAt(it, null)
+        }
+        setLastPriority(emptyList())
+        setBoundDatabaseId(null)
     }
 }
 
 class MemoryProvenanceStore : ProvenanceStore {
     private val map = mutableMapOf<Signal, MutableMap<String, RecordProvenance>>()
+    private val dirty = mutableMapOf<Signal, Pair<Instant, Instant>>()
+    private val synced = mutableMapOf<Signal, Instant>()
+    private var dbId: String? = null
     private var priority: List<String> = emptyList()
 
     override fun records(signal: Signal): List<RecordProvenance> =
@@ -95,6 +115,32 @@ class MemoryProvenanceStore : ProvenanceStore {
 
     override fun setLastPriority(priority: List<String>) {
         this.priority = priority
+    }
+
+    override fun dirtyRange(signal: Signal): Pair<Instant, Instant>? = dirty[signal]
+
+    override fun setDirtyRange(signal: Signal, range: Pair<Instant, Instant>?) {
+        if (range == null) dirty.remove(signal) else dirty[signal] = range
+    }
+
+    override fun lastSyncedAt(signal: Signal): Instant? = synced[signal]
+
+    override fun setLastSyncedAt(signal: Signal, at: Instant?) {
+        if (at == null) synced.remove(signal) else synced[signal] = at
+    }
+
+    override fun boundDatabaseId(): String? = dbId
+
+    override fun setBoundDatabaseId(id: String?) {
+        dbId = id
+    }
+
+    override fun clearAll() {
+        map.clear()
+        dirty.clear()
+        synced.clear()
+        priority = emptyList()
+        dbId = null
     }
 }
 
@@ -120,35 +166,57 @@ private val BAD_RECORD = setOf("invalid_args", "invalid_payload")
 /**
  * Copies Health Connect into the engine: measurements as passive rows, events as drafts.
  * Each signal is read on its own, so one refusal or failure never stops the others.
+ *
+ * Ranks overlapping passive writes by [priority] package order. Draft event signals
+ * (`SLEEP`, `EXERCISE`, `SEXUAL_ACTIVITY`) are NEVER deduplicated so sleep sources stay side
+ * by side (ADR-009). Half-open overlap handles partial step intervals when daily aggregates
+ * are unavailable; point readings collide at the same instant.
  */
-/**
- * Deduplicates overlapping passive aggregate records by [priority] package order.
- * Draft event signals (`SLEEP`, `EXERCISE`, `SEXUAL_ACTIVITY`) are NEVER deduplicated
- * so sleep sources stay side by side (ADR-009).
- */
-fun applySourcePriority(
+internal fun reconcilePassiveWrites(
     signal: Signal,
     records: List<HcRecord>,
     priority: List<String>,
-): List<HcRecord> {
-    if (signal.draft || priority.isEmpty() || records.size <= 1) return records
+    zone: ZoneId,
+): List<Pair<HcRecord, PassiveWrite>> {
+    if (signal.draft) {
+        return records.flatMap { record -> passiveWrites(signal, record, zone).map { record to it } }
+    }
     fun rank(origin: String?): Int {
         if (origin == null) return priority.size + 1
         val idx = priority.indexOf(origin)
         return if (idx >= 0) idx else priority.size
     }
-    fun windowKey(r: HcRecord): Pair<Long, Long>? = when (r) {
-        is HcRecord.Steps -> r.start.epochSecond to r.end.epochSecond
-        is HcRecord.Hrv -> r.at.epochSecond to r.at.epochSecond
-        is HcRecord.Spo2 -> r.at.epochSecond to r.at.epochSecond
-        else -> null
+    fun collides(a: Pair<Instant, Instant>, b: Pair<Instant, Instant>): Boolean {
+        val aPoint = !a.second.isAfter(a.first)
+        val bPoint = !b.second.isAfter(b.first)
+        return when {
+            aPoint && bPoint -> a.first == b.first
+            aPoint -> !a.first.isBefore(b.first) && a.first.isBefore(b.second)
+            bPoint -> !b.first.isBefore(a.first) && b.first.isBefore(a.second)
+            else -> a.first.isBefore(b.second) && b.first.isBefore(a.second)
+        }
     }
-    val ranked = records.sortedBy { rank(it.origin) }
-    val seen = mutableSetOf<Pair<Long, Long>>()
-    return ranked.filter { record ->
-        val key = windowKey(record) ?: return@filter true
-        seen.add(key)
+    val claimed = mutableListOf<Pair<Instant, Instant>>()
+    val out = mutableListOf<Pair<HcRecord, PassiveWrite>>()
+    for (record in records.sortedBy { rank(it.origin) }) {
+        for (write in passiveWrites(signal, record, zone)) {
+            val occurred = write.args["occurred"] as? JsonObject
+            val start = (occurred?.get("start") as? JsonPrimitive)?.content
+                ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            val end = (occurred?.get("end") as? JsonPrimitive)?.content
+                ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            if (start == null || end == null) {
+                out += record to write
+                continue
+            }
+            val window = start to end
+            if (claimed.none { collides(it, window) }) {
+                claimed += window
+                out += record to write
+            }
+        }
     }
+    return out
 }
 
 class HealthCollector(
@@ -168,6 +236,14 @@ class HealthCollector(
     suspend fun collect(): Map<Signal, String> = running.withLock {
         if (!syncEnabled()) return@withLock Signal.entries.associateWith { SignalStatus.NO_SOURCE }
         if (!source.available()) return@withLock Signal.entries.associateWith { SignalStatus.NO_SOURCE }
+        // Bind cached provenance and cursors to the active database instance (E3-1).
+        val activeDbId = ((engine.call("engine.info") as? EngineResult.Ok)?.result as? JsonObject)
+            ?.get("db_id")?.let { (it as? JsonPrimitive)?.content }
+        if (activeDbId != null && activeDbId != provenance.boundDatabaseId()) {
+            provenance.clearAll()
+            Signal.entries.forEach { tokens.set(it, null) }
+            provenance.setBoundDatabaseId(activeDbId)
+        }
         val granted = attempt { source.granted() }
             ?: return@withLock Signal.entries.associateWith { SignalStatus.ERROR }
         // A changed source priority re-reads everything so the new order is reconciled.
@@ -180,9 +256,11 @@ class HealthCollector(
             if (signal !in granted) {
                 // A later grant starts with a full read again.
                 tokens.set(signal, null)
+                provenance.setDirtyRange(signal, null)
                 SignalStatus.NO_PERMISSION
             } else if (!source.supported(signal)) {
                 tokens.set(signal, null)
+                provenance.setDirtyRange(signal, null)
                 SignalStatus.NO_SENSOR
             } else {
                 try {
@@ -208,64 +286,97 @@ class HealthCollector(
         null
     }
 
-    // A token is saved only after its records are stored; storing them twice changes nothing.
+    // A token advances only after its writes, retractions and reconciliation succeed, and any
+    // dirty interval is persisted before returning so an interruption retries cleanly (E3-1).
     private suspend fun sync(signal: Signal) {
+        val now = clock()
         var token = tokens.get(signal)
-        var touchedFrom: Instant? = null
-        var touchedTo: Instant? = null
+        var dirty = provenance.dirtyRange(signal)
+        var touchedFrom: Instant? = dirty?.first
+        var touchedTo: Instant? = dirty?.second
         fun touch(start: Instant, end: Instant) {
-            touchedFrom = touchedFrom?.let { minOf(it, start) } ?: start
-            touchedTo = touchedTo?.let { maxOf(it, end) } ?: end
+            val nextFrom = touchedFrom?.let { minOf(it, start) } ?: start
+            val nextTo = touchedTo?.let { maxOf(it, end) } ?: end
+            touchedFrom = nextFrom
+            touchedTo = nextTo
+            dirty = nextFrom to nextTo
         }
         while (token != null) {
             val page = source.changes(signal, token)
             if (page.expired) break
+            val draftUpserts = mutableListOf<HcRecord>()
+            val deletions = mutableListOf<String>()
             for (change in page.changes) {
                 when (change) {
                     is HcChange.Upsert -> {
                         val record = change.record
                         if (signal.draft) {
-                            upsertDraft(signal, record)
+                            draftUpserts += record
                         } else {
+                            val old = provenance.records(signal).firstOrNull { it.id == record.id }
+                            if (old != null) touch(old.start, old.end)
                             val (start, end) = record.span()
                             touch(start, end)
                         }
                     }
                     is HcChange.Delete -> {
-                        val old = provenance.records(signal).firstOrNull { it.id == change.id }
-                        provenance.remove(signal, change.id)
-                        retract(externalRef(signal, change.id), emptyList())
-                        if (old != null) touch(old.start, old.end)
+                        deletions += change.id
+                        if (!signal.draft) {
+                            val old = provenance.records(signal).firstOrNull { it.id == change.id }
+                            if (signal == Signal.STEPS || old == null) {
+                                // Raw STEPS deletes don't match "day:$day" provenance keys; an
+                                // unknown id may also have shadowed another origin.
+                                touch(now.minus(FIRST_READ), now)
+                            } else {
+                                touch(old.start, old.end)
+                            }
+                        }
                     }
                 }
             }
-            tokens.set(signal, page.nextToken)
+            if (!signal.draft && dirty != null) {
+                provenance.setDirtyRange(signal, dirty)
+            }
+            if (draftUpserts.isNotEmpty()) {
+                discover(draftUpserts)
+                draftUpserts.forEach { upsertDraft(signal, it) }
+            }
+            for (id in deletions) {
+                retract(externalRef(signal, id), emptyList())
+                provenance.remove(signal, id)
+            }
             if (!page.hasMore) {
                 if (touchedFrom != null && touchedTo != null && !signal.draft) {
-                    val now = clock()
                     if (signal == Signal.STEPS) {
                         // Steps totals come from daily aggregates; recompute the loaded window.
-                        reconcile(signal, now.minus(FIRST_READ), now, now)
+                        reconcile(signal, minOf(touchedFrom!!, now.minus(FIRST_READ)), maxOf(touchedTo!!, now), now)
                     } else {
                         reconcile(signal, touchedFrom!!, touchedTo!!, now)
                     }
+                    provenance.setDirtyRange(signal, null)
                 }
+                tokens.set(signal, page.nextToken)
+                provenance.setLastSyncedAt(signal, now)
                 return
             }
+            tokens.set(signal, page.nextToken)
             token = page.nextToken
         }
         // First run, or the token expired. The new token is taken before reading, so nothing slips between.
         val next = source.changesToken(signal)
-        val now = clock()
         val from = now.minus(FIRST_READ)
         val read = source.read(signal, from, now)
         discover(read)
         if (signal.draft) {
             read.forEach { upsertDraft(signal, it) }
         } else {
-            writeReconciled(signal, read, from, now, now)
+            val fullFrom = touchedFrom?.let { minOf(it, from) } ?: from
+            val fullTo = touchedTo?.let { maxOf(it, now) } ?: now
+            writeReconciled(signal, read, fullFrom, fullTo, now)
+            provenance.setDirtyRange(signal, null)
         }
         tokens.set(signal, next)
+        provenance.setLastSyncedAt(signal, now)
     }
 
     private fun discover(records: List<HcRecord>) {
@@ -314,31 +425,6 @@ class HealthCollector(
         }
     }
 
-    /** Rank records by origin priority, then drop only writes colliding on the same window. */
-    private fun reconcileWrites(
-        signal: Signal,
-        records: List<HcRecord>,
-        priority: List<String>,
-        zone: ZoneId,
-    ): List<Pair<HcRecord, PassiveWrite>> {
-        fun rank(origin: String?): Int {
-            if (origin == null) return priority.size + 1
-            val idx = priority.indexOf(origin)
-            return if (idx >= 0) idx else priority.size
-        }
-        val seen = mutableSetOf<Pair<String, String>>()
-        val out = mutableListOf<Pair<HcRecord, PassiveWrite>>()
-        for (record in records.sortedBy { rank(it.origin) }) {
-            for (write in passiveWrites(signal, record, zone)) {
-                val occurred = write.args["occurred"] as? JsonObject
-                val key = (occurred?.get("start") as? JsonPrimitive)?.content.orEmpty() to
-                    (occurred?.get("end") as? JsonPrimitive)?.content.orEmpty()
-                if (seen.add(key)) out += record to write
-            }
-        }
-        return out
-    }
-
     private suspend fun writeReconciled(
         signal: Signal,
         records: List<HcRecord>,
@@ -347,7 +433,7 @@ class HealthCollector(
         now: Instant,
     ) {
         if (signal == Signal.STEPS && writeStepAggregates(signal, records, from, to, now)) return
-        writeChosen(signal, reconcileWrites(signal, records, sourcePriority(), zone()), from, to)
+        writeChosen(signal, reconcilePassiveWrites(signal, records, sourcePriority(), zone()), from, to)
     }
 
     /**
@@ -364,12 +450,22 @@ class HealthCollector(
         val zone = zone()
         val origins = records.mapNotNull { it.origin }.toSet()
         val origin = sourcePriority().firstOrNull { it in origins } ?: origins.minOrNull()
-        val totals = runCatching { source.dailyStepTotals(origin, from, to, zone) }
-            .getOrDefault(emptyMap())
+        val totals = if (origin == null) {
+            emptyMap()
+        } else {
+            runCatching { source.dailyStepTotals(origin, from, to, zone) }
+                .getOrDefault(emptyMap())
+        }
         if (totals.isEmpty()) return false
         val activeDays = records
-            .filter { origin == null || it.origin == origin }
-            .map { it.span().first.atZone(zone).toLocalDate() }
+            .filter { it.origin == origin }
+            .flatMap { record ->
+                val (recStart, recEnd) = record.span()
+                val firstDay = recStart.atZone(zone).toLocalDate()
+                val effectiveEnd = if (recEnd.isAfter(recStart)) recEnd.minusNanos(1) else recStart
+                val lastDay = effectiveEnd.atZone(zone).toLocalDate()
+                generateSequence(firstDay) { day -> if (day.isBefore(lastDay)) day.plusDays(1) else null }.toList()
+            }
             .toSet()
         val chosen = totals.filterKeys { it in activeDays }
         val chosenIds = chosen.keys.map { "day:$it" }.toSet()
@@ -382,8 +478,9 @@ class HealthCollector(
         for ((day, total) in chosen) {
             val id = "day:$day"
             val ref = externalRef(signal, id)
-            val start = day.atStartOfDay(zone).toInstant()
-            val end = day.plusDays(1).atStartOfDay(zone).toInstant()
+            val start = maxOf(day.atStartOfDay(zone).toInstant(), from)
+            val end = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), to)
+            if (!end.isAfter(start)) continue
             val args = buildJsonObject {
                 put("kind", signal.kind)
                 put("payload", buildJsonObject { put("count", total) })
@@ -398,7 +495,7 @@ class HealthCollector(
                 put("external_ref", ref)
                 put("modified_at", now.toString())
                 put("source", "passive")
-                origin?.let { put("origin", it) }
+                put("origin", origin)
             }
             val answer = engine.call("store.record_passive", args)
             if (answer is EngineResult.Err && answer.code !in BAD_RECORD) error(answer.message)
@@ -426,4 +523,3 @@ class HealthCollector(
         if (answer is EngineResult.Err) error(answer.message)
     }
 }
-

@@ -211,7 +211,7 @@ class HealthCollectorTest {
 
         assertEquals("no_permission", statuses[Signal.SPO2])
         assertEquals("ok", statuses[Signal.STEPS])
-        assertEquals(listOf("store.record_passive"), engine.calls.map { it.first })
+        assertEquals(listOf("store.record_passive"), engine.calls.map { it.first }.filterNot { it == "engine.info" })
     }
 
     private class FakeSource(
@@ -254,6 +254,7 @@ class HealthCollectorTest {
 
     private fun engine() = EngineFake(
         mapOf(
+            "engine.info" to EngineFake.INFO,
             "store.record_passive" to Fixtures.ok("""{"status":"added","entry_id":"a1","version":1}"""),
             "store.retract_external" to Fixtures.ok("""{"retracted":1}"""),
         ),
@@ -282,23 +283,35 @@ class HealthCollectorTest {
         assertEquals("error", statuses[Signal.SLEEP])
         assertEquals("ok", statuses[Signal.STEPS])
         assertEquals("no_permission", statuses[Signal.HRV])
-        assertEquals(listOf("store.record_passive"), engine.calls.map { it.first })
+        assertEquals(listOf("store.record_passive"), engine.calls.map { it.first }.filterNot { it == "engine.info" })
         assertEquals(mapOf(Signal.STEPS to "t1"), tokens.map)
     }
 
     @Test
     fun aLaterRunFollowsTheTokenAndRetractsDeletions() = runTest {
-        val source = FakeSource(page = ChangesPage(listOf(HcChange.Delete("r9")), "t2", false, false))
-        val engine = engine()
-        val tokens = MapTokens().apply { set(Signal.STEPS, "t1") }
-
-        collector(source, engine, tokens).collect()
-
-        assertEquals(emptyList<Signal>(), source.reads)
-        val (op, args) = engine.calls.single()
+        // Raw STEPS deletes reconcile daily aggregates via a read; draft deletes need no read.
+        val stepsSource = FakeSource(page = ChangesPage(listOf(HcChange.Delete("r9")), "t2", false, false))
+        val stepsEngine = engine()
+        val stepsTokens = MapTokens().apply { set(Signal.STEPS, "t1") }
+        collector(stepsSource, stepsEngine, stepsTokens).collect()
+        assertEquals(listOf(Signal.STEPS), stepsSource.reads)
+        val (op, args) = stepsEngine.calls.filterNot { it.first == "engine.info" }.single()
         assertEquals("store.retract_external", op)
         assertEquals(JsonPrimitive("hc:steps:r9"), args["external_ref"])
-        assertEquals("t2", tokens.get(Signal.STEPS))
+        assertEquals("t2", stepsTokens.get(Signal.STEPS))
+
+        val sleepSource = FakeSource(
+            granted = setOf(Signal.SLEEP),
+            page = ChangesPage(listOf(HcChange.Delete("sl9")), "t2", false, false),
+        )
+        val sleepEngine = engine()
+        val sleepTokens = MapTokens().apply { set(Signal.SLEEP, "t1") }
+        collector(sleepSource, sleepEngine, sleepTokens).collect()
+        assertEquals(emptyList<Signal>(), sleepSource.reads)
+        val (sleepOp, sleepArgs) = sleepEngine.calls.filterNot { it.first == "engine.info" }.single()
+        assertEquals("store.retract_external", sleepOp)
+        assertEquals(JsonPrimitive("hc:sleep:sl9"), sleepArgs["external_ref"])
+        assertEquals("t2", sleepTokens.get(Signal.SLEEP))
     }
 
     @Test
@@ -480,5 +493,129 @@ class HealthCollectorTest {
         assertEquals("t1", tokens.get(Signal.HRV))
         val writes = engine.calls.filter { it.first == "store.record_passive" }
         assertEquals(1, writes.size)
+    }
+
+    @Test
+    fun rawStepsDeleteReconcilesDailyAggregateAndFailedReconcileKeepsDirtyRange() = runTest {
+        val day = java.time.LocalDate.of(2026, 1, 2)
+        val prevDay = java.time.LocalDate.of(2026, 1, 1)
+        val midnightSpan = HcRecord.Steps(
+            "s1",
+            modified,
+            Instant.parse("2026-01-01T23:30:00Z"),
+            Instant.parse("2026-01-02T00:30:00Z"),
+            400,
+            origin = "com.watch",
+        )
+        val source = FakeSource(
+            granted = setOf(Signal.STEPS),
+            bySignal = mapOf(Signal.STEPS to listOf(midnightSpan)),
+            stepTotals = mapOf(prevDay to 100L, day to 300L),
+        )
+        val engine = engine()
+        val tokens = MapTokens()
+        val prov = MemoryProvenanceStore()
+        collector(source, engine, tokens, { listOf("com.watch") }, prov).collect()
+        val initialWrites = engine.calls.filter { it.first == "store.record_passive" }
+            .associate {
+                (it.second["external_ref"] as JsonPrimitive).content to
+                    ((it.second["occurred"] as JsonObject)["end"] as JsonPrimitive).content
+            }
+        // Midnight-spanning record covers both days; partial current day capped at clock() = end (08:00Z).
+        assertEquals(setOf("hc:steps:day:$prevDay", "hc:steps:day:$day"), initialWrites.keys)
+        assertEquals(end.toString(), initialWrites["hc:steps:day:$day"])
+
+        // Delete raw record id 's1' (not in provenance under "day:*"): must reconcile and retract!
+        engine.calls.clear()
+        source.bySignal = emptyMap()
+        source.stepTotals = emptyMap()
+        source.page = ChangesPage(listOf(HcChange.Delete("s1")), "t2", hasMore = false, expired = false)
+        // First fail reconcile read -> token must NOT advance and dirtyRange stays persisted.
+        source.failing = Signal.STEPS
+        val failed = collector(source, engine, tokens, { listOf("com.watch") }, prov).collect()
+        assertEquals("error", failed[Signal.STEPS])
+        assertEquals("t1", tokens.get(Signal.STEPS))
+        assertTrue(prov.dirtyRange(Signal.STEPS) != null)
+
+        // Retry succeeds -> retracts both day rows, clears dirtyRange, advances token to t2.
+        source.failing = null
+        val ok = collector(source, engine, tokens, { listOf("com.watch") }, prov).collect()
+        assertEquals("ok", ok[Signal.STEPS])
+        assertEquals("t2", tokens.get(Signal.STEPS))
+        assertNull(prov.dirtyRange(Signal.STEPS))
+        val retracted = engine.calls.filter { it.first == "store.retract_external" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+        assertTrue("hc:steps:day:$prevDay" in retracted && "hc:steps:day:$day" in retracted)
+    }
+
+    @Test
+    fun draftUpsertDiscoversOriginsAndDbIdChangeClearsCachedState() = runTest {
+        val discovered = mutableSetOf<String>()
+        val sleep = HcRecord.Sleep("sl1", modified, start, end, origin = "com.watch.sleep")
+        val source = FakeSource(
+            granted = setOf(Signal.SLEEP),
+            page = ChangesPage(listOf(HcChange.Upsert(sleep)), "t2", hasMore = false, expired = false),
+        )
+        val tokens = MapTokens().apply { set(Signal.SLEEP, "t1") }
+        val prov = MemoryProvenanceStore().apply {
+            setBoundDatabaseId("db-old")
+            put(RecordProvenance("old-rec", Signal.SLEEP, "com.old", start, end))
+        }
+        val engine = EngineFake(
+            mapOf(
+                "engine.info" to Fixtures.ok("""{"db_id":"db-old"}"""),
+                "store.record_passive" to Fixtures.ok("""{"status":"added","entry_id":"a1","version":1}"""),
+                "store.retract_external" to Fixtures.ok("""{"retracted":0}"""),
+            ),
+        )
+        HealthCollector(
+            source, engine, tokens, { zone }, { end },
+            onOriginsDiscovered = { discovered += it },
+            provenance = prov,
+        ).collect()
+        assertEquals(setOf("com.watch.sleep"), discovered)
+        assertEquals("t2", tokens.get(Signal.SLEEP))
+
+        // Restoring a backup changes db_id: cached provenance & tokens clear and full read runs.
+        val restoredEngine = EngineFake(
+            mapOf(
+                "engine.info" to Fixtures.ok("""{"db_id":"db-new"}"""),
+                "store.record_passive" to Fixtures.ok("""{"status":"added","entry_id":"a1","version":1}"""),
+                "store.retract_external" to Fixtures.ok("""{"retracted":0}"""),
+            ),
+        )
+        HealthCollector(
+            source, restoredEngine, tokens, { zone }, { end }, provenance = prov,
+        ).collect()
+        assertEquals("db-new", prov.boundDatabaseId())
+        assertEquals(listOf(Signal.SLEEP), source.reads)
+        assertEquals("t1", tokens.get(Signal.SLEEP))
+    }
+
+    @Test
+    fun movingAPassiveRecordReconcilesItsOldWindow() = runTest {
+        val later = start.plusSeconds(7200)
+        val watchOld = HcRecord.Hrv("w1", modified, start, 50.0, origin = "com.watch")
+        val phone = HcRecord.Hrv("p1", modified, start, 60.0, origin = "com.phone")
+        val watchMoved = HcRecord.Hrv("w1", modified.plusSeconds(60), later, 52.0, origin = "com.watch")
+        val source = FakeSource(
+            granted = setOf(Signal.HRV),
+            bySignal = mapOf(Signal.HRV to listOf(watchOld, phone)),
+        )
+        val engine = engine()
+        val tokens = MapTokens()
+        val prov = MemoryProvenanceStore()
+        collector(source, engine, tokens, { listOf("com.watch", "com.phone") }, prov).collect()
+        engine.calls.clear()
+
+        source.bySignal = mapOf(Signal.HRV to listOf(watchMoved, phone))
+        source.page = ChangesPage(listOf(HcChange.Upsert(watchMoved)), "t2", hasMore = false, expired = false)
+        collector(source, engine, tokens, { listOf("com.watch", "com.phone") }, prov).collect()
+
+        val writtenRefs = engine.calls.filter { it.first == "store.record_passive" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+            .toSet()
+        // Both moved watch record and newly unshadowed phone record at old window are written.
+        assertEquals(setOf("hc:hrv:w1", "hc:hrv:p1"), writtenRefs)
     }
 }

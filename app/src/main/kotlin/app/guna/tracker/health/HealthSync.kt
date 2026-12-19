@@ -2,6 +2,14 @@ package app.guna.tracker.health
 
 import android.content.Context
 import java.time.Instant
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** The changes tokens, in app preferences. */
 class PreferenceTokenStore(context: Context) : TokenStore {
@@ -15,14 +23,31 @@ class PreferenceTokenStore(context: Context) : TokenStore {
 }
 
 /**
- * Minimal local provenance and the last applied source priority, in private app storage.
- * Holds only record ids, package names and time intervals: no health values.
+ * Minimal local provenance, durable dirty reconciliation ranges, last sync times, database
+ * binding id, and the last applied source priority in private app storage.
+ * Encoded as JSON so record ids containing `|` or newlines round-trip cleanly (E3-1).
+ * Holds only record ids, package names, and timestamps: no health values.
  */
 class PreferenceProvenanceStore(context: Context) : ProvenanceStore {
     private val preferences = context.getSharedPreferences("health_provenance", Context.MODE_PRIVATE)
 
     override fun records(signal: Signal): List<RecordProvenance> {
         val raw = preferences.getString(key(signal), null) ?: return emptyList()
+        if (raw.trimStart().startsWith("[")) {
+            val array = runCatching { Json.parseToJsonElement(raw) as? JsonArray }.getOrNull()
+                ?: return emptyList()
+            return array.mapNotNull { item ->
+                val obj = item as? JsonObject ?: return@mapNotNull null
+                val id = (obj["id"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+                val origin = (obj["origin"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+                val startText = (obj["start"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+                val endText = (obj["end"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+                val start = runCatching { Instant.parse(startText) }.getOrNull() ?: return@mapNotNull null
+                val end = runCatching { Instant.parse(endText) }.getOrNull() ?: return@mapNotNull null
+                RecordProvenance(id, signal, origin, start, end)
+            }
+        }
+        // Legacy pipe-delimited format fallback for existing installs; next write emits JSON.
         return raw.lineSequence().mapNotNull { line ->
             val parts = line.split('|', limit = 5)
             if (parts.size != 5) return@mapNotNull null
@@ -41,23 +66,94 @@ class PreferenceProvenanceStore(context: Context) : ProvenanceStore {
         write(signal, records(signal).filterNot { it.id == id })
     }
 
-    override fun lastPriority(): List<String> =
-        preferences.getString(PRIORITY_KEY, null).orEmpty().lines().filter { it.isNotBlank() }
+    override fun replaceSignal(signal: Signal, records: List<RecordProvenance>) {
+        write(signal, records)
+    }
+
+    override fun dirtyRange(signal: Signal): Pair<Instant, Instant>? {
+        val raw = preferences.getString(dirtyKey(signal), null) ?: return null
+        val obj = runCatching { Json.parseToJsonElement(raw) as? JsonObject }.getOrNull() ?: return null
+        val from = (obj["from"] as? JsonPrimitive)?.content?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: return null
+        val to = (obj["to"] as? JsonPrimitive)?.content?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: return null
+        return from to to
+    }
+
+    override fun setDirtyRange(signal: Signal, range: Pair<Instant, Instant>?) {
+        val editor = preferences.edit()
+        if (range == null) {
+            editor.remove(dirtyKey(signal))
+        } else {
+            val encoded = buildJsonObject {
+                put("from", range.first.toString())
+                put("to", range.second.toString())
+            }.toString()
+            editor.putString(dirtyKey(signal), encoded)
+        }
+        editor.apply()
+    }
+
+    override fun lastSyncedAt(signal: Signal): Instant? =
+        preferences.getString(syncKey(signal), null)?.let { runCatching { Instant.parse(it) }.getOrNull() }
+
+    override fun setLastSyncedAt(signal: Signal, at: Instant?) {
+        val editor = preferences.edit()
+        if (at == null) editor.remove(syncKey(signal)) else editor.putString(syncKey(signal), at.toString())
+        editor.apply()
+    }
+
+    override fun boundDatabaseId(): String? = preferences.getString(DB_ID_KEY, null)
+
+    override fun setBoundDatabaseId(id: String?) {
+        val editor = preferences.edit()
+        if (id == null) editor.remove(DB_ID_KEY) else editor.putString(DB_ID_KEY, id)
+        editor.apply()
+    }
+
+    override fun lastPriority(): List<String> {
+        val raw = preferences.getString(PRIORITY_KEY, null) ?: return emptyList()
+        if (raw.trimStart().startsWith("[")) {
+            val array = runCatching { Json.parseToJsonElement(raw) as? JsonArray }.getOrNull()
+                ?: return emptyList()
+            return array.mapNotNull { (it as? JsonPrimitive)?.content }.filter { it.isNotBlank() }
+        }
+        return raw.lines().filter { it.isNotBlank() }
+    }
 
     override fun setLastPriority(priority: List<String>) {
-        preferences.edit().putString(PRIORITY_KEY, priority.joinToString("\n")).apply()
+        val encoded = buildJsonArray {
+            priority.forEach { add(JsonPrimitive(it)) }
+        }.toString()
+        preferences.edit().putString(PRIORITY_KEY, encoded).apply()
+    }
+
+    override fun clearAll() {
+        preferences.edit().clear().apply()
     }
 
     private fun key(signal: Signal) = "prov:${signal.kind}"
+    private fun dirtyKey(signal: Signal) = "dirty:${signal.kind}"
+    private fun syncKey(signal: Signal) = "synced:${signal.kind}"
 
     private fun write(signal: Signal, records: List<RecordProvenance>) {
-        val text = records.joinToString("\n") { r ->
-            "${signal.kind}|${r.id}|${r.origin.orEmpty()}|${r.start}|${r.end}"
-        }
-        preferences.edit().putString(key(signal), text).apply()
+        val encoded = buildJsonArray {
+            for (r in records) {
+                add(
+                    buildJsonObject {
+                        put("id", r.id)
+                        r.origin?.let { put("origin", it) }
+                        put("start", r.start.toString())
+                        put("end", r.end.toString())
+                    },
+                )
+            }
+        }.toString()
+        preferences.edit().putString(key(signal), encoded).apply()
     }
 
     private companion object {
         const val PRIORITY_KEY = "last_priority"
+        const val DB_ID_KEY = "bound_db_id"
     }
 }

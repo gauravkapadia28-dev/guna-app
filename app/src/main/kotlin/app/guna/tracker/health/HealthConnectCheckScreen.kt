@@ -32,7 +32,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Debug screen "Health Connect check": status, allow access, read the last 7 days. */
 @Composable
@@ -84,11 +86,15 @@ fun HealthConnectCheckScreen() {
     }
 }
 
-/** Adds how many matching rows are already stored locally; never prints any values. */
+/** Adds how many matching rows (including drafts) are stored locally and last collector sync time. */
 private suspend fun withStoredCounts(app: GunaApp, report: ProbeReport): ProbeReport {
     if (app.startup.await() !is StartupState.Ready) return report
-    val from = report.readAt.minus(Duration.ofDays(report.windowDays)).toString()
+    val provenance = PreferenceProvenanceStore(app)
+    val windowStart = report.readAt.minus(Duration.ofDays(report.windowDays))
+    val from = windowStart.toString()
     val to = report.readAt.toString()
+    val allDrafts = ((app.engine.call("store.drafts") as? EngineResult.Ok)?.result as? JsonObject)
+        ?.get("entries") as? JsonArray
     val signals = report.signals.map { probe ->
         val args = buildJsonObject {
             put("kind", probe.signal.kind)
@@ -97,7 +103,27 @@ private suspend fun withStoredCounts(app: GunaApp, report: ProbeReport): ProbeRe
         }
         val answer = app.engine.call("store.current", args) as? EngineResult.Ok
         val entries = ((answer?.result as? JsonObject)?.get("entries") as? JsonArray)?.size
-        probe.copy(persisted = entries)
+        val draftsCount = if (probe.signal.draft && allDrafts != null) {
+            allDrafts.count { raw ->
+                val obj = raw as? JsonObject ?: return@count false
+                val kind = (obj["kind"] as? JsonPrimitive)?.content
+                val occurred = obj["occurred"] as? JsonObject
+                val start = (occurred?.get("start") as? JsonPrimitive)?.content
+                    ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                val end = (occurred?.get("end") as? JsonPrimitive)?.content
+                    ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                kind == probe.signal.kind &&
+                    start != null && end != null &&
+                    !end.isBefore(windowStart) && !start.isAfter(report.readAt)
+            }
+        } else {
+            null
+        }
+        probe.copy(
+            persisted = entries,
+            persistedDrafts = draftsCount,
+            lastSyncedAt = provenance.lastSyncedAt(probe.signal),
+        )
     }
     return report.copy(signals = signals)
 }

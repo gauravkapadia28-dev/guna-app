@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.serialization.json.JsonObject
 import app.guna.tracker.entry.DraftRow
 import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.EXERCISE_EFFORTS
@@ -73,8 +74,16 @@ private fun Draft(row: DraftRow, model: DraftsViewModel, edit: (String, String) 
         Column(Modifier.padding(12.dp)) {
             Text(row.label, style = MaterialTheme.typography.titleMedium)
             Text(describeOccurred(entry.occurred))
-            describePayload(entry.payload).forEach { Text(it) }
+            val displayedPayload = if (asksEffort) JsonObject(entry.payload - "intensity") else entry.payload
+            describePayload(displayedPayload).forEach { Text(it) }
             if (asksEffort) {
+                if (entry.payload.containsKey("intensity")) {
+                    Text(
+                        "Effort: not confirmed yet (placeholder from an older import is ignored).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text("Effort for this session (asked once)", style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EXERCISE_EFFORTS.forEach { (value, label) ->

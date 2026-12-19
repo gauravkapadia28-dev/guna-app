@@ -221,9 +221,9 @@ def _legacy_db(path: Path) -> None:
 def test_v10_upgrades_intact_and_flags_only_legacy_moderate_drafts(tmp_path):
     path = tmp_path / "old.db"
     _legacy_db(path)
-    assert SCHEMA_VERSION == 11
+    assert SCHEMA_VERSION == 12
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
-        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 11
+        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 12
         # Every old row survives unchanged; provenance starts unknown (never invented).
         total = store.connection.execute("SELECT COUNT(*) FROM entry_versions").fetchone()[0]
         assert total == 16
@@ -385,7 +385,7 @@ def test_backup_restore_migrates_v10_and_preserves_provenance(tmp_path):
 
     with Store(str(tmp_path / "live.db"), clock=lambda: START + timedelta(days=1)) as store:
         result = backup.restore(store, str(snap))
-        assert result["schema_version"] == 11 and result["from_schema_version"] == 10
+        assert result["schema_version"] == 12 and result["from_schema_version"] == 10
         assert store.history("legacy-ex")[-1].draft_incomplete is True
         assert store.history("confirmed-ex")[-1].payload["intensity"] == "moderate"
         _, entry = store.record_passive(
@@ -400,9 +400,9 @@ def test_backup_restore_migrates_v10_and_preserves_provenance(tmp_path):
         )
         assert entry.source_origin == "com.example.watch"
         again = tmp_path / "again.gunabak"
-        assert backup.snapshot(str(again), store=store)["schema_version"] == 11
+        assert backup.snapshot(str(again), store=store)["schema_version"] == 12
         inspected = backup.inspect(str(again))
-        assert inspected["schema_version"] == 11 and inspected["versions"] == 17
+        assert inspected["schema_version"] == 12 and inspected["versions"] == 17
 
 
 def test_interrupted_migration_rolls_back_and_prior_clients_fail_closed(tmp_path):
@@ -434,7 +434,7 @@ def test_interrupted_migration_rolls_back_and_prior_clients_fail_closed(tmp_path
                 migrate(conn)
         finally:
             schema.SCHEMA_VERSION = original
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 11
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 12
         assert conn.execute("SELECT COUNT(*) FROM entry_versions").fetchone()[0] == 1
     finally:
         conn.close()
@@ -443,7 +443,7 @@ def test_interrupted_migration_rolls_back_and_prior_clients_fail_closed(tmp_path
     with Store(str(future)) as store:
         store.record("note", {"text": "future"}, START, "exact", "manual", "UTC")
     conn = sqlite3.connect(future)
-    conn.execute("PRAGMA user_version = 12")
+    conn.execute("PRAGMA user_version = 13")
     conn.commit()
     conn.close()
     with Store(str(tmp_path / "target.db")) as store:

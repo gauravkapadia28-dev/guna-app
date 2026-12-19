@@ -7,7 +7,7 @@ import pytest
 
 from guna_engine import backup
 from guna_engine.store import SCHEMA_VERSION, ComparisonUnitIn, NotFoundError, Store
-from guna_engine.store.schema import MIGRATIONS
+from guna_engine.store.schema import LOCAL_ONLY_TABLES, MIGRATIONS
 
 T0 = datetime(2030, 1, 1, tzinfo=UTC)
 DAY = timedelta(days=1)
@@ -71,7 +71,7 @@ def fill(store):
 
 
 def test_a_fresh_database_is_at_the_current_version(store):
-    assert SCHEMA_VERSION == 11
+    assert SCHEMA_VERSION == 12
     assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert set(store.dump_tables()) >= set(NEW_TABLES)
 
@@ -122,9 +122,9 @@ def test_restore_marks_only_scores_of_other_engines_stale(store, tmp_path):
     forecast_id = fill(store)
     copy = str(tmp_path / "copy.db")
     backup.snapshot(copy, store)
-    before = store.dump_tables()
+    before = store.dump_tables(exclude=LOCAL_ONLY_TABLES)
     assert backup.restore(store, copy)["stale"] == 1
-    after = store.dump_tables()
+    after = store.dump_tables(exclude=LOCAL_ONLY_TABLES)
     assert store.latest_score(forecast_id).stale
     before["forecast_scores"][0]["stale"] = 1
     assert after == before

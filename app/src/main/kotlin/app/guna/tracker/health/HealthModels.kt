@@ -68,9 +68,21 @@ data class SleepStageSummary(
     val unknownMinutes: Long,
 )
 
+private fun stagePrecedence(stage: SleepStage): Int = when (stage) {
+    SleepStage.AWAKE -> 5
+    SleepStage.REM -> 4
+    SleepStage.DEEP -> 3
+    SleepStage.LIGHT -> 2
+    SleepStage.SLEEPING -> 1
+    SleepStage.UNKNOWN -> 0
+}
+
 /**
  * Totals from valid stage boundaries inside [start, end]. Stages with no end or an end not
- * after their start are ignored (unknown, never zero); overlaps count once.
+ * after their start are ignored (unknown, never zero). Uses an exact boundary sweep-line so
+ * nested stages (e.g. AWAKE inside LIGHT) are counted instead of dropped, overlaps count once
+ * (highest precedence: AWAKE over asleep over UNKNOWN), and sub-minute spans accumulate before
+ * rounding down to whole minutes (E3-2).
  */
 fun sleepStageSummary(stages: List<HcStage>, start: Instant, end: Instant): SleepStageSummary {
     if (!end.isAfter(start)) {
@@ -83,29 +95,44 @@ fun sleepStageSummary(stages: List<HcStage>, start: Instant, end: Instant): Slee
         val from = maxOf(stage.start, start)
         val to = minOf(stageEnd, end)
         if (!to.isAfter(from)) null else Span(from, to, stage.stage)
-    }.sortedBy { it.from }
-    var cursor = start
-    val totals = mutableMapOf<SleepStage, Long>()
-    var covered = 0L
-    for (span in spans) {
-        val from = maxOf(span.from, cursor)
-        val to = span.to
-        if (!to.isAfter(from)) continue
-        val minutes = java.time.Duration.between(from, to).toMinutes()
-        totals[span.stage] = (totals[span.stage] ?: 0L) + minutes
-        covered += minutes
-        cursor = to
     }
-    val total = java.time.Duration.between(start, end).toMinutes()
+    if (spans.isEmpty()) {
+        val totalMin = java.time.Duration.between(start, end).toMinutes()
+        return SleepStageSummary(0, totalMin, 0, 0, 0, 0, 0, 0)
+    }
+    val boundaries = sortedSetOf<Instant>().apply {
+        add(start)
+        add(end)
+        spans.forEach {
+            add(it.from)
+            add(it.to)
+        }
+    }.toList()
+    val totals = mutableMapOf<SleepStage, java.time.Duration>()
+    var covered = java.time.Duration.ZERO
+    for (i in 0 until boundaries.lastIndex) {
+        val segFrom = boundaries[i]
+        val segTo = boundaries[i + 1]
+        if (!segTo.isAfter(segFrom)) continue
+        val winning = spans
+            .filter { !it.from.isAfter(segFrom) && !it.to.isBefore(segTo) }
+            .maxByOrNull { stagePrecedence(it.stage) }
+            ?: continue
+        val duration = java.time.Duration.between(segFrom, segTo)
+        totals[winning.stage] = (totals[winning.stage] ?: java.time.Duration.ZERO).plus(duration)
+        covered = covered.plus(duration)
+    }
+    val total = java.time.Duration.between(start, end)
+    val gap = total.minus(covered).let { if (it.isNegative) java.time.Duration.ZERO else it }
     return SleepStageSummary(
-        coveredMinutes = covered,
-        gapMinutes = (total - covered).coerceAtLeast(0),
-        awakeMinutes = totals[SleepStage.AWAKE] ?: 0,
-        lightMinutes = totals[SleepStage.LIGHT] ?: 0,
-        deepMinutes = totals[SleepStage.DEEP] ?: 0,
-        remMinutes = totals[SleepStage.REM] ?: 0,
-        otherSleepMinutes = totals[SleepStage.SLEEPING] ?: 0,
-        unknownMinutes = totals[SleepStage.UNKNOWN] ?: 0,
+        coveredMinutes = covered.toMinutes(),
+        gapMinutes = gap.toMinutes(),
+        awakeMinutes = (totals[SleepStage.AWAKE] ?: java.time.Duration.ZERO).toMinutes(),
+        lightMinutes = (totals[SleepStage.LIGHT] ?: java.time.Duration.ZERO).toMinutes(),
+        deepMinutes = (totals[SleepStage.DEEP] ?: java.time.Duration.ZERO).toMinutes(),
+        remMinutes = (totals[SleepStage.REM] ?: java.time.Duration.ZERO).toMinutes(),
+        otherSleepMinutes = (totals[SleepStage.SLEEPING] ?: java.time.Duration.ZERO).toMinutes(),
+        unknownMinutes = (totals[SleepStage.UNKNOWN] ?: java.time.Duration.ZERO).toMinutes(),
     )
 }
 
@@ -226,9 +253,12 @@ fun wakeBouts(
         if (inside[i].awake == true) {
             var last = i
             while (last + 1 < inside.size && inside[last + 1].awake == true) last++
-            // Use the awake stage's own end boundary when present, else the next asleep start.
-            val boutEnd = inside[last].end?.takeIf { it.isAfter(inside[i].start) }
-                ?: inside[last + 1].start
+            // Cap by the next asleep stage start so an overlapping awake end never runs into sleep.
+            val nextStart = inside[last + 1].start
+            val boutEnd = inside[last].end
+                ?.takeIf { it.isAfter(inside[i].start) }
+                ?.let { minOf(it, nextStart) }
+                ?: nextStart
             bouts += inside[i].start to boutEnd
             i = last + 1
         } else {

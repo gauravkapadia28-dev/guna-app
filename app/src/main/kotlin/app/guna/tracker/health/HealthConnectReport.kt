@@ -31,15 +31,20 @@ enum class ProbeState(val words: String) {
     DISABLED("Health Connect unavailable"),
 }
 
-/** How long without a sample before a signal's data reads as stale in diagnostics. */
+/** How long without a sample before a daily signal's data reads as stale; null for intermittent events. */
 val PROBE_STALE_AFTER: Duration = Duration.ofHours(48)
+
+fun staleAfter(signal: Signal): Duration? = when (signal) {
+    Signal.EXERCISE, Signal.SEXUAL_ACTIVITY -> null
+    else -> PROBE_STALE_AFTER
+}
 
 /** What the engine actually uses a signal for, or that it is stored only. */
 fun signalUsage(signal: Signal): String = when (signal) {
     Signal.SLEEP, Signal.HEART_RATE -> "night heart rate and Pulse baselines"
     Signal.HRV, Signal.SKIN_TEMP, Signal.SPO2 -> "Pulse baselines"
-    Signal.EXERCISE -> "quality ledger input qualities"
-    Signal.STEPS -> "stored only (no calculation yet)"
+    Signal.EXERCISE -> "quality ledger, effect checks, and similar days"
+    Signal.STEPS -> "personal comparisons (step counts)"
     Signal.SEXUAL_ACTIVITY -> "stored only (manual context)"
 }
 
@@ -57,8 +62,10 @@ data class SignalProbe(
     val windowDays: Long = 0,
     val droppedInvalid: Int = 0,
     val lastRead: Instant? = null,
+    val lastSyncedAt: Instant? = null,
     val message: String? = null,
     val persisted: Int? = null,
+    val persistedDrafts: Int? = null,
     val usedBy: String = signalUsage(signal),
 )
 
@@ -139,7 +146,8 @@ fun summarizeProbe(
         )
     }
     val mostRecent = records.maxOf { mostRecentSample(it) }
-    val stale = mostRecent.isBefore(now.minus(PROBE_STALE_AFTER))
+    val threshold = staleAfter(signal)
+    val stale = threshold != null && mostRecent.isBefore(now.minus(threshold))
     return SignalProbe(
         signal = signal,
         state = if (stale) ProbeState.STALE else ProbeState.OK,
@@ -191,8 +199,16 @@ fun describeSignalProbe(probe: SignalProbe, zone: ZoneId): String {
         extra += "coverage ${probe.coverageDays}/${probe.windowDays} day(s)"
     }
     if (probe.droppedInvalid > 0) extra += "${probe.droppedInvalid} dropped/invalid"
-    probe.lastRead?.let { extra += "last read ${instantFormat.format(it.atZone(zone))}" }
-    probe.persisted?.let { extra += "persisted $it" }
+    probe.lastRead?.let { extra += "probe read ${instantFormat.format(it.atZone(zone))}" }
+    probe.lastSyncedAt?.let { extra += "last synced ${instantFormat.format(it.atZone(zone))}" }
+    if (probe.persisted != null || probe.persistedDrafts != null) {
+        val confirmed = probe.persisted ?: 0
+        extra += if (probe.signal.draft && probe.persistedDrafts != null) {
+            "persisted $confirmed confirmed, ${probe.persistedDrafts} draft"
+        } else {
+            "persisted $confirmed"
+        }
+    }
     extra += "used: ${probe.usedBy}"
     probe.message?.let { extra += it }
     return if (extra.isEmpty()) head else "$head\n  " + extra.joinToString("; ")
@@ -203,11 +219,11 @@ fun describeReport(report: ProbeReport, zone: ZoneId): String {
     val head = listOf(
         describeAvailability(report.availability),
         "Background read: " + when {
-            !report.backgroundSupported -> ProbeState.UNSUPPORTED.words
-            report.backgroundGranted -> "granted"
-            else -> "not granted"
-        } + " (records sync when the app opens)",
-        "Window: ${report.windowDays} day(s), read ${instantFormat.format(report.readAt.atZone(zone))}",
+            !report.backgroundSupported -> "${ProbeState.UNSUPPORTED.words} (records sync when the app opens)"
+            report.backgroundGranted -> "granted (records can also sync in the background)"
+            else -> "not granted (records sync when the app opens)"
+        },
+        "Window: ${report.windowDays} day(s), probe read ${instantFormat.format(report.readAt.atZone(zone))}",
     )
     return (head + report.signals.map { describeSignalProbe(it, zone) }).joinToString("\n")
 }

@@ -177,11 +177,13 @@ open class GunaApp : Application() {
         return "${info.longVersionCode}:${info.lastUpdateTime}"
     }
 
-    // A restored database is older than what the collectors have read: read again. Records
-    // already stored are recognised by their external_ref.
+    // A restored database is older than what the collectors have read: clear cached provenance
+    // and cursors so everything reconciles cleanly. Records already stored are recognised by
+    // their external_ref.
     private fun rereadSources() {
         val tokens = PreferenceTokenStore(this)
         Signal.entries.forEach { tokens.set(it, null) }
+        PreferenceProvenanceStore(this).clearAll()
         PreferenceWatermark(this).rewind()
     }
 

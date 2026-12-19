@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +38,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.guna.tracker.GunaApp
 import kotlinx.coroutines.launch
 
@@ -75,6 +79,16 @@ fun HealthPermissionsScreen() {
     }
 
     LaunchedEffect(available) { refreshGranted() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, available) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scope.launch { refreshGranted() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     fun readNow() {
         scope.launch {
@@ -145,7 +159,8 @@ fun HealthPermissionsScreen() {
             Switch(checked = syncEnabled, onCheckedChange = display::setHcSyncEnabled)
         }
 
-        if (available && (missing.isNotEmpty() || !bgGranted)) {
+        val warnBackground = backgroundSupported && !bgGranted
+        if (available && (missing.isNotEmpty() || warnBackground)) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -159,7 +174,7 @@ fun HealthPermissionsScreen() {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    if (!bgGranted) {
+                    if (warnBackground) {
                         Text(
                             "Background read off: records sync when you open the app.",
                             style = MaterialTheme.typography.bodySmall,

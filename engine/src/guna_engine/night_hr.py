@@ -43,12 +43,18 @@ _DAY = timedelta(days=1)
 
 @dataclass(frozen=True)
 class NightHr:
-    """One night's heart rate. ``bpm_low`` and ``bpm_mean`` are ``None`` when unknown."""
+    """One night's heart rate. ``bpm_low`` and ``bpm_mean`` are ``None`` when unknown.
+
+    ``mean_basis`` is ``"sample_weighted"`` when every usable bucket carries a positive
+    integer sample count, ``"equal_buckets"`` when any usable bucket lacks one, and
+    ``None`` when the night's heart rate is unknown (E3-2).
+    """
 
     date: str
     bpm_low: float | None
     bpm_mean: float | None
     covered: float
+    mean_basis: str | None = None
 
 
 @dataclass(frozen=True)
@@ -160,8 +166,9 @@ def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
     """One night's lowest and mean from deduplicated, whole buckets inside the sleep.
 
     Overlapping buckets from two sources resolve per 15-minute window: the bucket with more
-    samples wins (ties keep the first). The mean is weighted by sample counts when any
-    bucket reports them, and averages buckets equally when none do (unknown).
+    samples wins (ties keep the first). After deduplication, the mean is weighted by sample
+    counts only if every usable bucket has a valid positive count; otherwise it uses the
+    equal-bucket mean for that night and labels ``mean_basis = "equal_buckets"`` (E3-2).
     """
     inside = _inside(buckets, sleep)
     by_window: dict[tuple[datetime, datetime], Entry] = {}
@@ -177,15 +184,15 @@ def _night(sleep: Entry, day: date, buckets: list[Entry]) -> NightHr:
     asleep = length - _wake_minutes(sleep)
     covered = min(1.0, len(by_window) * BUCKET_MIN / asleep) if asleep > 0 else 0.0
     if covered < MIN_COVERED or not values:
-        return NightHr(day.isoformat(), None, None, covered)
-    if all(samples is None for _, samples in usable):
-        mean = statistics.fmean(values)
+        return NightHr(day.isoformat(), None, None, covered, None)
+    counts = [samples for _, samples in usable if samples is not None]
+    if len(counts) == len(usable):
+        mean = sum(value * count for value, count in zip(values, counts, strict=True)) / sum(counts)
+        mean_basis = "sample_weighted"
     else:
-        weights = [samples if samples is not None else 1 for _, samples in usable]
-        mean = sum(value * weight for value, weight in zip(values, weights, strict=True)) / sum(
-            weights
-        )
-    return NightHr(day.isoformat(), min(values), mean, covered)
+        mean = statistics.fmean(values)
+        mean_basis = "equal_buckets"
+    return NightHr(day.isoformat(), min(values), mean, covered, mean_basis)
 
 
 def _report(

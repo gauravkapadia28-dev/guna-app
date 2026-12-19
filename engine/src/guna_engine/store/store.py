@@ -413,9 +413,26 @@ class Store(AnalysisWrites, StoreView):
         conn.execute("PRAGMA journal_mode = WAL")
         conn.execute("PRAGMA foreign_keys = ON")
         migrate(conn)
+        conn.execute(
+            "INSERT OR IGNORE INTO local_state (key, value) VALUES ('db_id', ?)",
+            (uuid.uuid4().hex,),
+        )
         super().__init__(conn)
         self.path = path
         self._clock: Clock = clock or (lambda: datetime.now(UTC))
+
+    @property
+    def db_id(self) -> str:
+        """Opaque identifier for this database instance (rotated on restore)."""
+        row = self._conn.execute("SELECT value FROM local_state WHERE key = 'db_id'").fetchone()
+        if row is not None and isinstance(row[0], str) and row[0]:
+            return row[0]
+        new_id = uuid.uuid4().hex
+        self._conn.execute(
+            "INSERT OR REPLACE INTO local_state (key, value) VALUES ('db_id', ?)",
+            (new_id,),
+        )
+        return new_id
 
     def close(self) -> None:
         self._conn.close()
@@ -575,9 +592,25 @@ class Store(AnalysisWrites, StoreView):
         payload = changes.get("payload", prev.payload)
         if prev.kind == "food":
             check_food_edit(prev.payload, payload)
-        self._check_payload(
-            prev.kind, payload, prev.source, incomplete=prev.draft_incomplete and not prev.confirmed
-        )
+        still_incomplete = prev.draft_incomplete and not prev.confirmed
+        self._check_payload(prev.kind, payload, prev.source, incomplete=still_incomplete)
+        draft_incomplete = prev.draft_incomplete
+        if still_incomplete and "payload" in changes:
+            # Clear incomplete only when the missing answer is genuinely supplied (E1/E2-1).
+            # Keep it set if a legacy placeholder 'moderate' on an exercise draft was merely
+            # round-tripped unchanged while editing other fields.
+            kept_placeholder = (
+                prev.kind == "exercise"
+                and prev.payload.get("intensity") == "moderate"
+                and payload.get("intensity") == "moderate"
+            )
+            if not kept_placeholder:
+                try:
+                    self._check_payload(prev.kind, payload, prev.source, incomplete=False)
+                except PayloadError:
+                    draft_incomplete = True
+                else:
+                    draft_incomplete = False
         tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
         logged_at = self._now()
         check_span(prev.kind, payload, precision, start, end, tz, logged_at)
@@ -594,6 +627,7 @@ class Store(AnalysisWrites, StoreView):
             tz=tz,
             logged_at=logged_at,
             source_modified_at=None,
+            draft_incomplete=draft_incomplete,
         )
         return self._append(new)
 
@@ -626,7 +660,19 @@ class Store(AnalysisWrites, StoreView):
                 "payload", f"{prev.kind} draft needs its missing details chosen before confirming"
             )
         chosen = prev.payload if payload is None else payload
+        if prev.kind == "food":
+            check_food_edit(prev.payload, chosen)
         self._check_payload(prev.kind, chosen, prev.source)
+        logged_at = self._now()
+        check_span(
+            prev.kind,
+            chosen,
+            prev.precision,
+            prev.occurred_start,
+            prev.occurred_end,
+            prev.tz,
+            logged_at,
+        )
         check_intervals(prev.kind, chosen, prev.occurred_start, prev.occurred_end)
         check_dates(prev.kind, chosen, prev.occurred_start, prev.tz)
         return self._append(
@@ -637,7 +683,7 @@ class Store(AnalysisWrites, StoreView):
                 confirmed=True,
                 payload=dict(chosen),
                 draft_incomplete=False,
-                logged_at=self._now(),
+                logged_at=logged_at,
                 source_modified_at=None,
             )
         )
@@ -764,7 +810,13 @@ class Store(AnalysisWrites, StoreView):
             target = self._live(entry_id)
             if not target.confirmed or target.kind != draft.kind:
                 raise ConflictError(f"entry {entry_id} cannot take this draft")
-            extra = {k: v for k, v in draft.payload.items() if k not in target.payload}
+            # Never copy placeholder effort from an incomplete exercise draft (E1/E2-1).
+            draft_payload = (
+                {k: v for k, v in draft.payload.items() if k != "intensity"}
+                if draft.draft_incomplete and draft.kind == "exercise"
+                else draft.payload
+            )
+            extra = {k: v for k, v in draft_payload.items() if k not in target.payload}
             merged = {**target.payload, **extra}
             # Strict validation of the result, even when the draft adds nothing.
             self._check_payload(draft.kind, merged, target.source)
@@ -847,14 +899,17 @@ class Store(AnalysisWrites, StoreView):
 
     # -- export (ADR-001 §6) ------------------------------------------------------
 
-    def dump_tables(self) -> dict[str, list[dict[str, Any]]]:
-        """Every row of every table, in insertion order, keyed by table name."""
+    def dump_tables(
+        self, *, exclude: frozenset[str] = frozenset()
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Every row of every table (except ``exclude``), in insertion order, keyed by name."""
         names = [
             r[0]
             for r in self._conn.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table'"
                 " AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name"
             )
+            if r[0] not in exclude
         ]
         tables: dict[str, list[dict[str, Any]]] = {}
         for name in names:

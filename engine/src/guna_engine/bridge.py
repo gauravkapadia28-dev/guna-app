@@ -216,13 +216,16 @@ def _info(args: Args) -> Any:
         numpy_version: str | None = str(numpy.__version__)
     except Exception:  # noqa: BLE001 - any import failure means "not available"
         numpy_version = None
-    return {
+    info: dict[str, Any] = {
         "engine": __version__,
         "bridge_versions": BRIDGE_VERSIONS,
         "schema_version": SCHEMA_VERSION,
         "python": platform.python_version(),
         "numpy": numpy_version,
     }
+    if _engine.store is not None:
+        info["db_id"] = _engine.store.db_id
+    return info
 
 
 @op("engine.open")

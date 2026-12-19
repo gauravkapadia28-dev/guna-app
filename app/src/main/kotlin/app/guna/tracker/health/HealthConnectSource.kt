@@ -160,7 +160,8 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         to: Instant,
         zone: ZoneId,
     ): Map<LocalDate, Long> {
-        val origins = origin?.let { setOf(DataOrigin(it)) } ?: emptySet()
+        // Never aggregate across all origins when no single origin is selected (E3-1).
+        val origins = origin?.let { setOf(DataOrigin(it)) } ?: return emptyMap()
         val totals = mutableMapOf<LocalDate, Long>()
         var day = from.atZone(zone).toLocalDate()
         val last = to.atZone(zone).toLocalDate()
