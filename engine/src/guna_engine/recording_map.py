@@ -243,6 +243,14 @@ def _assert_no_forbidden_keys(obj: Any, path: str = "$") -> None:
             _assert_no_forbidden_keys(item, f"{path}[{idx}]")
 
 
+def _variation_meta(cat_field: Mapping[str, Any]) -> dict[str, Any]:
+    """Allowed dimensions, values, scopes and bound of a ``variations`` field."""
+    if cat_field.get("type") != "variations":
+        return {}
+    keys = ("dimensions", "comparisons", "absolutes", "scopes", "max_items")
+    return {key: cat_field[key] for key in keys if key in cat_field}
+
+
 def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dict[str, Any]:
     """Build local editor metadata, minimal public extraction schema, and guide checklist."""
     cat_version = catalogue.get("version")
@@ -288,6 +296,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
                     "dependencies": mf["dependencies"],
                     "reader_class": mf["reader_class"],
                     "readers": mf["readers"],
+                    **_variation_meta(cat_field),
                 }
             )
             pub_field: dict[str, Any] = {
@@ -309,6 +318,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
             ):
                 if opt_key in cat_field:
                     pub_field[opt_key] = cat_field[opt_key]
+            pub_field.update(_variation_meta(cat_field))
             public_fields.append(pub_field)
             guide_fields.append(
                 {

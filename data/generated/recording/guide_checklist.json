@@ -304,6 +304,20 @@
           "required": false,
           "type": "int",
           "unit": "scale_0_to_3"
+        },
+        {
+          "name": "item_keys",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "string_list",
+          "unit": "keys"
+        },
+        {
+          "name": "variations",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "variations",
+          "unit": "observations"
         }
       ],
       "id": "food",

@@ -446,6 +446,51 @@
           "required": false,
           "type": "int",
           "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "item ids",
+            "meal item keys"
+          ],
+          "dependencies": [
+            "items"
+          ],
+          "name": "item_keys",
+          "plain_language": "Meal item keys",
+          "required": false,
+          "type": "string_list",
+          "unit": "keys"
+        },
+        {
+          "absolutes": [
+            "spicy"
+          ],
+          "aliases": [
+            "what differed",
+            "pungency"
+          ],
+          "comparisons": [
+            "less",
+            "usual",
+            "more"
+          ],
+          "dependencies": [
+            "items",
+            "item_keys"
+          ],
+          "dimensions": [
+            "pungency"
+          ],
+          "max_items": 40,
+          "name": "variations",
+          "plain_language": "What differed this time",
+          "required": false,
+          "scopes": [
+            "item",
+            "meal"
+          ],
+          "type": "variations",
+          "unit": "observations"
         }
       ],
       "id": "food",
@@ -467,6 +512,9 @@
           "dependencies": [],
           "name": "meal",
           "plain_language": "Meal",
+          "ref_kinds": [
+            "food"
+          ],
           "required": true,
           "type": "entry_ref",
           "unit": "entry_ref"

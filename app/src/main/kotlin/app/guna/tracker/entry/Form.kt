@@ -54,11 +54,8 @@ fun checkPayload(kind: KindSpec, input: FormInput): PayloadCheck {
             field.type == FieldType.STRING_LIST -> {
                 val existing = input.list(name)
                 val pending = input.texts[name]?.trim()?.takeIf { it.isNotEmpty() }
-                val items = if (pending != null && existing.none { it.equals(pending, ignoreCase = true) }) {
-                    existing + pending
-                } else {
-                    existing
-                }
+                // Repeated identical servings are allowed; pending text is added exactly once.
+                val items = if (pending != null) existing + pending else existing
                 if (items.isNotEmpty()) payload[name] = JsonArray(items.map { JsonPrimitive(it) })
             }
             else -> {

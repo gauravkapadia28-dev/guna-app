@@ -26,6 +26,7 @@ FIELD_TYPES = {
     "entry_ref",
     "interval_list",
     "date",
+    "variations",
 }
 PASSIVE_SOURCES = {"health_connect", "delivery_notification"}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")

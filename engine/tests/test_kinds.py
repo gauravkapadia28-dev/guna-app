@@ -349,3 +349,155 @@ def test_mind_racing_object_values(value: str) -> None:
 
 def test_mind_racing_object_unknown_value_is_refused() -> None:
     refused("mind", {"racing_object": "about_everything"}, "racing_object")
+
+
+# -- G-MIG-3: per-occurrence food variations ---------------------------------
+
+MEAL_KEYS = {"items": ["Rice", "Stew"], "portion": "usual", "item_keys": ["K1", "K2"]}
+
+
+def _obs(**kw: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {"dimension": "pungency", "scope": "item"}
+    base.update(kw)
+    return base
+
+
+def _varied(*observations: dict[str, Any]) -> dict[str, Any]:
+    return MEAL_KEYS | {"variations": {"version": 1, "observations": list(observations)}}
+
+
+def test_food_variations_accept_usual_less_more_absolute_meal_and_legacy() -> None:
+    validate("food", MEAL)
+    validate("food", MEAL_KEYS)
+    validate("food", _varied(_obs(item_key="K1", comparison="usual")))
+    validate("food", _varied(_obs(item_key="K1", comparison="less")))
+    validate("food", _varied(_obs(item_key="K2", comparison="more")))
+    validate("food", _varied(_obs(item_key="K2", absolute="spicy")))
+    validate(
+        "food",
+        _varied(
+            _obs(item_key="K1", comparison="usual"),
+            _obs(item_key="K2", comparison="more"),
+            _obs(scope="meal", absolute="spicy"),
+        ),
+    )
+
+
+def test_food_variations_survive_reorder_and_item_replacement() -> None:
+    base = _varied(_obs(item_key="K2", comparison="more"))
+    validate("food", base)
+    # Reordering items with their keys keeps the same observation valid.
+    validate("food", base | {"items": ["Stew", "Rice"], "item_keys": ["K2", "K1"]})
+    # Replacing the dish name under a kept key keeps its observation valid.
+    validate("food", base | {"items": ["Rice", "Curry"]})
+
+
+def test_food_variations_support_repeated_identical_names() -> None:
+    validate(
+        "food",
+        {
+            "items": ["Dish 1", "Dish 1"],
+            "portion": "usual",
+            "item_keys": ["k1", "k2"],
+            "variations": {
+                "version": 1,
+                "observations": [
+                    _obs(item_key="k1", comparison="usual"),
+                    _obs(item_key="k2", comparison="more"),
+                ],
+            },
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("payload", "field"),
+    [
+        (MEAL_KEYS | {"item_keys": ["K1"]}, "item_keys"),
+        (MEAL_KEYS | {"item_keys": ["K1", "K1"]}, "item_keys"),
+        (MEAL_KEYS | {"item_keys": ["K 1", "K2"]}, "item_keys"),
+        (
+            MEAL_KEYS
+            | {
+                "variations": {
+                    "version": 2,
+                    "observations": [_obs(item_key="K1", comparison="usual")],
+                }
+            },
+            "variations",
+        ),
+        (MEAL_KEYS | {"variations": {"version": 1, "observations": []}}, "variations"),
+        (
+            MEAL_KEYS
+            | {
+                "variations": {
+                    "version": 1,
+                    "observations": [{"dimension": "pungency", "scope": "meal"}],
+                }
+            },
+            "variations",
+        ),
+        (_varied(_obs(item_key="K9", comparison="more")), "variations"),
+        (_varied(_obs(item_key="K1", dimension="salt", comparison="more")), "variations"),
+        (_varied(_obs(item_key="K1", comparison="more", absolute="spicy")), "variations"),
+        (
+            _varied(
+                _obs(item_key="K1", comparison="usual"), _obs(item_key="K1", comparison="more")
+            ),
+            "variations",
+        ),
+        (_varied(_obs(item_key="K1", comparison="more", scope="meal")), "variations"),
+        (_varied(_obs(item_key="K1", comparison="more", ingredient="chilli")), "variations"),
+        (
+            {
+                "items": ["Rice"],
+                "portion": "usual",
+                "variations": {
+                    "version": 1,
+                    "observations": [_obs(scope="meal", absolute="spicy")],
+                },
+            },
+            "item_keys",
+        ),
+    ],
+)
+def test_food_variation_errors(payload: dict[str, Any], field: str) -> None:
+    refused("food", payload, field)
+
+
+def test_food_after_meal_must_be_a_live_confirmed_food(db: Store) -> None:
+    note = record(db, "note", {"text": "Not a meal"})
+    with pytest.raises(PayloadError) as caught:
+        record(db, "food_after", {"meal": note.entry_id, "effects": ["fine"]})
+    assert caught.value.field == "meal"
+    assert "food" in caught.value.message
+
+    draft = record(db, "food", {"items": ["Dish 1"], "portion": "usual"}, "draft")
+    with pytest.raises(PayloadError) as caught:
+        record(db, "food_after", {"meal": draft.entry_id, "effects": ["fine"]})
+    assert "unconfirmed" in caught.value.message
+
+    food = record(db, "food", {"items": ["Dish 1"], "portion": "usual"})
+    db.retract(food.entry_id)
+    with pytest.raises(PayloadError) as caught:
+        record(db, "food_after", {"meal": food.entry_id, "effects": ["fine"]})
+    assert "retracted" in caught.value.message
+
+
+def test_food_edit_cannot_drop_item_keys_but_can_vary(db: Store) -> None:
+    entry = record(db, "food", MEAL_KEYS)
+    # An old client drops unknown fields; refuse the silent loss of every observation.
+    with pytest.raises(PayloadError) as caught:
+        db.edit(entry.entry_id, {"payload": {"items": ["Rice", "Stew"], "portion": "usual"}})
+    assert caught.value.field == "item_keys"
+    assert db.history(entry.entry_id) == [entry]
+
+    # Removing one item drops only its own key; its observation may go or stay valid.
+    varied = MEAL_KEYS | {
+        "items": ["Rice"],
+        "item_keys": ["K1"],
+        "variations": {"version": 1, "observations": [_obs(item_key="K1", comparison="more")]},
+    }
+    assert db.edit(entry.entry_id, {"payload": varied}).payload == varied
+    # A time-only edit keeps keys and observations untouched.
+    assert db.edit(entry.entry_id, {"tz": "Etc/UTC"}).payload == varied

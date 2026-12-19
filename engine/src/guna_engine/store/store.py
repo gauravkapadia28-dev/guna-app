@@ -24,6 +24,7 @@ from ..kinds import (
     PASSIVE_KINDS,
     SPAN_KEY,
     PayloadError,
+    check_food_edit,
     date_fields,
     entry_refs,
     field_spec,
@@ -547,6 +548,8 @@ class Store(AnalysisWrites, StoreView):
         else:
             start, end = prev.occurred_start, prev.occurred_end
         payload = changes.get("payload", prev.payload)
+        if prev.kind == "food":
+            check_food_edit(prev.payload, payload)
         self._check_payload(prev.kind, payload, prev.source)
         tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
         logged_at = self._now()

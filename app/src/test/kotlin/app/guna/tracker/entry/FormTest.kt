@@ -28,7 +28,7 @@ class FormTest {
             }
         }
         val known = FieldType.entries.filter { it != FieldType.OTHER }.map { it.name.lowercase() }
-        val readOnlyTypes = setOf("entry_ref", "interval_list", "date")
+        val readOnlyTypes = setOf("entry_ref", "interval_list", "date", "variations")
         assertTrue(rawTypes.all { it in known || it in readOnlyTypes })
         assertTrue(kind("phase_rating").fields.single().segmented)
         assertTrue(kind("sleep").fields.first { it.name == "awakenings" }.typed)
@@ -184,14 +184,19 @@ class FormTest {
     }
 
     @Test
-    fun pendingStringListItemIsDeduplicatedCaseInsensitively() {
+    fun pendingStringListItemIsAddedOnceAndRepeatedServingsAreAllowed() {
         val input = FormInput()
             .withValue("items", json("""{"l":["Stew"]}""")["l"])
             .withText("items", " stew ")
             .withValue("portion", JsonPrimitive("usual"))
         assertEquals(
-            json("""{"items":["Stew"],"portion":"usual"}"""),
+            json("""{"items":["Stew","stew"],"portion":"usual"}"""),
             checkPayload(kind("food"), input).payload,
+        )
+        val blankPending = input.withText("items", "   ")
+        assertEquals(
+            json("""{"items":["Stew"],"portion":"usual"}"""),
+            checkPayload(kind("food"), blankPending).payload,
         )
     }
 

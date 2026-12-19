@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from functools import cache
@@ -23,6 +24,16 @@ BOUT_SOURCES = ("phone", "health_connect", "manual")
 #: The default most items of an ``interval_list`` field.
 MAX_INTERVALS = 40
 _INTERVAL_KEYS = frozenset({"start", "end", "from"})
+
+#: Meal-local item keys for per-occurrence food observations (G-MIG-3).
+ITEM_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
+MAX_VARIATIONS = 40
+VARIATION_DIMENSIONS = ("pungency",)
+VARIATION_COMPARISONS = ("less", "usual", "more")
+VARIATION_ABSOLUTES = ("spicy",)
+VARIATION_SCOPES = ("item", "meal")
+_VARIATION_KEYS = frozenset({"version", "observations"})
+_OBSERVATION_KEYS = frozenset({"item_key", "dimension", "comparison", "absolute", "scope"})
 
 #: Kinds measured by the phone that are not in the catalogue and are not validated.
 #: Collector issues add theirs here.
@@ -66,6 +77,57 @@ def _is_text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip()) and len(value) <= MAX_STRING
 
 
+def _check_variations(spec: Mapping[str, Any], value: Any) -> None:
+    """One versioned set of per-occurrence observations (G-MIG-3)."""
+    name = spec["name"]
+    dimensions = tuple(spec.get("dimensions", VARIATION_DIMENSIONS))
+    comparisons = tuple(spec.get("comparisons", VARIATION_COMPARISONS))
+    absolutes = tuple(spec.get("absolutes", VARIATION_ABSOLUTES))
+    scopes = tuple(spec.get("scopes", VARIATION_SCOPES))
+    max_items = spec.get("max_items", MAX_VARIATIONS)
+    if not isinstance(value, Mapping) or set(value) != _VARIATION_KEYS:
+        raise PayloadError(name, f"{name} must have exactly version and observations")
+    version = value["version"]
+    if isinstance(version, bool) or version != 1:
+        raise PayloadError(name, f"{name}.version must be 1")
+    observations = value["observations"]
+    if not isinstance(observations, list) or not observations:
+        raise PayloadError(name, f"{name}.observations must be a non-empty list")
+    if len(observations) > max_items:
+        raise PayloadError(name, f"{name} holds at most {max_items} observations")
+    for idx, item in enumerate(observations):
+        label = f"{name}.observations[{idx}]"
+        if not isinstance(item, Mapping):
+            raise PayloadError(name, f"{label} must be an object")
+        extra = set(item) - _OBSERVATION_KEYS
+        if extra:
+            raise PayloadError(name, f"{label} has no key {min(extra)!r}")
+        dimension = item.get("dimension")
+        if not isinstance(dimension, str) or dimension not in dimensions:
+            raise PayloadError(name, f"{label}.dimension must be one of {list(dimensions)}")
+        scope = item.get("scope")
+        if not isinstance(scope, str) or scope not in scopes:
+            raise PayloadError(name, f"{label}.scope must be one of {list(scopes)}")
+        has_comparison = "comparison" in item
+        has_absolute = "absolute" in item
+        if has_comparison == has_absolute:
+            raise PayloadError(name, f"{label} needs exactly one of comparison or absolute")
+        if has_comparison:
+            comparison = item["comparison"]
+            if not isinstance(comparison, str) or comparison not in comparisons:
+                raise PayloadError(name, f"{label}.comparison must be one of {list(comparisons)}")
+        if has_absolute:
+            absolute = item["absolute"]
+            if not isinstance(absolute, str) or absolute not in absolutes:
+                raise PayloadError(name, f"{label}.absolute must be one of {list(absolutes)}")
+        if scope == "item":
+            key = item.get("item_key")
+            if not isinstance(key, str) or not ITEM_KEY_RE.match(key):
+                raise PayloadError(name, f"{label}.item_key must be a meal item key")
+        elif item.get("item_key") is not None:
+            raise PayloadError(name, f"{label}.item_key goes with item scope only")
+
+
 def _check_field(spec: Mapping[str, Any], value: Any) -> None:
     name, kind = spec["name"], spec["type"]
     if kind in ("int", "number"):
@@ -102,6 +164,8 @@ def _check_field(spec: Mapping[str, Any], value: Any) -> None:
             raise PayloadError(name, f"{name} must be a non-empty list of text")
     elif kind == "interval_list":
         _check_intervals(name, value, spec.get("max_items", MAX_INTERVALS))
+    elif kind == "variations":
+        _check_variations(spec, value)
     else:
         raise PayloadError(name, f"{name} has an unknown field type {kind!r}")
 
@@ -190,6 +254,75 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
             raise PayloadError(name, f"{name} is required")
     if len([name for name in payload if name != SPAN_KEY]) < spec["min_fields"]:
         raise PayloadError("payload", f"{kind} needs at least {spec['min_fields']} field(s)")
+    if kind == "food":
+        check_food_variations(payload)
+
+
+def check_food_variations(payload: Mapping[str, Any]) -> None:
+    """Validate meal item keys and observation links on a food payload (G-MIG-3).
+
+    Keys are meal-local, align one-to-one with ``items`` and are unique. Repeated
+    identical item names are fine because each position has its own key. Each
+    observation names an existing key (item scope) or none (meal scope), and no
+    item+dimension pair is labelled twice.
+    """
+    keys = payload.get("item_keys")
+    variations = payload.get("variations")
+    if keys is None and variations is None:
+        return
+    items = payload.get("items")
+    if not isinstance(items, list) or not items or not all(_is_text(item) for item in items):
+        raise PayloadError("items", "item_keys and variations need the meal's items")
+    if keys is None:
+        raise PayloadError("item_keys", "variations need item_keys")
+    if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys):
+        raise PayloadError("item_keys", "item_keys must be a list of text")
+    if len(keys) != len(items):
+        raise PayloadError("item_keys", "item_keys must align one-to-one with items")
+    if len(keys) > MAX_VARIATIONS:
+        raise PayloadError("item_keys", f"item_keys holds at most {MAX_VARIATIONS} keys")
+    for key in keys:
+        if not ITEM_KEY_RE.match(key):
+            raise PayloadError(
+                "item_keys", f"item key {key!r} must be 1-24 letters, digits, _ or -"
+            )
+    if len(set(keys)) != len(keys):
+        raise PayloadError("item_keys", "item_keys must be unique")
+    if variations is None:
+        return
+    observations = variations.get("observations") if isinstance(variations, Mapping) else None
+    if not isinstance(observations, list):
+        return  # `_check_field` reports the shape
+    key_set = set(keys)
+    seen: set[tuple[str, str | None, str]] = set()
+    for item in observations:
+        if not isinstance(item, Mapping):
+            continue
+        scope, dimension = item.get("scope"), item.get("dimension")
+        item_key = item.get("item_key")
+        if scope == "item":
+            if item_key not in key_set:
+                raise PayloadError("variations", f"unknown item_key {item_key!r}")
+        elif scope == "meal":
+            item_key = None
+        else:
+            continue  # `_check_field` reports the scope
+        if not isinstance(dimension, str):
+            continue  # `_check_field` reports the dimension
+        ident = (scope, item_key, dimension)
+        if ident in seen:
+            raise PayloadError("variations", "an item and dimension is labelled twice")
+        seen.add(ident)
+
+
+def check_food_edit(previous: Mapping[str, Any], edited: Mapping[str, Any]) -> None:
+    """Refuse an edit that silently drops meal item keys (G-MIG-3 downgrade guard).
+
+    An older client that does not know ``item_keys`` drops them on edit, detaching
+    every stored observation. Once a meal has keys, an edit must keep them.
+    """
+    if "item_keys" in previous and "item_keys" not in edited:
+        raise PayloadError("item_keys", "an edit must keep item_keys once the meal has them")
 
 
 #: The reserved payload key of a stretch or period summary (ADR-008 §2).

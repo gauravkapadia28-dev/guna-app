@@ -366,14 +366,11 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                 val addItem = {
                     val trimmed = draft.trim()
                     if (trimmed.isNotEmpty()) {
-                        val next = if (items.none { it.equals(trimmed, ignoreCase = true) }) {
-                            items + trimmed
-                        } else {
-                            items
-                        }
                         model.change(name) {
-                            it.withValue(name, JsonArray(next.map { text -> JsonPrimitive(text) }))
-                                .withText(name, "")
+                            it.withValue(
+                                name,
+                                JsonArray((items + trimmed).map { text -> JsonPrimitive(text) }),
+                            ).withText(name, "")
                         }
                     }
                 }

@@ -333,3 +333,46 @@ def test_unassigned_fragments_must_match_the_source_text() -> None:
     with pytest.raises(IntakeValidationError) as err:
         validate_extraction(json.dumps(response), "hello", PUBLIC_SCHEMA, now=NOW, tz="UTC")
     assert err.value.code == "invented_evidence"
+
+
+def test_food_variations_validated_against_the_exact_kinds_rules() -> None:
+    text = "At lunch the stew was spicier than usual."
+    good = {
+        "schema_version": 1,
+        "proposals": [
+            {
+                "temp_id": "f1",
+                "kind": "food",
+                "payload": {
+                    "items": ["Rice", "Stew"],
+                    "portion": "usual",
+                    "item_keys": ["K1", "K2"],
+                    "variations": {
+                        "version": 1,
+                        "observations": [
+                            {
+                                "item_key": "K2",
+                                "dimension": "pungency",
+                                "comparison": "more",
+                                "scope": "item",
+                            }
+                        ],
+                    },
+                },
+                "spans": [_span(text, text)],
+                "time_phrase": "at lunch",
+                "uncertain_fields": [],
+                "missing_fields": [],
+                "event_status": "completed",
+            }
+        ],
+        "unassigned_fragments": [],
+    }
+    res = validate_extraction(json.dumps(good), text, PUBLIC_SCHEMA, now=NOW, tz="UTC")
+    assert res.proposals[0].ready_to_commit
+
+    orphan = json.loads(json.dumps(good))
+    orphan["proposals"][0]["payload"]["item_keys"] = ["K1"]
+    with pytest.raises(IntakeValidationError) as err:
+        validate_extraction(json.dumps(orphan), text, PUBLIC_SCHEMA, now=NOW, tz="UTC")
+    assert err.value.code == "bad_variation"

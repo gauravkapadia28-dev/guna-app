@@ -47,11 +47,15 @@ class MemoryLevelStore(private var level: FoodLevel = FoodLevel.MINIMAL) : Level
     }
 }
 
+/** Fields the food form owns itself rather than showing as generic inputs (G-MIG-3). */
+val FOOD_MANAGED_FIELDS = setOf("item_keys", "variations")
+
 /** The fields to show at [level]; a field that already has an answer is never hidden. */
 fun foodFields(kind: KindSpec, level: FoodLevel, input: FormInput): List<FieldSpec> {
     val asked = FoodLevel.entries.take(level.ordinal + 1).flatMap { it.fields }.toSet()
     return kind.fields.filter {
-        it.name in asked || it.name in input.values || !input.texts[it.name].isNullOrBlank()
+        it.name !in FOOD_MANAGED_FIELDS &&
+            (it.name in asked || it.name in input.values || !input.texts[it.name].isNullOrBlank())
     }
 }
 

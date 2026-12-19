@@ -286,6 +286,34 @@
           "required": false,
           "min": 0,
           "max": 3
+        },
+        {
+          "name": "item_keys",
+          "type": "string_list",
+          "required": false,
+          "help": "Stable meal-local keys, one per item in the same order (for example K1, K2)."
+        },
+        {
+          "name": "variations",
+          "type": "variations",
+          "required": false,
+          "help": "What differed this time, keyed by an item key or given for the whole meal.",
+          "dimensions": [
+            "pungency"
+          ],
+          "comparisons": [
+            "less",
+            "usual",
+            "more"
+          ],
+          "absolutes": [
+            "spicy"
+          ],
+          "scopes": [
+            "item",
+            "meal"
+          ],
+          "max_items": 40
         }
       ],
       "span_modes": [
@@ -302,7 +330,10 @@
         {
           "name": "meal",
           "type": "entry_ref",
-          "required": true
+          "required": true,
+          "ref_kinds": [
+            "food"
+          ]
         },
         {
           "name": "effects",

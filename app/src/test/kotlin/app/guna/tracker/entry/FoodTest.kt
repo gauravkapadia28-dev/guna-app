@@ -207,4 +207,47 @@ class FoodTest {
         assertEquals("Not saved: disk full", model.state.value.error)
         assertFalse(model.state.value.saved)
     }
+
+    @Test
+    fun repeatedIdenticalServingsStayRepeatedThroughPendingText() {
+        val engine = fake()
+        val model = form(engine)
+        model.change("items") {
+            it.withValue("items", json("""{"l":["Dish 1"]}""")["l"]).withText("items", "Dish 1")
+        }
+        model.change("portion") { it.withValue("portion", JsonPrimitive("usual")) }
+        model.save()
+
+        assertEquals(
+            json("""{"items":["Dish 1","Dish 1"],"portion":"usual"}"""),
+            records(engine)[0]["payload"],
+        )
+    }
+
+    @Test
+    fun editingAMealKeepsItsVariationFieldsHiddenButIntact() {
+        val payload = """{"items":["Rice","Stew"],"portion":"usual","item_keys":["K1","K2"],""" +
+            """"variations":{"version":1,"observations":[""" +
+            """{"item_key":"K2","dimension":"pungency","comparison":"more","scope":"item"}]}}"""
+        val engine = fake(
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", kind = "food", payload = payload),
+            ),
+            "store.edit" to Fixtures.ok(Fixtures.entry(kind = "food", version = 2)),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
+        val state = model.state.value
+        assertTrue(foodFields(state.kind!!, state.level, state.input).none { it.name in FOOD_MANAGED_FIELDS })
+
+        model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        model.save()
+
+        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
+        val saved = changes["payload"] as JsonObject
+        assertEquals(json("""{"k":["K1","K2"]}""")["k"], saved["item_keys"])
+        assertEquals(json("""{"k":{"version":1,"observations":[""" +
+            """{"item_key":"K2","dimension":"pungency","comparison":"more","scope":"item"}]}}""")["k"], saved["variations"])
+        assertEquals(JsonPrimitive("large"), saved["portion"])
+    }
 }
