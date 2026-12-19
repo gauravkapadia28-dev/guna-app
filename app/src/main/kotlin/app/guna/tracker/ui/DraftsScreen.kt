@@ -34,7 +34,11 @@ import app.guna.tracker.entry.describePayload
 import app.guna.tracker.entry.editText
 
 @Composable
-fun DraftsScreen(model: DraftsViewModel, edit: (kind: String, entryId: String) -> Unit) {
+fun DraftsScreen(
+    model: DraftsViewModel,
+    edit: (kind: String, entryId: String) -> Unit,
+    onOpenGuide: (String) -> Unit = {},
+) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
     LazyColumn(
@@ -45,6 +49,9 @@ fun DraftsScreen(model: DraftsViewModel, edit: (kind: String, entryId: String) -
             Column(Modifier.padding(top = 16.dp)) {
                 Text("Drafts", style = MaterialTheme.typography.headlineSmall)
                 Text("Detected, not yet counted.")
+                TextButton(onClick = { onOpenGuide("merge_a_watch_draft") }) {
+                    Text("How drafts and merging work")
+                }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (!state.loading && state.rows.isEmpty()) Text("No drafts.")
             }

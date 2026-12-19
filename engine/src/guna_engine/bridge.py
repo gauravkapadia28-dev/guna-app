@@ -29,6 +29,7 @@ from . import (
     export,
     food,
     food_variations,
+    guide,
     gunas,
     habits,
     hunches,
@@ -95,6 +96,8 @@ _NO_STORE_NEEDED = {
     "engine.info",
     "engine.open",
     "kinds.list",
+    "guide.list",
+    "guide.search",
     "measures.list",
     "backup.snapshot",
     "backup.inspect",
@@ -431,6 +434,32 @@ def _food_recent_meals(args: Args) -> Any:
 def _food_variation_summary(args: Args) -> Any:
     dish = _opt(args, "dish", str, "a string")
     return food_variations.variation_summary(_store(), dish)
+
+
+# -- offline guide ops -------------------------------------------------------------
+
+
+@op("guide.list")
+def _guide_list(args: Args) -> Any:
+    doc = guide.load_guide()
+    return {
+        "guide_version": doc["guide_version"],
+        "map_version": doc["map_version"],
+        "catalogue_version": doc["catalogue_version"],
+        "intents": doc["intents"],
+        "pages": doc["pages"],
+    }
+
+
+@op("guide.search")
+def _guide_search(args: Args) -> Any:
+    query = _need(args, "query", str, "a string")
+    doc = guide.load_guide()
+    return {
+        "guide_version": doc["guide_version"],
+        "query": query,
+        "pages": guide.search_pages(doc, query),
+    }
 
 
 # -- pack ops -------------------------------------------------------------------

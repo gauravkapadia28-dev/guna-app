@@ -57,6 +57,7 @@ fun TodaySection(
     onOpenCalendar: () -> Unit = {},
     onOpenRecap: () -> Unit = {},
     onEditEntry: (String) -> Unit = {},
+    onOpenGuide: (String) -> Unit = {},
 ) {
     val state by model.state.collectAsState()
     val haptic = LocalHapticFeedback.current
@@ -185,7 +186,11 @@ fun TodaySection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (!state.checkInExpanded && state.lastSavedPieces.isNotEmpty()) {
+                    if (state.checkInExpanded) {
+                        TextButton(onClick = { largeButtons = !largeButtons }) {
+                            Text(if (largeButtons) "Compact scales" else "Large buttons")
+                        }
+                    } else if (state.lastSavedPieces.isNotEmpty()) {
                         TextButton(onClick = { model.setCheckInExpanded(true) }) {
                             Text("Add another")
                         }
@@ -204,6 +209,9 @@ fun TodaySection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                TextButton(onClick = { onOpenGuide("record_the_minimum") }) {
+                    Text("How recording works")
                 }
                 state.error?.let {
                     Text(
@@ -248,15 +256,6 @@ fun TodaySection(
                 }
 
                 if (state.checkInExpanded) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        TextButton(onClick = { largeButtons = !largeButtons }) {
-                            Text(if (largeButtons) "Compact scales" else "Large buttons")
-                        }
-                    }
-
                     CoreScale(
                         label = "Phase",
                         min = -4,

@@ -95,7 +95,12 @@ internal fun optionLabel(kind: String, field: String, value: String): String =
     optionLabels[Triple(kind, field, value)] ?: humanise(value)
 
 @Composable
-fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
+fun FormScreen(
+    model: FormViewModel,
+    done: () -> Unit,
+    recap: () -> Unit,
+    onOpenGuide: (String) -> Unit = {},
+) {
     val state by model.state.collectAsState()
     LaunchedEffect(state.saved) { if (state.saved) done() }
     val kind = state.kind
@@ -136,6 +141,9 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
             }
             if (kind.id == FOOD_KIND && state.original == null) {
                 TextButton(onClick = recap) { Text("Recap a past meal or day") }
+                TextButton(onClick = { onOpenGuide("repeat_and_vary_one_dish") }) {
+                    Text("How repeating & varying works")
+                }
             }
             // A new effect check first picks the exposure to rate; nothing is stored until Save.
             if (state.picksExposure) {

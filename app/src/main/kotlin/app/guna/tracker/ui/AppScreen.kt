@@ -47,6 +47,7 @@ import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FoodVariationsViewModel
+import app.guna.tracker.guide.GuideViewModel
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
@@ -131,6 +132,8 @@ sealed interface Screen {
     data class Similar(val entryId: String) : Screen
     /** Descriptive spice and after-meal comparison for one dish or all dishes (W2-4). */
     data class FoodVariations(val dish: String? = null) : Screen
+    /** Bundled offline guide, optionally opened at one page (W4-3). */
+    data class Guide(val pageId: String? = null) : Screen
 }
 
 private val TOP_LEVEL_TABS = listOf(
@@ -236,10 +239,16 @@ fun AppScreen(
                 if (showBottomBar) {
                     NavigationBar {
                         TOP_LEVEL_TABS.forEach { (tabScreen, label) ->
+                            val glyph = when (tabScreen) {
+                                Screen.Home -> "◉"
+                                Screen.Pulse -> "≈"
+                                Screen.Patterns -> "◇"
+                                else -> "⋯"
+                            }
                             NavigationBarItem(
                                 selected = top.screen == tabScreen,
                                 onClick = { nav.selectTab(tabScreen) },
-                                icon = { Text(label.take(1)) },
+                                icon = { Text(glyph) },
                                 label = { Text(label) },
                             )
                         }
@@ -288,6 +297,7 @@ fun AppScreen(
                                         onOpenCalendar = { nav.open(Screen.Calendar) },
                                         onOpenRecap = { nav.open(Screen.Recap) },
                                         onEditEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
+                                        onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                                     )
                                 },
                                 warnings = {
@@ -452,6 +462,7 @@ fun AppScreen(
                                         },
                                     ),
                                 )
+                                GuideLinksSection(openGuide = { pageId -> nav.open(Screen.Guide(pageId)) })
                             },
                         ) {
                             BackupSection(
@@ -525,6 +536,7 @@ fun AppScreen(
                                 },
                             ),
                             edit = { kind, entryId -> nav.open(Screen.Form(kind, entryId)) },
+                            onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                         )
                         is Screen.Form -> FormScreen(
                             model = viewModel(
@@ -547,6 +559,7 @@ fun AppScreen(
                             ),
                             done = { nav.close(top) },
                             recap = { nav.replace(top, Screen.Recap) },
+                            onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                         )
                         Screen.Calendar -> CalendarScreen(
                             model = viewModel(
@@ -626,6 +639,21 @@ fun AppScreen(
                                 },
                             ),
                             openEntry = { id -> nav.open(Screen.Detail(id)) },
+                        )
+                        is Screen.Guide -> GuideScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        GuideViewModel(
+                                            app.engine,
+                                            screen.pageId,
+                                            ready = { app.startup.await() is StartupState.Ready },
+                                        )
+                                    }
+                                },
+                            ),
+                            close = { nav.close(top) },
                         )
                         is Screen.Detail -> DetailScreen(
                             model = viewModel(
