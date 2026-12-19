@@ -74,7 +74,11 @@ jobs:
 
           echo "== components in the merged manifest"
           "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -E 'E: (activity|activity-alias|service|receiver|provider)' -A2 | grep -E 'E: |android:name' || true
-          if "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -q 'E: service'; then echo "FAIL: the APK declares a service"; exit 1; fi
+          # Libraries (WorkManager, Health Connect, Glance) bring their own services;
+          # the app must declare none of its own (ADR-004 section 5), and the
+          # FOREGROUND_SERVICE permission is already banned above.
+          own=$("$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A1 'E: service' | grep -o 'Raw: "[^"]*"' | grep -v 'Raw: "androidx\.' || true)
+          if [ -n "$own" ]; then echo "FAIL: the app declares its own service: $own"; exit 1; fi
 
           echo "== this build contains the habit-tracking work"
           mkdir -p x && unzip -q -o "$apk" -d x
