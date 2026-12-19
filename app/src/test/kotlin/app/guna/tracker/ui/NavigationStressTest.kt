@@ -108,7 +108,7 @@ class NavigationStressTest {
                     }
                 }
                 1 -> {
-                    tap("Mood now")
+                    tap("Sleep")
                     if (settle) waitFor("Save")
                 }
                 else -> {

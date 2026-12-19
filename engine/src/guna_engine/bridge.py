@@ -324,9 +324,7 @@ def _confirm(args: Args) -> Any:
     entry_id = _need(args, "entry_id", str, "a string")
     payload = _opt(args, "payload", dict, "an object")
     expected_version = _opt(args, "expected_version", int, "an integer")
-    return entry_json(
-        _store().confirm_draft(entry_id, payload, expected_version=expected_version)
-    )
+    return entry_json(_store().confirm_draft(entry_id, payload, expected_version=expected_version))
 
 
 @op("store.restore_version")
