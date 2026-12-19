@@ -1,0 +1,101 @@
+name: release
+
+# Runs when a version tag such as v1.0.0 is pushed. It builds the APK at that tag,
+# checks it, publishes a GitHub Release with the plain .apk attached, then downloads
+# the published file again and checks it is byte-identical. Any failed check stops
+# the run before or instead of publishing.
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Check the tag matches the app version
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "versionName in build.gradle.kts: $name, tag: $TAG"
+          if [ "v$name" != "$TAG" ]; then echo "FAIL: tag and versionName differ"; exit 1; fi
+          test -f "docs/releases/$TAG.md" || { echo "FAIL: docs/releases/$TAG.md missing"; exit 1; }
+      - name: Build and test app
+        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          name=${TAG#v}
+
+          echo "== signing key (must match every earlier build, or the update won't install)"
+          expected=92667e1acd99f8623821d2bbba47ab22d2b4715b52dcf7e1da48dace95c68f69
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee signer.txt
+          actual=$(grep -i 'certificate SHA-256 digest' signer.txt | head -1 | awk '{print $NF}')
+          [ "$actual" = "$expected" ] || { echo "FAIL: signing key changed"; exit 1; }
+
+          echo "== package, version"
+          badging=$("$bt/aapt2" dump badging "$apk")
+          head -1 <<<"$badging"
+          grep -q "name='app.guna.tracker'" <<<"$badging" || { echo "FAIL: package name"; exit 1; }
+          grep -q "versionName='$name'" <<<"$badging" || { echo "FAIL: versionName"; exit 1; }
+          grep -q "versionCode='2'" <<<"$badging" || { echo "FAIL: versionCode"; exit 1; }
+
+          echo "== permissions (full list)"
+          perms=$("$bt/aapt2" dump permissions "$apk")
+          echo "$perms"
+          for p in android.permission.INTERNET android.permission.ACCESS_NETWORK_STATE \
+                   android.permission.FOREGROUND_SERVICE android.permission.POST_NOTIFICATIONS \
+                   android.permission.SCHEDULE_EXACT_ALARM android.permission.USE_EXACT_ALARM; do
+            if grep -q "$p'" <<<"$perms" || grep -q "$p\$" <<<"$perms"; then echo "FAIL: requests $p"; exit 1; fi
+          done
+
+          echo "== components in the merged manifest"
+          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -E 'E: (activity|activity-alias|service|receiver|provider)' -A2 | grep -E 'E: |android:name' || true
+          if "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -q 'E: service'; then echo "FAIL: the APK declares a service"; exit 1; fi
+
+          echo "== this build contains the habit-tracking work"
+          mkdir -p x && unzip -q -o "$apk" -d x
+          for c in TodayScreen HabitsScreen GunaWidgetReceiver WeeklyReviewScreen PulseScreen PatternsScreen BackupWorker; do
+            n=$(cat x/classes*.dex | grep -a -c "$c" || true)
+            echo "$c: $n"; [ "$n" -gt 0 ] || { echo "FAIL: $c missing"; exit 1; }
+          done
+          find x -name '*.imy' -o -name '*.zip' | while read -r z; do unzip -l "$z" 2>/dev/null | grep -E 'guna_engine/(habits|logical_day|baselines|hypothesis|intake)\.py' || true; done | tee engine-files.txt
+          [ "$(wc -l < engine-files.txt)" -ge 4 ] || { echo "FAIL: new engine modules not bundled"; exit 1; }
+
+          echo "== personal details"
+          hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E 'galaxy s23|[A-Za-z0-9._%+-]+@gmail\.com|kapadia' | sort | uniq -c || true)
+          if [ -n "$hits" ]; then echo "FAIL: found: $hits"; exit 1; fi
+          echo "none found"
+
+          cp "$apk" "guna-$TAG.apk"
+          sha256sum "guna-$TAG.apk" | tee apk.sha256
+      - name: Publish the release
+        run: |
+          gh release create "$TAG" "guna-$TAG.apk" --verify-tag --latest \
+            --title "Guna $TAG" --notes-file "docs/releases/$TAG.md"
+      - name: Download the published APK and compare
+        run: |
+          set -euo pipefail
+          mkdir back && gh release download "$TAG" --pattern "guna-$TAG.apk" --dir back
+          (cd back && sha256sum "guna-$TAG.apk") | tee back.sha256
+          [ "$(awk '{print $1}' apk.sha256)" = "$(awk '{print $1}' back.sha256)" ] || { echo "FAIL: published file differs"; exit 1; }
+          echo "published APK matches the checked build"
