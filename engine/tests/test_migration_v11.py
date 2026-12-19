@@ -456,13 +456,23 @@ def test_interrupted_migration_rolls_back_and_prior_clients_fail_closed(tmp_path
 def test_dismissed_draft_is_not_revived_by_a_later_import(tmp_path):
     with Store(str(tmp_path / "d.db"), clock=lambda: START + timedelta(days=1)) as store:
         _, draft = store.record_passive(
-            "sleep", {"awakenings": 1}, (START, START + timedelta(hours=1)), "hc:sleep:1",
-            START + timedelta(hours=2), "UTC", source="draft",
+            "sleep",
+            {"awakenings": 1},
+            (START, START + timedelta(hours=1)),
+            "hc:sleep:1",
+            START + timedelta(hours=2),
+            "UTC",
+            source="draft",
         )
         store.retract(draft.entry_id)
         status, entry = store.record_passive(
-            "sleep", {"awakenings": 1}, (START, START + timedelta(hours=1)), "hc:sleep:1",
-            START + timedelta(hours=3), "UTC", source="draft",
+            "sleep",
+            {"awakenings": 1},
+            (START, START + timedelta(hours=1)),
+            "hc:sleep:1",
+            START + timedelta(hours=3),
+            "UTC",
+            source="draft",
         )
         assert status == "unchanged" and entry.retracted is True
         assert store.drafts() == []

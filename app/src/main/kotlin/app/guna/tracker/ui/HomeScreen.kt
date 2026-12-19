@@ -345,6 +345,8 @@ internal fun HomeContent(
                         TextButton(onClick = { open(Screen.Comparisons) }) { Text("Comparisons") }
                         TextButton(onClick = { open(Screen.HunchResults) }) { Text("Your hunches") }
                         TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
+                        TextButton(onClick = { open(Screen.Guide()) }) { Text("Guide") }
+                        TextButton(onClick = { open(Screen.Intake) }) { Text("AI intake") }
                         TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
                         TextButton(onClick = { open(Screen.HealthConnectCheck) }) { Text("Health Connect check") }
                     }

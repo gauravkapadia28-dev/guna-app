@@ -197,7 +197,7 @@ def test_editing_a_span_to_end_a_day_earlier_makes_version_2(store):
 # --- Migration ------------------------------------------------------------------------------
 
 
-def test_v9_rows_migrate_to_v10_unchanged(tmp_path: Path):
+def test_v9_rows_migrate_to_the_current_version_unchanged(tmp_path: Path):
     path = str(tmp_path / "v9.db")
     raw = sqlite3.connect(path)
     raw.executescript("\n".join(MIGRATIONS[:9]) + "\nPRAGMA user_version = 9;")
@@ -238,14 +238,26 @@ def test_v9_rows_migrate_to_v10_unchanged(tmp_path: Path):
         rows,
     )
     raw.commit()
-    before = raw.execute("SELECT * FROM entry_versions ORDER BY row_id").fetchall()
+    legacy_columns = (
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz,"
+        " logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref,"
+        " source_modified_at"
+    )
+    before = raw.execute(f"SELECT {legacy_columns} FROM entry_versions ORDER BY row_id").fetchall()
     raw.close()
 
     store = Store(path, clock=lambda: NOW)
     try:
         conn = store.connection
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 10
-        assert conn.execute("SELECT * FROM entry_versions ORDER BY row_id").fetchall() == before
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 11
+        assert (
+            conn.execute(f"SELECT {legacy_columns} FROM entry_versions ORDER BY row_id").fetchall()
+            == before
+        )
+        assert all(
+            row == (0, None)
+            for row in conn.execute("SELECT draft_incomplete, source_origin FROM entry_versions")
+        )
         names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
         assert {
             "entry_versions_logged",

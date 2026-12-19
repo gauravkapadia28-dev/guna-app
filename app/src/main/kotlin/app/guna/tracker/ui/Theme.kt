@@ -2,10 +2,13 @@ package app.guna.tracker.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 // Calm, desaturated, colour-blind-safe earth tones meeting WCAG AA (>= 4.5:1) contrast.
 private val LightColors = lightColorScheme(
@@ -66,6 +69,19 @@ private val BlackColors = DarkColors.copy(
     surfaceContainerHighest = Color(0xFF20211D),
 )
 
+// Slightly stronger headings for a quiet journal hierarchy without heavier body text.
+private val GunaTypography = Typography().let { base ->
+    base.copy(
+        headlineSmall = base.headlineSmall.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp,
+        ),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        titleSmall = base.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
 @Composable
 fun GunaTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val systemDark = isSystemInDarkTheme()
@@ -75,5 +91,5 @@ fun GunaTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.DARK -> DarkColors
         ThemeMode.BLACK -> BlackColors
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, typography = GunaTypography, content = content)
 }
