@@ -624,76 +624,98 @@ class Store(AnalysisWrites, StoreView):
         )
         return self._append(entry)
 
-    def edit(self, entry_id: str, changes: dict[str, Any]) -> Entry:
-        """Write a new version with ``changes`` (payload, occurred, precision, tz)."""
+    def edit(
+        self, entry_id: str, changes: dict[str, Any], expected_version: int | None = None
+    ) -> Entry:
+        """Write a new version with ``changes`` (payload, occurred, precision, tz).
+
+        When ``expected_version`` is given, the check and write run atomically inside one
+        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction).
+        """
         unknown = set(changes) - set(EDITABLE)
         if unknown:
             raise ValueError(f"cannot edit {sorted(unknown)}; editable: {list(EDITABLE)}")
-        prev = self._live(entry_id)
-        precision = changes.get("precision", prev.precision)
-        measured = prev.source in ("passive", "draft")
-        interval = is_interval(prev.kind)
-        if "occurred" in changes:
-            start, end = _range(changes["occurred"], precision, measured, interval)
-        elif "precision" in changes:
-            start, end = _range(
-                (prev.occurred_start, prev.occurred_end), precision, measured, interval
+        if expected_version is not None and (
+            isinstance(expected_version, bool) or not isinstance(expected_version, int)
+        ):
+            raise ValueError("expected_version must be an integer")
+
+        def _do() -> Entry:
+            prev = self._live(entry_id)
+            if expected_version is not None and prev.version != expected_version:
+                raise ConflictError(
+                    f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
+                )
+            precision = changes.get("precision", prev.precision)
+            measured = prev.source in ("passive", "draft")
+            interval = is_interval(prev.kind)
+            if "occurred" in changes:
+                start, end = _range(changes["occurred"], precision, measured, interval)
+            elif "precision" in changes:
+                start, end = _range(
+                    (prev.occurred_start, prev.occurred_end), precision, measured, interval
+                )
+            else:
+                start, end = prev.occurred_start, prev.occurred_end
+            clear_variations = bool(changes.get("clear_variations", False))
+            if "clear_variations" in changes and not isinstance(changes["clear_variations"], bool):
+                raise ValueError("clear_variations must be a boolean")
+            payload = changes.get("payload", prev.payload)
+            if prev.kind == "food":
+                check_food_edit(prev.payload, payload, allow_clear_variations=clear_variations)
+            still_incomplete = prev.draft_incomplete and not prev.confirmed
+            keep_legacy_span_ref = prev.kind == "food_after" and payload.get(
+                "meal"
+            ) == prev.payload.get("meal")
+            self._check_payload(
+                prev.kind,
+                payload,
+                prev.source,
+                incomplete=still_incomplete,
+                allow_span_meal_ref=keep_legacy_span_ref,
             )
-        else:
-            start, end = prev.occurred_start, prev.occurred_end
-        clear_variations = bool(changes.get("clear_variations", False))
-        if "clear_variations" in changes and not isinstance(changes["clear_variations"], bool):
-            raise ValueError("clear_variations must be a boolean")
-        payload = changes.get("payload", prev.payload)
-        if prev.kind == "food":
-            check_food_edit(prev.payload, payload, allow_clear_variations=clear_variations)
-        still_incomplete = prev.draft_incomplete and not prev.confirmed
-        keep_legacy_span_ref = prev.kind == "food_after" and payload.get(
-            "meal"
-        ) == prev.payload.get("meal")
-        self._check_payload(
-            prev.kind,
-            payload,
-            prev.source,
-            incomplete=still_incomplete,
-            allow_span_meal_ref=keep_legacy_span_ref,
-        )
-        draft_incomplete = prev.draft_incomplete
-        if still_incomplete and "payload" in changes:
-            # Clear incomplete only when the missing answer is genuinely supplied (E1/E2-1).
-            # Keep it set if a legacy placeholder 'moderate' on an exercise draft was merely
-            # round-tripped unchanged while editing other fields.
-            kept_placeholder = (
-                prev.kind == "exercise"
-                and prev.payload.get("intensity") == "moderate"
-                and payload.get("intensity") == "moderate"
+            draft_incomplete = prev.draft_incomplete
+            if still_incomplete and "payload" in changes:
+                # Clear incomplete only when the missing answer is genuinely supplied (E1/E2-1).
+                # Keep it set if a legacy placeholder 'moderate' on an exercise draft was merely
+                # round-tripped unchanged while editing other fields.
+                kept_placeholder = (
+                    prev.kind == "exercise"
+                    and prev.payload.get("intensity") == "moderate"
+                    and payload.get("intensity") == "moderate"
+                )
+                if not kept_placeholder:
+                    try:
+                        self._check_payload(prev.kind, payload, prev.source, incomplete=False)
+                    except PayloadError:
+                        draft_incomplete = True
+                    else:
+                        draft_incomplete = False
+            tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
+            logged_at = self._now()
+            check_span(prev.kind, payload, precision, start, end, tz, logged_at)
+            check_intervals(prev.kind, payload, start, end)
+            check_dates(prev.kind, payload, start, tz)
+            new = replace(
+                prev,
+                version=prev.version + 1,
+                supersedes=prev.version,
+                payload=dict(payload),
+                occurred_start=start,
+                occurred_end=end,
+                precision=precision,
+                tz=tz,
+                logged_at=logged_at,
+                source_modified_at=None,
+                draft_incomplete=draft_incomplete,
+                retract_reason=None,
             )
-            if not kept_placeholder:
-                try:
-                    self._check_payload(prev.kind, payload, prev.source, incomplete=False)
-                except PayloadError:
-                    draft_incomplete = True
-                else:
-                    draft_incomplete = False
-        tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
-        logged_at = self._now()
-        check_span(prev.kind, payload, precision, start, end, tz, logged_at)
-        check_intervals(prev.kind, payload, start, end)
-        check_dates(prev.kind, payload, start, tz)
-        new = replace(
-            prev,
-            version=prev.version + 1,
-            supersedes=prev.version,
-            payload=dict(payload),
-            occurred_start=start,
-            occurred_end=end,
-            precision=precision,
-            tz=tz,
-            logged_at=logged_at,
-            source_modified_at=None,
-            draft_incomplete=draft_incomplete,
-        )
-        return self._append(new)
+            return self._append(new)
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
 
     def _retract_with_reason(
         self, entry_id: str, reason: str, expected_version: int | None = None
@@ -734,48 +756,119 @@ class Store(AnalysisWrites, StoreView):
             raise ValueError("expected_version must be an integer")
         return self._retract_with_reason(entry_id, "user", expected_version=expected_version)
 
-    def confirm_draft(self, entry_id: str, payload: dict[str, Any] | None = None) -> Entry:
+    def confirm_draft(
+        self,
+        entry_id: str,
+        payload: dict[str, Any] | None = None,
+        expected_version: int | None = None,
+    ) -> Entry:
         """Write a confirmed version of an unconfirmed draft (G-MIG-1).
 
         A draft marked incomplete must supply its missing details in this call, so a legacy
         placeholder never becomes confirmed history by accident. The resulting payload is
-        always validated strictly before the confirmed version is appended.
+        always validated strictly before the confirmed version is appended. When
+        ``expected_version`` is given, the check and write run atomically inside one
+        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction).
         """
-        prev = self._live(entry_id)
-        if prev.source != "draft" or prev.confirmed:
-            raise ConflictError(f"entry {entry_id} is not an unconfirmed draft")
-        if prev.draft_incomplete and payload is None:
-            raise PayloadError(
-                "payload", f"{prev.kind} draft needs its missing details chosen before confirming"
+        if expected_version is not None and (
+            isinstance(expected_version, bool) or not isinstance(expected_version, int)
+        ):
+            raise ValueError("expected_version must be an integer")
+
+        def _do() -> Entry:
+            prev = self._live(entry_id)
+            if expected_version is not None and prev.version != expected_version:
+                raise ConflictError(
+                    f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
+                )
+            if prev.source != "draft" or prev.confirmed:
+                raise ConflictError(f"entry {entry_id} is not an unconfirmed draft")
+            if prev.draft_incomplete and payload is None:
+                raise PayloadError(
+                    "payload",
+                    f"{prev.kind} draft needs its missing details chosen before confirming",
+                )
+            chosen = prev.payload if payload is None else payload
+            if prev.kind == "food":
+                check_food_edit(prev.payload, chosen)
+            self._check_payload(prev.kind, chosen, prev.source)
+            logged_at = self._now()
+            check_span(
+                prev.kind,
+                chosen,
+                prev.precision,
+                prev.occurred_start,
+                prev.occurred_end,
+                prev.tz,
+                logged_at,
             )
-        chosen = prev.payload if payload is None else payload
-        if prev.kind == "food":
-            check_food_edit(prev.payload, chosen)
-        self._check_payload(prev.kind, chosen, prev.source)
-        logged_at = self._now()
-        check_span(
-            prev.kind,
-            chosen,
-            prev.precision,
-            prev.occurred_start,
-            prev.occurred_end,
-            prev.tz,
-            logged_at,
-        )
-        check_intervals(prev.kind, chosen, prev.occurred_start, prev.occurred_end)
-        check_dates(prev.kind, chosen, prev.occurred_start, prev.tz)
-        return self._append(
-            replace(
-                prev,
-                version=prev.version + 1,
-                supersedes=prev.version,
-                confirmed=True,
-                payload=dict(chosen),
-                draft_incomplete=False,
-                logged_at=logged_at,
-                source_modified_at=None,
+            check_intervals(prev.kind, chosen, prev.occurred_start, prev.occurred_end)
+            check_dates(prev.kind, chosen, prev.occurred_start, prev.tz)
+            return self._append(
+                replace(
+                    prev,
+                    version=prev.version + 1,
+                    supersedes=prev.version,
+                    confirmed=True,
+                    payload=dict(chosen),
+                    draft_incomplete=False,
+                    logged_at=logged_at,
+                    source_modified_at=None,
+                    retract_reason=None,
+                )
             )
-        )
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
+
+    def restore_version(self, entry_id: str, to_version: int, expected_version: int) -> Entry:
+        """Atomically append a new version restoring ``to_version`` if still at ``expected_version``.
+
+        Used for safe compensating undo (e.g. undoing a morning rating restores the prior
+        unconfirmed Watch sleep draft with its source linkage, wake info and modification
+        time intact, or restores a confirmed entry's previous payload). Refuses stale
+        attempts with ``ConflictError`` so a later edit is never overwritten (de06204 #2).
+        """
+        for name, value in (("to_version", to_version), ("expected_version", expected_version)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if to_version >= expected_version:
+            raise ValueError("to_version must precede expected_version")
+
+        def _do() -> Entry:
+            prev = self._live(entry_id)
+            if prev.version != expected_version:
+                raise ConflictError(
+                    f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
+                )
+            row = self._conn.execute(
+                f"SELECT {_COLUMNS} FROM entry_versions WHERE entry_id = ? AND version = ?",
+                (entry_id, to_version),
+            ).fetchone()
+            if row is None:
+                raise NotFoundError(f"{entry_id} v{to_version}")
+            target = _entry(row)
+            if target.retracted:
+                raise ConflictError(f"version {to_version} of {entry_id} is retracted")
+            if target.kind != prev.kind:
+                raise ConflictError(f"version {to_version} kind does not match latest version")
+            return self._append(
+                replace(
+                    target,
+                    version=prev.version + 1,
+                    supersedes=prev.version,
+                    logged_at=self._now(),
+                    retracted=False,
+                    retract_reason=None,
+                )
+            )
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
 
     # -- collectors and drafts (ADR-001 §5, ADR-003 §7) -----------------------
 
@@ -1081,7 +1174,7 @@ class Store(AnalysisWrites, StoreView):
             "SELECT v.occurred_start, p.occurred_start, p.confirmed"
             " FROM entry_versions v LEFT JOIN entry_versions p"
             " ON p.entry_id = v.entry_id AND p.version = v.supersedes"
-            " WHERE v.logged_at > ? AND v.confirmed = 1",
+            " WHERE v.logged_at > ? AND (v.confirmed = 1 OR p.confirmed = 1)",
             (_fmt(logged_after),),
         ).fetchall()
         times: list[str] = []

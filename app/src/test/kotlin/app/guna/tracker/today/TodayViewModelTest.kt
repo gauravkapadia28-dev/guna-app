@@ -321,4 +321,124 @@ class TodayViewModelTest {
         assertEquals("h-entry", (args["entry_id"] as JsonPrimitive).content)
         assertEquals(JsonPrimitive(2), args["expected_version"])
     }
+
+    @Test
+    fun undoMorningConfirmRestoresWatchDraftAndRefreshesMorningCard() {
+        val draft = Fixtures.entry(
+            id = "d-sleep",
+            version = 1,
+            kind = "sleep",
+            payload = """{"awakenings":2}""",
+            start = "2026-01-04T23:00:00Z",
+            end = "2026-01-05T06:30:00Z",
+            source = "draft",
+            confirmed = false,
+        )
+        var restored = false
+        val calls = mutableListOf<Pair<String, JsonObject>>()
+        val dynamic = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult {
+                calls += op to args
+                val body = when (op) {
+                    "settings.get" -> Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[]}}""")
+                    "store.current" -> Fixtures.entries("entries")
+                    "store.drafts" -> if (restored || calls.none { it.first == "store.confirm_draft" }) {
+                        Fixtures.entries("entries", draft)
+                    } else {
+                        Fixtures.entries("entries")
+                    }
+                    "habits.list" -> Fixtures.ok("""{"habits":[],"active_count":0,"soft_cap":12,"over_soft_cap":false}""")
+                    "store.history" -> Fixtures.entries("versions", draft)
+                    "store.confirm_draft" -> Fixtures.ok("""{"entry_id":"d-sleep","version":2,"confirmed":true}""")
+                    "store.restore_version" -> {
+                        if (restored) {
+                            Fixtures.error("conflict", "stale")
+                        } else {
+                            restored = true
+                            Fixtures.ok("""{"entry_id":"d-sleep","version":3,"confirmed":false}""")
+                        }
+                    }
+                    else -> Fixtures.error("unknown_op", op)
+                }
+                return parseResponse(body)
+            }
+        }
+        val model = TodayViewModel(dynamic, zone = zone, clock = clock)
+        model.refresh()
+        model.setMorningQuality(4)
+        model.saveMorning()
+
+        val saved = model.state.value.lastMorningSaved!!
+        assertEquals(SavedActionKind.CONFIRMED_DRAFT, saved.actionKind)
+        assertEquals(1, saved.priorVersion)
+        assertEquals(2, saved.version)
+        val confirmArgs = calls.single { it.first == "store.confirm_draft" }.second
+        assertEquals(JsonPrimitive(1), confirmArgs["expected_version"])
+
+        model.undoSavedPiece(saved)
+        assertTrue(calls.none { it.first == "store.retract" })
+        val restoreArgs = calls.single { it.first == "store.restore_version" }.second
+        assertEquals(JsonPrimitive("d-sleep"), restoreArgs["entry_id"])
+        assertEquals(JsonPrimitive(1), restoreArgs["to_version"])
+        assertEquals(JsonPrimitive(2), restoreArgs["expected_version"])
+        assertFalse(model.state.value.morningSaved)
+        assertFalse(model.state.value.watchSleepRevealed)
+        assertEquals("d-sleep", model.state.value.morningSleepDraft?.entryId)
+        assertTrue(model.state.value.message.orEmpty().contains("Watch sleep draft restored"))
+
+        // Repeat undo hits conflict cleanly without retracting the restored draft.
+        model.undoSavedPiece(saved)
+        assertTrue(calls.none { it.first == "store.retract" })
+        assertTrue(model.state.value.error.orEmpty().contains("changed"))
+    }
+
+    @Test
+    fun undoMorningEditRestoresPriorEntryAndManualCreateRetracts() {
+        val confirmed = Fixtures.entry(
+            id = "c-sleep",
+            version = 2,
+            kind = "sleep",
+            payload = """{"awakenings":2}""",
+            start = "2026-01-04T23:00:00Z",
+            end = "2026-01-05T06:30:00Z",
+            source = "draft",
+            confirmed = true,
+        )
+        val editEngine = fake(
+            "store.drafts" to Fixtures.entries("entries", confirmed),
+            "store.history" to Fixtures.entries("versions", confirmed),
+            "store.edit" to Fixtures.ok("""{"entry_id":"c-sleep","version":3}"""),
+            "store.restore_version" to Fixtures.ok("""{"entry_id":"c-sleep","version":4}"""),
+        )
+        val editModel = TodayViewModel(editEngine, zone = zone, clock = clock)
+        editModel.refresh()
+        editModel.setMorningQuality(5)
+        editModel.saveMorning()
+        val editSaved = editModel.state.value.lastMorningSaved!!
+        assertEquals(SavedActionKind.EDITED, editSaved.actionKind)
+        assertEquals(2, editSaved.priorVersion)
+        assertEquals(JsonPrimitive(2), editEngine.calls.single { it.first == "store.edit" }.second["expected_version"])
+
+        editModel.undoSavedPiece(editSaved)
+        val restoreArgs = editEngine.calls.single { it.first == "store.restore_version" }.second
+        assertEquals(JsonPrimitive(2), restoreArgs["to_version"])
+        assertEquals(JsonPrimitive(3), restoreArgs["expected_version"])
+        assertTrue(editEngine.calls.none { it.first == "store.retract" })
+
+        val manualEngine = fake(
+            "store.record" to Fixtures.ok("""{"entry_id":"m-sleep","version":1}"""),
+            "store.retract" to Fixtures.ok("""{"entry_id":"m-sleep","version":2}"""),
+        )
+        val manualModel = TodayViewModel(manualEngine, zone = zone, clock = clock)
+        manualModel.refresh()
+        manualModel.setMorningQuality(3)
+        manualModel.saveMorning()
+        val manualSaved = manualModel.state.value.lastMorningSaved!!
+        assertEquals(SavedActionKind.CREATED, manualSaved.actionKind)
+        assertNull(manualSaved.priorVersion)
+        manualModel.undoSavedPiece(manualSaved)
+        val retractArgs = manualEngine.calls.single { it.first == "store.retract" }.second
+        assertEquals(JsonPrimitive("m-sleep"), retractArgs["entry_id"])
+        assertEquals(JsonPrimitive(1), retractArgs["expected_version"])
+    }
 }

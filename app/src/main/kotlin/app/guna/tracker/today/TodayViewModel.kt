@@ -51,6 +51,13 @@ data class SleepDraftPreview(
     val payload: JsonObject,
 )
 
+/** How a saved piece was produced, so Undo performs the right atomic compensating action (de06204 #2). */
+enum class SavedActionKind {
+    CREATED,
+    CONFIRMED_DRAFT,
+    EDITED,
+}
+
 /** One saved entry version produced by Today, enabling safe Edit / Undo. */
 data class SavedPiece(
     val entryId: String,
@@ -58,6 +65,8 @@ data class SavedPiece(
     val kind: String,
     val summary: String,
     val timeText: String,
+    val actionKind: SavedActionKind = SavedActionKind.CREATED,
+    val priorVersion: Int? = null,
 )
 
 data class TodayState(
@@ -461,10 +470,12 @@ class TodayViewModel(
         mutableState.update { it.copy(savingMorning = true, error = null, message = null) }
         viewModelScope.launch {
             val timeLabel: String
+            val actionKind: SavedActionKind
+            val priorVersion: Int?
             val answer = if (draft != null) {
                 timeLabel = draft.summary
-                // Re-read the latest draft version and confirm atomically with quality so
-                // process death never splits confirm and edit or duplicates sleep (B1-1).
+                // Re-read the latest draft version and confirm/edit atomically with expected_version
+                // so a concurrent change between read and write is refused (B1-1, de06204 #2).
                 val latest = (
                     engine.call(
                         "store.history",
@@ -472,22 +483,29 @@ class TodayViewModel(
                     ) as? EngineResult.Ok
                     )?.let { parseEntries(it.result, "versions") }?.lastOrNull()
                 if (latest == null || latest.retracted) {
+                    actionKind = SavedActionKind.CREATED
+                    priorVersion = null
                     EngineResult.Err("conflict", "That sleep draft is no longer available.")
                 } else {
                     val merged = JsonObject(latest.payload + ("quality" to JsonPrimitive(quality)))
+                    priorVersion = latest.version
                     if (latest.confirmed) {
+                        actionKind = SavedActionKind.EDITED
                         engine.call(
                             "store.edit",
                             buildJsonObject {
                                 put("entry_id", draft.entryId)
+                                put("expected_version", latest.version)
                                 put("changes", buildJsonObject { put("payload", merged) })
                             },
                         )
                     } else {
+                        actionKind = SavedActionKind.CONFIRMED_DRAFT
                         engine.call(
                             "store.confirm_draft",
                             buildJsonObject {
                                 put("entry_id", draft.entryId)
+                                put("expected_version", latest.version)
                                 put("payload", merged)
                             },
                         )
@@ -497,6 +515,8 @@ class TodayViewModel(
                 // Save subjective rested rating for last night without fabricating bed/wake times.
                 val time = manualTime!!
                 timeLabel = describeOccurred(time)
+                actionKind = SavedActionKind.CREATED
+                priorVersion = null
                 engine.call(
                     "store.record",
                     buildJsonObject {
@@ -514,7 +534,15 @@ class TodayViewModel(
                     val savedId = obj?.string("entry_id") ?: draft?.entryId
                     val savedVer = (obj?.get("version") as? JsonPrimitive)?.content?.toIntOrNull() ?: 1
                     val saved = savedId?.let {
-                        SavedPiece(it, savedVer, "sleep", "Sleep restedness $quality/5", timeLabel)
+                        SavedPiece(
+                            entryId = it,
+                            version = savedVer,
+                            kind = "sleep",
+                            summary = "Sleep restedness $quality/5",
+                            timeText = timeLabel,
+                            actionKind = actionKind,
+                            priorVersion = priorVersion,
+                        )
                     }
                     mutableState.update {
                         val next = it.copy(
@@ -532,7 +560,12 @@ class TodayViewModel(
                     onSavedCallback()
                 }
                 is EngineResult.Err -> mutableState.update {
-                    it.copy(savingMorning = false, error = "Could not save morning check: ${answer.message}")
+                    val msg = if (answer.code == "conflict") {
+                        "Could not save morning check: that sleep entry changed. Refresh and try again."
+                    } else {
+                        "Could not save morning check: ${answer.message}"
+                    }
+                    it.copy(savingMorning = false, error = msg)
                 }
             }
         }
@@ -691,30 +724,55 @@ class TodayViewModel(
     }
 
     /**
-     * Retracts [piece] atomically using `expected_version` inside the store's write transaction,
-     * guarded against double-tap races so undo never overwrites a newer edit (B2-1).
+     * Applies the right version-checked atomic compensating operation for [piece]:
+     * - `CREATED` -> `store.retract(expected_version)`
+     * - `CONFIRMED_DRAFT` -> `store.restore_version(to_version, expected_version)` (restores the
+     *   unconfirmed Watch draft with its wake info and source linkage intact)
+     * - `EDITED` -> `store.restore_version(to_version, expected_version)` (restores prior answer)
+     * Guarded against double-tap races so undo never overwrites a newer edit (B2-1, de06204 #2).
      */
     fun undoSavedPiece(piece: SavedPiece) {
         if (piece.entryId in mutableState.value.busyUndoIds) return
         mutableState.update { it.copy(busyUndoIds = it.busyUndoIds + piece.entryId, error = null) }
         viewModelScope.launch {
-            val res = engine.call(
-                "store.retract",
-                buildJsonObject {
-                    put("entry_id", piece.entryId)
-                    put("expected_version", piece.version)
-                },
-            )
+            val res = if (piece.actionKind == SavedActionKind.CREATED || piece.priorVersion == null) {
+                engine.call(
+                    "store.retract",
+                    buildJsonObject {
+                        put("entry_id", piece.entryId)
+                        put("expected_version", piece.version)
+                    },
+                )
+            } else {
+                engine.call(
+                    "store.restore_version",
+                    buildJsonObject {
+                        put("entry_id", piece.entryId)
+                        put("to_version", piece.priorVersion)
+                        put("expected_version", piece.version)
+                    },
+                )
+            }
             when (res) {
                 is EngineResult.Ok -> {
+                    val isMorning = mutableState.value.lastMorningSaved?.entryId == piece.entryId
+                    val feedback = when (piece.actionKind) {
+                        SavedActionKind.CONFIRMED_DRAFT -> "Undid morning rating. Watch sleep draft restored."
+                        SavedActionKind.EDITED -> "Undid morning rating. Previous sleep entry restored."
+                        SavedActionKind.CREATED -> "Undid ${piece.summary}."
+                    }
                     mutableState.update { st ->
-                        val nextMorning = if (st.lastMorningSaved?.entryId == piece.entryId) null else st.lastMorningSaved
                         st.copy(
                             busyUndoIds = st.busyUndoIds - piece.entryId,
                             lastSavedPieces = st.lastSavedPieces.filterNot { it.entryId == piece.entryId },
-                            lastMorningSaved = nextMorning,
-                            morningSaved = if (st.lastMorningSaved?.entryId == piece.entryId) false else st.morningSaved,
-                            message = "Undid ${piece.summary}.",
+                            lastMorningSaved = if (isMorning) null else st.lastMorningSaved,
+                            morningSaved = if (isMorning) false else st.morningSaved,
+                            watchSleepRevealed = if (isMorning && piece.actionKind == SavedActionKind.CONFIRMED_DRAFT) {
+                                false
+                            } else {
+                                st.watchSleepRevealed
+                            },
+                            message = feedback,
                             error = null,
                         )
                     }

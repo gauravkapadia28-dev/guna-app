@@ -308,7 +308,8 @@ def _edit(args: Args) -> Any:
     unknown = set(raw) - {"payload", "occurred", "precision", "tz", "clear_variations"}
     if unknown:
         raise _bad(f"cannot edit {sorted(unknown)}", "changes")
-    return entry_json(_store().edit(entry_id, changes))
+    expected_version = _opt(args, "expected_version", int, "an integer")
+    return entry_json(_store().edit(entry_id, changes, expected_version=expected_version))
 
 
 @op("store.retract")
@@ -322,7 +323,18 @@ def _retract(args: Args) -> Any:
 def _confirm(args: Args) -> Any:
     entry_id = _need(args, "entry_id", str, "a string")
     payload = _opt(args, "payload", dict, "an object")
-    return entry_json(_store().confirm_draft(entry_id, payload))
+    expected_version = _opt(args, "expected_version", int, "an integer")
+    return entry_json(
+        _store().confirm_draft(entry_id, payload, expected_version=expected_version)
+    )
+
+
+@op("store.restore_version")
+def _restore_version(args: Args) -> Any:
+    entry_id = _need(args, "entry_id", str, "a string")
+    to_version = _need(args, "to_version", int, "an integer")
+    expected_version = _need(args, "expected_version", int, "an integer")
+    return entry_json(_store().restore_version(entry_id, to_version, expected_version))
 
 
 @op("store.current")
