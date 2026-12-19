@@ -90,7 +90,10 @@ jobs:
           [ "$(wc -l < engine-files.txt)" -ge 4 ] || { echo "FAIL: new engine modules not bundled"; exit 1; }
 
           echo "== personal details"
-          hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E 'galaxy s23|[A-Za-z0-9._%+-]+@gmail\.com|kapadia' | sort | uniq -c || true)
+          # His surname, account and phone model. (Bundled open-source Python
+          # libraries carry their maintainers' emails, so a generic email
+          # pattern only finds strangers.)
+          hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E 'galaxy s23|kapadia' | sort | uniq -c || true)
           if [ -n "$hits" ]; then echo "FAIL: found: $hits"; exit 1; fi
           echo "none found"
 
