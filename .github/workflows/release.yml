@@ -1,6 +1,7 @@
 name: release
 
-# Runs when a version tag such as v1.0.0 is pushed. It builds the APK at that tag,
+# Runs when a version tag such as v1.0.0 is pushed, or by hand from the Actions tab
+# (release > Run workflow, on main), which tags the commit itself. It builds the APK,
 # checks it, publishes a GitHub Release with the plain .apk attached, then downloads
 # the published file again and checks it is byte-identical. Any failed check stops
 # the run before or instead of publishing.
@@ -8,6 +9,7 @@ name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 concurrency:
   group: release-${{ github.ref }}
@@ -20,7 +22,6 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -34,8 +35,11 @@ jobs:
       - name: Check the tag matches the app version
         run: |
           name=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          echo "versionName in build.gradle.kts: $name, tag: $TAG"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$name"; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "versionName in build.gradle.kts: $name, tag: $TAG, commit: $GITHUB_SHA"
           if [ "v$name" != "$TAG" ]; then echo "FAIL: tag and versionName differ"; exit 1; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "FAIL: release $TAG already exists"; exit 1; fi
           test -f "docs/releases/$TAG.md" || { echo "FAIL: docs/releases/$TAG.md missing"; exit 1; }
       - name: Build and test app
         run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
@@ -90,7 +94,8 @@ jobs:
           sha256sum "guna-$TAG.apk" | tee apk.sha256
       - name: Publish the release
         run: |
-          gh release create "$TAG" "guna-$TAG.apk" --verify-tag --latest \
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then where=--verify-tag; else where="--target=$GITHUB_SHA"; fi
+          gh release create "$TAG" "guna-$TAG.apk" "$where" --latest \
             --title "Guna $TAG" --notes-file "docs/releases/$TAG.md"
       - name: Download the published APK and compare
         run: |
