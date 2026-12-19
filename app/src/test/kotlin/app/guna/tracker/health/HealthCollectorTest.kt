@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** All records are fake and synthetic. */
@@ -133,11 +134,24 @@ class HealthCollectorTest {
     }
 
     @Test
-    fun exerciseCarriesItsTypeAndAPlaceholderIntensity() {
+    fun exerciseCarriesItsTypeOnlyAndAsksEffortOnceOnConfirm() {
         val written = args(Signal.EXERCISE, HcRecord.Exercise("r1", modified, start, end, ExerciseType.OTHER))
 
-        assertEquals(json("""{"type":"other","intensity":"moderate"}"""), written["payload"])
+        assertEquals(json("""{"type":"other"}"""), written["payload"])
         assertEquals(JsonPrimitive("draft"), written["source"])
+        assertEquals(JsonPrimitive(true), written["incomplete"])
+        assertEquals(null, written["intensity"])
+    }
+
+    @Test
+    fun originIsIncludedWhenKnownAndOmittedWhenUnknown() {
+        val known = args(
+            Signal.STEPS,
+            HcRecord.Steps("r1", modified, start, end, 40, origin = "com.example.watch"),
+        )
+        val unknown = args(Signal.STEPS, HcRecord.Steps("r2", modified, start, end, 40))
+        assertEquals(JsonPrimitive("com.example.watch"), known["origin"])
+        assertEquals(null, unknown["origin"])
     }
 
     @Test
@@ -163,7 +177,14 @@ class HealthCollectorTest {
             ),
             writes.map { it.externalRef },
         )
-        assertEquals(json("""{"bpm_min":60,"bpm_avg":66,"bpm_max":71}"""), writes[0].args["payload"])
+        assertEquals(
+            json("""{"bpm_min":60,"bpm_avg":66,"bpm_max":71,"samples":2}"""),
+            writes[0].args["payload"],
+        )
+        assertEquals(
+            json("""{"bpm_min":80,"bpm_avg":80,"bpm_max":80,"samples":1}"""),
+            writes[1].args["payload"],
+        )
     }
 
     @Test
@@ -196,21 +217,31 @@ class HealthCollectorTest {
     private class FakeSource(
         var granted: Set<Signal> = setOf(Signal.STEPS),
         var records: List<HcRecord> = emptyList(),
+        var bySignal: Map<Signal, List<HcRecord>> = emptyMap(),
         var page: ChangesPage = ChangesPage(emptyList(), "t2", hasMore = false, expired = false),
         var failing: Signal? = null,
         var present: Boolean = true,
+        var unsupported: Set<Signal> = emptySet(),
+        var stepTotals: Map<java.time.LocalDate, Long> = emptyMap(),
     ) : HealthSource {
         val reads = mutableListOf<Signal>()
 
         override fun available() = present
+        override fun supported(signal: Signal) = signal !in unsupported
         override suspend fun granted() = granted
         override suspend fun changesToken(signal: Signal) = "t1"
         override suspend fun read(signal: Signal, from: Instant, to: Instant): List<HcRecord> {
             if (signal == failing) error("broken")
             reads += signal
-            return if (signal == Signal.STEPS) records else emptyList()
+            return bySignal[signal] ?: if (signal == Signal.STEPS) records else emptyList()
         }
         override suspend fun changes(signal: Signal, token: String) = page
+        override suspend fun dailyStepTotals(
+            origin: String?,
+            from: Instant,
+            to: Instant,
+            zone: ZoneId,
+        ): Map<java.time.LocalDate, Long> = stepTotals
     }
 
     private class MapTokens : TokenStore {
@@ -228,8 +259,13 @@ class HealthCollectorTest {
         ),
     )
 
-    private fun collector(source: HealthSource, engine: EngineFake, tokens: TokenStore) =
-        HealthCollector(source, engine, tokens, { zone }, { end })
+    private fun collector(
+        source: HealthSource,
+        engine: EngineFake,
+        tokens: TokenStore,
+        priority: () -> List<String> = { emptyList() },
+        provenance: ProvenanceStore = MemoryProvenanceStore(),
+    ) = HealthCollector(source, engine, tokens, { zone }, { end }, sourcePriority = priority, provenance = provenance)
 
     @Test
     fun oneRefusedOrFailedSignalDoesNotStopTheOthers() = runTest {
@@ -281,5 +317,168 @@ class HealthCollectorTest {
         val statuses = collector(FakeSource(present = false), engine(), MapTokens()).collect()
 
         assertEquals(Signal.entries.associateWith { "no_source" }, statuses)
+    }
+
+    @Test
+    fun unsupportedFeatureIsReportedAsNoSensorAndNotRead() = runTest {
+        val source = FakeSource(
+            granted = setOf(Signal.SKIN_TEMP, Signal.STEPS),
+            records = listOf(HcRecord.Steps("r1", modified, start, end, 5)),
+            unsupported = setOf(Signal.SKIN_TEMP),
+        )
+        val statuses = collector(source, engine(), MapTokens()).collect()
+        assertEquals("no_sensor", statuses[Signal.SKIN_TEMP])
+        assertEquals("ok", statuses[Signal.STEPS])
+        assertEquals(listOf(Signal.STEPS), source.reads.filter { it != Signal.SLEEP })
+    }
+
+    @Test
+    fun exerciseDraftSendsOriginAndIncompleteFlag() = runTest {
+        val source = FakeSource(
+            granted = setOf(Signal.EXERCISE),
+            bySignal = mapOf(
+                Signal.EXERCISE to listOf(
+                    HcRecord.Exercise(
+                        "e1", modified, start, end, ExerciseType.WALK, origin = "com.example.watch",
+                    ),
+                ),
+            ),
+        )
+        val engine = engine()
+        collector(source, engine, MapTokens()).collect()
+        val args = engine.calls.single { it.first == "store.record_passive" }.second
+        assertEquals(json("""{"type":"walk"}"""), args["payload"])
+        assertEquals(JsonPrimitive(true), args["incomplete"])
+        assertEquals(JsonPrimitive("com.example.watch"), args["origin"])
+    }
+
+    @Test
+    fun stepsUseOneAuthoritativeDailyAggregateNeverRawRecords() = runTest {
+        val day = java.time.LocalDate.of(2026, 1, 2)
+        val source = FakeSource(
+            granted = setOf(Signal.STEPS),
+            bySignal = mapOf(
+                Signal.STEPS to listOf(
+                    HcRecord.Steps("r1", modified, start, start.plusSeconds(600), 100, origin = "com.phone"),
+                    HcRecord.Steps("r2", modified, start, end, 620, origin = "com.watch"),
+                ),
+            ),
+            stepTotals = mapOf(day to 650L),
+        )
+        val engine = engine()
+        collector(source, engine, MapTokens(), priority = { listOf("com.watch", "com.phone") }).collect()
+        val writes = engine.calls.filter { it.first == "store.record_passive" }
+        assertEquals(1, writes.size)
+        val args = writes.single().second
+        assertEquals(JsonPrimitive("hc:steps:day:$day"), args["external_ref"])
+        assertEquals(json("""{"count":650}"""), args["payload"])
+        assertEquals(JsonPrimitive("com.watch"), args["origin"])
+        assertEquals(JsonPrimitive("passive"), args["source"])
+    }
+
+    @Test
+    fun priorityChangeReconcilesOldSourceAwayAndWritesTheNewOne() = runTest {
+        val hrv = listOf(
+            HcRecord.Hrv("w1", modified, start, 50.0, origin = "com.watch"),
+            HcRecord.Hrv("p1", modified, start, 60.0, origin = "com.phone"),
+        )
+        val source = FakeSource(granted = setOf(Signal.HRV), bySignal = mapOf(Signal.HRV to hrv))
+        val engine = engine()
+        val tokens = MapTokens()
+        var priority = listOf("com.watch", "com.phone")
+        val sharedProvenance = MemoryProvenanceStore()
+        collector(source, engine, tokens, { priority }, sharedProvenance).collect()
+        val firstWrites = engine.calls.filter { it.first == "store.record_passive" }
+        assertEquals(1, firstWrites.size)
+        assertEquals(JsonPrimitive("hc:hrv:w1"), firstWrites.single().second["external_ref"])
+        engine.calls.clear()
+
+        priority = listOf("com.phone", "com.watch")
+        collector(source, engine, tokens, { priority }, sharedProvenance).collect()
+        val retracted = engine.calls.filter { it.first == "store.retract_external" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+        assertTrue("hc:hrv:w1" in retracted)
+        val writes = engine.calls.filter { it.first == "store.record_passive" }
+        assertEquals(listOf("hc:hrv:p1"), writes.map { (it.second["external_ref"] as JsonPrimitive).content })
+        assertEquals(JsonPrimitive("com.phone"), writes.single().second["origin"])
+    }
+
+    @Test
+    fun deletingThePreferredSourcePromotesAnEligibleAlternative() = runTest {
+        val watch = HcRecord.Hrv("w1", modified, start, 50.0, origin = "com.watch")
+        val phone = HcRecord.Hrv("p1", modified, start, 60.0, origin = "com.phone")
+        val source = FakeSource(
+            granted = setOf(Signal.HRV),
+            bySignal = mapOf(Signal.HRV to listOf(watch, phone)),
+        )
+        val engine = engine()
+        val tokens = MapTokens()
+        val priority = { listOf("com.watch", "com.phone") }
+        val sharedProvenance = MemoryProvenanceStore()
+        collector(source, engine, tokens, priority, sharedProvenance).collect()
+        engine.calls.clear()
+
+        // The watch record disappears from Health Connect; the change page reports its id.
+        source.bySignal = mapOf(Signal.HRV to listOf(phone))
+        source.page = ChangesPage(listOf(HcChange.Delete("w1")), "t2", hasMore = false, expired = false)
+        collector(source, engine, tokens, priority, sharedProvenance).collect()
+
+        val retracted = engine.calls.filter { it.first == "store.retract_external" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+        assertTrue("hc:hrv:w1" in retracted)
+        val writes = engine.calls.filter { it.first == "store.record_passive" }
+        assertEquals(listOf("hc:hrv:p1"), writes.map { (it.second["external_ref"] as JsonPrimitive).content })
+    }
+
+    @Test
+    fun partlyOverlappingRecordsKeepTheirNonConflictingBuckets() = runTest {
+        val watch = HcRecord.HeartRate(
+            "w1", modified,
+            listOf(at(1) to 60L, at(16) to 62L),
+            origin = "com.watch",
+        )
+        val phone = HcRecord.HeartRate(
+            "p1", modified,
+            listOf(at(16) to 70L, at(31) to 72L),
+            origin = "com.phone",
+        )
+        val source = FakeSource(
+            granted = setOf(Signal.HEART_RATE),
+            bySignal = mapOf(Signal.HEART_RATE to listOf(watch, phone)),
+        )
+        val engine = engine()
+        collector(
+            source, engine, MapTokens(), priority = { listOf("com.watch", "com.phone") },
+        ).collect()
+
+        val refs = engine.calls.filter { it.first == "store.record_passive" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+        val base = start.epochSecond
+        assertEquals(
+            listOf(
+                "hc:heart_rate:w1:$base",
+                "hc:heart_rate:w1:${base + 900}",
+                "hc:heart_rate:p1:${base + 1800}",
+            ),
+            refs,
+        )
+    }
+
+    @Test
+    fun expiredTokenReReadsAndReconcilesWithoutDuplicates() = runTest {
+        val hrv = listOf(HcRecord.Hrv("w1", modified, start, 50.0, origin = "com.watch"))
+        val source = FakeSource(
+            granted = setOf(Signal.HRV),
+            bySignal = mapOf(Signal.HRV to hrv),
+            page = ChangesPage(emptyList(), "t2", hasMore = false, expired = true),
+        )
+        val engine = engine()
+        val tokens = MapTokens().apply { set(Signal.HRV, "old") }
+        val shared = MemoryProvenanceStore()
+        collector(source, engine, tokens, { listOf("com.watch") }, shared).collect()
+        assertEquals(listOf(Signal.HRV), source.reads)
+        assertEquals("t1", tokens.get(Signal.HRV))
+        val writes = engine.calls.filter { it.first == "store.record_passive" }
+        assertEquals(1, writes.size)
     }
 }

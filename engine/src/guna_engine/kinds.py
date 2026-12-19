@@ -258,6 +258,31 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
         check_food_variations(payload)
 
 
+def validate_incomplete(kind: str, payload: dict[str, Any]) -> None:
+    """Check the shape of a draft payload that may still lack required fields (G-MIG-1).
+
+    Only a known kind, known fields with valid values, and the food variation links are
+    checked here. Required fields may be absent while the draft is unconfirmed; strict
+    ``validate`` runs on confirmation and merge.
+    """
+    spec = _catalogue().get(kind)
+    if spec is None:
+        raise PayloadError("kind", f"unknown kind {kind!r}")
+    if not isinstance(payload, dict):
+        raise PayloadError("payload", "payload must be an object")
+    fields = {field["name"]: field for field in spec["fields"]}
+    for name in payload:
+        if name == SPAN_KEY and spec.get("span_modes"):
+            continue
+        if name not in fields:
+            raise PayloadError(str(name), f"{kind} has no field {name!r}")
+    for name, field in fields.items():
+        if name in payload:
+            _check_field(field, payload[name])
+    if kind == "food":
+        check_food_variations(payload)
+
+
 def check_food_variations(payload: Mapping[str, Any]) -> None:
     """Validate meal item keys and observation links on a food payload (G-MIG-3).
 

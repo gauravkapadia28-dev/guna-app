@@ -18,6 +18,7 @@ import app.guna.tracker.engine.newEngineDispatcher
 import app.guna.tracker.engine.startEngine
 import app.guna.tracker.health.HealthCollector
 import app.guna.tracker.health.HealthConnectSource
+import app.guna.tracker.health.PreferenceProvenanceStore
 import app.guna.tracker.health.PreferenceTokenStore
 import app.guna.tracker.health.Signal
 import app.guna.tracker.health.SignalStatus
@@ -59,6 +60,7 @@ open class GunaApp : Application() {
             syncEnabled = { displayPreferences.hcSyncEnabled.value },
             sourcePriority = { displayPreferences.hcSourcePriority.value },
             onOriginsDiscovered = { displayPreferences.addHcDiscoveredOrigins(it) },
+            provenance = PreferenceProvenanceStore(this),
         )
     }
 

@@ -23,7 +23,15 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import app.guna.tracker.GunaApp
+import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.StartupState
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.time.Duration
 import java.time.ZoneId
 
 /** Debug screen "Health Connect check": status, allow access, read the last 7 days. */
@@ -61,7 +69,9 @@ fun HealthConnectCheckScreen() {
             onClick = {
                 scope.launch {
                     message = try {
-                        describeReport(probe.readLastDays(), ZoneId.systemDefault())
+                        val report = probe.readLastDays()
+                        val enriched = withStoredCounts(context.applicationContext as GunaApp, report)
+                        describeReport(enriched, ZoneId.systemDefault())
                     } catch (e: Exception) {
                         "Could not read: ${e.message ?: e.javaClass.simpleName}"
                     }
@@ -72,4 +82,22 @@ fun HealthConnectCheckScreen() {
         ) { Text("Read last 7 days") }
         Text(message, Modifier.padding(top = 12.dp))
     }
+}
+
+/** Adds how many matching rows are already stored locally; never prints any values. */
+private suspend fun withStoredCounts(app: GunaApp, report: ProbeReport): ProbeReport {
+    if (app.startup.await() !is StartupState.Ready) return report
+    val from = report.readAt.minus(Duration.ofDays(report.windowDays)).toString()
+    val to = report.readAt.toString()
+    val signals = report.signals.map { probe ->
+        val args = buildJsonObject {
+            put("kind", probe.signal.kind)
+            put("start", from)
+            put("end", to)
+        }
+        val answer = app.engine.call("store.current", args) as? EngineResult.Ok
+        val entries = ((answer?.result as? JsonObject)?.get("entries") as? JsonArray)?.size
+        probe.copy(persisted = entries)
+    }
+    return report.copy(signals = signals)
 }

@@ -2,6 +2,7 @@ package app.guna.tracker.health
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.changes.DeletionChange
 import androidx.health.connect.client.changes.UpsertionChange
 import androidx.health.connect.client.permission.HealthPermission
@@ -13,17 +14,22 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SexualActivityRecord
 import androidx.health.connect.client.records.SkinTemperatureRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.feature.ExperimentalFeatureAvailabilityApi
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.reflect.KClass
 
 /** Lets the collector read while the app is closed. */
 const val BACKGROUND_READ = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
 
-private fun recordType(signal: Signal): KClass<out Record> = when (signal) {
+internal fun recordType(signal: Signal): KClass<out Record> = when (signal) {
     Signal.SLEEP -> SleepSessionRecord::class
     Signal.EXERCISE -> ExerciseSessionRecord::class
     Signal.SEXUAL_ACTIVITY -> SexualActivityRecord::class
@@ -68,27 +74,35 @@ private fun exerciseType(type: Int): ExerciseType = when (type) {
     else -> ExerciseType.OTHER
 }
 
-private fun awake(stage: Int): Boolean? = when (stage) {
+private fun sleepStage(stage: Int): SleepStage = when (stage) {
     SleepSessionRecord.STAGE_TYPE_AWAKE,
     SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED,
     SleepSessionRecord.STAGE_TYPE_OUT_OF_BED,
-    -> true
-    SleepSessionRecord.STAGE_TYPE_SLEEPING,
-    SleepSessionRecord.STAGE_TYPE_LIGHT,
-    SleepSessionRecord.STAGE_TYPE_DEEP,
-    SleepSessionRecord.STAGE_TYPE_REM,
-    -> false
-    else -> null
+    -> SleepStage.AWAKE
+    SleepSessionRecord.STAGE_TYPE_SLEEPING -> SleepStage.SLEEPING
+    SleepSessionRecord.STAGE_TYPE_LIGHT -> SleepStage.LIGHT
+    SleepSessionRecord.STAGE_TYPE_DEEP -> SleepStage.DEEP
+    SleepSessionRecord.STAGE_TYPE_REM -> SleepStage.REM
+    else -> SleepStage.UNKNOWN
 }
 
-private fun reduce(record: Record): HcRecord? {
+private fun awake(stage: SleepStage): Boolean? = when (stage) {
+    SleepStage.AWAKE -> true
+    SleepStage.SLEEPING, SleepStage.LIGHT, SleepStage.DEEP, SleepStage.REM -> false
+    SleepStage.UNKNOWN -> null
+}
+
+internal fun reduceHcRecord(record: Record): HcRecord? {
     val id = record.metadata.id
     val modified = record.metadata.lastModifiedTime
     val origin = record.metadata.dataOrigin.packageName
     return when (record) {
         is SleepSessionRecord -> HcRecord.Sleep(
             id, modified, record.startTime, record.endTime,
-            record.stages.map { HcStage(it.startTime, awake(it.stage)) },
+            record.stages.map {
+                val kind = sleepStage(it.stage)
+                HcStage(it.startTime, awake(kind), end = it.endTime, stage = kind)
+            },
             origin = origin,
         )
         is ExerciseSessionRecord -> HcRecord.Exercise(
@@ -114,15 +128,63 @@ private fun reduce(record: Record): HcRecord? {
 }
 
 /** The real Health Connect. Reads whatever any app or band wrote; it knows no brand. */
+@OptIn(ExperimentalFeatureAvailabilityApi::class)
 class HealthConnectSource(private val context: Context) : HealthSource {
     private val client by lazy { HealthConnectClient.getOrCreate(context) }
 
     override fun available(): Boolean =
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
 
+    /** Feature support before asking for a permission: skin temperature needs its feature. */
+    override fun supported(signal: Signal): Boolean = when (signal) {
+        Signal.SKIN_TEMP -> featureAvailable(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE)
+        else -> true
+    }
+
+    override fun backgroundSupported(): Boolean =
+        featureAvailable(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
+
+    private fun featureAvailable(feature: Int): Boolean = runCatching {
+        client.features.getFeatureStatus(feature) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+    }.getOrDefault(false)
+
     override suspend fun granted(): Set<Signal> {
         val granted = client.permissionController.getGrantedPermissions()
-        return Signal.entries.filter { readPermission(it) in granted }.toSet()
+        return Signal.entries.filter { readPermission(it) in granted && supported(it) }.toSet()
+    }
+
+    /** Daily step totals from Health Connect aggregates for one origin (never summed with raw). */
+    override suspend fun dailyStepTotals(
+        origin: String?,
+        from: Instant,
+        to: Instant,
+        zone: ZoneId,
+    ): Map<LocalDate, Long> {
+        val origins = origin?.let { setOf(DataOrigin(it)) } ?: emptySet()
+        val totals = mutableMapOf<LocalDate, Long>()
+        var day = from.atZone(zone).toLocalDate()
+        val last = to.atZone(zone).toLocalDate()
+        while (!day.isAfter(last)) {
+            val start = maxOf(day.atStartOfDay(zone).toInstant(), from)
+            val end = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), to)
+            if (end.isAfter(start)) {
+                runCatching {
+                    client.aggregate(
+                        AggregateRequest(
+                            setOf(StepsRecord.COUNT_TOTAL),
+                            TimeRangeFilter.between(start, end),
+                            origins,
+                        ),
+                    )
+                }.getOrNull()?.let { result ->
+                    if (result.contains(StepsRecord.COUNT_TOTAL)) {
+                        result[StepsRecord.COUNT_TOTAL]?.let { totals[day] = it }
+                    }
+                }
+            }
+            day = day.plusDays(1)
+        }
+        return totals
     }
 
     override suspend fun grantedBackgroundRead(): Boolean {
@@ -134,7 +196,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         client.getChangesToken(ChangesTokenRequest(setOf(recordType(signal))))
 
     override suspend fun read(signal: Signal, from: Instant, to: Instant): List<HcRecord> =
-        readAll(recordType(signal), TimeRangeFilter.between(from, to)).mapNotNull { reduce(it) }
+        readAll(recordType(signal), TimeRangeFilter.between(from, to)).mapNotNull { reduceHcRecord(it) }
 
     private suspend fun <R : Record> readAll(type: KClass<R>, range: TimeRangeFilter): List<R> {
         val all = mutableListOf<R>()
@@ -151,7 +213,7 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         val response = client.getChanges(token)
         val changes = response.changes.mapNotNull { change ->
             when (change) {
-                is UpsertionChange -> reduce(change.record)?.let { HcChange.Upsert(it) }
+                is UpsertionChange -> reduceHcRecord(change.record)?.let { HcChange.Upsert(it) }
                 is DeletionChange -> HcChange.Delete(change.recordId)
                 else -> null
             }

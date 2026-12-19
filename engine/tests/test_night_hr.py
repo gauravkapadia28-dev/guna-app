@@ -83,6 +83,59 @@ def test_a_wake_bout_drops_the_buckets_it_overlaps(store):
     assert night.covered == pytest.approx(30 * 15 / (480 - 8))
 
 
+def test_sample_counts_weight_the_mean_and_duplicate_windows_are_deduped(store):
+    sleep(store, NIGHT_START, NIGHT_END)
+    for n, bpm in enumerate([60] * 32):
+        at = NIGHT_START + n * BUCKET
+        store.record_passive(
+            "heart_rate",
+            {"bpm_min": bpm - 5, "bpm_avg": bpm, "bpm_max": bpm + 10, "samples": 4},
+            (at, at + BUCKET),
+            f"hc:preferred:{n}",
+            at + BUCKET,
+            "UTC",
+            origin="com.example.watch",
+        )
+        # A second source overlaps the same windows with a lighter sample count.
+        store.record_passive(
+            "heart_rate",
+            {"bpm_min": 30, "bpm_avg": 40, "bpm_max": 70, "samples": 1},
+            (at, at + BUCKET),
+            f"hc:other:{n}",
+            at + BUCKET,
+            "UTC",
+            origin="com.example.phone",
+        )
+    night = night_heart_rate(store, NOW).nights[0]
+    assert night.bpm_low == 60 and night.bpm_mean == pytest.approx(60)
+    assert night.covered == 1.0
+
+    # Weighted mean across buckets: a high-sample bucket pulls the average toward it.
+    other = Store(":memory:")
+    try:
+        sleep(other, NIGHT_START, NIGHT_END)
+        for n in range(32):
+            at = NIGHT_START + n * BUCKET
+            bpm = 100 if n == 0 else 60
+            other.record_passive(
+                "heart_rate",
+                {
+                    "bpm_min": bpm - 5,
+                    "bpm_avg": bpm,
+                    "bpm_max": bpm + 10,
+                    "samples": 9 if n == 0 else 1,
+                },
+                (at, at + BUCKET),
+                f"hc:h:{n}",
+                at + BUCKET,
+                "UTC",
+            )
+        weighted = night_heart_rate(other, NOW).nights[0]
+        assert weighted.bpm_mean == pytest.approx((100 * 9 + 60 * 31) / 40)
+    finally:
+        other.close()
+
+
 def test_thin_coverage_gives_null_values(store):
     sleep(store, NIGHT_START, NIGHT_END)
     hr(store, NIGHT_START, [60] * 10)

@@ -186,6 +186,8 @@ def entry_json(entry: Entry) -> dict[str, Any]:
         "confirmed": entry.confirmed,
         "backfilled": entry.backfilled,
         "external_ref": entry.external_ref,
+        "source_origin": entry.source_origin,
+        "draft_incomplete": entry.draft_incomplete,
     }
 
 
@@ -303,7 +305,9 @@ def _retract(args: Args) -> Any:
 
 @op("store.confirm_draft")
 def _confirm(args: Args) -> Any:
-    return entry_json(_store().confirm_draft(_need(args, "entry_id", str, "a string")))
+    entry_id = _need(args, "entry_id", str, "a string")
+    payload = _opt(args, "payload", dict, "an object")
+    return entry_json(_store().confirm_draft(entry_id, payload))
 
 
 @op("store.current")
@@ -341,6 +345,8 @@ def _record_passive(args: Args) -> Any:
     payload = _need(args, "payload", dict, "an object")
     external_ref = _need(args, "external_ref", str, "a string")
     source = _opt(args, "source", str, "a string") or "passive"
+    origin = _opt(args, "origin", str, "a string")
+    incomplete = _opt(args, "incomplete", bool, "a boolean") or False
     (start, end), _, tz = _occurred(args.get("occurred"), "occurred")
     if tz is None:
         raise _bad("tz is required", "occurred.tz")
@@ -352,6 +358,8 @@ def _record_passive(args: Args) -> Any:
         _instant(args.get("modified_at"), "modified_at"),
         tz,
         source=source,
+        origin=origin,
+        incomplete=incomplete,
     )
     return {"status": status, "entry_id": entry.entry_id, "version": entry.version}
 

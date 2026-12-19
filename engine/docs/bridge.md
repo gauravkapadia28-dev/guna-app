@@ -26,7 +26,7 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 
 ## Entry JSON
 
-`{entry_id, version, kind, payload, occurred: {start, end, precision, tz}, logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref}`.
+`{entry_id, version, kind, payload, occurred: {start, end, precision, tz}, logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, source_origin, draft_incomplete}`. `source_origin` is the collector's Health Connect package name or `null`; `draft_incomplete` is `true` only for an unconfirmed draft allowed to lack required fields (G-MIG-1).
 
 ## Ops
 
@@ -36,11 +36,11 @@ Ops register with the `@op("<area>.<verb>")` decorator, so later issues add ops 
 - `store.record` `{kind, payload, occurred: {start, end, precision, tz}, source, external_ref?, backfilled?}`: version 1; returns the entry. `precision` may be `day_span` for a stretch or period summary (`store.md`, ADR-008), with `payload.span`; a span the store refuses is `invalid_args` with `detail.field` `occurred`, `precision` or `span`. `store.edit` checks spans the same way.
 - `store.edit` `{entry_id, changes}`: `changes` may hold `payload`, `occurred` (`{start, end}`, plus `precision` and `tz` if they change), `precision`, `tz`. Returns the new version.
 - `store.retract` `{entry_id}`: returns the retraction version.
-- `store.confirm_draft` `{entry_id}`: returns the confirmed version.
+- `store.confirm_draft` `{entry_id, payload?}`: returns the confirmed version. A `draft_incomplete` draft must supply a `payload` with its missing details chosen; the resulting payload is always validated strictly (G-MIG-1).
 - `store.current` `{kind?, start?, end?, exclude_passive?, include_spans?}` (`exclude_passive` drops `source=passive` rows; `include_spans` defaults to `false` and includes `day_span` entries): `{entries: [...]}` latest confirmed, non-retracted versions overlapping the range.
 - `store.history` `{entry_id}`: `{versions: [...]}` oldest first.
 - `store.drafts` `{}`: `{entries: [...]}` unconfirmed, non-retracted drafts.
-- `store.record_passive` `{kind, payload, occurred: {start, end, tz}, external_ref, modified_at, source?}` (`source` is `passive`, the default, or `draft`): `{status: "added"|"updated"|"unchanged", entry_id, version}`.
+- `store.record_passive` `{kind, payload, occurred: {start, end, tz}, external_ref, modified_at, source?, origin?, incomplete?}` (`source` is `passive`, the default, or `draft`; `origin` is the minimal local source package name; `incomplete: true` is allowed only on an unconfirmed draft and skips required-field validation until confirm/merge): `{status: "added"|"updated"|"unchanged", entry_id, version}`.
 - `store.retract_external` `{external_ref, keep?}`: retracts the ref and its `<ref>:<part>` entries except those in `keep`; confirmed drafts stay. `{retracted: <n>}`.
 - `store.draft_duplicates` `{}`: `{duplicates: {<draft entry_id>: [entry, ...]}}`.
 - `store.merge_draft` `{draft_id, entry_id}`: adds the draft's payload fields the entry lacks, retracts the draft; returns the entry.

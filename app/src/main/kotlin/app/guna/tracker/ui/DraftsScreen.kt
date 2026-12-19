@@ -2,6 +2,8 @@ package app.guna.tracker.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.DraftRow
 import app.guna.tracker.entry.DraftsViewModel
+import app.guna.tracker.entry.EXERCISE_EFFORTS
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
 import app.guna.tracker.entry.editText
@@ -49,17 +53,32 @@ fun DraftsScreen(model: DraftsViewModel, edit: (kind: String, entryId: String) -
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Draft(row: DraftRow, model: DraftsViewModel, edit: (String, String) -> Unit) {
     val entry = row.entry
     var timing by rememberSaveable { mutableStateOf(false) }
     var start by rememberSaveable(entry.version) { mutableStateOf(editText(entry, entry.occurred.start)) }
     var end by rememberSaveable(entry.version) { mutableStateOf(editText(entry, entry.occurred.end)) }
+    val asksEffort = entry.draftIncomplete && entry.kind == "exercise"
+    var effort by rememberSaveable(entry.version) { mutableStateOf<String?>(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(row.label, style = MaterialTheme.typography.titleMedium)
             Text(describeOccurred(entry.occurred))
             describePayload(entry.payload).forEach { Text(it) }
+            if (asksEffort) {
+                Text("Effort for this session (asked once)", style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EXERCISE_EFFORTS.forEach { (value, label) ->
+                        FilterChip(
+                            selected = effort == value,
+                            onClick = { effort = value },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            }
             if (timing) {
                 OutlinedTextField(start, { start = it }, label = { Text("Start") }, singleLine = true)
                 OutlinedTextField(end, { end = it }, label = { Text("End") }, singleLine = true)
@@ -71,9 +90,16 @@ private fun Draft(row: DraftRow, model: DraftsViewModel, edit: (String, String) 
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    if (timing) model.confirm(entry, start, end) else model.confirm(entry)
-                }) { Text("Confirm") }
+                Button(
+                    enabled = !asksEffort || effort != null,
+                    onClick = {
+                        if (timing) {
+                            model.confirm(entry, start, end, effort)
+                        } else {
+                            model.confirm(entry, effort = effort)
+                        }
+                    },
+                ) { Text("Confirm") }
                 TextButton(onClick = { model.dismiss(entry.entryId) }) { Text("Dismiss") }
             }
             Row {

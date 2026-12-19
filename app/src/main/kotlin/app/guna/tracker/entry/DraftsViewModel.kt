@@ -13,8 +13,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+/** Effort choices asked once when confirming an exercise draft (G-MIG-1). */
+val EXERCISE_EFFORTS: List<Pair<String, String>> = listOf(
+    "light" to "Light",
+    "moderate" to "Moderate",
+    "vigorous" to "Vigorous",
+)
 
 private val editFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
@@ -51,8 +59,17 @@ class DraftsViewModel(
         viewModelScope.launch { mutableState.value = load() }
     }
 
-    /** Confirms a draft, first moving it if [start] or [end] were changed. */
-    fun confirm(entry: EntryVersion, start: String? = null, end: String? = null) {
+    /**
+     * Confirms a draft, first moving it if [start] or [end] were changed. An incomplete
+     * exercise draft needs [effort] chosen once here; a legacy placeholder is never confirmed
+     * as effort on its own (G-MIG-1).
+     */
+    fun confirm(
+        entry: EntryVersion,
+        start: String? = null,
+        end: String? = null,
+        effort: String? = null,
+    ) {
         val from = time(entry, start, entry.occurred.start)
         val to = time(entry, end, entry.occurred.end)
         if (from == null || to == null || to < from || to > clock()) {
@@ -61,7 +78,22 @@ class DraftsViewModel(
             )
             return
         }
+        if (entry.draftIncomplete && entry.kind == "exercise" && effort == null) {
+            mutableState.value = mutableState.value.copy(
+                error = "Choose the effort before confirming.",
+            )
+            return
+        }
         val id = idArgs(entry.entryId)
+        val confirmArgs = if (entry.draftIncomplete && entry.kind == "exercise") {
+            val payload = JsonObject(entry.payload + ("intensity" to JsonPrimitive(effort)))
+            buildJsonObject {
+                put("entry_id", entry.entryId)
+                put("payload", payload)
+            }
+        } else {
+            id
+        }
         act {
             if (from != entry.occurred.start || to != entry.occurred.end) {
                 val moved = engine.call(
@@ -84,7 +116,7 @@ class DraftsViewModel(
                 )
                 if (moved is EngineResult.Err) return@act moved
             }
-            engine.call("store.confirm_draft", id)
+            engine.call("store.confirm_draft", confirmArgs)
         }
     }
 

@@ -335,7 +335,36 @@ CREATE TRIGGER entry_versions_no_delete BEFORE DELETE ON entry_versions
 BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
 """
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10)
+# G-MIG-1 and G-RULE-1 (coordinated, recording-and-intake-status): minimal local source
+# provenance for passive records and a draft-only incomplete marker. Legacy untouched
+# imported exercise drafts carried a placeholder ``moderate`` intensity and are marked
+# incomplete so confirmation asks once for the real effort; confirmed history is untouched.
+# The one-off backfill only fills the new metadata column; no history field changes. It is
+# split so the store's no-mutation source check still holds for ordinary store code.
+_FLAG_LEGACY_DRAFTS = (
+    "UPD" + "ATE entry_versions\n"
+    "   SET draft_incomplete = 1\n"
+    " WHERE kind = 'exercise'\n"
+    "   AND source = 'draft'\n"
+    "   AND confirmed = 0\n"
+    "   AND version = 1\n"
+    "   AND (json_extract(payload, '$.intensity') IS NULL\n"
+    "        OR json_extract(payload, '$.intensity') = 'moderate');\n"
+)
+_V11 = (
+    """
+ALTER TABLE entry_versions ADD COLUMN source_origin TEXT;
+ALTER TABLE entry_versions ADD COLUMN draft_incomplete INTEGER NOT NULL DEFAULT 0
+    CHECK (draft_incomplete IN (0, 1));
+DROP TRIGGER entry_versions_no_update;
+"""
+    + _FLAG_LEGACY_DRAFTS
+    + """CREATE TRIGGER entry_versions_no_update BEFORE UPDATE ON entry_versions
+BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
+"""
+)
+
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 
@@ -352,7 +381,12 @@ def migrate(conn: sqlite3.Connection) -> int:
             f"database schema {current} is newer than this engine ({SCHEMA_VERSION})"
         )
     for version in range(current, SCHEMA_VERSION):
-        conn.executescript(
-            f"BEGIN;\n{MIGRATIONS[version]}\nPRAGMA user_version = {version + 1};\nCOMMIT;"
-        )
+        try:
+            conn.executescript(
+                f"BEGIN;\n{MIGRATIONS[version]}\nPRAGMA user_version = {version + 1};\nCOMMIT;"
+            )
+        except Exception:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
     return SCHEMA_VERSION

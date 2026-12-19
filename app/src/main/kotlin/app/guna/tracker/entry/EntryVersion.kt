@@ -24,6 +24,8 @@ data class EntryVersion(
     val source: String,
     val backfilled: Boolean = false,
     val confirmed: Boolean = true,
+    val sourceOrigin: String? = null,
+    val draftIncomplete: Boolean = false,
 )
 
 /** Reads one entry object, or null if it isn't one. */
@@ -47,6 +49,8 @@ fun parseEntry(element: JsonElement): EntryVersion? {
         source = entry.string("source") ?: return null,
         backfilled = (entry["backfilled"] as? JsonPrimitive)?.booleanOrNull ?: false,
         confirmed = (entry["confirmed"] as? JsonPrimitive)?.booleanOrNull ?: true,
+        sourceOrigin = entry.string("source_origin"),
+        draftIncomplete = (entry["draft_incomplete"] as? JsonPrimitive)?.booleanOrNull ?: false,
     )
 }
 

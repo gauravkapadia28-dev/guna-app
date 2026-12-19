@@ -34,6 +34,7 @@ from ..kinds import (
     parse_utc,
     span_modes,
     validate,
+    validate_incomplete,
     validate_span,
 )
 from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
@@ -80,6 +81,10 @@ class Entry:
     external_ref: str | None
     #: The source record's last-modified time, set only on versions a collector wrote.
     source_modified_at: datetime | None = None
+    #: Minimal provenance: the Health Connect data origin package of a collector version.
+    source_origin: str | None = None
+    #: True only for an unconfirmed draft allowed to lack required fields (G-MIG-1).
+    draft_incomplete: bool = False
 
 
 def _range(
@@ -239,7 +244,7 @@ def _check_tz(tz: str) -> str:
 _COLUMNS = (
     "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
     "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
-    "source_modified_at"
+    "source_modified_at, source_origin, draft_incomplete"
 )
 
 
@@ -261,6 +266,8 @@ def _entry(row: sqlite3.Row | tuple[Any, ...]) -> Entry:
         backfilled=bool(row[13]),
         external_ref=row[14],
         source_modified_at=None if row[15] is None else _parse(row[15]),
+        source_origin=row[16],
+        draft_incomplete=bool(row[17]),
     )
 
 
@@ -427,11 +434,16 @@ class Store(AnalysisWrites, StoreView):
 
     # -- writes -------------------------------------------------------------
 
-    def _check_payload(self, kind: str, payload: dict[str, Any], source: str) -> None:
+    def _check_payload(
+        self, kind: str, payload: dict[str, Any], source: str, *, incomplete: bool = False
+    ) -> None:
         """Refuse a payload that doesn't match its kind. Passive signals are exempt."""
         if source == "passive" or kind in PASSIVE_KINDS:
             return
-        validate(kind, payload)
+        if incomplete:
+            validate_incomplete(kind, payload)
+        else:
+            validate(kind, payload)
         for field, entry_id in entry_refs(kind, payload):
             target = self._latest(entry_id)
             if target is None:
@@ -468,7 +480,7 @@ class Store(AnalysisWrites, StoreView):
 
     def _append(self, entry: Entry) -> Entry:
         self._conn.execute(
-            f"INSERT INTO entry_versions ({_COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            f"INSERT INTO entry_versions ({_COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 entry.entry_id,
                 entry.version,
@@ -486,6 +498,8 @@ class Store(AnalysisWrites, StoreView):
                 int(entry.backfilled),
                 entry.external_ref,
                 None if entry.source_modified_at is None else _fmt(entry.source_modified_at),
+                entry.source_origin,
+                int(entry.draft_incomplete),
             ),
         )
         return entry
@@ -561,7 +575,9 @@ class Store(AnalysisWrites, StoreView):
         payload = changes.get("payload", prev.payload)
         if prev.kind == "food":
             check_food_edit(prev.payload, payload)
-        self._check_payload(prev.kind, payload, prev.source)
+        self._check_payload(
+            prev.kind, payload, prev.source, incomplete=prev.draft_incomplete and not prev.confirmed
+        )
         tz = _check_tz(changes["tz"]) if "tz" in changes else prev.tz
         logged_at = self._now()
         check_span(prev.kind, payload, precision, start, end, tz, logged_at)
@@ -595,17 +611,32 @@ class Store(AnalysisWrites, StoreView):
             )
         )
 
-    def confirm_draft(self, entry_id: str) -> Entry:
-        """Write a confirmed version of an unconfirmed draft."""
+    def confirm_draft(self, entry_id: str, payload: dict[str, Any] | None = None) -> Entry:
+        """Write a confirmed version of an unconfirmed draft (G-MIG-1).
+
+        A draft marked incomplete must supply its missing details in this call, so a legacy
+        placeholder never becomes confirmed history by accident. The resulting payload is
+        always validated strictly before the confirmed version is appended.
+        """
         prev = self._live(entry_id)
         if prev.source != "draft" or prev.confirmed:
             raise ConflictError(f"entry {entry_id} is not an unconfirmed draft")
+        if prev.draft_incomplete and payload is None:
+            raise PayloadError(
+                "payload", f"{prev.kind} draft needs its missing details chosen before confirming"
+            )
+        chosen = prev.payload if payload is None else payload
+        self._check_payload(prev.kind, chosen, prev.source)
+        check_intervals(prev.kind, chosen, prev.occurred_start, prev.occurred_end)
+        check_dates(prev.kind, chosen, prev.occurred_start, prev.tz)
         return self._append(
             replace(
                 prev,
                 version=prev.version + 1,
                 supersedes=prev.version,
                 confirmed=True,
+                payload=dict(chosen),
+                draft_incomplete=False,
                 logged_at=self._now(),
                 source_modified_at=None,
             )
@@ -622,6 +653,8 @@ class Store(AnalysisWrites, StoreView):
         modified_at: datetime,
         tz: str,
         source: str = "passive",
+        origin: str | None = None,
+        incomplete: bool = False,
     ) -> tuple[str, Entry]:
         """Mirror one source record. Returns ``(status, latest version)``.
 
@@ -630,11 +663,21 @@ class Store(AnalysisWrites, StoreView):
         he has since edited, confirmed or dismissed, so his values are never overwritten
         and a dismissed draft never comes back. ``source`` is ``passive`` for a
         measurement (a kind in ``PASSIVE_KINDS``) or ``draft`` for a detected event.
+
+        ``origin`` is the minimal local provenance package name of the source record.
+        ``incomplete=True`` allows an unconfirmed draft to lack required fields (G-MIG-1);
+        the resulting payload is validated strictly when confirmed or merged.
         """
         if source not in ("passive", "draft"):
             raise ValueError("source must be passive or draft")
         if (source == "passive") != (kind in PASSIVE_KINDS):
             raise ValueError(f"{kind} cannot be recorded as {source}")
+        if incomplete and source != "draft":
+            raise ValueError("only a draft can be incomplete")
+        if origin is not None and (
+            not isinstance(origin, str) or not origin.strip() or len(origin) > 200
+        ):
+            raise ValueError("origin must be a non-empty package name")
         if not external_ref:
             raise ValueError("external_ref is required")
         _fmt(modified_at)
@@ -649,11 +692,11 @@ class Store(AnalysisWrites, StoreView):
             prev.retracted
             or prev.source_modified_at is None
             or modified_at <= prev.source_modified_at
-            or (prev.payload, prev.occurred_start, prev.occurred_end, prev.tz)
-            == (payload, start, end, tz)
+            or (prev.payload, prev.occurred_start, prev.occurred_end, prev.tz, prev.source_origin)
+            == (payload, start, end, tz, origin)
         ):
             return "unchanged", prev
-        self._check_payload(kind, payload, source)
+        self._check_payload(kind, payload, source, incomplete=incomplete)
         check_intervals(kind, payload, start, end)
         entry = Entry(
             entry_id=uuid.uuid4().hex if prev is None else prev.entry_id,
@@ -672,6 +715,8 @@ class Store(AnalysisWrites, StoreView):
             backfilled=False,
             external_ref=external_ref,
             source_modified_at=modified_at.astimezone(UTC),
+            source_origin=origin,
+            draft_incomplete=incomplete,
         )
         return ("added" if prev is None else "updated"), self._append(entry)
 
@@ -720,8 +765,11 @@ class Store(AnalysisWrites, StoreView):
             if not target.confirmed or target.kind != draft.kind:
                 raise ConflictError(f"entry {entry_id} cannot take this draft")
             extra = {k: v for k, v in draft.payload.items() if k not in target.payload}
+            merged = {**target.payload, **extra}
+            # Strict validation of the result, even when the draft adds nothing.
+            self._check_payload(draft.kind, merged, target.source)
             if extra:
-                target = self.edit(entry_id, {"payload": {**target.payload, **extra}})
+                target = self.edit(entry_id, {"payload": merged})
             self.retract(draft_id)
         return target
 

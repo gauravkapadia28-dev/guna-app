@@ -31,8 +31,83 @@ object SignalStatus {
     const val ERROR = "error"
 }
 
-/** A stage of a sleep session: awake (true), asleep (false) or not saying (null). */
-data class HcStage(val start: Instant, val awake: Boolean?)
+/** Sleep stage kind retained from Health Connect, so light/deep/REM totals stay possible. */
+enum class SleepStage(val label: String) {
+    AWAKE("awake"),
+    SLEEPING("asleep"),
+    LIGHT("light"),
+    DEEP("deep"),
+    REM("rem"),
+    UNKNOWN("unknown"),
+}
+
+/**
+ * A stage of a sleep session: awake (true), asleep (false) or not saying (null), plus its
+ * end boundary and finer stage kind when Health Connect supplied them.
+ */
+data class HcStage(
+    val start: Instant,
+    val awake: Boolean?,
+    val end: Instant? = null,
+    val stage: SleepStage = when (awake) {
+        true -> SleepStage.AWAKE
+        false -> SleepStage.SLEEPING
+        null -> SleepStage.UNKNOWN
+    },
+)
+
+/** Descriptive totals for one sleep window: covered, gaps, awake and optional stage minutes. */
+data class SleepStageSummary(
+    val coveredMinutes: Long,
+    val gapMinutes: Long,
+    val awakeMinutes: Long,
+    val lightMinutes: Long,
+    val deepMinutes: Long,
+    val remMinutes: Long,
+    val otherSleepMinutes: Long,
+    val unknownMinutes: Long,
+)
+
+/**
+ * Totals from valid stage boundaries inside [start, end]. Stages with no end or an end not
+ * after their start are ignored (unknown, never zero); overlaps count once.
+ */
+fun sleepStageSummary(stages: List<HcStage>, start: Instant, end: Instant): SleepStageSummary {
+    if (!end.isAfter(start)) {
+        return SleepStageSummary(0, 0, 0, 0, 0, 0, 0, 0)
+    }
+    data class Span(val from: Instant, val to: Instant, val stage: SleepStage)
+    val spans = stages.mapNotNull { stage ->
+        val stageEnd = stage.end ?: return@mapNotNull null
+        if (!stageEnd.isAfter(stage.start)) return@mapNotNull null
+        val from = maxOf(stage.start, start)
+        val to = minOf(stageEnd, end)
+        if (!to.isAfter(from)) null else Span(from, to, stage.stage)
+    }.sortedBy { it.from }
+    var cursor = start
+    val totals = mutableMapOf<SleepStage, Long>()
+    var covered = 0L
+    for (span in spans) {
+        val from = maxOf(span.from, cursor)
+        val to = span.to
+        if (!to.isAfter(from)) continue
+        val minutes = java.time.Duration.between(from, to).toMinutes()
+        totals[span.stage] = (totals[span.stage] ?: 0L) + minutes
+        covered += minutes
+        cursor = to
+    }
+    val total = java.time.Duration.between(start, end).toMinutes()
+    return SleepStageSummary(
+        coveredMinutes = covered,
+        gapMinutes = (total - covered).coerceAtLeast(0),
+        awakeMinutes = totals[SleepStage.AWAKE] ?: 0,
+        lightMinutes = totals[SleepStage.LIGHT] ?: 0,
+        deepMinutes = totals[SleepStage.DEEP] ?: 0,
+        remMinutes = totals[SleepStage.REM] ?: 0,
+        otherSleepMinutes = totals[SleepStage.SLEEPING] ?: 0,
+        unknownMinutes = totals[SleepStage.UNKNOWN] ?: 0,
+    )
+}
 
 enum class ExerciseType(val value: String) {
     WALK("walk"), RUN("run"), CYCLE("cycle"), YOGA("yoga"), STRENGTH("strength"), SPORT("sport"), OTHER("other"),
@@ -151,8 +226,10 @@ fun wakeBouts(
         if (inside[i].awake == true) {
             var last = i
             while (last + 1 < inside.size && inside[last + 1].awake == true) last++
-            // The run is inside, so the stage after it is asleep and ends it.
-            bouts += inside[i].start to inside[last + 1].start
+            // Use the awake stage's own end boundary when present, else the next asleep start.
+            val boutEnd = inside[last].end?.takeIf { it.isAfter(inside[i].start) }
+                ?: inside[last + 1].start
+            bouts += inside[i].start to boutEnd
             i = last + 1
         } else {
             i++
@@ -178,7 +255,13 @@ fun wakeBouts(
 fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveWrite> {
     val ref = externalRef(signal, record.id)
 
-    fun write(externalRef: String, start: Instant, end: Instant, payload: JsonObject) = PassiveWrite(
+    fun write(
+        externalRef: String,
+        start: Instant,
+        end: Instant,
+        payload: JsonObject,
+        incomplete: Boolean = false,
+    ) = PassiveWrite(
         externalRef,
         buildJsonObject {
             put("kind", signal.kind)
@@ -194,6 +277,8 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
             put("external_ref", externalRef)
             put("modified_at", record.modified.toString())
             put("source", if (signal.draft) "draft" else "passive")
+            record.origin?.let { put("origin", it) }
+            if (incomplete) put("incomplete", true)
         },
     )
 
@@ -237,11 +322,9 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
         is HcRecord.Exercise -> listOf(
             write(
                 ref, record.start, record.end,
-                buildJsonObject {
-                    put("type", record.type.value)
-                    // A placeholder for him to fix; Health Connect gives no intensity.
-                    put("intensity", "moderate")
-                },
+                buildJsonObject { put("type", record.type.value) },
+                // Health Connect gives no effort: leave it incomplete and ask once on confirm.
+                incomplete = true,
             ),
         )
         is HcRecord.SexualActivity -> listOf(write(ref, record.at, record.at, JsonObject(emptyMap())))
@@ -253,6 +336,7 @@ fun passiveWrites(signal: Signal, record: HcRecord, zone: ZoneId): List<PassiveW
                 put("bpm_min", bpm.min())
                 put("bpm_avg", Math.round(bpm.average()))
                 put("bpm_max", bpm.max())
+                put("samples", bpm.size)
             }
         }
         is HcRecord.Hrv -> listOf(

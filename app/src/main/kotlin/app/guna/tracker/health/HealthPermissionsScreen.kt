@@ -53,6 +53,14 @@ fun HealthPermissionsScreen() {
     val discoveredOrigins by display.hcDiscoveredOrigins.collectAsState()
     val source = remember { HealthConnectSource(context) }
     val available = remember { source.available() }
+    // Feature support is checked before requesting anything (W3-3).
+    val supported = remember(available) {
+        if (!available) emptySet()
+        else Signal.entries.filter { runCatching { source.supported(it) }.getOrDefault(true) }.toSet()
+    }
+    val backgroundSupported = remember(available) {
+        available && runCatching { source.backgroundSupported() }.getOrDefault(true)
+    }
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("") }
     var granted by remember { mutableStateOf<Set<Signal>>(emptySet()) }
@@ -177,6 +185,7 @@ fun HealthPermissionsScreen() {
 
         Signal.entries.forEach { signal ->
             val ok = signal in granted
+            val isSupported = signal in supported
             Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -185,11 +194,16 @@ fun HealthPermissionsScreen() {
                 ) {
                     Text(signal.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(
-                        if (!available) "Unavailable" else if (ok) "Granted" else "Not granted",
+                        when {
+                            !available -> "Unavailable"
+                            !isSupported -> "Not supported on this Health Connect version"
+                            ok -> "Granted"
+                            else -> "Not granted"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (available && !ok) {
+                    if (available && isSupported && !ok) {
                         OutlinedButton(
                             onClick = {
                                 pendingSignalRequest = signal
@@ -210,11 +224,16 @@ fun HealthPermissionsScreen() {
             ) {
                 Text("Reading in the background", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(
-                    if (!available) "Unavailable" else if (bgGranted) "Granted" else "Background read off",
+                    when {
+                        !available -> "Unavailable"
+                        !backgroundSupported -> "Not supported on this Health Connect version"
+                        bgGranted -> "Granted"
+                        else -> "Background read off"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (available && !bgGranted) {
+                if (available && backgroundSupported && !bgGranted) {
                     OutlinedButton(
                         onClick = {
                             pendingSignalRequest = null
@@ -234,6 +253,7 @@ fun HealthPermissionsScreen() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val nonSensitive = Signal.entries
                 .filterNot { it == Signal.SEXUAL_ACTIVITY }
+                .filter { it in supported }
                 .map { readPermission(it) }
                 .toSet()
             Button(

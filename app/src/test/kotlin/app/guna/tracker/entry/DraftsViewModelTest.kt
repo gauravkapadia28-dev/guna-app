@@ -79,4 +79,53 @@ class DraftsViewModelTest {
         assertTrue(engine.calls.none { it.first == "store.confirm_draft" })
         assertTrue(model.state.value.error != null)
     }
+
+    @Test
+    fun anIncompleteExerciseDraftAsksForEffortOnceBeforeConfirming() {
+        val exercise = Fixtures.entry(
+            id = "e1", kind = "exercise", payload = """{"type":"walk"}""",
+            source = "draft", confirmed = false, draftIncomplete = true,
+        )
+        val engine = EngineFake(
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "store.drafts" to Fixtures.entries("entries", exercise),
+                "store.draft_duplicates" to Fixtures.ok("""{"duplicates":{}}"""),
+                "store.confirm_draft" to Fixtures.ok(
+                    Fixtures.entry(id = "e1", kind = "exercise", version = 2),
+                ),
+            ),
+        )
+        val model = DraftsViewModel(engine) { Instant.parse("2026-01-05T10:00:00Z") }.also { it.refresh() }
+        val entry = model.state.value.rows.single().entry
+        assertTrue(entry.draftIncomplete)
+
+        model.confirm(entry)
+        assertTrue(engine.calls.none { it.first == "store.confirm_draft" })
+        assertEquals("Choose the effort before confirming.", model.state.value.error)
+
+        model.confirm(entry, effort = "light")
+        val confirm = engine.calls.first { it.first == "store.confirm_draft" }.second
+        assertEquals("""{"type":"walk","intensity":"light"}""", confirm["payload"].toString())
+    }
+
+    @Test
+    fun aLegacyPlaceholderDraftIsConfirmedWithTheChosenEffortNotThePlaceholder() {
+        val legacy = Fixtures.entry(
+            id = "e2", kind = "exercise", payload = """{"type":"walk","intensity":"moderate"}""",
+            source = "draft", confirmed = false, draftIncomplete = true,
+        )
+        val engine = EngineFake(
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "store.drafts" to Fixtures.entries("entries", legacy),
+                "store.draft_duplicates" to Fixtures.ok("""{"duplicates":{}}"""),
+                "store.confirm_draft" to Fixtures.ok(Fixtures.entry(id = "e2", kind = "exercise", version = 2)),
+            ),
+        )
+        val model = DraftsViewModel(engine) { Instant.parse("2026-01-05T10:00:00Z") }.also { it.refresh() }
+        model.confirm(model.state.value.rows.single().entry, effort = "vigorous")
+        val confirm = engine.calls.first { it.first == "store.confirm_draft" }.second
+        assertEquals("""{"type":"walk","intensity":"vigorous"}""", confirm["payload"].toString())
+    }
 }
