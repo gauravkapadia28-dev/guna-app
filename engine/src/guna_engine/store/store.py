@@ -11,6 +11,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 from __future__ import annotations
 
 import json
+import secrets
 import sqlite3
 import uuid
 from collections.abc import Callable, Iterator
@@ -49,7 +50,7 @@ SPAN_MAX_DAYS = 92
 #: How far past the day it was logged a ``holds`` span may run (ADR-008 §3).
 SPAN_HOLDS_AHEAD_DAYS = 30
 SOURCES = ("manual", "passive", "draft", "import")
-EDITABLE = ("payload", "occurred", "precision", "tz")
+EDITABLE = ("payload", "occurred", "precision", "tz", "clear_variations")
 #: What a heartbeat may say about one signal (ADR-003 §3).
 SIGNAL_STATUSES = ("ok", "no_permission", "no_sensor", "no_source", "error")
 # The earliest local midnight anywhere (UTC+14) falls 14 hours before 00:00 UTC of the same
@@ -434,6 +435,37 @@ class Store(AnalysisWrites, StoreView):
         )
         return new_id
 
+    def local_secret(self, key: str) -> str:
+        """A device-local secret kept in local_state (never exported or backed up)."""
+        row = self._conn.execute("SELECT value FROM local_state WHERE key = ?", (key,)).fetchone()
+        if row is not None and isinstance(row[0], str) and row[0]:
+            return row[0]
+        value = secrets.token_hex(32)
+        self._conn.execute(
+            "INSERT OR REPLACE INTO local_state (key, value) VALUES (?, ?)", (key, value)
+        )
+        return value
+
+    def intake_action(self, action_id: str) -> tuple[str, str] | None:
+        """The keyed fingerprint and minimal replay result of an intake action, if any."""
+        row = self._conn.execute(
+            "SELECT fingerprint, result FROM intake_actions WHERE action_id = ?", (action_id,)
+        ).fetchone()
+        return None if row is None else (row[0], row[1])
+
+    def put_intake_action(self, action_id: str, fingerprint: str, result: dict[str, Any]) -> None:
+        """Append one local-only intake receipt; call inside the write transaction."""
+        self._conn.execute(
+            "INSERT INTO intake_actions (action_id, fingerprint, result, logged_at)"
+            " VALUES (?, ?, ?, ?)",
+            (
+                action_id,
+                fingerprint,
+                json.dumps(result, sort_keys=True, separators=(",", ":")),
+                _fmt(self._now()),
+            ),
+        )
+
     def close(self) -> None:
         self._conn.close()
 
@@ -452,7 +484,13 @@ class Store(AnalysisWrites, StoreView):
     # -- writes -------------------------------------------------------------
 
     def _check_payload(
-        self, kind: str, payload: dict[str, Any], source: str, *, incomplete: bool = False
+        self,
+        kind: str,
+        payload: dict[str, Any],
+        source: str,
+        *,
+        incomplete: bool = False,
+        allow_span_meal_ref: bool = False,
     ) -> None:
         """Refuse a payload that doesn't match its kind. Passive signals are exempt."""
         if source == "passive" or kind in PASSIVE_KINDS:
@@ -472,6 +510,15 @@ class Store(AnalysisWrites, StoreView):
                 raise PayloadError(field, f"{field} names a retracted entry")
             if ref_kinds is not None and not target.confirmed:
                 raise PayloadError(field, f"{field} names an unconfirmed draft")
+            if (
+                kind == "food_after"
+                and field == "meal"
+                and target.precision == "day_span"
+                and not allow_span_meal_ref
+            ):
+                raise PayloadError(
+                    field, f"{field} must name a single meal occurrence, not a day_span"
+                )
 
     def _now(self) -> datetime:
         """The clock's time, but always later than the last time the store stamped.
@@ -589,11 +636,23 @@ class Store(AnalysisWrites, StoreView):
             )
         else:
             start, end = prev.occurred_start, prev.occurred_end
+        clear_variations = bool(changes.get("clear_variations", False))
+        if "clear_variations" in changes and not isinstance(changes["clear_variations"], bool):
+            raise ValueError("clear_variations must be a boolean")
         payload = changes.get("payload", prev.payload)
         if prev.kind == "food":
-            check_food_edit(prev.payload, payload)
+            check_food_edit(prev.payload, payload, allow_clear_variations=clear_variations)
         still_incomplete = prev.draft_incomplete and not prev.confirmed
-        self._check_payload(prev.kind, payload, prev.source, incomplete=still_incomplete)
+        keep_legacy_span_ref = prev.kind == "food_after" and payload.get(
+            "meal"
+        ) == prev.payload.get("meal")
+        self._check_payload(
+            prev.kind,
+            payload,
+            prev.source,
+            incomplete=still_incomplete,
+            allow_span_meal_ref=keep_legacy_span_ref,
+        )
         draft_incomplete = prev.draft_incomplete
         if still_incomplete and "payload" in changes:
             # Clear incomplete only when the missing answer is genuinely supplied (E1/E2-1).
@@ -631,19 +690,39 @@ class Store(AnalysisWrites, StoreView):
         )
         return self._append(new)
 
-    def retract(self, entry_id: str) -> Entry:
-        """Write a retraction version. The earlier versions stay in the history."""
-        prev = self._live(entry_id)
-        return self._append(
-            replace(
-                prev,
-                version=prev.version + 1,
-                supersedes=prev.version,
-                retracted=True,
-                logged_at=self._now(),
-                source_modified_at=None,
+    def retract(self, entry_id: str, expected_version: int | None = None) -> Entry:
+        """Write a retraction version. The earlier versions stay in the history.
+
+        When ``expected_version`` is given, the check and write run atomically inside one
+        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction), refusing stale
+        undo/retract attempts with ``ConflictError`` (B2-1).
+        """
+        if expected_version is not None and (
+            isinstance(expected_version, bool) or not isinstance(expected_version, int)
+        ):
+            raise ValueError("expected_version must be an integer")
+
+        def _do() -> Entry:
+            prev = self._live(entry_id)
+            if expected_version is not None and prev.version != expected_version:
+                raise ConflictError(
+                    f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
+                )
+            return self._append(
+                replace(
+                    prev,
+                    version=prev.version + 1,
+                    supersedes=prev.version,
+                    retracted=True,
+                    logged_at=self._now(),
+                    source_modified_at=None,
+                )
             )
-        )
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
 
     def confirm_draft(self, entry_id: str, payload: dict[str, Any] | None = None) -> Entry:
         """Write a confirmed version of an unconfirmed draft (G-MIG-1).

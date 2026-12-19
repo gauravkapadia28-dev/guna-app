@@ -340,14 +340,95 @@ def check_food_variations(payload: Mapping[str, Any]) -> None:
         seen.add(ident)
 
 
-def check_food_edit(previous: Mapping[str, Any], edited: Mapping[str, Any]) -> None:
-    """Refuse an edit that silently drops meal item keys (G-MIG-3 downgrade guard).
+def check_food_edit(
+    previous: Mapping[str, Any],
+    edited: Mapping[str, Any],
+    *,
+    allow_clear_variations: bool = False,
+) -> None:
+    """Refuse edits that drop keys/variations, rebind keys silently, or alter unknown versions.
 
-    An older client that does not know ``item_keys`` drops them on edit, detaching
-    every stored observation. Once a meal has keys, an edit must keep them.
+    Protects stored meal-local observations against silent omission, reordering with static
+    keys, same-length replacement, and mutating unsupported future ``variations.version``
+    schemas (A1-1, G-MIG-3). Explicit clearing of v1 variations requires
+    ``allow_clear_variations=True``.
     """
+    prev_var = previous.get("variations")
+    edited_var = edited.get("variations")
+    if isinstance(prev_var, Mapping) and prev_var.get("version") != 1:
+        if (
+            edited_var != prev_var
+            or previous.get("item_keys") != edited.get("item_keys")
+            or previous.get("items") != edited.get("items")
+        ):
+            raise PayloadError(
+                "variations",
+                f"variations version {prev_var.get('version')!r} is read-only and cannot be changed",
+            )
+        return
     if "item_keys" in previous and "item_keys" not in edited:
         raise PayloadError("item_keys", "an edit must keep item_keys once the meal has them")
+    if prev_var is not None and edited_var is None and not allow_clear_variations:
+        raise PayloadError(
+            "variations",
+            "an edit cannot silently drop variations; pass clear_variations=true to remove them",
+        )
+    # Any removed observation is explicit only with clear_variations=true (A2/A3-1).
+    if isinstance(prev_var, Mapping) and isinstance(edited_var, Mapping):
+        prev_obs, edited_obs = prev_var.get("observations"), edited_var.get("observations")
+        if isinstance(prev_obs, list) and isinstance(edited_obs, list):
+
+            def _identities(items: list[Any]) -> set[tuple[Any, Any, Any]]:
+                found: set[tuple[Any, Any, Any]] = set()
+                for obs in items:
+                    if isinstance(obs, Mapping) and obs.get("scope") in ("item", "meal"):
+                        key = obs.get("item_key") if obs.get("scope") == "item" else None
+                        found.add((obs.get("scope"), key, obs.get("dimension")))
+                return found
+
+            if _identities(prev_obs) - _identities(edited_obs) and not allow_clear_variations:
+                raise PayloadError(
+                    "variations",
+                    "an edit cannot silently drop an observation; "
+                    "pass clear_variations=true to remove it",
+                )
+    # Guard against reordering items or replacing a dish while reusing the same item_key.
+    prev_items, prev_keys = previous.get("items"), previous.get("item_keys")
+    new_items, new_keys = edited.get("items"), edited.get("item_keys")
+    if (
+        isinstance(prev_items, list)
+        and isinstance(prev_keys, list)
+        and len(prev_items) == len(prev_keys)
+        and isinstance(new_items, list)
+        and isinstance(new_keys, list)
+        and len(new_items) == len(new_keys)
+    ):
+        prev_by_key = {
+            k: i.strip().casefold()
+            for k, i in zip(prev_keys, prev_items, strict=True)
+            if isinstance(k, str) and isinstance(i, str)
+        }
+        new_by_key = {
+            k: i.strip().casefold()
+            for k, i in zip(new_keys, new_items, strict=True)
+            if isinstance(k, str) and isinstance(i, str)
+        }
+        bound_keys: set[str] = set()
+        for src in (prev_var, edited_var):
+            if isinstance(src, Mapping) and isinstance(src.get("observations"), list):
+                for obs in src["observations"]:
+                    if (
+                        isinstance(obs, Mapping)
+                        and obs.get("scope") == "item"
+                        and isinstance(obs.get("item_key"), str)
+                    ):
+                        bound_keys.add(obs["item_key"])
+        for key in bound_keys:
+            if key in prev_by_key and key in new_by_key and prev_by_key[key] != new_by_key[key]:
+                raise PayloadError(
+                    "item_keys",
+                    f"item_key {key!r} cannot be reassigned to a different dish",
+                )
 
 
 #: The reserved payload key of a stretch or period summary (ADR-008 §2).

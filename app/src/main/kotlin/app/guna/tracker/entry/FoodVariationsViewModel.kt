@@ -46,13 +46,15 @@ data class DishVariations(
     val groups: List<VariationGroup>,
 )
 
+data class UnclearLinkUi(val entryId: String, val reason: String)
+
 data class FoodVariationsState(
     val loading: Boolean = true,
     val dish: String? = null,
     val dishes: List<DishVariations> = emptyList(),
     val mixedMeals: List<String> = emptyList(),
     val conflicting: List<String> = emptyList(),
-    val unclearLinks: List<String> = emptyList(),
+    val unclearLinks: List<UnclearLinkUi> = emptyList(),
     val note: String = "",
     val mealLabels: Map<String, String> = emptyMap(),
     val error: String? = null,
@@ -122,14 +124,21 @@ class FoodVariationsViewModel(
                 groups = groups,
             )
         }
-        val ids = dishes.flatMap { d -> d.groups.flatMap { it.entryIds } }.toSet()
+        val mixedIds = summary["mixed_meals"].textList("entry_id")
+        val conflictIds = summary["conflicting"].textList("entry_id")
+        val unclear = (summary["unclear_links"] as? JsonArray).orEmpty().mapNotNull { el ->
+            val obj = el as? JsonObject ?: return@mapNotNull null
+            val id = obj.string("entry_id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            UnclearLinkUi(id, obj.string("reason") ?: "unknown")
+        }
+        val ids = (dishes.flatMap { d -> d.groups.flatMap { it.entryIds } } + mixedIds + conflictIds).toSet()
         return FoodVariationsState(
             loading = false,
             dish = summary.string("dish") ?: dish,
             dishes = dishes,
-            mixedMeals = summary["mixed_meals"].textList("entry_id"),
-            conflicting = summary["conflicting"].textList("entry_id"),
-            unclearLinks = summary["unclear_links"].textList("entry_id"),
+            mixedMeals = mixedIds,
+            conflicting = conflictIds,
+            unclearLinks = unclear,
             note = summary.string("note").orEmpty(),
             mealLabels = mealLabels(ids),
         )

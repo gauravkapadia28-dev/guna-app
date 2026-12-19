@@ -157,6 +157,13 @@ data class FoodVariation(
         }
 }
 
+/** True when a food payload carries an unsupported future `variations.version` (A1-1). */
+fun hasUnsupportedVariations(input: FormInput): Boolean {
+    val raw = input.values["variations"] as? JsonObject ?: return false
+    val version = (raw["version"] as? JsonPrimitive)?.content?.toIntOrNull()
+    return version != 1
+}
+
 /** The meal-local item keys held on [input], in item order. */
 fun foodItemKeys(input: FormInput): List<String> =
     (input.values["item_keys"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
@@ -270,6 +277,43 @@ fun addFoodItem(input: FormInput, name: String): FormInput {
     return if (keys.isEmpty()) next else inputWithKeys(next, keys)
 }
 
+/** Duplicates the item at [index] with a fresh key and blank observation (A2/A3-1). */
+fun duplicateFoodItem(input: FormInput, index: Int): FormInput {
+    val items = input.list("items")
+    if (index !in items.indices) return input
+    val name = items[index]
+    val nextItems = items.toMutableList().apply { add(index + 1, name) }
+    val oldKeys = foodItemKeys(input)
+    val next = input.withValue("items", JsonArray(nextItems.map { JsonPrimitive(it) }))
+    val keys = when {
+        oldKeys.isEmpty() && input.values["variations"] == null -> emptyList()
+        keysAligned(oldKeys, items.size) -> oldKeys.toMutableList().apply {
+            add(index + 1, nextItemKey(oldKeys))
+        }
+        else -> generateKeys(nextItems.size)
+    }
+    return if (keys.isEmpty()) next else inputWithKeys(next, keys)
+}
+
+/** Reinserts a removed dish name at [index] (clamped) for inline undo recovery (A2/A3-1). */
+fun insertFoodItem(input: FormInput, index: Int, name: String): FormInput {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return input
+    val items = input.list("items")
+    val at = index.coerceIn(0, items.size)
+    val nextItems = items.toMutableList().apply { add(at, trimmed) }
+    val oldKeys = foodItemKeys(input)
+    val next = input.withValue("items", JsonArray(nextItems.map { JsonPrimitive(it) }))
+    val keys = when {
+        oldKeys.isEmpty() && input.values["variations"] == null -> emptyList()
+        keysAligned(oldKeys, items.size) -> oldKeys.toMutableList().apply {
+            add(at, nextItemKey(oldKeys))
+        }
+        else -> generateKeys(nextItems.size)
+    }
+    return if (keys.isEmpty()) next else inputWithKeys(next, keys)
+}
+
 /**
  * Removes the item at [index]. Its own key and observations go; other items keep theirs.
  * Replacing a dish is a removal plus an addition, so its observations are cleared.
@@ -321,6 +365,13 @@ fun foodManagedPayload(
     finalItems: List<String>,
     pendingText: Boolean,
 ): Map<String, kotlinx.serialization.json.JsonElement> {
+    // Preserve unsupported future variation versions verbatim (read-only) rather than dropping.
+    if (hasUnsupportedVariations(input)) {
+        return buildMap {
+            input.values["item_keys"]?.let { put("item_keys", it) }
+            input.values["variations"]?.let { put("variations", it) }
+        }
+    }
     val storedKeys = foodItemKeys(input)
     val variations = foodVariations(input)
     val hadKeys = input.values.containsKey("item_keys")

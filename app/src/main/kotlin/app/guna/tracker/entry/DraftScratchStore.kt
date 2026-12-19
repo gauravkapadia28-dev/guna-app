@@ -1,6 +1,9 @@
 package app.guna.tracker.entry
 
 import android.content.Context
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -10,12 +13,16 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
+private val VALID_RACING_OBJECTS = setOf("about_something", "about_nothing", "unsure")
+
 /**
- * Device-local unsaved draft storage (`W1-6`). Stored strictly in private SharedPreferences
- * excluded from Android backup/device transfer; never enters SQLite `guna.db`, `export.dump`,
- * `BackupManager` snapshots, logs, or exception messages.
+ * Device-local unsaved draft storage (`W1-6`, `B1-1`). Stored strictly in private
+ * SharedPreferences excluded from Android backup/device transfer; never enters SQLite
+ * `guna.db`, `export.dump`, `BackupManager` snapshots, logs, or exception messages.
  */
 data class TodayDraft(
+    val logicalDay: String? = null,
+    val morningQuality: Int? = null,
     val phase: Int? = null,
     val mood: Int? = null,
     val energy: Int? = null,
@@ -35,7 +42,7 @@ data class TodayDraft(
 ) {
     val isEmpty: Boolean
         get() = listOf<Any?>(
-            phase, mood, energy, wanting, irritation, inertia,
+            morningQuality, phase, mood, energy, wanting, irritation, inertia,
             racing, racingObject, fog, slowStart, thermal, dryness, thirst, heaviness,
         ).all { it == null } && noteText.isBlank()
 }
@@ -44,10 +51,100 @@ data class FormDraft(
     val kindId: String,
     val values: Map<String, JsonElement>,
     val texts: Map<String, String>,
+    val date: String? = null,
+    val presetKey: String = "",
+    val whenEncoded: String? = null,
+    /** Logical day the pending entry belongs to, so recovery never relabels it (B1-1). */
+    val logicalDay: String? = null,
 ) {
-    val isEmpty: Boolean get() = values.isEmpty() && texts.values.all { it.isBlank() }
+    val isEmpty: Boolean
+        get() = values.isEmpty() && texts.values.all { it.isBlank() } && whenEncoded == null
+
+    /** Separates pending drafts by kind, logical date, and linked target preset (B1-1). */
+    val storageKey: String
+        get() = formDraftKey(kindId, date, presetKey)
 
     fun toFormInput(): FormInput = FormInput(values = values, texts = texts)
+}
+
+fun formDraftKey(kindId: String, date: String? = null, presetKey: String = ""): String =
+    when {
+        date == null && presetKey.isEmpty() -> kindId
+        else -> "$kindId|${date ?: "today"}|$presetKey"
+    }
+
+fun formPresetKey(preset: FormInput): String {
+    val meal = (preset.values["meal"] as? JsonPrimitive)?.content
+    if (!meal.isNullOrBlank()) return "meal:$meal"
+    val exposure = (preset.values["exposure"] as? JsonPrimitive)?.content
+    if (!exposure.isNullOrBlank()) return "exposure:$exposure"
+    return ""
+}
+
+fun encodeWhenChoice(choice: WhenChoice): String? = when (choice) {
+    WhenChoice.Now -> "now"
+    WhenChoice.Unchanged -> null
+    is WhenChoice.Exact -> "exact:${choice.at}"
+    is WhenChoice.Around -> "around:${choice.at}"
+    is WhenChoice.Part -> "part:${choice.date}:${choice.part.name}"
+    is WhenChoice.Interval ->
+        "interval:${choice.endDate}:${choice.from ?: ""}|${choice.to ?: ""}:${choice.approximate}"
+    is WhenChoice.DayRange ->
+        "day_range:${choice.startDate}:${choice.endDate}:" +
+            "${choice.arrival?.name ?: ""}:${choice.departure?.name ?: ""}"
+    is WhenChoice.Span -> "span:${choice.from}:${choice.to}"
+}
+
+fun decodeWhenChoice(raw: String?): WhenChoice? {
+    if (raw.isNullOrBlank()) return null
+    return runCatching {
+        when {
+            raw == "now" -> WhenChoice.Now
+            raw.startsWith("exact:") ->
+                WhenChoice.Exact(LocalDateTime.parse(raw.removePrefix("exact:")))
+            raw.startsWith("around:") ->
+                WhenChoice.Around(LocalDateTime.parse(raw.removePrefix("around:")))
+            raw.startsWith("part:") -> {
+                val p = raw.removePrefix("part:").split(':')
+                require(p.size == 2)
+                WhenChoice.Part(LocalDate.parse(p[0]), DayPart.valueOf(p[1]))
+            }
+            raw.startsWith("interval:") -> {
+                // interval:<endDate>:<from>|<to>:<approximate>
+                val rest = raw.removePrefix("interval:")
+                val dateEnd = rest.indexOf(':')
+                require(dateEnd > 0)
+                val date = LocalDate.parse(rest.substring(0, dateEnd))
+                val tail = rest.substring(dateEnd + 1)
+                val roughStart = tail.lastIndexOf(':')
+                require(roughStart > 0)
+                val rough = tail.substring(roughStart + 1).toBooleanStrict()
+                val times = tail.substring(0, roughStart).split('|')
+                require(times.size == 2)
+                val from = times[0].takeIf { it.isNotBlank() }?.let(LocalTime::parse)
+                val to = times[1].takeIf { it.isNotBlank() }?.let(LocalTime::parse)
+                WhenChoice.Interval(date, from, to, rough)
+            }
+            raw.startsWith("day_range:") -> {
+                val p = raw.removePrefix("day_range:").split(':')
+                require(p.size == 4)
+                val arrival = p[2].takeIf { it.isNotBlank() }?.let(DayPart::valueOf)
+                val departure = p[3].takeIf { it.isNotBlank() }?.let(DayPart::valueOf)
+                WhenChoice.DayRange(
+                    LocalDate.parse(p[0]),
+                    LocalDate.parse(p[1]),
+                    arrival,
+                    departure,
+                )
+            }
+            raw.startsWith("span:") -> {
+                val p = raw.removePrefix("span:").split(':')
+                require(p.size == 2)
+                WhenChoice.Span(LocalDate.parse(p[0]), LocalDate.parse(p[1]))
+            }
+            else -> null
+        }
+    }.getOrNull()
 }
 
 interface UnsavedDraftStore {
@@ -55,9 +152,9 @@ interface UnsavedDraftStore {
     fun saveToday(draft: TodayDraft)
     fun clearToday()
 
-    fun loadForm(kindId: String): FormDraft?
+    fun loadForm(storageKey: String): FormDraft?
     fun saveForm(draft: FormDraft)
-    fun clearForm(kindId: String)
+    fun clearForm(storageKey: String)
 }
 
 class MemoryUnsavedDraftStore : UnsavedDraftStore {
@@ -74,18 +171,20 @@ class MemoryUnsavedDraftStore : UnsavedDraftStore {
         today = null
     }
 
-    override fun loadForm(kindId: String): FormDraft? = forms[kindId]
+    override fun loadForm(storageKey: String): FormDraft? = forms[storageKey]
 
     override fun saveForm(draft: FormDraft) {
-        if (draft.isEmpty) forms.remove(draft.kindId) else forms[draft.kindId] = draft
+        if (draft.isEmpty) forms.remove(draft.storageKey) else forms[draft.storageKey] = draft
     }
 
-    override fun clearForm(kindId: String) {
-        forms.remove(kindId)
+    override fun clearForm(storageKey: String) {
+        forms.remove(storageKey)
     }
 }
 
 fun encodeTodayDraft(draft: TodayDraft): String = buildJsonObject {
+    draft.logicalDay?.let { put("logical_day", it) }
+    draft.morningQuality?.let { put("morning_quality", it) }
     draft.phase?.let { put("phase", it) }
     draft.mood?.let { put("mood", it) }
     draft.energy?.let { put("energy", it) }
@@ -108,24 +207,28 @@ fun decodeTodayDraft(raw: String?): TodayDraft? {
     if (raw.isNullOrBlank()) return null
     return runCatching {
         val o = Json.parseToJsonElement(raw) as? JsonObject ?: return null
-        fun int(k: String) = (o[k] as? JsonPrimitive)?.intOrNull
+        fun intIn(k: String, range: IntRange): Int? =
+            (o[k] as? JsonPrimitive)?.intOrNull?.takeIf { it in range }
         fun str(k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val logicalDay = str("logical_day")?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
         val draft = TodayDraft(
-            phase = int("phase"),
-            mood = int("mood"),
-            energy = int("energy"),
-            wanting = int("wanting"),
-            irritation = int("irritation"),
-            inertia = int("inertia"),
+            logicalDay = logicalDay,
+            morningQuality = intIn("morning_quality", 1..5),
+            phase = intIn("phase", -4..4),
+            mood = intIn("mood", -3..3),
+            energy = intIn("energy", -3..3),
+            wanting = intIn("wanting", 0..3),
+            irritation = intIn("irritation", 0..3),
+            inertia = intIn("inertia", 0..3),
             prefilledCalm = (o["prefilled_calm"] as? JsonPrimitive)?.booleanOrNull ?: false,
-            racing = int("racing"),
-            racingObject = str("racing_object"),
-            fog = int("fog"),
-            slowStart = int("slow_start"),
-            thermal = int("thermal"),
-            dryness = int("dryness"),
-            thirst = int("thirst"),
-            heaviness = int("heaviness"),
+            racing = intIn("racing", 0..3),
+            racingObject = str("racing_object")?.takeIf { it in VALID_RACING_OBJECTS },
+            fog = intIn("fog", 0..3),
+            slowStart = intIn("slow_start", 0..3),
+            thermal = intIn("thermal", -3..3),
+            dryness = intIn("dryness", 0..3),
+            thirst = intIn("thirst", 0..3),
+            heaviness = intIn("heaviness", 0..3),
             noteText = str("note_text").orEmpty(),
         )
         draft.takeUnless { it.isEmpty }
@@ -136,6 +239,10 @@ fun encodeFormDraft(draft: FormDraft): String = buildJsonObject {
     put("kind_id", draft.kindId)
     put("values", JsonObject(draft.values))
     put("texts", JsonObject(draft.texts.mapValues { JsonPrimitive(it.value) }))
+    draft.date?.let { put("date", it) }
+    if (draft.presetKey.isNotEmpty()) put("preset_key", draft.presetKey)
+    draft.whenEncoded?.let { put("when_encoded", it) }
+    draft.logicalDay?.let { put("logical_day", it) }
 }.toString()
 
 fun decodeFormDraft(raw: String?): FormDraft? {
@@ -147,7 +254,14 @@ fun decodeFormDraft(raw: String?): FormDraft? {
         val texts = (o["texts"] as? JsonObject)?.mapNotNull { (k, v) ->
             (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { k to it }
         }?.toMap().orEmpty()
-        FormDraft(kindId, values, texts).takeUnless { it.isEmpty }
+        val date = (o["date"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            ?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
+        val presetKey = (o["preset_key"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
+        val whenEncoded = (o["when_encoded"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val logicalDay = (o["logical_day"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            ?.takeIf { runCatching { LocalDate.parse(it) }.isSuccess }
+        FormDraft(kindId, values, texts, date, presetKey, whenEncoded, logicalDay)
+            .takeUnless { it.isEmpty }
     }.getOrNull()
 }
 
@@ -169,11 +283,11 @@ class PrefsUnsavedDraftStore(context: Context) : UnsavedDraftStore {
         prefs.edit().remove(KEY_TODAY).apply()
     }
 
-    override fun loadForm(kindId: String): FormDraft? =
-        decodeFormDraft(prefs.getString("$KEY_FORM_PREFIX$kindId", null))
+    override fun loadForm(storageKey: String): FormDraft? =
+        decodeFormDraft(prefs.getString("$KEY_FORM_PREFIX$storageKey", null))
 
     override fun saveForm(draft: FormDraft) {
-        val key = "$KEY_FORM_PREFIX${draft.kindId}"
+        val key = "$KEY_FORM_PREFIX${draft.storageKey}"
         if (draft.isEmpty) {
             prefs.edit().remove(key).apply()
         } else {
@@ -181,8 +295,8 @@ class PrefsUnsavedDraftStore(context: Context) : UnsavedDraftStore {
         }
     }
 
-    override fun clearForm(kindId: String) {
-        prefs.edit().remove("$KEY_FORM_PREFIX$kindId").apply()
+    override fun clearForm(storageKey: String) {
+        prefs.edit().remove("$KEY_FORM_PREFIX$storageKey").apply()
     }
 
     companion object {

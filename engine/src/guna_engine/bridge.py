@@ -303,7 +303,9 @@ def _edit(args: Args) -> Any:
         changes["precision"] = _need(raw, "precision", str, "a string")
     if "tz" in raw:
         changes["tz"] = _need(raw, "tz", str, "a string")
-    unknown = set(raw) - {"payload", "occurred", "precision", "tz"}
+    if "clear_variations" in raw:
+        changes["clear_variations"] = _need(raw, "clear_variations", bool, "a boolean")
+    unknown = set(raw) - {"payload", "occurred", "precision", "tz", "clear_variations"}
     if unknown:
         raise _bad(f"cannot edit {sorted(unknown)}", "changes")
     return entry_json(_store().edit(entry_id, changes))
@@ -311,7 +313,9 @@ def _edit(args: Args) -> Any:
 
 @op("store.retract")
 def _retract(args: Args) -> Any:
-    return entry_json(_store().retract(_need(args, "entry_id", str, "a string")))
+    entry_id = _need(args, "entry_id", str, "a string")
+    expected_version = _opt(args, "expected_version", int, "an integer")
+    return entry_json(_store().retract(entry_id, expected_version=expected_version))
 
 
 @op("store.confirm_draft")

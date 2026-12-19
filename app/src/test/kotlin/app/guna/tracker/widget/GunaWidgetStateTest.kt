@@ -39,10 +39,15 @@ class GunaWidgetStateTest {
         assertTrue(WidgetSnapshot().discreet)
         assertTrue(decodeWidgetSnapshot(null).discreet)
         val saved = WidgetSnapshot(
-            habits = listOf(WidgetHabit("h1", "habit:h1", "Walk", "done", lastEntryId = "e-42")),
+            habits = listOf(
+                WidgetHabit(
+                    "h1", "habit:h1", "Walk", "done", lastEntryId = "e-42", lastEntryVersion = 3,
+                ),
+            ),
             discreet = true,
         )
         val decoded = decodeWidgetSnapshot(encodeWidgetSnapshot(saved))
         assertEquals("e-42", decoded.habits.single().lastEntryId)
+        assertEquals(3, decoded.habits.single().lastEntryVersion)
     }
 }

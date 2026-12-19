@@ -118,6 +118,14 @@ fun FormScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(kind.label, style = MaterialTheme.typography.headlineSmall)
+            if (state.readOnlyUnsupported) {
+                Text(
+                    "This meal uses a newer variations format. It is shown read-only so nothing " +
+                        "is lost; a newer app version can edit it.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
             if (state.pendingDraft != null && state.original == null) {
                 Surface(
                     tonalElevation = 1.dp,

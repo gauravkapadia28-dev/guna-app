@@ -31,7 +31,6 @@ data class RecapRow(
         get() = items.split(',')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .distinctBy { it.lowercase() }
     val blank: Boolean get() = itemList.isEmpty() && part == null && time == null && portion == null
     val complete: Boolean
         get() = itemList.isNotEmpty() && (part != null || time != null) && portion != null
@@ -132,13 +131,18 @@ class RecapViewModel(
         }
     }
 
-    private fun findDuplicates(rows: List<RecapRow>): Set<Int> = rows
-        .filter { row ->
-            val key = row.itemList.map { it.lowercase() }.toSet()
-            key.isNotEmpty() && key in existingItemSets
+    private fun findDuplicates(rows: List<RecapRow>): Set<Int> {
+        val counts = mutableMapOf<List<String>, Int>()
+        rows.forEach { row ->
+            val key = row.itemList.map { it.lowercase() }
+            if (key.isNotEmpty()) counts[key] = (counts[key] ?: 0) + 1
         }
-        .map { it.id }
-        .toSet()
+        return rows.filter { row ->
+            val key = row.itemList.map { it.lowercase() }
+            val setKey = key.toSet()
+            key.isNotEmpty() && (setKey in existingItemSets || (counts[key] ?: 0) > 1)
+        }.map { it.id }.toSet()
+    }
 
     fun setDate(date: LocalDate) {
         change { it.copy(date = date) }

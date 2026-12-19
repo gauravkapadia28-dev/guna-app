@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +18,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,34 +37,42 @@ import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.humanise
 import java.time.LocalTime
 
-/** A past day's meals, one card each. */
+/** A past day's meals, one card each, with sticky Save all above the keyboard (A2/A3-1). */
 @Composable
 fun RecapScreen(model: RecapViewModel, done: () -> Unit) {
     val state by model.state.collectAsState()
     LaunchedEffect(state.saved) { if (state.saved) done() }
     var pickDate by rememberSaveable { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Recap meals", style = MaterialTheme.typography.headlineSmall)
-        OutlinedButton(onClick = { pickDate = true }) { Text(state.date.toString()) }
-        state.rows.forEach { row ->
-            key(row.id) {
-                Meal(
-                    row = row,
-                    portions = state.portions,
-                    future = row.id in state.future,
-                    duplicate = row.id in state.duplicates,
-                    change = model::setRow,
-                    remove = { model.removeRow(row.id) },
-                )
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Recap meals", style = MaterialTheme.typography.headlineSmall)
+            OutlinedButton(onClick = { pickDate = true }) { Text(state.date.toString()) }
+            state.rows.forEach { row ->
+                key(row.id) {
+                    Meal(
+                        row = row,
+                        portions = state.portions,
+                        future = row.id in state.future,
+                        duplicate = row.id in state.duplicates,
+                        change = model::setRow,
+                        remove = { model.removeRow(row.id) },
+                    )
+                }
             }
+            TextButton(onClick = model::addRow) { Text("Add another") }
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
-        TextButton(onClick = model::addRow) { Text("Add another") }
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = model::save, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {
-            Text("Save all")
+        Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = model::save,
+                enabled = state.canSave,
+                modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
+            ) {
+                Text("Save all")
+            }
         }
     }
     if (pickDate) {

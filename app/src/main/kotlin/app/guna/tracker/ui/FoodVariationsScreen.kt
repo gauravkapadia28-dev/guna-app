@@ -52,21 +52,43 @@ private fun Content(state: FoodVariationsState, openEntry: (String) -> Unit) {
         state.dishes.forEach { dish -> DishCard(dish, state, openEntry) }
         if (state.mixedMeals.isNotEmpty()) {
             Note(
-                "Mixed meals labelled only as a whole meal are excluded from per-dish counts: " +
-                    state.mixedMeals.joinToString { state.mealLabels[it] ?: "Whole meal" },
+                "Mixed meals labelled only as a whole meal are excluded from per-dish counts:",
             )
+            state.mixedMeals.forEach { id ->
+                TextButton(onClick = { openEntry(id) }) {
+                    Text(state.mealLabels[id] ?: "Open whole-meal entry")
+                }
+            }
         }
         if (state.conflicting.isNotEmpty()) {
             Note(
-                "Excluded meals with conflicting labels for a repeated dish: " +
-                    state.conflicting.joinToString { state.mealLabels[it] ?: "Meal" },
+                "Excluded meals with conflicting labels for a repeated dish:",
             )
+            state.conflicting.forEach { id ->
+                TextButton(onClick = { openEntry(id) }) {
+                    Text(state.mealLabels[id] ?: "Open conflicting meal")
+                }
+            }
         }
         if (state.unclearLinks.isNotEmpty()) {
             Note(
-                "${state.unclearLinks.size} after-meal link(s) cannot be matched to a live meal " +
-                    "(legacy or broken link); fix them from the entry's detail screen.",
+                "${state.unclearLinks.size} entry/link(s) excluded from comparisons; open to inspect or repair:",
             )
+            state.unclearLinks.forEach { link ->
+                val reason = when (link.reason) {
+                    "day_span" -> "multi-day summary (not a single meal)"
+                    "retracted" -> "linked meal retracted"
+                    "unconfirmed" -> "linked meal still a draft"
+                    "not_found" -> "linked meal missing"
+                    "wrong_kind" -> "linked entry is not a meal"
+                    "unsupported_variation_version" -> "newer variations format (read-only)"
+                    "bad_effects" -> "unreadable effects"
+                    else -> link.reason.replace('_', ' ')
+                }
+                TextButton(onClick = { openEntry(link.entryId) }) {
+                    Text("Fix/inspect · $reason")
+                }
+            }
         }
     }
 }
@@ -82,15 +104,25 @@ private fun DishCard(
             Text(dish.dish, style = MaterialTheme.typography.titleMedium)
             Text(
                 "${dish.labelledMeals} labelled meal(s)" +
-                    if (dish.sparse) " · sparse, showing matching entries only" else "",
+                    if (dish.sparse) " · sparse data" else "",
                 style = MaterialTheme.typography.bodySmall,
             )
-            dish.groups.forEach { group -> Text(group.describe()) }
-            if (dish.sparse) {
-                dish.groups.flatMap { it.entryIds }.distinct().forEach { id ->
-                    TextButton(onClick = { openEntry(id) }) {
-                        Text(state.mealLabels[id] ?: "Open meal")
-                    }
+            dish.groups.forEach { group ->
+                Text(group.describe())
+                if (group.effects.isNotEmpty()) {
+                    val breakdown = group.effects.entries
+                        .sortedByDescending { it.value }
+                        .joinToString { (k, v) -> "$k: $v" }
+                    Text(
+                        "Effects: $breakdown",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            dish.groups.flatMap { it.entryIds }.distinct().forEach { id ->
+                TextButton(onClick = { openEntry(id) }) {
+                    Text(state.mealLabels[id] ?: "Open meal")
                 }
             }
         }

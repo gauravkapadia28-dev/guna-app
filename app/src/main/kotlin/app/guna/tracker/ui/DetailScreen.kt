@@ -89,6 +89,7 @@ private fun Details(
     edit: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var pendingRelink by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
     var pickEnd by rememberSaveable { mutableStateOf(false) }
     var pickOff by rememberSaveable { mutableStateOf(false) }
     val isSpan = state.current.occurred.precision == DAY_SPAN
@@ -104,7 +105,7 @@ private fun Details(
             if (state.current.kind == FOOD_AFTER_KIND && !state.current.retracted) {
                 Text(problem, color = MaterialTheme.colorScheme.error)
                 state.mealChoices.forEach { choice ->
-                    TextButton(onClick = { fixMeal(choice.entryId) }) {
+                    TextButton(onClick = { pendingRelink = choice.entryId to choice.description }) {
                         Text("Relink to ${choice.description}")
                     }
                 }
@@ -168,6 +169,22 @@ private fun Details(
     }
     if (pickOff && lastDay != null) {
         PickDate(lastDay, { pickOff = false }) { spanActions.notThisDay(it) }
+    }
+    pendingRelink?.let { (mealId, description) ->
+        AlertDialog(
+            onDismissRequest = { pendingRelink = null },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingRelink = null
+                    fixMeal(mealId)
+                }) { Text("Relink") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRelink = null }) { Text("Cancel") }
+            },
+            title = { Text("Relink to this meal?") },
+            text = { Text("This appends a new version linked to $description. The old link stays in history.") },
+        )
     }
     if (confirming) {
         AlertDialog(

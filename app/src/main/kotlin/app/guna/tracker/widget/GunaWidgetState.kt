@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 const val MAX_WIDGET_HABITS = 3
@@ -23,6 +24,7 @@ data class WidgetHabit(
     val status: String, // "done" | "skipped" | "not_done" | "unknown"
     val retryFailed: Boolean = false,
     val lastEntryId: String? = null,
+    val lastEntryVersion: Int? = null,
 )
 
 data class WidgetSnapshot(
@@ -44,6 +46,7 @@ fun WidgetSnapshot.withHabitStatus(
     status: String,
     retryFailed: Boolean = false,
     lastEntryId: String? = null,
+    lastEntryVersion: Int? = null,
     updateEntryId: Boolean = false,
 ): WidgetSnapshot = copy(
     habits = habits.map {
@@ -52,6 +55,7 @@ fun WidgetSnapshot.withHabitStatus(
                 status = status,
                 retryFailed = retryFailed,
                 lastEntryId = if (updateEntryId) lastEntryId else it.lastEntryId,
+                lastEntryVersion = if (updateEntryId) lastEntryVersion else it.lastEntryVersion,
             )
         } else {
             it
@@ -76,6 +80,7 @@ fun encodeWidgetSnapshot(snapshot: WidgetSnapshot): String = buildJsonObject {
                     put("status", h.status)
                     put("retry_failed", h.retryFailed)
                     h.lastEntryId?.let { put("last_entry_id", it) }
+                    h.lastEntryVersion?.let { put("last_entry_version", it) }
                 }
             },
         ),
@@ -95,7 +100,8 @@ fun decodeWidgetSnapshot(raw: String?): WidgetSnapshot {
             val status = (h["status"] as? JsonPrimitive)?.contentOrNull ?: "unknown"
             val retry = (h["retry_failed"] as? JsonPrimitive)?.booleanOrNull ?: false
             val lastEntryId = (h["last_entry_id"] as? JsonPrimitive)?.contentOrNull
-            WidgetHabit(id, logKey, label, status, retry, lastEntryId)
+            val lastEntryVersion = (h["last_entry_version"] as? JsonPrimitive)?.intOrNull
+            WidgetHabit(id, logKey, label, status, retry, lastEntryId, lastEntryVersion)
         }.orEmpty().take(MAX_WIDGET_HABITS)
         WidgetSnapshot(habits, discreet)
     }.getOrDefault(WidgetSnapshot())

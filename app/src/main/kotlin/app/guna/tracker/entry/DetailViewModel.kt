@@ -228,6 +228,8 @@ class DetailViewModel(
                         meal.kind != FOOD_KIND -> "The link points to a ${meal.kind} entry, not a meal."
                         meal.retracted -> "The linked meal was retracted."
                         !meal.confirmed -> "The linked meal is still an unconfirmed draft."
+                        meal.occurred.precision == DAY_SPAN ->
+                            "The linked entry is a multi-day summary, not a single meal occurrence."
                         else -> null
                     }
                 }
@@ -241,6 +243,7 @@ class DetailViewModel(
         val meals = (engine.call("store.current", args) as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
             .orEmpty()
+            .filter { it.occurred.precision != DAY_SPAN }
         val choices = meals.sortedByDescending { it.occurred.start }.take(12)
             .map { MealChoice(it.entryId, describeMeal(it)) }
         return problem to choices

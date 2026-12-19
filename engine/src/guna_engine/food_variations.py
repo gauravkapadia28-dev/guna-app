@@ -216,6 +216,8 @@ def _link_problem(view: StoreView, entry: Entry) -> str | None:
         return "retracted"
     if not target.confirmed:
         return "unconfirmed"
+    if target.precision == "day_span":
+        return "day_span"
     return None
 
 
@@ -269,12 +271,26 @@ def variation_summary(view: StoreView, dish: str | None = None) -> dict[str, Any
 
     for meal in foods:
         raw_items = meal.payload.get("items")
+        meal_dishes: set[str] = set()
         if isinstance(raw_items, list):
             for raw in raw_items:
                 if isinstance(raw, str) and raw.strip():
-                    display_name.setdefault(raw.strip().casefold(), raw.strip())
+                    folded = raw.strip().casefold()
+                    meal_dishes.add(folded)
+                    display_name.setdefault(folded, raw.strip())
+        raw_variations = meal.payload.get("variations")
+        if isinstance(raw_variations, Mapping) and raw_variations.get("version") != 1:
+            if wanted is None or wanted in meal_dishes:
+                unclear.append(
+                    {
+                        "entry_id": meal.entry_id,
+                        "meal": meal.entry_id,
+                        "reason": "unsupported_variation_version",
+                    }
+                )
+            continue
         sets, _mixed, mixed_label = dish_labels(meal.payload)
-        if mixed_label:
+        if mixed_label and (wanted is None or wanted in meal_dishes):
             mixed_meals.append(
                 {"entry_id": meal.entry_id, "label": "whole meal", "reason": "mixed_meal_label"}
             )

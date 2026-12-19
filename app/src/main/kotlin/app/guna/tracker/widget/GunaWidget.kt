@@ -52,13 +52,16 @@ import app.guna.tracker.ui.PreferenceDisplayStore
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 private val KEY_HABIT_ID = ActionParameters.Key<String>("habit_id")
 private val KEY_LOG_KEY = ActionParameters.Key<String>("log_key")
 private val KEY_PREV_STATUS = ActionParameters.Key<String>("prev_status")
 private val KEY_LAST_ENTRY_ID = ActionParameters.Key<String>("last_entry_id")
+private val KEY_LAST_ENTRY_VERSION = ActionParameters.Key<Int>("last_entry_version")
 
 /**
  * Home-screen Glance widget (`I10`): zero polling (`updatePeriodMillis="0"`), ≤28 dp corner radius,
@@ -92,13 +95,14 @@ class GunaWidget : GlanceAppWidget() {
             val existing = WidgetStore(context).load().habits.associateBy { it.habitId }
             val habits = parseHabits(result).first.take(MAX_WIDGET_HABITS).map { h ->
                 val status = h.summary?.todayStatus ?: "unknown"
-                val keepId = existing[h.habitId]?.takeIf { it.status == status }?.lastEntryId
+                val keep = existing[h.habitId]?.takeIf { it.status == status }
                 WidgetHabit(
                     habitId = h.habitId,
                     logKey = h.logKey,
                     label = h.label,
                     status = status,
-                    lastEntryId = keepId,
+                    lastEntryId = keep?.lastEntryId,
+                    lastEntryVersion = keep?.lastEntryVersion,
                 )
             }
             val discreet = PreferenceDisplayStore(context).widgetDiscreetMode.value
@@ -208,6 +212,7 @@ private fun WidgetContent(context: Context, snapshot: WidgetSnapshot, size: DpSi
                                     KEY_LOG_KEY to habit.logKey,
                                     KEY_PREV_STATUS to habit.status,
                                     KEY_LAST_ENTRY_ID to habit.lastEntryId.orEmpty(),
+                                    KEY_LAST_ENTRY_VERSION to (habit.lastEntryVersion ?: -1),
                                 ),
                             ),
                         ),
@@ -235,6 +240,7 @@ class ToggleHabitAction : ActionCallback {
         val logKey = parameters[KEY_LOG_KEY] ?: "habit:$habitId"
         val prevStatus = parameters[KEY_PREV_STATUS] ?: "unknown"
         val lastEntryId = parameters[KEY_LAST_ENTRY_ID]?.takeIf { it.isNotBlank() }
+        val lastEntryVersion = parameters[KEY_LAST_ENTRY_VERSION]?.takeIf { it > 0 }
         val nextStatus = nextWidgetHabitStatus(prevStatus)
 
         val store = WidgetStore(context)
@@ -262,20 +268,15 @@ class ToggleHabitAction : ActionCallback {
         ) ?: return
 
         val answer = if (nextStatus == "unknown") {
-            // Only retract the exact entry written by this widget toggle; never guess by latest time.
+            // Only retract the exact entry+version written by this widget toggle (B2-1).
             if (lastEntryId != null) {
-                val hist = app.engine.call(
-                    "store.history",
-                    buildJsonObject { put("entry_id", lastEntryId) },
+                app.engine.call(
+                    "store.retract",
+                    buildJsonObject {
+                        put("entry_id", lastEntryId)
+                        lastEntryVersion?.let { put("expected_version", it) }
+                    },
                 )
-                val latest = (hist as? EngineResult.Ok)
-                    ?.let { parseEntries(it.result, "versions") }
-                    ?.lastOrNull()
-                if (latest != null && !latest.retracted) {
-                    app.engine.call("store.retract", buildJsonObject { put("entry_id", lastEntryId) })
-                } else {
-                    EngineResult.Ok(buildJsonObject {})
-                }
             } else {
                 EngineResult.Err("no_entry", "Open the app to change this entry")
             }
@@ -302,13 +303,16 @@ class ToggleHabitAction : ActionCallback {
                     .forEach { GunaWidget().update(context, it) }
             }
         } else if (answer is EngineResult.Ok) {
-            val newId = if (nextStatus == "unknown") null else (answer.result as? JsonObject)?.string("entry_id")
+            val obj = answer.result as? JsonObject
+            val newId = if (nextStatus == "unknown") null else obj?.string("entry_id")
+            val newVer = if (nextStatus == "unknown") null else (obj?.get("version") as? JsonPrimitive)?.intOrNull
             store.save(
                 store.load().withHabitStatus(
                     habitId = habitId,
                     status = nextStatus,
                     retryFailed = false,
                     lastEntryId = newId,
+                    lastEntryVersion = newVer,
                     updateEntryId = true,
                 ),
             )

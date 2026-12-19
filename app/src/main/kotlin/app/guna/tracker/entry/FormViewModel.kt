@@ -53,6 +53,10 @@ data class FormState(
     val engineErrors: Map<String, String> = emptyMap(),
     /** Non-null when an unsaved new-entry draft is available to resume or discard. */
     val pendingDraft: FormDraft? = null,
+    /** Set when the user explicitly clears all variations on an existing meal (A1-1). */
+    val explicitClearVariations: Boolean = false,
+    /** Inline undo payload after explicitly removing a food item (A2/A3-1). */
+    val lastRemovedFood: Pair<Int, String>? = null,
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -105,9 +109,12 @@ data class FormState(
     /** True for a new effect check that has no exposure yet: the picker comes first. */
     val picksExposure: Boolean
         get() = kind?.id == EFFECT_CHECK_KIND && original == null && "exposure" !in input.values
+    /** A stored meal using a newer variations format stays read-only, including on edit (A1-1). */
+    val readOnlyUnsupported: Boolean
+        get() = kind?.id == FOOD_KIND && original != null && hasUnsupportedVariations(input)
     val canSave: Boolean
         get() = check?.ok == true && !needsRating && whenError == null && spanErrors.isEmpty() &&
-            whenComplete && !saving && !saved
+            whenComplete && !saving && !saved && !readOnlyUnsupported
 }
 
 /**
@@ -132,6 +139,44 @@ class FormViewModel(
     val state: StateFlow<FormState> = mutableState.asStateFlow()
 
     private var loadedRolloverHour: Int? = null
+    private val presetKey: String = formPresetKey(preset)
+    private val draftStorageKey: String = formDraftKey(kindId, date?.toString(), presetKey)
+
+    private fun saveNewEntryDraft(state: FormState) {
+        if (state.original != null || entryId != null) return
+        // Never overwrite an unresolved draft before Resume or Discard (B1-1).
+        if (state.pendingDraft != null) return
+        draftStore.saveForm(
+            FormDraft(
+                kindId = kindId,
+                values = state.input.values,
+                texts = state.input.texts,
+                date = date?.toString(),
+                presetKey = presetKey,
+                whenEncoded = encodeDraftChoice(state),
+                logicalDay = draftLogicalDay(state),
+            ),
+        )
+    }
+
+    /**
+     * "Now" is resolved when the draft is written, so resuming later never silently
+     * relabels the entry to a different day or moves its exact time (B1-1).
+     */
+    private fun encodeDraftChoice(state: FormState): String? =
+        if (state.choice == WhenChoice.Now) {
+            val at = LocalDateTime.ofInstant(clock(), zone()).truncatedTo(ChronoUnit.SECONDS)
+            encodeWhenChoice(WhenChoice.Exact(at))
+        } else {
+            encodeWhenChoice(state.choice)
+        }
+
+    private fun draftLogicalDay(state: FormState): String =
+        (date ?: logicalDate(clock(), zone(), state.rolloverHour)).toString()
+
+    /** Item keys that currently carry an observation, for explicit-removal tracking. */
+    private fun observedKeys(input: FormInput): Set<String?> =
+        foodVariations(input).map { it.itemKey }.toSet()
 
     init {
         viewModelScope.launch {
@@ -160,12 +205,14 @@ class FormViewModel(
 
     /** Repeats a recent meal using only its items and portion (all else stays blank). */
     fun applyMeal(meal: RecentMeal) {
-        mutableState.update {
-            it.copy(
+        mutableState.update { current ->
+            val next = current.copy(
                 input = applyRecentMeal(meal),
                 engineErrors = emptyMap(),
                 error = null,
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
@@ -174,14 +221,59 @@ class FormViewModel(
         change("items") { addFoodItem(it, name) }
     }
 
-    /** Removes a food item, dropping only its own key and observations. */
+    /** Duplicates a dish serving with a fresh key and blank observation (A2/A3-1). */
+    fun duplicateFoodItem(index: Int) {
+        change("items") { duplicateFoodItem(it, index) }
+    }
+
+    /** Removes a food item, dropping only its own key and observations, keeping undo text. */
     fun removeFoodItem(index: Int) {
-        change("items") { removeFoodItem(it, index) }
+        val current = mutableState.value
+        val items = current.input.list("items")
+        val removed = items.getOrNull(index) ?: return
+        mutableState.update { state ->
+            val nextInput = removeFoodItem(state.input, index)
+            val removedObservation = (observedKeys(state.input) - observedKeys(nextInput)).isNotEmpty()
+            val next = state.copy(
+                input = nextInput,
+                explicitClearVariations = state.explicitClearVariations || removedObservation,
+                lastRemovedFood = index to removed,
+                engineErrors = state.engineErrors - "items",
+                error = null,
+            )
+            saveNewEntryDraft(next)
+            next
+        }
+    }
+
+    /** Restores the most recently removed dish name. */
+    fun undoRemoveFoodItem() {
+        val (index, name) = mutableState.value.lastRemovedFood ?: return
+        mutableState.update { state ->
+            val next = state.copy(
+                input = insertFoodItem(state.input, index, name),
+                lastRemovedFood = null,
+                error = null,
+            )
+            saveNewEntryDraft(next)
+            next
+        }
     }
 
     /** Sets or clears the pungency variation for an item key (null = whole meal). */
     fun setFoodVariation(key: String?, variation: FoodVariation?) {
-        change("variations") { setFoodVariation(it, key, variation) }
+        mutableState.update { state ->
+            val nextInput = setFoodVariation(state.input, key, variation)
+            val removedObservation = (observedKeys(state.input) - observedKeys(nextInput)).isNotEmpty()
+            val next = state.copy(
+                input = nextInput,
+                explicitClearVariations = state.explicitClearVariations || removedObservation,
+                engineErrors = state.engineErrors - "variations",
+                error = null,
+            )
+            saveNewEntryDraft(next)
+            next
+        }
     }
 
     private suspend fun withMealLabel(state: FormState): FormState {
@@ -233,13 +325,15 @@ class FormViewModel(
 
     /** Rates [choice], picked from the last 24 hours' exposures. */
     fun pickExposure(choice: ExposureChoice) {
-        mutableState.update {
-            it.copy(
-                input = it.input.withValue("exposure", JsonPrimitive(choice.entryId)),
+        mutableState.update { current ->
+            val next = current.copy(
+                input = current.input.withValue("exposure", JsonPrimitive(choice.entryId)),
                 exposureName = choice.label,
-                engineErrors = it.engineErrors - "exposure",
+                engineErrors = current.engineErrors - "exposure",
                 error = null,
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
@@ -255,12 +349,14 @@ class FormViewModel(
     }
 
     fun pickMedicine(medicine: Medicine) {
-        mutableState.update {
-            it.copy(
-                input = it.input.withMedicine(medicine),
+        mutableState.update { current ->
+            val next = current.copy(
+                input = current.input.withMedicine(medicine),
                 engineErrors = emptyMap(),
                 error = null,
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
@@ -297,11 +393,7 @@ class FormViewModel(
                 null
             }
             val initChoice = dayRange ?: interval ?: onDay ?: WhenChoice.Now
-            val pending = if (preset == FormInput() && date == null) {
-                draftStore.loadForm(kindId)
-            } else {
-                null
-            }
+            val pending = draftStore.loadForm(draftStorageKey)
             return FormState(
                 kind = kind,
                 input = preset,
@@ -377,27 +469,47 @@ class FormViewModel(
     fun change(field: String, input: (FormInput) -> FormInput) {
         mutableState.update { current ->
             val nextInput = input(current.input)
-            if (current.original == null && entryId == null) {
-                draftStore.saveForm(FormDraft(kindId, nextInput.values, nextInput.texts))
-            }
-            current.copy(
+            val next = current.copy(
                 input = nextInput,
-                pendingDraft = null,
                 engineErrors = current.engineErrors - field,
                 error = null,
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
     fun resumeDraft() {
         val draft = mutableState.value.pendingDraft ?: return
-        mutableState.update {
-            it.copy(input = draft.toFormInput(), pendingDraft = null, error = null)
+        val restoredWhen = decodeWhenChoice(draft.whenEncoded)
+        mutableState.update { current ->
+            val next = current.copy(
+                input = draft.toFormInput(),
+                choice = restoredWhen ?: current.choice,
+                pendingDraft = null,
+                error = null,
+            )
+            if (restoredWhen != null) {
+                spanChecked(
+                    next.copy(
+                        whenError = when {
+                            restoredWhen is WhenChoice.DayRange -> dayRangeProblem(restoredWhen, today())
+                            isInFuture(restoredWhen, zone(), clock()) -> "That time is in the future"
+                            else -> intervalProblem(restoredWhen, zone())
+                        },
+                        defaultBackfilled = isBackfilled(
+                            restoredWhen, zone(), clock(), loadedRolloverHour ?: rolloverHour(),
+                        ),
+                    ),
+                )
+            } else {
+                next
+            }
         }
     }
 
     fun discardDraft() {
-        draftStore.clearForm(kindId)
+        draftStore.clearForm(draftStorageKey)
         mutableState.update { it.copy(pendingDraft = null) }
     }
 
@@ -414,30 +526,34 @@ class FormViewModel(
             else -> intervalProblem(choice, zone())
         }
         val defBackfilled = isBackfilled(choice, zone(), now, loadedRolloverHour ?: rolloverHour())
-        mutableState.update {
-            spanChecked(
-                it.copy(
+        mutableState.update { current ->
+            val next = spanChecked(
+                current.copy(
                     choice = choice,
                     whenError = problem,
                     defaultBackfilled = defBackfilled,
-                    backfilledOverride = if (defBackfilled) it.backfilledOverride else null,
-                    engineErrors = it.engineErrors - SPAN_FIELDS,
+                    backfilledOverride = if (defBackfilled) current.backfilledOverride else null,
+                    engineErrors = current.engineErrors - SPAN_FIELDS,
                     error = null,
                 ),
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
     /** Changes a span's amounts, days off or confidence. */
     fun changeSpan(change: (SpanInput) -> SpanInput) {
-        mutableState.update {
-            spanChecked(
-                it.copy(
-                    spanInput = change(it.spanInput),
-                    engineErrors = it.engineErrors - SPAN_KEY,
+        mutableState.update { current ->
+            val next = spanChecked(
+                current.copy(
+                    spanInput = change(current.spanInput),
+                    engineErrors = current.engineErrors - SPAN_KEY,
                     error = null,
                 ),
             )
+            saveNewEntryDraft(next)
+            next
         }
     }
 
@@ -474,17 +590,24 @@ class FormViewModel(
             mutableState.value = current.copy(saved = true)
             return
         }
+        if (original == null && time == null) {
+            mutableState.value = current.copy(whenError = "Pick a valid past time before saving.")
+            return
+        }
         mutableState.value = current.copy(saving = true, error = null, engineErrors = emptyMap())
         viewModelScope.launch {
             val answer = if (original == null) {
-                engine.call("store.record", recordArgs(payload, time ?: return@launch, backfilled))
+                engine.call("store.record", recordArgs(payload, time!!, backfilled))
             } else {
-                engine.call("store.edit", editArgs(original.entryId, payload, time))
+                engine.call(
+                    "store.edit",
+                    editArgs(original.entryId, payload, time, current.explicitClearVariations),
+                )
             }
             mutableState.update {
                 when (answer) {
                     is EngineResult.Ok -> {
-                        if (original == null) draftStore.clearForm(kindId)
+                        if (original == null) draftStore.clearForm(draftStorageKey)
                         it.copy(saving = false, saved = true)
                     }
                     is EngineResult.Err -> failed(it, answer)
@@ -501,13 +624,19 @@ class FormViewModel(
         put("backfilled", backfilled)
     }
 
-    private fun editArgs(id: String, payload: JsonObject, time: Occurred?) = buildJsonObject {
+    private fun editArgs(
+        id: String,
+        payload: JsonObject,
+        time: Occurred?,
+        clearVariations: Boolean,
+    ) = buildJsonObject {
         put("entry_id", id)
         put(
             "changes",
             buildJsonObject {
                 put("payload", payload)
                 if (time != null) put("occurred", time.toJson())
+                if (clearVariations) put("clear_variations", true)
             },
         )
     }
