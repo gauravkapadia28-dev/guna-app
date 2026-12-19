@@ -25,13 +25,13 @@ Durable resume document for [recording-and-intake-plan.md](recording-and-intake-
 | --- | --- | --- |
 | `W0-1` Recording map, companion mapping, 3 generated views, schema, tests | **Done (verifying baseline)** | `recording_map.py`, `data/kinds/recording_map.json`, `data/schemas/recording_map.schema.json`, `data/generated/recording/*`, `tools/build_recording_map.py`, `test_recording_map.py`. |
 | `W0-2` Non-breaking engine validation hardening | **Done (verifying baseline)** | `validate_span` `span_amount_field` bounds; `record_passive` `tz` change + `check_intervals`; `entry_ref` confirmed check on typed refs; `store.current` `include_spans`. |
-| `W0-3` Compose/Robolectric phone-size baseline & screenshot harness | **Pending** | Next after baseline commits. |
+| `W0-3` Compose/Robolectric phone-size baseline & screenshot harness | **Done (verifying baseline)** | `RecordingUiBaselineTest` drives `MainActivity` with scenario test apps (`LightBaselineApp`, `DarkLargeBaselineApp`, `ManyHabitsBaselineApp`); PNGs written when `GUNA_SCREENSHOTS_DIR`/`-Dguna.screenshotsDir` is set; light + dark 1.3 font reviewed. |
 | `W1-1` Home screen order, persistent `home_tiles.order`, direct `+ Note` | **Done (verifying baseline)** | `settings.py`, `HomeViewModel.kt`, `HomeScreen.kt`. |
 | `W1-2` Consistent check-in flags, morning scope, gap banner cleanup | **Done (verifying baseline)** | `TodayViewModel.kt`, `TodayScreen.kt`. |
 | `W1-3` Discrete single-line scales, large-target toggle, reachable Save | **Done (verifying baseline)** | Needs visual polish pass & screenshot review. |
 | `W1-4` Midnight rollover fix & compact `"Now"` offsets | **Done (verifying baseline)** | `LogicalDay.kt`, `WhenControl.kt`. |
 | `W1-5` Form payload correctness (`substanceFields`, empty `wake_bouts: []`, missing list) | **Done (verifying baseline)** | `Form.kt`, `FormScreen.kt`. |
-| `W1-6` Safe grouped saves, guarded Undo, practices isolation, **unsaved draft persistence** | **Partial** | Grouped save version tracking, Edit/Undo guard, practices isolation, and `saveMorning` retry done. **Remaining:** privacy-safe local unsaved draft persistence & discard/resume across rotation/process death/back nav. |
+| `W1-6` Safe grouped saves, guarded Undo, practices isolation, **unsaved draft persistence** | **Done (verifying baseline)** | Grouped save version tracking, Edit/Undo guard, practices isolation, `saveMorning` retry. Drafts: `DraftScratchStore.kt` (`PrefsUnsavedDraftStore`, private `unsaved_drafts` prefs excluded from backup/export/DB) + Today/Form auto-save, Resume/Discard banners, clear on save; tests in `DraftScratchStoreTest`, `TodayViewModelTest`, `ViewModelTest`. |
 | `W2-1` Recent complete meals (`food.recent_meals`), `ImeAction.Done`, dedupe | **Done (verifying baseline)** | Review pending-item dedupe vs repeated servings during `W2-2`. |
 | `W2-2` `G-MIG-3` food variations schema + downgrade guard + `G-MIG-2` `food_after.meal` | **Pending** | Starts after `W1-6`. |
 | `W2-3` Food variation UI (shared editor, review, history, edit, repeat-clean) | **Pending** | Depends on `W2-2`. |
@@ -45,7 +45,7 @@ Durable resume document for [recording-and-intake-plan.md](recording-and-intake-
 | `W4-1` Recap duplicates, Calendar refresh, archived-habit bug, More link | **Done (verifying baseline)** | Needs test for Recap duplicates + archived habit edit. |
 | `W4-2` Glance widget `Food`/`Note` open-editor, `singleTop`, `removeExtra`, exact retract, `discreet=true` | **Done (verifying baseline)** | Needs device verification. |
 | `W4-3` Bundled offline searchable guide & contextual links + staleness CI test | **Pending** | Build after `W1`–`W3` settle. |
-| `W5-1` Public extraction contract, local validator, synthetic suite | **Pending** | Depends on `W2-2`. |
+| `W5-1` Public extraction contract, local validator, synthetic suite | **Partial** | `intake.py` + `test_intake.py`: strict schema/span/ref/value validation, local time resolution, sensitive hints, medicine local-confirm gate. **Remaining:** food-variation validation hook activates with `W2-2`; composer/transport is `W5-2`. |
 | `W5-2` Local composer, exact payload preview, fake transport, off switch, backup/crash safety | **Pending** | Strictly offline, default off, no `<service>` in core manifest. |
 | `W6-*` Optional remote intake helper & live ≥10-route qualification | **Deferred (`G-AI-1`)** | Architecture contract documented only; no live network, keys, or calls. |
 | **Visual polish pass** | **Pending** | Render synthetic Compose screens at 360dp, S23, dark, large font, empty/error/saved, keyboard-up; inspect PNGs and refine. |
