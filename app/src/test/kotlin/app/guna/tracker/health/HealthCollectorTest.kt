@@ -219,6 +219,8 @@ class HealthCollectorTest {
         var records: List<HcRecord> = emptyList(),
         var bySignal: Map<Signal, List<HcRecord>> = emptyMap(),
         var page: ChangesPage = ChangesPage(emptyList(), "t2", hasMore = false, expired = false),
+        var pages: Map<String, ChangesPage>? = null,
+        var failingChangesToken: String? = null,
         var failing: Signal? = null,
         var present: Boolean = true,
         var unsupported: Set<Signal> = emptySet(),
@@ -235,7 +237,10 @@ class HealthCollectorTest {
             reads += signal
             return bySignal[signal] ?: if (signal == Signal.STEPS) records else emptyList()
         }
-        override suspend fun changes(signal: Signal, token: String) = page
+        override suspend fun changes(signal: Signal, token: String): ChangesPage {
+            if (token == failingChangesToken) error("changes failed")
+            return pages?.get(token) ?: page
+        }
         override suspend fun dailyStepTotals(
             origin: String?,
             from: Instant,
@@ -617,5 +622,117 @@ class HealthCollectorTest {
             .toSet()
         // Both moved watch record and newly unshadowed phone record at old window are written.
         assertEquals(setOf("hc:hrv:w1", "hc:hrv:p1"), writtenRefs)
+    }
+
+    @Test
+    fun multiPageChangesAdvanceOnlyCompletedPagesAndRetrySafely() = runTest {
+        val first = HcRecord.Hrv("r1", modified, start, 50.0, origin = "com.watch")
+        val second = HcRecord.Hrv("r2", modified, end, 60.0, origin = "com.watch")
+        val source = FakeSource(
+            granted = setOf(Signal.HRV),
+            bySignal = mapOf(Signal.HRV to listOf(first, second)),
+            pages = mapOf(
+                "t0" to ChangesPage(listOf(HcChange.Upsert(first)), "t1", hasMore = true, expired = false),
+                "t1" to ChangesPage(listOf(HcChange.Upsert(second)), "t2", hasMore = false, expired = false),
+            ),
+        )
+        val tokens = MapTokens().apply { set(Signal.HRV, "t0") }
+        val prov = MemoryProvenanceStore()
+        val engine = engine()
+        source.failingChangesToken = "t1"
+        val failed = collector(source, engine, tokens, provenance = prov).collect()
+        assertEquals("error", failed[Signal.HRV])
+        assertEquals("t1", tokens.get(Signal.HRV))
+        assertTrue(prov.dirtyRange(Signal.HRV) != null)
+        assertTrue(engine.calls.none { it.first == "store.record_passive" })
+
+        source.failingChangesToken = null
+        val ok = collector(source, engine, tokens, provenance = prov).collect()
+        assertEquals("ok", ok[Signal.HRV])
+        assertEquals("t2", tokens.get(Signal.HRV))
+        assertNull(prov.dirtyRange(Signal.HRV))
+        val refs = engine.calls.filter { it.first == "store.record_passive" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+            .toSet()
+        assertEquals(setOf("hc:hrv:r1", "hc:hrv:r2"), refs)
+    }
+
+    @Test
+    fun revokingAccessClearsCursorsAndRegrantDoesAFullRead() = runTest {
+        val hrv = HcRecord.Hrv("r1", modified, start, 50.0, origin = "com.watch")
+        val source = FakeSource(
+            granted = setOf(Signal.HRV),
+            bySignal = mapOf(Signal.HRV to listOf(hrv)),
+        )
+        val tokens = MapTokens()
+        val prov = MemoryProvenanceStore()
+        val engine = engine()
+        assertEquals("ok", collector(source, engine, tokens, provenance = prov).collect()[Signal.HRV])
+        assertEquals("t1", tokens.get(Signal.HRV))
+        val readsAfterFirst = source.reads.count { it == Signal.HRV }
+
+        source.granted = emptySet()
+        val revoked = collector(source, engine, tokens, provenance = prov).collect()
+        assertEquals("no_permission", revoked[Signal.HRV])
+        assertNull(tokens.get(Signal.HRV))
+        assertNull(prov.dirtyRange(Signal.HRV))
+
+        source.granted = setOf(Signal.HRV)
+        engine.calls.clear()
+        assertEquals("ok", collector(source, engine, tokens, provenance = prov).collect()[Signal.HRV])
+        assertEquals(readsAfterFirst + 1, source.reads.count { it == Signal.HRV })
+        assertEquals("t1", tokens.get(Signal.HRV))
+        val refs = engine.calls.filter { it.first == "store.record_passive" }
+            .map { (it.second["external_ref"] as JsonPrimitive).content }
+            .toSet()
+        assertTrue("hc:hrv:r1" in refs)
+    }
+
+    @Test
+    fun stepsKeepDstDayBoundariesRealZeroAndNoDataSeparate() = runTest {
+        val london = ZoneId.of("Europe/London")
+        val dstDay = java.time.LocalDate.of(2026, 3, 29)
+        val nextDay = java.time.LocalDate.of(2026, 3, 30)
+        val dstStart = java.time.Instant.parse("2026-03-29T00:00:00Z")
+        val dstEnd = java.time.Instant.parse("2026-03-29T23:00:00Z")
+        val zeroStart = java.time.Instant.parse("2026-03-29T23:00:00Z")
+        val zeroEnd = java.time.Instant.parse("2026-03-30T23:00:00Z")
+        val noDataStart = java.time.Instant.parse("2026-03-30T23:00:00Z")
+        val noDataEnd = java.time.Instant.parse("2026-03-31T23:00:00Z")
+        val records = listOf(
+            HcRecord.Steps("s-dst", modified, dstStart, dstEnd, 1000, origin = "com.watch"),
+            HcRecord.Steps("s-zero", modified, zeroStart, zeroEnd, 0, origin = "com.watch"),
+            HcRecord.Steps("s-none", modified, noDataStart, noDataEnd, 300, origin = "com.watch"),
+        )
+        val source = FakeSource(
+            granted = setOf(Signal.STEPS),
+            bySignal = mapOf(Signal.STEPS to records),
+            stepTotals = mapOf(dstDay to 1000L, nextDay to 0L),
+        )
+        val now = java.time.Instant.parse("2026-03-31T12:00:00Z")
+        val engine = engine()
+        HealthCollector(
+            source, engine, MapTokens(), { london }, { now },
+            sourcePriority = { listOf("com.watch") },
+        ).collect()
+        val writes = engine.calls.filter { it.first == "store.record_passive" }
+            .associate { call ->
+                val ref = (call.second["external_ref"] as JsonPrimitive).content
+                val occurred = call.second["occurred"] as JsonObject
+                val count = (call.second["payload"] as JsonObject)["count"] as JsonPrimitive
+                ref to Triple(
+                    occurred["start"] as JsonPrimitive,
+                    occurred["end"] as JsonPrimitive,
+                    count,
+                )
+            }
+        assertEquals(setOf("hc:steps:day:$dstDay", "hc:steps:day:$nextDay"), writes.keys)
+        val dst = writes.getValue("hc:steps:day:$dstDay")
+        assertEquals(JsonPrimitive(dstStart.toString()), dst.first)
+        assertEquals(JsonPrimitive(dstEnd.toString()), dst.second)
+        assertEquals(JsonPrimitive(1000), dst.third)
+        val zero = writes.getValue("hc:steps:day:$nextDay")
+        assertEquals(JsonPrimitive(0), zero.third)
+        assertTrue("hc:steps:day:$noDataEnd" !in writes)
     }
 }

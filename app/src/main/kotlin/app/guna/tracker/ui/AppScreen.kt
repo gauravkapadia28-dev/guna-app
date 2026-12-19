@@ -660,6 +660,7 @@ fun AppScreen(
                                         IntakeViewModel(
                                             engine = app.engine,
                                             settings = app.intakeSettings,
+                                            transport = app.intakeTransport,
                                             ready = { app.startup.await() is StartupState.Ready },
                                         )
                                     }

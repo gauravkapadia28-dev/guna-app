@@ -187,8 +187,21 @@ fun TodaySection(
                         )
                     }
                     if (state.checkInExpanded) {
-                        TextButton(onClick = { largeButtons = !largeButtons }) {
-                            Text(if (largeButtons) "Compact scales" else "Large buttons")
+                        Column(horizontalAlignment = Alignment.End) {
+                            TextButton(onClick = { largeButtons = !largeButtons }) {
+                                Text(if (largeButtons) "Compact scales" else "Large buttons")
+                            }
+                            if (state.canSaveCheckIn) {
+                                Button(
+                                    onClick = {
+                                        tap()
+                                        model.saveCheckIn()
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text(if (state.savingCheckIn) "Saving..." else "Save")
+                                }
+                            }
                         }
                     } else if (state.lastSavedPieces.isNotEmpty()) {
                         TextButton(onClick = { model.setCheckInExpanded(true) }) {

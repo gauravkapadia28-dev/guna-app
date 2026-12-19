@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -105,10 +106,9 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                 tonalElevation = if (expanded) 1.dp else 0.dp,
             ) {
                 Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         InputChip(
                             selected = expanded,
@@ -120,11 +120,20 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                             },
                         )
                         if (!unsupported) {
-                            Row {
-                                TextButton(onClick = { model.duplicateFoodItem(index) }) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalArrangement = Arrangement.spacedBy(0.dp),
+                            ) {
+                                TextButton(
+                                    onClick = { model.duplicateFoodItem(index) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
                                     Text("Duplicate serving")
                                 }
-                                TextButton(onClick = { model.removeFoodItem(index) }) {
+                                TextButton(
+                                    onClick = { model.removeFoodItem(index) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
                                     Text("Remove")
                                 }
                             }
@@ -147,7 +156,10 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text("Removed $removedName", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = model::undoRemoveFoodItem) { Text("Undo") }
+                TextButton(
+                    onClick = model::undoRemoveFoodItem,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Undo") }
             }
         }
         val mealScopeVar = foodVariationFor(input, null)

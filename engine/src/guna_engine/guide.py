@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from importlib import resources
 from pathlib import Path
@@ -52,6 +53,21 @@ ALLOWED_DESTINATIONS = frozenset(
 )
 _PAGE_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _PERMISSION_RE = re.compile(r"^android\.permission\.[A-Za-z0-9_.]+$")
+_ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+
+
+def _manifest_permissions(manifest_text: str) -> tuple[set[str] | None, str | None]:
+    """Parse AndroidManifest XML structurally and return declared uses-permission names."""
+    try:
+        root = ET.fromstring(manifest_text)
+    except ET.ParseError as err:
+        return None, f"manifest is not valid XML: {err}"
+    found: set[str] = set()
+    for item in root.iter("uses-permission"):
+        name = item.get(f"{_ANDROID_NS}name")
+        if name:
+            found.add(name)
+    return found, None
 
 
 def load_guide(path: Path | None = None) -> dict[str, Any]:
@@ -127,6 +143,11 @@ def validate_guide(
     paths so a release check fails on stale names or permissions.
     """
     errors: list[str] = []
+    manifest_permissions: set[str] | None = None
+    if manifest_text is not None:
+        manifest_permissions, manifest_error = _manifest_permissions(manifest_text)
+        if manifest_error is not None:
+            errors.append(manifest_error)
     if guide.get("guide_version") != GUIDE_VERSION:
         errors.append(f"unsupported guide_version: {guide.get('guide_version')!r}")
     if guide.get("map_version") != recording_map.MAP_VERSION:
@@ -241,7 +262,7 @@ def validate_guide(
             for permission in perms:
                 if not isinstance(permission, str) or not _PERMISSION_RE.match(permission):
                     errors.append(f"{label}: bad permission {permission!r}")
-                elif manifest_text is not None and permission not in manifest_text:
+                elif manifest_permissions is not None and permission not in manifest_permissions:
                     errors.append(f"{label}: permission {permission!r} not in the manifest")
         screenshots = page.get("screenshots")
         if not isinstance(screenshots, list):

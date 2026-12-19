@@ -1,5 +1,6 @@
 package app.guna.tracker.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,6 +28,8 @@ import app.guna.tracker.guide.GuideViewModel
 @Composable
 fun GuideScreen(model: GuideViewModel, close: () -> Unit = {}) {
     val state by model.state.collectAsState()
+    // System Back inside a guide page returns to the list first; Back on the list leaves help.
+    BackHandler(enabled = state.selected != null) { model.backToList() }
     when {
         state.loading -> Message("Loading guide...")
         state.error != null -> Message(state.error.orEmpty())

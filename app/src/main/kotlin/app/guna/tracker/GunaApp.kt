@@ -23,6 +23,8 @@ import app.guna.tracker.health.PreferenceTokenStore
 import app.guna.tracker.health.Signal
 import app.guna.tracker.health.SignalStatus
 import app.guna.tracker.intake.IntakeSettings
+import app.guna.tracker.intake.IntakeTransport
+import app.guna.tracker.intake.NoIntakeTransport
 import app.guna.tracker.intake.PrefsIntakeSettings
 import app.guna.tracker.phone.AndroidPhoneSource
 import app.guna.tracker.phone.BEAT_APP_OPEN
@@ -79,6 +81,9 @@ open class GunaApp : Application() {
 
     /** AI intake capability switch; off by default, no text or response persisted. */
     val intakeSettings: IntakeSettings by lazy { PrefsIntakeSettings(this) }
+
+    /** Production stays local-only; tests may inject a synthetic fake transport. */
+    open val intakeTransport: IntakeTransport = NoIntakeTransport()
 
     /** How phone signals are grouped into wake bouts (ADR-009). */
     val wakeBoutSettings: WakeBoutSettings by lazy { PreferenceWakeBoutSettings(this) }

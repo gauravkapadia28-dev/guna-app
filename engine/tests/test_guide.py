@@ -110,3 +110,71 @@ def test_bridge_guide_ops_work_without_a_store_and_validate_query():
     assert found["ok"] and found["result"]["pages"]
     bad = call("guide.search", {"query": 5})
     assert bad["error"]["code"] == "invalid_args"
+
+
+def test_manifest_permission_check_parses_xml_structurally() -> None:
+    catalogue, mapping, _ = _inputs()
+    doc = guide.load_guide()
+    page = next(p for p in doc["pages"] if p["related_permissions"])
+
+    comment_only = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+      <!-- <uses-permission android:name="{page["related_permissions"][0]}" /> -->
+    </manifest>"""
+    errs = guide.validate_guide(doc, catalogue, mapping, manifest_text=comment_only)
+    assert any("not in the manifest" in e for e in errs)
+
+    prefix_only = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+      <uses-permission android:name="{page["related_permissions"][0]}.extra" />
+    </manifest>"""
+    errs = guide.validate_guide(doc, catalogue, mapping, manifest_text=prefix_only)
+    assert any("not in the manifest" in e for e in errs)
+
+    broken = "<manifest><uses-permission"
+    errs = guide.validate_guide(doc, catalogue, mapping, manifest_text=broken)
+    assert any("not valid XML" in e for e in errs)
+
+
+def test_nine_guide_intents_walk_to_real_app_screens() -> None:
+    doc = guide.load_guide()
+    intents = {intent for page in doc["pages"] for intent in page["intents"]}
+    required = {
+        "record",
+        "repeat_vary",
+        "unknown_zero",
+        "backdate",
+        "undo",
+        "watch",
+        "analysis",
+        "intake",
+        "privacy",
+    }
+    assert required <= intents
+    for intent in required:
+        pages = [page for page in doc["pages"] if intent in page["intents"]]
+        assert pages, intent
+        for page in pages:
+            assert page["tap_path"] and page["destination_label"]
+
+    # Every stated destination resolves to a real app screen source with its visible anchor.
+    anchors = {
+        "Today": ("TodayScreen.kt", "Check-in"),
+        "Food form": ("FoodFields.kt", "Items *"),
+        "When": ("WhenControl.kt", "Yesterday"),
+        "Drafts": ("DraftsScreen.kt", "Drafts"),
+        "Detail": ("DetailScreen.kt", "Retract"),
+        "Pulse": ("PulseScreen.kt", "Pulse"),
+        "Settings": ("SettingsScreen.kt", "Settings"),
+        "More": ("MoreScreen.kt", "Daily & review"),
+        "Health Connect permissions": ("HealthPermissionsScreen.kt", "Health Connect"),
+        "Calendar": ("CalendarScreen.kt", "Calendar"),
+        "Recap": ("RecapScreen.kt", "Recap meals"),
+        "Guide": ("GuideScreen.kt", "Bundled offline help"),
+    }
+    app_sources = list((REPO_ROOT / "app" / "src" / "main" / "kotlin").rglob("*.kt"))
+    for page in doc["pages"]:
+        filename, anchor = anchors[page["destination"]]
+        source = next(path for path in app_sources if path.name == filename)
+        text = source.read_text(encoding="utf-8")
+        assert anchor in text, f"{page['id']}: {anchor!r} not in {filename}"
+        assert "Parse with AI" not in " ".join(page["tap_path"])
+        assert "Parse with AI" not in page["gets_saved"]
