@@ -1,6 +1,6 @@
 # Guna App: Habit-Tracking Redesign Specification
 
-> **Status:** Approved spec (19 Dec 2026). All unblocked Releases 1–3 code is implemented in the working tree (pending CI, Galaxy S23 2-week dogfooding, and `needs:gaurav` decisions `#GA`, `#GB`, `#GC.1–3`).  
+> **Status:** Approved spec (19 Dec 2026). All unblocked Releases 1–3 code is implemented in the working tree (pending CI, 2-week on-phone dogfooding, and `needs:gaurav` decisions `#GA`, `#GB`, `#GC.1–3`).  
 > **Codebase baseline:** `main` at `77be6db` (read-only audit, verified against live files on 19 Dec 2026).  
 > **Evidence base:**
 > - **UX Report:** `docs/Habit Tracker UX Pattern Research.pdf` (*"UI and UX Research for a Private, Āyurvedic Android Self-Tracking App"*, 50 pp.)
@@ -303,7 +303,7 @@ File as **three separate** single-question issues when ready (none block R1):
 
 ### Two-Week Dogfooding Protocol (Gate Between Release 1 and Releases 2–3)
 
-Run on the Samsung Galaxy S23 for **14 days** before building Pulse/Patterns charts:
+Run on the phone for **14 days** before building Pulse/Patterns charts:
 
 | Check | How Measured (On-Device / Manual, Zero Telemetry) | Pass / Adjust Threshold |
 | --- | --- | --- |
@@ -311,7 +311,7 @@ Run on the Samsung Galaxy S23 for **14 days** before building Pulse/Patterns cha
 | Field usage | After day 14, inspect `entry_versions` counts locally (or debug screen summary) | Any field left empty ≥ 80% of days → move into `"More signs"`. |
 | Morning card usefulness | Count days morning `quality` was logged vs skipped | If skipped ≥ 10/14 days, default morning card to collapsed. |
 | Deliberate 3-day gap + backfill | Pause logging for 3 consecutive days; reopen app | Confirm `"3 days paused — ready to log today or backfill"` appears; backfill 1 past day from Calendar; verify `backfilled = true` in `DetailScreen` and excluded from `gunas.py`. |
-| Widget instant redraw | Tap habit toggle on Galaxy S23 One UI launcher 5 times | Visual update within `< 300 ms` optimistic / `< 2 s` confirmed; zero stale state after screen lock/unlock. |
+| Widget instant redraw | Tap habit toggle on the phone's launcher 5 times | Visual update within `< 300 ms` optimistic / `< 2 s` confirmed; zero stale state after screen lock/unlock. |
 | Habit pruning | Review active habits on day 14 | Archive any habit ignored ≥ 10/14 days. |
 | Reveal gate feel | Notice whether hiding forecasts until after save reduces anchoring | Keep if helpful; keep toggleable if annoying. |
 
@@ -424,7 +424,7 @@ flowchart LR
     I8["I8: Calmer Home, reveal gate,<br/>pin/hide tiles, Resume banner"]
     I9["I9: Habits & If-Then screen<br/>(soft cap 5-12, archive)"]
     I10["I10: Glance Widget 1<br/>(inline habits + Check in)"]
-    DG["2-Week S23 Dogfood"]
+    DG["2-Week Phone Dogfood"]
     I11["I11: Recurring BackupWorker"]
     I12["I12: Pure-black dark mode +<br/>palette + haptics/anim toggles"]
     I13["I13: HC UX contract +<br/>dataOrigin priority"]
@@ -487,5 +487,5 @@ flowchart LR
 - [ ] `ruff` clean on Python engine; no `numpy` imported in core modules (`logical_day.py`, `habits.py`, `settings.py`, `bridge.py`).
 - [ ] GitHub Actions Android job green: `CheckNoInternet`, `ManifestPrivacyTest`, `NoPromptApiTest`, debug signing SHA-256 unchanged, Robolectric tests green.
 - [ ] Glance `1.1.1` dependency resolves cleanly against `compileSdk = 35` / `compose-bom:2024.12.01` and adds zero forbidden permissions to merged manifest.
-- [ ] On-device Samsung Galaxy S23 check after R1 APK install: tap count ≤ 6 for core evening check-in, `< 15 s`, widget updates visibly immediately, `backfilled = true` confirmed on calendar-added entry, `01:30` post-midnight entry stays in previous logical day with `backfilled = false`.
+- [ ] On-device phone check after R1 APK install: tap count ≤ 6 for core evening check-in, `< 15 s`, widget updates visibly immediately, `backfilled = true` confirmed on calendar-added entry, `01:30` post-midnight entry stays in previous logical day with `backfilled = false`.
 - [ ] Zero personal data anywhere in commits, fixtures, tests, issues, or PRs.

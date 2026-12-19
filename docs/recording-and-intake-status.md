@@ -48,7 +48,7 @@ Durable resume document for [recording-and-intake-plan.md](recording-and-intake-
 | `W5-1` Public extraction contract, local validator, synthetic suite | **Done** | `intake.py` + packaged `public_extraction_schema.json` + `test_intake.py`: strict schema/span/ref/value validation, local time resolution, sensitive hints, medicine local-confirm gate, food-variation rules via `kinds.check_food_variations`; `intake.serialize_extraction`; bridge `intake.schema`/`intake.hints`/`intake.validate` (no store, no network). |
 | `W5-2` Local composer, exact payload preview, fake transport, off switch, backup/crash safety | **Done** | `intake_commit.py` (`intake.commit`): re-validates locally, writes only explicitly selected ready non-medicine proposals with one `action_id` (idempotent replay), refuses overlaps with live entries/drafts, transactional; `IntakeTransport`/`NoIntakeTransport`, `IntakeViewModel` (off by default, first-enable opt-in, exact payload preview + sensitive hints, generation-guarded send/disable/dismiss, never auto-selects, save-as-note local), `IntakeScreen` + Settings/More off switch; `PrefsIntakeSettings` stores only capability/opt-in flags; core APK still has no `INTERNET`/service. Tests: `test_intake_commit.py`, `IntakeViewModelTest`. |
 | `W6-*` Optional remote intake helper & live ≥10-route qualification | **Deferred (`G-AI-1`)** | Architecture contract documented only; no live network, keys, or calls. |
-| **Visual polish pass** | **Done (code-level)** | Rendered `RecordingUiBaselineTest` PNGs at 360 dp (light, dark + 1.3 font, 12 habits) and inspected; added calm typographic hierarchy in `Theme.kt` (semi-bold headings, tighter tracking), clearer bottom-nav glyphs instead of initial letters, moved `Large buttons` into the check-in header to remove an empty row, added Home More links for Guide and AI intake. `NavigationStressTest` and `RecordingUiBaselineTest` pass. Device-only checks (S23, TalkBack, keyboard-up, empty/error/saved states) remain in the manual list below. |
+| **Visual polish pass** | **Done (code-level)** | Rendered `RecordingUiBaselineTest` PNGs at 360 dp (light, dark + 1.3 font, 12 habits) and inspected; added calm typographic hierarchy in `Theme.kt` (semi-bold headings, tighter tracking), clearer bottom-nav glyphs instead of initial letters, moved `Large buttons` into the check-in header to remove an empty row, added Home More links for Guide and AI intake. `NavigationStressTest` and `RecordingUiBaselineTest` pass. Device-only checks (phone, TalkBack, keyboard-up, empty/error/saved states) remain in the manual list below. |
 
 ## Remediation pass after the cbed768 audit (19 Dec 2026)
 
@@ -78,7 +78,7 @@ Owner decisions applied: mixed night-HR averaging falls back per night to equal 
 - Remote AI remains deferred (`G-AI-1`): no live transport, keys, network calls or provider setup; `NoIntakeTransport` is the production default and the core APK keeps its no-`INTERNET` / no-`ACCESS_NETWORK_STATE` checks.
 - `connect-client` stays pinned at the cached `1.1.0-alpha10`; W3-3 stable upgrade remains a dependency/CI task.
 - Pre-v12 legacy `profile_items` receipts lack a keyed fingerprint, so exact replay is preserved but changed-reuse detection cannot be retrofitted for those rows; they are excluded from exports/backups/restores.
-- Physical device checks (S23 TalkBack, real IME keyboard-up insets, thumb reach, Watch8/Health Connect delayed sync, Glance widget cold/warm launch) were not performed; screenshots are synthetic Robolectric renders at 360 dp.
+- Physical device checks (phone TalkBack, real IME keyboard-up insets, thumb reach, Watch8/Health Connect delayed sync, Glance widget cold/warm launch) were not performed; screenshots are synthetic Robolectric renders at 360 dp.
 - No personal database was migrated, opened or modified.
 
 ### Verification run (19 Dec 2026)
@@ -114,12 +114,12 @@ All five repair groups from [recording-final-review-de06204.md](recording-final-
 
 ### Remaining checks (not run in this environment)
 
-- Physical Galaxy S23 + Watch8: one paired night, a walk, a correction, interrupted sync, real permission loss and restart; TalkBack, real Android soft-IME keyboard-up insets, dark mode, reduced motion, thumb timings, and Glance widget cold/warm launch.
+- Physical phone + Watch8: one paired night, a walk, a correction, interrupted sync, real permission loss and restart; TalkBack, real Android soft-IME keyboard-up insets, dark mode, reduced motion, thumb timings, and Glance widget cold/warm launch.
 - Stable `connect-client` dependency upgrade remains separate from this pass (`1.1.0-alpha10` cached offline).
 - Live AI / remote intake helper qualification remains deferred (`G-AI-1`).
 - Personal database upgrade stays on hold pending physical-device checks (synthetic v9/v10/v11/v12 → v13 upgrades and backup/restore tested cleanly).
 
-## Physical device checks remaining (Samsung Galaxy S23 + Watch8)
+## Physical device checks remaining (phone + Watch8)
 
 - One-handed thumb accuracy comparison (discrete scale vs large buttons), cold/warm tap timings (phase/restedness 2, mood+energy 3, phase+both 4, practice 1, repeated meal 3, single-item food 4, repeated exercise 3, note 2+typing), TalkBack, dark mode, reduced motion, keyboard insets.
 - Paired Watch8 → Samsung Health → Health Connect delayed sync, late stages, duplicate origins, deleted workout, revocation, reboot, midnight rollover, repeat import, 7-day coverage review.

@@ -65,7 +65,7 @@ The 360 × 800 renders were reproduced at this revision. These are interface pri
 ## Exit criteria
 
 - Commit each independently verified repair group. Run Ruff check/format check, map check, full pytest with skips explained, offline debug assembly and Android tests. Include targeted failure-before/pass-after evidence for 1–4, real engine assertions, screenshot paths and remaining physical checks. Keep working through other items if one test environment is blocked.
-- Personal upgrade stays on hold until 1–3 pass, with a tested synthetic restore and no regression on v10, v11 or v12. Before relying on Watch sync, verify one paired S23/Watch8 night, a walk, a correction, interrupted sync, real permission loss and restart. Keep the stable Health Connect dependency update separate. No live AI or provider qualification in this pass.
+- Personal upgrade stays on hold until 1–3 pass, with a tested synthetic restore and no regression on v10, v11 or v12. Before relying on Watch sync, verify one paired phone/Watch8 night, a walk, a correction, interrupted sync, real permission loss and restart. Keep the stable Health Connect dependency update separate. No live AI or provider qualification in this pass.
 
 ## Evidence from this review
 

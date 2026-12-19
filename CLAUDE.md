@@ -4,7 +4,7 @@ Read this file and `docs/queue.md` before touching anything. Three scheduled run
 
 ## What we're building
 
-A private, self-correcting guṇa–doṣa tracker for Gaurav's Android phone (Samsung Galaxy S23). It records inputs (sleep, food, light, medicines, mood, body signs, environment), estimates his state on three timescales, offers small menus of coherent corrective measures ("option sets"), and learns from what he actually does. Everything runs and stays on the phone.
+A private, self-correcting guṇa–doṣa tracker for Gaurav's Android phone. It records inputs (sleep, food, light, medicines, mood, body signs, environment), estimates his state on three timescales, offers small menus of coherent corrective measures ("option sets"), and learns from what he actually does. Everything runs and stays on the phone.
 
 The full design is a Claude Doc, "Self-Correcting Guṇa–Doṣa Tracker on Android: Feasibility Study", with four tabs: main, Food, Measures and Engine plan. Only the Opus lane reads it (Claude Docs connector; ids in `docs/queue.md`). Issues carry everything the other lanes need.
 
