@@ -2,6 +2,8 @@ package app.guna.tracker.today
 
 import app.guna.tracker.engine.EngineFake
 import app.guna.tracker.entry.Fixtures
+import app.guna.tracker.entry.MemoryUnsavedDraftStore
+import app.guna.tracker.entry.TodayDraft
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +15,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -136,4 +140,49 @@ class TodayViewModelTest {
         assertTrue(engine.calls.none { it.first == "store.retract" })
         assertTrue(model.state.value.error?.contains("changed") == true)
     }
+
+    @Test
+    fun unsavedCheckInIsOfferedOnReopenAndCanBeDiscarded() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake()
+        val model = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        model.refresh()
+        model.setPhase(2)
+        model.setMood(1)
+        assertEquals(2, store.loadToday()?.phase)
+        assertEquals(1, store.loadToday()?.mood)
+
+        val reopened = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        reopened.refresh()
+        assertEquals(2, reopened.state.value.pendingDraft?.phase)
+        assertEquals(1, reopened.state.value.pendingDraft?.mood)
+        assertNull(reopened.state.value.phase)
+
+        reopened.discardDraft()
+        assertNull(store.loadToday())
+        assertNull(reopened.state.value.pendingDraft)
+    }
+
+    @Test
+    fun resumedDraftFillsTheFormAndSavesThroughTheOrdinaryPath() {
+        val store = MemoryUnsavedDraftStore()
+        store.saveToday(TodayDraft(noteText = "Synthetic note"))
+        val engine = fake()
+        val model = TodayViewModel(engine, zone = zone, clock = clock, draftStore = store)
+        model.refresh()
+        assertNotNull(model.state.value.pendingDraft)
+        model.setCheckInExpanded(false)
+
+        model.resumeDraft()
+        assertEquals("Synthetic note", model.state.value.noteText)
+        assertTrue(model.state.value.checkInExpanded)
+        assertNull(model.state.value.pendingDraft)
+
+        model.saveCheckIn()
+        assertNull(store.loadToday())
+        assertEquals("note", recordedKind(engine))
+    }
+
+    private fun recordedKind(engine: EngineFake): String =
+        (engine.calls.first { it.first == "store.record" }.second["kind"] as JsonPrimitive).content
 }

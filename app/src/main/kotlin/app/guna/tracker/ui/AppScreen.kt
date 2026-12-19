@@ -267,6 +267,7 @@ fun AppScreen(
                                                 homeModel.refresh()
                                                 scope.launch { GunaWidget.syncFromEngine(app, app.engine) }
                                             },
+                                            draftStore = app.unsavedDraftStore,
                                         )
                                     }
                                 },
@@ -536,6 +537,7 @@ fun AppScreen(
                                                 ?: FormInput(),
                                             levels = PreferenceLevelStore(app),
                                             date = screen.date,
+                                            draftStore = app.unsavedDraftStore,
                                         )
                                     }
                                 },

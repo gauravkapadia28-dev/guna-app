@@ -7,6 +7,8 @@ import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
 import app.guna.tracker.backup.scheduleBackup
 import app.guna.tracker.debug.CrashLog
+import app.guna.tracker.entry.PrefsUnsavedDraftStore
+import app.guna.tracker.entry.UnsavedDraftStore
 import app.guna.tracker.ui.DisplayPreferences
 import app.guna.tracker.ui.PreferenceDisplayStore
 import app.guna.tracker.engine.Engine
@@ -61,6 +63,9 @@ open class GunaApp : Application() {
     }
 
     val displayPreferences: DisplayPreferences by lazy { PreferenceDisplayStore(this) }
+
+    /** Device-local unsaved editor drafts, excluded from backup/export/DB (`W1-6`). */
+    val unsavedDraftStore: UnsavedDraftStore by lazy { PrefsUnsavedDraftStore(this) }
 
     private val phoneCollector: PhoneCollector by lazy {
         PhoneCollector(AndroidPhoneSource(this), engine, PreferenceWatermark(this))

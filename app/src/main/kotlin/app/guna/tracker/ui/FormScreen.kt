@@ -111,6 +111,27 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(kind.label, style = MaterialTheme.typography.headlineSmall)
+            if (state.pendingDraft != null && state.original == null) {
+                Surface(
+                    tonalElevation = 1.dp,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Unsaved draft found",
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = model::resumeDraft) { Text("Resume") }
+                        TextButton(onClick = model::discardDraft) { Text("Discard") }
+                    }
+                }
+            }
             if (kind.id == FOOD_KIND && state.original == null) {
                 TextButton(onClick = recap) { Text("Recap a past meal or day") }
             }

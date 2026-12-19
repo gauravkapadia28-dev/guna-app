@@ -51,6 +51,8 @@ data class FormState(
     val spanErrors: Map<String, String> = emptyMap(),
     /** Errors the engine reported, by field name. */
     val engineErrors: Map<String, String> = emptyMap(),
+    /** Non-null when an unsaved new-entry draft is available to resume or discard. */
+    val pendingDraft: FormDraft? = null,
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -124,6 +126,7 @@ class FormViewModel(
     private val date: LocalDate? = null,
     /** Logical day rollover hour (0..5); entries for an earlier logical day carry `backfilled = true`. */
     private val rolloverHour: () -> Int = { DEFAULT_ROLLOVER_HOUR },
+    private val draftStore: UnsavedDraftStore = MemoryUnsavedDraftStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
@@ -279,6 +282,11 @@ class FormViewModel(
                 null
             }
             val initChoice = dayRange ?: interval ?: onDay ?: WhenChoice.Now
+            val pending = if (preset == FormInput() && date == null) {
+                draftStore.loadForm(kindId)
+            } else {
+                null
+            }
             return FormState(
                 kind = kind,
                 input = preset,
@@ -290,6 +298,7 @@ class FormViewModel(
                 whenError = onDay?.let { "Pick when on $day" },
                 rolloverHour = loadedRolloverHour ?: rolloverHour(),
                 defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
+                pendingDraft = pending,
             )
         }
 
@@ -351,9 +360,30 @@ class FormViewModel(
 
     /** Changes the input of [field], clearing any error the engine gave for it. */
     fun change(field: String, input: (FormInput) -> FormInput) {
-        mutableState.update {
-            it.copy(input = input(it.input), engineErrors = it.engineErrors - field, error = null)
+        mutableState.update { current ->
+            val nextInput = input(current.input)
+            if (current.original == null && entryId == null) {
+                draftStore.saveForm(FormDraft(kindId, nextInput.values, nextInput.texts))
+            }
+            current.copy(
+                input = nextInput,
+                pendingDraft = null,
+                engineErrors = current.engineErrors - field,
+                error = null,
+            )
         }
+    }
+
+    fun resumeDraft() {
+        val draft = mutableState.value.pendingDraft ?: return
+        mutableState.update {
+            it.copy(input = draft.toFormInput(), pendingDraft = null, error = null)
+        }
+    }
+
+    fun discardDraft() {
+        draftStore.clearForm(kindId)
+        mutableState.update { it.copy(pendingDraft = null) }
     }
 
     fun setBackfilledOverride(value: Boolean?) {
@@ -438,7 +468,10 @@ class FormViewModel(
             }
             mutableState.update {
                 when (answer) {
-                    is EngineResult.Ok -> it.copy(saving = false, saved = true)
+                    is EngineResult.Ok -> {
+                        if (original == null) draftStore.clearForm(kindId)
+                        it.copy(saving = false, saved = true)
+                    }
                     is EngineResult.Err -> failed(it, answer)
                 }
             }

@@ -20,6 +20,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -713,5 +714,47 @@ class ViewModelTest {
         model.save()
 
         assertEquals(json("""{"context":"watching_reading"}"""), recorded(engine)["payload"])
+    }
+
+    @Test
+    fun aNewFormKeepsItsUnsavedDraftAndResumesOrDiscardsIt() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        model.change("text") { it.withText("text", "Unsaved thought") }
+
+        val discarded = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        assertEquals("Unsaved thought", discarded.state.value.pendingDraft?.texts?.get("text"))
+        assertEquals(FormInput(), discarded.state.value.input)
+        discarded.discardDraft()
+        assertNull(store.loadForm("note"))
+
+        model.change("text") { it.withText("text", "Unsaved thought") }
+        val resumed = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        assertEquals("Unsaved thought", resumed.state.value.pendingDraft?.texts?.get("text"))
+        resumed.resumeDraft()
+        assertEquals("Unsaved thought", resumed.state.value.input.texts["text"])
+        assertNull(resumed.state.value.pendingDraft)
+    }
+
+    @Test
+    fun savingANewEntryClearsItsDraftAndEditsNeverUseOne() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake(
+            "store.record" to Fixtures.ok(Fixtures.entry()),
+            "store.history" to Fixtures.entries("versions", Fixtures.entry()),
+        )
+        val model = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        model.change("text") { it.withText("text", "Example") }
+        assertTrue(store.loadForm("note") != null)
+        model.save()
+        assertNull(store.loadForm("note"))
+
+        // Editing an existing entry never offers or overwrites a new-entry draft.
+        store.saveForm(FormDraft("note", emptyMap(), mapOf("text" to "Leftover")))
+        val edit = FormViewModel(engine, "note", "a1", zone, clock, draftStore = store)
+        assertNull(edit.state.value.pendingDraft)
+        edit.change("text") { it.withText("text", "Changed") }
+        assertEquals("Leftover", store.loadForm("note")?.texts?.get("text"))
     }
 }

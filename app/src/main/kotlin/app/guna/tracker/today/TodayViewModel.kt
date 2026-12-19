@@ -8,6 +8,9 @@ import app.guna.tracker.engine.string
 import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.EntryVersion
+import app.guna.tracker.entry.MemoryUnsavedDraftStore
+import app.guna.tracker.entry.TodayDraft
+import app.guna.tracker.entry.UnsavedDraftStore
 import app.guna.tracker.entry.WhenChoice
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.logicalDate
@@ -102,6 +105,8 @@ data class TodayState(
     val savingCheckIn: Boolean = false,
     val busyHabitIds: Set<String> = emptySet(),
     val lastSavedPieces: List<SavedPiece> = emptyList(),
+    /** Non-null when an unsaved draft from an earlier session can be resumed or discarded. */
+    val pendingDraft: TodayDraft? = null,
     val message: String? = null,
     val error: String? = null,
 ) {
@@ -154,6 +159,7 @@ class TodayViewModel(
     private val initialMoreSignsExpanded: Boolean = false,
     private val onMoreSignsChanged: (Boolean) -> Unit = {},
     private val onSavedCallback: () -> Unit = {},
+    private val draftStore: UnsavedDraftStore = MemoryUnsavedDraftStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
         TodayState(moreSignsExpanded = initialMoreSignsExpanded),
@@ -246,6 +252,7 @@ class TodayViewModel(
             ?.let { parseHabits(it.result).first }
             .orEmpty()
 
+        val pending = if (!mutableState.value.hasAnyCheckInInput) draftStore.loadToday() else null
         mutableState.update {
             it.copy(
                 loading = false,
@@ -259,9 +266,70 @@ class TodayViewModel(
                 morningCollapsed = if (morningToggledByUser) it.morningCollapsed else autoCollapse,
                 morningSleepDraft = sleepDraft,
                 habits = habits,
+                pendingDraft = pending,
                 error = null,
             )
         }
+    }
+
+    private fun currentDraft(state: TodayState): TodayDraft = TodayDraft(
+        phase = state.phase,
+        mood = state.mood,
+        energy = state.energy,
+        wanting = state.wanting,
+        irritation = state.irritation,
+        inertia = state.inertia,
+        prefilledCalm = state.prefilledCalm,
+        racing = state.racing,
+        racingObject = state.racingObject,
+        fog = state.fog,
+        slowStart = state.slowStart,
+        thermal = state.thermal,
+        dryness = state.dryness,
+        thirst = state.thirst,
+        heaviness = state.heaviness,
+        noteText = state.noteText,
+    )
+
+    private fun updateAndPersist(transform: (TodayState) -> TodayState) {
+        mutableState.update { current ->
+            val next = transform(current).copy(pendingDraft = null)
+            draftStore.saveToday(currentDraft(next))
+            next
+        }
+    }
+
+    fun resumeDraft() {
+        val draft = mutableState.value.pendingDraft ?: return
+        mutableState.update {
+            it.copy(
+                checkInExpanded = true,
+                phase = draft.phase,
+                mood = draft.mood,
+                energy = draft.energy,
+                wanting = draft.wanting,
+                irritation = draft.irritation,
+                inertia = draft.inertia,
+                prefilledCalm = draft.prefilledCalm,
+                racing = draft.racing,
+                racingObject = draft.racingObject,
+                fog = draft.fog,
+                slowStart = draft.slowStart,
+                thermal = draft.thermal,
+                dryness = draft.dryness,
+                thirst = draft.thirst,
+                heaviness = draft.heaviness,
+                noteText = draft.noteText,
+                noteExpanded = draft.noteText.isNotBlank() || it.noteExpanded,
+                pendingDraft = null,
+                message = "Draft resumed.",
+            )
+        }
+    }
+
+    fun discardDraft() {
+        draftStore.clearToday()
+        mutableState.update { it.copy(pendingDraft = null, message = "Draft discarded.") }
     }
 
     // -- toggles (re-tap clears to null / unknown) --------------------------------
@@ -279,11 +347,11 @@ class TodayViewModel(
 
     fun revealWatchSleep() = mutableState.update { it.copy(watchSleepRevealed = true) }
 
-    fun clearMoodPair() = mutableState.update { it.copy(mood = null, energy = null, error = null) }
+    fun clearMoodPair() = updateAndPersist { it.copy(mood = null, energy = null, error = null) }
 
-    fun clearPhase() = mutableState.update { it.copy(phase = null, error = null) }
+    fun clearPhase() = updateAndPersist { it.copy(phase = null, error = null) }
 
-    fun clearMindTriad() = mutableState.update {
+    fun clearMindTriad() = updateAndPersist {
         it.copy(wanting = null, irritation = null, inertia = null, prefilledCalm = false, error = null)
     }
 
@@ -291,24 +359,24 @@ class TodayViewModel(
         it.copy(checkInExpanded = expanded)
     }
 
-    fun setPhase(v: Int) = mutableState.update { it.copy(phase = toggle(it.phase, v), error = null) }
-    fun setMood(v: Int) = mutableState.update { it.copy(mood = toggle(it.mood, v), error = null) }
-    fun setEnergy(v: Int) = mutableState.update { it.copy(energy = toggle(it.energy, v), error = null) }
+    fun setPhase(v: Int) = updateAndPersist { it.copy(phase = toggle(it.phase, v), error = null) }
+    fun setMood(v: Int) = updateAndPersist { it.copy(mood = toggle(it.mood, v), error = null) }
+    fun setEnergy(v: Int) = updateAndPersist { it.copy(energy = toggle(it.energy, v), error = null) }
 
-    fun setWanting(v: Int) = mutableState.update {
+    fun setWanting(v: Int) = updateAndPersist {
         it.copy(wanting = toggle(it.wanting, v), prefilledCalm = false, error = null)
     }
 
-    fun setIrritation(v: Int) = mutableState.update {
+    fun setIrritation(v: Int) = updateAndPersist {
         it.copy(irritation = toggle(it.irritation, v), prefilledCalm = false, error = null)
     }
 
-    fun setInertia(v: Int) = mutableState.update {
+    fun setInertia(v: Int) = updateAndPersist {
         it.copy(inertia = toggle(it.inertia, v), prefilledCalm = false, error = null)
     }
 
     /** Explicit prefill chip: sets core triad to 0 and highlights them; does NOT auto-save. */
-    fun prefillCalm() = mutableState.update {
+    fun prefillCalm() = updateAndPersist {
         it.copy(
             wanting = 0,
             irritation = 0,
@@ -325,20 +393,20 @@ class TodayViewModel(
         onMoreSignsChanged(next)
     }
 
-    fun setRacing(v: Int) = mutableState.update { it.copy(racing = toggle(it.racing, v), error = null) }
-    fun setRacingObject(v: String) = mutableState.update {
+    fun setRacing(v: Int) = updateAndPersist { it.copy(racing = toggle(it.racing, v), error = null) }
+    fun setRacingObject(v: String) = updateAndPersist {
         it.copy(racingObject = if (it.racingObject == v) null else v, error = null)
     }
 
-    fun setFog(v: Int) = mutableState.update { it.copy(fog = toggle(it.fog, v), error = null) }
-    fun setSlowStart(v: Int) = mutableState.update { it.copy(slowStart = toggle(it.slowStart, v), error = null) }
-    fun setThermal(v: Int) = mutableState.update { it.copy(thermal = toggle(it.thermal, v), error = null) }
-    fun setDryness(v: Int) = mutableState.update { it.copy(dryness = toggle(it.dryness, v), error = null) }
-    fun setThirst(v: Int) = mutableState.update { it.copy(thirst = toggle(it.thirst, v), error = null) }
-    fun setHeaviness(v: Int) = mutableState.update { it.copy(heaviness = toggle(it.heaviness, v), error = null) }
+    fun setFog(v: Int) = updateAndPersist { it.copy(fog = toggle(it.fog, v), error = null) }
+    fun setSlowStart(v: Int) = updateAndPersist { it.copy(slowStart = toggle(it.slowStart, v), error = null) }
+    fun setThermal(v: Int) = updateAndPersist { it.copy(thermal = toggle(it.thermal, v), error = null) }
+    fun setDryness(v: Int) = updateAndPersist { it.copy(dryness = toggle(it.dryness, v), error = null) }
+    fun setThirst(v: Int) = updateAndPersist { it.copy(thirst = toggle(it.thirst, v), error = null) }
+    fun setHeaviness(v: Int) = updateAndPersist { it.copy(heaviness = toggle(it.heaviness, v), error = null) }
 
     fun toggleNote() = mutableState.update { it.copy(noteExpanded = !it.noteExpanded) }
-    fun setNoteText(text: String) = mutableState.update { it.copy(noteText = text, error = null) }
+    fun setNoteText(text: String) = updateAndPersist { it.copy(noteText = text, error = null) }
 
     // -- morning save (merges into HC draft or writes NIGHT part_of_day sleep) -----
 
@@ -464,6 +532,7 @@ class TodayViewModel(
                         if (isEvening) savedEveningCount += 1
                         mutableState.update {
                             val cleared = clear(it)
+                            draftStore.saveToday(currentDraft(cleared))
                             if (isEvening) cleared.copy(hasCheckInToday = true) else cleared
                         }
                         true
@@ -562,7 +631,10 @@ class TodayViewModel(
                     },
                 )
             }
-            if (savedPieces.isNotEmpty()) onSavedCallback()
+            if (savedPieces.isNotEmpty()) {
+                draftStore.clearToday()
+                onSavedCallback()
+            }
         }
     }
 

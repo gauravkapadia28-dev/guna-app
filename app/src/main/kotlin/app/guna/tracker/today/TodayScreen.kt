@@ -213,6 +213,28 @@ fun TodaySection(
                     )
                 }
 
+                if (state.pendingDraft != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Unsaved draft available",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = model::resumeDraft) { Text("Resume") }
+                            TextButton(onClick = model::discardDraft) { Text("Discard") }
+                        }
+                    }
+                }
+
                 if (state.lastSavedPieces.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         state.lastSavedPieces.forEach { piece ->
