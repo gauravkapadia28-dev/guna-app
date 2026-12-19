@@ -44,7 +44,9 @@ import app.guna.tracker.entry.SPAN_TYPICAL
 import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.variationLines
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
@@ -182,6 +184,11 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
                     Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    if (kind.id == FOOD_KIND) {
+                        variationLines(state.check?.payload ?: JsonObject(emptyMap())).forEach { line ->
+                            Text(line, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                     if (missingNames.isNotEmpty()) {
                         Text(
                             "Still needed: ${missingNames.joinToString()}",

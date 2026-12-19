@@ -307,14 +307,14 @@
         },
         {
           "name": "item_keys",
-          "reader_class": "history_only",
+          "reader_class": "searchable_comparable",
           "required": false,
           "type": "string_list",
           "unit": "keys"
         },
         {
           "name": "variations",
-          "reader_class": "history_only",
+          "reader_class": "searchable_comparable",
           "required": false,
           "type": "variations",
           "unit": "observations"

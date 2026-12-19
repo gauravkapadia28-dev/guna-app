@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 const val FOOD_KIND = "food"
 const val FOOD_AFTER_KIND = "food_after"
@@ -112,4 +114,231 @@ fun describeMeal(meal: EntryVersion): String {
         .mapNotNull { (it as? JsonPrimitive)?.content }
     val what = items.joinToString(", ").ifEmpty { "meal" }
     return "$what (${describeOccurred(meal.occurred)})"
+}
+
+/** The first item string of a food entry, for opening its variation comparison. */
+fun firstFoodItem(entry: EntryVersion): String? =
+    (entry.payload["items"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.takeIf { s -> s.isNotEmpty() } }
+        .firstOrNull()
+
+// -- Per-occurrence variations (G-MIG-3, W2-3) --------------------------------------------
+
+const val PUNGENCY_DIMENSION = "pungency"
+const val VARIATION_USUAL = "usual"
+const val VARIATION_LESS = "less"
+const val VARIATION_MORE = "more"
+const val VARIATION_SPICY = "spicy"
+
+/** Labels offered beside each dish and for the whole meal. */
+val VARIATION_OPTIONS: List<Pair<String, String>> = listOf(
+    VARIATION_LESS to "Less",
+    VARIATION_USUAL to "Usual",
+    VARIATION_MORE to "More",
+    VARIATION_SPICY to "Spicy",
+)
+
+/** One observation for this meal only: a comparison to the user's expectation, or "spicy". */
+data class FoodVariation(
+    val itemKey: String?,
+    val comparison: String? = null,
+    val absolute: String? = null,
+) {
+    val category: String get() = comparison ?: absolute.orEmpty()
+    val isMealScope: Boolean get() = itemKey == null
+
+    /** The words shown after the item or "Whole meal". */
+    val phrase: String
+        get() = when (comparison) {
+            VARIATION_LESS -> "less spicy than usual"
+            VARIATION_USUAL -> "usual"
+            VARIATION_MORE -> "spicier than usual"
+            else -> if (absolute == VARIATION_SPICY) "spicy" else ""
+        }
+}
+
+/** The meal-local item keys held on [input], in item order. */
+fun foodItemKeys(input: FormInput): List<String> =
+    (input.values["item_keys"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+
+/** The readable observations held on [input]; malformed entries are ignored. */
+fun foodVariations(input: FormInput): List<FoodVariation> {
+    val raw = input.values["variations"] as? JsonObject ?: return emptyList()
+    if ((raw["version"] as? JsonPrimitive)?.content?.toIntOrNull() != 1) return emptyList()
+    val keys = foodItemKeys(input).toSet()
+    return (raw["observations"] as? JsonArray).orEmpty().mapNotNull { element ->
+        val obj = element as? JsonObject ?: return@mapNotNull null
+        if (obj.string("dimension") != PUNGENCY_DIMENSION) return@mapNotNull null
+        val scope = obj.string("scope")
+        val comparison = obj.string("comparison")
+        val absolute = obj.string("absolute")
+        if ((comparison == null) == (absolute == null)) return@mapNotNull null
+        if (comparison != null && comparison !in setOf(VARIATION_LESS, VARIATION_USUAL, VARIATION_MORE)) {
+            return@mapNotNull null
+        }
+        if (absolute != null && absolute != VARIATION_SPICY) return@mapNotNull null
+        val key = if (scope == "item") obj.string("item_key") else null
+        if (scope == "item" && (key == null || key !in keys)) return@mapNotNull null
+        if (scope == "meal" && obj.string("item_key") != null) return@mapNotNull null
+        if (scope != "item" && scope != "meal") return@mapNotNull null
+        FoodVariation(key, comparison, absolute)
+    }
+}
+
+/** The observation for [key] (null = whole meal), if any. */
+fun foodVariationFor(input: FormInput, key: String?): FoodVariation? =
+    foodVariations(input).firstOrNull { it.itemKey == key }
+
+/** Plain-language lines such as `Stew · spicier than usual` for review, history and edit. */
+fun variationLines(
+    items: List<String>,
+    keys: List<String>,
+    variations: List<FoodVariation>,
+): List<String> {
+    val byKey = keys.withIndex().associate { (i, key) -> key to items.getOrNull(i) }
+    return variations.mapNotNull { obs ->
+        val phrase = obs.phrase.ifEmpty { return@mapNotNull null }
+        if (obs.isMealScope) {
+            "Whole meal · $phrase"
+        } else {
+            val name = byKey[obs.itemKey]?.trim()?.takeIf { it.isNotEmpty() } ?: "Item"
+            "$name · $phrase"
+        }
+    }
+}
+
+/** Plain-language variations read directly from a stored payload, for history and review. */
+fun variationLines(payload: JsonObject): List<String> {
+    val items = (payload["items"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.content }
+    val keys = (payload["item_keys"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.content }
+    return variationLines(items, keys, foodVariations(FormInput(values = payload)))
+}
+
+/** A fresh unique key after the keys already used. */
+fun nextItemKey(used: Collection<String>): String {
+    val taken = used.toSet()
+    var n = used.size + 1
+    while ("K$n" in taken) n++
+    return "K$n"
+}
+
+private val KEY_PATTERN = Regex("^[A-Za-z0-9_-]{1,24}$")
+
+private fun keysAligned(keys: List<String>, itemCount: Int): Boolean =
+    keys.size == itemCount && keys.all { KEY_PATTERN.matches(it) } && keys.toSet().size == keys.size
+
+private fun inputWithKeys(input: FormInput, keys: List<String>): FormInput =
+    input.withValue("item_keys", JsonArray(keys.map { JsonPrimitive(it) }))
+
+private fun withVariationsJson(input: FormInput, variations: List<FoodVariation>): FormInput {
+    if (variations.isEmpty()) return input.withValue("variations", null)
+    val observations = variations.map { obs ->
+        buildJsonObject {
+            if (obs.itemKey != null) put("item_key", obs.itemKey)
+            put("dimension", PUNGENCY_DIMENSION)
+            if (obs.comparison != null) put("comparison", obs.comparison)
+            if (obs.absolute != null) put("absolute", obs.absolute)
+            put("scope", if (obs.itemKey == null) "meal" else "item")
+        }
+    }
+    return input.withValue(
+        "variations",
+        buildJsonObject {
+            put("version", 1)
+            put("observations", JsonArray(observations))
+        },
+    )
+}
+
+private fun generateKeys(count: Int): List<String> = (1..count).map { "K$it" }
+
+/** Appends [name] to the meal's items, giving it a fresh key when keys are already in use. */
+fun addFoodItem(input: FormInput, name: String): FormInput {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return input
+    val items = input.list("items") + trimmed
+    val oldKeys = foodItemKeys(input)
+    val keys = when {
+        oldKeys.isEmpty() && input.values["variations"] == null -> emptyList()
+        keysAligned(oldKeys, items.size - 1) -> oldKeys + nextItemKey(oldKeys)
+        else -> generateKeys(items.size)
+    }
+    val next = input.withValue("items", JsonArray(items.map { JsonPrimitive(it) }))
+        .withText("items", "")
+    return if (keys.isEmpty()) next else inputWithKeys(next, keys)
+}
+
+/**
+ * Removes the item at [index]. Its own key and observations go; other items keep theirs.
+ * Replacing a dish is a removal plus an addition, so its observations are cleared.
+ */
+fun removeFoodItem(input: FormInput, index: Int): FormInput {
+    val items = input.list("items")
+    if (index !in items.indices) return input
+    val remaining = items.filterIndexed { i, _ -> i != index }
+    if (remaining.isEmpty()) {
+        return input
+            .withValue("items", null)
+            .withValue("item_keys", null)
+            .withValue("variations", null)
+    }
+    val next = input.withValue("items", JsonArray(remaining.map { JsonPrimitive(it) }))
+    val oldKeys = foodItemKeys(input)
+    if (!keysAligned(oldKeys, items.size)) {
+        return next.withValue("item_keys", null).withValue("variations", null)
+    }
+    val keys = oldKeys.filterIndexed { i, _ -> i != index }
+    val keptKeys = keys.toSet()
+    val variations = foodVariations(input).filter { obs -> obs.itemKey == null || obs.itemKey in keptKeys }
+    val withKeys = inputWithKeys(next, keys)
+    return withVariationsJson(withKeys, variations)
+}
+
+/**
+ * Sets (or clears) the [variation] for [key] (null = whole meal). Selecting another option
+ * replaces the same key's observation; everything else stays untouched.
+ */
+fun setFoodVariation(input: FormInput, key: String?, variation: FoodVariation?): FormInput {
+    val items = input.list("items")
+    if (items.isEmpty()) return input
+    var keys = foodItemKeys(input)
+    if (!keysAligned(keys, items.size)) keys = generateKeys(items.size)
+    if (key != null && key !in keys) return input
+    val current = foodVariations(input).filterNot { it.itemKey == key }
+    val next = if (variation == null) current else current + variation.copy(itemKey = key)
+    return withVariationsJson(inputWithKeys(input, keys), next)
+}
+
+/**
+ * The `item_keys` and `variations` fields for the saved food payload. Keys are emitted only
+ * when observations exist or an edit already carries them, so legacy and plain meals stay
+ * byte-for-byte as before. A pending typed item gets a key aligned with the others.
+ */
+fun foodManagedPayload(
+    input: FormInput,
+    finalItems: List<String>,
+    pendingText: Boolean,
+): Map<String, kotlinx.serialization.json.JsonElement> {
+    val storedKeys = foodItemKeys(input)
+    val variations = foodVariations(input)
+    val hadKeys = input.values.containsKey("item_keys")
+    if (variations.isEmpty() && !hadKeys) return emptyMap()
+    val committedItems = input.list("items")
+    val keys = when {
+        keysAligned(storedKeys, committedItems.size) && storedKeys.size == finalItems.size -> storedKeys
+        keysAligned(storedKeys, committedItems.size) && pendingText && finalItems.size == committedItems.size + 1 ->
+            storedKeys + nextItemKey(storedKeys)
+        else -> generateKeys(finalItems.size)
+    }
+    val result = mutableMapOf<String, kotlinx.serialization.json.JsonElement>(
+        "item_keys" to JsonArray(keys.map { JsonPrimitive(it) }),
+    )
+    val valid = variations.filter { obs -> obs.itemKey == null || obs.itemKey in keys }
+    if (valid.isNotEmpty()) {
+        val withVariations = withVariationsJson(FormInput(values = mapOf("item_keys" to result.getValue("item_keys"))), valid)
+        withVariations.values["variations"]?.let { result["variations"] = it }
+    }
+    return result
 }

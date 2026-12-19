@@ -40,6 +40,7 @@ fun checkPayload(kind: KindSpec, input: FormInput): PayloadCheck {
     val activeFields = if (kind.id == "substance") substanceFields(kind, input) else kind.fields
     for (field in activeFields) {
         val name = field.name
+        if (kind.id == FOOD_KIND && name in FOOD_MANAGED_FIELDS) continue
         when {
             field.typed -> {
                 val text = input.texts[name].orEmpty()
@@ -70,6 +71,11 @@ fun checkPayload(kind: KindSpec, input: FormInput): PayloadCheck {
         .filter { it.required && it.name !in payload && it.name !in invalid }
         .map { it.name }
         .toSet()
+    if (kind.id == FOOD_KIND && "items" in payload) {
+        val finalItems = (payload["items"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+        val pending = !input.texts["items"].isNullOrBlank()
+        payload += foodManagedPayload(input, finalItems, pending)
+    }
     return PayloadCheck(JsonObject(payload), invalid, missing, payload.size < kind.minFields)
 }
 

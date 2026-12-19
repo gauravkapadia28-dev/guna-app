@@ -27,8 +27,10 @@ import app.guna.tracker.entry.DAY_SPAN
 import app.guna.tracker.entry.DetailState
 import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.EntryVersion
+import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.describeLogged
+import app.guna.tracker.entry.firstFoodItem
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
 import app.guna.tracker.entry.spanOf
@@ -48,6 +50,8 @@ fun DetailScreen(
     earlierTimes: () -> Unit = {},
     /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
     sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
+    /** Opens the descriptive spice/after-meal comparison for a dish (W2-4). */
+    compareVariations: (String?) -> Unit = {},
 ) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
@@ -64,6 +68,8 @@ fun DetailScreen(
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
                 model::answerHunch,
+                model::fixMealRef,
+                compareVariations,
             ) { edit(current.current.kind) }
     }
 }
@@ -78,6 +84,8 @@ private fun Details(
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
     answerHunch: (Boolean) -> Unit,
+    fixMeal: (String) -> Unit,
+    compareVariations: (String?) -> Unit,
     edit: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
@@ -92,6 +100,16 @@ private fun Details(
         if (state.current.retracted) Text("Retracted")
         Version(state.current, state.medicineNames, state.mealNames, state.exposureNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        state.mealProblem?.let { problem ->
+            if (state.current.kind == FOOD_AFTER_KIND && !state.current.retracted) {
+                Text(problem, color = MaterialTheme.colorScheme.error)
+                state.mealChoices.forEach { choice ->
+                    TextButton(onClick = { fixMeal(choice.entryId) }) {
+                        Text("Relink to ${choice.description}")
+                    }
+                }
+            }
+        }
         if (!state.current.retracted) sleepSources()
         state.answerNote?.let { Text(it) }
         if (state.answerDue) {
@@ -105,6 +123,9 @@ private fun Details(
         if (!state.current.retracted) {
             if (state.current.kind == FOOD_KIND) {
                 Button(onClick = howDidItSit) { Text("How did it sit?") }
+                OutlinedButton(onClick = { compareVariations(firstFoodItem(state.current)) }) {
+                    Text("Similar meals & spice")
+                }
             }
             if (state.canCheck) Button(onClick = effectCheck) { Text("How strongly now?") }
             if (hasSimilarView(state.current) && !isSpan) {

@@ -46,6 +46,7 @@ import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
+import app.guna.tracker.entry.FoodVariationsViewModel
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
@@ -128,6 +129,8 @@ sealed interface Screen {
     data class Detail(val entryId: String) : Screen
     /** The past-exposure view of one entry (ADR-010 section 3). */
     data class Similar(val entryId: String) : Screen
+    /** Descriptive spice and after-meal comparison for one dish or all dishes (W2-4). */
+    data class FoodVariations(val dish: String? = null) : Screen
 }
 
 private val TOP_LEVEL_TABS = listOf(
@@ -609,6 +612,21 @@ fun AppScreen(
                                 },
                             ),
                         )
+                        is Screen.FoodVariations -> FoodVariationsScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        FoodVariationsViewModel(
+                                            app.engine,
+                                            screen.dish,
+                                            ready = { app.startup.await() is StartupState.Ready },
+                                        )
+                                    }
+                                },
+                            ),
+                            openEntry = { id -> nav.open(Screen.Detail(id)) },
+                        )
                         is Screen.Detail -> DetailScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
@@ -624,6 +642,7 @@ fun AppScreen(
                                 nav.open(Screen.Form(EFFECT_CHECK_KIND, exposure = screen.entryId))
                             },
                             earlierTimes = { nav.open(Screen.Similar(screen.entryId)) },
+                            compareVariations = { dish -> nav.open(Screen.FoodVariations(dish)) },
                             sleepSources = { refresh ->
                                 SleepNightSection(
                                     model = viewModel(

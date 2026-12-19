@@ -169,6 +169,21 @@ class FormViewModel(
         }
     }
 
+    /** Adds an item to a food meal; its key is assigned only when variations are used. */
+    fun addFoodItem(name: String) {
+        change("items") { addFoodItem(it, name) }
+    }
+
+    /** Removes a food item, dropping only its own key and observations. */
+    fun removeFoodItem(index: Int) {
+        change("items") { removeFoodItem(it, index) }
+    }
+
+    /** Sets or clears the pungency variation for an item key (null = whole meal). */
+    fun setFoodVariation(key: String?, variation: FoodVariation?) {
+        change("variations") { setFoodVariation(it, key, variation) }
+    }
+
     private suspend fun withMealLabel(state: FormState): FormState {
         val mealId = (state.input.values["meal"] as? JsonPrimitive)?.content ?: return state
         val args = buildJsonObject { put("entry_id", mealId) }

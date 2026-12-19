@@ -17,7 +17,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Any
+from typing import Any, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from ..kinds import (
@@ -356,6 +356,10 @@ class StoreView(AnalysisReads):
         row = self._conn.execute(sql, args).fetchone()
         return None if row is None else _entry(row)
 
+    def latest_entry(self, entry_id: str) -> Entry | None:
+        """Latest version of an entry, even if retracted or unconfirmed, or None."""
+        return self._latest(entry_id)
+
     def history(self, entry_id: str) -> list[Entry]:
         """Every version of an entry, oldest first."""
         sql = f"SELECT {_COLUMNS} FROM entry_versions WHERE entry_id = ?"
@@ -408,6 +412,13 @@ class Store(AnalysisWrites, StoreView):
 
     def close(self) -> None:
         self._conn.close()
+
+    def __enter__(self) -> Self:
+        """Use the store as a context manager, closing it on exit."""
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
     @property
     def connection(self) -> sqlite3.Connection:

@@ -23,6 +23,7 @@ data class EntryVersion(
     val retracted: Boolean,
     val source: String,
     val backfilled: Boolean = false,
+    val confirmed: Boolean = true,
 )
 
 /** Reads one entry object, or null if it isn't one. */
@@ -45,6 +46,7 @@ fun parseEntry(element: JsonElement): EntryVersion? {
         retracted = (entry["retracted"] as? JsonPrimitive)?.booleanOrNull ?: false,
         source = entry.string("source") ?: return null,
         backfilled = (entry["backfilled"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        confirmed = (entry["confirmed"] as? JsonPrimitive)?.booleanOrNull ?: true,
     )
 }
 
@@ -94,21 +96,42 @@ fun describePayload(
     medicineNames: Map<String, String> = emptyMap(),
     mealNames: Map<String, String> = emptyMap(),
     exposureNames: Map<String, String> = emptyMap(),
-): List<String> = payload.entries.map { (name, value) ->
-    val medicine = if (name == "medicine_id") {
-        medicineNames[(value as? JsonPrimitive)?.content]
-    } else {
-        null
+): List<String> {
+    val lines = mutableListOf<String>()
+    for ((name, value) in payload.entries) {
+        // Managed food fields are described in plain words below, never as raw keys/JSON.
+        if (name == "item_keys" || name == "variations") continue
+        val medicine = if (name == "medicine_id") {
+            medicineNames[(value as? JsonPrimitive)?.content]
+        } else {
+            null
+        }
+        if (medicine != null) {
+            lines += "Medicine: $medicine"
+            continue
+        }
+        val meal = if (name == "meal") mealNames[(value as? JsonPrimitive)?.content] else null
+        if (meal != null) {
+            lines += "Meal: $meal"
+            continue
+        }
+        val exposure = if (name == "exposure") exposureNames[(value as? JsonPrimitive)?.content] else null
+        if (exposure != null) {
+            lines += "Rated: $exposure"
+            continue
+        }
+        val text = when (value) {
+            is JsonArray -> value.joinToString(", ") { (it as? JsonPrimitive)?.content ?: it.toString() }
+            is JsonPrimitive -> value.content
+            else -> value.toString()
+        }
+        lines += "${humanise(name)}: $text"
     }
-    if (medicine != null) return@map "Medicine: $medicine"
-    val meal = if (name == "meal") mealNames[(value as? JsonPrimitive)?.content] else null
-    if (meal != null) return@map "Meal: $meal"
-    val exposure = if (name == "exposure") exposureNames[(value as? JsonPrimitive)?.content] else null
-    if (exposure != null) return@map "Rated: $exposure"
-    val text = when (value) {
-        is JsonArray -> value.joinToString(", ") { (it as? JsonPrimitive)?.content ?: it.toString() }
-        is JsonPrimitive -> value.content
-        else -> value.toString()
+    val variations = variationLines(payload)
+    if (variations.isNotEmpty()) {
+        lines += variations
+    } else if (payload["variations"] != null) {
+        lines += "Variations: ${payload["variations"]}"
     }
-    "${humanise(name)}: $text"
+    return lines
 }

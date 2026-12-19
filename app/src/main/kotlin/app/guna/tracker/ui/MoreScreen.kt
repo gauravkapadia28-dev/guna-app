@@ -48,6 +48,7 @@ fun MoreScreen(open: (Screen) -> Unit, backupError: String? = null) {
                 "Calendar" to Screen.Calendar,
                 "Drafts" to Screen.Drafts,
                 "Suggestions" to Screen.Suggestions,
+                "Similar meals & spice" to Screen.FoodVariations(),
             ),
             open,
         )

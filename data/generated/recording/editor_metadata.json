@@ -1001,8 +1001,14 @@
           "min": null,
           "name": "item_keys",
           "plain_language": "Meal item keys",
-          "reader_class": "history_only",
-          "readers": [],
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/food_variations.py",
+              "symbol": "meal_observations",
+              "test": "engine/tests/test_food_variations.py"
+            }
+          ],
           "ref_kinds": null,
           "required": false,
           "type": "string_list",
@@ -1035,8 +1041,19 @@
           "min": null,
           "name": "variations",
           "plain_language": "What differed this time",
-          "reader_class": "history_only",
-          "readers": [],
+          "reader_class": "searchable_comparable",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/food_variations.py",
+              "symbol": "variation_summary",
+              "test": "engine/tests/test_food_variations.py"
+            },
+            {
+              "file": "engine/src/guna_engine/food_variations.py",
+              "symbol": "variation_lines",
+              "test": "engine/tests/test_food_variations.py"
+            }
+          ],
           "ref_kinds": null,
           "required": false,
           "scopes": [

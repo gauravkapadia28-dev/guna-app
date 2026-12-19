@@ -28,6 +28,7 @@ from . import (
     comparisons_analysis,
     export,
     food,
+    food_variations,
     gunas,
     habits,
     hunches,
@@ -416,6 +417,12 @@ def _food_recent_items(args: Args) -> Any:
 @op("food.recent_meals")
 def _food_recent_meals(args: Args) -> Any:
     return {"meals": food.recent_meals(_store().current("food"))}
+
+
+@op("food.variation_summary")
+def _food_variation_summary(args: Args) -> Any:
+    dish = _opt(args, "dish", str, "a string")
+    return food_variations.variation_summary(_store(), dish)
 
 
 # -- pack ops -------------------------------------------------------------------

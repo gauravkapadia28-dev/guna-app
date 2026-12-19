@@ -17,8 +17,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+
+/** One meal the user can relink a legacy or broken `food_after` entry to. */
+data class MealChoice(val entryId: String, val description: String)
 
 sealed interface DetailState {
     data object Loading : DetailState
@@ -42,6 +46,10 @@ sealed interface DetailState {
         val exposureNames: Map<String, String> = emptyMap(),
         /** The effect checks on this entry, oldest first; empty unless it is an exposure. */
         val checks: List<EffectCheckRow> = emptyList(),
+        /** Why a `food_after` meal link is unusable (legacy invalid row), or null if fine. */
+        val mealProblem: String? = null,
+        /** Recent confirmed meals to relink a `food_after` entry to. */
+        val mealChoices: List<MealChoice> = emptyList(),
     ) : DetailState {
         val current: EntryVersion get() = versions.last()
 
@@ -93,6 +101,29 @@ class DetailViewModel(
     }
 
     private fun current(): EntryVersion? = (mutableState.value as? DetailState.Ready)?.current
+
+    /** Relinks a `food_after` entry to another live confirmed meal (new version, history kept). */
+    fun fixMealRef(mealId: String) {
+        val ready = mutableState.value as? DetailState.Ready ?: return
+        val latest = ready.current
+        if (latest.kind != FOOD_AFTER_KIND || latest.retracted) return
+        val payload = JsonObject(latest.payload + ("meal" to JsonPrimitive(mealId)))
+        viewModelScope.launch {
+            val answer = engine.call(
+                "store.edit",
+                buildJsonObject {
+                    put("entry_id", entryId)
+                    put("changes", buildJsonObject { put("payload", payload) })
+                },
+            )
+            val loaded = load()
+            mutableState.value = if (answer is EngineResult.Err && loaded is DetailState.Ready) {
+                loaded.copy(error = "Not saved: ${answer.message}")
+            } else {
+                loaded
+            }
+        }
+    }
 
     private fun editSpan(args: JsonObject?, refused: () -> String) {
         val ready = mutableState.value as? DetailState.Ready ?: return
@@ -162,6 +193,7 @@ class DetailViewModel(
         } else {
             null
         }
+        val meal = mealInfo(versions.last())
         return DetailState.Ready(
             label = kind?.label ?: versions.last().kind,
             versions = versions,
@@ -173,7 +205,45 @@ class DetailViewModel(
             answerDue = answerDue(versions.last()),
             exposureNames = exposureNames(versions, kinds.orEmpty().associate { it.id to it.label }),
             checks = checks(versions.last()),
+            mealProblem = meal.first,
+            mealChoices = meal.second,
         )
+    }
+
+    /** Why a legacy `food_after` link is unusable and the live meals that can replace it. */
+    private suspend fun mealInfo(latest: EntryVersion): Pair<String?, List<MealChoice>> {
+        if (latest.kind != FOOD_AFTER_KIND) return null to emptyList()
+        val ref = latest.payload.string("meal")
+        val problem = if (ref == null) {
+            "No meal is linked."
+        } else {
+            when (val answer = engine.call("store.history", buildJsonObject { put("entry_id", ref) })) {
+                is EngineResult.Err ->
+                    if (answer.code == "not_found") "The linked meal no longer exists."
+                    else "The linked meal could not be read."
+                is EngineResult.Ok -> {
+                    val meal = parseEntries(answer.result, "versions")?.lastOrNull()
+                    when {
+                        meal == null -> "The linked meal could not be read."
+                        meal.kind != FOOD_KIND -> "The link points to a ${meal.kind} entry, not a meal."
+                        meal.retracted -> "The linked meal was retracted."
+                        !meal.confirmed -> "The linked meal is still an unconfirmed draft."
+                        else -> null
+                    }
+                }
+            }
+        }
+        if (problem == null) return null to emptyList()
+        val args = buildJsonObject {
+            put("kind", FOOD_KIND)
+            put("exclude_passive", true)
+        }
+        val meals = (engine.call("store.current", args) as? EngineResult.Ok)
+            ?.let { parseEntries(it.result, "entries") }
+            .orEmpty()
+        val choices = meals.sortedByDescending { it.occurred.start }.take(12)
+            .map { MealChoice(it.entryId, describeMeal(it)) }
+        return problem to choices
     }
 
     /** True if the hunch can be answered now: see [hunchAnswerDue]; the engine says if it was. */
