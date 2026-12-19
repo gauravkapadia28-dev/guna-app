@@ -48,6 +48,8 @@ import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FoodVariationsViewModel
 import app.guna.tracker.guide.GuideViewModel
+import app.guna.tracker.intake.IntakeSettingsViewModel
+import app.guna.tracker.intake.IntakeViewModel
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
@@ -134,6 +136,8 @@ sealed interface Screen {
     data class FoodVariations(val dish: String? = null) : Screen
     /** Bundled offline guide, optionally opened at one page (W4-3). */
     data class Guide(val pageId: String? = null) : Screen
+    /** Local AI intake composer/review, off by default (W5). */
+    data object Intake : Screen
 }
 
 private val TOP_LEVEL_TABS = listOf(
@@ -462,6 +466,14 @@ fun AppScreen(
                                         },
                                     ),
                                 )
+                                IntakeSettingsSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer { IntakeSettingsViewModel(app.intakeSettings) }
+                                        },
+                                    ),
+                                )
                                 GuideLinksSection(openGuide = { pageId -> nav.open(Screen.Guide(pageId)) })
                             },
                         ) {
@@ -639,6 +651,20 @@ fun AppScreen(
                                 },
                             ),
                             openEntry = { id -> nav.open(Screen.Detail(id)) },
+                        )
+                        Screen.Intake -> IntakeScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        IntakeViewModel(
+                                            engine = app.engine,
+                                            settings = app.intakeSettings,
+                                            ready = { app.startup.await() is StartupState.Ready },
+                                        )
+                                    }
+                                },
+                            ),
                         )
                         is Screen.Guide -> GuideScreen(
                             model = viewModel(

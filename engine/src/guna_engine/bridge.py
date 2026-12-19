@@ -34,6 +34,8 @@ from . import (
     habits,
     hunches,
     hypothesis,
+    intake,
+    intake_commit,
     knowledge,
     kshaya,
     measures,
@@ -98,6 +100,9 @@ _NO_STORE_NEEDED = {
     "kinds.list",
     "guide.list",
     "guide.search",
+    "intake.schema",
+    "intake.hints",
+    "intake.validate",
     "measures.list",
     "backup.snapshot",
     "backup.inspect",
@@ -460,6 +465,83 @@ def _guide_search(args: Args) -> Any:
         "query": query,
         "pages": guide.search_pages(doc, query),
     }
+
+
+# -- local AI intake (W5): contract, preview validation and explicit local commit ------
+
+
+def _intake_now(args: Args) -> datetime:
+    return datetime.now(UTC) if args.get("now") is None else _instant(args.get("now"), "now")
+
+
+def _intake_rollover(args: Args) -> int:
+    hour = _opt(args, "rollover_hour", int, "a whole number from 0 to 5")
+    if hour is None:
+        return 3
+    if isinstance(hour, bool) or not 0 <= hour <= 5:
+        raise _bad("rollover_hour must be a whole number from 0 to 5", "rollover_hour")
+    return hour
+
+
+@op("intake.schema")
+def _intake_schema(args: Args) -> Any:
+    return intake_commit.load_public_schema()
+
+
+@op("intake.hints")
+def _intake_hints(args: Args) -> Any:
+    text = _need(args, "text", str, "a string")
+    return {"hints": list(intake.detect_sensitive_hints(text))}
+
+
+@op("intake.validate")
+def _intake_validate(args: Args) -> Any:
+    source_text = _need(args, "source_text", str, "a string")
+    raw_response = _need(args, "raw_response", str, "a string")
+    tz = _opt(args, "tz", str, "a time zone name") or "UTC"
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise _bad(f"unknown time zone {tz!r}", "tz") from None
+    schema = intake_commit.load_public_schema()
+    try:
+        extraction = intake.validate_extraction(
+            raw_response,
+            source_text,
+            schema,
+            now=_intake_now(args),
+            tz=tz,
+            rollover_hour=_intake_rollover(args),
+        )
+    except intake.IntakeValidationError as err:
+        raise BridgeError("intake_rejected", err.message, {"code": err.code}) from None
+    return intake.serialize_extraction(extraction)
+
+
+@op("intake.commit")
+def _intake_commit(args: Args) -> Any:
+    action_id = _need(args, "action_id", str, "a string")
+    source_text = _need(args, "source_text", str, "a string")
+    raw_response = _need(args, "raw_response", str, "a string")
+    selected = _need(args, "selected_temp_ids", list, "a list of strings")
+    tz = _opt(args, "tz", str, "a time zone name") or "UTC"
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise _bad(f"unknown time zone {tz!r}", "tz") from None
+    try:
+        return intake_commit.commit_extraction(
+            _store(),
+            action_id=action_id,
+            source_text=source_text,
+            raw_response=raw_response,
+            selected_temp_ids=selected,
+            now=_intake_now(args),
+            tz=tz,
+            rollover_hour=_intake_rollover(args),
+        )
+    except intake.IntakeValidationError as err:
+        raise BridgeError("intake_rejected", err.message, {"code": err.code}) from None
 
 
 # -- pack ops -------------------------------------------------------------------

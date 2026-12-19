@@ -335,6 +335,14 @@ def test_unassigned_fragments_must_match_the_source_text() -> None:
     assert err.value.code == "invented_evidence"
 
 
+def test_packaged_public_schema_matches_the_generated_view() -> None:
+    packaged = (
+        Path(__import__("guna_engine").__file__).parent / "data" / "public_extraction_schema.json"
+    )
+    generated = REPO_ROOT / "data" / "generated" / "recording" / "public_extraction_schema.json"
+    assert packaged.read_bytes() == generated.read_bytes()
+
+
 def test_food_variations_validated_against_the_exact_kinds_rules() -> None:
     text = "At lunch the stew was spicier than usual."
     good = {

@@ -1,0 +1,1755 @@
+{
+  "catalogue_version": 1,
+  "excluded_by_default": [
+    "libido",
+    "note",
+    "sexual_activity"
+  ],
+  "kinds": [
+    {
+      "fields": [
+        {
+          "aliases": [
+            "mood"
+          ],
+          "dependencies": [
+            "energy"
+          ],
+          "max": 3,
+          "min": -3,
+          "name": "mood",
+          "plain_language": "Mood",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "aliases": [
+            "energy"
+          ],
+          "dependencies": [
+            "mood"
+          ],
+          "max": 3,
+          "min": -3,
+          "name": "energy",
+          "plain_language": "Energy",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "aliases": [
+            "anxious",
+            "unease"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "anxiety",
+          "plain_language": "Anxiety",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "mood_moment",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Mood now",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "phase"
+          ],
+          "dependencies": [],
+          "max": 4,
+          "min": -4,
+          "name": "phase",
+          "plain_language": "Phase",
+          "required": true,
+          "type": "int",
+          "unit": "scale_-4_to_4"
+        }
+      ],
+      "id": "phase_rating",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Phase today",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "woke up"
+          ],
+          "dependencies": [],
+          "max": 20,
+          "min": 0,
+          "name": "awakenings",
+          "plain_language": "Awakenings",
+          "required": false,
+          "type": "int",
+          "unit": "count"
+        },
+        {
+          "aliases": [
+            "rested",
+            "sleep quality"
+          ],
+          "dependencies": [],
+          "max": 5,
+          "min": 1,
+          "name": "quality",
+          "plain_language": "Quality",
+          "required": false,
+          "type": "int",
+          "unit": "scale_1_to_5"
+        },
+        {
+          "aliases": [
+            "sleep aid"
+          ],
+          "dependencies": [],
+          "name": "sleep_aid",
+          "plain_language": "Sleep aid",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "daytime nap"
+          ],
+          "dependencies": [],
+          "name": "nap",
+          "plain_language": "Nap",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "awake spells"
+          ],
+          "dependencies": [
+            "occurred_interval"
+          ],
+          "name": "wake_bouts",
+          "plain_language": "Times you were awake during this sleep.",
+          "required": false,
+          "type": "interval_list",
+          "unit": "utc_intervals"
+        }
+      ],
+      "id": "sleep",
+      "interval": true,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Sleep",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "workout",
+            "activity"
+          ],
+          "dependencies": [],
+          "name": "type",
+          "plain_language": "Type",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "walk",
+            "run",
+            "cycle",
+            "yoga",
+            "strength",
+            "sport",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "effort"
+          ],
+          "dependencies": [],
+          "name": "intensity",
+          "plain_language": "Intensity",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "light",
+            "moderate",
+            "vigorous"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "max": 600,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "exercise",
+      "interval": true,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Exercise",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "typical"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "dishes",
+            "foods"
+          ],
+          "dependencies": [],
+          "name": "items",
+          "plain_language": "Items",
+          "required": true,
+          "type": "string_list",
+          "unit": "text_list"
+        },
+        {
+          "aliases": [
+            "size",
+            "how much"
+          ],
+          "dependencies": [],
+          "name": "portion",
+          "plain_language": "Portion",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "small",
+            "usual",
+            "large",
+            "overfull"
+          ]
+        },
+        {
+          "aliases": [
+            "serving temperature"
+          ],
+          "dependencies": [],
+          "name": "temperature",
+          "plain_language": "Temperature",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "hot",
+            "warm",
+            "room",
+            "cold"
+          ]
+        },
+        {
+          "aliases": [
+            "appetite before meal"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "hunger_before",
+          "plain_language": "Hunger before",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "last meal digested"
+          ],
+          "dependencies": [],
+          "name": "previous_digested",
+          "plain_language": "Previous digested",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "yes",
+            "not_yet",
+            "unsure"
+          ]
+        },
+        {
+          "aliases": [
+            "cooked",
+            "prepared"
+          ],
+          "dependencies": [],
+          "name": "processing",
+          "plain_language": "Processing",
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "boiled",
+            "fried",
+            "roasted",
+            "fermented",
+            "raw",
+            "reheated",
+            "packaged"
+          ]
+        },
+        {
+          "aliases": [
+            "ingredients"
+          ],
+          "dependencies": [],
+          "name": "ingredient_tags",
+          "plain_language": "Pick everything on this list that is in it. Leave all unpicked if unsure.",
+          "required": false,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "milk",
+            "curd",
+            "buttermilk",
+            "ghee",
+            "honey",
+            "jaggery",
+            "sugar",
+            "sugarcane_juice",
+            "salt",
+            "fish",
+            "meat_domestic",
+            "meat_marsh",
+            "meat_water",
+            "meat_dryland",
+            "pork",
+            "black_gram",
+            "horse_gram",
+            "moth_bean",
+            "foxtail_millet",
+            "sprouted_grain",
+            "sesame",
+            "lotus_stalk",
+            "radish",
+            "garlic",
+            "drumstick",
+            "basil",
+            "banana",
+            "sour_fruit",
+            "black_nightshade",
+            "hot_water"
+          ]
+        },
+        {
+          "aliases": [
+            "accompaniments",
+            "sides"
+          ],
+          "dependencies": [],
+          "name": "eaten_with",
+          "plain_language": "Anything taken alongside that isn't listed above.",
+          "required": false,
+          "type": "string_list",
+          "unit": "text_list"
+        },
+        {
+          "aliases": [
+            "measure"
+          ],
+          "dependencies": [],
+          "name": "amount",
+          "plain_language": "How much, in your own measure.",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "aliases": [
+            "gap since last meal"
+          ],
+          "dependencies": [],
+          "name": "since_last_meal",
+          "plain_language": "Since last meal",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "under_1h",
+            "1h_to_3h",
+            "3h_to_6h",
+            "over_6h"
+          ]
+        },
+        {
+          "aliases": [
+            "where eaten"
+          ],
+          "dependencies": [],
+          "name": "place",
+          "plain_language": "Place",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "home",
+            "office",
+            "outside"
+          ]
+        },
+        {
+          "aliases": [
+            "eaten with whom"
+          ],
+          "dependencies": [],
+          "name": "company",
+          "plain_language": "Company",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "with_people"
+          ]
+        },
+        {
+          "aliases": [
+            "enjoyment"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "liking",
+          "plain_language": "Liking",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "item ids",
+            "meal item keys"
+          ],
+          "dependencies": [
+            "items"
+          ],
+          "name": "item_keys",
+          "plain_language": "Meal item keys",
+          "required": false,
+          "type": "string_list",
+          "unit": "keys"
+        },
+        {
+          "absolutes": [
+            "spicy"
+          ],
+          "aliases": [
+            "what differed",
+            "pungency"
+          ],
+          "comparisons": [
+            "less",
+            "usual",
+            "more"
+          ],
+          "dependencies": [
+            "items",
+            "item_keys"
+          ],
+          "dimensions": [
+            "pungency"
+          ],
+          "max_items": 40,
+          "name": "variations",
+          "plain_language": "What differed this time",
+          "required": false,
+          "scopes": [
+            "item",
+            "meal"
+          ],
+          "type": "variations",
+          "unit": "observations"
+        }
+      ],
+      "id": "food",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Food",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "typical"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "linked meal"
+          ],
+          "dependencies": [],
+          "name": "meal",
+          "plain_language": "Meal",
+          "ref_kinds": [
+            "food"
+          ],
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "aliases": [
+            "how meal felt"
+          ],
+          "dependencies": [],
+          "name": "effects",
+          "plain_language": "Effects",
+          "required": true,
+          "type": "enum_list",
+          "unit": "enum_list",
+          "values": [
+            "light",
+            "fine",
+            "heavy",
+            "bloated",
+            "sleepy",
+            "wired"
+          ]
+        }
+      ],
+      "id": "food_after",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "After a meal",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "stool type"
+          ],
+          "dependencies": [],
+          "max": 7,
+          "min": 1,
+          "name": "bristol",
+          "plain_language": "Bristol",
+          "required": true,
+          "type": "int",
+          "unit": "bristol_1_to_7"
+        },
+        {
+          "aliases": [
+            "straining"
+          ],
+          "dependencies": [],
+          "name": "strain",
+          "plain_language": "Strain",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "flatulence"
+          ],
+          "dependencies": [],
+          "name": "gas",
+          "plain_language": "Gas",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "held urge"
+          ],
+          "dependencies": [],
+          "name": "urge_held",
+          "plain_language": "Urge held",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "bowel",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Bowel",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "drink",
+            "stimulant"
+          ],
+          "dependencies": [],
+          "name": "substance",
+          "plain_language": "Substance",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "caffeine",
+            "alcohol",
+            "nicotine",
+            "cannabis",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "stomach fullness"
+          ],
+          "dependencies": [],
+          "name": "stomach",
+          "plain_language": "How full the stomach was when it was taken",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "empty",
+            "light",
+            "full"
+          ]
+        },
+        {
+          "aliases": [
+            "dose"
+          ],
+          "dependencies": [],
+          "max": 1000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "aliases": [
+            "measure unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "name": "unit",
+          "plain_language": "Unit",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "aliases": [
+            "volume"
+          ],
+          "dependencies": [
+            "substance==alcohol"
+          ],
+          "max": 5000,
+          "min": 0,
+          "name": "volume_ml",
+          "plain_language": "Volume ml",
+          "required": false,
+          "type": "number",
+          "unit": "ml"
+        },
+        {
+          "aliases": [
+            "abv",
+            "strength"
+          ],
+          "dependencies": [
+            "substance==alcohol"
+          ],
+          "max": 100,
+          "min": 0,
+          "name": "abv_percent",
+          "plain_language": "Abv percent",
+          "required": false,
+          "type": "number",
+          "unit": "percent"
+        },
+        {
+          "aliases": [
+            "form"
+          ],
+          "dependencies": [
+            "substance==cannabis"
+          ],
+          "name": "form",
+          "plain_language": "Form",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "joint_pure",
+            "joint_mixed",
+            "vape",
+            "edible",
+            "other"
+          ]
+        },
+        {
+          "aliases": [
+            "share"
+          ],
+          "dependencies": [
+            "substance==cannabis"
+          ],
+          "max": 10,
+          "min": 0,
+          "name": "share",
+          "plain_language": "Share",
+          "required": false,
+          "type": "number",
+          "unit": "ratio"
+        }
+      ],
+      "id": "substance",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Substance",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "typical"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "medicine"
+          ],
+          "dependencies": [],
+          "name": "medicine_id",
+          "plain_language": "Medicine id",
+          "required": true,
+          "type": "string",
+          "unit": "local_id"
+        },
+        {
+          "aliases": [
+            "dose"
+          ],
+          "dependencies": [],
+          "max": 10000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "aliases": [
+            "dose unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "name": "unit",
+          "plain_language": "Unit",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        },
+        {
+          "aliases": [
+            "took dose"
+          ],
+          "dependencies": [],
+          "name": "taken",
+          "plain_language": "Taken",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "why skipped"
+          ],
+          "dependencies": [
+            "taken==false"
+          ],
+          "name": "skip_reason",
+          "plain_language": "Skip reason",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "planned_break",
+            "around_substance",
+            "forgot",
+            "ran_out",
+            "side_effects",
+            "other"
+          ]
+        }
+      ],
+      "id": "medicine_dose",
+      "interval": false,
+      "manual_default": true,
+      "min_fields": 0,
+      "plain_name": "Medicine taken",
+      "requires_local_confirmation": true,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "dry"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "dryness",
+          "plain_language": "Dryness",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "stiff"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "stiffness",
+          "plain_language": "Stiffness",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "heavy"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "heaviness",
+          "plain_language": "Heaviness",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "cold",
+            "warm",
+            "hot"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": -3,
+          "name": "thermal",
+          "plain_language": "−3 chilled, +3 hot",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-3_to_3"
+        },
+        {
+          "aliases": [
+            "hunger"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "appetite",
+          "plain_language": "Appetite",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "thirsty"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "thirst",
+          "plain_language": "Thirst",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "bloated"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "bloating",
+          "plain_language": "Bloating",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "body_signs",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 1,
+      "plain_name": "Body signs",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "craving warm or cool"
+          ],
+          "dependencies": [],
+          "max": 2,
+          "min": -2,
+          "name": "warm_cool",
+          "plain_language": "negative = warm, positive = cool",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "aliases": [
+            "craving heavy or light"
+          ],
+          "dependencies": [],
+          "max": 2,
+          "min": -2,
+          "name": "heavy_light",
+          "plain_language": "negative = heavy, positive = light",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "aliases": [
+            "craving oily or dry"
+          ],
+          "dependencies": [],
+          "max": 2,
+          "min": -2,
+          "name": "oily_dry",
+          "plain_language": "negative = oily, positive = dry",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "aliases": [
+            "craving rest or movement"
+          ],
+          "dependencies": [],
+          "max": 2,
+          "min": -2,
+          "name": "still_moving",
+          "plain_language": "negative = still, positive = moving",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        },
+        {
+          "aliases": [
+            "company or alone"
+          ],
+          "dependencies": [],
+          "max": 2,
+          "min": -2,
+          "name": "company_solitude",
+          "plain_language": "negative = company, positive = solitude",
+          "required": false,
+          "type": "int",
+          "unit": "scale_-2_to_2"
+        }
+      ],
+      "id": "cravings",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 1,
+      "plain_name": "Cravings",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "fear"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "fear",
+          "plain_language": "Fear",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "weak"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "weakness",
+          "plain_language": "Weakness",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "brooding"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "brooding",
+          "plain_language": "Brooding",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "dejected"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "dejection",
+          "plain_language": "Dejection",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "wired and tired"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "tired_but_wired",
+          "plain_language": "exhausted yet unable to settle",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "brain fog"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "fog",
+          "plain_language": "mental fog",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "sluggish morning"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "slow_start",
+          "plain_language": "slow to get going this morning",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "low_signs",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 1,
+      "plain_name": "Low signs",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "deep focus hours"
+          ],
+          "dependencies": [],
+          "max": 24,
+          "min": 0,
+          "name": "immersed_hours",
+          "plain_language": "Immersed hours",
+          "required": false,
+          "type": "number",
+          "unit": "hours"
+        },
+        {
+          "aliases": [
+            "rumination"
+          ],
+          "dependencies": [],
+          "name": "overthinking_no_output",
+          "plain_language": "Overthinking no output",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "cried"
+          ],
+          "dependencies": [],
+          "name": "crying_release",
+          "plain_language": "Crying release",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "racing mind"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "racing",
+          "plain_language": "How fast your mind is running. 0 is calm.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "what mind races at"
+          ],
+          "dependencies": [
+            "racing"
+          ],
+          "name": "racing_object",
+          "plain_language": "Is it running at something (wanting, comparing, irritated by someone) or at nothing in particular?",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "about_something",
+            "about_nothing",
+            "unsure"
+          ]
+        },
+        {
+          "aliases": [
+            "pursuit",
+            "restless wanting"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "wanting",
+          "plain_language": "Wanting more, comparing, restless pursuit.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "irritable",
+            "angry"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "irritation",
+          "plain_language": "Irritated or angry at something.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "stuck",
+            "unwilling"
+          ],
+          "dependencies": [],
+          "max": 3,
+          "min": 0,
+          "name": "inertia",
+          "plain_language": "Can't get going; dull or unwilling.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        }
+      ],
+      "id": "mind",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 1,
+      "plain_name": "Mind",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "laughing context"
+          ],
+          "dependencies": [],
+          "name": "context",
+          "plain_language": "Context",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "conversation",
+            "watching_reading",
+            "alone_thinking",
+            "other"
+          ]
+        }
+      ],
+      "id": "laughing",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Laughed in conversation",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "air source"
+          ],
+          "dependencies": [],
+          "name": "source",
+          "plain_language": "Source",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "window",
+            "walk",
+            "ride"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "max": 1440,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "fresh_air",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Fresh air",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "typical"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "cooling device"
+          ],
+          "dependencies": [],
+          "name": "device",
+          "plain_language": "Device",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "ac",
+            "fan"
+          ]
+        },
+        {
+          "aliases": [
+            "ac temperature"
+          ],
+          "dependencies": [
+            "device==ac"
+          ],
+          "max": 30,
+          "min": 16,
+          "name": "setting_c",
+          "plain_language": "Setting c",
+          "required": false,
+          "type": "int",
+          "unit": "celsius"
+        }
+      ],
+      "id": "ac_fan",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "AC or fan",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "holds"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "outdoor time"
+          ],
+          "dependencies": [],
+          "max": 1440,
+          "min": 0,
+          "name": "minutes_outdoors",
+          "plain_language": "Minutes outdoors",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        },
+        {
+          "aliases": [
+            "early light"
+          ],
+          "dependencies": [],
+          "name": "morning_light",
+          "plain_language": "Outdoor daylight within 2 h of waking",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "aliases": [
+            "indoor daylight"
+          ],
+          "dependencies": [],
+          "name": "room_daylight",
+          "plain_language": "Room daylight",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "none",
+            "dim",
+            "bright"
+          ]
+        }
+      ],
+      "id": "daylight",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Daylight",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "practice",
+            "habit"
+          ],
+          "dependencies": [],
+          "name": "measure_id",
+          "plain_language": "Measure id",
+          "required": true,
+          "type": "string",
+          "unit": "local_id"
+        },
+        {
+          "aliases": [
+            "done or skipped"
+          ],
+          "dependencies": [],
+          "name": "status",
+          "plain_language": "Status",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "done",
+            "not_done",
+            "skipped"
+          ]
+        },
+        {
+          "aliases": [
+            "amount"
+          ],
+          "dependencies": [],
+          "max": 10000,
+          "min": 0,
+          "name": "amount",
+          "plain_language": "Amount",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "aliases": [
+            "unit"
+          ],
+          "dependencies": [
+            "amount"
+          ],
+          "name": "unit",
+          "plain_language": "Unit",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        }
+      ],
+      "id": "measure_log",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Measure done or skipped",
+      "requires_local_confirmation": false,
+      "span_modes": [
+        "typical"
+      ]
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "ritu"
+          ],
+          "dependencies": [],
+          "name": "season",
+          "plain_language": "Season",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "shishira",
+            "vasanta",
+            "grishma",
+            "varsha",
+            "sharad",
+            "hemanta"
+          ]
+        }
+      ],
+      "id": "season_mark",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Season started",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "people"
+          ],
+          "dependencies": [],
+          "name": "with",
+          "plain_language": "With",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other",
+            "colleagues",
+            "strangers"
+          ]
+        },
+        {
+          "aliases": [
+            "duration"
+          ],
+          "dependencies": [],
+          "max": 1440,
+          "min": 0,
+          "name": "minutes",
+          "plain_language": "Minutes",
+          "required": false,
+          "type": "int",
+          "unit": "minutes"
+        }
+      ],
+      "id": "company",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Company",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "linked exposure"
+          ],
+          "dependencies": [],
+          "name": "exposure",
+          "plain_language": "Exposure",
+          "ref_kinds": [
+            "substance",
+            "measure_log",
+            "food",
+            "exercise",
+            "medicine_dose"
+          ],
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "aliases": [
+            "mental effect"
+          ],
+          "dependencies": [
+            "at_least_one_of:mind,body"
+          ],
+          "max": 3,
+          "min": 0,
+          "name": "mind",
+          "plain_language": "Mood lift, clarity, altered thinking. 0 is not at all.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "body effect"
+          ],
+          "dependencies": [
+            "at_least_one_of:mind,body"
+          ],
+          "max": 3,
+          "min": 0,
+          "name": "body",
+          "plain_language": "Body and coordination. 0 is not at all.",
+          "required": false,
+          "type": "int",
+          "unit": "scale_0_to_3"
+        },
+        {
+          "aliases": [
+            "fading"
+          ],
+          "dependencies": [],
+          "name": "wearing_off",
+          "plain_language": "Wearing off",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "effect_check",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 2,
+      "plain_name": "How strongly now",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "desa",
+            "land type"
+          ],
+          "dependencies": [],
+          "name": "land",
+          "plain_language": "Land",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "dry",
+            "marshy",
+            "mixed"
+          ]
+        },
+        {
+          "aliases": [
+            "staying with"
+          ],
+          "dependencies": [],
+          "name": "company",
+          "plain_language": "Company",
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other"
+          ]
+        }
+      ],
+      "id": "stay",
+      "interval": true,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "Away (land type)",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "prediction"
+          ],
+          "dependencies": [],
+          "name": "target",
+          "plain_language": "What you expect.",
+          "required": true,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "phase_turn_down",
+            "phase_turn_up",
+            "other_sign"
+          ]
+        },
+        {
+          "aliases": [
+            "how sure"
+          ],
+          "dependencies": [],
+          "max": 100,
+          "min": 0,
+          "name": "confidence",
+          "plain_language": "How sure you are that it happens by the check date.",
+          "required": true,
+          "type": "int",
+          "unit": "percent"
+        },
+        {
+          "aliases": [
+            "due date"
+          ],
+          "dependencies": [],
+          "max_days_after": 60,
+          "min_days_after": 1,
+          "name": "check_by",
+          "plain_language": "Check by",
+          "required": true,
+          "type": "date",
+          "unit": "date"
+        },
+        {
+          "aliases": [
+            "reasoning"
+          ],
+          "dependencies": [],
+          "name": "text",
+          "plain_language": "Text",
+          "required": false,
+          "type": "string",
+          "unit": "free_text"
+        }
+      ],
+      "id": "hunch",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "A hunch",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    },
+    {
+      "fields": [
+        {
+          "aliases": [
+            "linked hunch"
+          ],
+          "dependencies": [],
+          "name": "hunch",
+          "plain_language": "Hunch",
+          "ref_kinds": [
+            "hunch"
+          ],
+          "required": true,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "aliases": [
+            "outcome"
+          ],
+          "dependencies": [],
+          "name": "happened",
+          "plain_language": "Happened",
+          "required": true,
+          "type": "bool",
+          "unit": "bool"
+        }
+      ],
+      "id": "hunch_outcome",
+      "interval": false,
+      "manual_default": false,
+      "min_fields": 0,
+      "plain_name": "How a hunch turned out",
+      "requires_local_confirmation": false,
+      "span_modes": []
+    }
+  ],
+  "map_version": 1,
+  "mode": "proposal_only",
+  "schema_version": 1
+}

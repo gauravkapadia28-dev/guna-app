@@ -389,3 +389,33 @@ def validate_extraction(
         unassigned_fragments=fragments,
         sensitive_hints=detect_sensitive_hints(source_text),
     )
+
+
+def serialize_extraction(extraction: ValidatedExtraction) -> dict[str, Any]:
+    """Plain JSON shape of a validated extraction for the local review screen."""
+    return {
+        "schema_version": extraction.schema_version,
+        "sensitive_hints": list(extraction.sensitive_hints),
+        "proposals": [
+            {
+                "temp_id": p.temp_id,
+                "kind": p.kind,
+                "payload": p.payload,
+                "spans": [{"start": s.start, "end": s.end, "text": s.text} for s in p.spans],
+                "time_phrase": p.time_phrase,
+                "resolved_time": p.resolved_time,
+                "uncertain_fields": list(p.uncertain_fields),
+                "missing_fields": list(p.missing_fields),
+                "event_status": p.event_status,
+                "committable": p.committable,
+                "requires_local_confirmation": p.requires_local_confirmation,
+                "ready_to_commit": p.ready_to_commit,
+                "unresolved_refs": list(p.unresolved_refs),
+            }
+            for p in extraction.proposals
+        ],
+        "unassigned_fragments": [
+            {"start": s.start, "end": s.end, "text": s.text}
+            for s in extraction.unassigned_fragments
+        ],
+    }

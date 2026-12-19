@@ -50,6 +50,7 @@ fun MoreScreen(open: (Screen) -> Unit, backupError: String? = null) {
                 "Suggestions" to Screen.Suggestions,
                 "Similar meals & spice" to Screen.FoodVariations(),
                 "Guide" to Screen.Guide(),
+                "AI intake (off by default)" to Screen.Intake,
             ),
             open,
         )
