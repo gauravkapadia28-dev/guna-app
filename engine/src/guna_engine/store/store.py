@@ -86,6 +86,8 @@ class Entry:
     source_origin: str | None = None
     #: True only for an unconfirmed draft allowed to lack required fields (G-MIG-1).
     draft_incomplete: bool = False
+    #: Why a retracted version was retracted ('user' or 'external'); None on legacy/live rows.
+    retract_reason: str | None = None
 
 
 def _range(
@@ -245,7 +247,7 @@ def _check_tz(tz: str) -> str:
 _COLUMNS = (
     "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
     "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
-    "source_modified_at, source_origin, draft_incomplete"
+    "source_modified_at, source_origin, draft_incomplete, retract_reason"
 )
 
 
@@ -269,6 +271,7 @@ def _entry(row: sqlite3.Row | tuple[Any, ...]) -> Entry:
         source_modified_at=None if row[15] is None else _parse(row[15]),
         source_origin=row[16],
         draft_incomplete=bool(row[17]),
+        retract_reason=row[18],
     )
 
 
@@ -544,7 +547,8 @@ class Store(AnalysisWrites, StoreView):
 
     def _append(self, entry: Entry) -> Entry:
         self._conn.execute(
-            f"INSERT INTO entry_versions ({_COLUMNS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            f"INSERT INTO entry_versions ({_COLUMNS})"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 entry.entry_id,
                 entry.version,
@@ -564,6 +568,7 @@ class Store(AnalysisWrites, StoreView):
                 None if entry.source_modified_at is None else _fmt(entry.source_modified_at),
                 entry.source_origin,
                 int(entry.draft_incomplete),
+                entry.retract_reason,
             ),
         )
         return entry
@@ -690,18 +695,9 @@ class Store(AnalysisWrites, StoreView):
         )
         return self._append(new)
 
-    def retract(self, entry_id: str, expected_version: int | None = None) -> Entry:
-        """Write a retraction version. The earlier versions stay in the history.
-
-        When ``expected_version`` is given, the check and write run atomically inside one
-        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction), refusing stale
-        undo/retract attempts with ``ConflictError`` (B2-1).
-        """
-        if expected_version is not None and (
-            isinstance(expected_version, bool) or not isinstance(expected_version, int)
-        ):
-            raise ValueError("expected_version must be an integer")
-
+    def _retract_with_reason(
+        self, entry_id: str, reason: str, expected_version: int | None = None
+    ) -> Entry:
         def _do() -> Entry:
             prev = self._live(entry_id)
             if expected_version is not None and prev.version != expected_version:
@@ -716,6 +712,7 @@ class Store(AnalysisWrites, StoreView):
                     retracted=True,
                     logged_at=self._now(),
                     source_modified_at=None,
+                    retract_reason=reason,
                 )
             )
 
@@ -723,6 +720,19 @@ class Store(AnalysisWrites, StoreView):
             return _do()
         with self.transaction():
             return _do()
+
+    def retract(self, entry_id: str, expected_version: int | None = None) -> Entry:
+        """Write a user retraction version. The earlier versions stay in the history.
+
+        When ``expected_version`` is given, the check and write run atomically inside one
+        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction), refusing stale
+        undo/retract attempts with ``ConflictError`` (B2-1).
+        """
+        if expected_version is not None and (
+            isinstance(expected_version, bool) or not isinstance(expected_version, int)
+        ):
+            raise ValueError("expected_version must be an integer")
+        return self._retract_with_reason(entry_id, "user", expected_version=expected_version)
 
     def confirm_draft(self, entry_id: str, payload: dict[str, Any] | None = None) -> Entry:
         """Write a confirmed version of an unconfirmed draft (G-MIG-1).
@@ -807,16 +817,47 @@ class Store(AnalysisWrites, StoreView):
             raise ValueError("external_ref is required")
         _fmt(modified_at)
         start, end = _range(occurred, "exact", measured=True)
+        mod_utc = modified_at.astimezone(UTC)
         row = self._conn.execute(
             f"SELECT {_COLUMNS} FROM entry_versions WHERE external_ref = ?"
             " ORDER BY row_id DESC LIMIT 1",
             (external_ref,),
         ).fetchone()
         prev = None if row is None else _entry(row)
-        if prev is not None and (
-            prev.retracted
-            or prev.source_modified_at is None
-            or modified_at <= prev.source_modified_at
+        if prev is not None and prev.retracted:
+            # Only system reconciliation retractions ('external') may reappear; user removals
+            # ('user') and legacy rows (NULL) stay retracted. Confirmed/edited entries stay put.
+            if prev.retract_reason != "external" or prev.kind != kind or prev.source != source:
+                return "unchanged", prev
+            prior_live_row = self._conn.execute(
+                f"SELECT {_COLUMNS} FROM entry_versions"
+                " WHERE entry_id = ? AND retracted = 0"
+                " ORDER BY version DESC LIMIT 1",
+                (prev.entry_id,),
+            ).fetchone()
+            prior_live = None if prior_live_row is None else _entry(prior_live_row)
+            if (
+                prior_live is None
+                or prior_live.source_modified_at is None
+                or (prior_live.source == "draft" and prior_live.confirmed)
+            ):
+                return "unchanged", prev
+            same_record = (
+                prior_live.payload,
+                prior_live.occurred_start,
+                prior_live.occurred_end,
+                prior_live.tz,
+                prior_live.source_origin,
+            ) == (payload, start, end, tz, origin)
+            # Accept newer source revisions or an unchanged exact record reappearing (e.g.
+            # priority reversal A -> B -> A with the same upstream lastModifiedTime).
+            if mod_utc < prior_live.source_modified_at or (
+                mod_utc == prior_live.source_modified_at and not same_record
+            ):
+                return "unchanged", prev
+        elif prev is not None and (
+            prev.source_modified_at is None
+            or mod_utc <= prev.source_modified_at
             or (prev.payload, prev.occurred_start, prev.occurred_end, prev.tz, prev.source_origin)
             == (payload, start, end, tz, origin)
         ):
@@ -839,9 +880,10 @@ class Store(AnalysisWrites, StoreView):
             confirmed=source == "passive",
             backfilled=False,
             external_ref=external_ref,
-            source_modified_at=modified_at.astimezone(UTC),
+            source_modified_at=mod_utc,
             source_origin=origin,
             draft_incomplete=incomplete,
+            retract_reason=None,
         )
         return ("added" if prev is None else "updated"), self._append(entry)
 
@@ -850,24 +892,39 @@ class Store(AnalysisWrites, StoreView):
 
         Covers the ref itself and its parts (``<ref>:<part>``, for a record split into
         time buckets), except those in ``keep``. A draft he has confirmed is his entry
-        and stays.
+        and stays. Versions written here carry ``retract_reason='external'`` so a later
+        legitimate reappearance or priority reversal can restore them without reviving
+        user dismissals.
         """
         if not external_ref:
             raise ValueError("external_ref is required")
-        rows = self._conn.execute(
-            f"SELECT {_COLUMNS} FROM entry_versions v WHERE"
-            " (external_ref = ? OR (external_ref >= ? AND external_ref < ?))"
-            " AND version = (SELECT MAX(version) FROM entry_versions"
-            " WHERE entry_id = v.entry_id) AND retracted = 0",
-            (external_ref, external_ref + ":", external_ref + ";"),
-        ).fetchall()
-        count = 0
-        for entry in map(_entry, rows):
-            if entry.external_ref in keep or (entry.source == "draft" and entry.confirmed):
-                continue
-            self.retract(entry.entry_id)
-            count += 1
-        return count
+
+        def _do() -> int:
+            rows = self._conn.execute(
+                f"SELECT {_COLUMNS} FROM entry_versions v WHERE"
+                " (external_ref = ? OR (external_ref >= ? AND external_ref < ?))"
+                " AND version = (SELECT MAX(version) FROM entry_versions"
+                " WHERE entry_id = v.entry_id) AND retracted = 0",
+                (external_ref, external_ref + ":", external_ref + ";"),
+            ).fetchall()
+            count = 0
+            for entry in map(_entry, rows):
+                if (
+                    entry.external_ref in keep
+                    or (entry.source == "draft" and entry.confirmed)
+                    or entry.source_modified_at is None
+                ):
+                    continue
+                self._retract_with_reason(
+                    entry.entry_id, "external", expected_version=entry.version
+                )
+                count += 1
+            return count
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
 
     def draft_duplicates(self) -> dict[str, list[Entry]]:
         """For each draft, the live confirmed entries of its kind that overlap it."""

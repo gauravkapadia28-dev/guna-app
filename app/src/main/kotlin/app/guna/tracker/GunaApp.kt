@@ -19,7 +19,6 @@ import app.guna.tracker.engine.startEngine
 import app.guna.tracker.health.HealthCollector
 import app.guna.tracker.health.HealthConnectSource
 import app.guna.tracker.health.PreferenceProvenanceStore
-import app.guna.tracker.health.PreferenceTokenStore
 import app.guna.tracker.health.Signal
 import app.guna.tracker.health.SignalStatus
 import app.guna.tracker.intake.IntakeSettings
@@ -56,15 +55,17 @@ open class GunaApp : Application() {
     /** Use only after [startup] has given [StartupState.Ready]. */
     open val engine: Engine by lazy { EngineClient(newEngineDispatcher(), ::callBridge) }
 
+    private val healthSyncStore: PreferenceProvenanceStore by lazy { PreferenceProvenanceStore(this) }
+
     private val healthCollector: HealthCollector by lazy {
         HealthCollector(
             source = HealthConnectSource(this),
             engine = engine,
-            tokens = PreferenceTokenStore(this),
+            tokens = healthSyncStore,
             syncEnabled = { displayPreferences.hcSyncEnabled.value },
             sourcePriority = { displayPreferences.hcSourcePriority.value },
             onOriginsDiscovered = { displayPreferences.addHcDiscoveredOrigins(it) },
-            provenance = PreferenceProvenanceStore(this),
+            provenance = healthSyncStore,
         )
     }
 
@@ -186,9 +187,7 @@ open class GunaApp : Application() {
     // and cursors so everything reconciles cleanly. Records already stored are recognised by
     // their external_ref.
     private fun rereadSources() {
-        val tokens = PreferenceTokenStore(this)
-        Signal.entries.forEach { tokens.set(it, null) }
-        PreferenceProvenanceStore(this).clearAll()
+        healthSyncStore.clearAll()
         PreferenceWatermark(this).rewind()
     }
 

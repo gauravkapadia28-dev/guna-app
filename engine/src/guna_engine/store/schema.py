@@ -432,12 +432,20 @@ BEGIN SELECT RAISE(ABORT, 'entry_versions is append-only'); END;
 """
 )
 
+# Distinguish collector reconciliation retractions from user removals/dismissals (de06204 #1).
+# Existing retracted rows remain NULL, which record_passive treats conservatively as user
+# intent (never resurrected). Only retract_external writes 'external'; retract writes 'user'.
+_V13 = """
+ALTER TABLE entry_versions ADD COLUMN retract_reason TEXT
+    CHECK (retract_reason IS NULL OR retract_reason IN ('user', 'external'));
+"""
+
 #: Tables holding device-local operational state, excluded from exports and backup copies.
 LOCAL_ONLY_TABLES: frozenset[str] = frozenset({"intake_actions", "local_state"})
 #: Legacy profile_items section that held intake idempotency receipts before schema v12.
 LEGACY_RECEIPT_SECTION = "intake_actions"
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11, _V12)
+MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11, _V12, _V13)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

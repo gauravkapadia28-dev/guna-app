@@ -246,10 +246,10 @@ def _seed_v11_edge_cases(path: Path) -> None:
 def test_v11_to_v12_repairs_multi_revision_and_time_only_hc_drafts(tmp_path: Path) -> None:
     path = tmp_path / "v11.db"
     _seed_v11_edge_cases(path)
-    assert SCHEMA_VERSION == 12
+    assert SCHEMA_VERSION == 13
 
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
-        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 12
+        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 13
         # Row count and original payloads are untouched.
         assert store.connection.execute("SELECT COUNT(*) FROM entry_versions").fetchone()[0] == 15
 
@@ -330,7 +330,7 @@ def test_v10_to_v12_converges_identically_and_edit_clears_incomplete_only_when_a
         conn.close()
 
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
-        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 12
+        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 13
         draft = store.history("legacy-multi")[-1]
         assert draft.draft_incomplete is True
         # Round-tripping placeholder 'moderate' while changing type keeps it incomplete!

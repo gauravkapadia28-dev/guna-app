@@ -376,7 +376,12 @@ def _record_passive(args: Args) -> Any:
         origin=origin,
         incomplete=incomplete,
     )
-    return {"status": status, "entry_id": entry.entry_id, "version": entry.version}
+    return {
+        "status": status,
+        "entry_id": entry.entry_id,
+        "version": entry.version,
+        "retracted": entry.retracted,
+    }
 
 
 @op("store.retract_external")

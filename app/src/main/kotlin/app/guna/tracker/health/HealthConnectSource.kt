@@ -153,7 +153,14 @@ class HealthConnectSource(private val context: Context) : HealthSource {
         return Signal.entries.filter { readPermission(it) in granted && supported(it) }.toSet()
     }
 
-    /** Daily step totals from Health Connect aggregates for one origin (never summed with raw). */
+    override fun supportsStepAggregates(): Boolean = true
+
+    /**
+     * Daily step totals from Health Connect aggregates for one origin (never summed with raw).
+     * Propagates cancellation, permission, and transient read failures so callers never retract
+     * existing days on an aggregate error. Days with no COUNT_TOTAL key stay absent (empty),
+     * while an explicit 0L is preserved as a real zero.
+     */
     override suspend fun dailyStepTotals(
         origin: String?,
         from: Instant,
@@ -169,18 +176,15 @@ class HealthConnectSource(private val context: Context) : HealthSource {
             val start = maxOf(day.atStartOfDay(zone).toInstant(), from)
             val end = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), to)
             if (end.isAfter(start)) {
-                runCatching {
-                    client.aggregate(
-                        AggregateRequest(
-                            setOf(StepsRecord.COUNT_TOTAL),
-                            TimeRangeFilter.between(start, end),
-                            origins,
-                        ),
-                    )
-                }.getOrNull()?.let { result ->
-                    if (result.contains(StepsRecord.COUNT_TOTAL)) {
-                        result[StepsRecord.COUNT_TOTAL]?.let { totals[day] = it }
-                    }
+                val result = client.aggregate(
+                    AggregateRequest(
+                        setOf(StepsRecord.COUNT_TOTAL),
+                        TimeRangeFilter.between(start, end),
+                        origins,
+                    ),
+                )
+                if (result.contains(StepsRecord.COUNT_TOTAL)) {
+                    result[StepsRecord.COUNT_TOTAL]?.let { totals[day] = it }
                 }
             }
             day = day.plusDays(1)

@@ -10,8 +10,10 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -38,7 +40,9 @@ interface HealthSource {
     suspend fun changesToken(signal: Signal): String
     suspend fun read(signal: Signal, from: Instant, to: Instant): List<HcRecord>
     suspend fun changes(signal: Signal, token: String): ChangesPage
-    /** Daily step totals from source aggregates for one origin; empty when unavailable. */
+    /** True when this source exposes authoritative daily step aggregates (de06204 #1). */
+    fun supportsStepAggregates(): Boolean = false
+    /** Daily step totals from source aggregates for one origin; empty when absent. Throws on error. */
     suspend fun dailyStepTotals(
         origin: String?,
         from: Instant,
@@ -80,6 +84,23 @@ interface ProvenanceStore {
     fun replaceSignal(signal: Signal, records: List<RecordProvenance>) {
         this.records(signal).forEach { remove(signal, it.id) }
         records.forEach { put(it) }
+    }
+
+    /**
+     * Atomically commits token, dirty range, optional sync time and optional provenance rows
+     * for [signal] in a single durable write where supported (de06204 #1).
+     */
+    fun commitCheckpoint(
+        signal: Signal,
+        token: String?,
+        dirtyRange: Pair<Instant, Instant>?,
+        lastSyncedAt: Instant? = null,
+        updateLastSyncedAt: Boolean = false,
+        records: List<RecordProvenance>? = null,
+    ) {
+        if (records != null) replaceSignal(signal, records)
+        setDirtyRange(signal, dirtyRange)
+        if (updateLastSyncedAt) setLastSyncedAt(signal, lastSyncedAt)
     }
 
     fun clearAll() {
@@ -242,6 +263,7 @@ class HealthCollector(
         if (activeDbId != null && activeDbId != provenance.boundDatabaseId()) {
             provenance.clearAll()
             Signal.entries.forEach { tokens.set(it, null) }
+            rebuildProvenanceFromStore()
             provenance.setBoundDatabaseId(activeDbId)
         }
         val granted = attempt { source.granted() }
@@ -250,17 +272,15 @@ class HealthCollector(
         val priority = sourcePriority()
         if (priority != provenance.lastPriority()) {
             provenance.setLastPriority(priority)
-            Signal.entries.forEach { tokens.set(it, null) }
+            Signal.entries.forEach { saveCheckpoint(it, token = null, dirty = provenance.dirtyRange(it)) }
         }
         Signal.entries.associateWith { signal ->
             if (signal !in granted) {
                 // A later grant starts with a full read again.
-                tokens.set(signal, null)
-                provenance.setDirtyRange(signal, null)
+                saveCheckpoint(signal, token = null, dirty = null)
                 SignalStatus.NO_PERMISSION
             } else if (!source.supported(signal)) {
-                tokens.set(signal, null)
-                provenance.setDirtyRange(signal, null)
+                saveCheckpoint(signal, token = null, dirty = null)
                 SignalStatus.NO_SENSOR
             } else {
                 try {
@@ -274,6 +294,76 @@ class HealthCollector(
                 } catch (e: Exception) {
                     SignalStatus.ERROR
                 }
+            }
+        }
+    }
+
+    /**
+     * Writes token, dirty range, optional lastSyncedAt and optional provenance atomically in a
+     * single commit when `provenance` owns the token store; mirrors to `tokens` for fakes.
+     */
+    private fun saveCheckpoint(
+        signal: Signal,
+        token: String?,
+        dirty: Pair<Instant, Instant>?,
+        lastSyncedAt: Instant? = null,
+        updateLastSyncedAt: Boolean = false,
+        records: List<RecordProvenance>? = null,
+    ) {
+        provenance.commitCheckpoint(signal, token, dirty, lastSyncedAt, updateLastSyncedAt, records)
+        if (tokens !== provenance) {
+            tokens.set(signal, token)
+        }
+    }
+
+    /**
+     * Rebuilds source-owned passive provenance from actual live rows in the store after a DB
+     * restore or empty cache, so obsolete raw rows (e.g. `hc:steps:r1` next to `hc:steps:day:*`)
+     * are tracked and reconciled instead of double-counted (de06204 #1).
+     */
+    private suspend fun rebuildProvenanceFromStore() {
+        for (signal in Signal.entries) {
+            if (signal.draft) continue
+            val args = buildJsonObject { put("kind", signal.kind) }
+            val answer = engine.call("store.current", args)
+            if (answer is EngineResult.Err) {
+                if (answer.code == "unknown_op") continue
+                error("Could not rebuild provenance for ${signal.kind}: ${answer.message}")
+            }
+            val ok = answer as EngineResult.Ok
+            val entries = (ok.result as? JsonObject)?.get("entries") as? JsonArray ?: continue
+            val prefix = "hc:${signal.kind}:"
+            val bucketed = signal == Signal.HEART_RATE || signal == Signal.SKIN_TEMP
+            val grouped = linkedMapOf<String, RecordProvenance>()
+            for (el in entries) {
+                val obj = el as? JsonObject ?: continue
+                val sourceName = (obj["source"] as? JsonPrimitive)?.content
+                if (sourceName != "passive") continue
+                val ref = (obj["external_ref"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+                    ?: continue
+                if (!ref.startsWith(prefix)) continue
+                val rawId = ref.removePrefix(prefix)
+                val id = if (bucketed && ':' in rawId) rawId.substringBeforeLast(':') else rawId
+                if (id.isEmpty()) continue
+                val occurred = obj["occurred"] as? JsonObject ?: continue
+                val start = (occurred["start"] as? JsonPrimitive)?.content
+                    ?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: continue
+                val end = (occurred["end"] as? JsonPrimitive)?.content
+                    ?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: continue
+                val origin = (obj["source_origin"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+                val existing = grouped[id]
+                grouped[id] = if (existing == null) {
+                    RecordProvenance(id, signal, origin, start, end)
+                } else {
+                    existing.copy(
+                        origin = existing.origin ?: origin,
+                        start = minOf(existing.start, start),
+                        end = maxOf(existing.end, end),
+                    )
+                }
+            }
+            if (grouped.isNotEmpty()) {
+                provenance.replaceSignal(signal, grouped.values.toList())
             }
         }
     }
@@ -347,36 +437,53 @@ class HealthCollector(
             }
             if (!page.hasMore) {
                 if (touchedFrom != null && touchedTo != null && !signal.draft) {
-                    if (signal == Signal.STEPS) {
-                        // Steps totals come from daily aggregates; recompute the loaded window.
-                        reconcile(signal, minOf(touchedFrom!!, now.minus(FIRST_READ)), maxOf(touchedTo!!, now), now)
+                    val recFrom = if (signal == Signal.STEPS) {
+                        minOf(touchedFrom!!, now.minus(FIRST_READ))
                     } else {
-                        reconcile(signal, touchedFrom!!, touchedTo!!, now)
+                        touchedFrom!!
                     }
-                    provenance.setDirtyRange(signal, null)
+                    val recTo = if (signal == Signal.STEPS) {
+                        maxOf(touchedTo!!, now)
+                    } else {
+                        touchedTo!!
+                    }
+                    reconcile(signal, recFrom, recTo, now)
                 }
-                tokens.set(signal, page.nextToken)
-                provenance.setLastSyncedAt(signal, now)
+                saveCheckpoint(
+                    signal,
+                    token = page.nextToken,
+                    dirty = null,
+                    lastSyncedAt = now,
+                    updateLastSyncedAt = true,
+                )
                 return
             }
-            tokens.set(signal, page.nextToken)
+            // Commit dirty range and next page token atomically in a single durable write so
+            // process death cannot advance the token while losing the dirty interval (de06204 #1).
+            saveCheckpoint(signal, token = page.nextToken, dirty = dirty)
             token = page.nextToken
         }
         // First run, or the token expired. The new token is taken before reading, so nothing slips between.
         val next = source.changesToken(signal)
         val from = now.minus(FIRST_READ)
-        val read = source.read(signal, from, now)
+        // Always read the exact interval passed to writeReconciled so nothing outside the
+        // successfully read range is ever retracted (de06204 #1).
+        val readFrom = touchedFrom?.let { minOf(it, from) } ?: from
+        val readTo = touchedTo?.let { maxOf(it, now) } ?: now
+        val read = source.read(signal, readFrom, readTo)
         discover(read)
         if (signal.draft) {
             read.forEach { upsertDraft(signal, it) }
         } else {
-            val fullFrom = touchedFrom?.let { minOf(it, from) } ?: from
-            val fullTo = touchedTo?.let { maxOf(it, now) } ?: now
-            writeReconciled(signal, read, fullFrom, fullTo, now)
-            provenance.setDirtyRange(signal, null)
+            writeReconciled(signal, read, readFrom, readTo, now)
         }
-        tokens.set(signal, next)
-        provenance.setLastSyncedAt(signal, now)
+        saveCheckpoint(
+            signal,
+            token = next,
+            dirty = null,
+            lastSyncedAt = now,
+            updateLastSyncedAt = true,
+        )
     }
 
     private fun discover(records: List<HcRecord>) {
@@ -391,37 +498,64 @@ class HealthCollector(
     }
 
     private fun overlaps(record: RecordProvenance, from: Instant, to: Instant): Boolean =
-        !record.end.isBefore(from) && !record.start.isAfter(to)
+        if (!record.end.isAfter(record.start)) {
+            !record.start.isBefore(from) && !record.start.isAfter(to)
+        } else {
+            record.start.isBefore(to) && record.end.isAfter(from)
+        }
 
-    /** Writes the reconciled chosen records, retracting previously written ones no longer chosen. */
+    /** Returns true when the bridge result represents an actual live (non-retracted) entry. */
+    private fun isLiveWrite(answer: EngineResult.Ok): Boolean {
+        val retracted = ((answer.result as? JsonObject)?.get("retracted") as? JsonPrimitive)
+            ?.booleanOrNull
+        return retracted != true
+    }
+
+    /**
+     * Writes reconciled chosen records first, updates provenance strictly for live writes, and
+     * only afterwards retracts unused buckets and unchosen old records overlapping [from, to].
+     */
     private suspend fun writeChosen(
         signal: Signal,
         chosen: List<Pair<HcRecord, PassiveWrite>>,
         from: Instant,
         to: Instant,
     ) {
-        val chosenIds = chosen.map { it.first.id }.toSet()
         val knownIds = provenance.records(signal).map { it.id }.toSet()
-        for (old in provenance.records(signal)) {
-            if (old.id !in chosenIds && overlaps(old, from, to)) {
-                retract(externalRef(signal, old.id), emptyList())
-                provenance.remove(signal, old.id)
-            }
-        }
         val byId = linkedMapOf<String, Pair<HcRecord, MutableList<PassiveWrite>>>()
         for ((record, write) in chosen) {
             byId.getOrPut(record.id) { record to mutableListOf() }.second.add(write)
         }
+        val liveIds = mutableSetOf<String>()
         for ((id, pair) in byId) {
             val (record, writes) = pair
-            // A changed record may no longer cover a bucket it used to.
-            if (id in knownIds) retract(externalRef(signal, id), writes.map { it.externalRef })
+            val liveRefs = mutableListOf<String>()
             for (write in writes) {
                 val answer = engine.call("store.record_passive", write.args)
-                if (answer is EngineResult.Err && answer.code !in BAD_RECORD) error(answer.message)
+                if (answer is EngineResult.Err) {
+                    if (answer.code !in BAD_RECORD) error(answer.message)
+                    continue
+                }
+                if (isLiveWrite(answer as EngineResult.Ok)) {
+                    liveRefs += write.externalRef
+                }
             }
-            val (start, end) = record.span()
-            provenance.put(RecordProvenance(id, signal, record.origin, start, end))
+            // A changed record may no longer cover a bucket it used to.
+            if (id in knownIds) retract(externalRef(signal, id), liveRefs)
+            if (liveRefs.isNotEmpty()) {
+                val (start, end) = record.span()
+                provenance.put(RecordProvenance(id, signal, record.origin, start, end))
+                liveIds += id
+            } else {
+                provenance.remove(signal, id)
+            }
+        }
+        val chosenIds = byId.keys
+        for (old in provenance.records(signal)) {
+            if (old.id !in chosenIds && old.id !in liveIds && overlaps(old, from, to)) {
+                retract(externalRef(signal, old.id), emptyList())
+                provenance.remove(signal, old.id)
+            }
         }
     }
 
@@ -437,8 +571,14 @@ class HealthCollector(
     }
 
     /**
-     * Daily steps come from Health Connect aggregates for one authoritative origin, never
-     * summed with raw records. Days with no record stay absent (unknown, not zero).
+     * Daily steps come from Health Connect aggregates, picking ONE authoritative available
+     * origin **per day** (honouring priority on overlap; Monday A, Tuesday B, Wednesday both
+     * picks Mon=A, Tue=B, Wed=A). All day totals are staged before anything is retracted so a
+     * partial failure leaves existing data and the dirty cursor intact. Days with no record stay
+     * absent (unknown, not zero); real 0L totals are preserved.
+     *
+     * Returns true when aggregate handling is authoritative (never falls back to raw rows on
+     * aggregate error or when existing aggregate rows are present).
      */
     private suspend fun writeStepAggregates(
         signal: Signal,
@@ -448,70 +588,114 @@ class HealthCollector(
         now: Instant,
     ): Boolean {
         val zone = zone()
-        val origins = records.mapNotNull { it.origin }.toSet()
-        val origin = sourcePriority().firstOrNull { it in origins } ?: origins.minOrNull()
-        val totals = if (origin == null) {
-            emptyMap()
-        } else {
-            runCatching { source.dailyStepTotals(origin, from, to, zone) }
-                .getOrDefault(emptyMap())
-        }
-        if (totals.isEmpty()) return false
-        val activeDays = records
-            .filter { it.origin == origin }
-            .flatMap { record ->
-                val (recStart, recEnd) = record.span()
-                val firstDay = recStart.atZone(zone).toLocalDate()
-                val effectiveEnd = if (recEnd.isAfter(recStart)) recEnd.minusNanos(1) else recStart
-                val lastDay = effectiveEnd.atZone(zone).toLocalDate()
-                generateSequence(firstDay) { day -> if (day.isBefore(lastDay)) day.plusDays(1) else null }.toList()
+        val hasExistingAggregate = provenance.records(signal).any { it.id.startsWith("day:") }
+        if (!source.supportsStepAggregates()) {
+            if (hasExistingAggregate) {
+                error("Daily step aggregates unavailable; keeping existing aggregate rows")
             }
-            .toSet()
-        val chosen = totals.filterKeys { it in activeDays }
-        val chosenIds = chosen.keys.map { "day:$it" }.toSet()
-        for (old in provenance.records(signal)) {
-            if (old.id !in chosenIds && overlaps(old, from, to)) {
-                retract(externalRef(signal, old.id), emptyList())
-                provenance.remove(signal, old.id)
+            return false
+        }
+
+        val priority = sourcePriority()
+        val originsByDay = sortedMapOf<LocalDate, MutableSet<String>>()
+        for (record in records) {
+            val origin = record.origin ?: continue
+            val (recStart, recEnd) = record.span()
+            val clippedStart = maxOf(recStart, from)
+            val clippedEnd = minOf(recEnd, to)
+            if (clippedEnd.isBefore(clippedStart)) continue
+            val lastInstant = if (clippedEnd.isAfter(clippedStart)) clippedEnd.minusNanos(1) else clippedStart
+            var day = clippedStart.atZone(zone).toLocalDate()
+            val lastDay = lastInstant.atZone(zone).toLocalDate()
+            while (!day.isAfter(lastDay)) {
+                originsByDay.getOrPut(day) { mutableSetOf() }.add(origin)
+                day = day.plusDays(1)
             }
         }
-        for ((day, total) in chosen) {
-            val id = "day:$day"
-            val ref = externalRef(signal, id)
+
+        // Stage every day's aggregate before writing or retracting anything (de06204 #1).
+        data class StagedDay(
+            val day: LocalDate,
+            val origin: String,
+            val start: Instant,
+            val end: Instant,
+            val total: Long,
+        )
+        val staged = mutableListOf<StagedDay>()
+        for ((day, dayOrigins) in originsByDay) {
+            val chosenOrigin = priority.firstOrNull { it in dayOrigins } ?: dayOrigins.minOrNull()
+                ?: continue
             val start = maxOf(day.atStartOfDay(zone).toInstant(), from)
             val end = minOf(day.plusDays(1).atStartOfDay(zone).toInstant(), to)
             if (!end.isAfter(start)) continue
+            // Errors and CancellationException propagate deliberately; never swallow.
+            val dayTotals = source.dailyStepTotals(chosenOrigin, start, end, zone)
+            val total = dayTotals[day] ?: continue
+            staged += StagedDay(day, chosenOrigin, start, end, total)
+        }
+
+        val liveIds = mutableSetOf<String>()
+        val stagedIds = staged.map { "day:${it.day}" }.toSet()
+        for (item in staged) {
+            val id = "day:${item.day}"
+            val ref = externalRef(signal, id)
             val args = buildJsonObject {
                 put("kind", signal.kind)
-                put("payload", buildJsonObject { put("count", total) })
+                put("payload", buildJsonObject { put("count", item.total) })
                 put(
                     "occurred",
                     buildJsonObject {
-                        put("start", start.toString())
-                        put("end", end.toString())
+                        put("start", item.start.toString())
+                        put("end", item.end.toString())
                         put("tz", zone.id)
                     },
                 )
                 put("external_ref", ref)
                 put("modified_at", now.toString())
                 put("source", "passive")
-                put("origin", origin)
+                put("origin", item.origin)
             }
             val answer = engine.call("store.record_passive", args)
-            if (answer is EngineResult.Err && answer.code !in BAD_RECORD) error(answer.message)
-            provenance.put(RecordProvenance(id, signal, origin, start, end))
+            if (answer is EngineResult.Err) {
+                if (answer.code !in BAD_RECORD) error(answer.message)
+                continue
+            }
+            if (isLiveWrite(answer as EngineResult.Ok)) {
+                provenance.put(RecordProvenance(id, signal, item.origin, item.start, item.end))
+                liveIds += id
+            } else {
+                provenance.remove(signal, id)
+            }
+        }
+        // Retract unchosen or obsolete (including raw `hc:steps:<recordId>`) rows overlapping [from, to].
+        for (old in provenance.records(signal)) {
+            if (old.id !in stagedIds && old.id !in liveIds && overlaps(old, from, to)) {
+                retract(externalRef(signal, old.id), emptyList())
+                provenance.remove(signal, old.id)
+            }
         }
         return true
     }
 
     private suspend fun upsertDraft(signal: Signal, record: HcRecord) {
         val writes = passiveWrites(signal, record, zone())
+        var anyLive = false
         for (write in writes) {
             val answer = engine.call("store.record_passive", write.args)
-            if (answer is EngineResult.Err && answer.code !in BAD_RECORD) error(answer.message)
+            if (answer is EngineResult.Err) {
+                if (answer.code !in BAD_RECORD) error(answer.message)
+                continue
+            }
+            if (isLiveWrite(answer as EngineResult.Ok)) {
+                anyLive = true
+            }
         }
-        val (start, end) = record.span()
-        provenance.put(RecordProvenance(record.id, signal, record.origin, start, end))
+        if (anyLive) {
+            val (start, end) = record.span()
+            provenance.put(RecordProvenance(record.id, signal, record.origin, start, end))
+        } else {
+            provenance.remove(signal, record.id)
+        }
     }
 
     private suspend fun retract(ref: String, keep: List<String>) {
