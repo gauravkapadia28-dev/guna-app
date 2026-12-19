@@ -20,10 +20,11 @@ object Fixtures {
         kind: String = "note",
         payload: String = """{"text":"Example"}""",
         start: String = "2026-01-02T08:10:00.000000Z",
+        end: String = start,
         retracted: Boolean = false,
         source: String = "manual",
     ) = """{"entry_id":"$id","version":$version,"kind":"$kind","payload":$payload,""" +
-        """"occurred":{"start":"$start","end":"$start","precision":"exact","tz":"UTC"},""" +
+        """"occurred":{"start":"$start","end":"$end","precision":"exact","tz":"UTC"},""" +
         """"logged_at":"2026-01-02T09:00:00.000000Z","retracted":$retracted,"source":"$source"}"""
 
     fun entries(key: String, vararg entries: String) = ok("""{"$key":[${entries.joinToString(",")}]}""")

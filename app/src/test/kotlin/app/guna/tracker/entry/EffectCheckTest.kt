@@ -37,6 +37,7 @@ class EffectCheckTest {
         mapOf(
             "kinds.list" to Fixtures.kinds,
             "store.drafts" to Fixtures.entries("entries"),
+            "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
             "store.current" to Fixtures.entries("entries"),
             *answers,
         ),

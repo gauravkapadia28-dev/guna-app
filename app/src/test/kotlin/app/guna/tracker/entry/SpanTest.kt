@@ -36,7 +36,13 @@ class SpanTest {
     private fun json(text: String) = Json.parseToJsonElement(text) as JsonObject
 
     private fun fake(vararg answers: Pair<String, String>) =
-        EngineFake(mapOf("kinds.list" to Fixtures.kinds, *answers))
+        EngineFake(
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
+                *answers,
+            ),
+        )
 
     private fun kind(id: String): KindSpec =
         parseKinds(Json.parseToJsonElement(java.io.File("../data/kinds/entry_kinds.json").readText()))!!

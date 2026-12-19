@@ -40,9 +40,16 @@ fun choiceLogicalDate(
     WhenChoice.Now -> logicalDate(now, zone, rolloverHour)
     is WhenChoice.Exact -> logicalDate(choice.at, rolloverHour)
     is WhenChoice.Around -> logicalDate(choice.at, rolloverHour)
-    is WhenChoice.Part -> choice.date
-    is WhenChoice.Interval -> choice.endDate
-    is WhenChoice.DayRange -> choice.endDate
+    is WhenChoice.Part -> {
+        val start = choice.date.atTime(choice.part.from)
+        if (choice.part == DayPart.NIGHT) logicalDate(choice.date.atTime(23, 59), rolloverHour)
+        else logicalDate(start, rolloverHour)
+    }
+    is WhenChoice.Interval -> choice.ends()?.second?.let { logicalDate(it, rolloverHour) }
+        ?: choice.endDate
+    is WhenChoice.DayRange -> choice.departure?.let {
+        logicalDate(choice.endDate.atTime(it.to), rolloverHour)
+    } ?: choice.endDate
     is WhenChoice.Span -> choice.to
 }
 

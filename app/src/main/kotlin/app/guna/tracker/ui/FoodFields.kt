@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -23,11 +24,23 @@ import app.guna.tracker.entry.suggestions
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
-/** The food form: a level switch, then that level's fields, with suggestions under the items. */
+/** The food form: a level switch, optional recent complete meals, then that level's fields. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun FoodFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     FoodLevelSwitch(state.level, model::setLevel)
+    if (state.original == null && state.recentMeals.isNotEmpty()) {
+        Text("Recent meals (items & portion only)", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            state.recentMeals.forEach { meal ->
+                val label = "${meal.items.joinToString(" + ")} · ${humanise(meal.portion).lowercase()}"
+                SuggestionChip(
+                    onClick = { model.applyMeal(meal) },
+                    label = { Text(label) },
+                )
+            }
+        }
+    }
     foodFields(kind, state.level, state.input).forEach { field ->
         Field(model, state, kind.id, field)
         if (field.name == "items") {

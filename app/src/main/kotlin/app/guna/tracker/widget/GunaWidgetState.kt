@@ -12,6 +12,8 @@ import kotlinx.serialization.json.put
 
 const val MAX_WIDGET_HABITS = 3
 const val EXTRA_OPEN_TODAY = "app.guna.tracker.EXTRA_OPEN_TODAY"
+const val EXTRA_OPEN_KIND = "app.guna.tracker.EXTRA_OPEN_KIND"
+val ALLOWED_WIDGET_EDITOR_KINDS = setOf("food", "note")
 
 /** Snapshot rendered by the home-screen Glance widget (`I10`). */
 data class WidgetHabit(
@@ -20,11 +22,12 @@ data class WidgetHabit(
     val label: String,
     val status: String, // "done" | "skipped" | "not_done" | "unknown"
     val retryFailed: Boolean = false,
+    val lastEntryId: String? = null,
 )
 
 data class WidgetSnapshot(
     val habits: List<WidgetHabit> = emptyList(),
-    val discreet: Boolean = false,
+    val discreet: Boolean = true,
 )
 
 /** Cycles a single tap on the widget row: unknown -> done -> skipped -> unknown (spec R1.5). */
@@ -40,9 +43,19 @@ fun WidgetSnapshot.withHabitStatus(
     habitId: String,
     status: String,
     retryFailed: Boolean = false,
+    lastEntryId: String? = null,
+    updateEntryId: Boolean = false,
 ): WidgetSnapshot = copy(
     habits = habits.map {
-        if (it.habitId == habitId) it.copy(status = status, retryFailed = retryFailed) else it
+        if (it.habitId == habitId) {
+            it.copy(
+                status = status,
+                retryFailed = retryFailed,
+                lastEntryId = if (updateEntryId) lastEntryId else it.lastEntryId,
+            )
+        } else {
+            it
+        }
     },
 )
 
@@ -62,6 +75,7 @@ fun encodeWidgetSnapshot(snapshot: WidgetSnapshot): String = buildJsonObject {
                     put("label", h.label)
                     put("status", h.status)
                     put("retry_failed", h.retryFailed)
+                    h.lastEntryId?.let { put("last_entry_id", it) }
                 }
             },
         ),
@@ -72,7 +86,7 @@ fun decodeWidgetSnapshot(raw: String?): WidgetSnapshot {
     if (raw.isNullOrBlank()) return WidgetSnapshot()
     return runCatching {
         val obj = Json.parseToJsonElement(raw) as? JsonObject ?: return WidgetSnapshot()
-        val discreet = (obj["discreet"] as? JsonPrimitive)?.booleanOrNull ?: false
+        val discreet = (obj["discreet"] as? JsonPrimitive)?.booleanOrNull ?: true
         val habits = (obj["habits"] as? JsonArray)?.mapNotNull { el ->
             val h = el as? JsonObject ?: return@mapNotNull null
             val id = (h["habit_id"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
@@ -80,7 +94,8 @@ fun decodeWidgetSnapshot(raw: String?): WidgetSnapshot {
             val label = (h["label"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
             val status = (h["status"] as? JsonPrimitive)?.contentOrNull ?: "unknown"
             val retry = (h["retry_failed"] as? JsonPrimitive)?.booleanOrNull ?: false
-            WidgetHabit(id, logKey, label, status, retry)
+            val lastEntryId = (h["last_entry_id"] as? JsonPrimitive)?.contentOrNull
+            WidgetHabit(id, logKey, label, status, retry, lastEntryId)
         }.orEmpty().take(MAX_WIDGET_HABITS)
         WidgetSnapshot(habits, discreet)
     }.getOrDefault(WidgetSnapshot())

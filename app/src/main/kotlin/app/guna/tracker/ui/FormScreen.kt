@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -17,6 +20,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.EFFECT_CHECK_KIND
@@ -96,55 +101,90 @@ fun FormScreen(model: FormViewModel, done: () -> Unit, recap: () -> Unit) {
         Message(state.loadError ?: "Loading...")
         return
     }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(kind.label, style = MaterialTheme.typography.headlineSmall)
-        if (kind.id == FOOD_KIND && state.original == null) {
-            TextButton(onClick = recap) { Text("Recap a past meal or day") }
-        }
-        // A new effect check first picks the exposure to rate; nothing is stored until Save.
-        if (state.picksExposure) {
-            ExposurePicker(model, state)
-            return@Column
-        }
-        KindFields(model, state, kind)
-        // An effect check says what it still needs itself: Mind or Body.
-        if (state.check?.tooFew == true && kind.id != EFFECT_CHECK_KIND) {
-            Text("Fill in at least ${kind.minFields}")
-        }
-        WhenControl(
-            choice = state.choice,
-            reference = state.reference,
-            unchanged = state.original?.let { describeOccurred(it.occurred) },
-            error = state.whenError,
-            interval = state.interval,
-            dayRange = state.dayRange,
-            span = state.span,
-            onChange = model::setWhen,
-        )
-        listOf("occurred", "precision").firstNotNullOfOrNull { state.engineErrors[it] }
-            ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (state.original == null && state.defaultBackfilled) {
-            val isBack = state.backfilledOverride ?: true
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = isBack,
-                    onClick = { model.setBackfilledOverride(true) },
-                    label = { Text("Backfilled") },
-                )
-                FilterChip(
-                    selected = !isBack,
-                    onClick = { model.setBackfilledOverride(false) },
-                    label = { Text("Logged right away") },
-                )
+    val scroll = rememberScrollState()
+    val missingNames = state.check?.missing.orEmpty().map { field ->
+        fieldTitles[kind.id to field] ?: humanise(field)
+    }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(scroll).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(kind.label, style = MaterialTheme.typography.headlineSmall)
+            if (kind.id == FOOD_KIND && state.original == null) {
+                TextButton(onClick = recap) { Text("Recap a past meal or day") }
             }
+            // A new effect check first picks the exposure to rate; nothing is stored until Save.
+            if (state.picksExposure) {
+                ExposurePicker(model, state)
+                return@Column
+            }
+            KindFields(model, state, kind)
+            // An effect check says what it still needs itself: Mind or Body.
+            if (state.check?.tooFew == true && kind.id != EFFECT_CHECK_KIND) {
+                Text("Fill in at least ${kind.minFields}")
+            }
+            WhenControl(
+                choice = state.choice,
+                reference = state.reference,
+                unchanged = state.original?.let { describeOccurred(it.occurred) },
+                error = state.whenError,
+                interval = state.interval,
+                dayRange = state.dayRange,
+                span = state.span,
+                rolloverHour = state.rolloverHour,
+                onChange = model::setWhen,
+            )
+            listOf("occurred", "precision").firstNotNullOfOrNull { state.engineErrors[it] }
+                ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (state.original == null && state.defaultBackfilled) {
+                val isBack = state.backfilledOverride ?: true
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = isBack,
+                        onClick = { model.setBackfilledOverride(true) },
+                        label = { Text("Backfilled") },
+                    )
+                    FilterChip(
+                        selected = !isBack,
+                        onClick = { model.setBackfilledOverride(false) },
+                        label = { Text("Logged right away") },
+                    )
+                }
+            }
+            if (state.spanned != null) SpanFields(model, state)
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
-        if (state.spanned != null) SpanFields(model, state)
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(onClick = model::save, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {
-            Text("Save")
+        if (!state.picksExposure) {
+            Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (missingNames.isNotEmpty()) {
+                        Text(
+                            "Still needed: ${missingNames.joinToString()}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        state.whenError?.let { msg ->
+                            Text(
+                                msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                    Button(
+                        onClick = model::save,
+                        enabled = state.canSave,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(if (state.saving) "Saving..." else "Save")
+                    }
+                }
+            }
         }
     }
 }
@@ -302,6 +342,20 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                         )
                     }
                 }
+                val addItem = {
+                    val trimmed = draft.trim()
+                    if (trimmed.isNotEmpty()) {
+                        val next = if (items.none { it.equals(trimmed, ignoreCase = true) }) {
+                            items + trimmed
+                        } else {
+                            items
+                        }
+                        model.change(name) {
+                            it.withValue(name, JsonArray(next.map { text -> JsonPrimitive(text) }))
+                                .withText(name, "")
+                        }
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = draft,
@@ -309,16 +363,12 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                         isError = error != null,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { addItem() }),
                     )
                     TextButton(
                         enabled = draft.isNotBlank(),
-                        onClick = {
-                            val next = items + draft.trim()
-                            model.change(name) {
-                                it.withValue(name, JsonArray(next.map { text -> JsonPrimitive(text) }))
-                                    .withText(name, "")
-                            }
-                        },
+                        onClick = addItem,
                     ) {
                         Text("Add")
                     }

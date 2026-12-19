@@ -36,7 +36,10 @@ class FoodTest {
     private fun fake(vararg answers: Pair<String, String>) = EngineFake(
         mapOf(
             "kinds.list" to Fixtures.kinds,
+            "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
             "food.recent_items" to Fixtures.ok("""{"items":["Item one","item two"]}"""),
+            "food.recent_meals" to Fixtures.ok("""{"meals":[]}"""),
+            "store.current" to Fixtures.entries("entries"),
             "pack.dishes" to Fixtures.ok(
                 """{"items":[{"id":"d1","name":"Dish 1"},{"id":"d2","name":"item one"}]}""",
             ),
@@ -119,7 +122,10 @@ class FoodTest {
 
     @Test
     fun foodAfterIsLinkedToItsMeal() {
-        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "food_after")))
+        val engine = fake(
+            "store.record" to Fixtures.ok(Fixtures.entry(kind = "food_after")),
+            "store.history" to Fixtures.entries("versions", Fixtures.entry(id = "m1", kind = "food", payload = """{"items":["Rice"],"portion":"usual"}""")),
+        )
         val model = FormViewModel(engine, FOOD_AFTER_KIND, null, zone, clock, aboutMeal("m1"))
         assertFalse(model.state.value.canSave)
 

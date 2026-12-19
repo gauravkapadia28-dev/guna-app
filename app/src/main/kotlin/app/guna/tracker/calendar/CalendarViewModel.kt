@@ -50,6 +50,22 @@ class CalendarViewModel(
 
     fun next() = load(mutableState.value.month.plusMonths(1))
 
+    /** Refreshes the displayed month and open day sheet without clearing the grid first. */
+    fun refresh() {
+        val month = mutableState.value.month
+        val openDate = mutableState.value.sheet?.date
+        viewModelScope.launch {
+            val read = readMonth(month)
+            mutableState.update { it.withMonth(month, read) }
+            if (openDate != null) {
+                val (sheet, error) = readDay(openDate)
+                mutableState.update {
+                    if (it.sheet?.date == openDate) it.copy(sheet = sheet, sheetError = error) else it
+                }
+            }
+        }
+    }
+
     private fun load(month: YearMonth) {
         mutableState.update { CalendarState(month, sheet = null) }
         viewModelScope.launch { mutableState.update { it.withMonth(month, readMonth(month)) } }

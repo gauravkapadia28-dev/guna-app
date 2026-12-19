@@ -54,6 +54,8 @@ data class FormState(
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    /** Logical day rollover hour (0..5) loaded from settings or default. */
+    val rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
     /** Whether the chosen time defaults to `backfilled = true` (earlier logical day). */
     val defaultBackfilled: Boolean = false,
     /** Optional manual override for `backfilled` on new past-day entries. */
@@ -65,6 +67,10 @@ data class FormState(
     val level: FoodLevel = FoodLevel.MINIMAL,
     /** Dishes and earlier items; only loaded for a [FOOD_KIND] form. */
     val foodItems: List<String> = emptyList(),
+    /** Complete recent confirmed meals (items + portion only); only loaded for [FOOD_KIND]. */
+    val recentMeals: List<RecentMeal> = emptyList(),
+    /** Human-readable description of the linked meal on a [FOOD_AFTER_KIND] form. */
+    val mealLabel: String? = null,
     /** The exposures of the last 24 hours, newest first; only loaded for a new effect check. */
     val exposures: List<ExposureChoice> = emptyList(),
     /** What the exposure being rated is, in words; null while it is unknown or not yet chosen. */
@@ -131,7 +137,12 @@ class FormViewModel(
                 loaded.kind == null -> loaded
                 kindId == MEDICINE_KIND -> withMedicines(loaded)
                 kindId == FOOD_KIND ->
-                    loaded.copy(level = levels.load(), foodItems = loadFoodItems(engine))
+                    loaded.copy(
+                        level = levels.load(),
+                        foodItems = loadFoodItems(engine),
+                        recentMeals = loadRecentMeals(engine),
+                    )
+                kindId == FOOD_AFTER_KIND -> withMealLabel(loaded)
                 kindId == EFFECT_CHECK_KIND -> withExposure(loaded)
                 else -> loaded
             }
@@ -142,6 +153,25 @@ class FormViewModel(
     fun setLevel(level: FoodLevel) {
         levels.save(level)
         mutableState.update { it.copy(level = level) }
+    }
+
+    /** Repeats a recent meal using only its items and portion (all else stays blank). */
+    fun applyMeal(meal: RecentMeal) {
+        mutableState.update {
+            it.copy(
+                input = applyRecentMeal(meal),
+                engineErrors = emptyMap(),
+                error = null,
+            )
+        }
+    }
+
+    private suspend fun withMealLabel(state: FormState): FormState {
+        val mealId = (state.input.values["meal"] as? JsonPrimitive)?.content ?: return state
+        val args = buildJsonObject { put("entry_id", mealId) }
+        val entry = (engine.call("store.history", args) as? EngineResult.Ok)
+            ?.let { parseEntries(it.result, "versions") }?.lastOrNull()
+        return state.copy(mealLabel = entry?.let { describeMeal(it) })
     }
 
     private suspend fun withMedicines(state: FormState): FormState =
@@ -258,6 +288,7 @@ class FormViewModel(
                 dayRange = dayRange,
                 span = if (kind.spanMode != null) WhenChoice.Span(day, day) else null,
                 whenError = onDay?.let { "Pick when on $day" },
+                rolloverHour = loadedRolloverHour ?: rolloverHour(),
                 defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
             )
         }
@@ -291,6 +322,7 @@ class FormViewModel(
             },
             spanInput = if (isSpan) spanInputOf(storedSpan) else SpanInput(),
             exceptDays = if (isSpan) exceptDaysOf(storedSpan) else emptyList(),
+            rolloverHour = loadedRolloverHour ?: rolloverHour(),
         )
     }
 

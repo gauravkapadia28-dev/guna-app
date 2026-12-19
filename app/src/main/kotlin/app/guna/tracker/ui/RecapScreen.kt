@@ -52,6 +52,7 @@ fun RecapScreen(model: RecapViewModel, done: () -> Unit) {
                     row = row,
                     portions = state.portions,
                     future = row.id in state.future,
+                    duplicate = row.id in state.duplicates,
                     change = model::setRow,
                     remove = { model.removeRow(row.id) },
                 )
@@ -74,6 +75,7 @@ private fun Meal(
     row: RecapRow,
     portions: List<String>,
     future: Boolean,
+    duplicate: Boolean,
     change: (RecapRow) -> Unit,
     remove: () -> Unit,
 ) {
@@ -110,6 +112,13 @@ private fun Meal(
                         label = { Text(humanise(portion)) },
                     )
                 }
+            }
+            if (duplicate) {
+                Text(
+                    "Possible duplicate: a meal with these items is already recorded on this day.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
             }
             if (future) Text("That time is in the future", color = MaterialTheme.colorScheme.error)
             TextButton(onClick = remove) { Text("Remove") }

@@ -69,6 +69,7 @@ data class HabitDraft(
     val cue: String = "",
     val firstAction: String = "",
     val obstaclePlan: String = "",
+    val status: String = "active",
 )
 
 data class HabitsState(
@@ -196,6 +197,7 @@ class HabitsViewModel(
                     cue = item.cue.orEmpty(),
                     firstAction = item.firstAction.orEmpty(),
                     obstaclePlan = item.obstaclePlan.orEmpty(),
+                    status = item.status,
                 ),
                 error = null,
                 message = null,
@@ -226,7 +228,7 @@ class HabitsViewModel(
                 draft.habitId?.let { put("habit_id", it) }
                 put("label", label)
                 draft.measureId?.let { put("measure_id", it) }
-                put("status", "active")
+                put("status", draft.status)
                 put("cadence", draft.cadence)
                 if (draft.cadence == "per_week") {
                     put("target_per_week", draft.targetPerWeek.coerceIn(1, 7))
@@ -334,4 +336,10 @@ fun parseHomeTiles(result: JsonElement): Pair<List<String>, List<String>> {
     val pinned = (obj["pinned"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
     val hidden = (obj["hidden"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
     return pinned to hidden
+}
+
+/** Parses optional `home_tiles.order` from `settings.get` (empty when absent on legacy stores). */
+fun parseHomeTileOrder(result: JsonElement): List<String> {
+    val obj = (result as? JsonObject)?.get("home_tiles") as? JsonObject ?: return emptyList()
+    return (obj["order"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
 }

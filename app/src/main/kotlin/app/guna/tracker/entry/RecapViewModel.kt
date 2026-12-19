@@ -27,7 +27,11 @@ data class RecapRow(
     val time: LocalTime? = null,
     val portion: String? = null,
 ) {
-    val itemList: List<String> get() = items.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val itemList: List<String>
+        get() = items.split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
     val blank: Boolean get() = itemList.isEmpty() && part == null && time == null && portion == null
     val complete: Boolean
         get() = itemList.isNotEmpty() && (part != null || time != null) && portion != null
@@ -47,6 +51,10 @@ data class RecapState(
     val portions: List<String> = emptyList(),
     /** Rows whose time hasn't come yet. */
     val future: Set<Int> = emptySet(),
+    /** Rows matching an already-saved meal on [date] (same normalised item set). */
+    val duplicates: Set<Int> = emptySet(),
+    /** Count of rows saved in the current batch attempt (for partial-failure reporting). */
+    val savedCount: Int = 0,
     val error: String? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
@@ -74,6 +82,7 @@ class RecapViewModel(
     val state: StateFlow<RecapState> = mutableState.asStateFlow()
     private var nextId = 1
     private var loadedRolloverHour: Int? = null
+    private var existingItemSets: Set<Set<String>> = emptySet()
 
     init {
         viewModelScope.launch {
@@ -91,10 +100,50 @@ class RecapViewModel(
                     it.copy(portions = portions)
                 }
             }
+            loadExistingForDate(mutableState.value.date)
         }
     }
 
-    fun setDate(date: LocalDate) = change { it.copy(date = date) }
+    private suspend fun loadExistingForDate(date: LocalDate) {
+        val tz = zone()
+        val rollover = loadedRolloverHour ?: rolloverHour()
+        val start = date.minusDays(1).atStartOfDay(tz).toInstant().toString()
+        val end = date.plusDays(2).atStartOfDay(tz).toInstant().toString()
+        val args = buildJsonObject {
+            put("kind", FOOD_KIND)
+            put("start", start)
+            put("end", end)
+            put("exclude_passive", true)
+        }
+        val entries = (engine.call("store.current", args) as? EngineResult.Ok)
+            ?.let { parseEntries(it.result, "entries") }
+            .orEmpty()
+        existingItemSets = entries
+            .filter { logicalDate(it.occurred.start, tz, rollover) == date }
+            .mapNotNull { entry ->
+                val list = (entry.payload["items"] as? JsonArray).orEmpty()
+                    .mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
+                    .toSet()
+                list.ifEmpty { null }
+            }
+            .toSet()
+        mutableState.update { current ->
+            if (current.date != date) current else current.copy(duplicates = findDuplicates(current.rows))
+        }
+    }
+
+    private fun findDuplicates(rows: List<RecapRow>): Set<Int> = rows
+        .filter { row ->
+            val key = row.itemList.map { it.lowercase() }.toSet()
+            key.isNotEmpty() && key in existingItemSets
+        }
+        .map { it.id }
+        .toSet()
+
+    fun setDate(date: LocalDate) {
+        change { it.copy(date = date) }
+        viewModelScope.launch { loadExistingForDate(date) }
+    }
 
     fun addRow() {
         val row = RecapRow(nextId++)
@@ -116,7 +165,7 @@ class RecapViewModel(
                 .filter { row -> row.choice(next.date)?.let { isInFuture(it, zone(), now) } == true }
                 .map { it.id }
                 .toSet()
-            next.copy(future = future, error = null)
+            next.copy(future = future, duplicates = findDuplicates(next.rows), error = null)
         }
     }
 
@@ -148,12 +197,20 @@ class RecapViewModel(
                 val answer = engine.call("store.record", args)
                 if (answer is EngineResult.Err) {
                     mutableState.update {
-                        it.copy(saving = false, error = "Not saved: ${answer.message}")
+                        val saved = it.savedCount
+                        val prefix = if (saved > 0) "Saved $saved earlier meal(s). " else ""
+                        it.copy(saving = false, error = "${prefix}Not saved: ${answer.message}")
                     }
                     return@launch
                 }
+                existingItemSets = existingItemSets + setOf(row.itemList.map { it.lowercase() }.toSet())
                 mutableState.update { state ->
-                    state.copy(rows = state.rows.filter { it.id != row.id })
+                    val remaining = state.rows.filter { it.id != row.id }
+                    state.copy(
+                        rows = remaining,
+                        duplicates = findDuplicates(remaining),
+                        savedCount = state.savedCount + 1,
+                    )
                 }
             }
             mutableState.update { it.copy(saving = false, saved = true) }

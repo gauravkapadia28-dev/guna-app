@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
@@ -19,23 +20,32 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.habits.HabitItem
 import app.guna.tracker.habits.habitCountText
+import kotlin.math.roundToInt
 
 /**
- * Embedded daily check-in card for Home (`I7`). Designed for one-handed evening check-in
- * in 3 to 5 taps, with optional morning rested rating gated before watch sleep data.
+ * Embedded daily recording area for Home: quiet optional morning restedness, compact evening
+ * check-in with single-line discrete scales (plus large-target toggle), quiet saved summary with
+ * Edit / Undo, and a separate immediate-save practices section.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -45,14 +55,23 @@ fun TodaySection(
     animationsEnabled: Boolean = true,
     onOpenHabits: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenRecap: () -> Unit = {},
+    onEditEntry: (String) -> Unit = {},
 ) {
     val state by model.state.collectAsState()
     val haptic = LocalHapticFeedback.current
+    var largeButtons by rememberSaveable { mutableStateOf(false) }
+    var mindExpanded by rememberSaveable { mutableStateOf(false) }
+
     fun tap() {
         if (hapticsEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier = Modifier.imePadding(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // After a gap lead with today, optional Earlier and Recap meals (no missed-day tallies).
         if (state.showFreshStart) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -62,19 +81,22 @@ fun TodaySection(
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "${state.daysSinceLastLog} days paused — ready to log today or backfill from Calendar.",
+                        "Today is ready whenever you want to write.",
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        "Log today (tiny version counts). Unlogged days stay unknown, not zero.",
+                        "Unlogged days stay unknown, never zero.",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    TextButton(onClick = onOpenCalendar) { Text("Open Calendar") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onOpenCalendar) { Text("Earlier") }
+                        TextButton(onClick = onOpenRecap) { Text("Recap meals") }
+                    }
                 }
             }
         }
 
-        // Optional morning rested card (subjective first; watch sleep hidden until rated or revealed).
+        // Optional morning restedness (distinct from evening check-in; watch draft hidden first).
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -83,7 +105,11 @@ fun TodaySection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (state.morningSaved) "Morning check saved" else "Morning (optional)",
+                        if (state.morningSaved) {
+                            "Morning restedness recorded"
+                        } else {
+                            "Morning restedness (last night)"
+                        },
                         style = MaterialTheme.typography.titleSmall,
                     )
                     TextButton(onClick = model::toggleMorningExpanded) {
@@ -116,6 +142,14 @@ fun TodaySection(
                                 Text(if (state.savingMorning) "Saving..." else "Save morning")
                             }
                         }
+                    } else {
+                        state.lastMorningSaved?.let { saved ->
+                            SavedPieceRow(
+                                piece = saved,
+                                onEdit = { onEditEntry(saved.entryId) },
+                                onUndo = { model.undoSavedPiece(saved) },
+                            )
+                        }
                     }
                     val draft = state.morningSleepDraft
                     if (draft != null) {
@@ -135,7 +169,7 @@ fun TodaySection(
             }
         }
 
-        // Evening anchor check-in.
+        // Check-in card: folds to a quiet summary after saving, with Edit / Undo / Add another.
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
@@ -144,16 +178,20 @@ fun TodaySection(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
-                        Text("Today's check-in", style = MaterialTheme.typography.titleMedium)
+                        Text("Check-in", style = MaterialTheme.typography.titleMedium)
                         Text(
                             state.todayLogicalDay.toString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (state.hasCheckInToday) {
+                    if (!state.checkInExpanded && state.lastSavedPieces.isNotEmpty()) {
+                        TextButton(onClick = { model.setCheckInExpanded(true) }) {
+                            Text("Add another")
+                        }
+                    } else if (state.hasCheckInToday) {
                         Text(
-                            "Logged today",
+                            "Entry recorded",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -168,186 +206,384 @@ fun TodaySection(
                     )
                 }
                 state.error?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                }
-
-                Text("Phase (−4 low to +4 high)", style = MaterialTheme.typography.labelLarge)
-                ScaleRow(
-                    values = (-4..4).toList(),
-                    selected = state.phase,
-                    signed = true,
-                    onSelect = {
-                        tap()
-                        model.setPhase(it)
-                    },
-                )
-
-                Text("Mood (−3 to +3)", style = MaterialTheme.typography.labelLarge)
-                ScaleRow(
-                    values = (-3..3).toList(),
-                    selected = state.mood,
-                    signed = true,
-                    onSelect = {
-                        tap()
-                        model.setMood(it)
-                    },
-                )
-
-                Text("Energy (−3 to +3)", style = MaterialTheme.typography.labelLarge)
-                ScaleRow(
-                    values = (-3..3).toList(),
-                    selected = state.energy,
-                    signed = true,
-                    onSelect = {
-                        tap()
-                        model.setEnergy(it)
-                    },
-                )
-                if (state.partialMoodPair) {
                     Text(
-                        "Pick both mood and energy to save this pair, or tap again to clear.",
+                        it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
 
-                // Core mind triad reaching sattva / rajas / tamas in engine gunas.py.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Mind signs (0 to 3)", style = MaterialTheme.typography.labelLarge)
-                    FilterChip(
-                        selected = state.prefilledCalm,
-                        onClick = {
-                            tap()
-                            model.prefillCalm()
-                        },
-                        label = { Text("Prefill 0 (calm/steady)") },
-                    )
-                }
-                LabeledScale("Wanting", (0..3).toList(), state.wanting, state.prefilledCalm) {
-                    tap()
-                    model.setWanting(it)
-                }
-                LabeledScale("Irritation", (0..3).toList(), state.irritation, state.prefilledCalm) {
-                    tap()
-                    model.setIrritation(it)
-                }
-                LabeledScale("Inertia", (0..3).toList(), state.inertia, state.prefilledCalm) {
-                    tap()
-                    model.setInertia(it)
-                }
-
-                // Expandable "More signs" drawer (persisted locally).
-                TextButton(onClick = model::toggleMoreSigns) {
-                    Text(if (state.moreSignsExpanded) "Fewer signs" else "More signs")
-                }
-                val moreContent: @Composable () -> Unit = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LabeledScale("Mind racing", (0..3).toList(), state.racing) {
-                            tap()
-                            model.setRacing(it)
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            RACING_OBJECT_OPTIONS.forEach { (value, label) ->
-                                FilterChip(
-                                    selected = state.racingObject == value,
-                                    onClick = {
-                                        tap()
-                                        model.setRacingObject(value)
-                                    },
-                                    label = { Text(label) },
-                                )
-                            }
-                        }
-                        LabeledScale("Mental fog", (0..3).toList(), state.fog) {
-                            tap()
-                            model.setFog(it)
-                        }
-                        LabeledScale("Slow start", (0..3).toList(), state.slowStart) {
-                            tap()
-                            model.setSlowStart(it)
-                        }
-                        LabeledScale("Warm / cool (−3 to +3)", (-3..3).toList(), state.thermal, signed = true) {
-                            tap()
-                            model.setThermal(it)
-                        }
-                        LabeledScale("Dryness", (0..3).toList(), state.dryness) {
-                            tap()
-                            model.setDryness(it)
-                        }
-                        LabeledScale("Thirst", (0..3).toList(), state.thirst) {
-                            tap()
-                            model.setThirst(it)
-                        }
-                        LabeledScale("Heaviness", (0..3).toList(), state.heaviness) {
-                            tap()
-                            model.setHeaviness(it)
+                if (state.lastSavedPieces.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        state.lastSavedPieces.forEach { piece ->
+                            SavedPieceRow(
+                                piece = piece,
+                                onEdit = { onEditEntry(piece.entryId) },
+                                onUndo = { model.undoSavedPiece(piece) },
+                            )
                         }
                     }
                 }
-                if (animationsEnabled) {
-                    AnimatedVisibility(visible = state.moreSignsExpanded) { moreContent() }
-                } else if (state.moreSignsExpanded) {
-                    moreContent()
-                }
 
-                // Active habits (4-state pills with rolling rates).
-                if (state.habits.isNotEmpty()) {
+                if (state.checkInExpanded) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(onClick = { largeButtons = !largeButtons }) {
+                            Text(if (largeButtons) "Compact scales" else "Large buttons")
+                        }
+                    }
+
+                    CoreScale(
+                        label = "Phase",
+                        min = -4,
+                        max = 4,
+                        lowLabel = "Low",
+                        highLabel = "High",
+                        selected = state.phase,
+                        signed = true,
+                        largeButtons = largeButtons,
+                        onSelect = {
+                            tap()
+                            model.setPhase(it)
+                        },
+                        onClear = model::clearPhase,
+                    )
+
+                    CoreScale(
+                        label = "Mood",
+                        min = -3,
+                        max = 3,
+                        lowLabel = "Low",
+                        highLabel = "High",
+                        selected = state.mood,
+                        signed = true,
+                        largeButtons = largeButtons,
+                        onSelect = {
+                            tap()
+                            model.setMood(it)
+                        },
+                        onClear = model::clearMoodPair,
+                    )
+
+                    CoreScale(
+                        label = "Energy",
+                        min = -3,
+                        max = 3,
+                        lowLabel = "Drained",
+                        highLabel = "Full",
+                        selected = state.energy,
+                        signed = true,
+                        largeButtons = largeButtons,
+                        onSelect = {
+                            tap()
+                            model.setEnergy(it)
+                        },
+                        onClear = model::clearMoodPair,
+                    )
+
+                    // Expandable mind triad (entered count remains visible when collapsed).
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Practices", style = MaterialTheme.typography.labelLarge)
-                        TextButton(onClick = onOpenHabits) { Text("Manage") }
+                        TextButton(onClick = { mindExpanded = !mindExpanded }) {
+                            val suffix = if (state.mindTriadCount > 0) " (${state.mindTriadCount})" else ""
+                            Text(if (mindExpanded) "Hide mind$suffix" else "Mind signs$suffix")
+                        }
+                        if (mindExpanded) {
+                            FilterChip(
+                                selected = state.prefilledCalm,
+                                onClick = {
+                                    tap()
+                                    model.prefillCalm()
+                                },
+                                label = { Text("Prefill 0 (calm)") },
+                            )
+                        }
                     }
+                    val mindContent: @Composable () -> Unit = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LabeledScale("Wanting", (0..3).toList(), state.wanting, state.prefilledCalm) {
+                                tap()
+                                model.setWanting(it)
+                            }
+                            LabeledScale("Irritation", (0..3).toList(), state.irritation, state.prefilledCalm) {
+                                tap()
+                                model.setIrritation(it)
+                            }
+                            LabeledScale("Inertia", (0..3).toList(), state.inertia, state.prefilledCalm) {
+                                tap()
+                                model.setInertia(it)
+                            }
+                        }
+                    }
+                    if (animationsEnabled) {
+                        AnimatedVisibility(visible = mindExpanded) { mindContent() }
+                    } else if (mindExpanded) {
+                        mindContent()
+                    }
+
+                    // Expandable "More signs" drawer (persisted locally) with entered-answer count.
+                    TextButton(onClick = model::toggleMoreSigns) {
+                        val suffix = if (state.moreSignsCount > 0) " (${state.moreSignsCount})" else ""
+                        Text(if (state.moreSignsExpanded) "Fewer signs$suffix" else "More signs$suffix")
+                    }
+                    val moreContent: @Composable () -> Unit = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            LabeledScale("Mind racing", (0..3).toList(), state.racing) {
+                                tap()
+                                model.setRacing(it)
+                            }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                RACING_OBJECT_OPTIONS.forEach { (value, label) ->
+                                    FilterChip(
+                                        selected = state.racingObject == value,
+                                        onClick = {
+                                            tap()
+                                            model.setRacingObject(value)
+                                        },
+                                        label = { Text(label) },
+                                    )
+                                }
+                            }
+                            LabeledScale("Mental fog", (0..3).toList(), state.fog) {
+                                tap()
+                                model.setFog(it)
+                            }
+                            LabeledScale("Slow start", (0..3).toList(), state.slowStart) {
+                                tap()
+                                model.setSlowStart(it)
+                            }
+                            LabeledScale("Warm / cool (−3 to +3)", (-3..3).toList(), state.thermal, signed = true) {
+                                tap()
+                                model.setThermal(it)
+                            }
+                            LabeledScale("Dryness", (0..3).toList(), state.dryness) {
+                                tap()
+                                model.setDryness(it)
+                            }
+                            LabeledScale("Thirst", (0..3).toList(), state.thirst) {
+                                tap()
+                                model.setThirst(it)
+                            }
+                            LabeledScale("Heaviness", (0..3).toList(), state.heaviness) {
+                                tap()
+                                model.setHeaviness(it)
+                            }
+                        }
+                    }
+                    if (animationsEnabled) {
+                        AnimatedVisibility(visible = state.moreSignsExpanded) { moreContent() }
+                    } else if (state.moreSignsExpanded) {
+                        moreContent()
+                    }
+
+                    // Optional note placed above Save so Save stays reachable above the keyboard.
+                    if (state.noteExpanded) {
+                        OutlinedTextField(
+                            value = state.noteText,
+                            onValueChange = model::setNoteText,
+                            label = { Text("Note (saved on its own if no scales picked)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 2,
+                        )
+                    }
+
+                    // Outstanding pair requirement sits right beside Save with a direct Clear action.
+                    if (state.partialMoodPair) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Pick both mood and energy, or clear.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = model::clearMoodPair) { Text("Clear pair") }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(onClick = model::toggleNote) {
+                            Text(if (state.noteExpanded) "Hide note" else "+ Note")
+                        }
+                        Button(
+                            onClick = {
+                                tap()
+                                model.saveCheckIn()
+                            },
+                            enabled = state.canSaveCheckIn,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(if (state.savingCheckIn) "Saving..." else "Save")
+                        }
+                    }
+                }
+            }
+        }
+
+        // Separate immediate-save area for practices so they never block or expand check-in.
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Practices", style = MaterialTheme.typography.titleSmall)
+                    TextButton(onClick = onOpenHabits) { Text("Manage") }
+                }
+                if (state.habits.isEmpty()) {
+                    TextButton(onClick = onOpenHabits) { Text("+ Track a practice or habit") }
+                } else {
                     state.habits.forEach { habit ->
                         HabitCheckRow(
                             habit = habit,
-                            busy = state.busyHabitId == habit.habitId,
+                            busy = habit.habitId in state.busyHabitIds,
                             onSelect = { status ->
                                 tap()
                                 model.logHabit(habit, status)
                             },
                         )
                     }
-                } else {
-                    TextButton(onClick = onOpenHabits) { Text("+ Track a practice or habit") }
-                }
-
-                // Optional note drawer (never required).
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(onClick = model::toggleNote) {
-                        Text(if (state.noteExpanded) "Hide note" else "+ Note")
-                    }
-                    Button(
-                        onClick = {
-                            tap()
-                            model.saveCheckIn()
-                        },
-                        enabled = state.canSaveCheckIn,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(if (state.savingCheckIn) "Saving..." else "Save check-in")
-                    }
-                }
-                if (state.noteExpanded) {
-                    OutlinedTextField(
-                        value = state.noteText,
-                        onValueChange = model::setNoteText,
-                        label = { Text("Optional note") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 2,
-                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SavedPieceRow(
+    piece: SavedPiece,
+    onEdit: () -> Unit,
+    onUndo: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(piece.summary, style = MaterialTheme.typography.bodySmall)
+            Text(
+                piece.timeText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onEdit) { Text("Edit") }
+        TextButton(onClick = onUndo) { Text("Undo") }
+    }
+}
+
+/**
+ * Single-line discrete scale with named endpoints, live value or "Not set", explicit Clear,
+ * accessible fine +/- buttons, and optional expanded large-button grid. Never shows a selected 0
+ * until the user explicitly touches it.
+ */
+@Composable
+private fun CoreScale(
+    label: String,
+    min: Int,
+    max: Int,
+    lowLabel: String,
+    highLabel: String,
+    selected: Int?,
+    signed: Boolean,
+    largeButtons: Boolean,
+    onSelect: (Int) -> Unit,
+    onClear: () -> Unit,
+) {
+    fun fmt(value: Int): String = if (signed && value > 0) "+$value" else value.toString()
+
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = if (selected != null) "$label: ${fmt(selected)}" else "$label: Not set",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            if (selected != null) {
+                TextButton(
+                    onClick = onClear,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                ) { Text("Clear") }
+            }
+        }
+        if (largeButtons) {
+            ScaleRow((min..max).toList(), selected, signed = signed, onSelect = onSelect)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        val next = (selected?.minus(1) ?: 0).coerceIn(min, max)
+                        if (selected == null || next != selected) onSelect(next)
+                    },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .semantics { contentDescription = "Decrease $label" },
+                ) { Text("−") }
+                Slider(
+                    value = (selected ?: 0).toFloat(),
+                    onValueChange = { raw ->
+                        val v = raw.roundToInt().coerceIn(min, max)
+                        if (v != selected) onSelect(v)
+                    },
+                    valueRange = min.toFloat()..max.toFloat(),
+                    steps = (max - min - 1).coerceAtLeast(0),
+                    colors = if (selected == null) {
+                        SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                            activeTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    } else {
+                        SliderDefaults.colors()
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics {
+                            contentDescription = "$label scale from $lowLabel to $highLabel"
+                        },
+                )
+                OutlinedButton(
+                    onClick = {
+                        val next = (selected?.plus(1) ?: 0).coerceIn(min, max)
+                        if (selected == null || next != selected) onSelect(next)
+                    },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = 48.dp)
+                        .semantics { contentDescription = "Increase $label" },
+                ) { Text("+") }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(lowLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(highLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

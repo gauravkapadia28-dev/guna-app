@@ -6,6 +6,7 @@ import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.StartupState
 import app.guna.tracker.engine.string
+import app.guna.tracker.habits.parseHomeTileOrder
 import app.guna.tracker.habits.parseHomeTiles
 import app.guna.tracker.habits.parseRolloverHour
 import java.time.Instant
@@ -78,18 +79,27 @@ sealed interface HomeState {
         val guna: GunaLine? = null,
         /** One line per doṣa read as low; empty when none is or the engine gave none. */
         val kshaya: List<KshayaLine> = emptyList(),
-        /** Pinned and hidden tile kind ids from `settings.home_tiles`. */
+        /** Pinned, hidden, and ordered tile kind ids from `settings.home_tiles`. */
         val pinnedKinds: List<String> = emptyList(),
         val hiddenKinds: List<String> = emptyList(),
+        val orderedKinds: List<String> = emptyList(),
         val hasCheckInToday: Boolean = false,
     ) : HomeState {
-        /** Tiles visible on the calm Home row: pinned first, hidden excluded, capped to 6 if unconfigured. */
+        /** Tiles visible on the calm Home row: pinned in user order, hidden excluded; unconfigured shows first 6. */
         fun homeTiles(): List<Tile> {
             val hidden = hiddenKinds.toSet()
             val visible = tiles.filter { it.kind !in hidden }
             if (pinnedKinds.isEmpty()) return visible.take(6)
+            val orderIndex = orderedKinds.withIndex().associate { it.value to it.index }
             val pinned = pinnedKinds.toSet()
-            val preferred = pinnedKinds.mapNotNull { id -> visible.firstOrNull { it.kind == id } }
+            val preferred = pinnedKinds
+                .mapNotNull { id -> visible.firstOrNull { it.kind == id } }
+                .sortedWith(
+                    compareBy<Tile>(
+                        { orderIndex[it.kind] ?: Int.MAX_VALUE },
+                        { pinnedKinds.indexOf(it.kind) },
+                    ),
+                )
             return if (preferred.isNotEmpty()) preferred else visible.filter { it.kind in pinned }.ifEmpty { visible.take(6) }
         }
     }
@@ -273,9 +283,12 @@ class HomeViewModel(
         val settingsResult = (engine.call("settings.get") as? EngineResult.Ok)?.result
         val (pinned, hidden) = settingsResult?.let { parseHomeTiles(it) }
             ?: (emptyList<String>() to emptyList())
+        val savedOrder = settingsResult?.let { parseHomeTileOrder(it) }.orEmpty()
+        if (savedOrder.isNotEmpty()) tileOrder = savedOrder
         val rollover = settingsResult?.let { parseRolloverHour(it) } ?: DEFAULT_ROLLOVER_HOUR
         val zone = ZoneId.systemDefault()
-        val checkInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs", "sleep")
+        // Evening check-in kinds only; morning sleep restedness, notes, and habits stay distinct.
+        val checkInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs")
         val today = logicalDate(Instant.now(), zone, rollover)
         val hasToday = entries.any {
             it.source == "manual" &&
@@ -291,12 +304,13 @@ class HomeViewModel(
             kshaya = kshaya,
             pinnedKinds = pinned,
             hiddenKinds = hidden,
+            orderedKinds = savedOrder,
             hasCheckInToday = hasToday,
         )
     }
 
-    /** Saves pinned and hidden Home tiles via `settings.set` and refreshes Home state. */
-    fun saveTilePrefs(pinned: List<String>, hidden: List<String>) {
+    /** Saves pinned, hidden, and ordered Home tiles via `settings.set` and refreshes Home state. */
+    fun saveTilePrefs(pinned: List<String>, hidden: List<String>, order: List<String> = emptyList()) {
         viewModelScope.launch {
             val args = buildJsonObject {
                 put(
@@ -304,10 +318,14 @@ class HomeViewModel(
                     buildJsonObject {
                         put("pinned", JsonArray(pinned.distinct().map { JsonPrimitive(it) }))
                         put("hidden", JsonArray(hidden.distinct().map { JsonPrimitive(it) }))
+                        if (order.isNotEmpty()) {
+                            put("order", JsonArray(order.distinct().map { JsonPrimitive(it) }))
+                        }
                     },
                 )
             }
             if (engine.call("settings.set", args) is EngineResult.Ok) {
+                if (order.isNotEmpty()) tileOrder = order.distinct()
                 mutableState.value = load()
             }
         }
@@ -340,11 +358,12 @@ class HomeViewModel(
         null
     }
 
-    /** [tiles] as first computed; saves after that don't re-sort them until the app restarts. */
+    /** [tiles] in persisted/initial order so tiles don't move under a finger or across restarts. */
     private fun stableTiles(kinds: List<KindSpec>, entries: List<EntryVersion>): List<Tile> {
         val sorted = tiles(kinds, entries)
         val order = tileOrder ?: sorted.map { it.kind }.also { tileOrder = it }
-        return sorted.sortedBy { order.indexOf(it.kind) }
+        val rank = order.withIndex().associate { it.value to it.index }
+        return sorted.sortedBy { rank[it.kind] ?: Int.MAX_VALUE }
     }
 
     private suspend fun medicineNames(entries: List<EntryVersion>): Map<String, String> {

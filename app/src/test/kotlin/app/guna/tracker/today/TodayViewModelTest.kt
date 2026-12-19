@@ -101,5 +101,39 @@ class TodayViewModelTest {
         assertTrue(model.state.value.watchSleepRevealed)
         assertTrue(engine.calls.any { it.first == "store.confirm_draft" })
         assertTrue(engine.calls.any { it.first == "store.edit" })
+        // Morning restedness stays distinct from evening check-in.
+        assertFalse(model.state.value.hasCheckInToday)
+    }
+
+    @Test
+    fun noteAloneDoesNotFlipEveningCheckInFlag() {
+        val engine = fake()
+        val model = TodayViewModel(engine, zone = zone, clock = clock)
+        model.refresh()
+        model.setNoteText("Quiet evening.")
+        model.saveCheckIn()
+
+        assertFalse(model.state.value.hasCheckInToday)
+        assertEquals("note", (engine.calls.first { it.first == "store.record" }.second["kind"] as JsonPrimitive).content)
+        assertEquals(1, model.state.value.lastSavedPieces.size)
+        assertFalse(model.state.value.checkInExpanded)
+    }
+
+    @Test
+    fun undoSavedPieceRefusesWhenEntryChangedSinceSave() {
+        val staleHistory = Fixtures.entry(
+            id = "e-1",
+            kind = "phase_rating",
+            payload = """{"phase":1}""",
+            version = 2,
+        )
+        val engine = fake(
+            "store.history" to Fixtures.entries("versions", staleHistory),
+        )
+        val model = TodayViewModel(engine, zone = zone, clock = clock)
+        model.refresh()
+        model.undoSavedPiece(SavedPiece("e-1", version = 1, kind = "phase_rating", summary = "Phase +1", timeText = "now"))
+        assertTrue(engine.calls.none { it.first == "store.retract" })
+        assertTrue(model.state.value.error?.contains("changed") == true)
     }
 }

@@ -66,8 +66,11 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
         FoodFields(model, state, kind)
         return
     }
-    // The meal a `food_after` is about is set when the form is opened.
+    // The meal a `food_after` is about is set when the form is opened; show its name for context.
     if (kind.id == FOOD_AFTER_KIND) {
+        state.mealLabel?.let { label ->
+            Text("Meal: $label", style = MaterialTheme.typography.titleSmall)
+        }
         kind.fields.filter { it.name != "meal" }.forEach { Field(model, state, kind.id, it) }
         return
     }

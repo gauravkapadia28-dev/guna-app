@@ -22,13 +22,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.WhenChoice
+import app.guna.tracker.entry.choiceLogicalDate
 import app.guna.tracker.entry.humanise
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
@@ -46,6 +49,7 @@ fun WhenControl(
     interval: WhenChoice.Interval? = null,
     dayRange: WhenChoice.DayRange? = null,
     span: WhenChoice.Span? = null,
+    rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
     onChange: (WhenChoice) -> Unit,
 ) {
     if (dayRange != null) {
@@ -53,6 +57,8 @@ fun WhenControl(
         return
     }
     val start = reference ?: LocalDateTime.now()
+    val nowInstant = Instant.now()
+    val zone = ZoneId.systemDefault()
     val date = when (choice) {
         is WhenChoice.Exact -> choice.at.toLocalDate()
         is WhenChoice.Around -> choice.at.toLocalDate()
@@ -70,12 +76,28 @@ fun WhenControl(
     var pickTime by rememberSaveable { mutableStateOf(false) }
     var pickFrom by rememberSaveable { mutableStateOf(false) }
     var pickTo by rememberSaveable { mutableStateOf(false) }
+    val resolvedDay = choiceLogicalDate(choice, zone, nowInstant, rolloverHour)
+    val nearMidnight = when (choice) {
+        is WhenChoice.Exact -> choice.at.hour <= rolloverHour
+        is WhenChoice.Around -> choice.at.hour <= rolloverHour
+        WhenChoice.Now -> start.hour <= rolloverHour
+        else -> false
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("When", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (unchanged == null) {
                 Chip("Now", choice == WhenChoice.Now) { onChange(WhenChoice.Now) }
+                Chip("15m ago", false) {
+                    onChange(WhenChoice.Around(start.minusMinutes(15)))
+                }
+                Chip("1h ago", false) {
+                    onChange(WhenChoice.Around(start.minusHours(1)))
+                }
+                Chip("Yesterday", false) {
+                    onChange(WhenChoice.Part(start.toLocalDate().minusDays(1), DayPart.EVENING))
+                }
             } else {
                 Chip("Keep $unchanged", choice == WhenChoice.Unchanged) { onChange(WhenChoice.Unchanged) }
             }
@@ -96,6 +118,13 @@ fun WhenControl(
                     if (choice !is WhenChoice.Span) onChange(span)
                 }
             }
+        }
+        if (nearMidnight && resolvedDay != null) {
+            Text(
+                "Saves to day $resolvedDay (rollover ${"%02d:00".format(rolloverHour)})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (choice is WhenChoice.Span) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -63,6 +63,9 @@ fun suggestions(all: List<String>, picked: List<String>, typed: String): List<St
         .take(MAX_SUGGESTIONS)
 }
 
+/** A repeat-ready confirmed meal: items and portion only (no subjective/context/exception copy). */
+data class RecentMeal(val items: List<String>, val portion: String, val count: Int)
+
 /** Earlier items, most used first, then the pack's dishes. A failed call just suggests less. */
 suspend fun loadFoodItems(engine: Engine): List<String> {
     suspend fun items(op: String): List<JsonElement> {
@@ -73,6 +76,28 @@ suspend fun loadFoodItems(engine: Engine): List<String> {
     val dishes = items("pack.dishes").mapNotNull { (it as? JsonObject)?.string("name") }
     return (recent + dishes).distinctBy { it.lowercase() }
 }
+
+/** Recent confirmed meals from `food.recent_meals`, keeping only items and portion. */
+suspend fun loadRecentMeals(engine: Engine): List<RecentMeal> {
+    val answer = engine.call("food.recent_meals") as? EngineResult.Ok ?: return emptyList()
+    val rows = ((answer.result as? JsonObject)?.get("meals") as? JsonArray).orEmpty()
+    return rows.mapNotNull { el ->
+        val obj = el as? JsonObject ?: return@mapNotNull null
+        val items = (obj["items"] as? JsonArray).orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.takeIf { s -> s.isNotEmpty() } }
+        val portion = obj.string("portion") ?: return@mapNotNull null
+        val count = ((obj["count"] as? JsonPrimitive)?.content?.toIntOrNull()) ?: 1
+        if (items.isEmpty()) null else RecentMeal(items, portion, count)
+    }
+}
+
+/** Applies a repeated meal cleanly: sets only `items` and `portion`, leaving all else blank. */
+fun applyRecentMeal(meal: RecentMeal): FormInput = FormInput(
+    values = mapOf(
+        "items" to JsonArray(meal.items.map { JsonPrimitive(it) }),
+        "portion" to JsonPrimitive(meal.portion),
+    ),
+)
 
 /** What a new `food_after` form starts with: the meal it is about. */
 fun aboutMeal(entryId: String) = FormInput(values = mapOf("meal" to JsonPrimitive(entryId)))

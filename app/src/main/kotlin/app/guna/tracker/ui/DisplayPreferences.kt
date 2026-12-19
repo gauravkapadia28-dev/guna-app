@@ -62,7 +62,7 @@ class InMemoryDisplayPreferences(
     private val _theme = MutableStateFlow(initialTheme)
     private val _haptics = MutableStateFlow(initialHaptics)
     private val _animations = MutableStateFlow(initialAnimations)
-    private val _discreet = MutableStateFlow(false)
+    private val _discreet = MutableStateFlow(true)
     private val _moreSigns = MutableStateFlow(false)
     private val _dataDark = MutableStateFlow<LocalDate?>(null)
     private val _hcSync = MutableStateFlow(true)
@@ -102,7 +102,7 @@ class PreferenceDisplayStore(context: Context) : DisplayPreferences {
     private val _theme = MutableStateFlow(ThemeMode.fromKey(prefs.getString(KEY_THEME, null)))
     private val _haptics = MutableStateFlow(prefs.getBoolean(KEY_HAPTICS, false))
     private val _animations = MutableStateFlow(prefs.getBoolean(KEY_ANIMATIONS, true))
-    private val _discreet = MutableStateFlow(prefs.getBoolean(KEY_WIDGET_DISCREET, false))
+    private val _discreet = MutableStateFlow(prefs.getBoolean(KEY_WIDGET_DISCREET, true))
     private val _moreSigns = MutableStateFlow(prefs.getBoolean(KEY_MORE_SIGNS, false))
     private val _dataDark = MutableStateFlow(
         prefs.getString(KEY_DATA_DARK, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },

@@ -42,6 +42,8 @@ class ViewModelTest {
         EngineFake(
             mapOf(
                 "kinds.list" to Fixtures.kinds,
+                "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
+                "food.recent_meals" to Fixtures.ok("""{"meals":[]}"""),
                 "store.drafts" to Fixtures.entries("entries"),
                 "state.agni" to Fixtures.error("unknown_op", "unknown op"),
                 "state.now" to Fixtures.error("unknown_op", "unknown op"),
@@ -354,10 +356,12 @@ class ViewModelTest {
     fun tileOrderStaysPutAfterASaveUntilTheAppRestarts() {
         val answers = mutableMapOf(
             "kinds.list" to Fixtures.kinds,
+            "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
             "store.drafts" to Fixtures.entries("entries"),
             "store.current" to Fixtures.entries("entries"),
             "state.agni" to Fixtures.error("unknown_op", "unknown op"),
             "state.now" to Fixtures.error("unknown_op", "unknown op"),
+            "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
         )
         val engine = EngineFake(answers)
         val model = HomeViewModel(engine, { ready })

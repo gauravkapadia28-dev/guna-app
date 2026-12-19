@@ -248,7 +248,12 @@ class CalendarViewModelTest {
 
     @Test
     fun aDayFromTheCalendarPresetsTheFormAndWaitsForATime() {
-        val engine = EngineFake(mapOf("kinds.list" to Fixtures.kinds))
+        val engine = EngineFake(
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
+            ),
+        )
         val date = LocalDate.of(2026, 3, 10)
         val model = FormViewModel(
             engine,

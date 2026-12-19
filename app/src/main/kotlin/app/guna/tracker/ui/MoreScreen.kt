@@ -43,6 +43,7 @@ fun MoreScreen(open: (Screen) -> Unit, backupError: String? = null) {
             "Daily & review",
             listOf(
                 "Habits" to Screen.Habits,
+                "Recap meals" to Screen.Recap,
                 (if (isSunday) "Weekly review (ready)" else "Weekly review") to Screen.WeeklyReview,
                 "Calendar" to Screen.Calendar,
                 "Drafts" to Screen.Drafts,

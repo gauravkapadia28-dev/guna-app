@@ -33,4 +33,16 @@ class GunaWidgetStateTest {
         assertEquals("unknown", rolledBack.habits.single().status)
         assertTrue(rolledBack.habits.single().retryFailed)
     }
+
+    @Test
+    fun defaultSnapshotIsDiscreetAndPreservesLastEntryId() {
+        assertTrue(WidgetSnapshot().discreet)
+        assertTrue(decodeWidgetSnapshot(null).discreet)
+        val saved = WidgetSnapshot(
+            habits = listOf(WidgetHabit("h1", "habit:h1", "Walk", "done", lastEntryId = "e-42")),
+            discreet = true,
+        )
+        val decoded = decodeWidgetSnapshot(encodeWidgetSnapshot(saved))
+        assertEquals("e-42", decoded.habits.single().lastEntryId)
+    }
 }

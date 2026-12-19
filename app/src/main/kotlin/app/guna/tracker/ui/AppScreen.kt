@@ -192,7 +192,9 @@ class NavViewModel : ViewModel() {
 fun AppScreen(
     explainHealth: Boolean = false,
     openToday: Boolean = false,
+    openKind: String? = null,
     onTodayOpened: () -> Unit = {},
+    onKindOpened: () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as GunaApp
     val nav: NavViewModel = viewModel()
@@ -211,6 +213,13 @@ fun AppScreen(
         if (openToday) {
             nav.selectTab(Screen.Home)
             onTodayOpened()
+        }
+    }
+    LaunchedEffect(openKind) {
+        if (openKind != null) {
+            nav.selectTab(Screen.Home)
+            nav.open(Screen.Form(openKind))
+            onKindOpened()
         }
     }
     val top = nav.stack.last()
@@ -273,6 +282,8 @@ fun AppScreen(
                                         animationsEnabled = animationsEnabled,
                                         onOpenHabits = { nav.open(Screen.Habits) },
                                         onOpenCalendar = { nav.open(Screen.Calendar) },
+                                        onOpenRecap = { nav.open(Screen.Recap) },
+                                        onEditEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
                                     )
                                 },
                                 warnings = {

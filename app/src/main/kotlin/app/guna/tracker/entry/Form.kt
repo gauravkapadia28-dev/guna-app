@@ -37,7 +37,8 @@ data class PayloadCheck(
 fun checkPayload(kind: KindSpec, input: FormInput): PayloadCheck {
     val payload = mutableMapOf<String, JsonElement>()
     val invalid = mutableMapOf<String, String>()
-    for (field in kind.fields) {
+    val activeFields = if (kind.id == "substance") substanceFields(kind, input) else kind.fields
+    for (field in activeFields) {
         val name = field.name
         when {
             field.typed -> {
@@ -51,18 +52,24 @@ fun checkPayload(kind: KindSpec, input: FormInput): PayloadCheck {
                 }
             }
             field.type == FieldType.STRING_LIST -> {
-                val items = input.list(name) +
-                    listOfNotNull(input.texts[name]?.trim()?.takeIf { it.isNotEmpty() })
+                val existing = input.list(name)
+                val pending = input.texts[name]?.trim()?.takeIf { it.isNotEmpty() }
+                val items = if (pending != null && existing.none { it.equals(pending, ignoreCase = true) }) {
+                    existing + pending
+                } else {
+                    existing
+                }
                 if (items.isNotEmpty()) payload[name] = JsonArray(items.map { JsonPrimitive(it) })
             }
             else -> {
                 val value = input.values[name] ?: continue
-                if (value is JsonArray && value.isEmpty()) continue
+                // Keep explicit known-empty arrays for `interval_list` (e.g. `wake_bouts: []`).
+                if (value is JsonArray && value.isEmpty() && field.type != FieldType.OTHER) continue
                 payload[name] = value
             }
         }
     }
-    val missing = kind.fields
+    val missing = activeFields
         .filter { it.required && it.name !in payload && it.name !in invalid }
         .map { it.name }
         .toSet()

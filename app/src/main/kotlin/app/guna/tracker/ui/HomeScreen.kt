@@ -105,7 +105,8 @@ internal fun HomeContent(
     today: @Composable () -> Unit = {},
     warnings: @Composable () -> Unit = {},
     forecast: @Composable () -> Unit = {},
-    onSaveTilePrefs: (pinned: List<String>, hidden: List<String>) -> Unit = { _, _ -> },
+    onSaveTilePrefs: (pinned: List<String>, hidden: List<String>, order: List<String>) -> Unit =
+        { _, _, _ -> },
 ) {
     val columns = homeColumns(
         LocalConfiguration.current.screenWidthDp,
@@ -157,9 +158,58 @@ internal fun HomeContent(
                 current.message?.let { Text(it) }
                 // Safety warnings stay visible even before check-in (hard rule 5).
                 warnings()
+                // Stable personal shortcuts + direct Note action come first on the usable screen.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Shortcuts", style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = { open(Screen.Form("note")) }) {
+                        Text("+ Note")
+                    }
+                }
+            }
+        }
+        items(displayedTiles) { tile ->
+            FilledTonalButton(
+                onClick = { open(Screen.Form(tile.kind)) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text(tile.label, textAlign = TextAlign.Center)
+            }
+        }
+        if (showAllKinds) {
+            item {
+                FilledTonalButton(
+                    onClick = { open(Screen.HunchForm) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text("Hunch", textAlign = TextAlign.Center)
+                }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { showAllKinds = !showAllKinds }) {
+                    Text(if (showAllKinds) "Pinned" else "All kinds (${current.tiles.size + 1})")
+                }
+                TextButton(onClick = { manageTiles = true }) { Text("Manage tiles") }
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 today()
 
-                // Readings & Forecast stay collapsed before today's check-in to prevent anchoring.
+                // Readings & Forecast stay collapsed below recording until evening check-in.
                 Card(Modifier.fillMaxWidth()) {
                     Column(
                         Modifier.padding(14.dp),
@@ -246,42 +296,6 @@ internal fun HomeContent(
                         },
                     )
                 }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Quick log", style = MaterialTheme.typography.titleMedium)
-                    Row {
-                        TextButton(onClick = { manageTiles = true }) { Text("Manage tiles") }
-                        TextButton(onClick = { showAllKinds = !showAllKinds }) {
-                            Text(if (showAllKinds) "Pinned" else "All kinds (${current.tiles.size + 1})")
-                        }
-                    }
-                }
-            }
-        }
-        items(displayedTiles) { tile ->
-            FilledTonalButton(
-                onClick = { open(Screen.Form(tile.kind)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                shape = MaterialTheme.shapes.medium,
-            ) {
-                Text(tile.label, textAlign = TextAlign.Center)
-            }
-        }
-        if (showAllKinds) {
-            item {
-                FilledTonalButton(
-                    onClick = { open(Screen.HunchForm) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text("Hunch", textAlign = TextAlign.Center)
-                }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -344,10 +358,11 @@ internal fun HomeContent(
             tiles = current.tiles,
             initialPinned = current.pinnedKinds,
             initialHidden = current.hiddenKinds,
+            initialOrder = current.orderedKinds,
             onDismiss = { manageTiles = false },
-            onSave = { pinned, hidden ->
+            onSave = { pinned, hidden, order ->
                 manageTiles = false
-                onSaveTilePrefs(pinned, hidden)
+                onSaveTilePrefs(pinned, hidden, order)
             },
         )
     }
@@ -358,11 +373,23 @@ private fun ManageTilesDialog(
     tiles: List<app.guna.tracker.entry.Tile>,
     initialPinned: List<String>,
     initialHidden: List<String>,
+    initialOrder: List<String>,
     onDismiss: () -> Unit,
-    onSave: (pinned: List<String>, hidden: List<String>) -> Unit,
+    onSave: (pinned: List<String>, hidden: List<String>, order: List<String>) -> Unit,
 ) {
     var pinned by remember { mutableStateOf(initialPinned.toSet()) }
     var hidden by remember { mutableStateOf(initialHidden.toSet()) }
+    var order by remember {
+        mutableStateOf(
+            if (initialOrder.isNotEmpty()) {
+                (initialOrder + tiles.map { it.kind }).distinct()
+            } else {
+                tiles.map { it.kind }
+            },
+        )
+    }
+    val byId = tiles.associateBy { it.kind }
+    val orderedTiles = order.mapNotNull { byId[it] }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Manage tiles") },
@@ -372,11 +399,11 @@ private fun ManageTilesDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    "Pin kinds to show on Home, or hide kinds from the quick row (still under All kinds).",
+                    "Pin and reorder shortcuts on Home, or hide kinds from the shortcut row (still under All kinds).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                tiles.forEach { tile ->
+                orderedTiles.forEachIndexed { idx, tile ->
                     val isPinned = tile.kind in pinned
                     val isHidden = tile.kind in hidden
                     Row(
@@ -385,6 +412,28 @@ private fun ManageTilesDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(tile.label, Modifier.weight(1f))
+                        TextButton(
+                            enabled = idx > 0,
+                            onClick = {
+                                val mutable = order.toMutableList()
+                                val prev = mutable[idx - 1]
+                                mutable[idx - 1] = mutable[idx]
+                                mutable[idx] = prev
+                                order = mutable
+                            },
+                            contentPadding = PaddingValues(horizontal = 6.dp),
+                        ) { Text("↑") }
+                        TextButton(
+                            enabled = idx < orderedTiles.lastIndex,
+                            onClick = {
+                                val mutable = order.toMutableList()
+                                val next = mutable[idx + 1]
+                                mutable[idx + 1] = mutable[idx]
+                                mutable[idx] = next
+                                order = mutable
+                            },
+                            contentPadding = PaddingValues(horizontal = 6.dp),
+                        ) { Text("↓") }
                         FilterChip(
                             selected = isPinned,
                             onClick = {
@@ -414,12 +463,16 @@ private fun ManageTilesDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = { onSave(emptyList(), emptyList()) }) { Text("Reset defaults") }
+                TextButton(onClick = { onSave(emptyList(), emptyList(), emptyList()) }) {
+                    Text("Reset defaults")
+                }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(pinned.toList(), hidden.toList()) }) { Text("Save") }
+            TextButton(onClick = { onSave(pinned.toList(), hidden.toList(), order) }) {
+                Text("Save")
+            }
         },
     )
 }

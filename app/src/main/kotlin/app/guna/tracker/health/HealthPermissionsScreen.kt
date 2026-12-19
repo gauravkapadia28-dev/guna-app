@@ -57,6 +57,7 @@ fun HealthPermissionsScreen() {
     var message by remember { mutableStateOf("") }
     var granted by remember { mutableStateOf<Set<Signal>>(emptySet()) }
     var bgGranted by remember { mutableStateOf(false) }
+    var pendingSignalRequest by remember { mutableStateOf<Signal?>(null) }
     var priorityDraft by remember(priority) { mutableStateOf(priority.joinToString("\n")) }
 
     suspend fun refreshGranted(): Set<Signal> {
@@ -97,14 +98,21 @@ fun HealthPermissionsScreen() {
     val launcher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
     ) { result ->
+        val requestedOne = pendingSignalRequest
+        pendingSignalRequest = null
         scope.launch {
             val nowGranted = refreshGranted()
             if (result.isEmpty() && nowGranted.isEmpty()) {
                 display.incrementHcCancelled()
+                message = "Permission dialog dismissed. Nothing was read."
             } else {
                 display.resetHcCancelled()
+                if (result.isNotEmpty()) {
+                    readNow()
+                } else if (requestedOne != null) {
+                    message = "${requestedOne.label}: permission not granted."
+                }
             }
-            readNow()
         }
     }
 
@@ -129,10 +137,13 @@ fun HealthPermissionsScreen() {
             Switch(checked = syncEnabled, onCheckedChange = display::setHcSyncEnabled)
         }
 
-        if (available && granted.isNotEmpty() && (missing.isNotEmpty() || !bgGranted)) {
+        if (available && (missing.isNotEmpty() || !bgGranted)) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Insufficient access", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        if (granted.isEmpty()) "No Health Connect permissions granted" else "Insufficient access",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
                     if (missing.isNotEmpty()) {
                         Text(
                             "Not granted yet: ${missing.joinToString(", ") { it.label }}. " +
@@ -170,13 +181,23 @@ fun HealthPermissionsScreen() {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(signal.label, style = MaterialTheme.typography.titleMedium)
+                    Text(signal.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(
                         if (!available) "Unavailable" else if (ok) "Granted" else "Not granted",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (available && !ok) {
+                        OutlinedButton(
+                            onClick = {
+                                pendingSignalRequest = signal
+                                launcher.launch(setOf(readPermission(signal)))
+                            },
+                            modifier = Modifier.padding(start = 8.dp),
+                        ) { Text("Allow") }
+                    }
                 }
                 Text(signal.why, style = MaterialTheme.typography.bodySmall)
             }
@@ -185,13 +206,23 @@ fun HealthPermissionsScreen() {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Reading in the background", style = MaterialTheme.typography.titleMedium)
+                Text("Reading in the background", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(
                     if (!available) "Unavailable" else if (bgGranted) "Granted" else "Background read off",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (available && !bgGranted) {
+                    OutlinedButton(
+                        onClick = {
+                            pendingSignalRequest = null
+                            launcher.launch(setOf(BACKGROUND_READ))
+                        },
+                        modifier = Modifier.padding(start = 8.dp),
+                    ) { Text("Allow") }
+                }
             }
             Text(
                 "Picks up new records while the app is closed. Without it, they are read when you open the app.",
@@ -201,8 +232,18 @@ fun HealthPermissionsScreen() {
 
         if (!available) Text("Health Connect is not available on this phone.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { launcher.launch(COLLECTOR_PERMISSIONS) }, enabled = available) {
-                Text("Allow access")
+            val nonSensitive = Signal.entries
+                .filterNot { it == Signal.SEXUAL_ACTIVITY }
+                .map { readPermission(it) }
+                .toSet()
+            Button(
+                onClick = {
+                    pendingSignalRequest = null
+                    launcher.launch(nonSensitive)
+                },
+                enabled = available,
+            ) {
+                Text("Allow core signals")
             }
             OutlinedButton(onClick = ::openManageAccess) { Text("Manage access") }
         }

@@ -54,6 +54,10 @@ class NavigationTestApp : GunaApp() {
             "store.drafts" -> Fixtures.entries("entries", Fixtures.entry(id = "d1", source = "passive"))
             "store.draft_duplicates" -> Fixtures.ok("""{"duplicates":{}}""")
             "menu.warnings" -> Fixtures.ok("""{"warnings":[]}""")
+            "settings.get" -> Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}""")
+            "food.recent_meals" -> Fixtures.ok("""{"meals":[]}""")
+            "food.recent_items" -> Fixtures.ok("""{"items":[]}""")
+            "habits.list" -> Fixtures.ok("""{"habits":[],"active_count":0,"soft_cap":12,"over_soft_cap":false}""")
             else -> Fixtures.error("unknown_op", op)
         }
     }
@@ -108,7 +112,7 @@ class NavigationStressTest {
                     if (settle) waitFor("Save")
                 }
                 else -> {
-                    tap("Drafts")
+                    tap("Drafts", substring = true)
                     if (settle) waitFor("Dismiss")
                 }
             }

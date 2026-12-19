@@ -170,4 +170,36 @@ class FormTest {
         val payload = json("""{"land":"dry","company":"alone"}""")
         assertEquals(payload, checkPayload(stay, inputFrom(stay, payload)).payload)
     }
+
+    @Test
+    fun switchingSubstanceDropsHiddenFieldsFromPayload() {
+        val substance = kind("substance")
+        val input = FormInput()
+            .withValue("substance", JsonPrimitive("caffeine"))
+            .withText("volume_ml", "330")
+            .withText("abv_percent", "5")
+            .withValue("form", JsonPrimitive("vape"))
+            .withText("share", "1")
+        assertEquals(json("""{"substance":"caffeine"}"""), checkPayload(substance, input).payload)
+    }
+
+    @Test
+    fun pendingStringListItemIsDeduplicatedCaseInsensitively() {
+        val input = FormInput()
+            .withValue("items", json("""{"l":["Stew"]}""")["l"])
+            .withText("items", " stew ")
+            .withValue("portion", JsonPrimitive("usual"))
+        assertEquals(
+            json("""{"items":["Stew"],"portion":"usual"}"""),
+            checkPayload(kind("food"), input).payload,
+        )
+    }
+
+    @Test
+    fun explicitEmptyIntervalListIsPreserved() {
+        val sleep = kind("sleep")
+        val empty = json("""{"wake_bouts":[]}""")
+        assertEquals(empty, checkPayload(sleep, inputFrom(sleep, empty)).payload)
+        assertEquals(json("{}"), checkPayload(sleep, FormInput()).payload)
+    }
 }

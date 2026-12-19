@@ -157,6 +157,7 @@ class HunchViewModelTest {
         val engine = EngineFake(
             mapOf(
                 "kinds.list" to Fixtures.kinds,
+                "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
                 "store.drafts" to Fixtures.entries("entries"),
                 "store.current" to Fixtures.entries("entries"),
             ),
