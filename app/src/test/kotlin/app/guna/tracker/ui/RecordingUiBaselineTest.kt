@@ -1,10 +1,15 @@
 package app.guna.tracker.ui
 
+import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Bundle
 import android.view.View
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -32,9 +37,12 @@ import app.guna.tracker.intake.IntakeTransportResult
 import app.guna.tracker.intake.PrefsIntakeSettings
 import java.io.File
 import java.io.FileOutputStream
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -51,7 +59,9 @@ data class BaselineScenario(
     val fontScale: Float = 1f,
     val habits: Int = 0,
     val recent: Boolean = false,
+    val gapDays: Long = 0L,
     val foodEdit: Boolean = false,
+    val twoServings: Boolean = false,
     val draftRecovery: Boolean = false,
     val intakeReview: Boolean = false,
     val saveError: Boolean = false,
@@ -78,8 +88,38 @@ open class BaselineTestApp : GunaApp() {
 
     override fun appOpened() = Unit
 
+    override fun onCreate() {
+        super.onCreate()
+        if (scenario.fontScale != 1f) {
+            registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+                override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
+                    val cfg = Configuration(activity.resources.configuration).apply {
+                        fontScale = scenario.fontScale
+                    }
+                    @Suppress("DEPRECATION")
+                    activity.resources.updateConfiguration(cfg, activity.resources.displayMetrics)
+                }
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+                override fun onActivityStarted(activity: Activity) = Unit
+                override fun onActivityResumed(activity: Activity) = Unit
+                override fun onActivityPaused(activity: Activity) = Unit
+                override fun onActivityStopped(activity: Activity) = Unit
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+                override fun onActivityDestroyed(activity: Activity) = Unit
+            })
+        }
+    }
+
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(base)
+        val cfg = Configuration(base.resources.configuration).apply {
+            fontScale = scenario.fontScale
+        }
+        val scaledBase = if (scenario.fontScale != 1f) {
+            base.createConfigurationContext(cfg)
+        } else {
+            base
+        }
+        super.attachBaseContext(scaledBase)
         RuntimeEnvironment.setFontScale(scenario.fontScale)
         PreferenceDisplayStore(this).setThemeMode(scenario.theme)
         if (scenario.draftRecovery) {
@@ -145,17 +185,26 @@ open class BaselineTestApp : GunaApp() {
                 Fixtures.ok(Fixtures.entry())
             }
             "store.current" -> when {
-                scenario.foodEdit -> Fixtures.entries("entries", foodEntry())
-                scenario.recent -> Fixtures.entries(
-                    "entries",
-                    Fixtures.entry(
-                        kind = "food",
-                        payload = """{"items":["Dish 1"],"portion":"usual"}""",
-                    ),
-                )
+                scenario.foodEdit || scenario.twoServings -> Fixtures.entries("entries", foodEntry())
+                scenario.recent || scenario.gapDays > 0L -> {
+                    val at = if (scenario.gapDays > 0L) {
+                        Instant.now().minus(scenario.gapDays, ChronoUnit.DAYS).toString()
+                    } else {
+                        "2026-01-02T08:10:00Z"
+                    }
+                    Fixtures.entries(
+                        "entries",
+                        Fixtures.entry(
+                            kind = "food",
+                            start = at,
+                            end = at,
+                            payload = """{"items":["Dish 1"],"portion":"usual"}""",
+                        ),
+                    )
+                }
                 else -> Fixtures.entries("entries")
             }
-            "store.history" -> if (scenario.foodEdit) {
+            "store.history" -> if (scenario.foodEdit || scenario.twoServings) {
                 Fixtures.entries("versions", foodEntry())
             } else {
                 Fixtures.entries("versions")
@@ -183,19 +232,35 @@ open class BaselineTestApp : GunaApp() {
             """"reserve_skips_total":0,"today_status":"unknown","daily_states":[]}}"""
     }
 
-    private fun foodEntry(): String = Fixtures.entry(
-        id = "f1",
-        kind = "food",
-        payload = """{"items":["Dish 1","Dish 2"],"portion":"usual","item_keys":["K1","K2"],""" +
-            """"variations":{"version":1,"observations":[{"item_key":"K2","dimension":"pungency",""" +
-            """"comparison":"more","scope":"item"}]}}""",
-    )
+    private fun foodEntry(): String = if (scenario.twoServings) {
+        Fixtures.entry(
+            id = "f2",
+            kind = "food",
+            payload = """{"items":["Dal","Dal","Roasted vegetable sambar with curry leaves and tamarind"],""" +
+                """"portion":"usual","item_keys":["K1","K2","K3"],""" +
+                """"variations":{"version":1,"observations":[{"item_key":"K2","dimension":"pungency",""" +
+                """"comparison":"more","scope":"item"}]}}""",
+        )
+    } else {
+        Fixtures.entry(
+            id = "f1",
+            kind = "food",
+            payload = """{"items":["Dish 1","Dish 2"],"portion":"usual","item_keys":["K1","K2"],""" +
+                """"variations":{"version":1,"observations":[{"item_key":"K2","dimension":"pungency",""" +
+                """"comparison":"more","scope":"item"}]}}""",
+        )
+    }
 }
 
 class LightBaselineApp : BaselineTestApp()
 
 class DarkLargeBaselineApp : BaselineTestApp() {
-    override val scenario = BaselineScenario(theme = ThemeMode.DARK, fontScale = 1.3f, recent = true)
+    override val scenario = BaselineScenario(
+        theme = ThemeMode.DARK,
+        fontScale = 1.3f,
+        recent = true,
+        gapDays = 5L,
+    )
 }
 
 class ManyHabitsBaselineApp : BaselineTestApp() {
@@ -204,6 +269,10 @@ class ManyHabitsBaselineApp : BaselineTestApp() {
 
 class FoodEditBaselineApp : BaselineTestApp() {
     override val scenario = BaselineScenario(foodEdit = true)
+}
+
+class FoodTwoServingsBaselineApp : BaselineTestApp() {
+    override val scenario = BaselineScenario(twoServings = true)
 }
 
 class DraftRecoveryBaselineApp : BaselineTestApp() {
@@ -219,9 +288,9 @@ class ErrorFormBaselineApp : BaselineTestApp() {
 }
 
 /**
- * Synthetic phone-size Compose/Robolectric baseline harness (`W0-3`). Renders the real
- * Home screen at 360 dp and always asserts core layout & privacy invariants; writes PNG
- * screenshots only when `GUNA_SCREENSHOTS_DIR` or `-Dguna.screenshotsDir` is set.
+ * Synthetic phone-size Compose/Robolectric baseline harness (`W0-3`, de06204 #5). Renders the real
+ * app screens at 360 x 800 dp and asserts visible controls, real font scale, tap outcomes, and
+ * layout stability; writes PNG screenshots only when `GUNA_SCREENSHOTS_DIR` or `-Dguna.screenshotsDir` is set.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -258,22 +327,32 @@ class RecordingUiBaselineTest {
 
     @Test
     @Config(application = LightBaselineApp::class)
-    fun homePlacesShortcutsAndNoteAboveCollapsedReadings() {
+    fun homePlacesShortcutsAndInlinePhaseMoodAboveFoldWithoutDuplicates() {
         waitForText("Shortcuts")
         rule.onNodeWithText("Shortcuts").assertIsDisplayed()
         rule.onAllNodesWithText("+ Note").onFirst().assertIsDisplayed()
         rule.onNodeWithText("Food").assertIsDisplayed()
+        // Default shortcuts no longer duplicate inline Phase/Mood scales.
+        assertTrue(rule.onAllNodesWithText("Phase today").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Mood now").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Manage tiles").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("How recording works").fetchSemanticsNodes().isEmpty())
         waitForText("Phase: Not set")
+        rule.onNodeWithText("Phase: Not set").assertIsDisplayed()
+        rule.onNodeWithText("Mood: Not set").assertIsDisplayed()
+        rule.onNodeWithText("Save").assertIsDisplayed().assertIsNotEnabled()
         saveShot("home_light_360")
     }
 
     @Test
-    @Config(application = DarkLargeBaselineApp::class)
-    fun homeDarkModeAndLargeFontStayReadable() {
+    @Config(application = DarkLargeBaselineApp::class, qualifiers = "w360dp-h800dp-xxhdpi")
+    fun homeDarkModeLargeFontAfterGapKeepsInlineRatingVisible() {
         waitForText("Shortcuts")
-        rule.onNodeWithText("Shortcuts").assertIsDisplayed()
-        rule.onAllNodesWithText("+ Note").onFirst().assertIsDisplayed()
-        rule.onNodeWithText("Food").assertIsDisplayed()
+        val actualScale = rule.activity.resources.configuration.fontScale
+        assertEquals(1.3f, actualScale, 0.01f)
+        assertEquals(1.3f, rule.density.fontScale, 0.01f)
+        rule.onNodeWithText("Today is ready").assertIsDisplayed()
+        rule.onNodeWithText("Phase: Not set").assertIsDisplayed()
         saveShot("home_dark_largefont_360")
     }
 
@@ -292,7 +371,7 @@ class RecordingUiBaselineTest {
 
     @Test
     @Config(application = FoodEditBaselineApp::class)
-    fun foodEditShowsVariationDetailsSeparateRemoveAndSave() {
+    fun foodEditShowsPortionAboveFoldSingleSummaryAndExpandsSelectedRow() {
         waitForText("Shortcuts")
         rule.onNode(hasScrollAction())
             .performScrollToNode(hasText("2026-01-02 08:10", substring = true))
@@ -300,14 +379,53 @@ class RecordingUiBaselineTest {
         waitForText("History")
         tapText("Edit")
         waitForText("Items *")
-        rule.onAllNodesWithText("Dish 2 · spicier than usual").onFirst().performScrollTo()
-            .assertIsDisplayed()
-        rule.onAllNodesWithText("Remove").onLast().performScrollTo().assertIsDisplayed()
-        rule.onAllNodesWithText("Duplicate serving").onLast().performScrollTo()
-            .assertIsDisplayed()
-        rule.onNodeWithText("Whole meal").performScrollTo().assertIsDisplayed()
+        // Portion * is visible without scrolling.
+        rule.onNodeWithText("Portion *").assertIsDisplayed()
+        // Exception summary appears exactly once (not 3 times).
+        assertEquals(
+            1,
+            rule.onAllNodesWithText("Dish 2 · spicier than usual").fetchSemanticsNodes().size,
+        )
+        // Duplicate/Remove hidden on unselected rows.
+        assertTrue(rule.onAllNodesWithText("Duplicate serving").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("Remove").fetchSemanticsNodes().isEmpty())
+        // Whole-meal variation collapsed by default.
+        rule.onNodeWithText("Whole-meal variation").performScrollTo().assertIsDisplayed()
+        // Tapping Dish 2 reveals named spiciness controls, Duplicate serving and Remove.
+        rule.onNodeWithText("Dish 2 •").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Spiciness vs usual").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("More spicy").assertIsDisplayed()
+        rule.onNodeWithText("Spicy").assertIsDisplayed()
+        rule.onNodeWithText("Duplicate serving").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Remove").assertIsDisplayed()
         rule.onAllNodesWithText("Save").onFirst().assertIsDisplayed()
         saveShot("food_edit_360")
+    }
+
+    @Test
+    @Config(application = FoodTwoServingsBaselineApp::class)
+    fun foodTwoIdenticalServingsAndLongLabelStayClearAndActionable() {
+        waitForText("Shortcuts")
+        rule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("2026-01-02 08:10", substring = true))
+        tapText("2026-01-02 08:10", substring = true)
+        waitForText("History")
+        tapText("Edit")
+        waitForText("Items *")
+        rule.onNodeWithText("Dal #1").assertIsDisplayed()
+        rule.onNodeWithText("Dal #2 •").assertIsDisplayed()
+        rule.onNodeWithText("Portion *").assertIsDisplayed()
+        rule.onNodeWithText("Dal #2 •").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Spiciness vs usual").assertIsDisplayed()
+        rule.onNodeWithText("Duplicate serving").assertIsDisplayed()
+        rule.onNodeWithText("Remove").assertIsDisplayed()
+        assertEquals(
+            1,
+            rule.onAllNodesWithText("Dal · spicier than usual").fetchSemanticsNodes().size,
+        )
+        saveShot("food_two_servings_360")
     }
 
     @Test
@@ -323,7 +441,7 @@ class RecordingUiBaselineTest {
 
     @Test
     @Config(application = IntakeReviewBaselineApp::class)
-    fun intakePreviewAndReviewShowTextDestinationEvidenceTimeAndDependencies() {
+    fun intakePreviewAndReviewShowHumanReadableEntriesAndHideRepeatSend() {
         waitForText("Shortcuts")
         tapText("More")
         tapText("AI intake (off by default)")
@@ -343,14 +461,26 @@ class RecordingUiBaselineTest {
         saveShot("intake_preview_360")
         tapText("Hide exact complete payload")
         tapText("Send")
-        waitForText("Review proposals", substring = true)
-        waitForText("Evidence", substring = true)
-        rule.onAllNodesWithText("Evidence", substring = true).onFirst().performScrollTo()
+        waitForText("Review entries", substring = true)
+        // Repeat Send is hidden during review.
+        assertTrue(rule.onAllNodesWithText("Send").fetchSemanticsNodes().isEmpty())
+        // Raw JSON, $temp: refs and UTC 'Z' timestamps are hidden behind Technical details.
+        assertTrue(
+            rule.onAllNodesWithText("\$temp:", substring = true).fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            rule.onAllNodesWithText("{\"items\"", substring = true).fetchSemanticsNodes().isEmpty(),
+        )
+        rule.onAllNodesWithText("Food", substring = false).onFirst().assertIsDisplayed()
+        rule.onAllNodesWithText("Linked to:", substring = true).onFirst().performScrollTo()
             .assertIsDisplayed()
-        rule.onAllNodesWithText("Resolved:", substring = true).onFirst().performScrollTo()
+        rule.onAllNodesWithText("When:", substring = true).onFirst().performScrollTo()
             .assertIsDisplayed()
-        rule.onNodeWithText("Depends on:", substring = true).performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Not selectable").performScrollTo().assertIsDisplayed()
+        // Inline missing portion correction enables selection without a second model request.
+        rule.onNodeWithText("Missing: Portion").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Small").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodesWithText("Missing: Portion").fetchSemanticsNodes().isEmpty())
         saveShot("intake_review_360")
     }
 
@@ -383,14 +513,17 @@ class RecordingUiBaselineTest {
 
     @Test
     @Config(application = LightBaselineApp::class)
-    fun todayCheckInKeepsHeaderSaveReachableAndDistinguishesExplicitZero() {
+    fun todayCheckInKeepsHeaderSaveAndPhasePositionStableOnSelection() {
         waitForText("Phase: Not set")
+        val beforeTop = rule.onNodeWithText("Phase: Not set").fetchSemanticsNode().boundsInRoot.top
         rule.onNodeWithContentDescription("Decrease Phase").performClick()
         waitForText("Phase: 0")
-        assertTrue(
-            rule.onAllNodesWithText("Phase: Not set").fetchSemanticsNodes().isEmpty(),
-        )
-        rule.onAllNodesWithText("Save").onFirst().assertIsDisplayed()
+        val afterTop = rule.onNodeWithText("Phase: 0").fetchSemanticsNode().boundsInRoot.top
+        // Selecting Phase 0 must NOT jump the first rating vertically.
+        assertEquals(beforeTop, afterTop, 2f)
+        assertTrue(rule.onAllNodesWithText("Phase: Not set").fetchSemanticsNodes().isEmpty())
+        rule.onNodeWithText("Mood: Not set").assertIsDisplayed()
+        rule.onAllNodesWithText("Save").onFirst().assertIsDisplayed().assertIsEnabled()
         saveShot("today_zero_360")
     }
 
@@ -405,6 +538,21 @@ class RecordingUiBaselineTest {
         rule.onAllNodesWithText("Edit").onFirst().assertIsDisplayed()
         rule.onAllNodesWithText("Undo").onFirst().assertIsDisplayed()
         saveShot("today_saved_360")
+    }
+
+    @Test
+    @Config(application = LightBaselineApp::class)
+    fun todayNoteKeyboardUpKeepsHeaderSaveReachable() {
+        waitForText("Phase: Not set")
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Large buttons"))
+        // The last "+ Note" belongs to the inline Check-in card (first is on Shortcuts).
+        rule.onAllNodesWithText("+ Note").onLast().performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Quick evening note")
+        rule.waitForIdle()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("Check-in"))
+        rule.onAllNodesWithText("Save").onFirst().assertIsDisplayed().assertIsEnabled()
+        saveShot("today_keyboard_360")
     }
 
     @Test

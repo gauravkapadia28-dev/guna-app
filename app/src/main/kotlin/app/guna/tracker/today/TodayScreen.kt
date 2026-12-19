@@ -70,51 +70,70 @@ fun TodaySection(
 
     Column(
         modifier = Modifier.imePadding(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // After a gap lead with today, optional Earlier and Recap meals (no missed-day tallies).
+        // After a gap keep one compact row with Earlier and Recap (no missed-day tallies).
         if (state.showFreshStart) {
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        "Today is ready whenever you want to write.",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        "Unlogged days stay unknown, never zero.",
+                        "Today is ready",
                         style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onOpenCalendar) { Text("Earlier") }
-                        TextButton(onClick = onOpenRecap) { Text("Recap meals") }
-                    }
+                    TextButton(
+                        onClick = onOpenCalendar,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                    ) { Text("Earlier") }
+                    TextButton(
+                        onClick = onOpenRecap,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                    ) { Text("Recap") }
                 }
             }
         }
 
-        // Optional morning restedness (distinct from evening check-in; watch draft hidden first).
+        // Optional morning restedness: secondary compact row when collapsed (de06204 #5).
         Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = if (state.morningCollapsed) 2.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        if (state.morningSaved) {
-                            "Morning restedness recorded"
-                        } else {
-                            "Morning restedness (last night)"
+                        when {
+                            state.morningSaved -> "Morning restedness recorded"
+                            state.morningCollapsed -> "Morning restedness"
+                            else -> "Morning restedness (last night)"
                         },
                         style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = model::toggleMorningExpanded) {
-                        Text(if (state.morningCollapsed) "Show" else "Hide")
+                    TextButton(
+                        onClick = model::toggleMorningExpanded,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(
+                            when {
+                                !state.morningCollapsed -> "Hide"
+                                state.morningSaved -> "Show"
+                                else -> "Rate"
+                            },
+                        )
                     }
                 }
                 if (!state.morningCollapsed) {
@@ -161,7 +180,10 @@ fun TodaySection(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else {
-                            TextButton(onClick = model::revealWatchSleep) {
+                            TextButton(
+                                onClick = model::revealWatchSleep,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
                                 Text("Reveal last night")
                             }
                         }
@@ -170,15 +192,15 @@ fun TodaySection(
             }
         }
 
-        // Check-in card: folds to a quiet summary after saving, with Edit / Undo / Add another.
+        // Check-in card: persistent Save in header so selecting a value never jumps the layout.
         Card(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text("Check-in", style = MaterialTheme.typography.titleMedium)
                         Text(
                             state.todayLogicalDay.toString(),
@@ -187,24 +209,21 @@ fun TodaySection(
                         )
                     }
                     if (state.checkInExpanded) {
-                        Column(horizontalAlignment = Alignment.End) {
-                            TextButton(onClick = { largeButtons = !largeButtons }) {
-                                Text(if (largeButtons) "Compact scales" else "Large buttons")
-                            }
-                            if (state.canSaveCheckIn) {
-                                Button(
-                                    onClick = {
-                                        tap()
-                                        model.saveCheckIn()
-                                    },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) {
-                                    Text(if (state.savingCheckIn) "Saving..." else "Save")
-                                }
-                            }
+                        Button(
+                            onClick = {
+                                tap()
+                                model.saveCheckIn()
+                            },
+                            enabled = state.canSaveCheckIn,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(if (state.savingCheckIn) "Saving..." else "Save")
                         }
                     } else if (state.lastSavedPieces.isNotEmpty()) {
-                        TextButton(onClick = { model.setCheckInExpanded(true) }) {
+                        TextButton(
+                            onClick = { model.setCheckInExpanded(true) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
                             Text("Add another")
                         }
                     } else if (state.hasCheckInToday) {
@@ -223,9 +242,6 @@ fun TodaySection(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = { onOpenGuide("record_the_minimum") }) {
-                    Text("How recording works")
-                }
                 state.error?.let {
                     Text(
                         it,
@@ -241,17 +257,27 @@ fun TodaySection(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                "Unsaved draft available",
+                                if (state.pendingDrafts.size > 1) {
+                                    "Unsaved draft (${state.pendingDrafts.size})"
+                                } else {
+                                    "Unsaved draft available"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = model::resumeDraft) { Text("Resume") }
-                            TextButton(onClick = model::discardDraft) { Text("Discard") }
+                            TextButton(
+                                onClick = model::resumeDraft,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text("Resume") }
+                            TextButton(
+                                onClick = model::discardDraft,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text("Discard") }
                         }
                     }
                 }
@@ -448,18 +474,17 @@ fun TodaySection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = model::toggleNote) {
-                            Text(if (state.noteExpanded) "Hide note" else "+ Note")
-                        }
-                        Button(
-                            onClick = {
-                                tap()
-                                model.saveCheckIn()
-                            },
-                            enabled = state.canSaveCheckIn,
+                        TextButton(
+                            onClick = model::toggleNote,
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
-                            Text(if (state.savingCheckIn) "Saving..." else "Save")
+                            Text(if (state.noteExpanded) "Hide note" else "+ Note")
+                        }
+                        TextButton(
+                            onClick = { largeButtons = !largeButtons },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(if (largeButtons) "Compact scales" else "Large buttons")
                         }
                     }
                 }
@@ -540,9 +565,9 @@ private fun CoreScale(
 ) {
     fun fmt(value: Int): String = if (signed && value > 0) "+$value" else value.toString()
 
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -553,6 +578,7 @@ private fun CoreScale(
             if (selected != null) {
                 TextButton(
                     onClick = onClear,
+                    modifier = Modifier.heightIn(min = 48.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                 ) { Text("Clear") }
             }
@@ -589,6 +615,8 @@ private fun CoreScale(
                             thumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
                             activeTrackColor = MaterialTheme.colorScheme.surfaceVariant,
                             inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            activeTickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                            inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                         )
                     } else {
                         SliderDefaults.colors()

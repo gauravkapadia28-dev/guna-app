@@ -253,7 +253,11 @@ class TodayViewModel(
         }
         val morningSkippedTooOften = (MORNING_AUTO_COLLAPSE_DAYS - morningDaysLogged.size) >=
             MORNING_AUTO_COLLAPSE_MISSES
-        val autoCollapse = !morningSavedToday && morningSkippedTooOften && manual.size >= 5
+        val autoCollapse = !morningSavedToday && (
+            (morningSkippedTooOften && manual.size >= 5) ||
+                currentDayPart(now, tz) != DayPart.MORNING ||
+                (gap ?: 0L) >= FRESH_START_GAP_DAYS
+            )
 
         // Find overlapping HC sleep draft for today's morning (kept hidden until revealed or rated).
         val drafts = (engine.call("store.drafts") as? EngineResult.Ok)

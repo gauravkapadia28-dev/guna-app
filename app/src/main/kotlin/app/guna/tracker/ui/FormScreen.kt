@@ -138,7 +138,11 @@ fun FormScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            "Unsaved draft found",
+                            if (state.pendingDrafts.size > 1) {
+                                "Unsaved draft found (${state.pendingDrafts.size})"
+                            } else {
+                                "Unsaved draft found"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.weight(1f),
                         )
@@ -146,6 +150,9 @@ fun FormScreen(
                         TextButton(onClick = model::discardDraft) { Text("Discard") }
                     }
                 }
+            }
+            state.draftMessage?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (kind.id == FOOD_KIND && state.original == null) {
                 TextButton(onClick = recap) { Text("Recap a past meal or day") }

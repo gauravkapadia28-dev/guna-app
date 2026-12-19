@@ -130,13 +130,21 @@ const val VARIATION_LESS = "less"
 const val VARIATION_MORE = "more"
 const val VARIATION_SPICY = "spicy"
 
-/** Labels offered beside each dish and for the whole meal. */
-val VARIATION_OPTIONS: List<Pair<String, String>> = listOf(
-    VARIATION_LESS to "Less",
-    VARIATION_USUAL to "Usual",
-    VARIATION_MORE to "More",
+/** Relative spiciness comparisons versus what is usual for this dish or meal. */
+val VARIATION_COMPARISON_OPTIONS: List<Pair<String, String>> = listOf(
+    VARIATION_LESS to "Less spicy",
+    VARIATION_USUAL to "Usual spice",
+    VARIATION_MORE to "More spicy",
+)
+
+/** Distinct absolute spiciness option (independent of comparison to usual). */
+val VARIATION_ABSOLUTE_OPTIONS: List<Pair<String, String>> = listOf(
     VARIATION_SPICY to "Spicy",
 )
+
+/** All pungency labels offered beside each dish and for the whole meal. */
+val VARIATION_OPTIONS: List<Pair<String, String>> =
+    VARIATION_COMPARISON_OPTIONS + VARIATION_ABSOLUTE_OPTIONS
 
 /** One observation for this meal only: a comparison to the user's expectation, or "spicy". */
 data class FoodVariation(

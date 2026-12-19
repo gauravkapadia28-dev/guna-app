@@ -85,11 +85,14 @@ sealed interface HomeState {
         val orderedKinds: List<String> = emptyList(),
         val hasCheckInToday: Boolean = false,
     ) : HomeState {
-        /** Tiles visible on the calm Home row: pinned in user order, hidden excluded; unconfigured shows first 6. */
+        /** Tiles visible on the calm Home row: pinned in user order, hidden excluded; unconfigured skips Phase/Mood duplicates of the inline scales. */
         fun homeTiles(): List<Tile> {
             val hidden = hiddenKinds.toSet()
             val visible = tiles.filter { it.kind !in hidden }
-            if (pinnedKinds.isEmpty()) return visible.take(6)
+            if (pinnedKinds.isEmpty()) {
+                val nonDuplicate = visible.filterNot { it.kind in setOf("phase_rating", "mood_moment") }
+                return (nonDuplicate.ifEmpty { visible }).take(6)
+            }
             val orderIndex = orderedKinds.withIndex().associate { it.value to it.index }
             val pinned = pinnedKinds.toSet()
             val preferred = pinnedKinds

@@ -14,7 +14,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -37,17 +36,20 @@ import app.guna.tracker.entry.FoodVariation
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.KindSpec
-import app.guna.tracker.entry.VARIATION_OPTIONS
+import app.guna.tracker.entry.VARIATION_ABSOLUTE_OPTIONS
+import app.guna.tracker.entry.VARIATION_COMPARISON_OPTIONS
 import app.guna.tracker.entry.foodFields
 import app.guna.tracker.entry.foodItemKeys
 import app.guna.tracker.entry.foodVariationFor
-import app.guna.tracker.entry.foodVariations
 import app.guna.tracker.entry.hasUnsupportedVariations
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.suggestions
-import app.guna.tracker.entry.variationLines
 
-/** The food form: a level switch, optional recent complete meals, then that level's fields. */
+/**
+ * The food form: level switch, optional recent meals, compact items list, portion directly
+ * below items so required input stays above the fold, then collapsed whole-meal variation and
+ * remaining level fields (de06204 #5).
+ */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun FoodFields(model: FormViewModel, state: FormState, kind: KindSpec) {
@@ -64,30 +66,41 @@ fun FoodFields(model: FormViewModel, state: FormState, kind: KindSpec) {
             }
         }
     }
-    foodFields(kind, state.level, state.input).forEach { field ->
-        if (field.name == "items") {
-            FoodItemsEditor(model, state)
-        } else {
-            Field(model, state, kind.id, field)
-        }
+    val fields = foodFields(kind, state.level, state.input)
+    val itemsField = fields.firstOrNull { it.name == "items" }
+    val portionField = fields.firstOrNull { it.name == "portion" }
+    if (itemsField != null) {
+        FoodItemsList(model, state)
+    }
+    if (portionField != null) {
+        Field(model, state, kind.id, portionField)
+    }
+    if (itemsField != null) {
+        FoodAddAndWholeMeal(model, state)
+    }
+    fields.filterNot { it.name == "items" || it.name == "portion" }.forEach { field ->
+        Field(model, state, kind.id, field)
     }
 }
 
 /**
- * Items with per-dish pungency controls, whole-meal scope, and a readable summary.
- * Tapping a dish opens/focuses its details; duplicate and remove are separate labelled actions
- * with inline undo recovery (A2/A3-1).
+ * Compact dish rows. Tapping a dish expands its spiciness controls, Duplicate serving, and Remove
+ * (hidden on unselected rows to keep Portion visible above the fold). The single concise
+ * exception summary renders once above Save in FormScreen (de06204 #5).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
+private fun FoodItemsList(model: FormViewModel, state: FormState) {
     val input = state.input
     val items = input.list("items")
     val keys = foodItemKeys(input).takeIf { it.size == items.size } ?: (1..items.size).map { "K$it" }
     val unsupported = hasUnsupportedVariations(input)
     var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val duplicateNames = items.groupingBy { it.trim().lowercase() }.eachCount().filterValues { it > 1 }.keys
+    val seenCounts = mutableMapOf<String, Int>()
     val error = state.engineErrors["items"] ?: state.check?.invalid?.get("items")
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Items *", style = MaterialTheme.typography.titleSmall)
         if (unsupported) {
             Text(
@@ -99,43 +112,42 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
         items.forEachIndexed { index, item ->
             val key = keys[index]
             val currentVar = foodVariationFor(input, key)
-            val expanded = expandedKey == key || currentVar != null
+            val expanded = expandedKey == key
+            val normalized = item.trim().lowercase()
+            val occurrence = if (normalized in duplicateNames) {
+                val n = (seenCounts[normalized] ?: 0) + 1
+                seenCounts[normalized] = n
+                " #$n"
+            } else {
+                ""
+            }
+            val label = if (currentVar != null) "$item$occurrence •" else "$item$occurrence"
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.small,
                 tonalElevation = if (expanded) 1.dp else 0.dp,
             ) {
-                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Column(
+                Column(
+                    Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         InputChip(
-                            selected = expanded,
-                            onClick = { expandedKey = if (expandedKey == key) null else key },
-                            label = {
-                                Text(
-                                    if (currentVar != null) "$item · ${currentVar.phrase}" else item,
-                                )
-                            },
+                            selected = expanded || currentVar != null,
+                            onClick = { expandedKey = if (expanded) null else key },
+                            label = { Text(label) },
+                            modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp),
                         )
-                        if (!unsupported) {
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalArrangement = Arrangement.spacedBy(0.dp),
+                        if (!unsupported && !expanded) {
+                            TextButton(
+                                onClick = { expandedKey = key },
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) {
-                                TextButton(
-                                    onClick = { model.duplicateFoodItem(index) },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) {
-                                    Text("Duplicate serving")
-                                }
-                                TextButton(
-                                    onClick = { model.removeFoodItem(index) },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) {
-                                    Text("Remove")
-                                }
+                                Text(if (currentVar != null) "Edit" else "Options")
                             }
                         }
                     }
@@ -145,6 +157,20 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                             current = currentVar,
                             onPick = { variation -> model.setFoodVariation(key, variation) },
                         )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(
+                                onClick = { model.duplicateFoodItem(index) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Duplicate serving")
+                            }
+                            TextButton(
+                                onClick = { model.removeFoodItem(index) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Remove")
+                            }
+                        }
                     }
                 }
             }
@@ -162,17 +188,22 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                 ) { Text("Undo") }
             }
         }
-        val mealScopeVar = foodVariationFor(input, null)
-        if (!unsupported && (items.map { it.trim().lowercase() }.distinct().size > 1 || mealScopeVar != null)) {
-            Text("Whole meal", style = MaterialTheme.typography.titleSmall)
-            VariationChips(
-                itemKey = null,
-                current = mealScopeVar,
-                onPick = { variation -> model.setFoodVariation(null, variation) },
-            )
-        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FoodAddAndWholeMeal(model: FormViewModel, state: FormState) {
+    val input = state.input
+    val items = input.list("items")
+    val unsupported = hasUnsupportedVariations(input)
+    val error = state.engineErrors["items"] ?: state.check?.invalid?.get("items")
+    var wholeMealExpanded by rememberSaveable { mutableStateOf(false) }
+
+    if (!unsupported) {
         val draft = input.texts["items"].orEmpty()
-        if (!unsupported) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = draft,
@@ -184,18 +215,36 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { model.addFoodItem(draft) }),
                 )
-                TextButton(enabled = draft.isNotBlank(), onClick = { model.addFoodItem(draft) }) {
+                TextButton(
+                    enabled = draft.isNotBlank(),
+                    onClick = { model.addFoodItem(draft) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     Text("Add")
                 }
             }
-        }
-        val lines = variationLines(items, keys, foodVariations(input))
-        if (lines.isNotEmpty()) {
-            Text("This time", style = MaterialTheme.typography.titleSmall)
-            lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        if (!unsupported) {
+            val mealScopeVar = foodVariationFor(input, null)
+            if (items.map { it.trim().lowercase() }.distinct().size > 1 || mealScopeVar != null) {
+                TextButton(
+                    onClick = { wholeMealExpanded = !wholeMealExpanded },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        when {
+                            wholeMealExpanded -> "Hide whole-meal variation"
+                            mealScopeVar != null -> "Whole-meal variation •"
+                            else -> "Whole-meal variation"
+                        },
+                    )
+                }
+                if (wholeMealExpanded) {
+                    VariationChips(
+                        itemKey = null,
+                        current = mealScopeVar,
+                        onPick = { variation -> model.setFoodVariation(null, variation) },
+                    )
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 suggestions(state.foodItems, items, draft).forEach { item ->
                     SuggestionChip(onClick = { model.addFoodItem(item) }, label = { Text(item) })
@@ -205,7 +254,10 @@ private fun FoodItemsEditor(model: FormViewModel, state: FormState) {
     }
 }
 
-/** Five-option pungency row: tapping the selected option clears it back to unknown. */
+/**
+ * Named spiciness comparison (`Less spicy`, `Usual spice`, `More spicy`) separated clearly from
+ * the distinct absolute choice (`Spicy`). Tapping the selected option clears it back to unknown.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun VariationChips(
@@ -213,22 +265,40 @@ private fun VariationChips(
     current: FoodVariation?,
     onPick: (FoodVariation?) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        VARIATION_OPTIONS.forEach { (category, label) ->
-            val on = current?.category == category
-            FilterChip(
-                selected = on,
-                onClick = {
-                    onPick(
-                        when {
-                            on -> null
-                            category == "spicy" -> FoodVariation(itemKey, absolute = "spicy")
-                            else -> FoodVariation(itemKey, comparison = category)
-                        },
-                    )
-                },
-                label = { Text(label) },
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            "Spiciness vs usual",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            VARIATION_COMPARISON_OPTIONS.forEach { (category, label) ->
+                val on = current?.category == category
+                FilterChip(
+                    selected = on,
+                    onClick = {
+                        onPick(if (on) null else FoodVariation(itemKey, comparison = category))
+                    },
+                    label = { Text(label) },
+                )
+            }
+        }
+        Text(
+            "Absolute",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            VARIATION_ABSOLUTE_OPTIONS.forEach { (category, label) ->
+                val on = current?.category == category
+                FilterChip(
+                    selected = on,
+                    onClick = {
+                        onPick(if (on) null else FoodVariation(itemKey, absolute = category))
+                    },
+                    label = { Text(label) },
+                )
+            }
         }
     }
 }

@@ -135,8 +135,8 @@ internal fun HomeContent(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(
-                Modifier.padding(top = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -146,11 +146,17 @@ internal fun HomeContent(
                     Text("Today", style = MaterialTheme.typography.headlineSmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (current.draftCount > 0) {
-                            TextButton(onClick = { open(Screen.Drafts) }) {
+                            TextButton(
+                                onClick = { open(Screen.Drafts) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
                                 Text("Drafts (${current.draftCount})")
                             }
                         }
-                        OutlinedButton(onClick = { open(Screen.Suggestions) }) {
+                        OutlinedButton(
+                            onClick = { open(Screen.Suggestions) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
                             Text("Suggestions")
                         }
                     }
@@ -158,15 +164,28 @@ internal fun HomeContent(
                 current.message?.let { Text(it) }
                 // Safety warnings stay visible even before check-in (hard rule 5).
                 warnings()
-                // Stable personal shortcuts + direct Note action come first on the usable screen.
+                // Compact single header row keeps everyday shortcuts and + Note tight.
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("Shortcuts", style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { open(Screen.Form("note")) }) {
-                        Text("+ Note")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(
+                            onClick = { showAllKinds = !showAllKinds },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text(if (showAllKinds) "Less" else "All (${current.tiles.size + 1})")
+                        }
+                        TextButton(
+                            onClick = { open(Screen.Form("note")) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) {
+                            Text("+ Note")
+                        }
                     }
                 }
             }
@@ -174,35 +193,34 @@ internal fun HomeContent(
         items(displayedTiles) { tile ->
             FilledTonalButton(
                 onClick = { open(Screen.Form(tile.kind)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                 shape = MaterialTheme.shapes.medium,
             ) {
-                Text(tile.label, textAlign = TextAlign.Center)
+                Text(tile.label, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         if (showAllKinds) {
             item {
                 FilledTonalButton(
                     onClick = { open(Screen.HunchForm) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text("Hunch", textAlign = TextAlign.Center)
                 }
             }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = { showAllKinds = !showAllKinds }) {
-                    Text(if (showAllKinds) "Pinned" else "All kinds (${current.tiles.size + 1})")
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(
+                        onClick = { manageTiles = true },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Manage tiles") }
                 }
-                TextButton(onClick = { manageTiles = true }) { Text("Manage tiles") }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -345,6 +363,7 @@ internal fun HomeContent(
                         TextButton(onClick = { open(Screen.Comparisons) }) { Text("Comparisons") }
                         TextButton(onClick = { open(Screen.HunchResults) }) { Text("Your hunches") }
                         TextButton(onClick = { open(Screen.Settings) }) { Text("Settings") }
+                        TextButton(onClick = { manageTiles = true }) { Text("Manage tiles") }
                         TextButton(onClick = { open(Screen.Guide()) }) { Text("Guide") }
                         TextButton(onClick = { open(Screen.Intake) }) { Text("AI intake") }
                         TextButton(onClick = { open(Screen.EngineDetails) }) { Text("Engine details") }
