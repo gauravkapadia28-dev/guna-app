@@ -1,0 +1,465 @@
+C06a Charaka Samhita Sleep and Wakefulness.pdf
+
+--- PDF page 1 ---
+Sleep, Wakefulness, and After-Feelings in the Charaka Samhita: A Textual Dossier for Personal Observation In the
+Carakasaṃhitā , sleep ( nidrā or svapna ) is never treated as a uniform block of unconsciousness that can be graded from
+poor to good on a single scale. Across its principal discussion in Sūtrasthāna 21 ( Aṣṭauninditīya Adhyāya ) and
+supporting passages in Sūtrasthāna 7 , Sūtrasthāna 11 , Sūtrasthāna 20 , Sūtrasthāna 23 , Sūtrasthāna 28 , and
+Indriyasthāna 5 , the treatise distinguishes rest and wakefulness by their generative origin (six or seven distinct
+causes), timing and season, physical posture (supine daytime sleep versus a seated doze), qualitative direction (drying
+and rough versus unctuous and moistening versus neutral), and the granular texture of how body, senses, and mind feel
+afterwards 1. For a private diary, the text's sharpest value lies in a vocabulary that separates what is felt —such as
+heavy-lidded drowsiness ( tandrā ), unexerted functional depletion ( klama ), bodily ache ( aṅgamarda ), or mental
+clarity ( jñāna )—from the classical theories used to explain why it happened ( vāta , pitta , kapha , tamas , channel
+obstruction) and from the routines the treatise historically prescribed 1. Modern sleep-health research reaches a
+parallel critique from an empirical direction. Daniel Buysse's multidimensional framework separates sleep into six
+domains—regularity, satisfaction, daytime alertness, timing, efficiency, and duration—while peer-reviewed cohort data
+comparing self-reported "trouble sleeping" against actigraphy-derived sleep metrics report correlations below r = 0.065
+8. A single sleep-quality score collapses qualitatively opposite experiences—such as dry, frayed under-sleep and heavy,
+fog-inducing oversleep—into the same "poor" rating. Three boundaries govern this dossier. First, every section separates
+the primary text ( mūla ) from classical commentary ( ṭīkā ) —principally Cakrapāṇidatta's Āyurvedadīpikā —and from
+modern interpretation . Second, textual uncertainty is flagged openly: several verses of Sūtrasthāna 21 (notably
+21.39–40 and 21.44–49) and the direct Sanskrit text of Cakrapāṇidatta's commentary could not be verified verbatim from
+open digital editions and are reported through secondary summaries 2. Third, this investigation offers no treatment,
+dietary, or behavioral advice ; any routines mentioned in the Carakasaṃhitā are documented strictly as historical
+textual material. 1. Textual Sources, Editions, and Epistemic Layers The received Carakasaṃhitā is a layered classical
+medical treatise traditionally attributed to Agniveśa (recording the teachings of Punarvasu Ātreya), redacted by Caraka,
+and later supplemented by Dṛḍhabala (dated around 400 CE in secondary literature), who supplied 41 missing
+chapters—including 17 in the Cikitsāsthāna and 12 in the Kalpasthāna 12. The principal sleep passages examined here
+belong to the Sūtrasthāna and Indriyasthāna , outside Dṛḍhabala's supplemented chapters, though exact pre-redaction
+strata remain a matter of Indological scholarship. Modern academic citations standardly rely on Vaidya Yadavji Trikamji
+
+--- PDF page 2 ---
+Acharya's Sanskrit edition with Cakrapāṇidatta's Āyurvedadīpikā commentary (Varanasi: Chaukhambha Sanskrit Sansthan /
+Surbharati Prakashan) 10, alongside standard scholarly English translations by P.V. Sharma, R.K. Sharma and Bhagwan
+Dash, and the earlier translation by Avinash Chandra Kaviratna (1890–1925) 19. To prevent classical observation,
+traditional commentary, and contemporary neuroscience from blurring together in diary entries, this dossier maintains a
+strict three-tier separation. Primary Text ( Mūla ) denotes the Sanskrit verses and prose of the Carakasaṃhitā itself,
+cross-checked where accessible against institutional and scholarly repositories— NIIMH e-Caraka , Charak Samhita Online
+(I.T.R.A., Jamnagar) , the SARIT XML Corpus , and GRETIL 10—and explicitly labeled wherever a secondary Ayurvedic
+educational blog or website was used to bridge an unavailable passage. Classical Commentary ( Ṭīkā ) and Parallel
+Treatises encompasses glosses by Cakrapāṇidatta ( Āyurvedadīpikā ) and Gaṅgādhara, alongside comparative passages from
+the Suśrutasaṃhitā and Vāgbhaṭa's Aṣṭāṅgahṛdaya , which occasionally add rules or mechanisms absent from Caraka 1.
+Modern Interpretation isolates contemporary Ayurvedic editorial notes (such as the Vidhi Vimarśa sections on Charak
+Samhita Online), correlations with circadian neurobiology, and peer-reviewed sleep-medicine frameworks 2. Section,
+Chapter & Verse Topic in Sleep Investigation Direct Verification Link Sanskrit Verification Status Sūtrasthāna 7.3–4,
+7.23 ( Na Vegān Dhāraṇīya ) Sleep as a non-suppressible urge ( adhāraṇīya vega ); immediate aftereffects of suppressing
+sleep Charak Samhita Online / Secondary Verse Host Verified verbatim in Devanagari via a secondary Ayurvedic library
+host; corroborated in English across secondary sources 5 Sūtrasthāna 11.35 ( Tistraishaṇīya ) Trayopastambha : food (
+āhāra ), sleep ( svapna ), and regulated conduct ( brahmacarya ) Charak Samhita Online / NIIMH e-Caraka Opening phrase
+verified (traya upastambhā iti—āhāraḥ, svapno...); full Sanskrit verse and ṭīkā unavailable directly 30 Sūtrasthāna 20 (
+Mahāroga ) Asvapna (sleeplessness) under vāta ; tandrā , nidrādhikya , Charak Samhita Online / NIIMH e-Caraka Technical
+symptom terms verified directly on institutional portal 4
+
+--- PDF page 3 ---
+staimitya , gurugātratā , ālasya under kapha Sūtrasthāna 21.34–38 ( Aṣṭauninditīya ) Transition from body bulk; onset of
+sleep; six paired outcomes; three faults vs. calibrated sleep Charak Samhita Online / Secondary Verse Guide Verses
+21.35–38 verified verbatim in Devanagari & IAST across institutional and secondary hosts; 21.34 relies on an
+OCR-imperfect secondary PDF and blog translation 1 Sūtrasthāna 21.39–49 ( Aṣṭauninditīya ) Daytime sleep ( divāsvapna ):
+permitted states, summer exception (21.43), contraindications, and aftereffects Charak Samhita Online / Secondary
+Summary Verses 21.41 & 21.43 verified in Sanskrit (21.42 partial); 21.39–40 & 21.44–49 rely on secondary English
+summaries and Sanskrit symptom terms 1 Sūtrasthāna 21.50–62 ( Aṣṭauninditīya ) Qualitative triad (night vigil, day
+sleep, seated doze); sleep beside food; sleep-promoting & sleep-opposing factors; causes of nidrānāśa ; 6/7 types &
+Bhūtadhātrī Charak Samhita Online / NIIMH e-Caraka Verses 21.52–62 verified verbatim on institutional portal; 21.50–51 &
+21.57–59 verified verbatim via secondary Sanskrit guide 1 Sūtrasthāna 23.3–7 ( Santarpaṇīya ) Daytime sleep & sedentary
+comfort in over-saturation; tandrā , ālasya , gurugātratā , buddhermoha , Charak Samhita Online Verified verbatim in
+Devanagari, IAST, and English on institutional portal 37
+
+--- PDF page 4 ---
+pramīlaka Sūtrasthāna 24.8, 24.10, 24.24 ( Vidhiśoṇitīya ) Daytime sleep after liquid, oily, heavy meals;
+blood-vitiation symptoms ( klama , tandrā , headache); signs of pure blood ( prasanna indriya ) Secondary Verse Host
+Verse 24.8 & 24.10 closing line verified via secondary educational website; symptom verses between 10 and 19 summarized
+in English 38 Sūtrasthāna 28.9–10 ( Vividhāśitapītīya ) Rasa -vitiation felt states: gaurava , tandrā , aṅgamarda ,
+tamas , sāda Charak Samhita Online Verified verbatim in Devanagari & IAST on institutional portal 3 Indriyasthāna
+5.42–43 ( Pūrvarūpīyam Indriyam ) Sevenfold classification of dreams ( svapna ) Charak Samhita Online / Secondary Verse
+Host Verse 5.43 verified verbatim in Devanagari & IAST via a secondary blog; chapter title verified on institutional
+portal 6 2. Sleep Onset, Outcomes, and the Six or Seven Origins Primary Text ( Mūla ): Pillar of Life, Sensory
+Withdrawal, and Paired Stakes Before examining sleep in detail, the Carakasaṃhitā situates it structurally in
+Sūtrasthāna 11.35 as one of the three upastambhas —supporting sub-pillars of life—alongside food ( āhāra ) and regulated
+conduct or celibacy ( brahmacarya ) 30. Its dedicated treatise, however, appears inside Sūtrasthāna 21 ( Aṣṭauninditīya
+Adhyāya ) , a chapter framed around eight undesirable physical builds—chiefly extreme corpulence ( atisthaulya ) and
+extreme emaciation ( atikārśya ) 2. Sleep enters the chapter directly out of that metabolic discussion: verse 21.34
+remarks proverbially that a person who does not trouble over tasks, consumes saturating food, and indulges excessively
+in sleep grows corpulent like a boar ( varāha ) 32. Immediately afterwards, Sūtrasthāna 21.35 defines how sleep begins:
+यदा तु मन स क्लान्ते कमा त्मानः क्लमािन्वताः ।  वषयेभ्यो  नवत न्ते तदा स्व प त मानवः ॥३५॥ yadā tu manasi klānte
+karmātmānaḥ klamānvitāḥ | viṣayebhyo nivartante tadā svapiti mānavaḥ ||35|| 1
+
+--- PDF page 5 ---
+Rendered literally: when the mind ( manas ) is fatigued ( klānte ), and the active faculties ( karmātmānaḥ ) are
+accompanied by exhaustion ( klamānvitāḥ ), they turn back from their sensory objects ( viṣayebhyo nivartante ); then a
+human being sleeps 1. Notably, Caraka's definition in 21.35 is phenomenological and attentional rather than purely
+humoral: it describes a disengagement of fatigued mind and senses from external stimuli. The next three verses (
+Sūtrasthāna 21.36–38 ) lay out what hangs on sleep and the exact geometry of how sleep sustains or impairs a person:
+ नद्रायत्तं सुखं दुःखं पुिष्टः काश्य  बलाबलम ् । वृषता क्लीबता ज्ञानमज्ञानं जी वतं न च ॥३६॥ nidrāyattaṃ sukhaṃ duḥkhaṃ
+puṣṭiḥ kārśyaṃ balābalam | vṛṣatā klībatā jñānamajñānaṃ jīvitaṃ na ca ||36|| 1 अकालेऽ तप्रसङ्गाच्च न च  नद्रा  नषे वता ।
+सुखायुषी पराकुया त् कालरा त्र रवापरा ॥३७॥ akāle 'tiprasaṅgācca na ca nidrā niṣevitā | sukhāyuṣī parākuryāt
+kālarātririvāparā ||37|| 1 सैव युक्ता पुनयु ङ्क्ते  नद्रा देहं सुखायुषा । पुरुषं यो गनं  सद्ध्या सत्या बुद् ध रवागता
+॥३८॥ saiva yuktā punaryuṅkte nidrā dehaṃ sukhāyuṣā | puruṣaṃ yoginaṃ siddhyā satyā buddhirivāgatā ||38|| 1 In verse 36,
+six paired axes—covering affective state ( sukha/duḥkha , happiness and misery), bodily tissue fullness ( puṣṭi/kārśya ,
+nourishment and wasting), capacity ( bala/abala , strength and weakness), reproductive vitality ( vṛṣatā/klībatā ),
+cognitive clarity ( jñāna/ajñāna , knowledge and ignorance), and survival itself ( jīvitaṃ na ca , life and its
+absence)—are declared nidrāyattam , "dependent upon sleep" 1. Verse 37 identifies three distinct failure modes: sleep
+taken at the wrong time ( akāle ), in excess ( atiprasaṅgāt ), or omitted altogether ( na ca niṣevitā ), which strip
+away happiness and lifespan like a second kālarātri (night of dissolution; rendered in Van Loon's translation, cited in
+a secondary classical guide, as "the other death-night") 1. Verse 38 reverses the image: that very same sleep, when
+rightly calibrated ( yuktā ), joins the body to happiness and longevity just as true insight ( satyā buddhiḥ ) unites a
+yogin with accomplishment ( siddhi ) 1. At the close of the chapter, Sūtrasthāna 21.58–59 classifies sleep itself by its
+generative origin—showing that two periods of unconsciousness are not the same phenomenon simply because the eyes are
+closed: तमोभवा श्लेष्मसमुद्भवा च मनःशरीरश्रमसम्भवा च । आगन्तुकी व्याध्यनुव त नी च रा त्रस्वभावप्रभवा च  नद्रा ॥५८॥
+tamobhavā śleṣmasamudbhavā ca manaḥśarīraśramasambhavā ca | āgantukī vyādhyanuvartinī ca rātrisvabhāvaprabhavā ca nidrā
+||58|| 1 रा त्रस्वभावप्रभवा मता या तां भूतधात्रीं प्रवदिन्त तज्ज्ञाः । तमोभवामाहुरघस्य मूलं शेषाः पुनव्या  धषु
+ न द शिन्त ॥५९॥ rātrisvabhāvaprabhavā matā yā tāṃ bhūtadhātrīṃ pravadanti tajjñāḥ | tamobhavāmāhuraghasya mūlaṃ śeṣāḥ
+punarvyādhiṣu nirdiśanti ||59|| 1 Verse 21.58 enumerates the origins of sleep as arising from (1) tamas ( tamobhavā ),
+(2) vitiated kapha ( śleṣmasamudbhavā ), (3) mental and physical exertion ( manaḥ-śarīra-śrama-sambhavā —counted as
+either one compound origin or two separate origins), (4) obscure/exogenous causes ( āgantukī ), (5) disease (
+vyādhyanuvartinī ), and (6) the intrinsic nature of night ( rātri-svabhāva-prabhavā ) 2. Verse 21.59 then draws a sharp
+three-way boundary across those origins: experts call night-born sleep alone bhūtadhātrī —"that which nurses all living
+beings"; they call tamas -born sleep aghasya mūlam —"the root of harm or sinful
+
+--- PDF page 6 ---
+acts"; and they assign all remaining origins to the domain of ailments and specific disease conditions ( śeṣāḥ punar
+vyādhiṣu nirdiśanti ) 2. Classical Commentary ( Ṭīkā ) and Textual Variants Separating traditional commentary from the
+mūla exposes interpretive nuances that modern summaries routinely flatten. On Su 21.35, secondary scholarly reports of
+Cakrapāṇidatta's Āyurvedadīpikā and Gaṅgādhara's commentary explain that karmātmānaḥ refers to the sensory and motor
+faculties ( indriyāṇi )—the instruments through which the embodied self acts—or to worldly active souls engaged in
+perception and action 17. A scholarly citation of Cakrapāṇi's Latin-transliterated gloss preserves the phrase indriyāṇi
+ca viramanti tad darśayati ("and the senses cease [activity], this he shows") 46. Notably, a Jain philosophical
+commentary ( Dvādaśāranayacakra-ṭīkā ) preserves a variant reading of this verse— buddhyātmānaḥ śramānvitāḥ —while
+explicitly confirming that karmātmānaḥ klamānvitāḥ is the reading of the Carakasaṃhitā 47. On Su 21.37, classical
+commentarial framing maps untimely ( akāle ), excessive ( atiprasaṅga ), and absent ( na ca niṣevitā ) sleep onto the
+standard Ayurvedic triad of mithyāyoga (improper/untimely use), atiyoga (excessive use), and hīnayoga (deficient use)
+17. Two further textual points arise on Su 21.58–59. First, because manaḥ-śarīra-śrama-sambhavā is a single Sanskrit
+compound, translators and commentators divide on whether Caraka lists seven types of sleep (splitting mental exertion
+and physical exertion) 2 or six types (keeping the compound unified) 17; both counts rest on the exact same verse.
+Second, āgantukī nidrā is read quite differently across layers: secondary summaries of Cakrapāṇidatta's Āyurvedadīpikā
+report that he defines āgantukī as a sleep of obscure, unexplainable onset serving as an ariṣṭa —a fatal prognostic sign
+preceding death 17—whereas several modern English summaries translate āgantukī more generally as "exogenous factors" or
+"external causes such as injury" 2. Finally, Caraka's attentional-withdrawal model in Su 21.35 should not be merged with
+parallel treatises: Suśruta ( Śārīrasthāna 4.31–34) explains sleep through tamas enveloping the hṛdaya (heart, seat of
+consciousness) and classifies sleep into three kinds ( Vaiṣṇavī , tāmasī , and vaikārikī ) 18, while Vāgbhaṭa describes
+sleep as occurring when manovaha srotas (mental channels) fill with śleṣma ( kapha ) and the mind detaches from the
+senses 18. Modern Interpretation Contemporary Ayurvedic commentary—such as the Vidhi Vimarśa notes accompanying Charak
+Samhita Online's Aṣṭauninditīya Adhyāya —maps Su 21.35 onto NREM and REM electroencephalographic frequencies (Beta,
+Gamma, Alpha, Theta, and Delta waves) and links Su 21.39–43 to the hypothalamus, suprachiasmatic nucleus (SCN), and
+Borbély's two-process model (homeostatic Process S and circadian Process C) 2. Similarly, contemporary journal reviews
+draw analogies between rātri-svabhāva-prabhavā ( bhūtadhātrī ) and circadian rhythm entrainment 24. While suggestive as
+conceptual bridges, these are strictly modern interpretive overlays : Caraka mentions neither neural oscillators nor EEG
+stages, and frames bhūtadhātrī simply as an observation of night's intrinsic sustaining nature ( rātri-svabhāva ). 3.
+Wakefulness, Daytime Rest, and the Seated Doze Primary Text ( Mūla ): The Qualitative Triad (Sūtrasthāna 21.50–51)
+
+--- PDF page 7 ---
+At the center of Caraka's account of wakefulness and daytime rest sits a compressed aphorism— Sūtrasthāna 21.50 —that
+classifies rest and vigil by qualitative direction rather than clock hours: रात्रौ जागरणं रूक्षं िस्नग्धं प्रस्वपनं  दवा
+। अरूक्षमन भष्यिन्द त्वासीनप्रचला यतम ् ॥५०॥ rātrau jāgaraṇaṃ rūkṣaṃ snigdhaṃ prasvapanaṃ divā | arūkṣamanabhiṣyandi
+tvāsīnapracalāyitam ||50|| 1 The verse immediately following ( Sūtrasthāna 21.51 ) places sleep beside food as a
+co-determinant of bodily mass: देहवृत्तौ यथाऽऽहारस्तथा स्वप्नः सुखो मतः । स्वप्नाहारसमुत्थे च स्थौल्यकाश्य   वशेषतः ॥५१॥
+dehavṛttau yathā''hārastathā svapnaḥ sukho mataḥ | svapnāhārasamutthe ca sthaulyakārśye viśeṣataḥ ||51|| 1 Verse 21.50
+draws a three-way distinction that rarely survives modern sleep logging. Night vigil ( rātrau jāgaraṇam ) is rūkṣa
+—drying and rough—tilting the body toward dryness and roughness (the qualitative domain associated with vāta
+aggravation, and in secondary Ayurvedic summaries also pitta ) 1. Daytime sleep ( divā prasvapanam ) is snigdha
+—unctuous and moistening—which outside specific seasons or depleted states increases moistness, heaviness, and kapha /
+pitta vitiation 1. Between these two poles stands the seated doze ( āsīna-pracalāyitam ) —literally nodding lightly
+while seated—which the verse declares arūkṣam anabhiṣyandi : neither drying nor channel-clogging/oozing 1. Posture and
+depth of daytime rest are thus treated as a distinct physiological category, not merely a brief version of lying down to
+sleep.
+
+--- PDF page 8 ---
+Seasonal and Contextual Boundaries of Daytime Sleep (Sūtrasthāna 21.39–49) The Carakasaṃhitā does not issue an
+unconditional verdict on daytime sleep ( divāsvapna ). Its
+
+--- PDF page 9 ---
+evaluation shifts with season , prior expenditure , and bodily state . In Sūtrasthāna 21.43 , the treatise establishes a
+universal summer exception: ग्रीष्मे त्वादानरूक्षाणां वध माने च मारुते । रात्रीणां चा तसङ्क्षेपाद् दवास्वप्नः प्रशस्यते
+॥४३॥ grīṣme tv ādāna-rūkṣāṇāṃ vardhamāne ca mārute | rātrīṇāṃ cātisaṅkṣepād divāsvapnaḥ praśasyate ||43|| 1 During
+summer ( grīṣma ), because bodies are dried by the solar-absorption season ( ādāna ), wind ( māruta / vāta ) increases,
+and nights become exceedingly short ( rātrīṇāṃ cātisaṅkṣepāt ), daytime sleep is commended for everyone 1. Outside
+summer, Su 21.39–42 delineates specific groups permitted daytime sleep in all seasons ( sārvakālikam ). The verified
+Sanskrit of Su 21.41 ( krodhaśokabhayaklāntā divāsvapnocitāśca ye | sarva ete divāsvapnaṃ severan sārvakālikam ||41|| )
+names those exhausted by anger, grief, or fear, as well as those habitually accustomed to daytime sleep 36. Secondary
+English summaries of verses 21.39–40 (whose verbatim Sanskrit was unavailable in the accessible sources) add people
+exhausted by singing, study, alcohol, sexual activity, pañcakarma procedures, carrying heavy loads, long walking,
+vehicle travel, or night vigil, along with those experiencing indigestion, injury, muscle wasting, thirst, diarrhea,
+colic, dyspnea, hiccup, leanness, mental derangement, old age, childhood, or debility 11. Verse 21.42 ( dhātusāmyaṃ
+tathā hyeṣāṃ balaṃ... ) explains that in these depleted or exerted states, daytime sleep preserves tissue equilibrium (
+dhātusāmya ) and strength ( bala ) while kapha nourishes the limbs and stabilizes lifespan 1. By contrast, secondary
+summaries of Su 21.44–45 state that daytime sleep in non-summer seasons provokes kapha and pitta , and is explicitly
+contraindicated for obese individuals, those habituated to oily foods, those with kapha predominance or kapha disorders,
+and those afflicted by latent/artificial poisoning ( dūṣīviṣa ) 11. Two passages elsewhere in the Sūtrasthāna sharpen
+this contextual picture: Sūtrasthāna 24.8 ( Vidhiśoṇitīya Adhyāya , accessed via a secondary verse host) singles out
+daytime sleep immediately after liquid, oily, and heavy meals ( bhuktvā divā prasvapatāṃ dravasnigdhagurūṇi ca ) as a
+cause of blood ( śoṇita ) vitiation 38, while Sūtrasthāna 23.4 ( Santarpaṇīya Adhyāya ) pairs aversion to exertion with
+devotion to daytime sleep and comfortable beds or seats ( ceṣṭādveṣī divāsvapnaśayyāsanasukhe rataḥ ) as a pathway to
+over-saturation ( santarpaṇa ) 37. Suppressing the Urge to Sleep (Sūtrasthāna 7.3–4, 7.23) and a Cross-Textual Caveat In
+Sūtrasthāna 7 ( Na Vegān Dhāraṇīya Adhyāya ) , sleep ( nidrā ) stands among the thirteen natural physical urges (
+adhāraṇīya vega ) that should not be forcibly suppressed (na bāṣpasya na nidrāyā niḥśvāsasya śrameṇa ca, Su 7.4) 5.
+Verse 7.23 (verified in Devanagari via a secondary library host and corroborated in English across secondary sources)
+specifies the immediate fallout of holding back sleep: जृम्भाऽङ्गमद स्तन्द्रा च  शरोरोगोऽ क्षगौरवम ् ।
+ नद्रा वधारणात्तत्र स्वप्नः संवाहना न च ॥२३॥ jṛmbhā'ṅgamardastandrā ca śirorogo'kṣigauravam | nidrāvidhāraṇāttatra
+svapnaḥ saṃvāhanāni ca ||23|| 5 Holding back sleep ( nidrāvidhāraṇāt ) produces five crisp, immediately observable
+sensations:
+
+--- PDF page 10 ---
+yawning ( jṛmbhā ), bodily ache or bruised malaise ( aṅgamarda ), drowsiness ( tandrā ), head discomfort ( śiroroga ),
+and heaviness in the eyes ( akṣigaurava ) 5. A widespread cross-textual conflation deserves explicit flagging here. Many
+contemporary Ayurvedic articles cite a rule that after an unavoidable night vigil, a person should sleep the next
+morning before eating for half the duration of the missed night 43. That rule does not come from Carakasaṃhitā
+Sūtrasthāna 21; it belongs to Vāgbhaṭa's Aṣṭāṅgahṛdaya , Sūtrasthāna 7.65 ( asātmyāj jāgarād ardhaṃ prātaḥ svapyād
+abhuktavān ) 1. Keeping Vāgbhaṭa separate from Caraka preserves textual precision in your diary notes. 4. How a Person
+Feels Afterwards: Separating Phenomenology, Causes, and Textual Routines A common pitfall when reading classical medical
+treatises—and when keeping a personal diary—is collapsing an immediate felt sensation (such as heavy eyes or mental fog)
+into an unverified causal claim ("my kapha is blocked") or jumping straight to a remedy. Because the Carakasaṃhitā is a
+clinical compendium, its chapters weave felt experience, pathogenesis, and prescribed regimens together. Separating
+those three strands turns the text into a remarkably clean phenomenological lexicon. A Fine-Grained Lexicon of
+Post-Sleep and Waking States Across Sūtrasthāna 7, 20, 21, 23, 24, and 28, the Carakasaṃhitā —illuminated in part by
+Cakrapāṇidatta's reported commentary—rarely settles for a generic word like "tired." Instead, it differentiates at least
+eight distinct subjective states upon waking or after disrupted rest, alongside clearly delineated restorative
+after-feelings. Sanskrit Term Verified Textual Locus Subjective Texture & Distinction Tandrā Su 7.23, 20, 21.46–48
+(grouped in 21.44–49 summaries), 23.6, 28.9 3 Heavy drowsiness or clouded torpor; appears both after suppressing sleep (
+Su 7.23) and after improper daytime sleep or over-saturation ( Su 21.46–48, 23.6). Klama Su 21.35, 24 (between vv. 10
+and 19) 1 Depleted fatigue distinguished in Ayurvedic lexicography from exertion fatigue ( śrama ) as arising without
+corresponding physical effort
+
+--- PDF page 11 ---
+( anāyāsa-janya śrama ) 7. Secondary sources cite Cakrapāṇi's gloss karmāsāmarthyam ("inability to perform normal
+activities"), marking functional incapacity rather than mere sleepiness (exact commentary locus unverified directly) 7.
+Ālasya Su 20, 23.6 4 Lassitude, sluggish inertia, or disinclination to initiate action—grouped with kapha excess and
+santarpaṇa rather than acute exhaustion. Aṅgamarda Su 7.23, 21.46–48 (in secondary Halīmaka list), 28.9 3 Diffuse bodily
+ache or a "squeezed/bruised" somatic malaise. Gurugātratā & Staimitya Su 20, 21.46–48 (in secondary Halīmaka list), 23.6
+4 Somatic heaviness of the body ( gurugātratā ) paired with staimitya —a sensation of damp rigidity, immobility, or
+sluggish stillness. Pralepo hṛdayasya Su 21.46–48 (grouped in 21.44–49 summary) 11 A felt sense of "coating" or heavy
+oppression around the chest/heart region after improper daytime sleep. Pramīlaka , Indriyasrotasāṃ lepaḥ , &
+Buddhermohaḥ Su 23.7 37 Persistent heavy-lidded somnolence ( pramīlaka ), a feeling as though the sensory passages are
+coated or dulled ( indriyasrotasāṃ lepaḥ ), and clouded intellect
+
+--- PDF page 12 ---
+( buddhermohaḥ ). Jṛmbhā , Akṣigaurava , & Śiraḥśūla / Śiroroga Su 7.23, 21.46–48 (grouped in 21.44–49 summary) 5
+Yawning, heaviness of the eyes, and headache or unilateral hemicrania ( ardhāvabhedaka ). Restorative Poles ( Sukha ,
+Puṣṭi , Bala , Vṛṣatā , Jñāna , Prasanna Indriya ) Su 21.36, 21.38; Su 24.24 (sensory clarity in pure blood) 1 Affective
+ease, tissue steadiness, physical stamina, vital vigor, cognitive clarity, and clear, unobstructed sensory perception.
+(Note: optimal nourishing therapy in Su 22.38 emphasizes recovery from emaciation and robustness, while "lightness of
+body and improvement in taste" is cited in secondary portals to Aṣṭāṅgasaṅgraha Su 24.15 rather than Caraka 23.)
+Nocturnal Mental Residue: Seven Kinds of Dreams (Indriyasthāna 5.42–43) How a person feels upon waking is also shaped by
+nocturnal mental activity. In Indriyasthāna 5.42–43 ( Pūrvarūpīyam Indriyam ) (verse 5.43 verified via a secondary
+educational blog), the Carakasaṃhitā divides dreams ( svapna ) into seven categories 6: दृष्टं श्रुतानुभूतं च प्रा थ तं
+किल्पतं तथा । भा वकं दोषजं चैव स्वप्नं सप्त वधं  वदुः ॥४३॥ dṛṣṭaṃ śrutānubhūtaṃ ca prārthitaṃ kalpitaṃ tathā | bhāvikaṃ
+doṣajaṃ caiva svapnaṃ saptavidhaṃ viduḥ ||43|| 6 The first five categories describe ordinary waking residue: what has
+been seen ( dṛṣṭa ), heard ( śruta ), bodily or emotionally experienced ( anubhūta ), desired ( prārthita ), or imagined
+( kalpita ) 6. The final two—prognostic ( bhāvika ) and doṣa -generated ( doṣaja )—separate bodily or humoral
+disturbance from everyday psychological processing 6. For personal reflection, distinguishing ordinary day-residue from
+somatically agitated dreams helps prevent over-interpreting routine nocturnal imagery. Structural Separation: Felt
+Experience vs. Causal Theory vs. Historical Textual Routines The table below partitions the Carakasaṃhitā 's account
+into three strictly non-overlapping layers. Column 3 records solely what the classical medical text documents within its
+own
+
+--- PDF page 13 ---
+chapters; it is historical reference material, not personal advice. Sleep / Wake State (Citation) 1. Subjective &
+Observable Experience (Phenomenology) 2. Classical Causal Explanation (Mūla & Reported Ṭīkā) 3. Textually Documented
+Routines (Historical Record Only — Not Advice) Calibrated Night Sleep ( Su 21.36, 38, 58–59 ) Happiness/ease ( sukha ),
+bodily nourishment ( puṣṭi ), strength ( bala ), vitality ( vṛṣatā ), cognitive clarity ( jñāna ) 1. Fatigued mind and
+active faculties withdraw from sensory objects (Su 21.35); arises spontaneously from the sustaining nature of night (
+rātri-svabhāva-prab havā / bhūtadhātrī , Su 21.58–59) 1. Treatise associates calibrated, habitual-hour sleep ( yuktā ,
+kālastathocitaḥ ) and mental ease ( manaḥsukham ) with sustaining sleep (Su 21.38, 52–54) 1. Suppressing the Urge to
+Sleep ( Su 7.23 ) Yawning ( jṛmbhā ), body ache/malaise ( aṅgamarda ), drowsiness ( tandrā ), head discomfort ( śiroroga
+), heaviness of eyes ( akṣigaurava ) 5. Forcible holding back ( vidhāraṇa ) of a natural non-suppressible urge (
+adhāraṇīya vega ); secondary Ayurvedic analyses associate it with vāta and tamas disturbance 5. Textual pair recorded in
+Su 7.23: sleep ( svapna ) and gentle pressing/kneading of the body ( saṃvāhana ) 5. Staying Awake at Night ( Su 21.37,
+50 ) Qualitative dryness/roughness ( rūkṣa ); erosion of ease and longevity ( sukhāyuṣī parākuryāt ). Secondary
+summaries also note weakness, giddiness, poor Night vigil produces rūkṣa quality (Su 21.50), linked with vāta (and in
+secondary summaries pitta ) aggravation 1. Caraka Su 21.28 mentions gradually increasing wakefulness ( prajāgara )
+solely inside its classical sthaulya (excess bulk) regimen 33. (Next-morning half-duration sleep
+
+--- PDF page 14 ---
+concentration, and burning sensations 1. before food is Vāgbhaṭa, A.H. Su 7.65, not Caraka 1.) Improper Daytime Sleep (
+Su 21.44–50 ; Su 24.8 ) Headache ( śiraḥśūla ), migraine ( ardhāvabhedaka ), damp stiffness ( staimitya ), bodily
+heaviness ( gurugātratā ), malaise ( aṅgamarda ), chest-coating sensation ( pralepo hṛdayasya ), drowsiness ( tandrā ),
+nausea, loss of digestive strength, dulled memory & intellect, sensory weakness 11. Daytime sleep is snigdha
+(unctuous/moistenin g, Su 21.50); outside summer or depleted states it provokes kapha and pitta and obstructs channels (
+srotas ); after heavy, oily, liquid meals it vitiates śoṇita (Su 24.8) 1. Treatise commends daytime sleep broadly in
+summer ( grīṣma , Su 21.43) and for listed exhausted/depleted states (Su 21.39–41), while contraindicating it in
+non-summer seasons and kapha/medas states (Su 21.44–45) 1. Seated Doze ( Su 21.50 ) Neither the dry/rough depletion of
+vigil nor the heavy, channel-clogging grogginess of supine daytime sleep ( arūkṣam anabhiṣyandi ) 1. Resting upright
+avoids both nocturnal rūkṣa drying and supine abhiṣyandi (oozing/obstructing) moistening 1. Noted descriptively in Su
+21.50 as qualitatively neutral; no separate ritualized routine is appended to it in Su 21 1. Over-Saturated Oversleep /
+Hypersomnolence ( Su 21.34, 55–56 ; Su 23.4–7 ) Drowsiness ( tandrā ), lassitude ( ālasya ), bodily heaviness (
+gurugātratā ), coated senses ( indriyasrotasāṃ Tamas -predominan ce ( tamobhavā ) or vitiated kapha ( śleṣmasamudbhav ā
+, Su 21.58); combination of heavy/unctuous/sw Su 21.55–56 catalogues sleep-opposing factors: evacuations of body/head,
+emesis, fear, worry, anger, smoking,
+
+--- PDF page 15 ---
+lepaḥ ), mental dullness ( buddhermohaḥ ), persistent heavy-lidded somnolence ( pramīlaka ), corpulence 37. eet intake,
+inactivity, and daytime sleep (Su 21.34, 23.3–4) 2. exercise, bloodletting, fasting, uncomfortable bed, elevation of
+sattva ( sattvaudārya ), and conquest of tamas 2. Sleeplessness ( Nidrānāśa / Asvapna ) ( Su 21.52–54, 57 ; Su 20 ) Loss
+or absence of sleep; paired in Su 21.36–37 with erosion of sukha , bala , puṣṭi , and jñāna 1. Su 21.57 explicitly
+states that the exact same factors from Su 21.55–56 also cause nidrānāśa , alongside tasks/work ( kārya ), time/age (
+kāla ), disease ( vikāra ), constitutional nature ( prakṛti ), and vāyu ( vāta ) 1. Su 21.52–54 lists classical
+sleep-inducing items: oil massage, unction, bath, meat soups, śāli rice with curd, milk, fat, wine, mental ease (
+manaḥsukham ), pleasant scents/sounds, gentle body-pressing, soothing applications to eyes/head/face, well-spread bed,
+comfortable home, and habitual hour 2. One structural observation in Sūtrasthāna 21.55–57 stands out for personal
+journaling: Caraka states directly that the factors that break excessive sleep and the factors that cause sleeplessness
+are the very same list ( eta eva ca vijñeyā nidrānāśasya hetavaḥ , Su 21.57) 1. Emotional activation ( bhaya , cintā ,
+krodha ), physical exertion ( vyāyāma ), fasting ( upavāsa ), uncomfortable bedding ( asukhā śayyā ), and even
+heightened mental lucidity ( sattvaudārya ) operate bidirectionally—countering dull oversleep on one side of the
+balance, yet stripping away natural sleep when pushed too far or compounded by work demands ( kārya ), aging ( kāla ),
+illness ( vikāra ), constitutional tendency ( prakṛti ), or vāta 1. 5. Distinctions Lost in a Single Sleep-Quality
+Rating Global sleep-quality ratings—whether a single 1–10 diary number or the 0–21 composite score of the Pittsburgh
+Sleep Quality Index (PSQI, Buysse et al. 1989, where a score above 5 marks a poor sleeper)—serve as convenient
+shorthand, yet contemporary sleep scientists themselves highlight how much information a single rating discards 26.
+Daniel Buysse (2014) proposed
+
+--- PDF page 16 ---
+replacing a disorder-only lens with multidimensional Sleep Health , spanning six distinct dimensions: regularity ,
+satisfaction (subjective quality), alertness during waking hours, timing , efficiency , and duration (some summaries
+group five of these, omitting regularity) 8. Methodological reviews further point out that existing subjective and
+objective sleep-quality tools overwhelmingly quantify the presence or absence of disturbances rather than capturing what
+makes sleep positively restorative or satisfying 8. Equally striking is the empirical gap between global self-ratings
+and objective measurement. While sleep-psychology literature notes that subjective sleep quality integrates onset,
+continuity, duration, and waking refreshment—and researchers such as Allison Harvey and colleagues (2008, Sleep ) have
+specifically investigated how the subjective meaning of sleep quality compares across people with and without
+insomnia—subjective ratings systematically dissociate from polysomnography and actigraphy 26. In a peer-reviewed study
+of 1,017 parents (87% mothers) published in The Science of Diabetes Self-Management and Care , point-biserial
+correlations between a global self-report of "trouble sleeping" and actigraphy-derived sleep period, midpoint,
+day-to-day length variability, and efficiency were all below r = 0.065 , reaching statistical significance only for
+sleep duration ( r = 0.064, p < 0.05) and sleep efficiency (a weak negative association whose exact digit is truncated
+in the available excerpt) 9. Reading the Carakasaṃhitā alongside this modern literature surfaces six concrete
+distinctions obliterated by a single sleep-quality score . First, opposite qualitative directions vanish: a rating of
+3/10 cannot distinguish a rūkṣa morning—dry, wired, aching, and frayed from night vigil or worry ( rātrau jāgaraṇam ,
+cintā )—from a snigdha/abhiṣyandi state—heavy-limbed, fog-headed, chest-coated, and sluggish from oversleeping or a
+heavy post-meal daytime nap ( divāsvapna , tamas/kapha ) 1. Second, origin is masked by duration: under Su 21.58–59,
+nine unbroken hours of heavy tamobhavā or śleṣmasamudbhavā sleep, or collapse after severe exertion (
+manaḥ-śarīra-śrama-sambhavā ), looks superficially "long and continuous" yet differs fundamentally from spontaneous
+night-born sleep ( rātri-svabhāva-prabhavā / bhūtadhātrī ) 1. Third, seasonal and digestive context disappears: logging
+a generic "afternoon nap" erases whether it occurred during a short, parched summer night cycle ( grīṣma , Su 21.43)
+after heavy depletion ( Su 21.39–41), or in a cool season right after a heavy, oily meal ( Su 24.8) 1. Fourth, posture
+and depth of daytime rest are flattened, losing Caraka's middle category—the seated doze ( āsīna-pracalāyitam , Su
+21.50)—explicitly separated from lying down to sleep 1. Fifth, distinct waking impairments collapse into "tired,"
+merging ocular heaviness and yawning from delayed bedtime ( akṣigaurava , jṛmbhā , Su 7.23), unexerted functional
+depletion ( klama / karmāsāmarthyam ), sluggish reluctance to begin tasks ( ālasya , Su 23.6), and cognitive fog (
+buddhermoha , Su 23.7) 5. Sixth, multi-domain waking reverberations shrink to mood: Su 21.36 tracks six separable
+outcomes—affective ease ( sukha ), somatic nourishment ( puṣṭi ), physical stamina ( bala ), vital vigor ( vṛṣatā ),
+cognitive clarity ( jñāna ), and physiological resilience ( jīvita )—any one of which can diverge from the others after
+a given night 1.
+
+--- PDF page 17 ---
+A Non-Prescriptive Observational Grid for a Private Diary To use these textual distinctions in a personal diary without
+converting classical theory into self-diagnosis or treatment , observations can be logged strictly at the level of
+circumstance and
+
+--- PDF page 18 ---
+felt texture while keeping causal interpretation separate: Diary Axis (Purely Observational) What to Record in Plain
+Language Classical Textual Parallel (Reference Only) 1. Pre-Sleep State & Timing Did sleep arrive spontaneously at a
+regular night hour, or after intense mental strain, physical exhaustion, emotional arousal (worry, anger, fear), or
+suppressing an earlier wave of sleepiness? Su 21.35, 21.57–59; Su 7.23 1 2. Mode & Context of Daytime Rest None, brief
+seated nodding, or lying down to sleep? What season/weather, and how soon after a meal (light versus heavy/oily)? Su
+21.43, 21.50; Su 24.8 1 3. Somatic Direction Upon Waking Does the body feel dry/wired/achy/rough ,
+heavy/sluggish/coated/stif f , or light/settled/neutral ? Rūkṣa vs. Snigdha / Abhiṣyandi vs. Arūkṣam Anabhiṣyandi ( Su
+21.50) 1 4. Specific Texture of Any Fatigue Distinguish heavy-lidded drowsiness ( tandrā ), depleted incapacity without
+heavy exertion ( klama ), reluctance to initiate tasks ( ālasya ), body ache ( aṅgamarda ), eye heaviness ( akṣigaurava
+), or head/chest pressure ( śiroroga / pralepa ). Su 7.23, 20, 21.46–48, 23.6–7; reported Cakrapāṇi gloss on klama 4 5.
+Waking Functional Domains Record separately emotional ease ( sukha ), physical stamina ( bala ), and mental clarity (
+jñāna ) rather than averaging them into Su 21.36 1
+
+--- PDF page 19 ---
+one rating. 6. Dream Residue (Optional) Ordinary waking residue (seen, heard, experienced, desired, imagined) versus
+unusually agitated or somatically charged dreams? Indriyasthāna 5.43 6 6. Verification Gaps and Uncertainties to Keep in
+Mind For a diary grounded in textual care, flagging what could not be verified directly is as important as documenting
+what was confirmed. First, the direct Sanskrit text of Cakrapāṇidatta's Āyurvedadīpikā commentary on Sūtrasthāna
+21.35–59 and 11.35 was not accessible through the GRETIL file or the Charak Samhita Online pages retrieved for this
+review 2. Every point attributed to Cakrapāṇi here— karmātmānaḥ as indriyāṇi or active souls, āgantukī as a fatal sign (
+ariṣṭa ), and klama as karmāsāmarthyam —comes from secondary scholarly articles and Ayurvedic textbooks 7 and should be
+verified directly against Vaidya Yadavji Trikamji Acharya's print edition or the commentary display on NIIMH e-Caraka
+before formal citation. Second, verbatim Sanskrit could not be verified directly for Sūtrasthāna 21.39–40 (all-season
+daytime sleep indications), 21.44–49 (daytime sleep contraindications and aftereffect symptom list), and the full
+wording of 11.35. While verses 21.35–38, 21.41, 21.43, and 21.50–62 were verified in Devanagari and IAST, the missing
+middle verses rely on secondary English summaries and partial Sanskrit symptom lists 1. Likewise, the widely quoted line
+nidrā santoṣatṛptasya svaṃ kālaṃ nātivartate ("for one satisfied with contentment, sleep does not pass its own time")
+appears in a secondary blog guide without a verified Carakasaṃhitā verse number 1 and should not be attributed to Su 21
+without print confirmation. Third, legitimate grammatical and manuscript ambiguities remain in the primary text itself.
+Sūtrasthāna 21.58 yields either six or seven types of sleep depending on whether manaḥ-śarīra-śrama-sambhavā is counted
+as one compound or two separate causes 2, and a non-medical Jain commentary attests an alternate reading ( buddhyātmānaḥ
+śramānvitāḥ ) for Su 21.35 alongside Caraka 's standard karmātmānaḥ klamānvitāḥ 47. Finally, secondary Ayurvedic writing
+frequently blends Caraka 's Sūtrasthāna 21 with Suśruta's Śārīrasthāna 4 (heart covered by tamas ; daytime sleep
+vitiating all three doṣas ) and Vāgbhaṭa's Aṣṭāṅgahṛdaya Sūtrasthāna 7 (the next-morning fasting sleep rule after night
+vigil, A.H. Su 7.65), and adds modern hour-based sleep estimates by constitution (such as 7–8 hours for Pitta or 8–9
+hours for Kapha ) that do not appear in the Carakasaṃhitā 1. Keeping those layers cleanly separated ensures your diary
+preserves both what the ancient text actually says and what your own direct observation reveals. Works cited
+
+--- PDF page 20 ---
+1. Nidra in Charaka Samhita: Day-Sleep and the Kinds of Sleep,
+https://ayurvedahub.in/blogs/ayurvedic-wellness/nidra-charaka-samhita-sutrasthan
+a-21-divaswapna-day-sleep-seated-doze-kinds-of-sleep-classical-guide 2. Ashtauninditiya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Ashtauninditiya_Adhyaya 3. Vividhashitapitiya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Vividhashitapitiya_Adhyaya 4. Maharoga Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Maharoga_Adhyaya 5. Charak Samhita - Chapter 7 (Naveganadharaniya
+Adhyaya), https://www.planetayurveda.com/library/charak-samhita-sutrasthana-chapter-7-na veganadharaniya-adhyaya/ 6.
+Svapna Rahasya: Understanding Dreams Through Charaka and,
+https://www.anaadi.org/blog/svapna-rahasya-understanding-dreams-through-char aka-and-neuroscience/ 7. Klama: Meaning,
+Symptoms, Diagnosis and ... - Easy Ayurveda,
+https://www.easyayurveda.com/klama-meaning-symptoms-diagnosis-and-differenti
+al-diagnosis-treatment-principles-and-modern-perspectives/ 8. Development of a self-report measure to assess sleep
+satisfaction, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.10162 29/full 9.
+Multidimensional Sleep and Cardiometabolic Risk Factors for Type,
+https://www.ovid.com/journals/tsdsmc/pdf/10.1177/26350106221137896~multidim
+ensional-sleep-and-cardiometabolic-risk-factors-for 10. Agnivesa: Carakasamhita - GRETIL,
+https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 11. Charaka Sutra Sthana 21st chapter
+- Ashtau Ninditiya Adhyaya, https://www.easyayurveda.com/weight-loss-weight-gain-treatment-sleep-charaka- sutra-21/ 12.
+27th July, 2018. - ResearchGate, https://www.researchgate.net/profile/Pradnya_Dandekar2/publication/333719745_
+ISBN_BOOK_JULY_2018_Innovative_Dimentions_of_Various_Concepts_of_Pres
+ent_Past_and_Future_of_AYUSH_Education_and_Research/links/5d00c9bd299bf
+13a384eae84/ISBN-BOOK-JULY-2018-Innovative-Dimentions-of-Various-Concept
+s-of-Present-Past-and-Future-of-AYUSH-Education-and-Research.pdf 13. दीघ ञ्जी वतीय अध्याय - AaptaKosha,
+https://aaptakosha.in/samhita/charaka.sutra.01 14. The Indian Knowledge System and the Charaka Samhita - Ijrpr,
+https://ijrpr.com/uploads/V6ISSUE5/IJRPR45976.pdf 15. Charaka Samhita Volume 1 Overview | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/913888978/Charaka-Samhita-Volume-1 16. international ayurvedic medical journal,
+https://www.wisdomlib.org/uploads/journals/iamj/2018-issue-vi-june/1295_1302.pd f 17. A CRITICAL REVIEW OF LITERATURE ON
+NIDRA WITH SPECIAL, https://storage.googleapis.com/innctech/ejpmr/article_issue/1699098475.pdf
+
+--- PDF page 21 ---
+18. a systematic review of nidra in ayurveda, https://ijrap.net/admin/php/uploads/3562_pdf.pdf 19. kṣīra-dadhi-nyāya:
+what the term means and how it is translated, https://nighantu.ageayurveda.com/lexicon/kshira-dadhi-nyaya/ 20. A Quest
+for Poison Trees in Indian Literature, Along with Notes on, https://austriaca.at/0xc1aa500d_0x001e1d22.pdf 21. Full text
+of "Meulenbeld, History of Indian Medical Literature", https://archive.org/stream/Meulenbeld-HIML/HIML%201A%20_djvu.txt
+22. Full text of "Meulenbeld, History of Indian Medical Literature",
+https://archive.org/stream/Meulenbeld-HIML/HIML_1B_djvu.txt 23. Brimhana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Brimhana 24. DISTURBED SLEEP, DISTRESSED HEART - EPRA JOURNALS,
+https://eprajournals.com/IJMR/article/18048/download 25. sarit/SARIT-corpus: The e-texts of the SARIT project - GitHub,
+https://github.com/sarit/SARIT-corpus 26. Sleep Quality: Measurement, Definition, and Mental Health,
+https://en.cognitivepsychology.com/Sleep_Quality 27. Do Not Suppress Body Urges: Charak Samhita Sutrasthana 7th,
+https://www.easyayurveda.com/suppress-body-urges-charak-samhita-sutrasthana -7th-chapter/ 28. Impact of Nidra (Sleep) on
+Smriti (Memory) - ResearchGate, https://www.researchgate.net/publication/363039814_Impact_of_Nidra_Sleep_on_
+Smriti_Memory 29. Charaka Samhita, Sutra Sthana 7 (Naveganadharaniya Adhyaya),
+https://www.carakasamhitaonline.com/index.php/Naveganadharaniya_Adhyaya 30. AYUSHDHARA,
+https://ayushdhara.in/index.php/ayushdhara/article/download/2086/2870/6566 31. Tistraishaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tistraishaniya_Adhyaya 32. ANTHOLOGY OF NIDRA IN AYURVEDA AND ... - IJNRD,
+https://ijnrd.org/papers/IJNRD2311111.pdf 33. Charaka Samhita Sutra Sthana Chapter 21: Asthounindaniyam,
+https://www.slideshare.net/slideshow/charaka-samhita-sutra-sthana-chapter-21-as thounindaniyam-adhyaya/269595581 34.
+Charaka Samhita Sutrasthana Chapter 21: Body Types,
+https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-part-21-sutrasth ana-chapter-21-eight-body-types-obesity
+35. Diwaswapna Unraveled: Why Daytime Sleep May Be Damaging,
+https://pdfs.semanticscholar.org/f63a/3135e0048ae1c7fd51ad5a1a8654f6dff523.p df 36. Ayurveda World Wide | Ájurvéda ve
+světě :: Shastras | čaraka Samhita, https://www.ayurveda-online.net/view_caraka_gr.php?id=1&row=724 37. Santarpaniya
+Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Santarpaniya_Adhyaya
+
+--- PDF page 22 ---
+38. 24th chapter of Charaka Samhita Sutrasthana - Vidhi Shoniteeya,
+https://www.easyayurveda.com/blood-formation-causes-of-impurity-diseases-treat ment/ 39. Purvarupeeyam Indriyam Adhyaya
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php/Purvarupeeyam_Indriyam_Adhya ya 40. Jyotiraman: Concept
+Of Nidra (Sleep) – A Scientific Review, https://iamj.in/public/article/4d5bd2c1-f7c5-4765-82b1-21b26ff3e123/pdf?downloa
+d=1 41. Yoga A Gem For Women - Nodrm PDF - Scribd,
+https://www.scribd.com/document/643494715/Yoga-a-gem-for-women-nodrm-pdf 42. Rachin Shivgotra: Conceptual Study Of Nidra
+And Its Effects on, https://iamj.in/public/article/03eca9c9-a27a-43da-84ed-f1162dd97b15/pdf 43. international ayurvedic
+medical journal, https://iamj.in/public/article/fb4fd955-52b7-430d-9940-f981642bbe7a/pdf 44. The study of Nidra in
+Ayurvedic perspective and its importance, https://www.researchgate.net/publication/350619010_The_study_of_Nidra_in_Ayu
+rvedic_perspective_and_its_importance 45. The study of Nidra in Ayurvedic perspective and its importance,
+https://pdfs.semanticscholar.org/d7db/64da4705652dae90011dcc0f664bb4144b4f. pdf 46. “Sogno o son desto?” “Sogno o son
+desto?” Prolungamenti onirici, https://iris.unive.it/retrieve/69488a5f-bc25-494d-83f8-a0744371fb2f/pellegrini_955
+511_tesi.pdf 47. Dvadasharam Naychakram Part 1 Tika - Jain Quantum,
+https://jainqq.org/booktext/Dvadasharam_Naychakram_Part_1_Tika_Romanized/0 01108 48. (PDF) NIDRA PPT - ResearchGate,
+https://www.researchgate.net/publication/332704304_NIDRA_PPT 49. The Science of Divaswap: Exploring Daytime Sleep
+Through Ayurveda, https://www.researchgate.net/publication/408126793_The_Science_of_Divaswap_
+Exploring_Daytime_Sleep_Through_Ayurveda 50. An exploratory single-arm open-label clinical study to evaluate the,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11458543/ 51. Langhanabrimhaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Langhanabrimhaniya_Adhyaya 52. Siddhantik Exposition of Dharaniya &
+Adharaniya Vega (Mental, https://ijarsct.co.in/Paper40458.pdf 53. Astanga Hridaya Sutra Sthan,
+https://www.rkamc.org.in/images/astanga-hridaya-sutrasthan-handbook-pdf.pdf 54. Sleep Quality | Encyclopedia MDPI,
+https://encyclopedia.pub/entry/63682 55. Judgement of sleep quality of the previous night changes as the day,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10909469/

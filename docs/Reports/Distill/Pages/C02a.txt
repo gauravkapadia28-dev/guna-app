@@ -1,0 +1,495 @@
+C02a Classical Sanskrit Ordinary Experience Survey.pdf
+
+--- PDF page 1 ---
+Everyday Self-Observation in the Caraka Samhita: A Text-First Survey of Sutra, Nidana, Vimana, and Sharira Sthana Across
+the fifty-four chapters of the Sūtra , Nidāna , Vimāna , and Śārīra Sthāna in the Caraka Sa ṃ hitā , classical Sanskrit
+medical literature maps an extraordinarily granular world of ordinary, first-person lived experience—much of which
+escapes modern health or habit trackers 1 . When read from the Sanskrit categories outward rather than squeezed into
+contemporary tracking silos such as step counts, sleep duration, or mood sliders, the text organizes everyday
+self-awareness around seven distinct experiential domains: the dual economy of releasing bodily urges ( adhāra ṇ īya
+vega ) while restraining mental-verbal impulses ( dhāra ṇ īya vega ) 5 ; the felt boundary between invigorating effort (
+lāghava , sthairya ) and unmotivated weariness ( klama ) or task-paralysis ( viṣāda ) 5 ; active, ordinary positive
+physiological states such as forbearance ( kṣamā ), non-greed ( alobha ), mental clarity ( prasāda ), and buoyancy (
+utsāha ) 8 ; attentive eating ( tanmanā ) and emotional disruption of digestion 11 ; inferring invisible inner states
+from observable behavioral traces ( anumāna ) 14 ; the five objects and four functions of the mind ( manas ) alongside
+cognitive slippage ( prajñāparādha ) 15 ; and subtle pre-clinical micro-signals ( pūrvarūpa ), such as sudden
+fault-finding in faultless things, balanced against the observer's own resilience baseline ( sattva ) 4 . This survey
+anchors itself in the Caraka Sa ṃ hitā because, among the foundational classical treatises surveyed, it preserves
+complete witnesses to all four requested sections 2 . Of its 54 chapters across these four Sthāna s, 26 yield primary
+experiential material suited to private, non-clinical journaling, 6 offer partial or contextual frameworks, and 22 are
+excluded because they focus on pharmacology, clinical purification procedures, acute severe pathology, or gross anatomy
+and obstetrics 1 . Throughout this report, three interpretive layers are kept strictly separate: Primary Text ( Mūla )
+(Sanskrit wording and scholarly English translation where verifiable), Classical Commentary ( Ṭ īkā ) (chiefly Cakrapā ṇ
+idatta's 11th-century Āyurvedadīpikā and parallel Sanskrit commentators where documented), and Modern Interpretation
+(contemporary academic glosses and reflective diary framing) 7 . Two caveats govern how to use this survey. First,
+philological verification is uneven across publicly accessible digital editions: while exact Sanskrit text and verse
+numbers are verified here for key passages such as Sūtra Sthāna 7.3–14, 7.26–33, 17.73, and 25.40, Nidāna Sthāna 1.3–4,
+6.5, and 7.21–22, a subset of Vimāna Sthāna 4.8, and Śārīra Sthāna 4.15 and 4.19–20, other important chapters (including
+Sūtra 5, 6, 8, 11, 12, and 26, Vimāna 2, and exact verse lines in Śārīra 1) are verified only at the chapter or
+editorial-exposition level and are explicitly flagged as unverified verbatim 5 . Second, this report is strictly a
+textual and phenomenological reference for private self-reflection; it provides no medical, dietary, herbal, or
+therapeutic advice, and no observation recorded from these categories should be treated as self-diagnosis.
+
+--- PDF page 2 ---
+Textual Anchor, Editions, and Methodological Safeguards Choosing a Sanskrit anchor for a four-section survey ( Sūtra ,
+Nidāna , Vimāna , Śārīra ) narrows the classical Sa ṃ hitā corpus immediately. The Suśruta Sa ṃ hitā and Aṣ ṭ āṅga
+Saṅgraha each comprise six Sthāna s and lack a Vimāna Sthāna 20 . The Bhela Sa ṃ hitā follows the Ātreya eight- Sthāna
+structure—including Nidāna , Vimāna , and Śārīra Sthāna —but survives in fragmentary form, notably in a Telugu-script
+manuscript preserved at the Saraswathi Mahal Library in Tanjore 21 , while the Kāśyapa Sa ṃ hitā concentrates primarily
+on pediatric and gynecological medicine 28 . The Caraka Sa ṃ hitā —traditionally traced to Agniveśa's Tantra , redacted
+by Caraka (variously dated in secondary literature between the 3rd–2nd century BCE and the 3rd century CE), and
+supplemented in about 17 chapters by D ṛḍ habala around the 4th century CE—provides a complete extant witness to all
+four requested sections within its 120 chapters, comprising 8,419 verses and 1,111 prose paragraphs in the current
+edition 2 . To verify section, chapter, and verse numbers, this survey relies on the standard Sanskrit numbering
+established by Vaidya Jādavjī Trikamjī Ācārya (with Cakrapā ṇ idatta's Āyurvedadīpikā ), which serves as the primary
+textual reference for the National Institute of Indian Medical Heritage's e-Caraka digital edition and the Charak
+Samhita New Edition (ISBN 978-81-184283-1-2) 1 . Additional open-access Sanskrit corpora include the GRETIL Carakasa ṃ
+hitā transcription (which pairs selected chapters with the Āyurvedadīpikā ) and the SARIT Indological corpus 34 . A
+recent bibliometric review in PubMed Central catalogs six published English translations: the Shree Gulabkunverba
+Ayurvedic Society edition (1949, hosted online via Wisdom Library ), P.V. Sharma (1981–1994), R.K. Sharma and Vaidya
+Bhagwan Dash (incorporating Cakrapā ṇ idatta's Āyurvedadīpikā ), Premavati Tiwari (2018), Avinash Chunder Kaviratna
+(1896–1913), and Bargale and Shashirekha (2017)—supplemented by the collaborative translations and editorial essays (
+Tattva Vimarsha and Vidhi Vimarsha ) hosted on Charak Samhita Online 3 . Textual scholars note that although section
+numbering across modern editions closely tracks Trikamjī's edition, prose paragraphs in Vimāna and Śārīra Sthāna can
+show minor split differences across printings 37 . Maintaining strict separation among textual layers is essential for
+diary integrity. The Caraka Sa ṃ hitā itself was composed in mixed verse ( śloka ) and prose ( gadya ) 2 . Over
+subsequent centuries, roughly 43 Sanskrit commentaries were composed—most authoritatively Cakrapā ṇ idatta's
+11th-century Āyurvedadīpikā , alongside earlier and later works noted in secondary Ayurvedic surveys such as Bha ṭṭ āra
+Haricandra's Carakanyāsa (4th century CE), Svāmikumāra's Pañjikā (5th century CE), Gayadāsa's Carakacandrikā (10th
+century CE), and Gaṅgādhara Sen Roy's Jalpakalpataru (19th century) 2 . Modern web editions and journal papers
+frequently weave contemporary biomedical concepts—such as gut-peptide signaling or psycho-neuro-immunology—directly
+beneath classical verses 6 . Separating Mūla , Ṭ īkā , and Modern Interpretation prevents contemporary clinical labels
+from retrofitting what the ancient text actually asks a person to notice. Complete Chapter Coverage and Exclusions
+Across All
+
+--- PDF page 3 ---
+Fifty-Four Chapters A systematic audit of all 54 chapters across Sūtra , Nidāna , Vimāna , and Śārīra Sthāna reveals an
+unexpected distribution of self-observable material. Rather than being confined to the Svastha Catuṣka (the
+health-preservation tetrad in Sūtra Sthāna 5–8), ordinary first-person experience is proportionally densest in Vimāna
+Sthāna (where 7 of 8 chapters yield primary observational categories) and extends deeply into Śārīra Sthāna (the
+psychology of mind and perception) and the prodromal ( pūrvarūpa ) layers of Nidāna Sthāna 1 . Two structural boundaries
+govern this audit. First, the four remaining Sthāna s of the Caraka Sa ṃ hitā — Indriya Sthāna (12 chapters on fatal
+prognostic signs and terminal dreams), Cikitsā Sthāna (30 chapters on therapeutic protocols, rejuvenation, and disease
+management), Kalpa Sthāna (12 chapters on emetic and purgative formulations), and Siddhi Sthāna (12 chapters on
+
+--- PDF page 4 ---
+pañcakarma elimination procedures)—fall outside the requested four-section scope and center on terminal prognosis or
+clinical intervention rather than ordinary daily self-observation 2 . Second, even inside the 26 primary-yield chapters,
+all therapeutic prescriptions, herbal formulations, emesis or purgation instructions, and clinical disease protocols are
+excluded; only the phenomenological descriptions of felt bodily, sensory, mental, and environmental experience are
+retained. Several chapters categorized under primary yield in Sūtra Sthāna —specifically Chapter 5 ( Mātrāśitīya ) on
+daily regimen and proper food measure, Chapter 6 ( Tasyāśitīya ) on seasonal shifts, Chapter 8 ( Indriyopakrama ṇ īya )
+on sensory-motor discipline and codes of personal-social conduct ( sadv ṛ tta ), Chapter 11 ( Tisraiṣa ṇ īya ) on the
+three pursuits of life, and Chapter 26 ( Ātreyabhadrakāpyīya ) on the six tastes ( rasa )—establish major observational
+categories for everyday living, though only chapter-level scope summaries rather than verbatim verses were verified in
+the accessible excerpts 1 . Section (Sthāna) Coverage Tier Included / Excluded Chapters Textual Scope & Rationale Sūtra
+Sthāna (30 ch.) Primary Yield (10 ch.) Ch. 5 ( Mātrāśitīya ), 6 ( Tasyāśitīya ), 7 ( Navegāndhāra ṇ īya ) , 8 (
+Indriyopakrama ṇ īy a ), 11 ( Tisraiṣa ṇ īya ), 12 ( Vātakalākalīya ), 17 ( Kiyanta ḥ śirasīya ), 21 ( Aṣ ṭ auninditīya
+), 25 ( Yajja ḥ puruṣīya ), 26 ( Ātreyabhadrakāpyī ya ) Daily/seasonal rhythms, 13 non-suppressible & mental/verbal
+urges, sensory conduct ( sadv ṛ tta ), three life pursuits, positive normal doṣa functions, early ojas depletion
+(17.73), sleep & vitality markers, agrya states ( viṣāda , harṣa ), and six-taste perception 1 . Sūtra Sthāna Partial /
+Contextual (5 ch.) Ch. 1 ( Dīrgha ṃ jīvitīya ), 24 ( Vidhiśo ṇ itīya ), 27 ( Annapānavidhi ), 28 ( Vividhāśitapītīya ),
+30 ( Arthe Daśamahāmūlīya ) General definitions of āyu (union of body, senses, mind, consciousness), four types of life,
+food/beverage taxonomy, and
+
+--- PDF page 5 ---
+tissue nourishment background 1 . Sūtra Sthāna Excluded (15 ch.) Ch. 2–4 ( Bheṣaja drug lists), 9–10 (four pillars of
+therapeutics), 13–16 ( Kalpanā : oleation, sudation, clinic setup), 18–20 (edema, abdominal disease, single- doṣa
+disease lists), 22–23 (lightening/impletio n therapies), 29 (ten seats of life/anatomy) Pharmacopoeia, clinical
+procedure protocols, physician qualifications, and formal disease enumerations outside everyday non-clinical observation
+1 . Nidāna Sthāna (8 ch.) Primary Yield — Prodromal/Conce ptual Only (5 ch.) Ch. 1 ( Jvara ), 4 ( Prameha ), 5 ( Kuṣ ṭ
+ha ), 6 ( Śoṣa ), 7 ( Unmāda ) Nidāna Pañcaka framework (especially pūrvarūpa and upaśaya ), three root causes (1.3),
+subtle pre-clinical taste/skin/sleep/soci al-irritability cues, 8 psychological axes, and personal agency (7.21–22).
+Frank clinical disease excluded 15 . Nidāna Sthāna Excluded (3 ch.) Ch. 2 ( Raktapitta ), 3 ( Gulma ), 8 ( Apasmāra )
+Acute hemorrhagic bleeding disorders, intra-abdominal lumps/tumors, and seizure pathology—clinical conditions unsuitable
+for
+
+--- PDF page 6 ---
+ordinary journaling 50 . Vimāna Sthāna (8 ch.) Primary Yield (7 ch.) Ch. 1 ( Rasa ), 2 ( Trividhakukṣīya ), 3 (
+Janapadodhva ṃ sa nīya ), 4 ( Trividharogaviśeṣa vijñānīya ), 6 ( Rogānīka ), 7 ( Vyādhitarūpīya ), 8 ( Rogabhiṣagjitīya
+) Attentive eating, stomach satiety, emotional indigestion, air/water/season shifts, direct sensory & inferential (
+anumāna ) assessment of inner states, four agni rhythms, perceived vs. actual distress, and baseline resilience ( sattva
+, sāra , prak ṛ ti ). Academic debate, krimi , and purification herb lists in Ch. 7–8 excluded 4 . Vimāna Sthāna Partial
+/ Contextual (1 ch.) Ch. 5 ( Sroto Vimāna ) Internal transport channels ( srotas ) and general vitiation patterns;
+primarily systemic anatomy, useful mainly as conceptual background 4 . Śārīra Sthāna (8 ch.) Primary Yield (4 ch.) Ch. 1
+( Katidhāpuruṣa ), 3 ( Khuddikā Garbhāvakrānti ), 4 ( Mahatī Garbhāvakrānti ), 5 ( Puruṣavicaya ) Objects/functions of
+manas , dhī-dh ṛ ti-sm ṛ ti slippage, sātmyaja positive traits (3.11), 3 sattva modes & 16 mental
+
+--- PDF page 7 ---
+constitutions, microcosm-macroc osm awareness, 8 cognitive distortions, and (for pregnant diarists) dvaih ṛ dayya &
+4th-month heaviness. Fetal anatomy excluded 16 . Śārīra Sthāna Excluded (4 ch.) Ch. 2 ( Atulyagotrīya ), 6 (
+Śārīravicaya ), 7 ( Śārīrasaṅkhyā ), 8 ( Jātisūtrīya ) Clan exogamy/reproduct ive genesis, analytical/numerical
+anatomical counts, labor, obstetrics, and neonatal care 24 . The Text-Derived Experiential Architecture Modern
+self-tracking apps implicitly inherit a fragmented, output-oriented model of the human being: bodily metrics (heart
+rate, calories, sleep hours) sit in one compartment, productivity in another, and subjective "mood" in a third. The
+Caraka Sa ṃ hitā begins from a fundamentally different ontology. In Sūtra Sthāna 30 ( Arthe Daśamahāmūlīya ) and Śārīra
+Sthāna 1 ( Katidhāpuruṣa ), life ( āyu ) is defined as the continuous conjunction of four inseparable entities: body (
+śarīra ), senses ( indriya ), mind ( sattva / manas ), and consciousness ( ātman ) 1 . Because these four operate as a
+single coupled network, an ethical impulse (such as checking a harsh remark), a somatic reflex (such as holding back a
+yawn or tear), a sensory-affective shift (such as irritation at ordinary sounds), and an environmental perturbation
+(such as unseasonal wind or heat) all belong to one unified field of self-observation 5 .
+
+--- PDF page 8 ---
+Notice what disappears in this architecture—and what suddenly becomes visible. There is no sharp wall between physiology
+and character. Forbearance ( kṣamā ) and non-greed ( alobha ) are treated as natural experiential expressions of
+balanced kapha , just as clear vision ( darśana ) and mental lucidity ( prasāda ) express balanced pitta , and
+effortless speech initiation and enthusiasm ( utsāha ) express balanced vāta 8 . Health is never merely the absence of a
+logged symptom; it carries a rich, observable positive phenomenology that a diarist can learn to recognize on ordinary
+good days. Seven Overlooked Domains of Ordinary Experience Before examining each domain across its primary text,
+classical commentary, and modern interpretation, the comparison matrix below maps all seven text-derived domains along
+two poles—their ordinary positive expression and their subtle drift pole—together with a transparent indicator of how
+much of each passage is verified verbatim from Sanskrit primary editions versus chapter-level summaries.
+
+--- PDF page 9 ---
+Domain 1: The Dual Economy of Urges — Bodily Release vs. Mental-Verbal Restraint Modern routines routinely ask people to
+sit through meetings while suppressing a yawn, a tear, flatus, or a bathroom break, yet rarely connect that same-day
+afternoon headache or inexplicable weariness to a held reflex—while simultaneously rewarding unrestrained venting of
+speech or envy. Sūtra Sthāna 7 ( Navegāndhāra ṇ īya Adhyāya ) places involuntary bodily reflexes
+
+--- PDF page 10 ---
+and voluntary ethical-affective impulses side by side under a single Sanskrit term: vega (an arising momentum or urge) 5
+. Primary Text ( Mūla ) — Verified Sanskrit & Verses. In Sūtra Sthāna 7.3–4, the text enumerates thirteen adhāra ṇ īya
+vega (natural bodily urges that a discerning person does not suppress): na vegān dhārayed dhīmān jātān mūtrapurīṣayo ḥ |
+na retaso na vātasya na chardyā ḥ kṣavathor na ca ||3|| nodgārasya na j ṛ mbhāyā na vegān kṣutpipāsayo ḥ | na bāṣpasya
+na nidrāyā ni ḥ śvāsasya śrame ṇ a ca ||4|| —encompassing urination, defecation, reproductive release, flatus, vomiting,
+sneezing, belching, yawning, hunger, thirst, tears, sleep, and exertion-induced panting 5 . Subsequent verses record
+observable bodily aftereffects of suppression: holding urine ( Sū. 7.6) produces urinary-tract ache, headache ( śirorujā
+), bending of posture ( vināma ), and groin distension; holding stool ( Sū. 7.8) produces abdominal and head pain, calf
+cramps ( pi ṇḍ ikodveṣ ṭ ana ), and bloating ( ādhmāna ); holding reproductive discharge ( Sū. 7.10) produces body ache
+( aṅgamarda ) and chest discomfort ( h ṛ di vyathā ); holding flatus ( Sū. 7.12) yields abdominal distension, pain, and
+klama (weariness without exertion); and suppressing vomiting ( Sū. 7.14) associates with nausea, itching, anorexia, and
+skin or febrile disturbances 5 . (All therapeutic verses—7.7, 7.9, 7.11, 7.13, and 7.15—are excluded.) Directly
+contrasting these, Sūtra Sthāna 7.26–29 enumerates the dhāra ṇ īya vega —arising impulses of mind, speech, and body that
+a person seeking well-being ( hitārthī ) restrains 5 . Mental impulses ( Sū. 7.27: lobhaśokabhayakrodhamānavegān
+vidhārayet | nairlajjyerṣyātirāgā ṇ ām abhidhyāyāśca buddhimān ) include greed, grief, fear, anger, pride/egoism,
+shamelessness, jealousy, excessive attachment, and coveting another's wealth 5 . Verbal impulses ( Sū. 7.28:
+paruṣasyātimātrasya sūcakasyān ṛ tasya ca | vākyasyākālayuktasya dhārayed vegam utthitam ) comprise harsh speech,
+excessive talking, backbiting, falsehood, and untimely speech ( akālayukta —speaking out of season) 5 . Physical
+impulses ( Sū. 7.29) encompass actions harming others ( parapī ḍ ā ), unrestrained indulgence, theft, and violence 5 .
+Crucially, Sūtra Sthāna 7.30 names an ordinary positive state arising from this restraint: freedom from harmful mental,
+verbal, and physical acts yields sukhī —an at-ease, happy state in which one enjoys and cultivates dharma , artha , and
+kāma 5 . Classical Commentary ( Ṭ īkā ) & Uncertainty. Exact line-by-line glosses from Cakrapā ṇ idatta's Āyurvedadīpikā
+on Sūtra 7 were absent from the browsed online edition 5 . Secondary Ayurvedic literature summarizing the classical
+tradition emphasizes that suppressing bodily vega perturbs the vital seats of h ṛ daya (chest/heart center), śiras
+(head), manas (mind), and indriya (senses) 46 . Modern Interpretation & Diary Lens. Contemporary editorial commentary
+frames adhāra ṇ īya vega as the body's self-regulated clearance of metabolic waste 60 . For a private diary, the
+overlooked material lies in noticing micro-suppressions rather than gross symptoms: recording tears ( bāṣpa ), yawns ( j
+ṛ mbhā ), or belches ( udgāra ) held back in social settings right beside moments of catching an arising untimely remark
+( akālayukta vākya ) or burst of excessive talking ( atimātra )—and observing whether clean restraint leaves a tangible
+feeling of ease ( sukhī ). Domain 2: Effort, Restorative Lightness, Sleep, and the Anatomy of Dejection
+
+--- PDF page 11 ---
+Where contemporary fitness logs measure duration, pace, or calories burned, the Caraka Sa ṃ hitā evaluates movement and
+rest through internal felt texture—contrasting restorative lightness against unmotivated exhaustion, and distinguishing
+ordinary sadness from a specific paralysis of initiative. Primary Text ( Mūla ) — Verified Sanskrit & Verses. In Sūtra
+Sthāna 7.31–32 ( Navegāndhāra ṇ īya ), physical movement practiced in measure ( vyāyāma ) is defined by positive felt
+qualities: lāghava ṃ karmasāmarthya ṃ sthairya ṃ du ḥ khasahiṣ ṇ utā | doṣakṣayo'gniv ṛ ddhiśca vyāyāmād upajāyate
+||32|| —bodily lightness ( lāghava ), readiness and capacity for work ( karmasāmarthya ), steadiness ( sthairya ),
+endurance of discomfort ( du ḥ khasahiṣ ṇ utā ), reduction of doṣa excess, and heightened digestive fire ( agniv ṛ ddhi
+) 5 . Immediately afterward, Sūtra Sthāna 7.33 records the threshold of excess ( ativyāyāma ): śrama ḥ klama ḥ kṣayas t
+ṛ ṣ ṇ ā raktapitta ṃ pratāmaka ḥ | ativyāyāmata ḥ kāso jvaraśchardiśca jāyate ||33|| —distinguishing exertional fatigue
+( śrama ) from weariness/lassitude ( klama ), alongside depletion ( kṣaya ), thirst ( t ṛ ṣ ṇ ā ), and labored
+darkness/breathlessness ( pratāmaka ) 5 . Verses 7.34–35 on exercise limits were truncated in the retrieved edition and
+cannot be verified verbatim here 5 . In Sūtra Sthāna 21 ( Aṣ ṭ auninditīya ), sleep appears as a hinge of ordinary
+well-being in the verified line nidrāyatta ṃ sukha ṃ du ḥ kha ṃ puṣ ṭ i ḥ kārśya ṃ balābalam | v ṛ ṣatā klībatā...
+—happiness and misery, nourishment and leanness, strength and weakness depend upon sleep (the exact verse number within
+Chapter 21 was not printed in the retrieved excerpt) 61 . Meanwhile, the Agrya ("foremost") aphorisms of Sūtra Sthāna
+25.40 ( Yajja ḥ puruṣīya ) highlight three ordinary somatic-affective levers in verified Sanskrit: snāna ṃ śramaharā ṇ
+ām (bathing is foremost among removers of fatigue), harṣa ḥ prī ṇ anānām (exhilaration/joy is foremost among deeply
+refreshing states), and viṣādo rogavardhanānām (dejection/despondency is foremost among factors that aggravate illness)
+62 . Classical Commentary ( Ṭ īkā ). Secondary Ayurvedic studies of classical Sanskrit commentaries preserve striking
+psychological definitions of viṣāda ( Sū. 25.40) 6 . Cakrapā ṇ idatta defines viṣāda as aśaktatājanana ṃ viṣādo'nuṣ ṭ
+heye'tmana ḥ —the felt sense of one's own incapacity to carry out an intended duty 7 . Gaṅgādhara glosses it as viṣāda ḥ
+sarvadā mana ḥ kheda ḥ (persistent mental distress or regret) 26 . Across parallel classical treatises, Dalha ṇ a (
+Suśruta ) glosses viṣāda as aprav ṛ tti ḥ ... asiddhibhayāt (non-initiation of mental and physical effort due to fear of
+failure), while Aru ṇ adatta ( Aṣ ṭ āṅga H ṛ daya ) glosses viṣa ṇṇ atvam as du ḥ khitatvam (afflicted sadness) 7 .
+Modern Interpretation & Diary Lens. Contemporary Ayurvedic review articles often link viṣāda to clinical depressive
+disorder and cite Sū. 25.40 as an early parallel to psycho-neuro-immunology 6 . Setting aside clinical diagnoses,
+Cakrapā ṇ i's and Dalha ṇ a's glosses uncover an everyday phenomenon that mood trackers rarely name: anticipatory
+task-incompetence—the quiet stall before starting an ordinary responsibility out of fear of failing ( asiddhibhayāt
+)—contrasted against harṣa (refreshing delight), post-bath fatigue release ( snāna ), and the bodily lightness ( lāghava
+) that signals movement stayed within measure. Domain 3: Ordinary Positive States of Balanced Physiology and Subtle
+Vitality Drift
+
+--- PDF page 12 ---
+Perhaps the sharpest departure from modern symptom tracking appears in how the Caraka Sa ṃ hitā describes normal,
+unaggravated physiology. Contemporary self-monitoring treats the absence of complaints as an empty zero. Caraka instead
+portrays balanced vāta , pitta , kapha , and wholesome habituation ( sātmya ) as generating specific, recognizable
+positive mental, ethical, and sensory states—and describes early depletion of vitality ( ojas ) as a subtle cluster of
+timidity, brooding, and sensory irritation 8 . Primary Text ( Mūla ) — Chapter-Level & Verified Verses. In Sūtra Sthāna
+12 ( Vātakalākalīya Adhyāya ), the natural ( prāk ṛ ta ) functions of the three doṣa s explicitly encompass ordinary
+positive experiences 8 . Balanced vāta acts as harṣa-utsāhayo ḥ yoni ḥ (the source of exhilaration and enthusiasm),
+initiates effortless bodily movement ( pravartakaś ceṣ ṭ ānām ) and speech ( pravartaka ḥ vāca ḥ ), coordinates mind and
+senses, and supports clear perception of sound and touch 8 . Balanced pitta manifests not only as proper digestion (
+pāka ) and normal body warmth, but also as clear vision ( darśana ), radiance/complexion ( prabhā ), mental clarity and
+cheerfulness ( prasāda ), intellectual grasp ( medhā ), courage ( śaurya ), and joy 8 . Balanced kapha manifests as
+bodily compactness ( sandhānakara ), nourishment, potency, wisdom, forbearance/patience ( kṣamā ), mental steadiness (
+dh ṛ ti ), and non-greed ( alobha ) 8 . Uncertainty note: the exact Sanskrit verses and verse numbers—commonly cited
+around Sū. 12.8, 12.11, and 12.12—were not reproduced verbatim in the abridged online page accessed for this survey;
+these terms are corroborated from the chapter's conceptual exposition and secondary academic citations 8 . Complementing
+this, Śārīra Sthāna 3.11 ( Khuddikā Garbhāvakrānti ) lists positive traits rooted in wholesome regimen and habituation (
+sātmya ): ārogya (freedom from illness), anālasya (freedom from laziness/sluggishness), alolupatva (freedom from
+greed/craving), clarity of senses, excellence of voice, and optimum vitality 55 . On the opposite pole, Sūtra Sthāna
+17.73 ( Kiyanta ḥ śirasīya ) provides a verbatim-verified Sanskrit portrait of subtle vitality depletion ( ojakṣaya ):
+bibheti durbalo'bhīkṣ ṇ a ṃ dhyāyati vyathitendriya ḥ | duśchāyo durmanā rūkṣa ḥ kṣāmaścaivaujasa ḥ kṣaye ||73||
+—experiencing groundless fear or timidity ( bibheti ), weakness ( durbala ), frequent worried brooding ( abhīkṣ ṇ a ṃ
+dhyāyati ), discomfort or irritability in the sense organs ( vyathitendriya ), dull/altered luster ( duśchāya ), gloomy
+disposition ( durmanā ), dryness ( rūkṣa ), and a worn-out, depleted feeling ( kṣāma ) 47 . Classical Commentary ( Ṭ īkā
+) & Uncertainty. Line-by-line Āyurvedadīpikā commentary on Sū. 12 and Sū. 17.73 was not included in the browsed excerpts
+8 . Elsewhere in secondary citations of the classical tradition, Cakrapā ṇ idatta explains innate bala (vital strength)
+as the natural constitutional robustness of body ( śarīra ) and mind ( sattva ), while Bhela's parallel tradition lists
+twelve bodily seats through which ojas pervades tissues and wastes 66 . Modern Interpretation & Diary Lens. Modern
+secondary literature often equates ojas and vyādhikṣamatva with biomedical immunity 66 . For a personal diary, however,
+Sū. 12, Śā. 3.11, and Sū. 17.73 offer something far more directly observable: they invite you to record ordinary
+positive virtues as lived bodily states—days when patience ( kṣamā ) comes effortlessly, when you feel neither grasping
+( alobha ) nor sluggish ( anālasya ), when speech flows cleanly and perception feels lucid ( prasāda )—and to notice the
+early-depletion signature of Sū. 17.73 when ordinary lights, sounds, or textures suddenly feel abrasive ( vyathitendriya
+) alongside repetitive
+
+--- PDF page 13 ---
+anxious brooding ( abhīkṣ ṇ a ṃ dhyāyati ). Domain 4: Attentive Eating, Stomach Capacity, and Emotional Digestion Rather
+than quantifying macronutrients or calories, Vimāna Sthāna 1, 2, and 6 examine the phenomenology of eating: the mental
+posture brought to the table, the emotional climate during a meal, whether the food is genuinely liked, the felt
+boundary of partial stomach filling, and the rhythmic variability of digestive fire ( agni ). Primary Text ( Mūla ) —
+Verified Excerpts & Chapter Summaries. In Vimāna Sthāna 1 ( Rasa Vimāna ), among the eight factors governing food ( aṣ ṭ
+a āhāra viśeṣa āyatana ) and rules of eating, the verified Sanskrit directive ajalpan ahasan tanmanā bhuñjīta specifies
+eating without talking, without laughing, and with undivided attention ( tanmanā ) (exact verse number within Vimāna 1
+was not printed in the retrieved excerpt) 4 . In Vimāna Sthāna 2 ( Trividhakukṣīya Vimāna ), a striking psychosomatic
+observation reported in secondary summaries of the text states that even wholesome food eaten in adequate quantity fails
+to digest properly when the eater is afflicted by anxiety, grief, fear, or anger 11 . Vimāna Sthāna 2.3 frames stomach
+capacity ( kukṣi ) in three conceptual thirds—one-third solid food, one-third liquids, and one-third left empty for
+digestive motion—linked by editorial cross-reference to Sūtra Sthāna 25.40 on noticing the exact felt point of
+satisfaction rather than overfilling 12 . Vimāna 2 further notes that food disliked by the consumer—alongside heavy,
+dry, cold, burning, or incompatible items—participates in undigested stasis ( āma ) 12 . Complementing this, Vimāna
+Sthāna 6 ( Rogānīka Vimāna ) classifies four observable digestive rhythms ( agni ): samāgni (normal/even), viṣamāgni
+(irregular), tīkṣ ṇ āgni (rapid/intense), and mandāgni (slow/weak) 12 . Uncertainty note: exact Sanskrit verses for
+Vimāna 2.3–13—including the classical felt indicators of proper meal measure—could not be retrieved verbatim from the
+browsed online page and are therefore withheld rather than quoted from memory 12 . Classical Commentary ( Ṭ īkā ) &
+Uncertainty. Cakrapā ṇ idatta's specific glosses on Vimāna 1–2 were not present in the retrieved excerpts; the
+structural rules above rely on primary text excerpts and Tattva Vimarsha summaries in the Charak Samhita New Edition
+alongside secondary academic review 11 . Modern Interpretation & Diary Lens. Modern editorial commentary ( Vidhi
+Vimarsha on Vimāna 2) maps the feeling of satisfaction onto contemporary distinctions between within-meal satiation and
+between-meal satiety, linking the two-thirds principle to gastric distension and enteroendocrine signaling (GLP-1, PYY,
+ghrelin, leptin) 12 . Keeping that biochemistry separate allows a diarist to record four purely experiential variables
+that nutrition apps almost universally omit: whether you ate with undivided presence ( tanmanā ) or distractedly, what
+emotional state accompanied the meal, whether you actually liked or resented the food, and whether your daily agni felt
+steady, erratic, sharp, or sluggish. Domain 5: Behavioral Mirrors for Invisible Inner States One of the deepest
+methodological insights in the Caraka Sa ṃ hitā appears in Vimāna Sthāna 4 ( Trividharogaviśeṣavijñānīya Vimāna ), which
+teaches how to observe what cannot be directly seen. Modern journaling often stalls on abstract self-ratings ("How
+resilient or anxious am I
+
+--- PDF page 14 ---
+today?"). Caraka addresses this epistemologically by distinguishing direct sensory perception ( pratyakṣa ) from
+inference through observable behavioral traces ( anumāna ) 14 . Primary Text ( Mūla ) — Verified Sanskrit Subset ( Vim.
+4.8). While pratyakṣa uses hearing, touch, sight, and smell directly, Vimāna Sthāna 4.8 ( direct verse view ; Anumāna
+Pramā ṇ a summary ) pairs invisible inner capacities and affective states with concrete observable traces 14 . Six
+verbatim-verified pairings illustrate the method: prīti ṃ toṣe ṇ a (affection or pleasure inferred from
+contentment/satisfaction), bhaya ṃ viṣādena (fear inferred from dejection or anxious sinking), dhairyam aviṣādena
+(fortitude/patience inferred from non-dejection when meeting adversity), vīryam utthānena (vigor/courage inferred from
+rising to initiate a difficult task), bala ṃ vyāyāmaśaktyā (physical strength inferred from actual capacity for exertion
+or physical work), and śrotrādīni śabdādyarthagraha ṇ ena (sensory integrity inferred from the clarity and accuracy with
+which the senses grasp their objects) 14 . Uncertainty note: Vimāna 4.8 contains a longer canonical inventory of
+inferential psychological markers beyond these six verbatim-verified phrases; only verified pairings are cited here 14 .
+In addition, the chapter's closing verse ( Vim. 4.12) observes that even thorough knowledge fails if one does not enter
+into the heart of the person with the light of understanding 14 . Classical Commentary ( Ṭ īkā ) & Uncertainty. Exact
+Cakrapā ṇ idatta glosses on Vimāna 4.8 were not available in the retrieved pages. Modern Interpretation & Diary Lens.
+Contemporary Ayurvedic pedagogy compares trividha parīkṣā ( āptopadeśa , pratyakṣa , anumāna ) to clinical diagnostic
+reasoning and contrasts it with the later eightfold examination ( aṣ ṭ avidha parīkṣā ) of Yogaratnākara 14 . For a
+private diary, Vimāna 4.8 serves as an antidote to vague self-narration: instead of guessing whether you felt brave or
+calm, you record concrete behavioral evidence—whether you initiated a difficult task ( utthāna ), whether you met a
+setback without collapsing into gloom ( aviṣāda ), and whether genuine quiet satisfaction ( toṣa ) actually showed up.
+Domain 6: Operations of Mind, Cognitive Slippage, and the Eight Behavioral Axes To observe the mind without importing
+contemporary clinical-psychology categories, Śārīra Sthāna 1 and 5 and Nidāna Sthāna 1 and 7 supply a structured
+Sanskrit cognitive phenomenology: five distinct objects of mental activity, four active tasks of mind, a three-part
+anatomy of self-sabotage ( prajñāparādha ), eight subtle cognitive distortions, and eight behavioral axes along which
+inner steadiness or drift becomes visible. Primary Text ( Mūla ) — Verified Verses & Chapter Expositions. In Śārīra
+Sthāna 1.20–21 ( Katidhāpuruṣa Śārīra ), the five objects of the mind ( Śā. 1.20) are cintya (cogitation/mulling),
+vicārya (discriminative consideration), ūhya (speculation and logical reasoning), dhyeya (aiming/contemplative focus),
+and saṅkalpya (conviction and determination), while its four functions ( karmani , Śā. 1.21) are indriyābhigraha
+(controlling and directing the sense organs—external sensations register only when the mind is present), svasya nigraha
+(self-restraint of the mind by itself), ūha (conjecture), and vicāra (evaluating right versus wrong, useful versus
+harmful) 16 . Verified Sanskrit in Nidāna Sthāna 1.3–4 ( Jvara Nidāna ) identifies the three root causes of disturbance—
+asātmyendriyārthasa ṃ yoga ḥ , prajñāparādha ḥ ,
+
+--- PDF page 15 ---
+pari ṇ āmaśceti (unsuitable sensory contact, intellectual error, and temporal/seasonal transformation)—giving rise to
+three somatic ( āgneya , saumya , vāyavya ) and two mental ( rājasa , tāmasa ) streams 15 . Śārīra Sthāna 1.98–101
+dissects prajñāparādha into the derangement ( vibhramśa ) of three faculties: dhī (conscience/intellect), dh ṛ ti
+(self-control), and sm ṛ ti (memory)—knowingly engaging in harmful conduct 15 . Uncertainty note: exact Sanskrit verse
+lines for Śā. 1.20–21, 1.70–72 (signs of living consciousness), 1.95 ( upadhā ), 1.98–102, and 1.148–149 (eight causes
+of memory) were absent from the browsed online page; the conceptual structure of vv. 20–21 and 98–101 is verified from
+the chapter's editorial exposition, whereas vv. 70–72, 95, and 148–149 remain unverified verbatim here 16 . In Śārīra
+Sthāna 5 ( Puruṣavicaya Śārīra ), the text enumerates eight ordinary cognitive-existential distortions: ahaṅkāra (ego),
+saṅga (attachment), sa ṃ śaya (skepticism/doubt), abhisamplava (mistaken self-identity), abhyavapāta (false sense of
+ownership), vipratyaya (perceiving the opposite of reality), aviśeṣa (inability to distinguish consciousness from inert
+matter), and anupāya (clinging to unworkable habits), contrasted with cultivating equanimity toward hunger, thirst,
+cold, heat, wind, rain, happiness, and sorrow on the path toward niv ṛ tti (non-clinging) and praśānta (serenity) 56 .
+Finally, Nidāna Sthāna 7 ( Unmāda Nidāna ) names eight psychological and behavioral axes that shift when mental balance
+falters— manas (mind), buddhi (intellect), sa ṃ jñājñāna (awareness/orientation), sm ṛ ti (memory), bhakti
+(inclinations/affinities), śīla (temperament/habitual disposition), ceṣ ṭ ā (bodily/behavioral expression), and ācāra
+(conduct)—and closes in verified Sanskrit ( Ni. 7.21–22; v. 22: ātmānameva manyeta kartāra ṃ sukhadu ḥ khayo ḥ |
+tasmācchreyaskara ṃ mārga ṃ pratipadyeta no traset ||22|| ) by affirming personal responsibility for happiness and
+misery rather than blaming external spirits or fate 49 . Classical Commentary ( Ṭ īkā ) & Uncertainty. Exact
+Āyurvedadīpikā glosses on Śārīra 1, Śārīra 5, and Nidāna 7 were not present in the retrieved excerpts. Modern
+Interpretation & Diary Lens. Contemporary editorial notes connect svasya nigraha ( Śā. 1.21) to meditation and
+psychotherapeutic restraint ( sattvāvajaya ) 16 . In a private diary, these Sanskrit distinctions sharpen introspection
+substantially: rather than logging a generic lapse of willpower, you can distinguish absent sensory presence (weak
+indriyābhigraha ), misjudgment ( dhī ), failing to hold steady despite knowing better ( dh ṛ ti ), or forgetting a
+learned lesson ( sm ṛ ti )—and notice subtle everyday shifts in bhakti (what suddenly appeals or repels you) and śīla
+(your baseline temperament). Domain 7: Pre-Clinical Micro-Signals, Ecological Resonance, and Observer Calibration
+Although Nidāna Sthāna addresses pathology, two of its core concepts— pūrvarūpa (premonitory intimations) and upaśaya
+(what noticeably eases versus aggravates an experience, Ni. 1) 15 —paired with Vimāna Sthāna 's ecological and
+observer-calibration chapters reveal subtle everyday ripples that precede overt illness while warning the observer how
+easily felt distress can mislead about true severity. Primary Text ( Mūla ) — Verified Verses & Chapter Summaries. Among
+prodromal intimations in Nidāna Sthāna 6.5 ( Śoṣa Nidāna ), the verified Sanskrit phrase doṣadarśanam adoṣeṣu api
+bhāveṣu names a subtle social-affective cue: a sudden tendency to find faults even in faultless
+
+--- PDF page 16 ---
+things or people 19 . In Nidāna Sthāna 5 ( Kuṣ ṭ ha Nidāna ), early cutaneous-sensory shifts include localized absence
+or excess of sweating, unusual roughness or smoothness of skin, goosebumps, tingling, pricking, or mild numbness 18 . In
+Nidāna Sthāna 4 ( Prameha Nidāna ), early signs include a sweet taste in the mouth, dryness of mouth, palate, and
+throat, matting of hair, sticky secretions around ears, eyes, or pores, burning or numbness in hands and feet, and
+continuous drowsiness—yet Nidāna Sthāna 4.4 explicitly notes that disease does not arise from an isolated factor alone,
+but depends on the interaction between aggravating factors and host-pacifying defense 17 . In Nidāna Sthāna 7 ( Unmāda
+Nidāna ), premonitory features of exogenous disturbance include restlessness, harsh or cruel impulses, diminished
+luster, and disturbed dreams 49 . At the environmental scale, Vimāna Sthāna 3.6 ( Janapadodhva ṃ sa ) describes how
+community-wide disruptions move through four shared ecological media—air, water, soil/place, and season—cutting across
+individuals regardless of personal constitution ( prak ṛ ti ), diet ( āhāra ), physical strength ( dehabala ),
+habituation ( sātmya ), mental state ( sattva ), or age ( vayas ) 4 . For pregnant diarists specifically, Śārīra Sthāna
+4.15 and 4.19–20 ( Mahatī Garbhāvakrānti ) records dvaih ṛ dayya ("two-heartedness"), describing intense longings once
+fetal sensory faculties establish, alongside verified Sanskrit in Śā. 4.20 ( caturthe māsi sthiratvam āpadyate garbha ḥ
+, tasmāt tadā garbhi ṇ ī gurugātratvam adhikam āpadyate viśeṣe ṇ a ) noting pronounced bodily heaviness ( gurugātratva )
+in the fourth month 54 . Finally, Vimāna Sthāna 7 ( Vyādhitarūpīya ) issues an essential calibration warning: a person's
+outward or felt presentation can mislead about underlying severity 4 . Vimāna Sthāna 8.94–131 ( Rogabhiṣagjitīya )
+therefore frames any observation within a tenfold personal baseline ( daśavidha parīkṣā )—including constitution ( prak
+ṛ ti ), eight tissue qualities ( sāra ), adaptability ( sātmya ), and mental resilience ( sattva , graded as pravara
+superior, madhya medium, or avara inferior)—complemented by the three mental modes ( śuddha/sāttvika , rājasa , tāmasa )
+and sixteen psychological constitutions described in Śārīra Sthāna 3 and 4 4 . Classical Commentary ( Ṭ īkā ) &
+Uncertainty. Cakrapā ṇ idatta ( Āyurvedadīpikā on Nidāna Sthāna 1.1–2) clarifies that nidāna carries a dual sense: both
+the origin/generator of disease ( vyādhijanaka ) and the comprehensive means of knowing it ( vyādhibodhaka ) 23 . Exact
+Sanskrit verse lines for Vimāna 7, the individual sāra and sattva subsections within Vimāna 8.94–131, and the sixteen
+sattva constitutions in Śārīra 4 were not extracted verbatim here and remain chapter-level references 4 . Modern
+Interpretation & Diary Lens. Modern commentary in the Charak Samhita New Edition associates Prameha with diabetes and
+lipid metabolism, Kuṣ ṭ ha with chronic dermatoses including leprosy, and Janapadodhva ṃ sa with epidemics and
+ecological contamination 4 . For a private diary, the non-clinical takeaway is far quieter: noticing an isolated
+micro-signal—catching yourself nitpicking faultless details ( doṣadarśana ), waking with a sweet mouth or localized
+tingling, or registering an unseasonal shift in air and weather—is never a diagnosis of disease. Paired with Vimāna 7's
+calibration warning, it simply trains attention to early ripples in body, perception, and environment while remembering
+that your own sattva baseline magnifies or dampens how loud any ripple feels.
+
+--- PDF page 17 ---
+Philological Uncertainties, Verification Limits, and Non-Therapeutic Boundaries A trustworthy personal diary grounded in
+classical Sanskrit sources requires complete candor about what is directly verified versus where textual gaps or
+interpretive uncertainties remain. Five specific limits apply to this survey: 1. Verbatim vs. Chapter-Level
+Verification: Exact Sanskrit text and verse numbers were directly verified in primary online editions for Sūtra Sthāna
+7.3–14, 7.26–33, 17.73, and 25.40; Nidāna Sthāna 1.3–4, 6.5, and 7.21–22; a six-item subset of Vimāna Sthāna 4.8; and
+Śārīra Sthāna 4.15 and 4.19–20 (plus key phrases without printed verse numbers in Sūtra 21 and Vimāna 1) 5 . Conversely,
+verbatim Sanskrit verses were not available in the accessed excerpts for Sūtra 5, 6, 7.34–35, 8, 11, 12.8/11/12, and 26,
+Vimāna 2.3–13, the remaining items of Vimāna 4.8, Vimāna 7 and the detailed subsections of Vimāna 8.94–131, and Śārīra
+1.20–21, 1.70–72, 1.95 ( upadhā ), 1.98–102, and 1.148–149 5 . Before quoting any of those passages verbatim in a
+personal notebook, consult Jādavjī Trikamjī's Sanskrit text directly via NIIMH e-Caraka , GRETIL , or R.K. Sharma and
+Bhagwan Dash's bilingual edition 3 . 2. Uneven Access to Cakrapā ṇ idatta's Āyurvedadīpikā : While Cakrapā ṇ idatta's
+glosses were documented for Nidāna 1.1–2, Sūtra 25.40 ( viṣāda ), and innate bala (the latter two via secondary academic
+citations) 7 , his full line-by-line commentary was absent from several browsed web pages—notably Sūtra 7, Sūtra 12, and
+Śārīra 1 5 . Where Cakrapā ṇ i's text was unavailable, no commentary was extrapolated. 3. Edition Numbering & Textual
+Transmission: Prose sections in Vimāna and Śārīra Sthāna can exhibit minor paragraph-numbering offsets between
+Trikamjī's edition and older translations such as Gulabkunverba (1949) or Kaviratna 25 . Secondary literature also
+varies on Caraka's redaction date—between the 3rd–2nd century BCE and roughly the 3rd century CE 20 —and notes that
+roughly 2,000 of the 12,000 verses cited in Siddhi Sthāna 12.52 do not survive in the extant text 2 . 4. Translation
+Drift of Loaded Sanskrit Terms: Many experiential terms in these four Sthāna s resist one-to-one English translation.
+Rendering viṣāda simply as "depression" collapses Cakrapā ṇ i's nuanced "felt inability to undertake an intended task"
+into a modern psychiatric diagnosis 6 ; rendering klama simply as "fatigue" blurs Caraka's distinction between
+exertional tiredness ( śrama ) and unmotivated weariness ( klama ) 5 ; and reading kṣamā or alobha purely as moral
+virtues misses their classical framing as natural felt expressions of balanced kapha 8 . Recording the Sanskrit term
+beside a plain description of your actual lived sensation preserves clarity. 5. Strict Non-Therapeutic and
+Non-Diagnostic Boundary: Every chapter surveyed here belongs to a classical medical compendium, yet this report excludes
+all therapeutic prescriptions, pañcakarma instructions, herbal preparations, and clinical treatment protocols. Recording
+a pūrvarūpa -like micro-signal, a shift in agni , or a moment of ojakṣaya -like sensory irritability in a private diary
+is an exercise in phenomenological
+
+--- PDF page 18 ---
+literacy and self-observation—never a clinical evaluation or a basis for self-treatment. Works cited 1. Sutra Sthana -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Sutra_Sthana 2. Charak Samhita New Edition,
+https://www.charakasamhitauptodate.com/index.php?title=Charak_Samhita_New _Edition 3. The Sa ṃ hitās (Introduction),
+https://www.wisdomlib.org/hinduism/essay/charaka-samhita-and-sushruta-samhi ta/d/doc1146960.html 4. Vimana Sthana -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Vimana_Sthana 5. Naveganadharaniya Adhyaya - Charak
+Samhita, https://carakasamhitaonline.com/index.php?title=Naveganadharaniya_Adhyaya 6. VOLUME- 3 | ISSUE- 11 NOVEMBER
+2020 - ACS Publisher, https://www.acspublisher.com/journals/index.php/irjay/article/download/16083/14 462 7. a review
+article on relationship of deha prakriti with vishada (stress),
+https://www.researchgate.net/publication/397446859_A_REVIEW_ARTICLE_ON_R
+ELATIONSHIP_OF_DEHA_PRAKRITI_WITH_VISHADA_STRESS 8. https://www.carakasamhitaonline.com/index.php/Vatakalakaliya_Adhyaya
+9. (PDF) CLINICAL EXAMINATION OF BALA (STRENGTH),
+https://www.researchgate.net/publication/336678750_CLINICAL_EXAMINATION_ OF_BALA_STRENGTH 10. Code of conduct
+[Sadvritta]- Divine boon for psychosomatic health, http://www.rasamruta.com/pdf/Dr_Aparna_15.11.2015....pdf 11.
+“ANALYTICAL STUDY OF CHARAK SAMHITA WITH ITS CLINICAL,
+https://www.ijfans.org/index.php/Journal/article/download/3448/2146/2148 12. Trividhakukshiya Vimana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Trividhakukshiya_Vimana 13. Rasa Vimana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Rasa_Vimana 14. Trividha Roga Vishesha Vijnaniya Vimana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Trividha_Roga_Vishesha_Vijnani ya_Vimana 15. Jwara Nidana - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Jwara_Nidana 16.
+https://www.carakasamhitaonline.com/index.php/Katidhapurusha_Sharira 17. Prameha Nidana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Prameha_Nidana 18. Kushtha Nidana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Kushtha_Nidana 19. An Analytical Study of Rajayakshma Samprapti in
+Relation to,
+
+--- PDF page 19 ---
+https://ijdmsrjournal.com/issue_dcp/An%20Analytical%20Study%20of%20Rajaya
+kshma%20Samprapti%20in%20Relation%20to%20Pulmonary%20Tuberculosis.p df 20. Ayurveda Samhitas | PDF - Scribd,
+https://www.scribd.com/document/1030350316/Presentation-2 21. Full text of "Panchakarma in Bhela and Kasyapa Samhita,
+https://archive.org/stream/panchakarma-in-bhela-and-kasyapa-samhita-chitta-ra
+njan-das/Panchakarma%20in%20Bhela%20and%20Kasyapa%20Samhita%20-%2 0Chitta%20Ranjan%20Das_djvu.txt 22. International Peer
+review Journal June 2022- May 2023, http://csmssayurved.com/csmss/pdfuploads/Naac_22-23/333A.pdf 23. Nidana Sthana -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Nidana_Sthana 24. Abstracts - Sharira Sthana - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Abstracts_%E2%80%93_Sharira _Sthana 25. Charak Samhita Online
+Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 26. 05 - Chapter 2
+PDF | PDF | Ayurveda | Major Depressive Disorder, https://www.scribd.com/document/420221661/05-chapter-2-pdf 27. Atreya
+Sampradaya | PDF, https://pt.slideshare.net/slideshow/atreya-sampradaya/127258588 28. AYUSHDHARA,
+https://ayushdhara.in/index.php/ayushdhara/article/download/2976/3606/8219 29. Caraka-samhita, Caraka-sa ṃ hitā: 3
+definitions, https://www.wisdomlib.org/definition/caraka-samhita 30. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_( Wiki)_Project 31. 7(04):32-37 ISSN:
+2582-7634, https://www.ijim.co.in/submission/ad_51666.pdf 32. Jādavjī Trikamjī: Ayurvedic Pioneer | PDF | Ayurveda -
+Scribd, https://www.scribd.com/document/712878032/Jadavji-Trikamji-Acharya-Deepro 33. PhD Ayurveda and AYUSH Sciences
+Books — Reading List, https://medicanotesxerox.in/phd-ayurveda-books.html 34. Agnivesa: Carakasamhita - GRETIL,
+https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 35. Science and Scientification in
+South Asia and Europe, https://dokumen.pub/science-and-scientification-in-south-asia-and-europe-978
+0367371715-9780429353215.html 36. Charaka Samhita (English translation),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english 37. Annotated Bibliography of the Editions of the
+Carakasa hitā, https://istb-staticsites.univie.ac.at/caraka/file_download/Editions-CS.pdf_%3B%2 0size%20%3D%20_205784
+38. Sharira Sthana - Charak Samhita,
+
+--- PDF page 20 ---
+https://www.carakasamhitaonline.com/index.php/Sharira_Sthana 39. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition 40. Adhyaya(chapters) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Adhyaya(chapters) 41. Indriyopakramaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Indriyopakramaniya_Adhyaya 42. Tasyashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tasyashiteeya_Adhyaya 43. Tistraishaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tistraishaniya_Adhyaya 44. Matrashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Matrashiteeya_Adhyaya 45. Atreyabhadrakapyiya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Atreyabhadrakapyiya_Adhyaya 46. Ayurvedic Concept of Vishada (Depression)
+and its Healing, https://ijisrt.com/assets/upload/files/IJISRT20OCT316.pdf 47. Kiyanta Shiraseeya Adhyaya - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Kiyanta_Shiraseeya_Adhyaya 48. chathuska methodology: nectar of
+charaka samhita sutrasthana, https://ayushdhara.in/index.php/ayushdhara/article/download/672/583/1486 49. Unmada Nidana
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php/Unmada_Nidana 50. Abstracts- Nidana Sthana - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Abstracts-_Nidana_Sthana 51. Apasmara Nidana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Apasmara_Nidana 52. Gulma Nidana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Gulma_Nidana 53. Rogabhishagjitiya Vimana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Rogabhishagjitiya_Vimana 54. Mahatigarbhavakranti Sharira - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Mahatigarbhavakranti_Sharira 55. Khuddika Garbhavakranti Sharira
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php/Khuddika_Garbhavakranti_Shari ra 56. Purusha Vichaya
+Sharira - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Purusha_Vichaya_Sharira 57. Jatisutriya Sharira
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php/Jatisutriya_Sharira 58. Adhyaya(chapters) - Charak
+Samhita, https://carakasamhitaonline.com/index.php?title=Talk:Adhyaya(chapters) 59. Janapadodhvansa (Concept of epidemic
+or pandemics), https://www.carakasamhitaonline.com/index.php?title=Janapadodhvansa 60. Talk:Naveganadharaniya Adhyaya -
+Charak Samhita,
+
+--- PDF page 21 ---
+https://www.carakasamhitaonline.com/index.php/Talk:Naveganadharaniya_Adhya ya 61. Ashtauninditiya Adhyaya - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Ashtauninditiya_Adhyaya 62. Yajjah Purushiya Adhyaya - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Yajjah_Purushiya_Adhyaya 63. ROLE OF AYURVEDA IN THE MANAGEMENT
+OF MENTAL HEALTH, https://ijrti.org/fulltext.php?paper=IJRTI2611364 64. Kriya sharira english | PDF - Slideshare,
+https://www.slideshare.net/slideshow/kriya-sharira-english/233802348 65. philosophers like Adam Smith those who have
+given certain ideas, http://cdu.ac.in/wp-content/uploads/2021/09/15-to-143.pdf 66. WORLD JOURNAL OF PHARMACEUTICAL
+RESEARCH - AWS, https://wjpr.s3.ap-south-1.amazonaws.com/article_issue/e0ce5df4523619f66c336 11ba62787b0.pdf 67. Verse 8
+· Trividha Roga Vishesha Vijnaniya Vimana (three Methods, https://www.siva.sh/caraka-samhita/vimana-sthana/4/8 68.
+Anumana pramana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Anumana_pramana 69. Shashirekha H K PDF
+- pdfcoffee.com, https://pdfcoffee.com/shashirekha-h-k-pdf-pdf-free.html

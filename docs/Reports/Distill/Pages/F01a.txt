@@ -1,0 +1,408 @@
+F01a Indian Household Food Vocabularies Survey.pdf
+
+--- PDF page 1 ---
+Indian Household Food Vocabularies for Low-Friction Private Recording No single authoritative or community food
+vocabulary covers Indian household eating with permissive app-bundling rights, native-script and transliterated
+multilingual coverage, and clean separation of ingredients from dishes. India's primary reference tables—the ICMR-NIN
+Indian Food Composition Tables (IFCT 2017) and the Anuvaad Indian Nutrient Databank (INDB 2024) —anchor Indian raw
+staples and standard cooked recipes, yet IFCT 2017 omits composite dishes and restricts electronic product reproduction
+without written permission 1, while INDB lacks scientific names, broad vernacular lists, and packaged foods 2. Global
+ontologies and faceted coding frameworks ( FoodOn , EFSA FoodEx2 , LanguaL™ , FAO AGROVOC ) rigorously separate raw
+commodities from prepared foods, but remain English- or agriculture-centric and impose multi-step coding overhead
+ill-suited to days when even a few taps feel difficult 4. Community databases ( Wikidata and Open Food Facts ) offer the
+richest multilingual alias structures and bulk machine access, yet split sharply on scope and licensing: Wikidata
+releases structured labels, aliases, and grammatical lexemes under CC0 with uneven crowd curation 8, whereas Open Food
+Facts covers barcoded packaged items only and requires share-alike database redistribution plus per-screen UI
+attribution under ODbL 1.0 11. To keep observed facts distinct from product design choices, this report separates
+documented practice (what surveyed vocabularies explicitly contain, structure, and license) from inference (implications
+for optional recording in Guna). Every surveyed vocabulary leaves unresolved Indian household identities—including
+ambiguous everyday terms such as dal , poha , saag , bhaji , and sabzi , cross-species millet homonyms such as swank and
+vari , missing processed forms such as singhara flour, and inconsistent regional transliterations 6. For Guna, the
+central inferred implication is to bundle a compact, legally clean on-device seed lexicon anchored in CC0 and CC BY 4.0
+sources, treat unresolved surface words as complete diary entries without forced disambiguation, and let a user's own
+free-text words quietly populate a device-only suggestion layer. Documented Practice: Survey and Concise Comparison
+Twelve authoritative, academic, and community vocabulary families are directly relevant to Indian household foods. Each
+originated for a distinct operational purpose—laboratory food composition, regulatory licensing, agricultural indexing,
+culinary data mining, or packaged-product lookup—which governs its handling of Indian languages, cooked dishes, and app
+reuse.
+
+--- PDF page 2 ---
+
+
+--- PDF page 3 ---
+The table below summarizes provenance, scope, linguistic coverage, access paths, and reuse constraints with direct links
+to primary sources. Vocabulary & Direct Source Provenanc e Scope (Raw / Dish / Packaged) Multilingua l, Scripts,
+Transliterat ion & Plurals Access Format Documente d Reuse Terms & Caveats IFCT 2017 ( NIN PDF ; FAO entry ; community
+ifct2017 GitHub ) ICMR–Natio nal Institute of Nutrition (NIN), Hyderabad (2017) 1 528 key foods (542 in community
+wrapper; 586 varieties noted by ICMR); raw only except eggs; 0 dishes 2 Scientific names + 17 Indian official languages
+recorded in Romanized Latin text ; informal spellings; no plural grammar 17 Free static PDF; closed Nutrify India Now
+app; unofficial CSV/JS/SQ L 19 Restricted for products: Copyright © 2017 NIN; electronic storage/repr oduction to create
+a product requires prior written NIN permission 1. Community MIT wrapper (noted in third-party credits) conflicts with
+upstream terms 24. INDB 2024 ( Anuvaad portal ; CDN paper ; GitHub repo ) Anuvaad Solutions & academic authors (2024) 2
+1,095 raw items + 1,014 standard Indian recipes ; 0 packaged English + informal Romanized local dish names; no formal
+transliteratio Public GitHub (recipes.xls x, scripts) & web portal 2 CC BY 4.0 on paper & repo 2, but 897 raw rows
+derive from IFCT
+
+--- PDF page 4 ---
+foods 2 n standard; lacks recipe scientific names and vernacular sets 2 2017 (528) & 2004 (369) alongside UK CoFID (144)
+& USDA (54) 2. FSSAI FPC 18 & FSSR ( 2021 Order PDF ; FoSCoS FPC ; Portal ) Food Safety & Standards Authority of India
+(statutory) 27 Commercial /manufactur ed categories (01–16 + 18: Indian Sweets, Namkeens, RTE/RTC mixes ) 27 English
+regulatory classes with inconsistent Romanized examples (barfi/burfee , pullyogare) 2 7 Public statutory PDFs & FoSCoS
+web portal; no structured open dump 27 Public regulatory text; no open-data license or machine-re adable export
+documente d in statutory files 27. ICAR-IIMR Millets ( IIMR Table ; Nutricereals PDF ) ICAR–India n Institute of Millets
+Research, Hyderabad 1 5 8 millets in vernacular table (11 grains in nutrient table); raw grains only 15 Romanized
+vernaculars across ~9–10 Indian languages; omits Malayalam in web table; mixes Telugu singular/plur al 15 Public HTML
+tables & PDFs; no API/structur ed dump 15 Governmen t reference pages; no explicit open-data reuse license stated 15.
+FCTB 2013 / SAARCFO ODS ( FAO FCTB entry ; FCTB PDF ; INFS / Univ. of Dhaka & FAO INFOODS / SAARCFO ODS 35 381 foods
+(mostly raw; 37 single- and 11 multi-ingredi ent recipes English + scientific names + local Bangladesh i/Bengali Free
+PDF & Excel (FCDB_7_4 _14.xlsx) via FAO 35 Free access via FAO; commercial redistributio n rights require FAO
+
+--- PDF page 5 ---
+FAO Hub ) in project report); strong Bengali/Eas t Indian overlap 37 names; INFOODS Tagnames 35 clearance (copyright@
+fao.org) 35. FoodOn ( FoodOn.or g ; GitHub ; BioPortal ) OBO Foundry consortium (2016–pres ent) 40 Farm-to-for k
+single-sourc e ingredients + processing + generic multi-compo nent dishes 42 English-pri mary + NCBITaxon + foodon-syn
+onyms.tsv; minimal Indian regional dish/script coverage 6 Open OWL, OBO, TSV on GitHub; OLS/Ontob ee/BioPortal 40 CC BY
+4.0 (permissive with attribution) 40 . EFSA FoodEx2 & LanguaL™ ( EFSA Standardiza tion ; Catalogue Browser ; LanguaL.or
+g ) EFSA (FoodEx2, 3–4 releases/yr) & Danish Food Informatics (LanguaL) 4 Base terms + 29–32 facets (FoodEx2) / 12,605
+descriptors (LanguaL 2017) for raw & prepared foods 4 English + Latin scientific names; deliberately avoids colloquial
+synonym networks 4 Free Catalogue Browser, OpenAPI, Smart Coding App; LanguaL downloads 4 Associated publications use CC
+BY 4.0, but master catalogue and LanguaL copyright terms lack a single explicit commercial- app open license 45. FAO
+AGROVOC ( AGROVOC Portal ; FAQ ) FAO & editorial network (~38,000 concepts as of 2020; monthly Agricultural commoditie
+s, crops, raw foodstuffs; not household SKOS-XL native scripts in up to 40 languages, including Hindi & Free RDF/SKOS
+downloads, SPARQL endpoint, Skosmos REST API 49 Mixed: 6 UN languages under CC BY IGO 3.0 49; other FAO
+
+--- PDF page 6 ---
+releases) 7 dishes7 Telugu ; non-English depth varies by national editors 7 docs/catalo gues cite CC BY-NC-SA 3.0 IGO or
+CC BY-SA 3.0 50. Verify Hindi/Telug u terms. USDA FDC & UK CoFID ( USDA FDC ; Downloads ; API ) USDA ARS & Public Health
+England / OHID (CoFID 2021) 55 Raw commoditie s (Foundation /SR), US/UK dishes (FNDDS/Co FID), US branded foods 55
+English-only ; UK South Asian dish entries differ nonsystema tically from Indian recipes 2 Bulk CSV/JSON downloads; REST
+API (1,000 req/hr key) 58 CC0 1.0 (USDA FDC) 59 and Open Governme nt Licence v3.0 (UK CoFID) 24. Open Food Facts (OFF) (
+Data Hub ; OFF India ; Ingredients Taxonomy ) Non-profit global volunteer commons 12 Packaged barcoded foods only (~4.8M
+global; 21,189 India-tagge d in Oct 2026 audit); 0 home dishes 13 Multilingual DAG taxonomy (en: canonical singular
+lowercase, stopwords, recursive synonyms); Hindi UI exists, India lists mostly English 61 Nightly JSONL/CS V/MongoDB
+dumps, GitHub taxonomies, REST API, Kotlin/Java SDKs 12 ODbL 1.0 (database), DbCL 1.0 (contents), CC BY-SA (images) 12.
+Requires Share-Alik e & prominent UI attribution on every screen 11. Wikidata & Wikimedia ( Indian cuisine Q192087 ;
+Wikimedia Foundation community knowledge graph 8 Dishes, ingredients, botanical taxa, and grammatical Native scripts +
+Latin aliases (aka) Bulk JSON/RDF dumps, SPARQL, Linked Data CC0 1.0 for all structured Wikidata namespace
+
+--- PDF page 7 ---
+Dumps ; Lexemes ; Wikipedia Dish List ) lexemes; uneven crowd depth 10 across Indian languages; Lexemes store
+plurals/infle ctions; allows identical ambiguous labels 8 API 8 s (items, properties, lexemes) 8. (Wikipedia text/Commo
+ns media are separately CC BY-SA.) Academic Indian Culinary & Lexical ( RecipeDB ; CulinaryDB ; FKG.in paper ; IndoWordN
+et ; MMPND ) IIIT-Delhi; Ashoka Univ./UC Irvine; IIT Bombay consortium; Univ. of Melbourne 6 RecipeDB/ CulinaryDB:
+global recipes (US-skewed ) + compound ingredients 7 4; FKG.in: Indian dishes + ingredients 6 ; IndoWordN et: 18-lang
+general synsets 72; MMPND: botanical plants only 71 IndoWordN et: 18 Indian scripts + stemmer 72; MMPND: ~100
+languages/4 0 scripts 71; FKG.in: documents Hindi/Benga li/Tamil code-mixing 6 CulinaryDB: 4 CSVs 74; IndoWordN et:
+research DB/API 72; FKG.in: paper only 6; MMPND: static HTML 71 RecipeDB license conflict: paper states CC BY 4.0 73,
+portal states CC BY-NC-SA 3.0 76. FKG.in: no license 6. IndoWordN et: research/G NU 72. MMPND: © Univ. of Melbourne 78 .
+Two widely encountered secondary sources fall outside clean vocabulary reuse because of access and provenance limits.
+ICMR-NIN's official Nutrify India Now 2.0 Android and iOS application surfaces IFCT raw food names across 17 Indian
+languages alongside customizable recipes, yet operates as a closed consumer product under an end-user service agreement
+with no open vocabulary download 23. Meanwhile, popular Kaggle recipe dumps such as the Archana's Kitchen Indian Food
+Dataset (6,000+ recipes) were scraped from a commercial cooking website and passed through automated googletrans
+translation over Hindi fields, carrying both third-party copyright exposure and CSV encoding defects 81.
+
+--- PDF page 8 ---
+Headline item counts also conceal structural coverage gaps across raw ingredients, regional home cooking, and packaged
+Indian goods. Even the most comprehensive Indian recipe databank relies heavily on legacy and foreign raw-ingredient
+backfills, while volunteer packaged-food coverage in India remains sparse and skewed toward English labels. In INDB
+2024, only 528 of its 1,095 raw foods come from IFCT 2017; the remaining 567 items (51.8%) were backfilled from IFCT
+2004 (369), UK CoFID (144), and USDA FoodData Central (54) 2. Its 1,014 composite recipes were compiled primarily from
+two standard Indian cookery textbooks plus 148 food-blog recipes after removing 258 duplicates, and the authors
+explicitly flag broader regional dish representation across India as unfinished work 2. In the packaged-food domain, an
+independent October 2026 audit of Open Food Facts ( India Label Index 2026 ) recorded 21,189 products tagged as sold in
+India, of which only 4,656 (22.0%) contained an
+
+--- PDF page 9 ---
+English ingredient list—and Open Food Facts explicitly excludes unpackaged produce and home-cooked food 13. Documented
+Practice: Multilingual Names, Transliterations, Plurals, and Unresolved Identities Multilingual Scripts and
+Transliteration Drift Documented vocabularies handle Indian languages through four divergent patterns, none of which
+reconciles everyday multi-script household input on its own. Authoritative Indian food references predominantly publish
+Romanized-only vernacular lists without a standardized transliteration scheme. IFCT 2017 covers 17 Indian official
+languages—including Assamese, Bengali, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Malayalam, Marathi, Nepali, Odia,
+Punjabi, Tamil, Telugu, and Urdu, along with regional entries such as Khasi—yet published extracts record these names
+exclusively in informal Latin spellings rather than native scripts or ISO/IAST conventions 17. Spelling varies even
+within IFCT 2017 itself: Bengal gram dal appears as A. Boot dail; B. Cholar dal; G. Chana-ni-daad; H. Chan-ki-dal, rice
+shifts across chaul, chowl, chawal, and choka, black gram appears as Urd dal, and ajwain ( Trachyspermum ammi ) spans
+over a dozen distinct regional names from Hindi Ajwan to Tamil Omum and Telugu Vamu 17. INDB similarly pairs English
+names with informal Romanized dish titles ( chapattis , khichdi , Lobia Curry , samosas ) without formal transliteration
+rules 2, and FSSAI's 2021 order prints kaju barfi beside Badam burfee27. Agricultural, botanical, and general lexical
+repositories preserve native scripts , but largely omit everyday cooked dishes. FAO AGROVOC attaches native-script
+preferred and alternate labels (skosxl:prefLabel, skosxl:altLabel) in up to 40 languages—including Hindi and Telugu
+among Indian languages—yet FAO directly maintains only the English version while non-English depth depends on volunteer
+national institutions 7. IIT Bombay's IndoWordNet links synsets across 18 scheduled Indian languages in native scripts
+(including Assamese, Bangla, Bodo, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Malayalam, Manipuri, Marathi, Nepali,
+Odia, Punjabi, Sanskrit, Tamil, Telugu, and Urdu) 72, while the University of Melbourne's MMPND spans nearly 100
+languages and 40 scripts for economic plants 71 and TDU's Indian Medicinal Plants Database lists 7,263 botanical names
+with over 150,000 vernacular names across 10 Indian languages 88. None of these botanical or general-purpose lexical
+projects models household Indian dishes. Among the surveyed open resources, Wikidata most directly unites native-script
+Unicode labels, Latin-script transliteration aliases (aka), and cross-lingual entity links for both ingredients and
+regional dishes 8, though completeness depends on community editors. Meanwhile, FKG.in (Gupta et al., 2024) highlights
+the practical gap left by all static tables: real Indian recipe descriptions routinely mix English, vernacular scripts
+(Hindi, Bengali, Tamil), Romanized regional dialects, and phonetic spelling variants in the same entry 6. Plurals and
+Morphological Forms Inflectional morphology is inconsistently handled across surveyed vocabularies. Open Food Facts
+enforces a strict singular, lowercase canonical naming rule (apricot, not apricots),
+
+--- PDF page 10 ---
+applies automatic simple singularization, and propagates synonyms recursively across compound names (mapping banana
+yoghurt automatically when yoghurt aliases yogurt) 62. Everyday Indian grain and legume naming, however, frequently uses
+plural nouns as the default household term —evident in ICAR-IIMR and regional millet listings for Telugu ( jonnalu
+alongside jonna for sorghum, korralu alongside korra for foxtail millet, sajjalu alongside sajja for pearl millet,
+samalu for little millet, and ragulu for finger millet) 15. Among the surveyed vocabularies, explicit morphological
+modeling appears in two resources: Wikidata Lexemes , which bind inflected word forms and grammatical features to
+language-specific lemmas under CC0 9, and IndoWordNet , whose consortium built a Generic Stemmer for Indian languages to
+recover base stems from inflected suffixes 72. Ambiguous Terms and Unresolved Identities Beyond Dal Ambiguity in Indian
+household food terminology is structural rather than merely orthographic: a single everyday word routinely crosses
+botanical species, raw-versus-cooked state, dish identity, and regional boundaries at once. Documented unresolved
+identities span pulses, cereals, vegetables, sweets, and flours across Indian regions: Term / Case Documented Ambiguity
+or Unresolved Identity Documented Sources Dal / Daal Spans (a) dry split pulses across multiple species—secondary guides
+Roadhook IFCT guide 14; Wikipedia 90; PMC870769392
+
+--- PDF page 11 ---
+to IFCT 2017 note pigeon pea alone occupies three distinct rows (B021 dal, B022 whole dry, D067 tender fresh) alongside
+masoor (B013), moong (B010), urad (B003), and chana (B001) 14; (b) cooked preparations ranging from thin accompaniments
+to thick dal tadka , dal makhani , or Gujarati dal 90; and (c) composite dishes ( dal-baati , dal dhokli , dal paratha )
+92. Poha Refers both to the raw flattened-rice ingredient and to the tempered cooked dish ( onion poha , a central
+Indian staple) 90; ICAR historical documentation also notes distinct regional rice-product traditions between central
+India ( poha ) and southern/western India (puffed rice) 94. Wikipedia 90; ICAR PDF94; UN Women 93 Saag, Bhaji & Sabzi
+FKG.in documents that saag denotes different leafy greens across Indian regions 6. Bhaji refers to leafy potherbs in
+Gujarati, Marathi, and Rajasthani usage ( tandalja ni bhaaji , nalichi bhaji ) 17 as well as cooked vegetable
+preparations ( pav bhaji ) 28. Sabzi shifts between raw market vegetables ("cutting FKG.in 6; FSSAI Order27; Ethnobotany
+Journal 95
+
+--- PDF page 12 ---
+the sabzi") and cooked vegetable dishes ( potato sabzi , gatte ki sabzi ) 90. Cross-Species Millet Homonyms ICAR-IIMR's
+official vernacular table documents true one-to-many species collisions: Punjabi swank refers to both little millet (
+Panicum sumatrense ) and barnyard millet ( Echinochloa frumentacea ), while Marathi vari refers to both little millet
+and proso millet ( Panicum miliaceum ) 15. Food-retail guides further report confusion between Telugu korralu (foxtail
+millet) and quinoa ( Chenopodium quinoa ) 34, and ICAR-IIMR's main web table leaves Marathi ( bhagar ) and Gujarati (
+samo/morio ) cells blank for barnyard millet while omitting browntop millet vernaculars 15. ICAR-IIMR 15; Nutribox16;
+Cowberry 34 Taxonomic Drift in IFCT A017 Varagu Circulating extracts of IFCT 2017 descriptions print A017. Varagu
+(Setaria italica) with foxtail millet names (A. Konidhan, Mal. Thina, Kan. Priyangu thene) 17, whereas ICAR-IIMR
+identifies Tamil varagu as kodo millet ( Paspalum scrobiculatum ) and secondary Indian nutrition blogs treat IFCT A017
+as kodo millet while noting the absence of a IFCT Description Extract 17; ICAR-IIMR 15; Cowberry34
+
+--- PDF page 13 ---
+separate foxtail millet code 15. Missing Processed Forms & Regional Equivalents FKG.in reports that singhara (water
+chestnut flour) is absent across IFCT 2017, INDB, and Nutritionix, forcing proxy substitution with whole water chestnut
+fruit 6. Conversely, FSSAI FPC 18 accommodates unbounded regional naming for equivalent sweets ( Rice Kheer, Firni,
+Makhana kheer, payasam ) via the regulatory catch-all "and other similar products sold by any other name" 27. FKG.in 6;
+FSSAI Order27 Documented Practice: Distinguishing an Ingredient from a Dish Existing vocabularies separate raw
+commodities from prepared dishes using four distinct data models, illustrating a persistent trade-off between
+ontological precision and entry effort. Raw-only tables and two-tier recipe linkage (IFCT 2017, INDB): IFCT 2017 avoids
+composite-dish modeling by confining its 528 entries to raw edible items (except eggs) 2. INDB bridges that gap through
+a two-table schema linking 1,014 composite recipes (each with a unique recipe code) to 1,095 raw-item entries and
+standardized ingredient weights 2. In everyday Indian kitchens, however, intermediate foods that function both as
+standalone items and as recipe ingredients—such as paneer , curd/dahi , poha , besan , papad , or chutney —straddle a
+rigid raw-versus-recipe split. Three-tier ingredient, compound-ingredient, and recipe schemas (CulinaryDB, RecipeDB,
+FKG.in): IIIT-Delhi's CulinaryDB introduces an explicit middle layer across four CSV tables, separating atomic
+Ingredients, Compound Ingredients (flagged with # qualifiers to block erroneous aliasing back to base items), and
+Recipes 74. RecipeDB parses ingredient mentions into seven structured attributes (name, processing state, unit,
+quantity, size, prior temperature, dry/fresh) while describing recipes via 268 cooking processes and 69 utensils 73.
+FKG.in adapts FoodOn and FoodKG to place Ingredient inside a commodity hierarchy (e.g., PlantOriginFood →
+PrimaryFoodCommodityOfPlantOrigin → RootOrTuberousVegetable for potato; SecondaryFoodCommodityOfFungusOrigin for
+mushroom pickle) distinct from Dish/Recipe entities holding cookware, cooking methods, and category tags 6. Formal
+ontologies and faceted coding systems (FoodOn, EFSA FoodEx2, LanguaL™):
+
+--- PDF page 14 ---
+FoodOn formalizes biological taxa (NCBITaxon), anatomical parts (Plant Ontology and UBERON), processing states, and
+generic multi-component or prepared food products as OWL classes 41. LanguaL™ and EFSA FoodEx2 rely on post-coordinated
+facets: FoodEx2 appends 29–32 explicit or implicit facets (such as F28 cooking process or F04 added ingredient) onto a
+base term (e.g., A03XF#F28.A0EJY for grilled meat burger), while LanguaL™ separates product type [A], biological source
+[B], plant or animal part [C], physical state [E], heat treatment [F], cooking method [G], and treatment applied or
+added ingredients [H] 4. Tellingly, EFSA explicitly documents that manual FoodEx2 coding is "time-consuming" and
+requires specialist knowledge, motivating its assisted web coding interface simply to lower encoding steps 4. Packaged
+products versus ingredient DAGs (Open Food Facts, FSSAI FPC 18): Open Food Facts separates commercial barcoded products
+from a Directed Acyclic Graph (DAG) of ingredients paired with a separate processing-adjectives taxonomy (ground,
+powdered, cooked) 62. Notably, OFF editorial guidelines codify a "no assumption" rule : "if in doubt about a translation
+or an assignment or whatever, keep the ingredient separate... If it [is] specified vaguely, keep it vaguely" 62. FSSAI's
+Food Product Category 18 likewise classifies commercial prepared foods, namkeens, and ready-to-cook mixes ( vada mix ,
+pongal mix ) by manufacturing base rather than household recipe identity 27. Documented Practice: Provenance, Access,
+and Reuse Constraints For a private Android application distributed via an APK or app store, reuse terms constrain
+architecture more tightly than vocabulary size. Across the surveyed landscape, legal readiness divides into four tiers.
+Permissive and cleanly bundlable: Wikidata (CC0 1.0 across items, properties, lexemes, and entity schemas) 8, USDA
+FoodData Central (CC0 1.0)59, FoodOn (CC BY 4.0)40, and UK CoFID (Open Government Licence v3.0) 24 permit offline app
+bundling, local indexing, and distribution without share-alike obligations or per-screen UI requirements. Permissive
+wrappers with upstream provenance conflicts: INDB 2024 releases its paper and GitHub files under CC BY 4.0 2, making its
+1,014 recipe titles and schema openly accessible, yet 897 of its 1,095 raw-food rows originate from IFCT 2017 and IFCT
+2004 2. Similarly, the community ifct2017 GitHub package distributes structured IFCT tables under an MIT license (as
+noted in third-party app credits) 19, conflicting with ICMR-NIN's printed copyright notice prohibiting electronic
+storage or reproduction to create a product without prior written permission from NIN 1. Copyleft and UI attribution
+obligations: Open Food Facts (ODbL 1.0 for the database, DbCL 1.0 for contents, CC BY-SA for images) requires
+share-alike release of any adapted database alongside prominent clickable attribution on every page or screen showing
+OFF-derived data, as well as on the app's legal screen and presentation website, enforced via a public ODbL
+non-compliance registry 11. Non-commercial, conflicting, or unlicensed resources: RecipeDB carries an unresolved
+licensing discrepancy between its CC BY 4.0 journal publication 73 and the CC BY-NC-SA 3.0
+
+--- PDF page 15 ---
+Unported license on its web portal 76. FAO AGROVOC releases its six UN languages under CC BY IGO 3.0 49, but Hindi and
+Telugu labels are outside that six-language statement while other FAO publications and registry entries cite CC BY-NC-SA
+3.0 IGO or CC BY-SA 3.0, necessitating confirmation via copyright@fao.org before product bundling 49. IndoWordNet
+bilingual downloads are released "for research purposes" (with Hindi WordNet originally under GNU) 72; FKG.in publishes
+no public repository or license6; MMPND is copyrighted by the University of Melbourne without an open-data license 78;
+FSSAI and ICAR-IIMR publish public statutory/government documents without open redistribution licenses 15; and crawled
+Kaggle recipe dumps expose downstream apps to unresolved third-party copyright risk 81. Inference: Implications for
+Optional Recording in Guna The following design implications are inferred from the documented vocabulary landscape above
+and scoped strictly to Guna's premise: a private Android diary where even a few taps can feel difficult and recording is
+always optional. 1. Treat Unresolved Surface Words as Complete Entries Because everyday Indian household terms ( dal ,
+roti , poha , sabzi , chai , khichdi ) legitimately span multiple species, preparation states, and recipes, Guna should
+not require disambiguation at capture time. EFSA's experience with FoodEx2 confirms that faceted food coding creates
+heavy friction even for trained coders 4. An inferred data schema for Guna should therefore separate a required surface
+text (whatever the user typed or tapped, in any script or spelling) from an optional linked concept ID and a lightweight
+resolution state (unresolved, coarse_group, specific_concept). Saving dal or sabzi in one tap should stand as a valid,
+finished entry—never flagged as incomplete. 2. Separate Displayed Household Labels from Local Search Aliases Because
+Indian households routinely switch between native scripts, informal Romanizations (daal/dal, moong/mung, barfi/burfee),
+regional synonyms ( ragi / nachni / kezhvaragu ), and plural defaults ( jonnalu / jonna ), Guna's local suggestion
+engine should decouple the stored display label from an internal alias lookup index . Adapting Wikidata's
+definition-over-label model 69 and Open Food Facts' stopword and recursive-synonym mechanics 63, the on-device index can
+match spelling variants, singular/plural inflections, and regional names to candidate suggestions without overwriting
+the user's preferred wording. If a household writes nachni or ragulu , Guna should preserve that exact surface word
+verbatim. 3. Keep Ingredient-vs-Dish Typing Flat and Optional Rather than surfacing a multi-level FoodOn or LanguaL™
+hierarchy during diary entry, Guna can represent item type as an optional, hidden-by-default four-value tag—ingredient,
+dish, packaged, or meal_combo (defaulting to unspecified). This preserves the conceptual boundary between raw toor dal
+(ingredient), dal tadka (dish), packaged namkeen (packaged), and dal-chawal (meal_combo) when known from a seed concept
+or chosen later, while keeping low-energy entry flat and immediate.
+
+--- PDF page 16 ---
+4. Pair a Legally Clean Offline Seed with a Private Local Lexicon For a private, offline-first Android diary that avoids
+cloud lookups and per-screen attribution banners, the lowest-risk vocabulary architecture uses two strictly local
+layers: 1. Bundled Offline Seed (APK Asset): Derive an initial compact lexicon from Wikidata (CC0 1.0) extracts of
+Indian dishes, ingredients, multilingual labels, Latin aliases, and available Lexeme forms 8, optionally mapped to
+coarse FoodOn (CC BY 4.0) top-level classes 40 for ingredient-versus-dish tagging. If broad 17-language Indian staple
+vernaculars are required, obtain prior written permission from ICMR-NIN rather than bundling the MIT-wrapped ifct2017
+repository 1. Avoid bundling Open Food Facts unless Guna accepts ODbL 1.0 share-alike terms and per-screen clickable
+attribution 11, and avoid RecipeDB (NC portal terms) 76 and crawled Kaggle datasets81. 2. Private Household Lexicon
+(Device-Only): Because both INDB and FKG.in confirm that regional home dishes, local leafy greens, and processed
+ingredient forms remain missing across published Indian databases 2, every free-text entry a user saves should quietly
+enter their private on-device autocomplete list. Across ordinary days, a household's actual recurring foods—whether
+pithla bhakri , gongura pappu , singhara atta , or simply chai —naturally become one-tap local suggestions on difficult
+days, with zero server calls and zero manual taxonomy upkeep. 5. Structural Limitations to Accept Upfront Three
+ecosystem limitations will persist regardless of seed curation: uneven native-script and regional-dish parity across
+non-Hindi Indian languages in CC0 and CC BY datasets; unresolvable cross-species homonyms ( swank , vari , saag ) that
+cannot be narrowed without extra prompts; and the absence of an open, non-copyleft packaged-food vocabulary for India
+outside ODbL-licensed Open Food Facts (where an October 2026 audit found English ingredient lists on only 22.0% of
+India-tagged records 61). Designing Guna's bundled vocabulary strictly as an optional typing convenience—never a closed
+gatekeeper—keeps recording private, calm, and usable on days when every tap counts. Works cited 1. Indian Food
+Composition Tables 2017 (National Institute of Nutrition), https://www.nin.res.in/ebooks/IFCT2017.pdf 2. Development of
+an Indian Food Composition Database - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11277795/ 3. Enhancing FKG.in:
+automating Indian food composition analysis, https://arxiv.org/pdf/2412.05248? 4. EFSA FoodEx2: Food classification
+system and Smart Coding App, https://www.bfr-akademie.de/media/wysiwyg/2024/gwk2024/efsa-foodex2-food-cla
+ssification-system-and-smart-coding-app-sca.pdf 5. (PDF) Classification and Coding of Data About IgE-mediated Food,
+https://www.researchgate.net/publication/347431079_Classification_and_Coding_
+of_Data_About_IgE-mediated_Food_Allergic_Reactions
+
+--- PDF page 17 ---
+6. https://arxiv.org/pdf/2412.05248 7. The AGROVOC editorial community 2018–2020,
+https://openknowledge.fao.org/bitstreams/2b0a225f-e2e5-4199-b6ea-99613dd3f3 e3/download 8. Wikidata:Events/Data Reuse
+Days 2022/Outcomes/notes, https://www.wikidata.org/wiki/Wikidata:Events/Data_Reuse_Days_2022/Outcomes /notes 9.
+Wikidata:Lexicographical data/Documentation, https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation
+10. Q28803 - sandwich - Wikidata, https://www.wikidata.org/wiki/Q28803 11. ODBL License - Open Food Facts wiki,
+https://wiki.openfoodfacts.org/ODBL_License 12. Open Food Facts, https://world.openfoodfacts.org/data 13. Open Food
+Facts, https://world.openfoodfacts.org/faq 14. How to use ICMR-NIN's IFCT 2017 to check what's in your food,
+https://www.roadhook.in/foodblog/how-to-use-ifct-nutrition-data 15. Indian Institute of Millets Research (IIMR),
+https://www.millets.res.in/millets_info.php 16. Millets List: 11 Types of Millets, Hindi Names and Recipes - Nutribox,
+https://nutribox.in/blogs/recipes/millets-list 17. Indian Seed Names and Translations | PDF - Scribd,
+https://www.scribd.com/document/382443530/IFCT-2017-Description 18. Indian Food Composition tables - Nutrition -
+Vikaspedia - Agriculture, https://agriculture.vikaspedia.in/viewcontent/health/nutrition/nutritive-value-of-food
+s/indian-food-composition-tables?lgn=en&bhashini=true&target_lgn=pa 19. nodef/ifct2017: Detailed nutritional values for
+542 key foods in India, https://github.com/ifct2017/ifct2017 20. The new “Indian Food Composition Tables,
+https://www.icmr.gov.in/icmrobject/custom_data/1703247749_icmr_7.pdf 21. (PDF) Indian food Composition Tables -
+ResearchGate, https://www.researchgate.net/publication/313226719_Indian_food_Composition_T ables 22. (India, 2017)
+Indian Food Composition Tables, https://www.fao.org/food-composition/tables-and-databases/detail/(country--date)-t
+itle-9/en 23. NUTRIFY INDIA NOW 2.0 – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.nin20.nin2byo2i&hl=en_IN 24. Credits: the data behind better.
+nutrition values, https://bettercaloriecounter.app/credits 25. Indian Nutrient Databank (INDB) - Anuvaad Solutions,
+https://www.anuvaad.org.in/indian-nutrient-databank/ 26. Indian-Nutrient-Databank-INDB-/recipes.xlsx at main - GitHub,
+https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/blob/main/recipe s.xlsx 27. Direction on Indian sweets
+and snacks,
+
+--- PDF page 18 ---
+https://www.fssai.gov.in/upload/advisories/2021/07/60f6a6554438dDirection_India n_Sweets_Snacks_20_07_2021.pdf 28. 18.1
+Indian Sweets - IndiaFilings, https://img.indiafilings.com/learn/wp-content/uploads/2021/07/FSSAI-FBO.pdf 29. 3.1.1: -
+Food Safety and Standards Authority of India,
+https://fssai.gov.in/upload/uploadfiles/files/Draft_Regulation_on_Food_additives_ WTO_23_07_2015.pdf 30. Food Product
+Categories used for Licensing/Registration by FSSAI, https://foscos.fssai.gov.in/assets/docs/Compiled%20FPC_FoSCoS.pdf
+31. food product - FoSCoS - FSSAI, https://foscos.fssai.gov.in/standard-product 32. Millet Recipes - A Healthy Choice -
+NUTRI CEREALS, https://nutricereals.dac.gov.in/Publication/Pub_EnglishRecipes_Jan2018.pdf 33. Millet Names in 10 Indian
+Languages (Chart) | Dhatu Organics, https://www.dhatuorganics.com/pages/millet-names-in-indian-languages 34. Foxtail
+millet in Kannada, Hindi, Tamil and other - COWBERRY,
+https://www.cowberry.com/blogs/foxtail-millet-in-english-hindi-and-indian-language s 35. (Bangladesh, 2013) Food
+Composition Table for Bangladesh, https://www.fao.org/food-composition/tables-and-databases/detail/(country--date)-t
+itle-1/en 36. (PDF) Food Composition Table for Bangladesh - ResearchGate,
+https://www.researchgate.net/publication/268520007_Food_Composition_Table_f or_Bangladesh 37. Food Composition Table for
+Bangladesh, https://www.fao.org/fileadmin/templates/food_composition/documents/FCT_10_2_ 14_final_version.pdf 38. (PDF)
+final report of Food Composition Table for Bangladesh,
+https://www.researchgate.net/publication/255901003_final_report_of_Food_Comp osition_Table_for_Bangladesh 39.
+FAO/INFOODS Evaluation framework to assess the quality of,
+https://openknowledge.fao.org/bitstreams/872509c3-e824-4b46-9455-d2ad45d34 675/download 40. The core repository for the
+FOODON food ontology project ... - GitHub, https://github.com/foodontology/foodon 41. (PDF) OBO Foundry food ontology
+interconnectivity - ResearchGate, https://www.researchgate.net/publication/377460711_OBO_Foundry_food_ontolo
+gy_interconnectivity 42. FoodOn – FoodOn: A farm to fork ontology, https://foodon.org/ 43. (PDF) Food Process Ontology
+Requirements - ResearchGate, https://www.researchgate.net/publication/365138537_Food_process_ontology_req uirements 44.
+Mims combined with FoodAnimalAndAnimalFeed, https://genomicsstandardsconsortium.github.io/mixs/0010007_0016019/ 45.
+LanguaL™ - an international framework for food description - Home, https://www.langual.org/
+
+--- PDF page 19 ---
+46. Development of a Database of LanguaL TM and FoodEx2 Codes of, https://pmc.ncbi.nlm.nih.gov/articles/PMC11054341/ 47.
+Harmonising dietary datasets for global surveillance - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC10882534/ 48.
+The European Food Risk Assessment Fellowship ... - EFSA,
+https://www.efsa.europa.eu/sites/default/files/2025-02/eu-fora-series-7-fellowship- 23-24.pdf 49. FAQ | AIMS - Food and
+Agriculture Organization of the United Nations, https://aims.fao.org/standards/agrovoc/faq 50. Bartoc Search,
+https://bartoc.org/vocabularies/?filter=language:ka 51. agrovoc - BARTOC.org,
+https://bartoc.org/en/node/305?format=rdfxml 52. AGROVOC - Wikipedia, https://nl.wikipedia.org/wiki/AGROVOC 53. AGROVOC
+- Food and Agriculture Organization of the United Nations, https://agrovoc.fao.org/ 54. AGROVOC Semantic data
+interoperability on food and agriculture, https://openknowledge.fao.org/server/api/core/bitstreams/afd7ab67-160b-4766-be
+94-192c63a983fe/content 55. USDA FoodData Central, https://fdc.nal.usda.gov/ 56. Data sources — NutrientStack,
+https://nutrientstack.app/sources 57. Terms & Agreements - Solia, https://getsolia.com/terms 58. Downloadable Data -
+USDA FoodData Central, https://fdc.nal.usda.gov/download-datasets 59. API Guide - USDA FoodData Central,
+https://fdc.nal.usda.gov/api-guide 60. Open Food Facts, https://in-hi.openfoodfacts.org/discover 61. What 3798 Indian
+food labels say about sugar and salt, https://devnarsinghani22.github.io/india-label-index/ 62. Ingredients taxonomy -
+Open Food Facts wiki, https://wiki.openfoodfacts.org/Ingredients_taxonomy 63. Taxonomies introduction - Open Food Facts
+wiki, https://wiki.openfoodfacts.org/Taxonomies_introduction 64. Open Food Facts - भारत ,
+https://in-hi.openfoodfacts.org/ 65. Indian cuisine - Wikidata, https://www.wikidata.org/wiki/Q192087 66.
+Wikidata:Project chat/Archive/2018/03, https://www.wikidata.org/wiki/Wikidata:Project_chat/Archive/2018/03 67.
+Wikidata:Project chat/Archive/2018/09, https://www.wikidata.org/wiki/Wikidata:Project_chat/Archive/2018/09 68.
+ഉപേയാ ാവിെ  സംവാദം : Ranjithsiji, https://ml.wikipedia.org/wiki/%E0%B4%89%E0%B4%AA%E0%B4%AF%E0%B5
+%8B%E0%B4%95%E0%B5%8D%E0%B4%A4%E0%B4%BE%E0%B4%B5%E0 %B4%BF%E0%B4%A8%E0%B5%8D%E0%B4%B1%E0%B5%86_%E0%B4%B8
+%E0%B4%82%E0%B4%B5%E0%B4%BE%E0%B4%A6%E0%B4%82:Ranjithsiji 69. Wikidata:Project chat/Archive/2017/07,
+https://www.wikidata.org/wiki/Wikidata:Project_chat/Archive/2017/07 70. Wikidata:Database download,
+https://www.wikidata.org/wiki/Wikidata:Database_download
+
+--- PDF page 20 ---
+71. Multilingual Multiscript Plant Name Database - Wikipedia,
+https://en.wikipedia.org/wiki/Multilingual_Multiscript_Plant_Name_Database 72. (PDF) The WordNet in Indian Languages -
+ResearchGate, https://www.researchgate.net/publication/321540942_The_WordNet_in_Indian_La nguages 73.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7687679/ 74. CulinaryDB - cosylab@iiitd - IIIT-Delhi,
+https://cosylab.iiitd.edu.in/culinarydb/ 75. RecipeDB: a resource for exploring recipes - ResearchGate,
+https://www.researchgate.net/publication/347066216_RecipeDB_a_resource_for_ exploring_recipes 76. RecipeDB -
+cosylab@iiitd - IIIT-Delhi, https://cosylab.iiitd.edu.in/recipedb/ 77. The WordNet in Indian Languages ISBN
+9789811019074 ... - Scribd, https://www.scribd.com/document/1073146925/The-WordNet-in-Indian-Languages
+-ISBN-9789811019074-981101907X-PDF-DOCX-Download 78. M.M.P.N.D. - Sorting plant names - Hindi index,
+https://www.plantnames.unimelb.edu.au/Sorting/Hindi_index_new.html 79. ICMR launches comprehensive nutrition related
+mobile app, Nutrify, https://biovoicenews.com/icmr-launches-comprehensive-nutrition-related-mobile-a
+pp-nutrify-india-now/ 80. Nutrify India Now (NIN 2.0) - Privacy Policy, https://icmrnin.in/privacy-policy 81. Indian
+Food Dataset - Kaggle, https://www.kaggle.com/datasets/sukhmandeepsinghbrar/indian-food-dataset 82. Cashew Tree (Kaju Ka
+Ped): Where Cashews Grow - Pala-G India, https://palagindia.com/library/cashew 83. Indian Food Composition Tables 2017 |
+PDF | Nutrition - Scribd, https://www.scribd.com/document/353062069/ifct-doc 84. What is a substitute for carom seeds?
+Fennel - COWBERRY, https://www.cowberry.com/blogs/fennel-and-ajwain-substitutes 85. GitHub - cfiltnlp/IWN-En: IWN-En
+contains linked Wordnet data, https://github.com/cfiltnlp/IWN-En 86. IndoWordNet - Wikipedia,
+https://en.wikipedia.org/wiki/IndoWordNet 87. IndoWordnet | Request PDF - ResearchGate,
+https://www.researchgate.net/publication/220746382_IndoWordnet 88. Welcome To Indian Medicinal Plants Database, National
+Medicinal, https://www.medicinalplants.in/ 89. Millets List: Every Millet in India (Names in Hindi, Tamil, Telugu),
+https://instacuppastore.com/blogs/main-page/millets-list-every-millet-in-india-name s-in-hindi-tamil-telugu 90. List of
+Indian dishes - Wikipedia, https://en.wikipedia.org/wiki/List_of_Indian_dishes 91. Before Protein Powders: How
+Traditional Indian Foods Supplied, https://gofityatra.com/blogs/traditional-indian-foods-protein-before-protein-powders
+/ 92. 'Old Is Gold': How Traditional Indian Dietary Practices Can Support,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8707693/
+
+--- PDF page 21 ---
+93. Evaluation Team - UN Women Asia and the Pacific,
+https://asiapacific.unwomen.org/sites/default/files/Field%20Office%20ESEAsia/Do
+cs/Publications/2015/southasia/reportstudies/01_evaw/final_evaluation.pdf 94. Indian Agriculture after Independence -
+ICAR, https://icar.org.in/sites/default/files/2022-12/Indian-Agriculture-after-Independence. pdf 95. Water Spinach
+(Ipomoea aquatica, Convolvulaceae) A food gone wild,
+https://ethnobotanyjournal.org/index.php/era/article/download/125/110/450 96. Teach Yourself Beginner's Hindi Script |
+PDF - Scribd, https://www.scribd.com/doc/297142265/Teach-Yourself-Beginner-s-Hindi-Script 97. Approaches to Autism
+Archives - IAC, https://indiaautismcenter.org/category/approaches-to-autism/page/4/ 98. Development of a Database of
+LanguaL and FoodEx2 Codes of 50, https://www.researchgate.net/publication/379784975_Development_of_a_Databas
+e_of_LanguaL_and_FoodEx2_Codes_of_50_Ready-to-Eat_Products

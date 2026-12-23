@@ -1,0 +1,774 @@
+C09b Charaka Samhita_ Desire and Intimacy.pdf
+
+--- PDF page 1 ---
+Adult Desire, Sexual Activity, and Intimate Experience in the Charaka Samhita: A Philological Reading Dossier Across the
+Charaka Samhita , adult desire, sexual activity, and intimate experience never resolve into a single moral or
+physiological verdict. Instead, the treatise operates in four distinct registers that frequently sit side by side within
+the same chapter: empirical observation of embodied arousal, tactile sensation, and emotional inhibition; humoral and
+seasonal regulation of bodily vitality; Brahmanical social etiquette and patrilineal duty; and liberation-oriented (
+mokṣa ) detachment from sensory craving 1 . Reading these passages for private reflection requires keeping those four
+registers apart, distinguishing the earlier Agniveśa–Caraka core (widely placed in Indological surveys such as G. J.
+Meulenbeld's history around 100 BCE–200 CE) from D ṛḍ habala's later completion (placed in secondary surveys during the
+Gupta era or by roughly the 6th century CE), and separating the root text ( mūla ) from Cakrapā ṇ idatta's 11th-century
+Āyurvedadīpikā commentary and 19th- to 21st-century translations 6 . Modern readers most frequently misread the treatise
+through silent norm-shifting in translation. A single Sanskrit word such as brahmacarya is rendered anywhere from
+"celibacy" and "continence" to "self-restraint" or "living in harmony with nature" 11 ; harṣa shifts between
+19th-century "cheerfulness" and contemporary physiological performance labels 15 ; and ambiguous congenital categories (
+dviretas , sa ṃ skāravāhī , naraṣa ṇḍ ha , vārtā , ṣa ṇḍ hī ) are routinely pressed into either modern biomedical
+diagnoses or contemporary identity categories 17 . Every section of this dossier separates primary text, classical
+commentary, and modern interpretation, flags unverified verses or inaccessible witnesses transparently, keeps clinical
+terminology restrained and non-graphic, and excludes all therapeutic formulations and treatment advice. Textual Strata,
+Editions, and Where Interpretive Drift Enters The extant Charaka Samhita comprises eight sections ( sthānas ) and 120
+chapters ( adhyāyas ), preserving an older Agniveśatantra revised by Caraka and later completed by the Kashmiri redactor
+D ṛḍ habala, who supplied 17 missing chapters of Cikitsāsthāna along with the entirety of Kalpasthāna (12 chapters) and
+Siddhisthāna (12 chapters), totaling 41 reconstructed chapters 7 . This textual stratification matters directly for
+reading passages on intimacy. Although later commentators and modern scholars differ on which exact 17 chapters of
+Cikitsāsthāna D ṛḍ habala supplied—some placing them sequentially as chapters 14–30 and others as non-sequential missing
+chapters—both accounts place Sūtrasthāna , Nidānasthāna , Śārīrasthāna , and the opening chapters of Cikitsāsthāna
+(including Chapter 1 on Rasāyana and Chapter 2 on Vājīkara ṇ a ) in the older Caraka stratum, while assigning
+Cikitsāsthāna Chapter 30 ( Yonivyāpad and Klaibya ) to D ṛḍ habala's later completion 8 . Reading an early Caraka
+aphorism
+
+--- PDF page 2 ---
+and a late D ṛḍ habala clinical chapter as one undifferentiated voice obscures centuries of institutional and conceptual
+change.
+
+--- PDF page 3 ---
+
+
+--- PDF page 4 ---
+Because verse numbering and variant readings shift across printed recensions—especially between Yādavajī Trikamjī
+Ācārya's 1941 Nirnaya Sagar edition (the scholarly standard followed by the SARIT corpus, P. V. Sharma, and R. K. Sharma
+& Bhagwan Dash) and Gaṅgādhara Kaviratna's 19th-century Bengal recension (followed by Avinash Chandra Kaviratna's
+English translation) 6 —the table below documents the primary Sanskrit witnesses, scholarly translations, and open
+online portals cross-referenced in this dossier, weighing each by its editorial lineage. Source / Edition Lineage &
+Vintage Resource Type Key Interpretive Tendency Direct Open Link Trikamjī 1941 / SARIT TEI XML Critical Sanskrit edition
+with Cakrapā ṇ idatta (11th c. CE) 6 Machine-reada ble scholarly Sanskrit corpus (standard verse numbering) 25 Baseline
+philological witness; lacks inline English translation 6 SARIT Corpus (GitHub) Sanskrit Wikisource ( Āyurvedadīpi kā ) &
+Vedic Reserve Digital Devanagari texts from standard printings 27 Open academic/com munity Sanskrit repositories
+(Wikisource includes page scans) 29 Useful for confirming verbatim Devanagari; OCR layers require caution 29 Sūtrasthāna
+· Śārīra · Wikisource A. C. Kaviratna / K. M. Ganguli Calcutta, 1890–1925 (based on Gaṅgādhara's Bengal text) 21
+Complete English translation with extensive translator notes 15 19th-century Victorian decorum (e.g., harṣa as
+"cheerfulness") ; rich traditional footnotes 15 Internet Archive · Collective Press (Cik. 2.4) Shree Gulabkunverb a
+Society (Gunvatrai Jamnagar, 1949 21 Complete English translation reproduced on Wisdom Mid-century clinical Latinisms
+paired with polite Wisdom Library Index
+
+--- PDF page 5 ---
+Acharya) Library and caraka.net 21 euphemisms ("society of women") 18 P. V. Sharma Varanasi, 1981–1994 6 Scholarly
+Sanskrit + English translation (reproduced in part on caraka.net) 6 Direct and less euphemistic ( strī = "sexual
+intercourse"); Dagmar Wujastyk still cautions against occasional imprecision 35 Internet Archive · caraka.net (Sū.
+7.10–11) R. K. Sharma & Bhagwan Dash Varanasi, 1976–2002 (2009 reprint) 6 Complete English translation with exposition
+based on Cakrapā ṇ idatta 6 Valuable for surfacing 11th-century commentary; print-bound (cited here via secondary
+literature) 6 Print edition (cited via Bengal Echoes & journal citations 37 ) Charak Samhita New Edition (CSNE)
+Jamnagar, 2018–2026 39 Open collaborative Ayurvedic wiki with Sanskrit, transliteration, and summaries 1 Frequently
+condenses poetic passages and introduces modern genetics/biom edical labels 1 carakasamhita online.com Historians of
+South Asian medicine—including Rahul Peter Das, Dominik Wujastyk, Dagmar Wujastyk, and Martha Ann Selby—caution against
+reading post-Renaissance biomedical categories backward into classical Sanskrit compendia 2 . As Rahul Peter Das
+emphasizes, āyurveda can be called "medicine" only as an approximation, because it equally legislates private and public
+conduct, domestic life, and cosmological embodiment 44 . Just as importantly, the Charaka Samhita must not be conflated
+with the later Suśruta Sa ṃ hitā or Vāgbha ṭ a's Aṣ ṭ āṅgah ṛ daya , which introduce distinct positions on regulated
+householder sexuality ( abrahmacarya ), female physiological secretions, and non-normative typologies 37 . Mapping the
+Four Epistemic Registers Across Core
+
+--- PDF page 6 ---
+Passages Before turning to individual verses, mapping the core passages across four epistemic dimensions shows how
+unevenly the Charaka Samhita combines empirical observation, somatic regulation, social morality, and later interpretive
+overlay. Almost nowhere does the treatise present "pure biology" detached from cultural norms, yet the dominant register
+changes dramatically across sections.
+
+--- PDF page 7 ---
+
+
+--- PDF page 8 ---
+Two structural patterns emerge immediately from this mapping. First, the primary text rarely treats observable intimate
+experience as inherently shameful: sections on sensory cognition ( Śārīrasthāna 1), erotic attraction ( Cikitsāsthāna
+2), mutual readiness around conception ( Śārīrasthāna 8), and somatic discomfort ( Cikitsāsthāna 30) attend directly to
+touch, trust, fear, agitation, and pain 1 . Second, the highest risk of anachronistic projection clusters precisely
+where the ancient text joins physical observation to an unfamiliar metaphysical or social framework—such as prenatal
+karma , Brahmanical lineage norms, or humoral vāta obstruction—leading later translators to smooth the tension with
+either polite euphemism or modern diagnostic terminology 15 . (Note on two anchor labels in the overview matrix above:
+the exact Sanskrit wording behind winter allowance in Sū. 6.17 and the exact social-exclusion lemma in Sū. 8.25 were not
+verbatim-verified in the retrieved Caraka Sanskrit witnesses, as documented in the dedicated sections and verification
+checklist below 3 .) Desire, Touch, and the Somatic-Mental Continuum Before legislating conduct, the Charaka Samhita
+grounds desire ( icchā ), craving ( t ṛ ṣ ṇ ā ), pleasure ( sukha ), and suffering ( du ḥ kha ) in a general theory of
+sensory contact that places the faculty of touch ( sparśana ) and the mind ( manas ) at the center of lived experience.
+Primary Text In Śārīrasthāna Chapter 1 ( Katidhāpuruṣīya ), the treatise locates pleasure, pain, delusion, knowledge,
+life, death, and selfhood squarely inside the embodied person ( rāśipuruṣa or karmapuruṣa ) 5 : अत्र कम  फलं चात्र
+ज्ञानं चात्र प्र त ष्ठतम् | अत्र मोहः सुखं दुःखं जी वतं मरणं स्वता ||३७|| atra karma phala ṃ cātra jñāna ṃ cātra pratiṣ
+ṭ hitam | atra moha ḥ sukha ṃ du ḥ kha ṃ jīvita ṃ mara ṇ a ṃ svatā — Śārīrasthāna 1.37 ( CSNE ; Wisdom Library ) 5 .
+Crucially, Śārīrasthāna 1.129–133 argues that neither sense-organs nor external sense-objects independently produce
+pleasure or pain; rather, hedonic experience arises solely from the mode of contact ( sa ṃ yoga ) 5 . Excessive (
+atiyoga ), deficient ( ayoga ), or improper ( mithyāyoga ) contact yields painful sensation ( du ḥ kha ), whereas
+harmonious, homologous contact ( sātmya ) produces pleasure ( sukha ) 5 . Verse 1.133 identifies the dual seat of all
+pleasurable and painful feeling as the tactile faculty in the skin and the mind ( manas ), echoing Sūtrasthāna 11.38 (
+CSNE ; Wisdom Library ), which defines touch as the pervading sense inherently linked ( samavāyi ) to mind 5 : तत्रैकं
+स्पश निमिन् याणािमिन् यव्यापकं, चेतः-समवािय, स्पश नव्याप्तेव्या पकम प च चेतः ||३८|| tatraika ṃ sparśanamindriyā ṇ
+āmindriyavyāpaka ṃ , ceta ḥ -samavāyi, sparśanavyāptervyāpakamapi ca ceta ḥ — Sūtrasthāna 11.38 51 . Verse 1.134 then
+articulates the reciprocal loop linking affective experience to craving ( Vedic Reserve Sanskrit ; Wisdom Library ) 5 :
+इच्छाद्वेषा  मका तृष्णा सुखदुःखात् प्रवत ते | तृष्णा च सुखदुःखानां कारणं... ||१३४|| icchādveṣātmikā t ṛ ṣ ṇ ā sukhadu ḥ
+khāt pravartate | t ṛ ṣ ṇ ā ca sukhadu ḥ khānā ṃ kāra ṇ a ṃ ... — Śārīrasthāna 1.134 52 . Immediately within the same
+chapter, however, the treatise pivots from empirical phenomenology to soteriological renunciation . Verse 1.97 commends
+the wise person who views sense-objects like fire and withdraws from them; verses 1.137–139 teach that in yoga and
+
+--- PDF page 9 ---
+final liberation ( mokṣa ), sensory contact—and therefore both pleasure and pain—ceases when the mind rests still in the
+self; and verses 1.143–146 advocate cultivating aversion toward sense-pleasures and dreading attachment ( upadhā ) 5 .
+Classical Commentary and Modern Interpretation As Martha Ann Selby summarizes from G. J. Meulenbeld's survey,
+Śārīrasthāna 1 weaves Sā ṃ khya and Vaiśeṣika philosophical doctrines (with a Vedāntin overlay) into medical theory 42 .
+Recognizing this philosophical import explains the chapter's internal duality. In its observable-empirical register
+(1.129–135; Sū. 11.38), balanced tactile and mental contact is the ordinary basis of human pleasure and forms the
+theoretical bridge to Vājīkara ṇ a 's view of whole-body responsiveness 5 . In its liberationist register (1.97,
+137–146), the text speaks toward transcending worldly embodiment altogether rather than optimizing adult householder
+life 5 . A subtle translation shift also appears in the Gulabkunverba version of 1.134, which renders t ṛ ṣ ṇ ā
+(literally "thirst" or "craving") as "passion—which is of the nature of both desire and hate" 5 , inflecting a
+cognitive-hedonic mechanism with a more moralized English vocabulary. (Uncertainty flag: Cakrapā ṇ idatta's exact
+Sanskrit commentary on Śā. 1.133–135 was not accessible in the open digital witnesses consulted and remains to be
+verified directly in Trikamjī's 1941 edition.) Brahmacarya, Bodily Urges, and the Economics of Vitality Few Ayurvedic
+passages are more frequently cited in mutually contradictory ways than the treatise's statements on brahmacarya ,
+seminal urges ( śukravega ), and sexual excess ( ativyavāya ). Keeping five distinct textual contexts separate clarifies
+what the primary text actually asserts and where later commentators stepped in 55 . Primary Text In Sūtrasthāna 11.35 (
+CSNE ; Wisdom Library ), the treatise names three sustaining sub-pillars ( upastambha ) of embodied life: त्रय उपस्तम्भा
+इ त- आहारः, स्वप्नो,  ्र्रह्मचय िम त ||३५|| traya upastambhā iti— āhāra ḥ , svapno, brahmacaryam iti — Sūtrasthāna 11.35
+14 . When properly regulated alongside the avoidance of unwholesome practices, these three sustain bodily strength (
+bala ), complexion ( var ṇ a ), and nourishment ( upacaya ) across one's natural lifespan 11 . Earlier in the very same
+chapter ( Sūtrasthāna 11.27), brahmacarya appears in an explicitly scriptural, liberation-oriented enumeration alongside
+charity ( dāna ), austerity ( tapas ), ritual ( yajña ), truthfulness ( satya ), and nonviolence ( ahi ṃ sā ):
+...dānatapoyajñasatyāhi ṃ sābrahmacaryā ṇ yabhyudayani ḥ śreyasakarā ṇ īti ("means of attaining well-being and final
+emancipation") 11 . A similarly ascetic ideal appears in Cikitsāsthāna 1.4.30–31 ( Ācārarasāyana , behavioral
+rejuvenation; Sanskrit Wikisource ), which commends the person who is truthful, free of anger, and refraining from
+alcohol and sexual intercourse (सत्यवा दनमक्र ोधं  नवृत्तं मद्यमैथुनात्) 30 . By sharp contrast, Sūtrasthāna 7.3–4 and
+7.10 ( caraka.net 1.7.10–11 ; Wisdom Library Sū. 7 ) treat an already-arisen seminal urge ( śukravega ) as one of
+thirteen non-suppressible natural bodily
+
+--- PDF page 10 ---
+urges ( adhāra ṇ īya vega ): मेढ्रे वृषणयोः शूलमङ्गमदा  हृ द व्यथा | भवेत् प्र तहते शुक्रे  वबद्धं मूत्रमेव च ||१०|| me
+ḍ hre v ṛ ṣa ṇ ayo ḥ śūlamaṅgamardo h ṛ di vyathā | bhavet pratihate śukre vibaddha ṃ mūtrameva ca — Sūtrasthāna 7.10 34
+. Forcibly obstructing an arisen reproductive urge is observed to trigger urogenital pain, body-ache, cardiac distress,
+and urinary obstruction 34 (verse 7.11 enumerates historical remedial measures, including resuming lawful maithuna ,
+omitted here as treatment advice 34 ). The agrya (foremost factors) catalogue in Sūtrasthāna 25.40 ( Vedic Reserve
+Sūtrasthāna ) reinforces this somatic observation: शुक्र वेग नग्रहः षाण्ड्यकराणाम् ( śukraveganigraha ḥ ṣā ṇḍ yakarā ṇ
+ām )—suppressing the seminal urge stands foremost among causes of virility impairment 27 . Immediately afterward in
+Chapter 7, Sūtrasthāna 7.26–30 ( caraka.net 1.7.27 ; Wisdom Library Sū. 7 ) draws the ethical boundary around
+suppressible mental and behavioral impulses ( dhāra ṇ īya vega ): greed, grief, fear, anger, vanity, impudence,
+jealousy, malice, and notably atirāga ("excessive attachment"—prefixed with ati- , targeting excess rather than
+condemning all affection, 7.27), alongside bodily actions injurious to others such as adultery, theft, and violence
+(7.29) 58 . Verse 7.30 explicitly affirms that the righteous individual freed from these harmful impulses enjoys
+spiritual merit, wealth, and sense-pleasures ( dharma , artha , kāma ) 58 . When the treatise warns against sexual
+excess , it groups sexual activity alongside ordinary physical exertions rather than isolating it as a unique moral sin.
+Sūtrasthāna 7.34–35 ( Wisdom Library Sū. 7 ) cautions against overdoing exercise, laughter, speaking, walking, sexual
+activity ( vyavāya ), and night-waking even when accustomed to them (नोिचतान प सेवेत बुिद्धमान तमात्रया), comparing such
+overexertion to a lion trying to drag an elephant 55 . Similarly, Sūtrasthāna 21.39–43 ( caraka.net 1.21.39–43 ) permits
+daytime sleep in all seasons for those depleted by singing, study, drinking, sexual intercourse ( strī ), heavy labor,
+or travel 35 , and a secondary review of Sūtrasthāna 21 notes that balanced versus improper sleep governs v ṛ ṣatā
+(vitality/virility) versus klībatā (impotence) 62 . In the pathology sections, secondary educational summaries of
+Nidānasthāna 1.19 list excessive sexual activity alongside fasting, vigils, injury, excitement, and anxiety among
+triggers of vātaja fever 63 ; Nidānasthāna 6 ( Śoṣa , CSNE ) links excessive indulgence to pratiloma kṣaya (retrograde
+tissue wasting beginning from śukra depletion and generalized vāta aggravation) 65 ; and secondary Ayurvedic glossaries
+cite kāmaja jvara (fever triggered by intense longing/desire) from Cikitsāsthāna 3 66 . (Uncertainty flag: exact verse
+numbers for pratiloma kṣaya in Nidāna 6, the v ṛ ṣatā/klībatā verse in Sū. 21, and the verbatim Sanskrit of kāmaja jvara
+in Cikitsā 3 were not directly verifiable in the retrieved primary witnesses.) Classical Commentary and Later Tradition
+Later Ayurvedic authors visibly grappled with the tension between Sūtrasthāna 11.35 ( brahmacarya as a pillar of life)
+and chapters endorsing householder sexuality ( Sū. 6 and Cik. 2). Vāgbha ṭ a's later treatises ( Aṣ ṭ āṅgasa ṃ graha and
+Aṣ ṭ āṅgah ṛ daya ) famously replace Caraka's brahmacarya with abrahmacarya ("non-celibacy", understood as disciplined
+householder sexual life supporting lineage and ancestral obligations) as the third sub-pillar 46 . Traditional
+
+--- PDF page 11 ---
+Indian taxonomy further distinguishes naiṣ ṭ hika brahmacarya (lifelong celibacy and sensory discipline) from vaivāhika
+brahmacarya (regulated marital conduct) 46 , while contemporary Ayurvedic literature notes that excessive, untrained
+sensory repression can itself provoke mental agitation 70 . Uncertainty Flag on Cakrapā ṇ idatta ( Sū. 11.35): Although
+several secondary articles cite Cakrapā ṇ idatta's Āyurvedadīpikā on Sūtrasthāna 11.35 (Trikamjī ed., p. 74) 13 , his
+exact Sanskrit commentary on this verse could not be retrieved verbatim from the open digital witnesses consulted
+(ayanaayurveda.com and the full Āyurvedadīpikā Wikisource pages were inaccessible, and CSNE's Brahmacharya monograph
+omits Cakrapā ṇ idatta's gloss) 28 . Any modern claim attributing a specifically non-ascetic "moderation" gloss to
+Cakrapā ṇ idatta at Sū. 11.35 should therefore be held as unverified until checked directly against Trikamjī p. 74.
+Translation Comparisons and Normative Shifts Side-by-side comparisons show how translators quietly recalibrate the
+text's moral register: Passage & Sanskrit Anchor P. V. Sharma (1981–1994) Gulabkunverb a / Gunvatrai Acharya (1949)
+Other Modern Renderings How Context & Implied Norms Shift Sū. 11.35 : brahmacaryam (Exact verse phrasing not retrieved
+verbatim; glossaries citing P. V. Sharma define it as continence and chastity) 75 "continence" 11 "celibacy" 13 ;
+"control of senses / celibacy" 51 ; "self-restraint " 14 ; "living in harmony with nature" 12 "Celibacy" turns the
+pillar into lifelong abstention, forcing an artificial clash with Sū. 6 and Cik. 2 ; "living in harmony with nature"
+erases the term's ascetic semantic weight 12 . Sū. 21.39 : ...madyastrīkar mabhārādhvak arśitā ḥ ( caraka.net )
+"emaciated on account of singing, reading, drinking, sexual intercourse , "wearied by the strain of singing, study,
+drink, society of women , toil..." 35 — Gunvatrai Acharya's polite mid-century euphemism ("society of women")
+
+--- PDF page 12 ---
+evacuative therapy..." 35 conceals the blunt somatic meaning of strī (coital exertion) restored by P. V. Sharma 35 . Sū.
+7.10–11 : pratihate śukre ... śasta ṃ maithunameva ca ( caraka.net ) "In retention of semen ... [urogenital and cardiac
+symptoms]... [remedies] and sexual intercourse are prescribed." 34 "The Restraint Of The Urge To Ejaculate ...
+[symptoms]... [remedies] and sexual intercourse are recommended ." 34 Modern wellness portals sometimes confuse this
+with breaking celibacy 55 Gunvatrai Acharya distinguishes more clearly than Sharma's compact "retention of semen" that
+7.10 addresses blocking an already-arise n physiological urge , wholly distinct from brahmacarya ( Sū. 11.35 ) or sexual
+excess ( Sū. 7.34 ) 34 . Cik. 1.4.63–64 : (closing verse of Rasāyana) ( caraka.net ) "delivered by the king of gods to
+the accomplished and intellectuals " 33 "propounded by the Lord of Immortals to the adepts in Brahmacarya " 33 — Even at
+the close of Rasāyana , variant readings or lexical choices pivot the implied ideal recipient between intellectual
+mastery and ascetic brahmacarya 33 .
+
+--- PDF page 13 ---
+Seasonal Rhythms of Sensual Allowance and Restraint Sūtrasthāna Chapter 6 ( Tasyāśitīya , seasonal regimen) directly
+undercuts any assumption that the Charaka Samhita is uniformly ascetic. Here, sensual indulgence and sexual abstention
+are calibrated explicitly to seasonal heat, atmospheric dryness, and the cyclical waxing and waning of bodily strength (
+bala ) 3 . Primary Text In Sūtrasthāna 6.4–8 ( caraka.net 1.6.4 ; CSNE ; Wisdom Library ), the year divides into the
+sun's northern, fiery, moisture-absorbing course ( ādāna : Śiśira , Vasanta , Grīṣma ) and its southern, cooling,
+nourishing course ( visarga : Varṣā , Śarad , Hemanta ), causing bodily vigor to peak at the winter turn, settle at
+moderate levels in spring and autumn, and dip to its annual nadir in summer and the rains 3 . The text's seasonal
+allowances track that physiological curve directly. In
+
+--- PDF page 14 ---
+early winter ( Hemanta , Sū. 6.16–17; caraka.net 1.6.9–18 ; Wisdom Library ), Gulabkunverba's translation depicts warm
+chambers, thick clothing, eagle-wood ( aguru ) fragrance, cordial wines, and an affectionate nighttime embrace with a
+passionate partner (pramadā), concluding that "in the season of winter, one may indeed indulge in sexual enjoyment to
+one's heart's content" —a regimen extended wholesale into late winter ( Śiśira , Sū. 6.20–21) 3 . In spring ( Vasanta ,
+Sū. 6.26; caraka.net 1.6.22–26 ), one drinks sīdhu or honey wine and enjoys "the youthful loveliness of women and the
+woods" 3 . Once summer heat drains strength ( Grīṣma , Sū. 6.32), however, one is told to abstain from sexual
+intercourse and seek cool woods, waters, and flowers; similarly, during the rains ( Varṣā , Sū. 6.35–36), sexual
+intercourse is grouped with exercise, sun exposure, and daytime sleep as activities to avoid (vyāyāma ṃ ca divāsvapna ṃ
+vyavāya ṃ cātra varjayet) 3 . Commentary, Implied Audience, and Translation Shifts Two nuances stand out in Sūtrasthāna
+6. First, the implied social subject is unmistakably an affluent householder with draughtless winter chambers, aguru
+unguents, fine wines, and leisure—reminding modern readers that classical ṛ tucaryā reflects an aristocratic urban
+setting rather than universal peasant life 3 . Second, an instructive normative shift appears between Gulabkunverba's
+translation of Sū. 6.17 ( "to one's heart's content" ) 3 and the modern educational portal EasyAyurveda, which
+paraphrases the same verse as "One may indulge in excessive sexual intercourse during the winter" 82 . Inserting the
+word "excessive" creates a false contradiction with Sūtrasthāna 7.34's universal warning against atimātra (excess) 55 .
+(Uncertainty flag: Aside from verified fragments such as pramadā in 6.9–18 and vyavāya ṃ cātra varjayet in the monsoon
+passage 79 , the exact Sanskrit wording behind Gulabkunverba's "to one's heart's content" in Sū. 6.17 was not
+retrievable verbatim in our Caraka witnesses; the familiar Sanskrit phrase kāma ṃ yatheccham often quoted in this
+context comes from Vāgbha ṭ a's later Aṣ ṭ āṅgah ṛ daya 49 , not a verified Caraka verse. Likewise, autumn [ Śarad , Sū.
+6.41–48] carried no explicit sexual directive in the verified chapter extracts 3 .) Sadvritta: Sexual Etiquette,
+Privacy, and Social Boundaries In Sūtrasthāna Chapter 8 ( Indriyopakrama ṇ īya ), the treatise shifts from the mechanics
+of sense-perception to sadv ṛ tta (the code of good conduct). Within a single dense prose stretch ( Sū. 8.19, 8.22,
+8.25–27), empirical observations of psychosomatic readiness and privacy sit directly beside sacral purity taboos and
+patriarchal social norms 4 . Primary Text Verified Sanskrit opening of Sūtrasthāna 8.22 ( CSNE ; Vedic Reserve
+Sūtrasthāna ; caraka.net 1.8.22 ) 27 : न िस्त्रयमवजानीत, ना त वश्रम्भयेत्, न गुह्यमनुश्रावयेत्, ना धकु या त् | न
+रजस्वलां नातुरां नामेध्यां नाशस्तां ना नष्टरूपाचारोपचारां नादक्षां... na striyamavajānīta, nātiviśrambhayet, na
+guhyamanuśrāvayet, nādhikuryāt | na rajasvalā ṃ nāturā ṃ nāmedhyā ṃ nāśastā ṃ nāniṣ ṭ arūpācāropacārā ṃ nādakṣām... —
+Sūtrasthāna 8.22 27 .
+
+--- PDF page 15 ---
+Separating the clauses of Sūtrasthāna 8.18–27 ( Wisdom Library ) by epistemic register clarifies which rules track lived
+somatic comfort and which enforce period-specific cultural norms 4 : Epistemic Register Verified Clauses in Sūtrasthāna
+8 (Gulabkunverba Translation) Analytical Character Observable Somatic & Emotional Readiness ( Sū. 8.22-(2)) Avoid union
+without prior mental resolve, without erotic urge, when unfed or over-eaten, in an awkward posture, while pressed by
+excretory urges, or when fatigued, exhausted, or fasting; avoid uniting with a partner who is unresponsive or desires
+another 4 . Practical observations linking physical comfort, mutual responsiveness, and digestive/nervous ease to
+healthy intimacy 4 . Privacy ( Sū. 8.22-(2)) Do not engage in sexual union in a place lacking privacy 4 . Practical
+boundary reinforced elsewhere ( Śā. 2.3 commentary) as protecting uninterrupted physiological ease 4 . Sacral, Temporal
+& Purity Taboos ( Sū. 8.22-(2), 8.25-(1)) Avoid union during menstruation ( rajasvalā ), while unclean, at dawn and dusk
+twilights, on forbidden days, under sacred trees, in public halls, crossroads, parks, crematoria, or homes of brāhma ṇ
+as , teachers, or temples; avoid taboo/non-standard forms of union 4 . Brahmanical ritual purity, auspicious timing, and
+sacred-space conventions embedded inside lifestyle hygiene 2 . Patriarchal & Status Norms ( Sū. 8.19-(1), 8.22-(1)–(2),
+8.25-(1)) Neither demean a woman nor trust/confide in her excessively, do not share secrets with her, and do not
+Social-status hierarchy and patriarchal household ethics presupposing an adult male householder 2 .
+
+--- PDF page 16 ---
+place her in power; do not covet or unite with another's wife; avoid the company of prostitutes; avoid friendship with
+the very young, very old, greedy, foolish, diseased, and impotent/eunuchs 4 . Emotional Equanimity ( Sū. 8.18-(7),
+8.26–27) Remove causes of passion and aversion; do not take pleasures alone; do not become enslaved to sense-appetites
+or pander to a fickle mind 4 . General psychological steadiness aimed at preventing prajñāparādha (errors of judgment) 4
+. Classical Commentary and Translation Comparisons In Well-Mannered Medicine , Dagmar Wujastyk demonstrates that
+classical Ayurvedic codes of conduct serve two distinct imperatives simultaneously: safeguarding health and ensuring
+that patients and physicians conform to Brahmanical and Buddhist social propriety 2 . Holding that dual aim in view
+prevents two opposite modern mistakes—either attempting to force ritual twilight and crossroads taboos into modern
+biology, or dismissing the chapter's grounded observations on fatigue, privacy, and emotional reciprocity as mere
+patriarchal preaching 2 . Note too that Sūtrasthāna 8.22-(2) assumes routine aphrodisiac preparation ( "without taking
+an aphrodisiac" ), showing that sadv ṛ tta harmonizes with—rather than opposes— Vājīkara ṇ a 4 . Comparing three widely
+read online versions of Sūtrasthāna 8 exposes consequential interpretive drift. First, in 8.25-(1), Gulabkunverba
+translates the excluded social category as "the impotent" 4 , whereas both carakasamhitaonline.com and Planet Ayurveda
+render it as "eunuchs" 84 —shifting the framing between an acquired medical condition and a marginalized social-gender
+group (the exact Sanskrit lemma in 8.25 was not printed in the retrieved extracts and requires direct verification).
+Second, in 8.22-(2), Gulabkunverba translates the preconditions broadly as "without having made up your mind beforehand,
+without having achieved the necessary erotic urge... in an awkward position" 4 , whereas Planet Ayurveda narrows them to
+physical performance and setting ( "without a proper erection... on an uneven surface" ) 87 . Third, in 8.19-(1), while
+Gulabkunverba and CSNE translate the verse as forbidding coveting another's wife, enmity, and sinful acts 4 , Planet
+Ayurveda's paraphrase erroneously prints "Should not engage in sexual acts" 87 —turning a ban on adultery into an
+accidental blanket ban on sex. (Uncertainty flag: The second half of the Sanskrit prose of Sū. 8.22 was omitted in the
+CSNE extract 84 and inaccessible at caraka.net/v/1/8/22 85 ; confirming the exact Sanskrit compounds behind "erotic
+urge" vs. physical readiness requires checking Trikamjī 1941 or SARIT XML directly.)
+
+--- PDF page 17 ---
+Subjective Attraction, Sensory Convergence, and Emotional Inhibitors The treatise's most sustained reflection on adult
+erotic attraction, relational trust, and psychosomatic arousal appears in Cikitsāsthāna Chapter 2 ( Vājīkara ṇ a ,
+vitality and virility therapy), specifically in the framing verses of its first quarter (2.1.3–18) and the physiological
+synthesis of its fourth quarter (2.4.35–49). All herbal, dietary, and animal recipes in the chapter are omitted here.
+Primary Text Opening Vājīkara ṇ a ( CSNE Vājīkara ṇ a Adhyāya ), Caraka places intimate partnership inside the classical
+life-aims of dharma (righteousness), artha (wealth), prīti (delight/affection), yaśas (renown), apatya (progeny), and
+kāmasukhāni ("pleasures of desire", 2.1.3–4, 2.1.23) 1 . Verses 2.1.5–6 introduce a sensory synthesis: इष्टा ह्येकै
+कशोऽप्यथा ः परं प्री तकराः स्मृताः |  कं पुनः स्त्रीशरीरे ये सङ्घातेन प्र त ष्ठताः ||५|| (सङ्घातो हीिन् याथा नां
+स्त्रीषु नान्यत्र  वद्यते) | स्त्र्याश्रयो हीिन् याथा  यः स प्री तजननोऽ धकम् ||६|| iṣ ṭ ā hyekaikaśo'pyarthā ḥ para ṃ
+prītikarā ḥ sm ṛ tā ḥ | ki ṃ puna ḥ strīśarīre ye saṅghātena pratiṣ ṭ hitā ḥ ||5|| (saṅghāto hīndriyārthānā ṃ strīṣu
+nānyatra vidyate) | stryāśrayo hīndriyārtho ya ḥ sa prītijanano'dhikam ||6|| — Cikitsāsthāna 2.1.5–6 1 . (Note: CSNE's
+Devanagari prints a minor typographical variant ह्योकै कशो for standard ह्येकै कशो 1 .) Desirable sensory
+impressions—sound, touch, form, taste, and scent—delight the mind even individually; when converged together ( saṅghāta
+) in a beloved partner's embodied presence, they generate heightened prīti (affectionate delight) 1 . Verses 2.1.8–15
+then go far beyond conventional beauty formulas, declaring that erotic attraction is relational, affective, and
+irreducibly individual 1 : नानाभक्त्या तु लोकस्य दैवयोगाच्च यो षताम् ||८|| तं तं प्राप्य  ववध न्ते नरं रूपादयो गुणाः |
+वयोरूपवचोहावैया  यस्य परमाङ्गना ||९|| प्र वशत्याशु हृदयं दैवाद्वा कम णोऽ प वा | हृदयोत्सवरूपा या या समानमनःशया ||१०||
+समानसत्त्वा या वश्या या यस्य प्रीयते  प्रयैः | या पाशभूता सव षािमिन् याणां परैगु णैः ||११|| यया  वयुक्तो
+ नस्त्रीकमर तम न्यते जगत् | यस्या ऋते शरीरं ना धत्ते शून्यिमवेिन् यैः ||१२|| शोकोद्वेगार तभयैया  दृष्ट्वा नािभभूयते |
+या त यां प्राप्य  वस् ्रम्भं दृष्ट्वा हृष्यत्यतीव याम् ||१३|| अपूवा िमव यां या त  नत्यं हषा  तवेगतः | गत्वा गत्वाऽ प
+बहुशो यां तृ प्तं नैव गच्छ त ||१४|| सा स्त्री वृष्यतमा तस्य नानाभावा  ह मानवाः ||१५|| — Cikitsāsthāna 2.1.8–15 1 . Read
+closely, this passage offers an acute phenomenological portrait of adult attachment: because people hold diverse
+inclinations ( nānābhakti ), qualities like beauty actually grow in relation to a particular person (2.1.8–9). The
+partner who most sustains vitality is she who swiftly enters the heart through age, form, speech, and gesture (
+vayorūpavacohāvai ḥ , 2.1.9); who is a "festival of the heart" ( h ṛ dayotsavarūpā ), "of matching mind/inclination" (
+samānamana ḥ śayā , 2.1.10), "of equal temperament" ( samānasattvā , 2.1.11), responsive/compliant ( vaśyā ), and who
+delights in what delights him (2.1.11) 1 . Apart from her, the world feels joyless ( arati ) and his body feels emptied
+of its senses (2.1.12); seeing her dispels grief, agitation, discontent, and fear ( śokodvegāratibhayai ḥ , 2.1.13);
+being with her yields deep unconstrained trust ( visrambha ) and intense exhilaration ( h ṛ ṣyatyatīva , 2.1.13); and he
+returns to her repeatedly as though she were ever new ( apūrvāmiva , 2.1.14) without dull satiety 1 . Verse
+
+--- PDF page 18 ---
+2.1.15a concludes with a striking principle of human variation: "That woman is the supreme source of vitality for
+him—for human beings have diverse temperaments ( nānābhāvā hi mānavā ḥ )" 1 . In the second half of that exact verse
+(2.1.15b), the tone shifts sharply from psychological tenderness into Brahmanical and pronatalist prescription : a
+healthy man seeking progeny should unite with a woman of a different clan ( atulyagotrām ), free of illness,
+cheerful/aroused ( prah ṛ ṣ ṭ ām ), and purified by her post-menstrual bath ( śuddhasnātām ) 1 . Verses 2.1.16–18 then
+voice stark pronatalist stigma, comparing a childless man to a shadeless, fruitless tree, a painted lamp, a dried pond,
+and a human-shaped bundle of straw ( t ṛṇ apūlī ) 1 . In the closing synthesis of the fourth quarter ( Cikitsāsthāna
+2.4.35–49; Collective Press — Kaviratna ; CSNE ; Vedic Reserve Cikitsā 1–15 ), the text turns from attraction to
+developmental boundaries and psychosomatic mechanics. Like a flower's fragrance hidden inside a bud until it blooms,
+śukra manifests only with maturity (2.4.38) 15 . Verified Sanskrit states an explicit adult window (नत  वै षोडशाद्वषा त्
+सप्तत्याः परतो न च | आयुष्कामो नरः स्त्रीिभः संयोगं कतु मह  त, variant न च वै षोडशादवा क्): a man desiring longevity
+should not engage in sexual union before age sixteen or past age seventy, because premature activity dries out
+incomplete tissues like a shallow pond (2.4.38–40) 1 . Verses 2.4.41–44 (in Kaviratna's translation) then separate
+physical exhaustion from emotional and interpersonal inhibition: while śukra diminishes through aging, anxiety, illness,
+toil, fasting, and excess, sexual capacity itself vanishes through fear , modesty/embarrassment , grief , disgust at
+perceived faults in the partner , lack of partner skill or accomplishment , incantations , prolonged abstention , and
+satiety from over-indulgence 15 . Kaviratna's translation of 2.4.43–44 concludes that harṣa depends on both bodily and
+mental strength, and sexual capacity depends on harṣa 15 . (Note: exact Sanskrit lemmas for the emotional inhibitors in
+2.4.42 were not retrieved verbatim in our open Sanskrit witnesses, so only Kaviratna's English terms are cited here.)
+Finally, verses 2.4.45–48 compare śukra to juice pervading sugarcane, ghee in curd, and oil in sesame seeds—present
+throughout the tactile body ( sparśana ) 15 —and describe its release through intertwined physical and mental forces (
+CSNE ): तत् स्त्रीपुरुषसंयोगे चेष्टासङ्कल्पपीडनात् | शुक्रं प्रच्यवते स्थानाज्जलमा ा त् पटा दव ||४७|| हषा त्तषा त्
+सरत्वाच्च पै च्छल्याद्गौरवाद प | अणुप्रवणभावाच्च... ||४८|| tat strīpuruṣasa ṃ yoge ceṣ ṭ āsaṅkalpapī ḍ anāt | śukra ṃ
+pracyavate sthānājjalamārdrāt pa ṭ ādiva ||47|| harṣāttarṣāt saratvācca paicchilyādgauravādapi | a ṇ uprava ṇ
+abhāvācca... 1 . During union between woman and man, release occurs through three joint triggers—bodily activity ( ceṣ ṭ
+ā ), imaginative mental resolve or longing ( saṅkalpa ), and physical contact/pressure ( pī ḍ ana )—driven by eight
+combined affective and material qualities led by exhilaration ( harṣa ) and ardent longing ( tarṣa ) 1 . (Verse
+numbering shifts by one to two verses between Kaviratna's Bengal edition [45–48] and CSNE/Trikamjī [46–49] 1 .)
+Translation Shifts and Scholarly Context Two sharp hermeneutic distortions emerge here. First, carakasamhitaonline.com
+prints the entire Sanskrit of Cikitsāsthāna 2.1.8–15 yet compresses its English translation underneath into two short
+sentences about approaching a healthy, exogamous, post-menstrual woman for
+
+--- PDF page 19 ---
+children—completely omitting verses 2.1.9–14 on h ṛ dayotsavarūpā , visrambha , and nānābhāvā hi mānavā ḥ 1 . Anyone
+reading only that English summary would miss Caraka's clearest psychological statement on individualized trust and
+emotional reciprocity. Second, harṣa shifts markedly across eras: Kaviratna (1890–1925) translates it with Victorian
+restraint as "cheerfulness" 15 , whereas modern clinical portals render it narrowly as physical arousal or "erection" 16
+. In the Sanskrit medical lexicon, harṣa deliberately bridges affective joy and somatic readiness 45 . Finally, as David
+Smith summarizes from Kenneth Zysk's studies of classical potency therapy (2005, 2009), vājīkara ṇ a remains
+overwhelmingly male-addressed and relies heavily on animal metaphors of vigor (such as horses, elephants, and sparrows)
+15 ; yet even inside that male-centered frame, Caraka insists that lack of trust, fear, or emotional mismatch undermines
+intimacy regardless of physical constitution 1 . Intimate Atmosphere, Female Emotional States, and Ritual Shifts Around
+Conception Where Vājīkara ṇ a centers on male vitality and partnership, Sūtrasthāna 25.40 and Śārīrasthāna Chapters 2,
+4, and 8 bring the woman's interior emotional state directly into view—while also illustrating the treatise's sharpest
+discursive transition between clinical observation and priestly Vedic ritual 42 . Primary Text In the agrya list of
+Sūtrasthāna 25.40 ( CSNE ; Vedic Reserve Sūtrasthāna ), the text states succinctly: सौमनस्यं गभ धारणानाम् ( saumanasya ṃ
+garbhadhāra ṇ ānām )—ease and cheerfulness of mind ( saumanasya ) ranks foremost among all factors supporting conception
+27 . Śārīrasthāna 2.3 ( CSNE ) specifies exogamous partnership ( atulyagotra ), post-menstrual timing ( raja ḥ kṣayānte
+), and a secluded, private setting ( rahovis ṛ ṣ ṭ a ) 41 . Śārīrasthāna 8.5–7 ( Wisdom Library ) elaborates the
+intimate atmosphere surrounding planned union. Following three nights of menstrual abstention and a fourth-day bath
+(8.5-(1)–(2)), the couple—attired in clean white garments, wearing garlands, pleasant of disposition, and mutually
+desirous of one another —prepares a pleasantly scented, comfortable bed, shares a light and cordial meal, and approaches
+union together (8.5, 8.7) 47 . Between these warm domestic scenes, verse 8.6-(1) recommends a supine posture purely on
+humoral mechanics (arguing that lateral positions displace kapha or pitta ), while verse 8.6-(2) warns that conception
+fails or produces impaired offspring if the woman is over-eaten, famished, thirsty, frightened, dejected, grieving,
+enraged, loves another man, or is over-passionate 47 . Both partners must also be free of extreme youth, extreme old
+age, or chronic illness (8.6) 47 . Immediately at verse 8.8, however, the clinical-sensory voice pivots into priestly
+Vedic ritual and caste stratification 42 . Verse 8.8 prescribes a Vedic invocation to deities; verses 8.9–11 outline a
+week of abstention amidst white-themed surroundings, agreeable companions, and pleasant stories, culminating in a
+priest-led fire sacrifice where the priest sits on caste-specific hides (white bull for Brāhma ṇ a, tiger or bull for
+Kṣatriya, deer or he-goat for Vaiśya), while Śūdra women perform non-Vedic salutations instead (8.13) 42 . Two passages
+in Śārīrasthāna Chapter 4 ( CSNE ) add further nuance to female desire and
+
+--- PDF page 20 ---
+aesthetic pleasure. During pregnancy ( dvaih ṛ dayya , "two-heartedness", 4.15), the text treats the suppression of
+intense maternal longing ( prārthanāsandhāra ṇ a ) as provoking vāta and threatening fetal harm, historically describing
+how even an unwholesome craving is pacified by combining it with wholesome items rather than denying it outright (4.19)
+92 . Later in Śārīrasthāna 4 (within the sixteenfold classification of psyche, sattva ; exact verse number unverified in
+the retrieved extract), the Gāndharva temperament—fond of singing, dancing, music, and sensory refinement—is placed
+among the seven elevated sāttvika minds rather than among degraded rājasika or tāmasika dispositions 92 . Classical
+Commentary, Scholarly Analysis, and Ambiguity Flags Cakrapā ṇ idatta's 11th-century commentary on Śārīrasthāna 2.3
+cleanly illustrates how classical commentators separated moral law from somatic observation within a single verse 41 .
+On atulyagotra (different clan), he cites dharmaśāstra directly—union within the same clan generates adharma
+(unrighteousness)—without invoking anything resembling modern genetics 41 . On rahovis ṛ ṣ ṭ a (secluded place), by
+contrast, he supplies a wholly empirical psychological rationale: privacy is required because external interruption
+hinders physiological completion during union 41 . In her philological study "Between Medicine and Religion" (
+OpenEdition ), Martha Ann Selby analyzes Śārīrasthāna 8 as a deliberate weaving of utilitarian clinical prose, attentive
+observation of the female body (which even respects experienced older women as advisors during gestation and labor), and
+Brahmanical ritual intervention 42 . She specifically warns translators against sentimentalizing crisp anatomical
+vocabulary—citing garbhāśaya (literally "resting place for the fetus"), which rendering as "bed", "abode", or "cradle"
+romantically distorts 42 . Similarly, summaries of Dominik Wujastyk's The Roots of Ayurveda note a revealing tension
+across classical Indian medicine: although the seven- dhātu physiological chain culminates in male śukra without an
+equally developed parallel for female physiology, medical treatises discuss menstrual blood ( śo ṇ ita / ārtava )
+clinically without the ritual revulsion typical of several other Sanskrit religious genres 43 —even while Caraka retains
+prohibitions against coitus during active menstruation ( Sū. 8.22, Śā. 2.3, Śā. 8.5, Cik. 30.165) 4 . Ambiguity &
+Verification Flag ( Śā. 8.6-(2)): Look closely at Gulabkunverba's closing pair of female emotional disruptors: "loves
+another man, or is over-passionate" 47 . Emotional alienation toward one's partner aligns transparently with observable
+psychology, whereas "over-passionate" is genuinely ambiguous—potentially referring to humoral agitation ( vāta / pitta
+turbulence) or to a normative restraint on intense female desire. Because the exact Sanskrit compound of Śā. 8.6 was not
+retrievable in our digital Sanskrit fetches (vedicreserve returned chapter links without verse text 52 ), this clause
+should remain flagged as unverified in Sanskrit rather than over-interpreted. Ambiguous Sexual, Arousal, and Gendered
+Configurations: Resisting Projection No passages in the Charaka Samhita have attracted more conflicting modern
+projections—from contemporary biomedical textbooks and popular identity essays alike—than
+
+--- PDF page 21 ---
+the congenital vik ṛ ti (aberration/disorder) lists in Śārīrasthāna 2.17–21, Śārīrasthāna 4.30–31, and Cikitsāsthāna
+30.34–35 17 . Primary Text In Śārīrasthāna 2.17–21 ( caraka.net Śā. 2 ; Wisdom Library Śā. 2 ; CSNE Śā. 2 ), Agniveśa
+asks why eight distinct congenital reproductive and arousal conditions arise: कस्माि द्वरेताः पवनेिन् यो वा संस्कारवाही
+नरना रषण्डौ | वक्र ी तथेष्या िभर तः कथं वा सञ्जायते वा तकषण्डको वा ||१७|| बीजात् समांशादुपतप्तबीजात् स्त्रीपुंस लङ्गी
+भव त  द्वरेताः | शुक्र ाशयं गभ गतस्य हत्वा करो त वायुः पवनेिन् यत्वम् ||१८|| kasmāddviretā ḥ pavanendriyo vā sa ṃ
+skāravāhī naranāriṣa ṇḍ au | vakrī tatherṣyābhirati ḥ katha ṃ vā sa ṃ jāyate vātikaṣa ṇḍ ako vā ||17|| bījāt samā ṃ
+śādupataptabījāt strīpu ṃ saliṅgī bhavati dviretā ḥ | śukrāśaya ṃ garbhagatasya hatvā karoti vāyu ḥ pavanendriyatvam
+||18|| 41 . Verse 2.19 adds the compound śukrāśayadvāravigha ṭṭ anena (wind obstructing or disrupting the reproductive
+channel opening) in explaining sa ṃ skāravāhī 19 , and verse 2.21 closes the set by classifying all eight as congenital
+vik ṛ ti (disorders/deviations) resulting from actions in previous lives ( karma ) 18 . In Śārīrasthāna 4.30–31 ( CSNE
+Śā. 4 ; DNB Philological Study ), the text adds two further congenital conditions linked to defects in parts of parental
+seed ( bījabhāga / bījabhāgāvayava ): a maternal defect affecting womb-forming and feminine-trait components generates a
+"non-female" ( astriyam ) of predominantly female outward appearance called vārtā (...वाता  नाम जनय त, तां
+स्त्रीव्यापदमाचक्षते ||३०||, 4.30) 19 , while a parallel paternal defect yields t ṛṇ aputrikā (literally "straw
+puppet/doll", 4.31), lacking male reproductive organization 17 . Finally, in D ṛḍ habala's later Cikitsāsthāna 30.34–35
+( CSNE Cik. 30 ), congenital womb damage produces ṣa ṇḍ hī (नृद्वे षण्यस्तनी चैव षण्ढी स्यादनुपक्र मा ||३५||, n ṛ dveṣi
+ṇ yastanī caiva ṣa ṇḍ hī syādanupakramā )—characterized by aversion to men ( n ṛ dveṣi ṇ ī ) and undeveloped secondary
+feminine traits ( astanī ), and judged incurable ( anupakramā ) 48 . Comparative Table: Primary Text, Commentary,
+Translations, and Projection Risks Sanskrit Term & Locus Primary Text Etiology & Feature Classical Commentary (Cakrapā ṇ
+idat ta, 11th c. CE) Divergent Translations & Modern Labels Why Modern Projections Distort the Text Dviretas ( Śā. 2.18)
+Equal parental seed shares ( samā ṃ śa ) with impaired seed; displays marks of both sexes Follows primary embryological
+explanation 37 "Hermaphrodit e / bisexual nature" (Gulabkunverb a) 18 ; modern endocrine syndromes Literally
+"double-seed"; refers to physical intersex traits, not modern "bisexual"
+
+--- PDF page 22 ---
+( strīpu ṃ saliṅgī ) 19 (clinical papers) 100 orientation 18 . Pavanendriya ( Śā. 2.18) Fetal vāta impairs the
+reproductive receptacle ( śukrāśaya ) 18 Congenital inability to produce/emit seed 19 "Aspermia" (Gulabkunverb a) 18 ;
+congenital gonadal absence (modern clinical papers) 100 Literally "wind-organ"; mapping it to a single modern endocrine
+diagnosis exceeds textual evidence 100 . Sa ṃ skāravāhī ( Śā. 2.19) Vāta disturbs/obstru cts the reproductive opening (
+śukrāśayadvār avigha ṭṭ anena ) 1 9 Expands category : per secondary summaries citing Sharma & Dash (p. 356), imports
+Suśruta 's āsekya , saugandhika , and kumbhīka (requiring special stimuli) 37 "Anaphrodisia" (Gulabkunverb a) 18 ;
+intermittent release (philological study) 19 ; "aroused by previous-life impressions" (popular essays) 20 Three distinct
+layers collide: a somatic vāta mechanism in Caraka , Cakrapā ṇ idatta 's cross-text harmonization with Suśruta , and
+popular modern misreadings of sa ṃ skāra 19 . Naraṣa ṇḍ ha / Nārīṣa ṇḍ ha ( Śā. 2.19) Offspring of weak, meager parental
+seed and weak or absent sexual urge 18 Congenital sterility, lack of potency, or lack of desire 101 "Impotent man or
+woman" (Gulabkunverb a) 18 ; "hermaphrodit e" or "male/female homosexual" (debated in Indology) 19 Ṣa ṇḍ ha is
+polyvalent across Sanskrit genres; forcing it into modern sexual-orientat ion labels overrides its reproductive-d eficit
+focus 19 . Vakrī ( Śā. 2.20) Weak paternal seed paired with maternal Per secondary summaries, elaborates "Hypospadia"
+(Gulabkunverb a, clinical Literally "crooked/bent" ; narrowing it
+
+--- PDF page 23 ---
+reluctance/obs truction or reversed coital posture 18 maternal obstruction 37 papers) 18 ; anatomical curvature or
+ambiguous sexual behavior 19 strictly to congenital urethral hypospadias is an unverified 20th-century clinical
+assumption 18 . Īrṣyābhirati ( Śā. 2.20) Parents listless with one another; offspring aroused only by witnessing others
+in sexual union 18 Paralleled with Suśruta 's īrṣyaka 37 "Mixoscopia" (Gulabkunverb a) 18 ; "voyeuristic tendencies /
+behavioral neurogenetics" 38 Notably separates behavioral arousal triggers from anatomy, yet treats the trait as
+congenital vik ṛ ti , not a modern psychiatric diagnosis or lifestyle 37 . Vātikaṣa ṇḍ ak a ( Śā. 2.21) Fetal gonadal
+tissue destroyed by provoked vāta and pitta / agni 18 Congenital prenatal gonadal loss 101 "Eviration / eunuchs"
+(Gulabkunverb a) 18 ; "castrated eunuch afflicted by wind" 19 Describes prenatal humoral impairment rather than surgical
+castration 18 . Vārtā & T ṛṇ aputrikā ( Śā. 4.30–31) Partial parental seed-part defect yields incomplete female (
+astriyam ) or straw-like non-male 19 Glosses astriyam as asa ṃ pūr ṇ astrīl akṣa ṇ ām (incomplete feminine marks) and
+states vārtā is simply a treatise convention "Incomplete female/male / transgender ", "DNA bases", "Turner/Swyer
+syndrome" ( CSNE ) 17 Cakrapā ṇ idatta 's modest 11th-century admission exposes how speculative modern equations with
+DNA bases, chromosomal disorders, or
+
+--- PDF page 24 ---
+(śāstrasamaya k ṛ tā) 19 contemporary transgender identity are 17 . Ṣa ṇḍ hī ( Cik. 30.34–35, D ṛḍ habala) Congenital
+uterine impairment; averse to men ( n ṛ dveṣi ṇ ī ), lacking secondary feminine development ( astanī ), incurable 48
+Later commentators (such as Dalha ṇ a on Suśruta ) distinguish ṣa ṇḍ hī from vandhyā by physical development 98
+"Aversion for men" (EasyAyurveda ) 99 vs. " female without sexual desire ... Turner's syndrome" (CSNE) 17 Replacing
+"averse to men" ( n ṛ dveṣi ṇ ī ) with "without sexual desire" silently assumes all female desire is directed toward
+men; conversely, reading it as modern lesbian identity ignores its congenital anatomical framing 17 . Scholarly Debate:
+"First Medicalization" vs. Philological Restraint As summarized in secondary Indological literature, Michael Sweet and
+Leonard Zwilling's influential 1993 paper ( Journal of the History of Sexuality ) framed Śārīrasthāna 2.17–21 and
+Suśruta 's parallel taxonomy as a "first medicalization" of non-normative sexual and gendered categories, long preceding
+19th-century European sexology 19 . That insight highlights a genuinely distinctive feature of Caraka's reasoning: the
+text differentiates bodily anatomy from behavioral arousal and locates their origin in prenatal humoral conditions and
+past karma rather than personal choice or deliberate vice 37 . Yet the treatise is equally far from modern affirmation.
+Every single type is explicitly classified as a vik ṛ ti (aberration from reproductive normativity), and philological
+analysis notes that t ṛṇ aputrikā ("straw puppet") expresses stark Brahmanical disdain for a body unable to serve
+procreative dharma 19 . Both romanticized modern identity readings and overly literal chromosomal reductions overwrite
+an unsentimental, prenatal humoral-karmic system 17 . Dridhabala's Chapter 30: Female Clinical Experience and Male
+Dysfunction Moving to Cikitsāsthāna Chapter 30 ( Yonivyāpad and Klaibya ) brings us into D ṛḍ habala's later completion
+8 . Even with all therapeutic recipes excluded, the chapter preserves matter-of-fact clinical observations of physical
+discomfort, somatic urgency, developmental harm, and male
+
+--- PDF page 25 ---
+sexual dysfunction. Primary Text In the Yonivyāpad section ( Cikitsāsthāna 30.8–35; CSNE Yonivyāpad Cikitsā ;
+EasyAyurveda ), D ṛḍ habala records several conditions grounded directly in observable bodily experience. Under Acara ṇ
+ā (30.18), verified Sanskrit (योन्यामधावनात् कण्डूं जाताः कु व  न्त जन्तवः | सा स्यादचरणा कण्ड्वा तयाऽ तनरकािङ्क्षणी
+||१८||, yonyāmadhāvanāt ka ṇḍ ū ṃ jātā ḥ kurvanti jantava ḥ | sā syādacara ṇ ā ka ṇḍ vā tayā'tinarakāṅkṣi ṇ ī ) notes
+that neglected hygiene allows organisms ( jantava ḥ ) to provoke local itching, and through that physical sensation the
+woman experiences heightened longing for men ( atinarakāṅkṣi ṇ ī )—explaining intense female urgency through an
+unmoralized bodily itch rather than character flaw 48 . Secondary summaries of Aticara ṇ ā (30.19; verbatim Sanskrit not
+printed in the CSNE extract) describe swelling, numbness, and pain resulting from excessive coital activity 98 . Under
+Prākcara ṇ ā (30.20), verified Sanskrit (मैथुनाद तबालायाः पृष्ठकट्यूरुवङ्क्षणम् | रुजन् दूषयते यो नं वायुः प्राक्चरणा  ह
+सा ||२०||, maithunādatibālāyā ḥ p ṛ ṣ ṭ haka ṭ yūruvaṅkṣa ṇ am | rujan dūṣayate yoni ṃ vāyu ḥ prākcara ṇ ā hi sā )
+explicitly documents musculoskeletal and reproductive injury resulting from premature union with an underage girl (
+atibālā ) 48 . Taken together with Cik. 2.4.39 (protecting boys under sixteen) and Cik. 30.164 (listing premature union
+with a kanyā as harmful to male health), the classical medical corpus clearly registers physical harm from underage
+sexual contact 15 . Verses 30.23–24 ( Pariplutā ) and 30.29–31 ( Antarmukhī ) further observe pelvic pain and coital
+intolerance ( bh ṛ śārtirmaithunāśaktā ) linked respectively to suppressing natural urges during union and to awkward
+posture while over-full with food 48 . In the Klaibya section ( Cikitsāsthāna 30.154–165+; siva.sh Cik. 30.161–165 ),
+the root verse (बीजध्वजोपघाताभ्यां जरा शुक्र सङ्क्षयात् ||१५४|| क्लैब्यं सम्पद्यते, numbered 30.152 in some teaching
+slides) classifies four types of klaibya : impairment of seed ( bījopaghāta ), structural/inflammatory breakdown of the
+male organ ( dhvajopaghāta / dhvajabhaṅga ), aging ( jarā ), and depletion of śukra ( śukrasaṅkṣaya ) 104 . Verified
+verses 30.161–165 pair systemic debility with alpaharṣa (diminished arousal/exhilaration with women, 30.161:
+अल्पप्राणोऽल्पहष श्च प्रमदासु भवेन्नरः) in bījopaghāta , and trace dhvajabhaṅga to dietary excess, chronic emaciation,
+premature union (कन्यानां चैव गमनात्), non-standard union (अयो नगमनाद प, 30.164), or union with a partner who is
+chronically ill, long-abstinent ( cirots ṛ ṣ ṭ ām ), menstruating, or afflicted by genital discharge or odor (30.165) 16
+. Secondary Ayurvedic clinical articles also attribute psychological and relational triggers—worry ( cintā ), grief (
+śoka ), fear ( bhaya ), anger ( krodha ), lack of trust ( avisrambha ), a disinterested partner, and forced
+abstinence—to bījopaghāta and kṣayaja klaibya 106 . Classical Commentary and Modern Translation Drift Separating
+commentary from contemporary online paraphrases catches three substantial distortions in Chapter 30. First, secondary
+Ayurvedic reviews report that both Cakrapā ṇ idatta (11th c. CE) and Gaṅgādhara (19th c. CE) equate the inflammatory
+swelling and lesions of dhvajabhaṅgaja klaibya with the fivefold ulcerative genital afflictions ( upada ṃ śa ) described
+in the Suśruta Sa ṃ hitā 109 . Modern study portals such as siva.sh, however, translate dhvajabhaṅga flatly as "erectile
+dysfunction" and alpaharṣa as "incomplete erection" 16 —erasing both the ulcerative somatic pathology identified by
+classical commentators and the broader affective
+
+--- PDF page 26 ---
+dimension of harṣa . Second, secondary reviews note that while Cakrapā ṇ idatta in one gloss narrows klaibya
+specifically to inability to attain erection ( dhvajānucchraya ), the wider Sanskrit lexical field spans diminished
+desire ( apraharṣa , anutsāha ), aversion to intimacy ( ratyanabhimukhatā ), inability to complete union, and general
+powerlessness 104 . Third, modern clinical summaries sometimes distort Yonivyāpad definitions outright: one recent
+comparative review reduces acara ṇ ā to "irritation or pain related to excessive or abnormal sexual activity" (dropping
+the root text's hygiene-pruritus link to atinarakāṅkṣi ṇ ī 48 ), while an English monograph on Ayurvedic therapies
+misglosses prākcara ṇ ā (physical injury from underage union) as "loss of libido" 48 . Uncertainty Flag ( Cikitsāsthāna
+30.155–160 & 30.166–195): The verbatim Devanagari and full English translations of the verses specifying the emotional
+and relational causes of bījopaghātaja and kṣayaja klaibya (outside 30.154 and 30.161–165) were inaccessible in the open
+digital witnesses consulted (vedicreserve could not be loaded and EasyAyurveda omitted the klaibya verse body) 99 .
+Secondary attributions of mistrust ( avisrambha ), grief, fear, and partner disinterest to Chapter 30 106 are
+thematically consistent with Caraka's verified Vājīkara ṇ a 2.4.42–43 15 , but their exact Sanskrit wording in Chapter
+30 requires verification in Trikamjī 1941. Master Reference of Translation Shifts, Textual Silences, and Verification
+Gaps For quick consultation in a private reading notebook, the table below gathers ten key terms and passages where
+English translations substantially shift the implied moral, emotional, or physiological norms of the Charaka Samhita .
+Sanskrit Term or Locus Verified Location Primary Context Divergent Translations Observed Normative or Conceptual
+Distortion Introduced brahmacarya Sū. 11.27, 11.35 51 Third sub-pillar of life; also scriptural ascetic discipline 11
+"continence" 11 · "celibacy" 13 · "self-restraint" 1 4 · "living in harmony with nature" 12 Extreme poles either turn
+the treatise into a monastic rulebook or erase the term's genuine ascetic register 14 . strī (in Sū. 21.39 35 Coital
+exertion listed among "sexual intercourse" (P. Mid-20th-cent ury decorum
+
+--- PDF page 27 ---
+compound) fatigues permitting daytime sleep 35 V. Sharma) vs. "society of women" (Gunvatrai Acharya) 35 masks a direct
+somatic reference to sexual exertion 35 . harṣa Cik. 2.4.43–44, 48; Cik. 30.161 1 Unified psychosomatic exhilaration,
+joy, and erotic readiness 45 "cheerfulness" (Kaviratna) 15 · "excitement/libi do" 45 · "erection" (siva.sh) 16 Splits an
+integrated affective-bodil y state into either polite Victorian mood or purely mechanical function 15 . Winter allowance
+(exact Caraka Sanskrit phrase unverified) Sū. 6.17 3 Unrestricted intimacy during peak winter bodily strength 3 "to
+one's heart's content" (Gulabkunverb a) 3 vs. "excessive sexual intercourse" (EasyAyurveda ) 82 Adding "excessive"
+manufactures a contradiction with Sū. 7.34 ( atimātra ); note that the parallel Sanskrit kāma ṃ yatheccham is verified
+in Vāgbha ṭ a, not Caraka 49 . ṣa ṇḍ ha (and Sū. 8.25 excluded term, lemma unverified) Śā. 2.19; Sū. 8.25 4 Ambiguous
+non-procreativ e, impotent, or non-normative status 19 "impotent" 4 · "eunuchs" 84 · "hermaphrodit e" / "homosexual"
+(Indological debate) 19 Forces an ambiguous classical socio-medical category into either narrow dysfunction or modern
+sexual orientation 4 . sa ṃ skāravāhī Śā. 2.19 19 Congenital "anaphrodisia" 1 Conflates
+
+--- PDF page 28 ---
+vāta disruption of reproductive channel opening 19 8 · intermittent release 19 · "past-life impressions" 20 Caraka's
+physical vāta cause, Cakrapā ṇ idatta 's borrowing from Suśruta , and popular karmic psychology 19 . vārtā Śā. 4.30 19
+Congenital incomplete-fe male ( astriyam ) category; opaque convention even to Cakrapā ṇ idatta 19 "transgender / Turner
+or Swyer syndrome" (CSNE) 17 Projects 21st-century genetics and gender identity onto a term Cakrapā ṇ idatta called a
+conventional label 17 . n ṛ dveṣi ṇ ī ( ṣa ṇḍ hī ) Cik. 30.35 48 Literally "averse to men" alongside undeveloped
+secondary traits 48 "aversion for men" 99 vs. "without sexual desire" (CSNE) 17 Omitting "to men" silently equates all
+female desire with desire for men 17 . dhvajabhaṅga Cik. 30.154, 162–165 16 Inflammatory/u lcerative affliction ( upada
+ṃ śa -lik e per classical commentators ) 109 "erectile dysfunction" (siva.sh) 16 Replaces inflammatory genital pathology
+with modern functional ED 16 . garbhāśaya Śā. 8 (conception prose) 42 Utilitarian anatomical "resting place for the
+fetus" 42 "bed / abode / cradle" (cautioned against by Selby) 42 Overlays romantic domestic sentimentality onto
+functional clinical prose 42 .
+
+--- PDF page 29 ---
+Textual Silences and Boundaries Against Conflation Attending to what the Charaka Samhita omits—and what actually belongs
+to later medical compendia—prevents composite myths about "classical Ayurveda." As both Dominik Wujastyk and Kenneth
+Zysk (via David Smith) observe, the treatise's seven- dhātu physiology and Vājīkara ṇ a repertoire center predominantly
+on the male body and patrilineal continuity 43 . Yet that male-addressed frame never erases female subjectivity
+altogether: emotional safety, mutual attraction, somatic discomfort, itching-driven urgency, pregnancy longing, and the
+physical harm of premature union are all acknowledged as clinically real 1 . Equally important is marking doctrines that
+do not appear in the Charaka Samhita . As Bhagwan Dash and R. N. Basu documented in the Indian Journal of History of
+Science , formulas for artificial contraception or sterilization are absent from both Caraka and Suśruta , entering
+Indian medical and erotological manuals only in later medieval texts such as the Ratirahasya , Bhāvaprakāśa , and
+Yogaratnākara 113 . Likewise, three widely repeated "Ayurvedic" motifs come from Vāgbha ṭ a ( Aṣ ṭ āṅgah ṛ daya and Aṣ ṭ
+āṅgasa ṃ graha ) rather than Caraka: the statement that women emit śukra during intercourse, the vivid list of
+behavioral signs of the fertile ṛ tumatī woman (including eagerness for love stories), and the replacement of
+brahmacarya with abrahmacarya 45 . Similarly, the behavioral arousal categories āsekya , saugandhika , and kumbhīka
+originate in the Suśruta Sa ṃ hitā and enter Charaka interpretation only through Cakrapā ṇ idatta's 11th-century
+cross-referencing 37 . Open Verification Checkpoints for Further Personal Study Because several critical Sanskrit verses
+and Āyurvedadīpikā glosses were not accessible verbatim in open online witnesses, the following five checkpoints are
+flagged for direct verification against Yādavajī Trikamjī Ācārya's 1941 Nirnaya Sagar edition, the downloadable SARIT
+TEI XML corpus, or NIIMH's e-Caraka portal (niimh.nic.in/ebooks/ecaraka/) 21 : 1. Cakrapā ṇ idatta's verbatim Sanskrit
+commentary on Sūtrasthāna 11.35 (Trikamjī ed., p. 74) regarding the exact semantic scope of brahmacarya 13 , as well as
+his glosses on Śārīrasthāna 1.133–135 ( t ṛ ṣ ṇ ā and upadhā ). 2. Full Sanskrit verses of Sūtrasthāna 6.16–17, 26, 32,
+and 35–36 to inspect the exact Sanskrit wording behind winter allowance (distinguishing Caraka's phrasing from Vāgbha ṭ
+a's kāma ṃ yatheccham ) and confirm whether Śarad (6.41–48) contains any implicit sexual directive 3 . 3. Second half of
+the Sanskrit prose of Sūtrasthāna 8.22 and the exact excluded lemma in Sūtrasthāna 8.25 to confirm the root compounds
+behind "erotic urge / physical readiness" and "impotent / eunuchs" 4 . 4. Verbatim Sanskrit of Śārīrasthāna 8.6-(2) to
+inspect the exact term rendered by Gulabkunverba as "loves another man, or is over-passionate" 47 . 5. Exact verse
+numbers and Sanskrit text for pratiloma kṣaya in Nidānasthāna 6 65 , kāmaja jvara in Cikitsāsthāna 3 66 , v ṛ
+ṣatā/klībatā in Sūtrasthāna 21 62 , Gāndharva sattva in Śārīrasthāna 4 92 , śukrasāra (whose chapter citations are
+sometimes swapped between Vimānasthāna 8 and Śārīrasthāna 7 in secondary articles 117 ), and the emotional-etiology
+verses of klaibya in Cikitsāsthāna 30.155–160 and 30.166–195 99 .
+
+--- PDF page 30 ---
+Works cited 1. Vajikarana Chikitsa Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Vajikarana_Adhyaya 2. Ayurvedic Medical Ethics Explained | PDF | Ayurveda
+| Vedas - Scribd, https://www.scribd.com/document/886159058/Wujastyk-Dagmar-Well-mannered
+-Medicine-Medical-Ethics-and-Etiquette-in-Classical-Ayurveda-2013-2012-Oxfo rd-University-Press-USA-Libgen-li 3. Chapter
+6 - The Seasonal Dietary and Regimen of Man (tasyashita),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627516. html 4.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627518. html 5.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108300 2.html 6. চৰক সংিহতা - অসমীয়া িৱিক পিডয়া,
+https://as.wikipedia.org/wiki/%E0%A6%9A%E0%A7%B0%E0%A6%95_%E0%A6% B8%E0%A6%82%E0%A6%B9%E0%A6%BF%E0%A6%A4%E0%A6%BE 7.
+Charaka Samhita - Wikipedia, https://en.wikipedia.org/wiki/Charaka_Samhita 8. Charaka Samhita - Grokipedia,
+https://grokipedia.com/page/Charaka_Samhita 9. CarakaSamhita PriyadaranjanRay Text - Ayurveda - Scribd,
+https://www.scribd.com/document/347132989/CarakaSamhita-PriyadaranjanRay- Text 10. Acharya Dridhabala – Time Period,
+Works, Contribution To Ayurveda, https://www.easyayurveda.com/acharya-dridhabala/ 11.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627521. html 12. M.Sc. Ayurveda Biology,
+https://www.gbu.ac.in/Content/gbudata/schools/USBiotech/B.Sc-MSc-AyurvedaBi ology-CCont-16apr25.pdf 13. PDF -
+International Journal of Research in Ayurveda and Pharmacy, https://ijrap.net/admin/php/uploads/1667_pdf.pdf 14.
+Charaka's three pillars of life: food, sleep, self-restraint - SATYAT,
+https://satyat.com/journal/charaka-s-three-pillars-of-life-food-sleep-self-restrain t.html 15. Charaka-Samhita — trans.
+Kaviraj Avinash Chandra… — page 604, https://thecollectivepress.org/lycaeum/read/thread%3Acharaka_samhita?p=604 16.
+Verses 161 - 165 · Yonivyapat Chikitsa (management Of Disorders,
+https://www.siva.sh/caraka-samhita/chikitsa-sthana/30/161-165 17. Congenital Disorders - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Congenital_disorders 18.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108300 3.html 19. Queer Types in Ancient Indian
+Medicine Texts. The Case of Vārtā,
+
+--- PDF page 31 ---
+https://d-nb.info/1370162286/34 20. Would ancient India have supported Section 377? - Rediff.com,
+https://m.rediff.com/news/special/would-ancient-india-have-supported-section-3 77/20180717.htm 21. Charak Samhita Online
+Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 22. Charaka Samhita
+Overview and Insights | PDF | Ayurveda - Scribd, https://www.scribd.com/document/677506835/66033585320 23. Yonivyapd
+chikitsa ch chi | PDF - Slideshare, https://www.slideshare.net/slideshow/yonivyapd-chikitsa-ch-chi/234103554 24.
+HIML_1B.pdf, https://ia601900.us.archive.org/3/items/Meulenbeld-HIML/HIML_1B.pdf 25. Jvara Adhyāya (Charaka Samhita,
+Nidānasthāna 1): verses and topics, https://nighantu.ageayurveda.com/text/charaka-samhita/nidanasthana/1/ 26.
+sarit/SARIT-corpus: The e-texts of the SARIT project - GitHub, https://github.com/sarit/SARIT-corpus 27. Charaka
+Sutrasthanam - Vedic Reserve, https://vedicreserve.miu.edu/charaka/charaka_sutra_new.html 28. चरकसं हता
+(आयुव ददी पकाव्याख्यासमेता) -  व कस् ्रोतः, https://sa.wikisource.org/wiki/%E0%A4%9A%E0%A4%B0%E0%A4%95%E0%A4%
+B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE_(%E0%A4 %86%E0%A4%AF%E0%A5%81%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5
+%87%E0%A4%A6%E0%A4%A6%E0%A5%80%E0%A4%AA%E0%A4%BF%E0%A 4%95%E0%A4%BE%E0%A4%B5%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%
+A4%96%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%AE%E0 %A5%87%E0%A4%A4%E0%A4%BE) 29. पृष्ठम्:चरकसं हता
+(आयुव ददी पकाव्याख्यासमेता). pdf/ ६४८ -  व कस् ्रोतः, https://sa.wikisource.org/wiki/%E0%A4%AA%E0%A5%83%E0%A4%B7%E0%A5%
+8D%E0%A4%A0%E0%A4%AE%E0%A5%8D:%E0%A4%9A%E0%A4%B0%E0%A4 %95%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4
+%BE_(%E0%A4%86%E0%A4%AF%E0%A5%81%E0%A4%B0%E0%A5%8D%E0% A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A6%E0%A5%80%E0%A4%AA%E0
+%A4%BF%E0%A4%95%E0%A4%BE%E0%A4%B5%E0%A5%8D%E0%A4%AF%E 0%A4%BE%E0%A4%96%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%
+E0%A4%AE%E0%A5%87%E0%A4%A4%E0%A4%BE).pdf/%E0%A5%AC%E0%A5 %AA%E0%A5%AE 30. पृष्ठम्:चरकसं हता (आयुव ददी पकाव्याख्यासमेता).
+pdf/ ४१८ -  व कस् ्रोतः, https://sa.wikisource.org/wiki/%E0%A4%AA%E0%A5%83%E0%A4%B7%E0%A5%
+8D%E0%A4%A0%E0%A4%AE%E0%A5%8D:%E0%A4%9A%E0%A4%B0%E0%A4 %95%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4
+%BE_(%E0%A4%86%E0%A4%AF%E0%A5%81%E0%A4%B0%E0%A5%8D%E0% A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A6%E0%A5%80%E0%A4%AA%E0
+%A4%BF%E0%A4%95%E0%A4%BE%E0%A4%B5%E0%A5%8D%E0%A4%AF%E 0%A4%BE%E0%A4%96%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%
+E0%A4%AE%E0%A5%87%E0%A4%A4%E0%A4%BE).pdf/%E0%A5%AA%E0%A5
+
+--- PDF page 32 ---
+%A7%E0%A5%AE 31. Charaka-Samhita : [the greatest scientific work of ancient Indian,
+https://archive.org/details/BIUSante_47357 32. Charaka-Samhita — trans. Kaviraj Avinash Chandra… — page 551,
+https://thecollectivepress.org/lycaeum/read/thread%3Acharaka_samhita?p=551 33. Caraka Sa ṃ hitā 6.1.4.63-64 — rasāyana,
+https://www.caraka.net/v/6/1/4.63-64 34. Caraka Sa ṃ hitā 1.7.10-11 — navegāndhāra ṇ īya,
+https://www.caraka.net/v/1/7/10-11 35. Caraka Sa ṃ hitā 1.21.39-43 — aṣ ṭ auninditīya,
+https://www.caraka.net/v/1/21/39-43 36. Well-mannered medicine: medical ethics and etiquette in classical,
+https://dokumen.pub/well-mannered-medicine-medical-ethics-and-etiquette-in-
+classical-ayurveda-9781299674516-1299674518-9780199856275-0199856273-978 0199950560-0199950563.html 37. Third Nature in
+Ancient Indian Medicine - Bengal Echoes, https://bengalechoes.com/know-bengal/neither-man-nor-woman-ancient-indian
+-medicine-third-nature/ 38. “Understanding Genetics and Hereditary Disorders Through ... - Ijrpr,
+https://ijrpr.com/uploads/V6ISSUE4/IJRPR41955.pdf 39. Charak Samhita, https://www.carakasamhitaonline.com/ 40.
+Contributors - Charak Samhita, https://carakasamhitaonline.com/index.php?title=Contributors 41. Atulyagotriya Sharira -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Atulyagotriya_Sharira 42. Between Medicine and Religion:
+Discursive Shifts in Early Āyurvedic, https://books.openedition.org/editionsehess/21686 43. DOMINIK WUJASTYK pdf.pdf |
+PDF | Ayurveda | Sanskrit - Scribd, https://www.scribd.com/document/1107547821/DOMINIK-WUJASTYK-pdf-pdf 44. (PDF) The
+knowledge of anatomy and health in Āyurveda and,
+https://www.researchgate.net/publication/45087136_The_knowledge_of_anatomy
+_and_health_in_Ayurveda_and_Modern_Medicine_colonial_confrontation_and_its _outcome 45. Review Article SHUKRA DHATU: THE
+ESSENCE OF VITALITY IN, https://ijapr.in/index.php/ijapr/article/download/3765/3663 46.
+https://www.carakasamhitaonline.com/index.php/Brahmacharya 47. Chapter 8 - 'The Continuation of one's Lineage
+(jatisutriya), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108300 9.html 48. Yonivyapat
+Chikitsa - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Yonivyapat_Chikitsa 49. Full text of
+"Astanghrdayam" - Internet Archive, https://archive.org/stream/dli.ernet.495904/495904-Astanghrdayam_djvu.txt 50.
+Katidhapurusha Sharira - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Katidhapurusha_Sharira 51.
+Tistraishaniya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Tistraishaniya_Adhyaya 52.
+Charaka Sharirasthana - Vedic Reserve,
+
+--- PDF page 33 ---
+https://vedicreserve.miu.edu/charaka/sharira_new.html 53. Chark sha. Katidha purusheeya adhyaya.pptx - Slideshare,
+https://www.slideshare.net/slideshow/chark-sha-katidha-purusheeya-adhyaya-pp tx/286436995 54. A Conceptual Study on
+Shukragata Vata (Premature Ejaculation), https://www.acspublisher.com/journals/index.php/irjay/article/download/20854/18
+034 55. Understand brahmacharya among the three supports | VedicEngine,
+https://vedicengine.com/healthlaws/celibacy-brahmacharya-in-ayurveda/ 56. स्वस्थवृत्त- स्वस्थ रहने का एक उत्कृ ष्ट  वचार
+- Indica Today, https://www.indica.today/research/swasthvrutt-ayurveda-ka-ek-utkrusht-vichar/ 57. Is Vishay Par Koi Nahi
+Bolta… Charak Ne Bola | #Shorts - YouTube, https://www.youtube.com/shorts/zsEebGl2znY 58. Chapter 7 - Natural urges
+(vega) should not be suppressed, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627517. html 59.
+Charak Samhita – Sutrasthana – Chapter 25 (Yajjahpurusiya Adhaya),
+https://www.planetayurveda.com/library/charak-samhita-sutrasthana-chapter-25 -yajjahpurusiya-adhaya/ 60. Dravyaguna
+Digital Notes Word File | PDF - Scribd, https://www.scribd.com/document/1036482875/Dravyaguna-Digital-Notes-Word -File
+61. Caraka Sa ṃ hitā 1.7.27 — navegāndhāra ṇ īya, https://www.caraka.net/v/1/7/27 62. Types of Nidra in Ayurveda | PDF -
+Scribd, https://www.scribd.com/document/243371998/Nidra 63. Charaka Samhita Nidana Sthana Chapter 1: Jwara ... -
+Ayurveda Hub, https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-part-31-nidana
+-sthana-chapter-1-jwara-fever-diagnosis 64. Charak Samhita - Nidana Sthana - Chapter 1 (Jwara Nidana),
+https://www.planetayurveda.com/library/nidana-sthana-chapter-1-jwara-nidana/ 65. Shosha Nidana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Shosha_Nidana 66. Kaya Chikitsa Paper 2 Overview | PDF - Scribd,
+https://www.scribd.com/document/737226093/KC-PAPER-2-Textbook-Notes 67. Ayurveda Sanskrit-English Glossary | PDF -
+Scribd, https://www.scribd.com/document/872654090/Glossary-Ayurvedasanskrit-Englis h-Ped-943 68. Aruchi (Anorexia) As A
+Symptom & Complication of Covid-19 ... - ijaar, https://ijaar.in/index.php/journal/article/download/995/940 69. आयुव द
+प्रश्नावली-०३ -  व कपुस्तक, https://hi.wikibooks.org/wiki/%E0%A4%86%E0%A4%AF%E0%A5%81%E0%A4%B
+0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%A6_%E0%A4%AA%E0%A5 %8D%E0%A4%B0%E0%A4%B6%E0%A5%8D%E0%A4%A8%E0%A4%BE%E0%A
+4%B5%E0%A4%B2%E0%A5%80-%E0%A5%A6%E0%A5%A9 70. Exploring the Sub-pillars of Life: Trayopastambha with Special,
+
+--- PDF page 34 ---
+https://www.researchgate.net/publication/398730710_Exploring_the_Sub-pillars_o
+f_Life_Trayopastambha_with_Special_Reference_To_Nidra 71. Full text of "Vaidyakiya Subhashita Sahityam By Bhaskar
+Govind, https://archive.org/stream/ClZO_vaidyakiya-subhashita-sahityam-by-bhaskar-gov
+ind-ghadekar-series-no.-184-kashi-sanskrit-series/Vaidyakiya%20Subhashita%2
+0Sahityam%20by%20Bhaskar%20Govind%20Ghadekar%20Series%20No.%2018 4%20-%20Kashi%20Sanskrit%20Series_djvu.txt 72. The Role
+Of Mana In Traya Upasthambha (Three Supports Of Life),
+https://iamj.in/public/article/0178f1d2-85a8-4b9c-9939-7966a0554bb6/pdf 73. DINCHHARYA (DIET) &TRI- UPSTAMBHA
+(LIFE-STYLE REGIME, https://www.wjpls.org/download/article/79052022/1653910843.pdf 74.
+https://ayanaayurveda.com/learn/classical-texts/charaka-samhita/sutrasthanam/ti sraishaniyoadhyayah/ 75. STANDARDIZATION
+OF NON-CLINICAL TERMINOLOGIES OF, https://www.nia.nic.in/pdf/TERMINOLOGIES.pdf 76. 3 Basic Desires Of Life - Charaka
+Sanhita Sutrasthan 11, https://www.easyayurveda.com/3-basic-desires-life-charaka-sanhita-sutrasthan- 12/ 77. Caraka Sa ṃ
+hitā 1.6.4 — tasyāśitīya, https://www.caraka.net/v/1/6/4 78. Tasyashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tasyashiteeya_Adhyaya 79. Caraka Sa ṃ hitā 1.6.9-18 — tasyāśitīya,
+https://www.caraka.net/v/1/6/9-18 80. Caraka Sa ṃ hitā 1.6.22-26 — tasyāśitīya, https://www.caraka.net/v/1/6/22-26 81.
+तस्यािशतीयाध्यायः ६ - Googleapis.com, https://teachmint.storage.googleapis.com/public/749325731/StudyMaterial/6d670
+dce-1111-4fb4-94be-32fa1d8e0187.pdf 82. Tasyashiteeya Adhyaya - Charaka Samhita Sutrasthana 6th Chapter,
+https://www.easyayurveda.com/ayurvedic-seasonal-regimen-charaka-samhita-s utrasthana-6th-chapter/ 83. Tasyāśitīya
+Adhyāya (Charaka Samhita, Sūtrasthāna 6), https://nighantu.ageayurveda.com/text/charaka-samhita/sutrasthana/6/ 84.
+Indriyopakramaniya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Indriyopakramaniya_Adhyaya
+85. Caraka Sa ṃ hitā 1.8.22 — indriyopakrama ṇ īya, https://www.caraka.net/v/1/8/22 86. A REVIEW ARTICLE ON SADVRITTA
+ACCORDING TO SAMHITA, https://internationaljournal.org.in/journal/index.php/ijayush/article/download/1648/ 1608/3739 87.
+Charak Samhita - Sutrasthana - Chapter 8 (Indriyopakramaniya,
+https://www.planetayurveda.com/library/charak-samhita-sutrasthana-chapter-8-i ndriyopakramaniya-adhyaya/ 88. आयुव द के
+अनुसार बाजीकरण क्या है… - Amrutam Patrika, https://amrutampatrika.com/what-is-bajakaran-according-to-ayurveda/ 89.
+Visual representations of aphrodisiacs in India from the ... - Riviste,
+https://riviste.unimi.it/index.php/consonanze/it/article/download/10723/10063/319 03
+
+--- PDF page 35 ---
+90. (  वशेषांक 2022 ) - Marathisrushti, https://www.marathisrushti.com/wp-media/Vyas-Aarogyam-Diwali-2022.pdf 91. Yajjah
+Purushiya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Yajjah_Purushiya_Adhyaya 92.
+Mahatigarbhavakranti Sharira - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Mahatigarbhavakranti_Sharira 93. Gender in the Sa ṃ hitās,
+https://www.wisdomlib.org/hinduism/essay/charaka-samhita-and-sushruta-samhi ta/d/doc1147011.html 94. Sattva - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Sattva 95. चरकसं हता/शारीरस्थानम् -  व कस् ्रोतः - Wikisource,
+https://sa.wikisource.org/wiki/%E0%A4%9A%E0%A4%B0%E0%A4%95%E0%A4% B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE/%E0%A4
+%B6%E0%A4%BE%E0%A4%B0%E0%A5%80%E0%A4%B0%E0%A4%B8%E0%A 5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8%E0%A4%AE%E0%A5%8D 96.
+atulyagatrīya ṃ śārīra — Caraka Sa ṃ hitā 4.2, https://www.caraka.net/ch/4/2 97. Charaka Shareera Sthana 2nd Chapter
+Athulya Gotriya Shareeram, https://www.easyayurveda.com/athulyagotriya-shareeram/ 98. WORLD JOURNAL OF PHARMACEUTICAL
+RESEARCH - AWS, https://wjpr.s3.ap-south-1.amazonaws.com/article_issue/34e2602161298c0eeed4 994b96b94edf.pdf 99. Charaka
+Chikitsa Sthana 30th Chapter - Yoni Vyapat - Easy Ayurveda,
+https://www.easyayurveda.com/charaka-chikitsa-sthana-30th-chapter-yoni-vyap at/ 100. Bija, Bijabhaga And
+Bijabhaga-Avayava Associated With Anuvanshiki, https://iamj.in/public/article/4650afa6-0ad8-4b05-9f9a-a010081a40d2/pdf
+101. On the “third-nature” – III - Enfolding.org, https://enfolding.org/on-the-third-nature-iii/ 102. I Am Divine. So
+Are You, https://ia800102.us.archive.org/27/items/SC_10010/%5BStudycrux.com%5D%20I
+%20Am%20Divine.%20So%20Are%20You%20-%20Devdutt%20Pattanaik-X.pdf 103. Concept of Genetics in Ayurved,
+https://ijapr.in/index.php/ijapr/article/download/103/90/300 104. Klaibya | PPTX - Slideshare,
+https://www.slideshare.net/slideshow/klaibya/237738821 105. “EFFICACY OF VIDARIKANDA CHURNA IN KLAIBYA IN RELATION,
+https://www.ijcrt.org/papers/IJCRT2203094.pdf 106. understanding of andropause a conceptual study,
+https://iamj.in/public/article/5aeaeac3-9a1c-4033-b99f-545a98e8e6fe/pdf?downl oad=1 107. Role Of Rasayana And Vajikarana
+In Management Of Manasika, https://www.ijcrt.org/papers/IJCRT2502139.pdf 108. klaibya (erectile dysfunction) - a bird
+eye view through ayurveda and, https://jahm.co.in/index.php/jahm/article/download/125/105/322 109. A REVIEW ON KLAIBYA
+W.S.R TO ERECTILE DYSFUNCTION,
+
+--- PDF page 36 ---
+https://internationaljournal.org.in/journal/index.php/ijayush/article/viewFile/277/278 110. (PDF) Yoni Vyapad
+Comparative Review Zenodo - ResearchGate, https://www.researchgate.net/publication/415288524_Yoni_Vyapad_Comparative_
+Review_Zenodo 111. Scientific Basis for Ayurvedic Therapies - PDF Free Download - EPDF,
+https://epdf.pub/scientific-basis-for-ayurvedic-therapies.html 112.
+https://vedicreserve.miu.edu/charaka/chikitsa_16-30_new.html 113. methods for sterilization and contraception,
+https://insa.nic.in/writereaddata/UpLoadedFiles/IJHS/Vol03_1_2_BDash.pdf 114. Artava - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Artava 115. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_( Wiki)_Project 116.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc629 260.html 117. importance and procedure for
+analysis of meda dhatu - ResearchGate, https://www.researchgate.net/publication/357475561_IMPORTANCE_AND_PROCE
+DURE_FOR_ANALYSIS_OF_MEDA_DHATU 118. Manjula et al: Vajikarana (Aphrodisiac) – A Review,
+https://iamj.in/public/article/89e8f699-a8fd-46ff-983c-d6dea7990b5c/pdf?downl oad=1

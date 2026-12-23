@@ -1,0 +1,439 @@
+C05a Laughter in the Charaka Samhita.pdf
+
+--- PDF page 1 ---
+Philological Diary Entry: Investigating Laughed in Conversation in the Charaka Samhita Date: December 22, 2026 Scope:
+Private textual-philological inquiry (strictly historical and lexical; no clinical or treatment advice). On the basis of
+the Sanskrit passages and scholarly English translations audited here, the Charaka Sa ṃ hitā does not appear to support
+a distinct clinical, prognostic, or behavioral observation labelled "Laughed in conversation." Neither the verified
+Sanskrit primary text nor the consulted English translations contain that phrase or define an independent diagnostic
+sign in which laughter occurring specifically during ordinary conversation serves as the defining feature 1 . While a
+full electronic concordance of every verbal root across the entire compendium remains to be checked, the eleven
+candidate contexts located across the text point consistently in a different direction. Where the Charaka Sa ṃ hitā does
+record laughter, it organizes the phenomenon under three other conceptual frames: as an unmotivated or contextually
+inappropriate affect (ahāsyahāsī in terminal delirium; asthānahāsasmita in vātaja unmāda ) 2 ; as a parallel bodily
+distraction or somatic exertion listed alongside speech rather than caused by conversation (ajalpan ahasan while eating;
+excessive laughter and talk aggravating vāta ) 1 ; or as a regulated social or rhetorical act governed by personal
+etiquette ( sadv ṛ tta ) or deployed tactically in formal disputation ( vig ṛ hya sa ṃ bhāṣā ) 7 . Among the passages
+examined, the sole setting in which verbal discourse is genuinely essential to laughter is competitive scholarly debate
+( Vimānasthāna 8), where mocking or laughing at an opponent operates as a prescribed rhetorical maneuver rather than a
+patient observation 8 . Equally important for my own record, the exact English wording "laughed in conversation" belongs
+to contemporary English journalism, fiction, therapy blogs, and modern social-health reporting rather than Ayurvedic
+philology 11 . A misleading search hit pairing "Suddenly laughing while talking sorrowful things and calamities" with
+"Charaka Samhita Overview and Insights" on Scribd proved to be an index collision between homeopathic Materia Medica
+notes and an unrelated sidebar recommendation 16 . Throughout this entry, I separate primary text ( mūla ), classical
+commentary (primarily Cakrapā ṇ idatta's Āyurvedadīpikā ), and modern interpretation , flagging every verse, Sanskrit
+form, and commentarial gloss that remains unverified pending direct inspection of complete critical editions such as the
+NIIMH e-Carakasa ṃ hitā 17 or GRETIL 19 . Lexical Field Audited and False Positives Excluded To avoid anchoring the
+search to a single English idiom, I audited plausible Sanskrit equivalents across three overlapping semantic domains.
+First, for the verbal root √has and its nominal derivatives, I searched hāsa (laughter), hasita (laughed/laughter),
+hāsya
+
+--- PDF page 2 ---
+(laughable/comic/laughter), ahāsyahāsī (laughing at what is not laughable), ahasan (not laughing), haset and hasati
+(should laugh / laughs), asthānahāsa (inappropriate or out-of-place laughter), atihāsa and atihasana (excessive
+laughter), and prefixed forms conveying mockery or joking (upahāsa, avahāsa, parihāsa, prahas) 1 . Second, I checked
+adjacent facial and affective terms including smita (smile/smiling) and sumukha (pleasant-faced) 3 . Third, I paired
+these with speech and discourse vocabulary: jalp, ajalpan, and jalpatā (talking, chattering, conversing, debating), sa ṃ
+bhāṣā ( sandhāya sa ṃ bhāṣā friendly discussion; vig ṛ hya sa ṃ bhāṣā hostile debate), vāk (speech), and pūrvābhāṣī
+(speaking first) 1 . Six recurring non- Charaka or lexical false positives surfaced during this audit and had to be
+cleared before evaluating genuine candidate passages. Excluded Item Source Context Reason for Exclusion Modern English
+phrase "laughed in conversation" News, fiction, therapy blogs, and a modern health article reporting lower functional
+disability among older adults who "laughed in conversation with friends" 11 Contemporary English idiom with no attested
+lineage in translations of the Charaka Sa ṃ hitā . "4)Suddenly laughing while talking sorrowful things and calamities"
+Scribd preview of Master-Ek-Mtm-Notes alongside "Charaka Samhita Overview and Insights" 16 Page-index collision between
+Materia Medica notes (Mtm-Notes) and a Scribd related-document sidebar; not a Charaka verse. ha ṃ sa and "laughing gull"
+Sūtrasthāna Chapter 27 classification of ha ṃ sa (swan/goose) 28 and Wisdom Library's translation listing "laughing
+gull" among aquatic birds ( doc627540 ) 29 Lexical homophony (ha ṃ sa vs. hāsa) and ornithological naming; unrelated to
+human laughter. Hāsya rasa (the comic aesthetic) Encyclopedic article on Caraka Samhita Online – Rasa 30 Enumerates
+Indian dramaturgical rasas ( hāsya , karu ṇ a , raudra , etc.), not a clinical sign in Charaka .
+
+--- PDF page 3 ---
+Yoṣāpasmāra (laughter, weeping, or moaning) Encyclopedic entry on Caraka Samhita Online – Dhairya 31 Explicitly
+attributed in brackets to the later Mādhava Nidāna ( Yoshapasmara nidana ), not the Charaka Sa ṃ hitā . Ascetic a ṭṭ
+ahāsa (wild laughter) Comparative doctoral dissertation on madness in classical Indian texts 32 Refers to hasita and a
+ṭṭ ahāsa offered to Rudra-Śiva in the Pāśupatasūtra and Kau ṇḍ inya's commentary, not Charaka . Overview of All
+Candidate Passages in the Charaka Samhita Setting aside those false positives leaves eleven candidate contexts across
+the Sūtrasthāna , Vimānasthāna , Indriyasthāna , Cikitsāsthāna , and Siddhisthāna (plus two digitized English extracts
+whose exact section and chapter headers were not printed in the retrieved text) in which laughter, smiling, or ridicule
+appears or is attributed to Caraka in secondary literature. The compound scorecard and matrix below maps all eleven
+candidates by textual domain, conversational necessity, and philological verification tier.
+
+--- PDF page 4 ---
+
+
+--- PDF page 5 ---
+Taken together, the matrix exposes a consistent textual pattern. Only three passages yielded complete verbatim Sanskrit
+verses containing laughter terms ( Vimānasthāna 1.24/1.25.9, Indriyasthāna 11.20–21, and Cikitsāsthāna 9.10),
+supplemented by one partially verified Sanskrit laughter clause ( Sūtrasthāna 8.19, noccair haset) 2 and one partially
+verified framing clause for hostile debate ( Vimānasthāna 8.21, vig ṛ hya jalpatā, whose specific ridicule verb remains
+unverified in Sanskrit) 27 . Across the medical and hygienic passages where speech and laughter appear together—such as
+ajalpan ahasan during meals 1 , asthānahāsasmita...vāk in vātaja unmāda 3 , or excessive talk and laughter aggravating
+vāta 4 —the two actions stand as coordinate items in an enumeration joined either by the disjunctive particle vā ("or")
+or by a dvandva compound. None of them treats conversation as the diagnostic prerequisite for laughter. Methodological
+Discipline: Separating Three Textual Strata When auditing Ayurvedic claims through online portals and modern articles,
+three distinct historical layers are frequently blended without notice: the ancient primary text ( mūla , compiled by
+Agniveśa and revised or elaborated by Caraka and D ṛḍ habala) 17 , the classical Sanskrit commentary of Cakrapā ṇ idatta
+( Āyurvedadīpikā ) 19 , and twenty-first-century clinical, biomedical, or wellness reinterpretations 1 . Keeping these
+strata visibly separate prevents modern psychiatric glosses or external English idioms from being projected back onto
+the Sanskrit root text.
+
+--- PDF page 6 ---
+Passage-by-Passage Philological Examination Group 1: Passages with Verbatim Primary Sanskrit Verified 1. Eating Without
+Talking or Laughing (Vimanasthana 1.24 and 1.25.9) In Vimānasthāna , Chapter 1 ( Rasavimāna ), Verse 24 enumerates the
+rules of dietary conduct ( āhāravidhividhāna ), and Verse 25, sub-rule 9 (1.25.9 / 25-(9)) explains the injunction
+against talking or laughing during meals. Direct links to the digitized text and translations include Caraka Samhita
+Online – Rasa Vimana 6 , siva.sh – Vimana Sthana 1.24 40 , Wisdom Library – Vimana Sthana Ch. 1 41 , and a
+clause-by-clause breakdown on the Ayurvedic textual blog AyurvedaHub 1 . Primary Text ( Mūla ): Verse 24 lists the
+dietary conditions in sequence, including ...nātidrutam, nātivilambitam, ajalpan, ahasan, tanmanā bhuñjīta,
+ātmānamabhisamīkṣya samyak||24|| 6 . Verse 25, rule 9 states verbatim: अजल्पन्नहसन् तन्मना भुञ्जीत; जल्पतो हसतोऽन्यमनसो
+वा भुञ्जानस्य त एव  ह दोषा भव न्त, य एवा तद्रुतमश्नतः; तस्मादजल्पन्नहसंस्तन्मना भुञ्जीत (९) |२५| ajalpannahasan tanmanā
+bhuñjīta; jalpato hasato'nyamanaso vā bhuñjānasya ta eva hi doṣā bhavanti, ya evātidrutamaśnata ḥ ; tasmādajalpannahasa
+ṁ stanmanā bhuñjīta (9) |25| 1 . The English rendering on Caraka Samhita Online (CSRTSDC translation) reads: "One should
+eat with utmost concentration on the food, while not talking or laughing. By taking food while
+
+--- PDF page 7 ---
+talking or laughing or with mind elsewhere, he is inflicted with the same defects as by eating too fast" 1 , while
+Wisdom Library similarly renders the rule "Do not talk or laugh while eating" 41 . Lexically, Monier-Williams (as quoted
+by AyurvedaHub) glosses √jalp as "to chatter, prattle" and "to say, speak, converse with" (whereas an introductory
+summary on Caraka Samhita Online loosely paraphrases it as "arguments" 6 ), √has as "to laugh, smile," and tanmanas as
+"having the mind absorbed in that" 1 . The four faults inherited from eating too fast (25.7) are food slipping out of
+its proper course (utsnehanam), sinking or improper movement (avasādana), failure of food to settle properly
+(bhojanasyāpratiṣ ṭ hāna), and unreliable discernment of the food's qualities and defects (bhojyadoṣasādgu ṇ
+yopalabdhiśca na niyatā) 1 . Classical Commentary and Modern Interpretation: According to the secondary blog breakdown
+on AyurvedaHub, Cakrapā ṇ idatta observes that proper eating depends on rules including ajalpan, ahasan, nātidrutam, and
+nātivilambitam, placing abstention from talking and laughing among rules governing the act of eating itself 1 ; however,
+Cakrapā ṇ idatta's exact verbatim Sanskrit on 1.25.9 was not directly retrieved and remains unverified. In modern
+interpretation, wellness blogs and practitioner articles translate ajalpan ahasan tanmanā into mindful eating,
+screen-free meals, and contemporary choking-prevention advice (comparing utsnehana with MedlinePlus warnings against
+talking or laughing with food in the mouth) 1 . Is Conversation Essential? No. Grammatically, the genitive participles
+jalpata ḥ (talking), hasata ḥ (laughing), and anyamanasa ḥ (having the mind elsewhere) are linked by the disjunctive
+particle vā ("or") 1 . Any single distraction independently produces the stated dietary defects; laughter is neither
+subordinated to conversation nor framed as a diagnostic observation labelled "Laughed in conversation." 2. Causeless
+Laughter in Terminal Delirium (Indriyasthana 11.20–21) In Indriyasthāna , Chapter 11 ( A ṇ ujyotīyam Indriyam Adhyāya ),
+Verses 20–21 (indexed as 5.11.20-21 on caraka.net), causeless laughter appears among ariṣ ṭ a signs—prognostic markers
+indicating impending death. Direct links include Caraka Samhita Online – Anujyotiyam Indriyam 2 , caraka.net –
+5.11.20-21 42 , Ayana Ayurveda IAST 43 , and Wisdom Library – Indriya Sthana Ch. 11 44 . Primary Text ( Mūla ): Verified
+verbatim in Devanagari and IAST: अहास्यहासी सम्मुह्यन् प्रले ढ दशनच्छदौ| शीतपादकरोच्छ्वासो यो नरो न स जीव त||२०||
+आह्वयंस्तं समीपस्थं स्वजनं जनमेव वा| महामोहावृतमनाः पश्यन्न प न पश्य त||२१|| ahāsyahāsī sammuhyan prale ḍ hi
+daśanacchadau | śītapādakarocchvāso yo naro na sa jīvati ||20|| āhvaya ṁ sta ṁ samīpastha ṁ svajana ṁ janameva vā |
+mahāmohāv ṛ tamanā ḥ paśyannapi na paśyati ||21|| 2 . Wisdom Library translates Verse 20 tightly: "The man, that being
+deluded, laughs where there is no cause for laughter and smacks his lips, and whose feet, hands and breath are cold,
+does not survive" 44 . By contrast, Caraka Samhita Online renders ahāsyahāsī accurately as "Person who laughs without
+any reason," but introduces an imprecise gloss on prale ḍ hi daśanacchadau
+
+--- PDF page 8 ---
+( "teeth and gums are covered with dirt, biting his lips" 2 , whereas the commentary section on the same page correctly
+describes licking one's lips 2 , matching literal pra-lih "to lick" + daśanacchadau "the two lips"). Verse 21 adds that
+the person whose mind is shrouded in severe delusion (mahāmohāv ṛ tamanā ḥ ) calls out to nearby relatives or strangers
+(svajana ṁ janameva vā) while seeing yet failing to perceive (paśyannapi na paśyati) 2 . Classical Commentary and Modern
+Interpretation: Cakrapā ṇ idatta's verbatim Āyurvedadīpikā on Indriyasthāna 11.20–21 was not retrieved and remains
+unverified. In modern commentary, editorial notes on Caraka Samhita Online interpret causeless laughter as an outcome of
+hallucinations and extreme psycho-behavioral alteration signaling fatal diminution of agni , while reading lip-licking
+as dehydration 2 . A modern academic review on ResearchGate examining neuropsychiatric conditions in the Indriyasthāna (
+Dementia, delirium, neuropsychiatric conditions in Charaka Indriya Sthana ) glosses inappropriate laughter in this
+chapter as "laughing inappropriately or without any reason/disorganized behavior" 22 . Is Conversation Essential? No.
+The compound ahāsyahāsī explicitly defines the sign by the absence of any laughable cause (a-hāsya), accompanied by
+delusion (sammuhyan), lip-licking, and cold extremities and breath (śītapādakarocchvāsa) 2 . Calling out to nearby
+relatives or strangers in Verse 21 depicts delirious non-recognition rather than conversational interaction. 3.
+Inappropriate Laughter and Smiling in Vataja Unmada (Cikitsasthana 9.10 and Unverified Parallel) In Cikitsāsthāna ,
+Chapter 9 ( Unmāda Cikitsā ), Verse 10 enumerates the characteristic marks of vāta -dominant insanity ( vātaja unmāda ).
+Direct links include Caraka Samhita Online – Unmada Chikitsa 3 , uploaded undergraduate course notes on Scribd 45 , a
+parallel digitized English translation on Wisdom Library (doc629261) 46 , and a secondary essay on Wisdom Library
+(doc1210468) 38 . Primary Text ( Mūla ): Verified verbatim for Cikitsāsthāna 9.10:
+अस्थानहास स्मतनृत्यगीतवागङ्ग वक्षेपणरोदना न| पारुष्यकाश्या रुणवण ताश्च जीण  बलं चा नलजस्य रूपम्||१०|| asthānahāsasmitan
+ṛ tyagītavāgaṅgavikṣepa ṇ arodanāni | pāruṣyakārśyāru ṇ avar ṇ atāśca jīr ṇ e bala ṁ cānilajasya rūpam ||10|| 3 . In
+this verse, asthāna ("out of place / at improper occasions") governs a dvandva compound combining laughter (hāsa),
+smiling (smita), dancing (n ṛ tya), singing (gīta), speech (vāk), flinging of limbs (aṅgavikṣepa ṇ a), and weeping
+(rodana), alongside roughness, emaciation, reddish coloration, and aggravation once food is digested (jīr ṇ e balam) as
+the form of vāta -born unmāda (anilajasya rūpam) 3 . On Caraka Samhita Online , the English translation for Verse 10
+itself is truncated 3 , though the symptom list is summarized in a secondary essay citing Caraka-Sa ṃ hitā Vol. II (
+"laughter, smile, dance, song, meaningless babbles, gestures, crying..." ) 38 , and a closely related English
+translation page on Wisdom Library (doc629261) lists "smiling, laughing, dancing, singing and placing [playing] on
+instruments; giving loud imitations of the sounds of the lute, flute, conch and cymbals" 46 . Classical Commentary and
+Modern Interpretation: Cakrapā ṇ idatta's commentary on Cikitsāsthāna 9.10 remains unverified. Modern secondary essays
+routinely equate vātaja
+
+--- PDF page 9 ---
+unmāda with psychiatric mania (even listing older subtypes such as acute mania and delirious mania) 38 , and a
+peer-reviewed review archived on PubMed Central discusses hallucinations ( mithyājñāna ) within Ayurvedic unmāda
+frameworks alongside modern concepts of schizophrenia 47 . Is Conversation Essential, and What Remains Unverified?
+Conversation is not essential. Speech (vāk) appears inside the compound simply as one of several inappropriate
+expressive outputs alongside dancing, singing, limb movements, and crying; the defining feature is asthāna (contextual
+inappropriateness), not conversational dialogue 3 . What remains unverified is a complete non-truncated scholarly
+translation of Cikitsāsthāna 9.10, Cakrapā ṇ idatta's commentary, and the exact sthāna , chapter, and verse number (plus
+Sanskrit text) of the parallel Wisdom Library page doc629261 (which did not print its chapter header in the retrieved
+extract) 46 . Group 2: The Sole Context Where Verbal Discourse Is Essential 4. Laughing at or Ridiculing an Opponent in
+Hostile Debate (Vimanasthana 8) Vimānasthāna , Chapter 8 ( Rogabhiṣagjitīya Vimāna ), sets out the rules of scholarly
+colloquy ( tadvidyasa ṃ bhāṣā ) as one of three means of acquiring medical knowledge alongside study and teaching 48 .
+Direct links include caraka.net – Vimana 8.21 33 , Caraka Samhita Online – Rogabhishagjitiya Vimana 10 , the commercial
+reference site Planet Ayurveda – Vimana Ch. 8 8 , Wisdom Library – Vimana Sthana Ch. 8 49 , and a philosophical study on
+Wisdom Library (doc369698) 50 . Primary Text ( Mūla ) — Partial Verification: The chapter divides academic discourse
+into friendly discussion ( sandhāya sa ṃ bhāṣā ) and hostile disputation ( vig ṛ hya sa ṃ bhāṣā ), held before
+assemblies ( pariṣad ) classified as learned or ignorant and as friendly, neutral, or hostile 8 . The verified Sanskrit
+opening of Verse 21 frames hostile verbal engagement (vig ṛ hya jalpatā) against an inferior or equal rival before an
+assembly: pratyavare ṇ a tu saha samānābhimatena vā vig ṛ hya jalpatā suh ṛ tpariṣadi kathayitavyam,
+athavāpyudāsīnapariṣady... 27 . Within these hostile-debate tactics (situated in the debate section anchored by Verse 21
+and preceding Verses 26–30 on recording debate outcomes 52 ), multiple English translations and academic extracts render
+a mocking maneuver: Caraka Samhita Online translates "ridicule the opponent again and again with body gestures before
+the gathering" 10 ; Planet Ayurveda renders it "laugh at the opponent, make gestures towards the assembly" 8 ; and an
+academic paper quoting Vimānasthāna 8 renders "delightful countenance and now indulging in ridicule one should engage
+the assembly" 53 . Separately, a secondary scholarly paper notes that Vimānasthāna 8.14 criticizes partisans who praise
+their own doctrine and "ridicule the others" 54 . Classical Commentary and Modern Interpretation: Secondary journal
+literature cites Cakrapā ṇ idatta's Āyurvedadīpikā on Vimānasthāna 8 55 , yet no verbatim commentary on the ridiculing
+or laughing maneuver was retrieved. Modern historians of Indian logic and debate theory read Vimānasthāna 8 alongside
+the Nyāyasūtra , Buddhist debate manuals, and modern scientific peer review 48 . Is Conversation Essential, and What
+Remains Unverified? Among all eleven contexts
+
+--- PDF page 10 ---
+audited, this is the sole passage where verbal discourse is genuinely essential : sa ṃ bhāṣā ("mutual
+conversation/discussion") and vig ṛ hya jalpatā ("conversing/debating in opposition") establish an explicitly dialogic
+arena before an assembly, without which laughing at a rival makes no sense 25 . Even so, it does not support a clinical
+observation labelled "Laughed in conversation," because it describes a prescribed strategic tactic in formal academic
+debate , not a diagnostic sign observed in a patient. A major philological gap also remains: neither the exact sub-verse
+number nor the verbatim Sanskrit verb or noun rendered as "laugh at the opponent / ridicule" (plausibly a prefixed
+derivative of √has such as upahas, avahas, or prahas) was directly recovered from the primary Sanskrit of Vimānasthāna
+8, because the consulted Caraka Samhita Online extraction failed on verses 15–30 10 and the Wisdom Library doc730015
+extract omitted the debate-tactics lines 49 despite search indexing detecting "ridicule" on that page 49 . Group 3:
+Psychopathology, Premonitory Smiles, and Prognostic Dreams (Translation-Verified, Sanskrit Unverified) 5. Frequent
+Laughter in Exogenous Bhutonmada (Cikitsasthana 9) In Cikitsāsthāna , Chapter 9 ( Unmāda Cikitsā ), the descriptions of
+exogenous insanity ( bhūtonmāda , attributed to non-human entities; closing Piśāconmāda at Verse 20) repeatedly pair
+frequent laughter with volatile affective and vocal behaviors. Direct links include Caraka Samhita Online – Unmada
+Chikitsa 3 , Wisdom Library – Unmada Chikitsa (doc1083038) 58 , uploaded undergraduate notes on Scribd 45 , and a
+secondary overview on Wisdom Library (doc1210468) 38 . Primary Text ( Mūla ) — Translation Verified, Clean Sanskrit
+Unverified: In Wisdom Library's translation (doc1083038), the description matching Yakṣonmāda states: "One who sleeps,
+weeps and laughs frequently, is fond of dancing, singing, music, recitation, gossip, food, drinks, baths, garlands,
+incense and unguents" 58 , corroborated by Caraka Samhita Online ( "Frequent sleep, cry and laugh, liking for dancing,
+singing..." 3 ) and by a secondary summary that adds "disclosing of confidential matters" 38 . For Piśāconmāda (closing
+with verse marker ||20|| in uploaded student notes), English renderings describe a restless, impaired mind that "dances,
+sings and laughs frequently, delirious with coherent or incoherent speech" while "always complaining of his miseries and
+sorrows before others" 38 . Caraka Samhita Online also preserves a fragment mentioning "Excessive laughter, dance,
+hatred and disobedience to Gods, brahmins..." within the same chapter 3 . Classical Commentary, Modern Interpretation,
+and Conversational Role: Cakrapā ṇ idatta's commentary was not retrieved, and modern secondary essays simply summarize
+bhūtonmāda as exogenous psychiatric syndromes 38 . Conversation is not essential here: frequent laughter appears as an
+unstable affective symptom alongside sleeping, crying, dancing, and singing, while verbal habits (gossip, incoherent
+talk, disclosing secrets, complaining of sorrows) sit as parallel co-occurring traits rather than a conversational
+trigger 38 . Clean verbatim Sanskrit for the laughter clauses, exact sub-verse boundaries across the bhūtonmāda types
+(beyond the closing ||20|| marker on Piśāconmāda ), and attribution of the "Excessive laughter, dance, hatred..." clause
+remain unverified.
+
+--- PDF page 11 ---
+6. Dream Laughter and Premonitory Sudden Smiles (Indriyasthana 5.11 and 5.20) In Indriyasthāna , Chapter 5 (
+Pūrvarūpīyam Indriyam , "The Sensorial Prognosis by the Examination of Premonitory Symptoms"), two prognostic verses
+mention laughter and smiling. Direct link: Wisdom Library – Indriya Sthana Ch. 5 (doc1083015) 34 . Primary Text ( Mūla )
+— Translation Verified, Sanskrit Unverified: Verse 11 records a fatal dream omen: "He who finds himself in his dreams
+wearing red garlands and his whole body tinted red and clad in red garments, and while in a fit of laughter, finds
+himself being dragged by a woman, dies afflicted with hemothermia [raktapitta]" 34 . Verse 20 records waking premonitory
+signs of fatal unmāda : "The man who suffers from extreme irritability, great terror or sudden smiles, and who often
+faints and feels great thirst, him does insanity seize and destroy" 34 . Classical Commentary, Modern Interpretation,
+and Conversational Role: Neither Cakrapā ṇ idatta's commentary nor modern clinical glosses on these two verses appeared
+in the consulted sources. Conversation is not essential in either verse: Verse 11 occurs entirely inside a dream motif,
+and Verse 20 pairs sudden, unprovoked smiling with terror, irritability, fainting, and thirst 34 . The exact Sanskrit
+wording behind "fit of laughter" (5.11) and "sudden smiles" (5.20)—presumably involving √has and smita—remains
+unverified. Group 4: Etiquette, Somatic Over-Exertion, Professional Ethics, and Other Settings 7. Code of Good Conduct:
+Loud and Uncovered Laughter (Sutrasthana 8.18–19) In Sūtrasthāna , Chapter 8 ( Indriyopakrama ṇ īya Adhyāya ), the code
+of good conduct ( sadv ṛ tta , Verses 18–19; numbered 19-(3) in Wisdom Library) regulates bodily manners including how
+one laughs. Direct links include Caraka Samhita Online – Indriyopakramaniya Adhyaya 9 , Wisdom Library – Sutra Sthana
+Ch. 8 (doc627518) 7 , and the Ayurvedic blog AyurvedaHub – Rules of Speech in Sutrasthana 8 24 . Primary Text ( Mūla ) —
+Partial Sanskrit Verified: Verified Sanskrit clauses read ...noccairhaset, na śabdavanta ṁ māruta ṁ muñcet, nānāv ṛ
+tamukho... 9 . Wisdom Library translates 19-(3): "Laugh not loudly; indulge not in audible release of wind; do not yawn,
+sneeze or laugh without covering the mouth; do not pick the nose" 7 , corroborated by Caraka Samhita Online 9 and a
+Brill academic volume 59 . Elsewhere in the same sadv ṛ tta section, verbal etiquette recommends being pūrvābhāṣī
+(speaking first) and sumukha (pleasant-faced) 24 . Classical Commentary, Modern Interpretation, and Conversational Role:
+Cakrapā ṇ idatta's commentary was not retrieved. Modern interpretive articles on Caraka Samhita Online connect covering
+the mouth during yawning, sneezing, or laughter (Cha. Sa. Sutra Sthana 8/18–19) with modern epidemic respiratory hygiene
+( Janapadodhvansa ) 60 , whereas wellness blogs frame noccair haset and sumukha as composed social bearing 24 .
+Conversation is not essential : loud laughter and uncovered-mouth laughter are grouped with purely bodily
+etiquette—audible flatulence, yawning, sneezing, nose-picking, and teeth-grinding 7 . Because Caraka Samhita Online
+skipped verses 18–29 during text extraction 9 , the full continuous Sanskrit passage around noccair haset remains
+unverified.
+
+--- PDF page 12 ---
+8. Over-Indulgence and Vata Aggravation (Wisdom Library doc627517 v. 34 and doc1083046) Two Wisdom Library English
+translation pages treat excessive laughter as a somatic over-exertion alongside excessive talking and physical strain:
+doc627517 (Verse 34; situated directly before doc627518 [ Sūtrasthāna Ch. 8], though the chapter title itself was not
+printed in the retrieved extract) 4 and doc1083046 (a vāta -aggravation etiology whose exact section, chapter, and verse
+number were not printed in the retrieved extract) 5 . Primary Text ( Mūla ) — Translation Verified, Sanskrit and Full
+Citations Unverified: Verse 34 of doc627517 reads: "Interdiction on Over-indulgences. 34. The wise man should not
+indulge in an excess of physical exercise, laughter, speaking, walking, sex-act and waking at [night]" 4 . The extract
+from doc1083046 reads: "So too, by inordinate indulgence in anger, talk, wayfaring, laughing and load-carrying, the Vata
+which is normally located in the alimentary tract, getting [aggravated]" 5 . Classical Commentary, Modern
+Interpretation, and Conversational Role: Cakrapā ṇ idatta's commentary was not retrieved. Secondary clinical case
+literature on ardita (facial paralysis) also lists atihasana ("excessive laugh") as a vāta -aggravating factor, though
+citing a later compendium ( Siddhi Nandan Mishra, Vātavyādhirogādhikāra 26/72–73 ) rather than a verified Charaka verse
+23 . Conversation is not essential : laughter and speaking appear as separate physical exertions alongside walking,
+load-carrying, and night-waking 4 . Both the Sanskrit text and exact section/chapter/verse citations for doc627517 and
+doc1083046—as well as whether Charaka 's own Vātavyādhi chapter names atihāsa in ardita —remain unverified. 9. Physician
+Ethics: Laughter or Jokes with Women (Vimanasthana 8.13 — Unverified Secondary Attribution) A secondary historical
+survey hosted on Wisdom Library ( History of Indian Medicine and Ayurveda, doc627478 ) attributes the following
+injunction to Caraka: "Physicians should not indulge in laughter or jokes with women nor stay long [with them]" 61 . To
+test this attribution, I checked the initiation oath ( Caraka Śapatha , commonly located in Vimānasthāna 8.13–14 62 ) on
+Wisdom Library – Vimana Sthana Ch. 8 (doc730015) 49 . Primary Text vs. Secondary Attribution (Uncertainty Flagged): In
+the extracted English text of doc730015, Verses 13-(6) and 13-(7) forbid treating women unattended by husbands or
+guardians and forbid accepting presents from a woman without her husband's or guardian's behest, while containing no
+occurrence of "laugh," "laughter," "joke," or "jest" 49 . However, because that automated extraction of doc730015 also
+missed the "ridicule" passage that search indexing confirmed on the same URL 49 , its silence cannot definitively rule
+out a joking clause elsewhere in the chapter or in Sūtrasthāna 8's rules on behavior with women 9 . Even if verified in
+a fuller Sanskrit recension, social banter is only implied as a professional ethical boundary for physicians , not as a
+patient observation labelled "Laughed in conversation." 10. Convivial Laughter in Madatyaya (Cikitsasthana, Madatyaya
+Cikitsa) An extract from Caraka Samhita Online – Madatyaya Chikitsa (exact chapter and verse numbers unverified in the
+consulted extract) reads: "...laughter, singing and beloved submissive women pacify madatyaya. Liquor cannot lead to
+intoxication without distressing mind and
+
+--- PDF page 13 ---
+affecting the body..." 63 . Context, Verification Status, and Conversational Role: Strictly as a historical-textual
+observation—and not as treatment advice—this passage is worth recording because it shows that the Charaka Sa ṃ hitā does
+not treat laughter exclusively as pathological or taboo; here it belongs to a cheerful sensory atmosphere alongside
+singing and affectionate company 63 . Conversation is not essential , and nothing here resembles a diagnostic label
+"Laughed in conversation." The exact chapter and verse number, verbatim Sanskrit text, and Cakrapā ṇ idatta's commentary
+all remain unverified. 11. Procedural Restraint During Nasya (Siddhisthana 9 — Secondary Attribution Only) Multiple
+secondary Panchakarma reviews—including the commercial reference site EasyAyurveda 64 and secondary journal articles in
+WJPMR 65 and the Journal of Pharmacognosy and Phytochemistry 66 —state that while nasal drops ( nasya ) are instilled,
+the recipient should avoid speaking (na prabhāṣet), anger (na kupyeta), sneezing, head-shaking, and laughing (na haset)
+64 . Primary Text vs. Secondary Synthesis (Uncertainty Flagged): Although secondary Panchakarma papers cite Charaka Sa ṃ
+hitā Siddhisthāna 9 ( Trimarmīya Siddhi 68 ), verses 9.89–97, for nasya classifications and indications 69 , these
+reviews blend protocols from Charaka , Suśruta , and Vāgbha ṭ a together 64 , and no primary Charaka Sanskrit verse
+number for na haset during nasya was verified . Regardless of exact textual provenance, avoiding speech, sneezing,
+head-shaking, and laughing during nasal instillation is a purely mechanical procedural restraint, wholly unrelated to
+conversation or to a clinical observation labelled "Laughed in conversation." Consolidated Ledger of What Remains
+Unverified To keep this diary transparent and actionable for future manuscript or critical-edition verification, the
+table below records every unresolved philological gap from this audit. Textual Area Specific Item Remaining Unverified
+Reason / Gap Identified Primary Resource Needed for Next Check Cakrapā ṇ idatta's Āyurvedadīpikā Verbatim Sanskrit
+commentary on all eleven candidate contexts (including Vimāna 1.25.9, Indriya 11.20, Cikitsā 9.10, and Vimāna 8) Only a
+secondary English paraphrase on Vimāna 1.25.9 1 and citation references 55 were retrieved; no verbatim Sanskrit ṭ īkā
+appeared. Critical edition by Vaidya Jadavji Trikamji Acharya (Chaukhamba) 17 or GRETIL 19
+
+--- PDF page 14 ---
+Vimānasthāna 8 (Hostile Debate) Exact sub-verse number and verbatim Sanskrit verb or noun rendered as "laugh at the
+opponent / ridicule" in vig ṛ hya sa ṃ bhāṣā Opening of 8.21 (vig ṛ hya jalpatā) verified 27 , but the mocking clause
+appeared only in English translations and extracts 8 . NIIMH e-Carakasa ṃ hitā 17 ( Vimānasthāna 8.15–28) Vimānasthāna
+8.13 (Physician's Oath) Whether Caraka's Sanskrit oath actually contains the secondary quote forbidding "laughter or
+jokes with women" Quoted in a secondary history 61 , yet absent from the extracted verses 13-(6) and 13-(7) of doc730015
+49 , whose extraction was incomplete. Full Sanskrit inspection of Vimānasthāna 8.13 and Sūtrasthāna 8 women-etiquette
+verses Sūtrasthāna 8.18–29 ( Sadv ṛ tta ) Complete continuous Sanskrit text surrounding noccair haset and nānāv ṛ
+tamukho Key clauses verified 9 , but Caraka Samhita Online skipped verses 18–29 during extraction 9 . Complete Sanskrit
+text of Sūtrasthāna 8.18–29 Cikitsāsthāna 9.10, Bhūtonmāda (Ch. 9), and doc629261 Non-truncated scholarly English for
+9.10; clean Sanskrit and sub-verse numbers for Yakṣa / Piśāca Unmāda ; exact sthāna /chapter/vers e for doc629261 Caraka
+Samhita Online truncated the English of 9.10 3 ; student notes had OCR-garbled Sanskrit 45 ; doc629261 omitted chapter
+headers 46 . Critical Sanskrit + R.K. Sharma & Bhagwan Dash translation Indriyasthāna 5.11 and 5.20 Exact Sanskrit terms
+behind "fit of laughter" (5.11) and "sudden smiles" (5.20) Only English translation verified 34 . NIIMH e-Carakasa ṃ
+hitā Indriyasthāna 5
+
+--- PDF page 15 ---
+doc627517 v. 34, doc1083046, Madātyaya Cikitsā , and Siddhisthāna 9 Exact Sanskrit text; exact chapter/verse citations
+for doc627517, doc1083046, Madātyaya , and na haset during nasya Retrieved via partial English translation extracts 4 or
+composite secondary Panchakarma reviews 64 . Full-text Sanskrit search of Sūtra 7, Cikitsā ( Madātyaya , Vātavyādhi ),
+and Siddhi 9 Unsearched Sthānas ( Śārīra , Kalpa , remaining verses) Exhaustive negative confirmation across the full
+text (reported as 9,295 verses across eight sections in a secondary Indriyasthāna review 70 ) Targeted searches yielded
+no verified laughter hits in Śārīrasthāna or Kalpasthāna , but a full-corpus morphological concordance search of √has
+has not been run. Digital Corpus of Sanskrit (DCS) / full XML corpus search 21 Personal Closing Note For my private
+notes, the philological lesson is clear enough to guide future reading without overstating certainty. Bringing a modern
+English observational label such as "Laughed in conversation" to the Charaka Sa ṃ hitā risks imposing a contemporary
+interpersonal category onto a classical medical taxonomy organized around very different diagnostic axes. Across the
+primary passages verified so far, when the Charaka Sa ṃ hitā attends to laughter medically or hygienically, the decisive
+criterion is absence of appropriate cause or occasion (ahāsyahāsī, asthānahāsasmita) 2 , divided attention during eating
+(ajalpan ahasan tanmanā) 1 , or excessive somatic exertion ( vāta aggravation) 4 —never conversational laughter as an
+independent clinical sign. In the one context where verbal discourse is essential ( Vimānasthāna 8), laughter functions
+not as a clinical observation made about a patient, but as a deliberate rhetorical tactic of mockery in formal scholarly
+debate 8 . Until I inspect Cakrapā ṇ idatta's verbatim Āyurvedadīpikā and run a complete electronic Sanskrit concordance
+for √has across all eight sthānas , the unverified items in the ledger above remain open bookmarks—recorded strictly for
+personal textual scholarship, with no clinical or therapeutic advice intended. Works cited 1. Why Not Talk or Laugh
+While Eating? Charaka's Ajalpan Rule, https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-eat-without-ta
+lking-laughing-ajalpan-ahasan-vimanasthana-1-25 2. Anujyotiyam Indriyam Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Anujyotiyam_Indriyam_Ad
+
+--- PDF page 16 ---
+hyaya 3. Unmada Chikitsa - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Unmada_Chikitsa 4. Chapter 7 -
+Natural urges (vega) should not be suppressed,
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627517. html 5. The therapeutics of Hiccup and
+Dyspnea (hikka-shvasa-cikitsa), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108304 6.html 6.
+Rasa Vimana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Rasa_Vimana 7. Chapter 8 - The Discipline of
+the Senses (indriya-upakrama), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627518. html 8.
+Charak Samhita – Vimanasthana – Chapter 8 (Rogabhishagjitiya ),
+https://www.planetayurveda.com/library/charak-samhita-vimanasthana-chapter- 8-rogabhishagjitiya-vimanam/ 9.
+Indriyopakramaniya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Indriyopakramaniya_Adhyaya
+10. Rogabhishagjitiya Vimana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Rogabhishagjitiya_Vimana
+11. Laughter with Friends is the Best Medicine | Waradana,
+https://waradana.com/english/article/112749-laughter-with-friends-is-the-best-m edicine 12. Rick Morton: 'We need to
+guard against the idea that we're in a, https://www.theguardian.com/books/2021/mar/20/rick-morton-we-need-to-guar
+d-against-the-idea-that-were-in-a-competition-of-pain 13. One Photographer's War In Ukraine - Radio Free Europe,
+https://www.rferl.org/a/one-photographers-war-in-ukraine/30047948.html 14. Norris jokes: "Best lap of my life today" -
+GPblog, https://www.gpblog.com/en/news/norris-jokes-best-lap-of-my-life-today.html 15. Michelle Levy — Blog,
+http://www.michelleharwelltherapy.com/blog/tag/Michelle+Levy 16. Master Ek MTM Notes | PDF | Homeopathy | Cure - Scribd,
+https://www.scribd.com/document/1058606289/Master-Ek-Mtm-Notes 17. ISSN: 2320-5407 Int. J. Adv. Res. 12(01), 692-696,
+https://www.journalijar.com/uploads/2024/01/65c0907172735_IJAR-45687.pdf 18. 'Ayurvedagranthasamuccaya' (APTA Digital
+Library) - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12139492/ 19. Agnivesa: Carakasamhita - GRETIL,
+https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 20. GRETIL - Göttingen Register of
+Electronic Texts in Indian ... - Zenodo, https://zenodo.org/records/6466333 21. DCS - Digital Corpus of Sanskrit,
+https://www.sanskrit-linguistics.org/dcs/index.php?contents=collocations_xt&see
+
+--- PDF page 17 ---
+d_ids=37876 22. Dementia, delirium & neuropsychiatric conditions in Charaka indriya,
+https://www.researchgate.net/publication/344641165_Dementia_delirium_neurop
+sychiatric_conditions_in_Charaka_indriya_sthana 23. Efficacy of Nasya Karma and Sirodhara in the ... - STM Journals,
+https://stmjournals.celnet.in/rrjoasyn/2019/efficacy-of-nasya-karma-and-sirodhar
+a-in-the-management-of-ardita-facial-paralysis-a-case-study/pdf/ 24. Charaka Samhita Rules of Speech: Speak First, Speak
+Sweet, https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-rules-of-speec
+h-purvabhashi-hita-mita-madhura-sadvritta-sutrasthana-8 25. Függelék:Sanskrit-English/s - Wikiszótár,
+https://hu.wiktionary.org/wiki/F%C3%BCggel%C3%A9k:Sanskrit-English/s 26. Book Review Ratna Dutta Sharma: Theory of
+Argumentation - NBU-IR, https://ir.nbu.ac.in/bitstreams/67690368-5e39-4510-83e3-0fd1f99bb04a/downloa d 27. Digital
+Corpus of Sanskrit (DCS), http://www.sanskrit-linguistics.org/dcs/index.php?contents=fundstellen&IDVerbalf
+orm=491&verb-type=infinite 28. Hamsa, Ha ṃ s, Ha ṃ sa, Ha ṃ sā, Hamsā, Hamsha, Hans: 71 definitions,
+https://www.wisdomlib.org/definition/hamsa 29. Chapter 27c - The group of meats (Mamsa),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627540 .html 30. Rasa - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Rasa 31. DHAIRYA (MENTAL FORTITUDE) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Dhairya 32. Copyright By Amy Louise Hyne-Sutherland 2015,
+https://repositories.lib.utexas.edu/bitstreams/3936c837-78b0-480e-90cf-c52051 930581/download 33. Caraka Sa ṃ hitā
+3.8.21 — rogabhiṣagjitīyavimāna, https://www.caraka.net/v/3/8/21 34. Chapter 5 - Prognosis from premonitory symptoms
+(purvarupa), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108301 5.html 35. RESEARCH ARTICLES
+YEAR 2021-22, https://csmssayurved.com/csmss/pdfuploads/Naac_21-22/333A1.pdf 36. (PDF) Prognostic Importance Of Charak
+Samhita - ResearchGate, https://www.researchgate.net/publication/373143432_Prognostic_Importance_Of _Charak_Samhita 37.
+Body and Cosmos (Studies in Early Indian Medical and Astral,
+https://dokumen.pub/body-and-cosmos-studies-in-early-indian-medical-and-ast ral-sciences-in-honor-of-kenneth-g-zysk.html
+38. Unmāda (insanity) according to Caraka, https://www.wisdomlib.org/hinduism/essay/atharvaveda-and-charaka-samhita/d/
+doc1210468.html 39. The Ayurvedic Rules of Eating: How, When and How Much,
+
+--- PDF page 18 ---
+https://vedicpanchakarma.com/ayurvedic-rules-of-eating/ 40. Section On Specific Medical Principles (vimana Sthana) ·
+Charak, https://www.siva.sh/caraka-samhita/vimana-sthana/1/24 41. Chapter 1 - The Measure of Tastes (rasa-vimana),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc73000 8.html 42. Caraka Sa ṃ hitā 5.11.20-21 — a ṇ
+ujyotīyamindriya, https://www.caraka.net/v/5/11/20-21 43. 11. अणुज्योतीयिमिन्द्रयम् - Charaka Samhita | Ayana Ayurveda |
+Dr, https://www.ayanaayurveda.com/learn/classical-texts/charaka-samhita/indriyasth anam/anujyotiyamindriyam/?script=iast
+44. Chapter 11 - Prognosis from the Diminished Vital-heat,
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108302 1.html 45. Ch. Chi. 9 Unmada Cikitsa UG |
+PDF - Scribd, https://www.scribd.com/document/1051066502/Ch-Chi-9-Unmada-Cikitsa-UG 46. Chapter 7 - The Pathology of
+Insanity (unmada-nidana), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc629261. html 47.
+Hallucinations in the classical Indian system of Ayurveda - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC4279288/
+48. Dashavidha Parikshya Bhava (tenfold of investigation) according to,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6891990/ 49. Chapter 8 - The Treatment of Disease (roga-bhishaj-jiti-vimana),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc730015 .html 50. The Indian art of debate according
+to the Carakasa ṃ hitā, https://www.wisdomlib.org/hinduism/essay/philosophy-of-charaka-samhita/d/doc 369698.html 51.
+Details…… - Indian Council of Philosophical Research,
+https://icpr.ac.in/wp-content/uploads/2024/01/seminar-vadvidhi-website-notice-1 .docx 52. 30 · Rogabhishagjitiya Vimana
+(methods Of Conquering Debate, https://www.siva.sh/caraka-samhita/vimana-sthana/8/26-30 53. আন্বী  কী শ  র বৎপি  হল-
+অন্বীা+ ঠঞ+ ভীপ। এই, https://www.jkcprl.ac.in/download/11567244081.pdf 54. NEED FOR AN INTEGRATED SYSTEM OF MEDICINE,
+https://pdfs.semanticscholar.org/ed2a/7a9083161f70892160ca2a35ce18ca59642c. pdf 55. A critical scoping review of
+Trividha Jnanopaya in relation to Modern, https://jahm.co.in/index.php/jahm/article/download/2228/1092/7354 56. VADA
+MARGA AND SAMBHASHA VIDHI: CLASSICAL DEBATE,
+https://ajas.co.in/article/vada-marga-and-sambhasha-vidhi-classical-debate-met hods-and-scientific-discourse 57.
+Qualities of a Good Debater in the Ancient Indian Argumentation,
+
+--- PDF page 19 ---
+https://japan-debate-association.org/wp-content/uploads/2021/11/6thTCA2020_P roceedingspp.154-161_Sudo.pdf 58. Chapter 9
+- The therapeutics of Insanity (unmada-cikitsa),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108303 8.html 59. TextandTranslation - Brill,
+https://brill.com/display/book/9789004523302/BP000002.pdf 60. Janapadodhvansa (Concept of epidemic or pandemics),
+https://www.carakasamhitaonline.com/index.php?title=Janapadodhvansa 61. Chapter 10 - Woman in Caraka's Times,
+https://www.wisdomlib.org/hinduism/book/history-of-indian-medicine-and-ayurv eda/d/doc627478.html 62. Caraka Shapath :
+r/hinduism - Reddit, https://www.reddit.com/r/hinduism/comments/uk4s86/caraka_shapath/ 63. Madatyaya Chikitsa - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Madatyaya_Chikitsa 64. How To Do Ayurvedic Nasya At Home? Types,
+Precautions, https://www.easyayurveda.com/how-to-do-ayurvedic-nasya-treatment-at-home -nasal-drops-for-long-life/ 65.
+CONCEPT OF NASYA ACCORDING TO AYURVEDIC AND, https://www.wjpmr.com/download/article/38082018/1535706575.pdf 66.
+Panchakarma: Cleaning and Rejuvenation Therapy for Curing the,
+https://www.phytojournal.com/archives/2012/vol1issue2/PartA/2.2.pdf 67. Snehana & Swedana in Panchakarma Therapy | PDF -
+Scribd, https://www.scribd.com/document/797829077/Panchakarma-Technician-Book-En glish 68. Verses 6 - 10 · Kalpana
+Siddhi (standard Administration Of ... - siva.sh, https://www.siva.sh/caraka-samhita/siddhi-sthana/1/6-10 69. Conceptual
+Study Of Nasya Karma And Its Various Applications,
+https://iamj.in/public/article/5c5a5e67-2b31-4edd-ae3e-3b1f1e6ca6ec/pdf?downl oad=1 70. gomaya choorneeyam of charaka
+indriya sthana- an explorative study, https://www.researchgate.net/publication/341881047_GOMAYA_CHOORNEEYAM
+_OF_CHARAKA_INDRIYA_STHANA-_AN_EXPLORATIVE_STUDY 71. The Ancient World Online: SARIT: Search and Retrieval of Indic
+Texts, http://ancientworldonline.blogspot.com/2012/12/sarit-search-and-retrieval-of-ind ic.html

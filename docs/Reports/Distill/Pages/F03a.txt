@@ -1,0 +1,199 @@
+F03a Dietary Recall vs. Low-Effort Diaries.pdf
+
+--- PDF page 1 ---
+Comparing Food Diaries and Dietary Recall Tools for Optional, Low-Effort Recording Food diaries (prospective food
+records) and structured 24-hour dietary recall tools such as ASA24 trade off opposite sources of recording burden. Food
+diaries capture intake as eaten in real time, preserving dish-level detail and immediate context, but require sustained
+attention and can induce behavioral reactivity 1 . Structured recall tools shift reporting into retrospective
+passes—typically an unstructured meal list followed by probes for gaps, preparation, additions, and amounts—yet reported
+mean or median adult completion times for ASA24 still span 19–54 minutes across published studies, with ambiguous events
+frequently compressed into standardized defaults 1 . Looking beyond ASA24 to USDA AMPM, Intake24, myfood24, GloboDiet,
+Oxford WebQ, and the Diet Quality Questionnaire (DQQ) highlights a consistent architectural divide: tools vary sharply
+in whether repeated servings, unfinished portions, additions, and mixed dishes remain independently editable records or
+get flattened into meal-wide, day-wide, or default assumptions . Throughout this comparison, documented practice refers
+strictly to tool features, protocols, and findings reported in the linked primary documentation and peer-reviewed
+literature. Inference refers to design implications extrapolated for Guna —a private Android diary built for days when
+even a few taps feel difficult—and is confined to the final section. Gamification, medical advice, sensor acquisition,
+and analysis methods are excluded. Comparative Matrix of Documented Tools Tool & Direct Source Timing & Pass Structur e
+Meal vs. Dish Granular ity Repeate d Servings Mixed Dishes & Addition s Unfinish ed Portions & Shared Dishes Primary
+Flattenin g Tendenc y Estimate d Food Record / Diary ( NCI Primer ; PMC8338 737 ) Real-time "as eaten," typically 3–4
+days (up to 7); quality declines as days Free entry of foods, beverage s, and ingredien t quantities as Requires
+re-entry unless user manually duplicate s or annotate s repeats User manually lists ingredien ts and quantities for
+mixed dishes 8 No standardi zed prompt by default; depends on user diligence Fatigue leads to omitted minor items,
+additions, or late-day details 3
+
+--- PDF page 2 ---
+accumula te 3 consume d 8 and instructio ns ASA24 ( NCI Methodol ogy ; Quick Start ) Up to 9 steps: recall runs Quick
+List → Gap Review → Detail Pass → Forgotten Foods → Final Review → Usual Intake; food record reverses Detail Pass and
+Gap Review and allows edits up to 1 day after completi ng 1 Meal-bas ed Quick List feeding item-leve l Detail Pass
+(form, preparati on, amount, additions ) 1 Favorites star icon since 2016; no dedicate d second-h elpings workflow
+documen ted on methodol ogy page 1 Custom recipes saved/edi ted since ASA24-2 018; additions probed per item (e.g.,
+cream in coffee, lemon in tea) 1 No dedicate d leftover prompt documen ted on methodol ogy page—on ly overall "amount
+consume d" 1 ; optional module asks if eaten alone or with others 11 Unconsu med portions and extra helpings collapse
+into one net "amount consume d"; day ends with one whole-da y "usual intake" question 1 USDA AMPM ( ARS Features ;
+Steinfeldt 2013 ) Interview er-admini stered 5-step recall: Quick List → Forgotten Unstruct ured initial list placed
+with time/occ asion later; Items can be added anytime during the interview; no self-serv Additions gathered inside
+Detail Cycle after primary food with Not explicitly detailed in cited AMPM feature summari Relies on trained interview
+er routing to separate accompa niments
+
+--- PDF page 3 ---
+Foods → Time & Occasion → Detail Cycle → Final Probe 12 item-leve l Detail Cycle; editable anytime 12 e repeat shortcut
+documen ted in cited summari es 12 own descripti on and quantity 13 es from main dishes 12 Intake24 ( Prompt Types ;
+Schemes & Exports ) Configur able 1-pass (inline portions) or 2-pass default (foods first, portions second); meal gap &
+duration prompts 1 5 Explicit mealId, time, duration, separate Drinks, foodInde x, parentId, and missing-f ood records
+15 Same As Before prompt reuses prior portion estimates ; multiple counter/sl ider on As-Serve d & Drink Scale prompts 1
+6 Recipe Builder , Associat ed Foods , Addon Foods (food, meal, or survey level), and Split Food prompt 16 Explicit
+leftovers toggle on As-Serve d, Cereal, and Drink Scale; exports servingW eight, leftovers Weight, portionW eight 15
+Survey-le vel addon prompts can over-gen eralize if unfiltered ; composit e dishes flatten unless Split/Reci pe Builder
+triggers 16 myfood2 4 ( myfood2 4-Germa ny ; Nutrients 2020 ) Self- or interview er-admini stered recall or food record;
+optional Quick List brainstor ming 17 Item-leve l search with pop-up prompts for commonl y forgotten accompa niments and
+unrealisti c portions 17 Recently used items list speeds re-entry 17 Built-in Recipe Builder ; composit e dishes broken
+into constitue nt ingredien ts 17 Not documen ted in cited myfood2 4 excerpts Unlisted foods require workarou nds or
+closest- match substituti on 21 GloboDi Interview Facet Supports Classifies Shared-pl Forced
+
+--- PDF page 4 ---
+et ( PMC547 7249 ; SciELO Recipe Classes ) er-admini stered open Quick List by occasion, time, and place, followed by
+facets & quantific ation 22 descripto rs (preparati on, cooking method, physical state, fat content); fractions/
+multiples supporte d 22 selecting a fraction or multiple of photo, househol d, or standard portions 2 2 mixed recipes as
+open, closed, or strictly commer cial ; allows explicit Unknown for fats, sauces, sweetene rs 22 ate and shared-b owl
+quantific ation explicitly flagged as requiring dedicate d adaptatio ns in African settings 22 recipe classifica tion
+breaks down when ingredien ts of eaten-ou t mixed dishes are unknown 8 Oxford WebQ ( UK Biobank Docs ; PMC8437 868 )
+Self-admi nistered web question naire covering the previous 24 hours; no meal-by- meal pass 24 Food-gro up checklist
+multiplied by standard portion sizes; warns users not to double-r ecord items 25 Captures daily counts/se rvings rather
+than distinct eating occasion s Assigns default percenta ge splits to unspecifi ed choices (e.g., 50/50 black/gre en
+grapes; half full-fat/ha lf low-fat yogurt) 24 No occasion -level leftover or shared-di sh fields documen ted Day-wid e
+flattenin g : "most frequent" milk type and cooking fat applied globally across multiple foods 24 Diet Quality Question
+naire (DQQ) ( Nutrient s 2025 ; Adaptatio Ultra-brie f binary recall covering the previous day 27 29 food groups probed
+via country-s pecific sentinel foods None (yes/no presence only) Not itemized; focuses on sentinel foods rather than
+full None Total flattenin g : omits meals, quantities , additions, repeats,
+
+--- PDF page 5 ---
+n Methods ) (aiming to capture 95% of consume rs per group) 27 recipes 28 and leftovers 2 7 Mixed Plates, Shared Dishes,
+Unfinished Portions, and Beyond In documented practice , multi-ingredient and mixed dishes are handled either as a
+single parent item with attached prompts (ASA24 advises reporting a turkey sandwich or green salad and answering
+follow-up prompts for constituents, or adding lemon under tea rather than separately 10 ) or decomposed explicitly via a
+recipe builder or split-food prompt (ASA24-2018+, Intake24, myfood24) 1 . GloboDiet differentiates open, closed, and
+strictly commercial recipes and permits an explicit Unknown entry for hidden fats, sauces, and sweeteners 22 . In
+estimated food diaries, breaking apart mixed dishes eaten outside the home remains the user's manual responsibility 9 .
+Shared dishes expose a core blind spot in Western self-administered recall design. ASA24 offers an optional meal-level
+setting asking whether a meal was eaten alone or with others, rather than a dish-level sharing structure 11 . A
+peer-reviewed synthesis of shared-plate eating ( PMC6520825 ) identifies two main forms: multiple people eating from one
+central dish, and post-serve (interplate) sharing, where two or more people eat from the same plate after serving from a
+central pot 30 . Household allocation rules often mean different people eat different shares of both volume and specific
+components (such as protein) rather than equal fractions 30 . Consistently, GloboDiet's African evaluation flags
+shared-plate and shared-bowl quantification as an unresolved gap needing specific adaptations 22 . Unfinished portions
+follow a similar divide. ASA24's public respondent methodology page does not document a dedicated leftover or
+second-helpings workflow—only overall "amount consumed" during the Detail Pass 1 . By contrast, Intake24 explicitly
+separates served amount from unconsumed food via a leftovers toggle on its As-Served, Cereal, and Drink Scale prompts,
+exporting servingWeight, leftoversWeight, and net portionWeight 15 . That separation matters when the reporter did not
+finish a meal—or in proxy reporting, where a parent may not know what was left unconsumed away from home 31 . Looking
+beyond these three examples reveals four additional sources of distortion in documented practice. Easily forgotten
+micro-items (water, condiments, and nibbles while driving, shopping, cooking, or cleaning up) require targeted probing;
+AMPM's Final Probe uses situational cues and reports that roughly 1% of all reported foods first surface there 13 ,
+while Intake24 uses separateDrinks and configurable meal-gap prompts 16 . Unlisted or branded foods push ASA24 users
+toward a "closest match" 10 , whereas Intake24 preserves them in dedicated
+
+--- PDF page 6 ---
+missing-food records (missingName, missingDescription, missingPortionSize, missingLeftovers) 15 . Checklist tools like
+Oxford WebQ risk double-counting composite foods (explicitly warning users not to log one Jaffa cake as both a
+chocolate-covered biscuit and a slice of cake) 25 . Finally, both ASA24 (via its sleep module) and Intake24 (via its
+Sleep Schedule Prompt) recognize that eating days map to wake and sleep boundaries rather than strictly
+midnight-to-midnight 1 . What Can Be Remembered Independently vs. What Gets Flattened Dimension Preserved Independently
+(Documented Practice) Flattened Into Meal-Wide, Day-Wide, or Default Answer Meal timing & duration Separate time,
+duration, place, and occasion fields (Intake24, AMPM, GloboDiet) 12 Single meal bucket (e.g., "Lunch") without start/end
+span or grazing intervals Drinks & accompaniments separateDrinks, item-level additions (sugar, cream, dressing, lemon),
+and food-level addons (ASA24, AMPM, Intake24) 1 Milk type applied globally across hot drinks, porridge, sauces, and
+pancakes based on "most frequent yesterday" (Oxford WebQ) 24 Cooking fats & diet modifiers Per-dish cooking method and
+fat content facets (GloboDiet), or custom recipe ingredients 1 Global day-level cooking fat and gluten-free status
+applied across eligible items (Oxford WebQ) 24 Repeated servings Counter/slider multiples (multiple), fractions, and
+Same As Before portion reuse (Intake24, GloboDiet) 16 Merged into one larger estimated total, losing whether intake was
+one large portion or repeat helpings Unfinished portions Separate served vs. leftover fields (servingWeight,
+leftoversWeight, missingLeftovers in Collapsed into one net "amount consumed" field (ASA24 methodology) 1
+
+--- PDF page 7 ---
+Intake24) 15 Mixed dishes Parent–child linkage via parentId (Intake24) or custom/open recipes (ASA24-2018+, myfood24,
+GloboDiet) 1 Closed/commercial recipe assumption or fixed split defaults (Oxford WebQ 50/50 grapes or yogurt) 24 Social
+& sharing context Optional "eaten alone or with others" flag (ASA24) 11 Meal-wide binary obscures who shared which dish,
+post-serve sharing, or unequal allocation 30 Day-level atypicality "More than usual, usual, or less than usual"
+end-of-day question (ASA24) 1 Meal-by-meal irregularity flattened into one whole-day label Documented Limitations
+Structured recall imposes substantial time and attention costs. Published ASA24 evaluations report mean completion times
+of 19 minutes (SD 7) in a small sample of 24 adults 6 and 26 minutes average 31 , median times of 29.5 minutes (IQR
+17.0) on a first recall and 23.0 minutes (IQR 14.0) on a second 4 , and medians of 40, 46, and 54 minutes among men aged
+under 60, 60–69, and 70+ respectively 5 . In single-session mode, ASA24 recalls time out after breaks longer than 30
+minutes 11 , and incomplete recalls ("breakoffs") are typically excluded from datasets due to missing data 32 .
+Prospective food records avoid multi-pass retrospective questioning but introduce reactivity —changing usual eating for
+ease of recording or social desirability—along with declining data quality after 3–4 days and a requirement for
+literate, motivated users 2 . Beyond one day, recall memory declines rapidly 34 , and even within 24 hours, small
+additions and incidental items are frequently missed without explicit probes 13 . Finally, the reviewed sources show
+genuine evidence gaps: no standard self-administered tool reliably quantifies individual intake from shared pots or
+post-serve shared plates 22 , and ASA24's public respondent methodology page does not document dedicated prompts for
+second helpings or leftovers 1 . Implications for Optional Recording in Guna The design implications below are inference
+, synthesized from the documented trade-offs above for a private, low-friction Android diary used on days when even a
+few taps feel difficult. They are not clinical guidance or validated protocol claims. Defaulting to the smallest valid
+entry prevents the all-or-nothing drop-off seen in multi-pass recalls. Where Intake24 permits a 1-pass or 2-pass flow 15
+, Guna can treat a bare meal stub or single dish tap as complete on its own, keeping ingredient, addition, and portion
+fields strictly
+
+--- PDF page 8 ---
+optional and deferrable. Similarly, borrowing GloboDiet's explicit Unknown state 22 and Intake24's missing-food record
+concept 15 lets a user mark an item, sauce, or portion as "unsure" rather than forcing a closest-match guess 10 . For
+mixed plates, shared dishes, and unfinished portions, separating events conceptually matters more than demanding
+quantities. Optional one-tap tags such as shared , seconds , or unfinished preserve what actually happened without
+requiring gram estimates or mental subtraction of leftovers 15 . Keeping dish-level attributes independent from meal- or
+day-level context notes avoids Oxford WebQ-style global flattening 24 , ensuring a single atypical dish or communal item
+does not overwrite the rest of the meal 1 . Finally, low-tap reuse—modeled loosely on Intake24's Same As Before and
+multiple counter 16 , ASA24's favorites 1 , and myfood24's recents 17 —lets users mark repeated servings with a quick +1
+or again instead of repeating search flows. Saving every partial entry immediately, anchoring flexible "days" to sleep
+or user intent rather than strict midnight cutoffs 1 , and omitting forced gap reviews, timeout resets, or submission
+checklists directly counter the breakoff and fatigue failure modes documented in research-grade tools 3 . Works cited 1.
+ASA24® Respondent Website Methodology | EGRP/DCCPS/NCI/NIH,
+https://epi.grants.cancer.gov/asa24/respondent/methodology.html 2. The National Cancer Institute's Dietary Assessment
+Primer - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4663113/ 3. Overview of Dietary Assessment Methods for Measuring
+Intakes of, https://pmc.ncbi.nlm.nih.gov/articles/PMC8338737/ 4. Automated Self-Administered 24-H Dietary Assessment
+Tool ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8194205/ 5. Performance and feasibility of recalls completed
+using the ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7606702/ 6. Development of a UK Online 24-h Dietary
+Assessment Tool: myfood24, https://www.mdpi.com/2072-6643/7/6/4016 7. Dietary Assessment Methods Comparison | PDF |
+Pregnancy, https://www.scribd.com/document/877567109/Diteary-Methods-52 8. Nutritional Assessment of Food consumption of
+an individual, https://nutritionalassessment.org/individual/index.html 9. NUTRITIONAL ASSESSMENT - AIOU,
+https://online.aiou.edu.pk/LIVE_SITE/SoftBooks/EDHN6017.pdf 10. ASA24: Quick Start Guide for Participants,
+https://epi.grants.cancer.gov/asa24/resources/asa24_quickstart.pdf 11. Instructions for the ASA24 Researcher Website,
+https://asa24.nci.nih.gov/researcher/assets-r/ASA24_Researcher_Instructions2018 _withlinks.pdf 12. AMPM - Features -
+USDA ARS, https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-n
+
+--- PDF page 9 ---
+utrition-research-center/food-surveys-research-group/docs/ampm-features/ 13. (PDF) Food Reporting Patterns in the USDA
+Automated Multiple, https://www.researchgate.net/publication/271561348_Food_Reporting_Patterns_i
+n_the_USDA_Automated_Multiple-Pass_Method 14. AMPM - Dietary assessment tools - Nutritools,
+https://www.nutritools.org/tools/185 15. Survey schemes - Intake24, https://docs.intake24.org/admin/surveys/schemes 16.
+https://docs.intake24.org/admin/surveys/prompt-types 17. Adaptation and Evaluation of Myfood24-Germany: A Web-Based,
+https://www.researchgate.net/publication/338405763_Adaptation_and_Evaluation
+_of_Myfood24-Germany_A_Web-Based_Self-Administered_24-h_Dietary_Recall_ for_the_German_Adult_Population 18. Adaptation
+and Evaluation of Myfood24-Germany: A Web-Based, https://www.mdpi.com/2072-6643/12/1/160 19. Flow chart of the myfood24
+electronic food composition database, https://www.researchgate.net/figure/Flow-chart-of-the-myfood24-electronic-fo
+od-composition-database-development-process_fig2_305925764 20. Validity of an online 24-h recall tool (myfood24) for
+dietary ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6083628/ 21. Validity and reproducibility of a web-based
+dietary assessment tool, https://www.cambridge.org/core/journals/journal-of-nutritional-science/article/val
+idity-and-reproducibility-of-a-webbased-dietary-assessment-tool-a-crosssectio
+nal-study-in-an-adult-danish-population/0ECCD31EC8D8F53B62FBE64F45A1E90 6 22. Evaluation of the international
+standardized 24-h dietary recall, https://pmc.ncbi.nlm.nih.gov/articles/PMC5477249/ 23. Brazilian version of the
+GloboDiet program for dietary intake, https://www.scielo.br/j/rbepid/a/DDF5kZKPwsbzBP3ZDDdTh8F/?lang=en 24. Description
+of the updated nutrition calculation of the Oxford WebQ, https://pmc.ncbi.nlm.nih.gov/articles/PMC8437868/ 25. 24-hour
+dietary recall questionnaire - UK Biobank, https://biobank.ndph.ox.ac.uk/ukb/ukb/docs/DietWebQ.pdf 26. Description of
+the updated nutrition calculation of the Oxford WebQ,
+https://www.researchgate.net/publication/351369878_Description_of_the_update
+d_nutrition_calculation_of_the_Oxford_WebQ_questionnaire_and_comparison_wi
+th_the_previous_version_among_207144_participants_in_UK_Biobank 27. Validating Sentinel Foods in the Diet Quality
+Questionnaire - MDPI, https://www.mdpi.com/2072-6643/17/18/2980 28. Diet Quality Questionnaire Adaptation Guide | PDF |
+Foods - Scribd, https://www.scribd.com/document/981096614/DQQ-Adaptation-Methods 29. Relative validity of an intelligent
+ordering system to estimate dietary, https://pmc.ncbi.nlm.nih.gov/articles/PMC11225410/ 30. Dietary Assessment of Shared
+Plate Eating: A Missing Link - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6520825/ 31. A comparison of the remote
+food photography method and the,
+
+--- PDF page 10 ---
+https://repository.lsu.edu/cgi/viewcontent.cgi?article=1230&context=clinical_resea rch_pubs 32. (PDF) Automated
+Self-Administered 24-H Dietary Assessment Tool,
+https://www.researchgate.net/publication/352329039_Automated_Self-Administe
+red_24-H_Dietary_Assessment_Tool_ASA24_recalls_for_parent_proxy-reporting_
+of_children's_intake_4_years_of_age_a_feasibility_study 33. Recommendations on Potential Approaches to Dietary
+Assessment, https://epi.grants.cancer.gov/dietary-assessment-primer/approach/table.html 34. Keynote Paper: Individual
+food intake survey methods, https://www.fao.org/4/y4249e/y4249e0a.htm

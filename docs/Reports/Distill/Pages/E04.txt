@@ -1,0 +1,368 @@
+E04 Personal Records Of Place Change.pdf
+
+--- PDF page 1 ---
+Place and Routine Changes in Everyday Recording: A Concise Comparison for Guna Across travel journals, seasonal diaries,
+official time-use studies, and adjacent everyday records, ordinary accounts of being away , moving between places , and
+living through gradual environmental change are consistently selective, gapped, and shaped by burden and audience 1 .
+Travel writing privileges departure and novelty 6 ; seasonal logs trace slow shifts at one site but miss endings and
+mobile intervals 5 ; and national surveys achieve breadth through rigid thresholds and heavy interviews that often miss
+brief, unwell, or atypical days, or reclassify nearby stays 9 . Even without geographic coordinates, coarse semantic
+location labels and free-text details can still carry identification or sensitivity risks when paired or combined with
+outside knowledge 13 . For Guna —a private Android diary intended for days when even a few taps feel difficult—this
+record suggests favoring minimal, strictly optional, non-cumulative cues over complete timelines. Throughout this
+report, Documented Practice (archival, literary, ethnographic, and statistical sources) is kept strictly separate from
+Inference for Guna (untested design implications). Classical land classifications are reserved for separate study and
+omitted here. Consistent with Guna's scope, this comparison excludes gamification, medical advice, sensor acquisition,
+and analysis methods. 1. Recording Traditions Beyond the Core Three Looking beyond flagship travelogues, natural-history
+diaries, and national time-use surveys reveals four adjacent traditions—household travel surveys, ephemera and
+daybooks/ledgers, solicited everyday diaries and community archives, and migration ethnography—that surface memory
+traces, room-scale atmospheres, and overlapping senses of "home" that the core three routinely overlook 12 . Tradition
+Primary Unit & Cadence (Documented) How Place & Routine Changes Appear (Documented) Direct Source Links Travel journals,
+home tours & pilgrimage Narrative entries across journeys; sometimes sporadic, edited, or curated retrospectively 1 Long
+journeys, domestic "home tours" (including short ferry trips and inns/"being stopped"), Lejeune PDF ; Acadiensis ; KCL
+Home Tours ; Kent Pilgrimage ; Bengali Travelogues ; First
+
+--- PDF page 2 ---
+pilgrimage/ desh bhraman , and highlights shaped by genre and audience 6 Monday Seasonal & phenological diaries Periodic
+first-seen dates or daily weather/crop notes over years to centuries 3 Shifting spring cues, dry spells, fruiting
+sequences, and mostly volunteer networks; contrasted with Indigenous place-based season-telling 5 Marsham 1736–1947 ;
+Thoreau Fruiting ; Kakuson Diaries ; DWD Network ; Selborne 1771 blog archive ; IWKP Paper Official time-use studies
+1-day or 2-day 24-hour slot diaries (10, 15, or 30 min) or next-day recall 27 Activity paired with separate coarse codes
+for location/mode, company, and purpose; year-round seasonal spread (where used, e.g., HETUS, India TUS) occurs across
+aggregate samples, not per person 30 UN ICATUS 2016 ; HETUS 2018 ; BLS ATUS ; Japan STULA 2021 / 2026 ; India TUS 2024 ;
+MTUS Household travel surveys Designated travel-day trip log (e.g., 3:00 AM–2:59 AM in India NHTS 2025–26) 12
+Origin–destination trips, primary mode, and duration; excludes <1 km from "travel" and does not treat >24 h stays under
+50 km as overnight trips in NHTS 11 India NHTS 2025–26 (PIB) ; Bricka & Bhat 2006 ; Underreporting Meta-Analysis ;
+Multi-Day JTLU Ephemera, daybooks & Incidental day-of artifacts or Receipts, tickets, postcards, and Osbaldestin /
+Rickards ; White's
+
+--- PDF page 3 ---
+ledgers sequential entry lines grouped later by account 16 calendars preserve background context; scholars link Gilbert
+White's nature journals to his 50+ years of financial bookkeeping 16 Accounting ; OLH Postcards ; Day Book guide
+Solicited everyday diaries & digital archives Fixed-space booklets, wartime day surveys, 3-day to 3-week prompted
+diaries, or community archive prototypes 2 Specialized 1930s formats (Letts alone published 400+ types), building-user
+notes on daylight, quiet, and open doors, and place-linked storytelling pace 2 JBS 20th-c. Diaries ; Diary of a Building
+; Living Archive (IJDesign) Migration & neighbourhood ethnography Retrospective interviews, autoethnographic fragments,
+chats, and festival reflections 38 Internal relocations framed as "repetition and rupture"; climate-mismatche d clothes,
+shifting languages, faded interior memories, and neighbourhood remaking 19 Bahadur 2026 / PDF ; Pun 2018 ; Leaving &
+Living Preview ; Neighbourhood Diaries Two practical patterns cut across these traditions. First, container format
+shapes brevity: twentieth-century diarists weighed page space closely ( Mrs. Miniver judged a fortnight per double page
+too tight and a week "just right"), while participants in Diary of a Building naturally mixed bulleted lists with bare
+single phrases 2 . Second, ephemera scholar Maurice Rickards classifies minor everyday paper traces as transient
+(tickets), semi-durable (calendars), or keep-it-forever (souvenirs), illustrating how low-effort artifacts carry context
+even without polished prose 16 . Note that the Day Book vs. Ledger distinction above is cited from a contemporary
+accounting software guide, and Neighbourhood Diaries is a public-humanities essay rather than peer-reviewed research 36
+. 2. Comparing Three Ordinary Experiences (Documented Practice)
+
+--- PDF page 4 ---
+No single recording tradition documents all three ordinary experiences evenly. Literary travel writing highlights
+departure, phenological logs privilege stillness in a single site, and official surveys convert lived routine into clock
+slots and distance cutoffs 6 . Ordinary Experience Travel, Home-Tour & Migration Accounts Seasonal & Built-Environ ment
+Diaries Time-Use & Household Travel Surveys Commonly Underreprese nted Being away Centers departure, unfamiliar norms,
+inns/"being stopped," pilgrimage liminality , and homecoming; migration work blurs home vs. elsewhere 7 Fixed-site
+protocols tie observation to one area (e.g., DWD 1.5–2 km typical radius, max 5 km, ±50 m elevation); Kakuson's log
+shows major multi-month/y ear gaps (causes unstated in available text) 3 Coarse tags (HETUS 12 weekend home/holiday;
+MTUS ELOC=2 another's home; MTUS "all-day home" threshold ≥1,000 min / >1,000 min with no travel); NHTS does not
+classify >24 h stays under 50 km as overnight trips 12 Nearby overnight visits, displaced routine days (though rare
+diaries survive 46 ), and "absent, ill, or hospitalized" noncontacts 9 Moving between places Mixes transit friction with
+pauses; travelogues compress dull transfers, while slower pace (foot/skis vs. snowmobile) is reported to foster
+storytelling 7 Rarely recorded unless weather affects travel or notes span sites (Thoreau pooled species across
+different locations rather than one route) 5 Mode tags plus destination-ba sed purpose codes (e.g., HETUS 910 work
+commute); chained errands obscure turning points; ATUS excludes strolls/dog-wal king; NHTS Short (<5 min), non-motorized
+, discretionary, or aimless walks; waiting; gradual emotional shift across relocations 11
+
+--- PDF page 5 ---
+excludes <1 km 12 Living through gradual environmenta l change Abrupt mismatches stand out on arrival (clothes unsuited
+to climate, ambient noise) more than slow year-on-year drift 39 Core strength: multi-decade first-seen shifts, dry
+spells, fruiting order, and room-scale sky, daylight, and street quiet on ordinary days 5 Limited at the individual
+level (1–2 diary days; Japan STULA concentrates fieldwork in a 9-day autumn window); seasonal spread occurs only across
+aggregate samples (HETUS, India TUS 2024) 30 Endings and durations (Thoreau gave exact dates for all firsts vs. 3 of 29
+lasts), baseline drift, and embodied weather experience 5 Being away is distorted from opposite sides by literary
+prestige and statistical cutoffs. Eighteenth-century British home tours show that crossing into the next county or
+staying at an inn prompted serious writing, yet travel-writing scholarship often excluded them for lacking "otherness" 7
+. By contrast, India's 2025–26 National Household Travel Survey (NHTS; July 2025–June 2026) excludes trips under 1 km
+from "travel" and does not classify stays over 24 hours under 50 km as overnight trips 12 . A rare official
+acknowledgment that routine itself breaks comes from India's 1998–99 six-state pilot time-use survey (18,951
+households), which classified days as normal (6.44 days/week), weekly variant (0.51), or abnormal (0.05) 53 . Moving
+between places turns on pace , purpose , and forgetting . In a small qualitative study of the Sami Living Archive (
+International Journal of Design , 2023; four of five participants worked with archives), one interviewee observed that
+fast snowmobile travel "has a tendency to kill the storytelling," whereas moving by foot or skis leaves time to think
+and narrate 17 . Survey rules compress movement differently: HETUS assigns each trip leg's purpose to the turning point
+of the next stop—leaving multi-errand chains ambiguous without extra notes—while the U.S. American Time Use Survey
+(ATUS) excludes "taking a stroll" and "walking the dog" from travel altogether 47 . Over longer horizons, internal
+migration research in India describes how domestic detail fades: a migrant worker interviewed in Bahadur (2026) said
+past homes felt "blurred now, like the ink on a cheap receipt," echoing the author's loss of interior layouts even when
+city names and gate colours remained 39 . Living through gradual environmental change highlights how unevenly humans
+register beginnings versus endings. Comparing Henry David Thoreau's fruiting journals with herbarium specimens,
+researchers found that Thoreau logged exact calendar dates for all first dates (67
+
+--- PDF page 6 ---
+species in the comparison), 29 of 31 peak dates , and only 3 of 29 last dates , relying on approximate phrases like
+"middle July" or "end of August" for endings 5 . Slow change also appears indoors and relationally: Diary of a Building
+participants noted access to blue sky, quieter afternoon light off Grafton Street, and corridor darkness whenever
+colleagues shut office doors 18 . Stepping outside European date frames, an Australian eco-philosophical paper notes
+that the Gregorian calendar finished globalizing only in the early 1900s, contrasting it with Indigenous Weather
+Knowledge calendars anchored in local plants, animals, rain, and wind 26 . 3. Privacy Without Precise Location
+Documented Practice: Coarse Semantic Taxonomies Large time-use archives routinely omit street addresses and coordinates,
+pairing activities with broad semantic categories instead 31 . Full code lists were only partially accessible in the
+reviewed official documentation; Table 3 lists verified excerpted categories only. Survey / Archive Variable & Scope
+(Documented) Verified Excerpted Categories (No Coordinates) Direct Source Link MTUS (harmonized, 25 countries) ELOC —
+episodic location; supplements missing post-travel states via imputed "time away from home" 42 01 own home; 02 another's
+home; 03 workplace; 04 school; 8 travelling; 9 other locations; unnumbered template/guide labels include services/shops,
+restaurant/cafe/bar, and place of worship (code number not shown in excerpt) 42 MTUS ELOC ; Coding Procedures Eurostat
+HETUS 2018 17 locations & transport modes (countries may add more; full official list not shown in reviewed excerpts) 59
+00 unspecified location/transport mode; 10 unspecified (not travelling); 11 home; 12 weekend home or holiday HETUS 2018
+PDF ; IATUR 2018 Slides
+
+--- PDF page 7 ---
+(confirmed across secondary copy and UNSD 2024 doc); unnumbered examples include friends' home, school, workplace,
+restaurant, shop, foot, bicycle, car, motorbike, bus 29 US BLS ATUS TEWHERE — not collected (n/a) for selected
+personal-care codes (sleeping, washing, dressing, grooming) 55 1 respondent's home or yard; 2 workplace; 3 someone
+else's home; 12–13 car/truck/motorcycl e (driver/passenger); 14 walking; 15 bus; 16 subway/train; 17 bicycle; 18
+boat/ferry; 19 taxi; 99 unspecified mode 62 ATUS 2003–21 Dict. ; IPUMS ATUS (PMC) India TUS 2019 b6q11 — premises-level
+coding (only codes 1–2 visible; whether 2024 kept identical codes is unconfirmed here) 64 1 within premises of dwelling
+unit of selected household; 2 outside premises of dwelling unit in fixed location 64 MoSPI Microdata V124 Documented
+Privacy Risks When Coordinates Are Removed Omitting precise coordinates reduces exposure but does not guarantee
+anonymity or low sensitivity. Using 2004 U.S. Origin/Destination commuter data (103,289,243 workers across 42 states), a
+PARC/Stanford paper found that disclosing paired coarse home and workplace regions (at census-tract or county scale, not
+bare labels alone) shrinks a worker's anonymity set substantially more than disclosing either region singly—particularly
+for the 43.5% of workers crossing county lines (10.7% in Hawaii to 63.8% in Virginia) 13 . Separately, privacy
+
+--- PDF page 8 ---
+literature on semantic locations notes that broad categories can still imply sensitive context (such as a clinic,
+employer, or school) because visit hours and category sensitivities differ 14 . In narrative diaries, prose introduces
+equal or greater exposure. Guidance from the UK Data Service, FORS (2023), and Bremen data-protection scholarship
+distinguishes de-identification (removing explicit names, contacts, or exact addresses), pseudonymisation (consistent
+aliases linked to a key—still personal data under GDPR Recital 26), and anonymisation (restoring identity requires
+disproportionate effort) 66 . Stripping names alone fails against "jigsaw identification," where indirect details—a rare
+job in a small community, a detailed move timeline, a landmark, or information about third parties—re-identify people 15
+. UK Data Service warns against over-anonymising , noting that access control can protect context better than heavy
+redaction, while generalisation (e.g., "lived abroad for several years" rather than a specific street) trims unneeded
+detail 15 . CMU research similarly separates access control from obfuscation , and Living Archive participants requested
+tiered privacy for sensitive place stories 17 . Inference for Guna (Threat-Model Distinction): Most published
+anonymisation guidance targets public archiving or multi-user dataset release , rather than a private single-user phone
+diary 13 . For Guna, the realistic exposure surface is shared/local device access, shoulder-surfing, accidental sharing
+or export, or unintended backups —not matching census tables. Because semantic tags (away, workplace, clinic) combined
+with ordinary dates and prose can still reveal routines, omitting place tags by default and keeping them separate from
+prose protects privacy without distorting personal notes. Android-specific OS storage and backup controls lie outside
+the sources reviewed here. 4. Documented Limitations & Evidence Gaps Low-energy and away days drop out of structured
+records systematically. The U.S. ATUS has recorded response rates consistently below 60% since 2003 (2008 JSM
+assessment; BLS notes periodic ongoing nonresponse checks without a newer figure in the reviewed documentation), and its
+2025 methodology codebook classifies absent, ill, or hospitalized respondents as temporarily unavailable under
+noncontact code 188.002 (and 021.002 through closeout) 9 . Japan's STULA excludes hospital inpatients, welfare-facility
+residents, prisoners, and residents living on water or in barracks 50 . Survey burden reinforces this gap: a June 2024
+presentation on India's TUS (138,799 households prior to the final 139,487-household release reported by PIB in February
+2025) put average interview time at 2 hours per household (2 h 5 m rural, 1 h 50 m urban) and 38 minutes per person 10 ,
+while travel-diary research finds the heaviest travelers underreport the most 11 . Definitions and sampling windows also
+erase everyday variation. Self-reported travel diaries miss short trips under 5 minutes and discretionary or
+non-motorized movement, with a meta-analytic estimate putting underreporting of trip frequency at up to 30% 11 . Japan's
+STULA (conducted every five years since 1976, typically in a 9-day late-September to October window, aside from a 3-day
+1981 survey) fielded its 2026 round on October 17–25, 2026, with results not scheduled until after September
+2027—leaving 2021 as the latest released vintage 50 . Single-weekday travel logs miss day-to-day variability under
+hybrid schedules (as noted in a
+
+--- PDF page 9 ---
+2026 ResearchGate study listing), and transport researchers recommend at least seven days when walking, biking, and
+transit are central 75 . Even dedicated long-term observers leave uneven records. Kaneko Kakuson's 1807–1838 diary lacks
+entries throughout 1811, 1815, and the mid-1830s 3 . In Germany's largely volunteer phenological network (about 1,200
+observers in 2014; 1,034 active for the studied phenophases in 2019), 1.8% of 2012 records were flagged as erroneous
+(though flagged items can sometimes be correct) 8 . Social privilege, audience pressure, and editorial intervention
+further bend what survives. Personal diaries are literary and mediated artifacts rather than raw transcripts 20 .
+Eighteenth- and nineteenth-century weather journaling often assumed leisure time (for Jefferson and Madison, sustained
+by enslaved labor) and intertwined with colonial land claims 52 . Posthumous editors omitted passages considered
+shocking, nearly 500 Mass Observation diarists contributed in total across World War II (of hugely varying lengths)
+while monthly submissions had dropped to 60 per month by war's end, and public travel platforms foster detached
+narration, brevity norms, and the "invisibility of less Instagrammable spaces" 2 . Archival scholarship notes that such
+gaps themselves reflect what institutions deem "worthy" of keeping 79 . Finally, two evidence-base limits bound what can
+be claimed here. Full official code lists for UN ICATUS context variables, HETUS's 17 locations/modes, and India TUS
+b6q11 beyond code 2 were not available in the reviewed documentation 59 . More fundamentally, no independent empirical
+evaluation of a zero-obligation, low-tap private Android diary appears in these sources ; every implication below is
+therefore strictly an inference rather than a tested outcome. 5. Implications for Optional Recording in Guna (Inference
+Only) Each option below is an Inference for Guna drawn from documented precedents and failure modes, not a validated
+usability claim. Optional Design Choice (Inference) Grounded Precedent (Documented) Fit for Low-Energy Days Privacy
+Boundary (No Precise Location) Treat blank days and silence as valid states Kakuson gaps 3 ; Lejeune's "real gaps" 1 ;
+Mass Observation fluctuation 2 ; India 1998–99 "abnormal day" 53 Prevents skipped days from looking like broken records
+or creating catch-up pressure Infers nothing about why a day is blank (away, resting, busy, or offline)
+
+--- PDF page 10 ---
+Offer an optional, coarse 1-tap place/state tag STULA Light Diary (20 pre-codes vs. 90 full) 27 ; MTUS ELOC 42 ; India
+TUS b6q11 64 ; Diary of a Building single phrases 18 Cuts entry to zero typing (e.g., usual place , away , in transit ,
+or blank ) Stores no street, neighborhood, precise coordinates, or fixed home/work region pairs Omit location by default
+for rest & personal care BLS ATUS leaves location n/a for sleeping, washing, dressing, and grooming 55 Removes needless
+taps on mostly indoor or resting days Avoids generating sensitive inferences around bedrooms, clinics, or routines Let
+users mark "first noticed" cues without end dates Thoreau exact dates on all firsts vs. 3 of 29 lasts 5 ; White's
+dry-month note 25 ; DWD 2–3×/week protocol 8 Captures gradual shifts ( first hot night , rain returned , quiet street )
+in one optional mark Uses user-chosen plain words; omits station coordinates or exact dates if undesired Decouple quick
+entry from optional tags (Day Book vs. Ledger) Day Book (chronological) vs. Ledger (account-grouped) 3 6 ; White's
+ledger-like records 35 Lets a user save a bare fragment immediately and tag later—or never Prevents forms from requiring
+place or company just to save a note Welcome stillness, short hops & indoor atmosphere 18th-c. home tours ("being
+stopped") 7 ; Diary of a Building sky/light/quiet 18 ; ATUS omitting strolls 47 ; Living Archive pace 17 Validates
+ordinary days erased by travelogues and NHTS distance thresholds Atmospheric words ( humid , quiet , new room ) carry
+meaning without naming venues Strip tags on optional export; warn lightly on PARC/Stanford paired home+work risk 13 ;
+Location Avoids imposing redaction rules during private Drops optional coarse tags by default on export;
+
+--- PDF page 11 ---
+prose Diversity 65 ; UK Data Service jigsaw risk & over-anonymising caution 15 writing while safeguarding later sharing
+notes prose itself can disclose people/routines Keep the diary single-audience (no highlight/public frame) First Monday
+blogging role 22 ; MME highlight curation 6 ; Spark preservation bias 80 ; diary privacy feature 81 Removes pressure to
+turn ordinary or hard days into "memorable" narratives Keeps local access control primary over heavy redaction 67 Taken
+together, the documented failure modes point to one guiding inference: keep every place, transit, and seasonal cue
+strictly optional, non-cumulative, and free of backfilling pressure —with no streaks, badges, completion nudges,
+clinical interpretations, background sensors, or automated scoring. 6. Additional Direct Source Links Sources cited
+above that are not already linked in Tables 1 and 3 appear below with verbatim URLs, source type, and vintage where
+available. Theme Source, Type & Vintage Direct Link Archival gaps & private diaries Comparative Studies in Society and
+History (2021, legal-archive gap typology) 79 ; ILCS/SAS blog (Elisabeth, 1940) 46 ; What is Diary Method? (Bloomsbury
+monograph) 81 Cambridge Core ; ILCS Blog ; Bloomsbury PDF Editorial, visual & pilgrimage context Spark (UAL journal) 80
+; MDPI (2025, tourism imagery) 78 ; ICT in Tourism 2019 (Springer chapter, MMEs) 6 ; Hajj edited volume (Sidestone OA)
+41 ; Pun 2018 (ResearchGate copy) 38 Spark ; MDPI 2025 ; ResearchGate MMEs ; Sidestone PDF ; Pun RG
+
+--- PDF page 12 ---
+Seasonal politics & observer counts Politics of Meteorological Data (ResearchGate) 52 ; DWD 2019 observer count (PMC) 77
+Weather Politics ; DWD 2019 Time-use design, burden & travel UNSD overview (2018) 32 ; UNSD trade-off triangle (2018) 4
+; UNSD Guidelines II (17 locations note) 59 ; STULA 2024 deck 27 ; Kuroda JLR (2013, STULA history) 51 ; BLS ATUS User's
+Guide 71 ; ATUS SM Codebook (2025) 9 ; ATUS Questionnaire (2010) 28 ; ATUS JSM nonresponse (2008) 72 ; India TUS 2024
+PIB (Feb 2025) 74 ; India TUS 1998–99 53 ; India TUS 2024 UNSD deck (June 2024) 10 ; ATRF 2009 49 ; Hybrid travel (2026
+RG) 76 ; ATUS strolls (MLR 2018) 47 ; ACS ATUS SI table 62 ; HETUS UK travel 48 ; HETUS 2018 EGM (2018) 33 ; MTUS 2021
+Guide 43 ; MTUS template 58 ; HETUS coding mirror (Scribd, 3rd-party) 45 ; UNSD 55th SC Guide (2024) 61 UNSD 2018 ;
+UNSIAP Slides ; UNSD Guidelines II ; STULA UNSD ; JLR 2013 ; ATUS Guide ; ATUS SM 2025 ; ATUS Q. ; ATUS JSM 2008 ; India
+TUS PIB ; India 1998–99 ; India 2024 UNSD ; ATRF 2009 ; Hybrid Travel 2026 ; ATUS Recoding ; ACS ATUS Supp. ; UK TUS
+Travel ; HETUS EGM ; MTUS 2021 Guide ; MTUS Template ; HETUS Scribd ; UNSD 55th SC Privacy & anonymisation PARC/Stanford
+commute.pdf (2004 LEHD data) 13 ; Location Diversity (Stanford) 65 ; Semantic location privacy (PMC) 14 ; CMU
+context/obfuscation 70 ; MIT Admin Data Handbook 66 ; UK Data Service (2023 & web) 15 ; PARC/Stanford ; Location
+Diversity ; PMC Semantic ; CMU Report ; MIT Handbook ; UKDS PDF ; UKDS Text ; Bremen PDF ; FORS PDF
+
+--- PDF page 13 ---
+Bremen GDPR/RatSWD guide 68 ; FORS Guide (2023) 69 Works cited 1. Philippe Lejeune - On Diary - Penn English,
+https://web.english.upenn.edu/~cavitch/pdf-library/Lejeune_On_Diary.pdf 2. Private Lives, Public Histories: The Diary in
+Twentieth-Century Britain, https://www.cambridge.org/core/journals/journal-of-british-studies/article/private
+-lives-public-histories-the-diary-in-twentiethcentury-britain/C684407E03A83B9 E211508C54F3FB765 3. Retrieving Seasonal
+Disaster Records from Early-19th-Century Diaries, https://www.mdpi.com/2306-5729/11/4/80 4. International Classification
+of Activities for Time Use Statistics ... - SIAP,
+https://www.unsiap.or.jp/sites/default/files/pdf/e-learning_el_material_3_populatio
+n_3_3_gender_1811_gs_jpns2_time_spent_unpaid.pdf 5. Comparing fruiting phenology across two historical datasets - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8324031/ 6. (PDF) Exploring a Travel Diary that Promotes Wellbeing – Synergy,
+https://www.researchgate.net/publication/329685411_Exploring_a_Travel_Diary_th
+at_Promotes_Wellbeing_-_Synergy_Between_Oral_and_Visual_Narratives_of_Me morable_and_Meaningful_Experiences 7. Late
+Eighteenth-Century Home Tours and Travel Narratives, https://kclpure.kcl.ac.uk/ws/files/2927447/DX233076.pdf 8. An
+overview of the phenological observation network ... - SciSpace,
+https://scispace.com/pdf/an-overview-of-the-phenological-observation-network -and-the-39pg3vflof.pdf 9. 2025 Survey
+Methodology Data Variables about ATUS June 2026, https://www.bls.gov/tus/dictionaries/atussmcodebk25.pdf 10. Time Use
+Survey (TUS): India - UN Statistics Division,
+https://unstats.un.org/unsd/demographic-social/meetings/2024/tus-wk-china-20
+24/10b.%20Time%20Use%20Survey%20in%20India_India_Mr.%20Sandip%20Ku mar%20Sadhu.pdf 11. Using Household Travel Survey GPS
+Details to Improve Data, http://caee.webhost.utexas.edu/prof/bhat/ABSTRACTS/bricka_bhat_trb2006_rev0 33106.pdf 12.
+National Household Travel Survey July, 2025 – June, 2026,
+https://www.pib.gov.in/PressReleasePage.aspx?PRID=2319180®=3&lang=1 13. On the Anonymity of Home/Work Location Pairs,
+https://crypto.stanford.edu/~pgolle/papers/commute.pdf 14. A location semantic privacy protection model based on
+spatial, https://pmc.ncbi.nlm.nih.gov/articles/PMC12043987/ 15. Anonymisation for text data - UK Data Service,
+https://ukdataservice.ac.uk/learning-hub/data-producer-support/preparing-data-
+
+--- PDF page 14 ---
+for-sharing-and-reuse/anonymising-data-and-protecting-participants/anonymis ationfortextdata/ 16. A Throwaway History of
+Ephemera Studies This chapter discusses, https://www.open-access.bcu.ac.uk/16268/1/01_Osbaldestin.pdf 17. Storytelling
+for Empowerment through a Digital Archive, https://www.ijdesign.org/index.php/IJDesign/article/view/4410/1022 18. Diary
+of a building: soliciting building users as proxy-researchers,
+https://researchrepository.ul.ie/bitstreams/bbc0d979-22eb-4e8e-bdb6-78eab7e b8d3e/download 19. Home, Belonging and
+Memory in Migration; Leaving and Living, https://api.pageplace.de/preview/DT0400.9781000429398_A41331384/preview-9
+781000429398_A41331384.pdf 20. literary conventions and daily life in the diaries of Ida Louise Martin,
+https://journals.lib.unb.ca/Acadiensis/en/article/download/10638/11283?inline=1 21. Railways and Shifting Meanings of
+travel in late colonial India. The, https://kar.kent.ac.uk/id/document/3434176 22. View of Travel blogging: An
+auto-ethnographic study of how online, https://firstmonday.org/ojs/index.php/fm/article/view/4887/4098 23. THE
+PILGRIMAGE PROCESS - Kent Academic Repository, https://kar.kent.ac.uk/86302/1/408518.pdf 24. (PDF) The Responses of
+Species to Climate Over Two Centuries, https://www.researchgate.net/publication/238349573_The_Responses_of_Species
+_to_Climate_Over_Two_Centuries_An_Analysis_of_the_Marsham_Phenological_Re cord_1736-1947 25. Blog Archive » April 13,
+1771 - The Natural History of Selborne, https://naturalhistoryofselborne.com/1771/04/13/april-13-1771/ 26. The emergence
+of the Indigenous Weather Knowledge Project (IWKP),
+https://ro.ecu.edu.au/cgi/viewcontent.cgi?article=1634&context=ecuworks2013 27. Outline of the Japan's Survey on Time
+Use and Leisure Activities, https://unstats.un.org/unsd/demographic-social/meetings/2024/tus-wk-china-20
+24/08c.%20Outline%20of%20the%20Japans%20Survey%20on%20Time%20Use
+%20and%20Leisure%20Activities_UNSD_Ms.%20Fuka%20Kobayashi.pdf 28. American Time Use Survey Questionnaire - UN Statistics
+Division, https://unstats.un.org/unsd/demographic/sconcerns/tuse/Country/united%20stat es/tuquestionnaire.pdf 29. The 3
+HETUS* waves 2000, 2010 and 2020 - KSH, https://www.ksh.hu/iatur2018/iatur40_camenzind.pdf 30. भारत मसमय का उपयोग, TIME
+USE IN INDIA, - MoSPI, https://mospi.gov.in/sites/default/files/publication_reports/TUS_Report_2024_28.0 3.2025F.pdf 31.
+International Classification of Activities for Time-Use Statistics 2016,
+https://unstats.un.org/unsd/gender/timeuse/23012019%20ICATUS.pdf 32. International Classification of Activities for Time
+Use Statistics 2016, https://www.unescwa.org/sites/default/files/archive/u593/unsd-tustat.pdf 33. REVISION OF HETUS
+GUIDELINES - UN Statistics Division,
+
+--- PDF page 15 ---
+https://unstats.un.org/unsd/demographic-social/meetings/2018/newyork-egm-tu
+s/2.UNSD-EGM-2018June20-ESTAT_Revision%20HETUS_guidelines.pdf 34. The dilemma of systematic underreporting of travel
+behavior when, https://www.researchgate.net/publication/328624365_The_dilemma_of_systemati
+c_underreporting_of_travel_behavior_when_conducting_travel_diary_surveys_-_
+A_meta-analysis_and_methodological_considerations_to_solve_the_problem 35. The Naturalist's Journals of Gilbert White:
+exploring the roots of, https://www.emerald.com/aaaj/article/33/8/1835/2135/The-Naturalist-s-Journals-o f-Gilbert-White
+36. Day Book & Ledger — SahakarLekha Guide, https://sahakarlekha.com/en/guide/daybook-and-ledger 37. Ephemera and the
+Construction of First World War Life Writing, https://olh.openlibhums.org/article/id/17161/ 38. (PDF) Migrants' Stories
+of Everyday Life: An Ethnographic Account, https://www.researchgate.net/publication/335805394_Migrants'_Stories_of_Every
+day_Life_An_Ethnographic_Account 39. An Autoethnographic Reflection on Researching Internal Migration,
+https://scispace.com/pdf/dwelling-in-transition-qut5lsvcbxxx.pdf 40. Neighbourhood Diaries: Stories of Displacement,
+Rebuilding, and, https://thepolyphony.org/2025/07/10/neighbourhood-diaries-stories-of-displace
+ment-rebuilding-and-communal-wellbeing/ 41. Global Interactions through Pilgrimage - Sidestone Press,
+https://www.sidestone.com/openaccess/9789088902857.pdf 42. descr: ELOC - IPUMS MTUS,
+https://www.mtusdata.org/mtus-action/variables/ELOC 43. MULTINATIONAL TIME USE STUDY (MTUS),
+https://www.timeuse.org/sites/default/files/2021-02/User%20Guide_2021.pdf 44. MULTINATIONAL TIME USE STUDY USER'S GUIDE
+AND, https://www.timeuse.org/sites/ctur/files/9727/mtus-user-guide-r7-february-2015. pdf 45. Time Use Activity Coding
+Guide | PDF | Hobbies | Child Care - Scribd, https://www.scribd.com/document/277143048/HETUS-Guidelines-Coding 46. The
+Power of Diaries: Unveiling History Through Personal Narratives,
+https://ilcs.sas.ac.uk/research-centre-german-austrian-exile-studies-exile/blogs/
+power-diaries-unveiling-history-through-personal-narratives 47. What is the impact of recoding travel activities in the
+American Time, https://www.bls.gov/opub/mlr/2018/article/what-is-the-impact-of-recoding-travel
+-activities-in-the-american-time-use-survey.htm 48. (PDF) Using time-use data to analyse travel behaviour -
+ResearchGate, https://www.researchgate.net/publication/328621646_Using_time-use_data_to_an
+alyse_travel_behaviour_Findings_from_the_UK 49. RECENT INFORMATION ON THE UNDER-REPORTING OF TRIPS,
+https://australasiantransportresearchforum.org.au/wp-content/uploads/2022/03/2 009_Ashley_Richardson_Young.pdf 50.
+Outline of the 2026 Survey on Time Use and Leisure Activities,
+
+--- PDF page 16 ---
+https://www.stat.go.jp/english/data/shakai/2026/gaiyo.html 51. Leisure,
+https://www.jil.go.jp/english/JLR/documents/2013/JLR40_kuroda.pdf 52. (PDF) Looking at the Weather: The Politics of
+Meteorological Data, https://www.researchgate.net/publication/372701902_Looking_at_the_Weather_T
+he_Politics_of_Meteorological_Data 53. INDIA TIME USE SURVEY - National Transfer Accounts,
+https://ntaccounts.org/doc/repository/TUWKGP11_LL.pdf 54. An autoethnographic reflection on researching migration while
+living it, https://exchanges.warwick.ac.uk/index.php/exchanges/article/view/1911 55. Increasing the Usability of the
+American Time Use Survey: IPUMS, https://pmc.ncbi.nlm.nih.gov/articles/PMC12971072/ 56. Survey data | Centre for Time
+Use Research, https://www.timeuse.org/survey-data 57. MTUS CODING PROCEDURES - Harmonised Episode (HEF,
+https://www.mtusdata.org/mtus/resources/linked_docs/mtus_coding_procedures. pdf 58. Create Time Use Variable - ipums
+mtus, https://www.mtusdata.org/mtus-action/time_use_variables/new?template_id=14 59. II. Scope and coverage of time-use
+data - UN Statistics Division, https://unstats.un.org/UNSDWebsite/demographic-social/time-use/guidelines/II/ 60.
+Harmonised European Time Use Surveys (HETUS) 2018 Guidelines,
+https://ec.europa.eu/eurostat/documents/3859598/9710775/KS-GQ-19-003-EN-N .pdf 61. Guide to Producing Statistics on Time
+Use 1, https://unstats.un.org/UNSDWebsite/statcom/session_55/documents/BG-3k-Guid
+e_to_Producing_Statistics_on_Time_Use-55UNSC_background-E.pdf 62. Exploring the Local Determinants of SARS-CoV-2
+Transmission and, https://pubs.acs.org/esthag/article-supplement/489344/pdf/es1c05633_si_001/ 63. American Time Use
+Survey (ATUS) Data Dictionary, https://www.bls.gov/tus/dictionaries/atusintcodebk0321.pdf 64. India - Time Use Survey
+(TUS), January 2019-December 2019, https://microdata.gov.in/NADA/index.php/catalog/223/variable/F5/V124?name=b6 q11 65.
+Enhanced Privacy Protection in Location Based Services,
+https://www-cs.stanford.edu/people/kalnis/Publications/loca09.pdf 66. 5 Balancing Privacy and Data Usability: An
+Overview of Disclosure, https://admindatahandbook.mit.edu/book/v1.0-rc6/discavoid.html 67. How to Anonymise Qualitative
+and Quantitative data, https://ukdataservice.ac.uk/app/uploads/howtoanonymisequalandquantdata2023 -10-19.pdf 68. tion of
+qualitative text-based research data, https://media.suub.uni-bremen.de/bitstreams/23968844-6e1c-4bd8-b142-79b8d
+581ab07/download 69. Qualitative data anonymisation: theoretical and practical,
+https://forscenter.ch/wp-content/uploads/2023/03/qualitative-data-anonymisatio n_final.pdf
+
+--- PDF page 17 ---
+70. Semantic Web Technologies to Reconcile Privacy and Context,
+https://www.privacyassistant.org/media/publications/Semantic_Web_CMU-CS-03 -211.pdf 71. American Time Use Survey User's
+Guide - Bureau of Labor Statistics, https://www.bls.gov/tus/atususersguide.pdf 72. Nonresponse in the American Time Use
+Survey, http://www.asasrms.org/Proceedings/y2008/Files/300982.pdf 73. Outline of the 2021 Survey on Time Use and Leisure
+Activities, https://www.stat.go.jp/english/data/shakai/2021/gaiyo.html 74. time use survey (tus) (january – december,
+2024), https://www.pib.gov.in/PressReleasePage.aspx?PRID=2106113 75. Intrapersonal day-to-day travel variability and
+duration of household, https://www.jtlu.org/index.php/jtlu/article/view/984 76. Traditional one-weekday travel diaries
+are limited in capturing day, https://www.researchgate.net/publication/400744645_Traditional_one-weekday_t
+ravel_diaries_are_limited_in_capturing_day-to-day_variability_in_weeklong_travel
+_behavior_particularly_under_hybrid_and_telework_arrangements 77. Maps, trends, and temperature
+sensitivities—phenological ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8346396/ 78. From Brochures to Bytes:
+Destination Branding through Social, https://www.mdpi.com/2076-3387/15/9/371 79. Historical Gaps and Non-existent
+Sources: The Case of the, https://www.cambridge.org/core/journals/comparative-studies-in-society-and-hi
+story/article/historical-gaps-and-nonexistent-sources-the-case-of-the-chaudrie
+-court-in-french-india/6ACB6048C106B58384A13B772CC6C5A9 80. Archiving critically: exploring the communication of
+cultural biases, https://sparkjournal.arts.ac.uk/index.php/spark/article/view/120/195 81. Untitled - Bloomsbury
+Collections, https://www.bloomsburycollections.com/app/downloadpdf?type=monograph&x
+mlPath=collections/60/content-types/xml//9781472572578_txt_xml.xml&xsltPath=/
+content-types/monograph/monograph-download.xsl&productLogo=bloomsbury
+_assets/collections/images/BBY_Collections_420x75_COLOUR.png&mlaCitation=
+&lang=en&documentId=b-9781472572578¤tTime=Wed%20Sep%2023%202026%
+2017:00:00%20Pacific%20Daylight%20Time&tocId=b-9781472572578&productN
+ame=collections&citationExist=true&workloc=$workPath&territory=&cachepaget
+ype=mono&tocPage=true&epdfIsbn=9781472572561&docIdS=b-9781472572578& openAccess=true

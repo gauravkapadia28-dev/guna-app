@@ -1,0 +1,388 @@
+C01a Charaka Samhita Source Attribution Guide.pdf
+
+--- PDF page 1 ---
+Source Guide for Reliable Passage Attribution in the Carakasamhita For reliable passage attribution in a private
+personal diary, anchor every citation to Jadavji Trikamji Acharya's third Nirnaya Sagar Press Sanskrit edition (1941)
+—the scholarly vulgate of the Carakasa ṃ hitā —paired with Cakrapā ṇ idatta's eleventh-century Āyurvedadīpikā commentary
+1 . Digitally, the cleanest open-access way to inspect that primary Sanskrit text and commentary separately is the SARIT
+TEI P5 XML corpus on GitHub, cross-checked against an Internet Archive scan of Trikamji's 1941 print volume 5 . For
+English comprehension, P.V. Sharma's four-volume edition (which separates a tighter translation from four-commentator
+critical notes) and Dominik Wujastyk's The Roots of Ayurveda (for selected chapters) offer the strongest philological
+discipline, while G. Jan Meulenbeld's A History of Indian Medical Literature and the University of Vienna Carakasa ṃ
+hitā Project provide the historical and manuscript scholarship required to spot textual instability 3 . Three structural
+caveats govern every Carakasa ṃ hitā reference you record. First, no complete stemmatic critical edition of all 120
+chapters exists yet ; the Vienna team's manuscript-based critical work covers Vimānasthāna 1–8 and Śārīrasthāna 1–7,
+leaving the remaining six sections dependent on uncritical printed vulgates 8 . Second, widely used web portals silently
+mix editorial layers and alter numbering : Wisdom Library reproduces a 1949 English translation with subdivided prose
+numbering and no Sanskrit 12 , whereas the Charak Samhita New Edition (CSNE) wiki combines Trikamji's Sanskrit with
+modernized English translations and contemporary biomedical commentary ( Vidhi Vimarsha ) without reproducing Cakrapā ṇ
+idatta's original Sanskrit gloss 15 . Third, several institutional digital repositories face partial coverage or
+intermittent downtime , making it essential to log exact edition, sthāna (section), adhyāya (chapter), verse or prose
+unit, and permanent URL version in every entry 18 . This guide is strictly philological and bibliographic. It evaluates
+textual stratification, editions, translations, and verification workflows for personal archival reading and gives no
+medical, diagnostic, or treatment advice . Textual Architecture, Redactional Layers, and Manuscript Uncertainty Accurate
+attribution begins with recognizing that the Carakasa ṃ hitā is not a single-author book fixed at one moment in
+antiquity, but a stratified compendium comprising eight sthānas (sections) and 120 chapters : Sūtrasthāna (30 chapters,
+structured as seven quadruplets or catuṣkas plus two concluding chapters), Nidānasthāna (8), Vimānasthāna (8),
+Śārīrasthāna (8), Indriyasthāna (12), Cikitsāsthāna (30), Kalpasthāna (12), and Siddhisthāna (12) 13 . Although
+Siddhisthāna 12.52 traditionally states that the treatise contains 12,000 verses, the Charak Samhita Research, Training
+and Skill Development Centre (CSRTSDC) reports that the extant standard edition contains 8,419 verses and 1,111 prose
+paragraphs , indicating substantial historical loss and reshaping 15 . (A mid-twentieth-century synopsis by
+Priyadaranjan Ray
+
+--- PDF page 2 ---
+erroneously states that there are 150 chapters 2 , an outlier contradicted by the 120-chapter table of contents embedded
+inside the compendium itself 21 .) Beneath that 120-chapter structure sit four distinct redactional strata 2 . The text
+presents itself as oral instruction from Ātreya Punarvasu , compiled by his student Agniveśa ( Agniveśatantra ), revised
+and expanded by the redactor Caraka , and completed by D ṛḍ habala , who reconstructed missing sections 2 . General
+surveys routinely place Caraka's redaction broadly between 100 BCE and 200 CE 9 , yet philologists caution against false
+certainty: Dominik Wujastyk notes that Caraka's name never appears in the main text body and factual attestation of his
+authorship remains uncertain, while the earliest datable external witnesses to Caraka as a medical authority cluster in
+the late fifth century CE (a Northern Wei Chinese translation and the Bower Manuscript) 24 . D ṛḍ habala is
+provisionally placed in the fourth or fifth century CE 25 and is traditionally credited with supplying 41 chapters : 17
+chapters of Cikitsāsthāna plus all of Kalpasthāna (12 chapters) and Siddhisthāna (12 chapters) 4 . However, G. Jan
+Meulenbeld explicitly flags a core uncertainty: simply assuming that the last 17 chapters of Cikitsāsthāna are D ṛḍ
+habala's work is untenable without examining internal cross-references and chapter rearrangements across textual streams
+26 . At the manuscript level, the University of Vienna Carakasa ṃ hitā Project has documented why uncritical quotation
+is hazardous. As of Ernst Prets's 2010 project report, scholars had identified roughly 200 surviving manuscripts of the
+text and its commentaries (many only single chapters or fragments), the majority being late copies from the seventeenth
+to nineteenth centuries written in Śāradā, Bengali, and Devanāgarī scripts 11 . The earliest copy located by the
+project—a twelfth-century early Devanāgarī manuscript from Nepal (NGMPP Ms. no. 1-1648, Reel A 46/6)—begins only at
+Cikitsāsthāna 3, leaving the entire first five sthānas and Cikitsāsthāna 1–2 absent from that earliest witness 11 .
+Across later copies, manuscripts divide
+
+--- PDF page 3 ---
+broadly into Kashmiri and Eastern recensions, and printed editions frequently blend readings across both streams—a
+contamination problem that the Vienna team has analyzed using phylogenetic stemmatic software across more than fifty
+witnesses for Vimānasthāna 8 3 . Even Cakrapā ṇ idatta's commentary suffers from thin manuscript survival: for
+Vimānasthāna 8, the Vienna team located only one manuscript of the complete Āyurvedadīpikā (National Library, Kolkata,
+Ms. no. RDS 78), which is largely illegible in crucial passages 11 . Comparing Sanskrit Editions, Classical
+Commentaries, and Critical Scholarship When verifying a Sanskrit passage, you must distinguish between establishing the
+primary text ( mūla ) , consulting a classical commentary ( ṭ īkā ) , and examining manuscript variants (critical
+apparatus). No single printed edition provides all three across all 120 chapters. Jadavji Trikamji Acharya's Nirnaya
+Sagar Press edition (1st ed. 1933; 2nd ed. 1935; 3rd ed. 1941 , widely reprinted by Munshiram Manoharlal, Krishnadas
+Academy, and Chaukhambha) serves as the universal citation anchor 2 . The Vienna Carakasa ṃ hitā Project keys its
+passage references to Trikamji 1941 (siglum Mz, edition no. 30), and the main machine-readable Sanskrit corpora—SARIT,
+GRETIL, NIIMH e-Caraka, and CSNE—derive from Trikamji's text 3 . It pairs all 120 chapters with Cakrapā ṇ idatta's
+Āyurvedadīpikā , the most authoritative surviving complete commentary 2 . Its limitation is philological: Trikamji
+produced an authoritative vulgate rather than a stemmatic critical edition, and the exact manuscript basis behind his
+editorial choices is not explicitly documented 3 . Four other Sanskrit editions and two critical scholarship landmarks
+remain essential whenever Trikamji's text is unclear or a commentator diverges: Edition / Scholarship Dates & Publisher
+Coverage Commentary / Apparatus Manuscript Basis & Key Limitations Jadavji Trikamji Acharya (Standard Vulgate) 2 1st ed.
+1933; 2nd 1935; 3rd ed. 1941 (Nirnaya Sagar Press, Bombay; many reprints) All 8 sthānas (120 ch.) Cakrapā ṇ idatta 's
+Āyurvedadīpik ā (11th c. 1 , complete) De facto citation standard (Mz), but not a critical edition; manuscript stemma
+undocumented 3 . Gaṅgādhara Kavirāja ( Jalpakalpatar 1st ed. 1868; printings 1878/79, Complete sa ṃ hitā across
+multi-volume Author's own 19th-c. Sanskrit Likely constituted from Bengal
+
+--- PDF page 4 ---
+u ) 3 1884/85; 2nd ed. 1908; later 1927–33 Bengal printings Jalpakalpataru MSS (V2b, V3b); divergent readings and
+structure compared to Trikamji 3 . Yogīndranāth a Sena ( Carakopaskār a ) 3 3 vols., 1920, 1922, 1930 (Calcutta)
+Incomplete : Sūtra through Cikitsāsthāna ch. 13 only Author's own Sanskrit Carakopaskāra Based on 15 MSS (including
+Jaipur City Palace MSS), but stops at Ci. 13—omitting 17 ch. of Ci. , Kalpa , and Siddhi 4 . Haridatta Śāstrī 3 2nd ed.,
+2 vols., 1940–1941 (Lahore: Motilal Banarsidass) Full mūla + combined commentaries where extant Cakrapā ṇ idatta 's
+Āyurvedadīpik ā + Jejja ṭ a's Nirantarapada vyākhyā Key print witness to Jejja ṭ a, whose early commentary survives only
+in fragments (e.g., parts of Ci. ); scarce print access 3 . Shree Gulabkunverb a Ayurvedic Society 2 6 vols., 1949
+(Jamnagar) All 8 sthānas (120 ch.) No classical Sanskrit ṭ īkā specified; English, Hindi & Gujarati trans. + indices
+Linked to a Jamnagar MS dated Sa ṃ vat 1881 (1824 CE) 3 ; prose numbering splits standard Trikamji paragraphs 14 .
+University of Vienna Carakasa ṃ hit ā Project 8 2000–ongoing (FWF projects; Karin Preisendanz, Selective critical scope
+: Vimānasthāna 8 Stemmatic critical apparatus, phylogenetic World's largest digital archive of Caraka MSS; covers only 2
+
+--- PDF page 5 ---
+Philipp Maas, Cristina Pecchia, Vitus Angermeier, Dominik Wujastyk, Ernst Prets) (pilot/stemma), Vimānasthāna 1–7,
+Śārīrasthāna 1–7 analysis of 52+ witnesses, annotated studies of 8 sthānas ; results publish incrementally, and several
+static mirror sub-links are unavailable 8 . G. Jan Meulenbeld ( HIML , Vols. IA–IB) 10 1999 (Groningen) Chapter-by-ch
+apter historical & bibliographic survey of all 120 chapters Secondary critical synthesis mapping editions, commentators,
+and redactional strata Indispensable meta-referenc e for spotting editorial divergences and D ṛḍ habala debates; not a
+primary Sanskrit text 26 . For personal diary accuracy, always name the commentator and period alongside any classical
+gloss . Cakrapā ṇ idatta wrote in the eleventh century—centuries after both Caraka and D ṛḍ habala—while Gaṅgādhara's
+Jalpakalpataru was first printed in the nineteenth century (1868 onward) and Yogīndranātha's Carakopaskāra was published
+in the early twentieth century (1920–1930) 1 . Folding their explanations into "Caraka states" erases a millennium of
+commentarial reinterpretation, particularly where surviving fragments of Jejja ṭ a preserve earlier readings 4 .
+Comparing English Translations and Digital Editions Modern English translations differ sharply in which Sanskrit
+recension they follow, how cleanly they separate mūla from commentary, and how aggressively they modernize technical
+terminology. Avinash Chandra Kaviratna's translation —translated by K.M. Ganguli and published in 68 parts in Calcutta
+from 1890 to 1925 (completed by Kaviratna's son Pareshnath Sharma, and later circulated in multi-volume sets on the
+Internet Archive)—remains freely downloadable 30 . However, Meulenbeld documents that it is based on Gaṅgādhara's text ,
+not Trikamji 1941 30 . Its nineteenth-century diction and divergent base recension make it unreliable for checking
+standard verse numbers. The Shree Gulabkunverba Ayurvedic Society translation (1949) powers Wisdom Library's widely
+indexed online Charaka Samhita 12 . Although complete across all 120 chapters (383,279 words), it provides neither
+Sanskrit text nor classical commentary on Wisdom Library, uses mid-century paraphrastic English, and breaks Trikamji's
+single prose units into sub-numbered fragments (such as 4-(1), 4-(2), 4.) while splitting long chapters into lettered
+web pages (such as Sūtrasthāna 27a–27l and 30a–30b, or Kalpasthāna 1a–12c) 13 .
+
+--- PDF page 6 ---
+Ram Karan Sharma and Vaidya Bhagwan Dash ( Chowkhamba Sanskrit Studies Vol. XCIV, originally five volumes 1976–1997,
+reprinted in seven-volume sets) remain the most widely cited bilingual edition in Indian Ayurvedic education 3 . Their
+chief contribution is a detailed English "Critical Exposition" summarizing Cakrapā ṇ idatta's Āyurvedadīpikā under each
+passage 3 . Two caveats apply: the Vienna edition survey notes that their Cikitsāsthāna agrees with the Eastern
+recension arrangement 3 , and Indologists have flagged bracketed identifications (for example, plant synonyms) that mask
+lexicographical uncertainty 39 . Priyavrat (P.V.) Sharma ( Jaikrishnadas Ayurveda Series 36, Chaukhambha Orientalia,
+four volumes, 1981–1994; revised editions through 2014) is widely favored for primary-text fidelity 3 . His edition
+pairs a tighter, more literal English rendering with Critical Notes synthesizing Jejja ṭ a, Cakrapā ṇ idatta,
+Gaṅgādhara, and Yogīndranātha, keeping primary translation distinct from commentarial exposition 3 . Even P.V. Sharma
+requires verification—Indologists have contested specific historical claims about botanicals and occasional interpretive
+choices drawn from other commentators 32 —but his separation of layers aligns closely with archival diary work. Dominik
+Wujastyk's The Roots of Ayurveda (Penguin, 1998; revised 2003) sets the standard for philologically transparent English
+translation—demonstrating, for example, that classical doṣa theory frequently frames pathology as misplacement rather
+than merely modern "imbalance," while explicitly flagging uncertainties in plant identification 9 . Its limitation is
+coverage: it is a curated anthology of selected topics (such as heredity, epidemics, and early hospitals), not a full
+translation of all 120 chapters 9 . Among digital editions , no single free platform delivers complete Sanskrit,
+complete classical commentary, reliable numbering, and critical apparatus simultaneously.
+
+--- PDF page 7 ---
+Four practical pitfalls recur across these digital platforms and directly affect attribution integrity. First, GRETIL's
+Carakasa ṃ hitā e-text (input by Oliver Hellwig from Trikamji's 1994 reprint) explicitly covers only [selected parts] of
+the primary text and Āyurvedadīpikā , meaning
+
+--- PDF page 8 ---
+a zero-result search cannot prove a term is absent from the treatise 18 . Furthermore, GRETIL's legacy direct HTML
+endpoint (caraka_u.htm) failed automated retrieval during verification 19 , making the Zenodo plain-text archive
+(sa_agniveza-carakasaMhitA-parts-comm.txt) or the main GRETIL TEI landing page more dependable entry points 18 .
+Similarly, while SARIT provides separate TEI P5 XML files (carakasamhita.xml and cakrapanidatta-ayurvedadipika.xml)
+transcribed from the 1981 Munshiram Manoharlal reprint of Trikamji under a CC BY-SA 3.0 license 5 , you should confirm
+that your target chapter is present in the XML file itself rather than assuming zero gaps, since early SARIT builds were
+incremental 5 . Second, NIIMH's e-Caraka Samhita (developed by the National Institute of Indian Medical Heritage, CCRAS,
+Hyderabad) is documented in peer-reviewed Ayurvedic literature as offering full Sanskrit text, Cakrapā ṇ idatta's
+Sanskrit commentary, Sanskrit search, and multilingual script output 35 . Yet its legacy
+http://niimh.nic.in/ebooks/ecaraka/ URL was unreachable during verification 20 . Never rely on NIIMH as your sole
+archival URL without retaining a Trikamji 1941 scan or SARIT XML cross-reference. Third, the Charak Samhita New Edition
+(CSNE) —initiated in 2013 by Gopal Basisht, coordinated with Yogesh Deole, and publicly released in December 2018 under
+a Creative Commons Attribution-ShareAlike license—covers all 120 chapters with Devanāgarī, IAST transliteration, English
+translations (drawing on Trikamji, NIIMH, and adapted P.V. Sharma), chapter DOIs, and contemporary essays ( Tattva
+Vimarsha and Vidhi Vimarsha ) 15 . The CSNE wiki lists 112 initial authors and academic associates (plus 160 monographs
+published through 2023), while the project's own 2025 Journal of Ayurveda and Integrative Medicine overview reports
+contributions from over 180 scholars 16 . Crucially, CSNE is a live wiki : Vidhi Vimarsha entries remain under active
+revision 15 , some Tattva Vimarsha sections appear empty in mirrored pages 17 , Cakrapā ṇ idatta's verbatim Sanskrit
+commentary is omitted, and modern biomedical frameworks appear throughout the commentary and occasionally inside the
+English translation itself 17 . Always record CSNE's permanent MediaWiki oldid URL (e.g., index.php?title=...&oldid=...)
+45 . Fourth, Wisdom Library and static Internet Archive scans invert each other's weaknesses. Wisdom Library is fast and
+permanently online, but its 1949 Gulabkunverba text carries no Sanskrit, alters prose numbering, introduces
+non-canonical lettered chapter splits, and retains minor OCR errors ("etiolgy", "boro of nourishment", "aud
+compactness") 12 . Conversely, Internet Archive PDF scans preserve authentic historical print pages 7 , but their
+automated text layers frequently corrupt Sanskrit diacritics and cannot be trusted without visual page inspection.
+Source Guide with Direct Links Use the desk-reference guide below to pair the appropriate Sanskrit witness, classical
+commentary, critical study, and English translation for each diary entry. All URLs are direct endpoints drawn from
+verified bibliographic records, with access limitations flagged explicitly. Role in Resource & Textual / Commentarial
+Direct Link Access & Coverage
+
+--- PDF page 9 ---
+Verification Edition Layers Caveats Primary Sanskrit Anchor (Print Scan) Jadavji Trikamji Acharya (ed.), Carakasa ṃ hitā
+with Cakrapā ṇ idatta 's Āyurvedadīpik ā (3rd ed., Nirnaya Sagar Press, 1941) Primary Sanskrit ( mūla ) + 11th-c.
+Sanskrit commentary Internet Archive — Trikamji 1941 7 Free scan; authoritative numbering standard (Mz); no reliable
+Devanāgarī full-text search. Machine-Rea dable Sanskrit + Commentary SARIT TEI P5 XML Corpus (carakasamhita .xml &
+cakrapanidatta -ayurvedadipik a.xml; Trikamji 1981 reprint) Separated Primary Sanskrit XML + Cakrapā ṇ idatta Sanskrit
+XML SARIT GitHub Corpus 5 / SARIT Search Portal 48 / SARIT Author Mirror 49 Open CC BY-SA 3.0; Sanskrit only; inherits
+Trikamji vulgate readings; inspect target chapter coverage directly in XML 6 . Supplemental Sanskrit e-Text (Partial)
+GRETIL — Agniveśa: Carakasa ṃ hitā (input by Oliver Hellwig, from Trikamji 1994 reprint) Partial Primary Sanskrit +
+partial Āyurvedadīpik ā GRETIL Register 18 / Zenodo Plain-Text Archive 42 / Legacy UTF-8 URL 19 Incomplete ([selected
+parts]) ; legacy caraka_u.htm failed automated retrieval 19 ; prefer Zenodo or SARIT. Indian Institutional Sanskrit
+Portal NIIMH e-Caraka Samhita (CCRAS, Hyderabad) Full Primary Sanskrit + Cakrapā ṇ idatta Sanskrit commentary (reported)
+NIIMH e-Caraka 20 Sanskrit only; fragile access (unreachable during verification 20 ); do not rely on
+
+--- PDF page 10 ---
+as sole link. Critical Scholarship & Edition Bibliography University of Vienna Carakasa ṃ hitā Project (Preisendanz,
+Maas, Pecchia, Angermeier, Wujastyk, Prets) Manuscript stemmatics, edition survey, critical studies of Vi. 1–8 & Śā. 1–7
+Vienna Project Overview 8 / Annotated Bibliography of Editions (PDF) 3 / Prets 2010 Proof Passage (PDF) 11 / Maas
+2009–10 Stemmatics (PDF) 29 / ÖAW IKGA Summary 51 Highest philological rigor; covers only Vi. 1–8 and Śā. 1–7; several
+static mirror sub-links (concordances /reports) are unavailable 8 . Philological Meta-Referen ce G. Jan Meulenbeld, A
+History of Indian Medical Literature (Vols. IA & IB, 1999) Historical analysis, commentary divergences, bibliographic
+catalog HIML Vol. IA Text Stream 10 / HIML Vol. IB Notes & Editions (PDF) 30 Free Internet Archive access; .txt OCR
+garbles diacritics—veri fy against PDF page scans. Open Bilingual Web Wiki (With Modern Essays) Charak Samhita New
+Edition / CSNE (CSRTSDC, Jamnagar, 2018–present) Trikamji Sanskrit + IAST + modernized English + Tattva/Vidhi Vimarsha
+CSNE Overview 15 / CSNE Wiki Methodology 16 / JAIM 2025 Overview (PMC) 44 Open CC BY-SA with chapter DOIs; no verbatim
+Cakrapā ṇ idatt a ; live wiki subject to edits; quarantine Vidhi Vimarsha as modern interpretation. Open English-Only
+Web Reader Wisdom Library ( Charaka Samhita , English translation only (all 120 chapters) Wisdom Library Full Index 13 /
+Vimānasthāna Fast English search, but no Sanskrit or commentary ,
+
+--- PDF page 11 ---
+reproducing Gulabkunverba 1949) Index 52 altered prose sub-numberin g, lettered web chapter splits, and minor OCR typos
+12 . Historical Print Scans (Alternate Lineages) Gulabkunverba (1949), Kaviratna (1890–1925, Gaṅgādhara basis), & Early
+Bengal Sanskrit Print Alternate 19th–20th c. print witnesses & translations Gulabkunverba Vol. 1 47 / Vol. 4 53 /
+Kaviratna (BIU Santé) 33 / Kaviratna Vols. 1–5 34 / Early Bengal Print Stream 3 Valuable for reception history and
+Bengal/Eastern variants; never merge their numbering with Trikamji without flagging the divergence. Commercial Print
+Translations (No Open Full Text) P.V. Sharma (4 vols., 1981–94); R.K. Sharma & B. Dash (5–7 vols., 1976–97+); D.
+Wujastyk ( Roots of Ayurveda , 1998/2003) Bilingual scholarly translations + multi-commen tator notes (P.V. Sharma) or
+Cakrapā ṇ i exposition (Sharma & Dash) Commercial print / library access only 3 P.V. Sharma is best for literal
+Sanskrit-to-En glish accuracy; Wujastyk is best for selected chapters; Sharma & Dash agrees with the Eastern recension
+in Cikitsāsthāna 3 . Five-Step Diary Verification Checklist 1. Locate the passage in English (via Wisdom Library, CSNE,
+or a print translation) to identify the sthāna and adhyāya name. 2. Pull the primary Sanskrit ( mūla ) from Trikamji
+1941 (Internet Archive) or SARIT's carakasamhita.xml, locking Trikamji's sthāna.adhyāya.verse/paragraph index as your
+canonical reference (e.g., CS Vi. 4.4) 3 . 3. Check whether the chapter falls in a redactional or critical zone : flag D
+ṛḍ habala's attributed sections (17 chapters of Cikitsā , Kalpa , Siddhi ) and consult Vienna Project
+
+--- PDF page 12 ---
+publications whenever the passage falls inside Vimānasthāna 1–8 or Śārīrasthāna 1–7 8 . 4. Consult Cakrapā ṇ idatta's
+Āyurvedadīpikā (via Trikamji 1941 or SARIT's cakrapanidatta-ayurvedadipika.xml) and log his gloss in a dedicated
+Commentary block—never blended into the primary quotation 5 . 5. Quarantine modern interpretations (such as CSNE's
+Tattva/Vidhi Vimarsha or contemporary biomedical analogies) in a third Modern Interpretation block, recording the exact
+URL (plus MediaWiki oldid if using CSNE) and access date 17 . Worked Example: Verifying Carakasamhita Vimanasthana 4.1
+to 4.5 To observe how numbering splits, commentarial layers, and modern editorial drift operate on a real passage,
+consider the opening of Vimānasthāna , Chapter 4 ( Trividha-rogaviśeṣavijñānīya-vimāna ) , prose units 4.1–4.5 —focusing
+on Vi. 4.3–4.5 , which sets out the treatise's threefold epistemic framework of authoritative testimony ( āptopadeśa ),
+direct perception ( pratyakṣa ), and inference ( anumāna ) 14 . Because this passage is purely epistemological (offering
+no treatment guidance), it provides a clean test case for archival verification.
+
+--- PDF page 13 ---
+
+
+--- PDF page 14 ---
+Primary Text (Mula) In standard Trikamji numbering—reproduced on the CSNE Vimānasthāna Chapter 4 page 17 , cited in
+Vienna and Brill scholarship as CS Vi 4.4 25 , and indexed in Meulenbeld's HIML as 4.5 10 —the opening five prose units
+read (with IAST normalized to standard Indological conventions): ● Vi. 4.1–4.2 (Chapter Opening):
+अथातिस्त्र वधरोग वशेष वज्ञानीयं  वमानं व्याख्यास्यामः॥१॥ इ त ह स्माह भगवानात्रेयः॥२॥ athātas trividharogaviśeṣavijñānīya
+ṃ vimāna ṃ vyākhyāsyāma ḥ ||1|| iti ha smāha bhagavān ātreya ḥ ||2|| 17 ● Vi. 4.3 (Enumeration of the Three Epistemic
+Modes):  त्र वधं खलु रोग वशेष वज्ञानं भव त; तद्यथा आप्तोपदेशः, प्रत्यक्षम्, अनुमानं चे त॥३॥ trividha ṃ khalu
+rogaviśeṣavijñāna ṃ bhavati; tadyathā āptopadeśa ḥ , pratyakṣam, anumāna ṃ ceti ||3|| 17 ● Vi. 4.4 (Definitions of
+Āptopadeśa , Pratyakṣa , and Anumāna — One Single Block in Trikamji/CSNE): तत्राप्तोपदेशो नामाप्तवचनम्। आप्ता
+ह्य वतक स्मृ त वभाग वदो  नष्प्रीत्युपतापद श नश्च। तेषामेवङ्गुणयोगाद्यद्वचनं तत् प्रमाणम्। अप्रमाणं
+पुनम त्तोन्मत्तमूख रक्तदुष्टादुष्टवचनिम त ; प्रत्यक्षं तु खलु तद्यत् स्वयिमि  यैम नसा चोपलभ्यते। अनुमानं खलु तका 
+युक्त्यपेक्षः॥४॥ tatrāptopadeśo nāmāptavacanam | āptā hy avitarkasm ṛ tivibhāgavido niṣprītyupatāpadarśinaś ca | teṣām
+evaṅgu ṇ ayogād yad vacana ṃ tat pramā ṇ am | apramā ṇ a ṃ punar mattonmattamūrkharaktaduṣ ṭ āduṣ ṭ avacanam iti ;
+pratyakṣa ṃ tu khalu tad yat svayam indriyair manasā copalabhyate | anumāna ṃ khalu tarko yuktyapekṣa ḥ ||4|| 17 ● Vi.
+4.5 (Sequential Priority — Threefold Overall, Twofold Once Instruction Is Mastered):  त्र वधेन खल्वनेन ज्ञानसमुदायेन
+पूव  परीक्ष्य रोगं सव था सव मथोत्तरकालमध्यवसानमदोषं भव त, न  ह ज्ञानावयवेन कृ त्स्ने ज्ञेये ज्ञानमुत्पद्यते।  त्र वधे
+त्व स्मन् ज्ञानसमुदये पूव माप्तोपदेशाज्ज्ञानं, ततः प्रत्यक्षानुमानाभ्यां परीक्षोपपद्यते।  कं ह्यनुप दष्टं पूव  यत्तत्
+प्रत्यक्षानुमानाभ्यां परीक्षमाणो  वद्यात्। तस्माि द्व वधा परीक्षा ज्ञानवतां प्रत्यक्षम्, अनुमानं च;  त्र वधा वा
+सहोपदेशेन॥५॥ trividhena khalv anena jñānasamudāyena pūrva ṃ parīkṣya roga ṃ sarvathā sarvam athottarakālam adhyavasānam
+adoṣa ṃ bhavati, na hi jñānāvayavena k ṛ tsne jñeye jñānam utpadyate | trividhe tv asmin jñānasamudāye pūrvam
+āptopadeśāj jñāna ṃ , tata ḥ pratyakṣānumānābhyā ṃ parīkṣopapadyate | ki ṃ hy anupadiṣ ṭ a ṃ pūrva ṃ yat tat
+pratyakṣānumānābhyā ṃ parīkṣamā ṇ o vidyāt | tasmād dvividhā parīkṣā jñānavatā ṃ pratyakṣam, anumāna ṃ ca; trividhā vā
+sahopadeśena ||5|| 10 Numbering Discrepancy Identified: Compare this directly with Wisdom Library's Vimānasthāna Chapter
+4 page (Gulabkunverba 1949) 14 . While units 1., 2., 3., and 5. correspond cleanly, Trikamji's single prose paragraph
+||4|| fractures on Wisdom Library into three separate numbered markers : 4-(1). for āptopadeśa , 4-(2). for pratyakṣa ,
+and a bare 4. for anumāna 14 . Citing "Vi. 4.4" from Wisdom Library alone could mislead a later reader into thinking
+paragraph 4 contains only the seven-word sentence on inference. Classical Commentary (Cakrapanidatta's Ayurvedadipika)
+The primary text's four-word definition of inference at Vi. 4.4 — anumāna ṃ khalu tarko yuktyapekṣa ḥ —is highly
+compressed, leaving both tarka and yukti open to divergent readings 17 . In the eleventh century, Cakrapā ṇ idatta's
+Āyurvedadīpikā anchors those terms in classical Indian logic via avinābhāva (invariable concomitance). A secondary 1985
+Ancient Science of Life study reproduces the commentary on Vi. 4.4 in plain uppercase ASCII (shown below with
+
+--- PDF page 15 ---
+diacritics restored): tarko 'tra pratyakṣajñāna ṃ yukti ḥ sambandho 'vinābhāva ḥ ity artha ḥ | tenāvinābhāvajam
+apratyakṣajñānam anumānam ity artha ḥ | 55 In essence, Cakrapā ṇ idatta glosses tarka here in relation to direct
+perceptual cognition and defines yukti as the relation of invariable concomitance ( avinābhāva ), yielding anumāna as
+indirect cognition of an imperceptible object derived from that invariable link 25 . Verification Uncertainty Flagged:
+Because both the NIIMH e-Caraka portal and GRETIL's direct HTML endpoint were unreachable during verification 19 , the
+exact Sanskrit wording above rests on a diacritic-free secondary journal citation 55 , corroborated conceptually by a
+peer-reviewed Brill discussion of Cakrapā ṇ idatta's gloss on Vi. 4.4 25 . Before treating the commentary string as
+final in your diary, verify every syllable directly against Trikamji 1941 on Internet Archive 7 or
+cakrapanidatta-ayurvedadipika.xml in the SARIT GitHub corpus 5 . Modern Translations and Contemporary Interpretation
+Comparing two freely accessible English translations reveals how interpretive assumptions enter even the translation
+layer itself: Clause (Vi. 4.4) Gulabkunverba 1949 via Wisdom Library CSNE Wiki (2018+) Philological Audit duṣ ṭ āduṣ ṭ
+avacanam (unreliable testimony) "given to half-truths" "statements- true or false-" The compound duṣ ṭ a-aduṣ ṭ a is
+parsed divergently across translations: CSNE reads it to mean that statements by impaired speakers lack authority
+whether true or false, whereas Gulabkunverba paraphrases it as "half-truths". Resolve against Cakrapā ṇ idatta's
+Sanskrit gloss rather than trusting either English phrasing 14 .
+
+--- PDF page 16 ---
+anumāna ṃ khalu tarko yuktyapekṣa ḥ "Inference [i.e., anumana] is reason working on given premises" "Anumana or
+inference is the indirect knowledge based on Yukti i.e. reasoning, logic and experiments." Modernizing gloss inside
+translation: Neither the primary Sanskrit nor Cakrapā ṇ idatta's avinābhāva commentary contains the modern empirical
+term "experiments" 17 . CSNE silently introduces a contemporary concept directly into its translation line. Below the
+translation on the same CSNE Chapter 4 page , the Modern Interpretation layer ( Vidhi Vimarsha ) expands much further:
+it cites the much later Yogaratnākara 's eightfold examination ( aṣ ṭ avidha parīkṣā , including nā ḍ ī /pulse),
+classifies modern physical examination and X-rays, ultrasound (USG), CT scans, and MRIs under pratyakṣa and anumāna ,
+and critiques modern over-reliance on diagnostic technology 17 . (Meanwhile, Tattva Vimarsha appears in the page's table
+of contents without populated analytical text in the mirrored page 17 .) None of those comparisons belong to Agniveśa,
+Caraka, or Cakrapā ṇ idatta; they represent twenty-first-century editorial commentary. Residual Uncertainties and
+Ready-to-Use Diary Entry Template Two philological uncertainties remain for CS Vi. 4.1–4.5 and should stay explicitly
+tagged in your notes. First, although Vimānasthāna 1–7 lies within the stated scope of the University of Vienna Carakasa
+ṃ hitā Project 8 , an open-access stemmatic edition detailing Kashmiri versus Eastern manuscript variants for Vi. 4.4
+was not retrievable in full text, meaning the Sanskrit quoted above is a verified vulgate reading (Trikamji 1941) rather
+than a critically reconstructed archetype. Second, Cakrapā ṇ idatta's exact Sanskrit wording on Vi. 4.4 remains
+provisionally cited via a secondary 1985 article 55 pending direct visual verification in Trikamji 1941 or SARIT XML 5 .
+A disciplined personal diary entry for this passage therefore separates its layers cleanly: ● Canonical Reference:
+Carakasa ṃ hitā , Vimānasthāna 4.4 ( Trividha-rogaviśeṣavijñānīya-vimāna ), Trikamji 1941 vulgate numbering (Vi. 4.4;
+corresponds to bare 4. following 4-(1) and 4-(2) in Gulabkunverba 1949 / Wisdom Library) 14 . ● Primary Text ( Mūla ):
+anumāna ṃ khalu tarko yuktyapekṣa ḥ ||4|| — verified via CSNE Vi. 4 and Brill / Vienna citations 17 ; print vulgate
+scan: Trikamji 1941 7 .
+
+--- PDF page 17 ---
+● Classical Commentary (11th c.): Cakrapā ṇ idatta ( Āyurvedadīpikā ) ties tarka to perceptual cognition and glosses
+yukti as avinābhāva (invariable concomitance), framing anumāna as indirect cognition grounded in invariable relation 1
+(flag: confirm exact Sanskrit string directly in Trikamji 1941 / SARIT XML ) . ● Modern Translations & Interpretation:
+Gulabkunverba 1949 ( Wisdom Library ) renders this as "reason working on given premises" 14 ; CSNE (2018+) translates
+yukti expansively as "reasoning, logic and experiments" and maps pratyakṣa / anumāna onto X-ray, USG, CT, and MRI in its
+Vidhi Vimarsha 17 (strictly modern interpretation, not primary text) . ● Uncertainty Flag: Vulgate reading only;
+Kashmiri/Eastern manuscript variants await consultation of the Vienna Project's published critical apparatus for
+Vimānasthāna 1–7 8 . Works cited 1. Vitalisation Therapy in Kalyā ṇ akāraka,
+https://hasp.ub.uni-heidelberg.de/catalog/view/815/1343/93819 2. caraka samhita,
+https://ia803203.us.archive.org/33/items/CarakaSamhitaAScientificSynopsis/Cara kaSamhita_priyadaranjanRay.pdf 3.
+Annotated Bibliography of the Editions of the Carakasa hitā,
+https://istb-staticsites.univie.ac.at/caraka/file_download/Editions-CS.pdf_%3B%2 0size%20%3D%20_205784 4. Caraka-Samhit
+A: Uhaukhambha Orientali! | PDF | Knowledge - Scribd, https://www.scribd.com/document/639373659/Untitled 5.
+sarit/SARIT-corpus: The e-texts of the SARIT project - GitHub, https://github.com/sarit/SARIT-corpus 6. Ayurvedasūtra
+PDF - Scribd, https://www.scribd.com/doc/312640893/Ayurvedas%C5%ABtra-pdf 7. Using AI Algorithms and Machine Learning in
+the Analysis of a Bio, https://pmc.ncbi.nlm.nih.gov/articles/PMC12867470/ 8. Project Aims - Philosophy and Medicine in
+Early Classical India, https://istb-staticsites.univie.ac.at/caraka/About/183.html 9. seventeenth century: despite
+periodic warnings about its poisonous, https://www.cambridge.org/core/services/aop-cambridge-core/content/view/32E
+D1506C9F121AAEFB05177A69DA2C7/S0025727300067624a.pdf/dominik_wujasty
+k_the_roots_of_ayurveda_selections_from_sanskrit_medical_writings_new_delhi_
+penguin_books_india_1998_pp_xvi_389_rs_250_0140436804.pdf 10. Full text of "Meulenbeld, History of Indian Medical
+Literature", https://archive.org/stream/Meulenbeld-HIML/HIML%201A%20_djvu.txt 11. Logic in Earliest Classical India -
+Universität Wien, https://istb-staticsites.univie.ac.at/caraka/file_download/Prets2010-WSC-Proof%2
+0Passage%20of%20the%20Carakasamhita.pdf_%3B%20size%20%3D%20_5284 34 12. Chapter 1 - The Measure of Tastes (rasa-vimana),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc73000
+
+--- PDF page 18 ---
+8.html 13. Charaka Samhita (English translation), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english 14.
+Chapter 4 - The Three methods of investigation (trividha-vimana),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc730011. html 15. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition 16. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_( Wiki)_Project 17. Trividha Roga Vishesha
+Vijnaniya Vimana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Trividha_Roga_Vishesha_Vijnani
+ya_Vimana 18. GRETIL - Göttingen Register of Electronic Texts in Indian Languages, https://gretil.sub.uni-goettingen.de/
+19. Agnivesa: Carakasamhita - GRETIL, https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm
+20. http://niimh.nic.in/ebooks/ecaraka/ 21. Charaka Samhita - Wikipedia, https://en.wikipedia.org/wiki/Charaka_Samhita
+22. Understanding Charak Samhita's Structure | PDF | Surgery | Ayurveda,
+https://www.scribd.com/document/703129555/FOCUS-ON-YOUR-CLASSICAL-TE XT-FINAL 23. Asceticism and Medicine in Ancient
+India | PDF | Vedas - Scribd, https://www.scribd.com/document/937023603/Asceticism-and-Healing-in-Ancie
+nt-India-Medicine-in-the-Buddhist 24. (PDF) Historicism and Tradition: Exploring the Polemics of Yoga and,
+https://www.researchgate.net/publication/398782412_Historicism_and_Tradition_E
+xploring_the_Polemics_of_Yoga_and_Ayurveda_in_Modern_India 25. Diagnosis and the Senses in Classical Ayurvedic Medicine
+in - Brill, https://brill.com/view/journals/arwh/6/1/article-p98_98.xml?language=en 26. Meulenbeld A History of Indian
+Medical Literature Vol IA 1999 - Scribd, https://www.scribd.com/document/506176844/Meulenbeld-a-History-of-Indian-
+Medical-Literature-Vol-IA-1999 27. Illustrated Caraka Sa ṃ hitā: Cikitsāsthāna | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/945563151/Charak-Samhita-Chikitsa-Sthan-R -Vidyanath-Presentation 28. Post-philological
+Gestures–" Deconstructing" Textual Criticism, https://www.austriaca.at/?arp=0x002452a6 29. verlag der österreichischen
+akademie der wissenschaften, https://austriaca.at/0xc1aa5572%200x00297385.pdf 30. HIML_1B.pdf,
+https://ia601900.us.archive.org/3/items/Meulenbeld-HIML/HIML_1B.pdf 31. Meulenbeld A History of Indian Medical
+Literature Vol IB 1999 - Scribd, https://www.scribd.com/document/506177401/Meulenbeld-a-History-of-Indian-
+
+--- PDF page 19 ---
+Medical-Literature-Vol-IB-1999 32. Doshas and Dushyas | PDF - Scribd,
+https://de.scribd.com/document/141058413/doshas-and-dushyas 33. Charaka-Samhita : [the greatest scientific work of
+ancient Indian, https://archive.org/details/BIUSante_47357 34. Charaka Samhita Agnivesa Avinash Chandra Kaviratna Volume
+1 5, https://archive.org/details/charakasamhitaagnivesaavinashchandrakaviratnavolum e15translation_335_ 35. (PDF) Charak
+Samhita Online Edition- A step towards globalization,
+https://www.researchgate.net/publication/387972218_Charak_Samhita_Online_Edi
+tion-_A_step_towards_globalization_of_Ayurveda 36. REFERENCES,
+http://macl-ustm.digitallibrary.co.in/bitstream/123456789/2487/19/19_references.p df 37. Caraka Samhita (Critical
+Exposition Based On Cakrapani Datt's, https://www.exoticindiaart.com/book/details/caraka-samhita-critical-exposition-b
+ased-on-cakrapani-datt-s-ayurveda-dipika-set-of-7-volumes-nae180/ 38. Чарака-самгіта. Розділ 1, глава 22 / Переклад із
+санскриту, https://oriental-world.org.ua/journal/article/view/861 39. A Quest for Poison Trees in Indian Literature,
+Along with Notes on, https://austriaca.at/0xc1aa500d_0x001e1d22.pdf 40. The Roots of Ayurveda Selections From The
+Ayurvedic Classics, https://www.exoticindiaart.com/book/details/roots-of-ayurveda-selections-from-
+ayurvedic-classics-nab049/ 41. The Roots of Ayurveda: selections from Sankskrit medical writings,
+https://www.researchgate.net/publication/32897783_The_Roots_of_Ayurveda_sel ections_from_Sankskrit_medical_writings 42.
+GRETIL - Göttingen Register of Electronic Texts in Indian ... - Zenodo, https://zenodo.org/records/6466333 43. The
+Ancient World Online: SARIT: Search and Retrieval of Indic Texts,
+http://ancientworldonline.blogspot.com/2012/12/sarit-search-and-retrieval-of-ind ic.html 44. Charak Samhita Online
+Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 45. (PDF)
+Swabhavoparamvad - ResearchGate, https://www.researchgate.net/publication/382113236_Swabhavoparamvad 46. Chapter 3 - The
+Formation of the Fetus (garbha-avakranti), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108300
+4.html 47. The Charaka Samhita Volume 1 : Sage Agnivesa - Internet Archive,
+https://archive.org/details/in.ernet.dli.2015.326549 48. SARIT: Search and Retrieval of Indic Texts (New),
+https://sarit.indology.info/?start=61&query=&field=text&tei-target=tei-text&work- authors=all 49. SARIT Corpus Search,
+https://wujastyk.github.io/SARIT-corpus/?order=author
+
+--- PDF page 20 ---
+50. Charak Samhita New Edition, https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_
+%28Wiki%29_Project 51. ÖAW: Philosophy and medicine in early classical India,
+https://www.oeaw.ac.at/en/ikga/research/indology/concluded/philosophy-and-me dicine-in-early-classical-india 52.
+Vimanasthana (Vimana Sthana) — Section on Measure,
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc730007 .html 53. The Charaka Samhita Volume 4 :
+Sage Agnivesa - Internet Archive, https://archive.org/details/in.ernet.dli.2015.326550 54. logic, debate and
+epistemology in ancient indian medical science, https://phaidra.univie.ac.at/api/object/o:474282/download 55. Ayurvedic
+Clinical Medicine Insights | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/340017532/Ayurvedic-Approach-to-Clinical- Medicine

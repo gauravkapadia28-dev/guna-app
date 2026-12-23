@@ -1,0 +1,444 @@
+M06 Low-Friction Social Diary Methods.pdf
+
+--- PDF page 1 ---
+Comparing Diary Methods for Guna: Company, Solitude, Conversation, and Laughter No single established diary tradition
+satisfies Guna's core constraint—optional, private Android recording on days when even a few taps feel difficult—because
+each research method trades away part of the lived experience Guna aims to hold. Time-use diaries capture broad daily
+coverage and physical co-presence, yet omit subjective texture and lean on continuous spell logging or 10-minute grids
+1. Experience sampling (ESM) captures momentary desire and energy shifts close to lived time, yet even "short" academic
+ESM questionnaires run to dozens of items per prompt 3. Social journals such as the Rochester Interaction Record (RIR)
+and Iowa Communication Record (ICR) excel at conversational quality, yet omit solitude, filter out exchanges shorter
+than 10 minutes, and ignore solitary laughter 4. Looking beyond those three families, microinteraction-EMA (μ EMA) 7,
+light time-use diaries9, the Day Reconstruction Method (DRM) 11, event-based laughter records12, solicited narrative or
+audio diaries14, and the Lived Informatics Model 16 supply the missing mechanics: single-tap item structure, normalized
+lapsing, absence without penalty, and a clean separation between being alone and wanting solitude. Across this report,
+documented practice (what published guidelines, instruments, and empirical studies report) is kept separate from
+inference (design extrapolations for Guna's optional, low-effort diary). Classical and historical provenance of diaries,
+solitude, and laughter is left to separate research. Consistent with the brief, this comparison excludes gamification,
+medical advice, sensor acquisition, and statistical analysis methods. Where direct evidence is missing—notably exact
+solitary-versus-social laughter percentages, triggers of laughing alone, low-capacity voluntary app trials, and Android
+diary notification-preview studies—those gaps are stated explicitly. Side-by-Side Comparison of Documented Practice and
+Adjacent Methods Every entry in the comparison below summarizes documented practice ; inferences for Guna appear in the
+thematic subsections and dedicated implications table that follow. Method & Representa tive Format Company & Solitude
+Conversati on Quality & Energy Laughter (incl. Alone) Burden, Recall & Adherence Key Structural Blind Spot Full Time-Use
+Logs "who was with Core diary omits Not a standalone Complex and Treats physical
+
+--- PDF page 2 ---
+Diaries : ATUS (24-hr phone recall, 4 am–4 am) 2; HETUS 2018/2020 (leave-behi nd 10-min intervals, own words) 1 you" per
+spell ("alone" = no one present). ATUS excludes sleep, grooming, and personal activities from "who with" 2 quality. ATUS
+Well-Being Module (2010, 2012, 2013, 2021; 5 min) asks 7 quality-of-lif e items (5 affect, 1 meaningfuln ess, 1 other)
+on 3 random spells ≥5 min 19 category in standard protocols costly 22; ATUS response fell from 57.8% (2003) 23 to 25.7%
+(2025) 24. A prior weekday recall-diary study found 10%–20% fewer activities when recall exceeded 1 day 25 presence as
+social reality; ignores desired solitude; misses brief exchanges and solitary laughter; under-samp les socially isolated
+people 23 Adjacent: Light Diaries & DRM : Pre-coded 15-min lists (ILO/UN) 9; Day Reconstruct ion Method 11 Preserves
+temporal structure with lower burden 10; DRM tracks location and "with whom" 11 DRM pairs episodes with how respondent s
+felt 11; light diaries emphasize activity durations 9 Not standard in pre-coded time-use lists or core DRM overview An
+ILO light diary module logged mean 31 activities/da y with 0.2% "don't know" and 0.3% "other, specify" 9; lower burden
+than full open-text diaries 10 Oriented toward accounting for full daily schedules rather than optional, low-capacit y
+check-ins Standard ESM / EMA : Repeated mobile prompts Can separate actual company (alone, nearby, Captures striving vs.
+superficial talk, relatedness vs. energy Absent from general social ESM unless dedicated items are Questionnai re length
+(30 vs. 60 items)—not prompt frequency— Interruption burden; "short" 30-item surveys are too heavy
+
+--- PDF page 3 ---
+across the day 26 interacting) from desired solitude 29 and count partners 31 cost 28, and fatigue 2–3 hr post-interac
+tion 33 added drove burden and lower compliance in Eisele et al. (2022) 3, though contrasting null/frequen cy findings
+exist 36 for hard days 3; missed prompts skew toward fatiguing or sensitive contexts 27 Adjacent: Microintera ction-EMA
+(μ EMA) : One cognitively simple question per prompt, one tap 7 Structurally suited to single-tap context items
+(extrapolate d from tested activity/affe ct domains) Tested chiefly on affect and activity intensity, not multi-facet
+conversatio n quality 8 Not empirically tested on laughter in the sources reviewed 1-wk smartwatch pilot (n=17, 72
+prompts/da y): 5.4 s mean answer time (SD 1.5 s), 87.01% completion, 74.00% compliance, 10-s Undo 8; micro-forma t drove
+lower burden, not watch hardware 7 High-freque ncy prompting interrupts blindly without knowing social norms 39;
+isolated single taps omit relational context Social Journals : Rochester Interaction Record (RIR) 6; Iowa Communica tion
+Record (ICR) 4; No solitude coverage. RIR requires mutual responding; silently watching TV beside Rich: RIR rates
+intimacy, disclosure, pleasantnes s, satisfaction, closeness 6; ICR uses Not a core coded item in standard RIR or ICR
+extracts RIR and ICR commonly apply a ≥10-min cutoff to limit burden 5. RIR logs Excludes solitude, passive co-presenc
+e, and <10-min contacts (such as barista or
+
+--- PDF page 4 ---
+CDCS 41 someone does not count 6 ten 9-point scales (e.g., relaxed/strai ned, listening, depth, conflict) 4; CDCS
+captures felt connection 4 1 still omit 5%–10% of interactions; 3%–5% are excluded for substantial inaccuracy 6 transit
+chats) that CDCS notes can foster connection 6 Adjacent: Laughter & Solicited Diaries : Daily Laughter Record (DLR) 12;
+narrative/au dio diaries 14 DLR codes "alone or with others" per laugh 13; solicited diaries can grant a legitimate
+private interlude 15 Narrative diaries preserve fluctuation and contradictio n that later summaries smooth over 15
+Primary reviewed instrument directly logging laughter : DLR records each overt laugh, time, source, initiator, and alone
+vs. with others 13 DLR logged 0–89 laughs/day (mean 17–18) over 3 days 12. Narrative journaling demands time, literacy,
+and safe privacy 42 Tallying dozens of laughs/day is unsustainab le on hard days; overt-only rule misses silent
+amusement ; forced reflection can trigger anxiety or distress 14 Adjacent Meta-Fram ework: Lived Informatics : Epstein
+et al. personal tracking lifecycle 16 Domain-agn ostic framework (not a social-diary instrument) Domain-agn ostic;
+examines framing of self-tracked views 17 Domain-agn ostic Frames tracking as deciding, selecting, lapsing, and resuming
+, normalizing intermittent use 16. Punitive low-total imagery ( Fish'n'Step Addresses engagemen t lifecycles rather than
+defining valid social or solitude items
+
+--- PDF page 5 ---
+s "sad fish") discouraged revisiting data 17 The unit of observation drives most trade-offs across these families.
+Time-use diaries anchor on clock intervals and full-day continuity; even in Belgium's flexible 2018 online MOTUS survey
+(8,535 teachers, 7 days), the mean recall lag was 15 hr 30 min (median 8 hr 27 min; max 31 days), with 25.2% of
+respondents logging activities within 4 hours, 47.8% logging work activities within 8 hours, 83.4% logging work
+activities within 24 hours, and 94.3% of all activities logged within 48 hours—with longer lags among time-constrained
+respondents 25. Social journals anchor on substantive episodes, sacrificing solitude and sub-10-minute contacts to
+contain recording effort 5. Experience sampling anchors on momentary prompts, minimizing recall error—and μ EMA pushes
+that structure down to one predictable tap, though its pilot evaluations ran on smartwatches rather than Android phones
+7. Critically, unsolicited personal diaries differ from researcher-solicited diaries in both motive and control:
+solicited diaries respond to external research questions rather than the keeper's own needs 14. Core Experiences Often
+Mishandled Laughing Alone Documented practice. Among the instruments reviewed here, the Daily Laughter Record (DLR)
+developed by Martin and Kuiper (1999) is the primary structured diary that tracks solitary laughter in daily life 12.
+Eighty community participants aged 17–79 carried the record for three days and entered every out-loud laugh as it
+occurred, coding time of day, source, initiator, and whether they were alone or with others 13. Across the sample, total
+laughter averaged 17–18 incidents per day (cited elsewhere as 17.6 bouts/day 44), spanning 0 to 89 incidents per day and
+rising toward evening; spontaneous situational laughter was the most prominent source 12. A newer open-access paper
+referencing Martin and Kuiper also distinguishes whether laughing events occur alone or with others 45. Evidence gap:
+Because the full text of that newer open-access paper (PMC11096579) could not be accessed 45, and available excerpts of
+Martin and Kuiper (1999) omit the detailed frequency breakdown table 12, exact solitary-versus-social laughter
+percentages and specific triggers of laughing alone cannot be verified from available sources . Inference for Guna.
+Continuous time-use grids overlook laughter altogether, and social journals structurally erase solitary laughter by
+requiring mutual presence 6. Yet DLR's event-tallying, out-loud-only rule creates two misfits for low-capacity days:
+logging up to dozens of laughs becomes exhausting, and requiring audible laughter ignores quiet or silent amusement
+while alone. In Guna, laughter fits better as an optional moment tag ("alone" or "with others") than as a frequency
+counter or audible-only event log. Wanting Solitude Documented practice. Researchers hold no single objective definition
+of solitude. A 2023
+
+--- PDF page 6 ---
+peer-reviewed synthesis notes that physical separation (Goffman's "off stage" metaphor) lacks any agreed minimum
+distance; "pure solitude" differs from solitary activities like reading or screen use; perceived solitude can occur in a
+crowd (on a commuter train or at an art gallery without a companion); and video calls or texting enable interaction
+while physically alone—leading some scholars to propose defining solitude as non-communication (neither physical nor
+virtual interaction), with graded degrees across passive, text-based, and audio-visual media 46. To separate being alone
+from wanting solitude , Lay et al. ( The Journals of Gerontology: Series B ; 100 community-dwelling adults aged 50–85,
+~30 electronic prompts over 10 days) paired a three-option current-context item—adapted from McAdams and Constantian
+(1983): (a) interacting with someone, (b) others nearby but not interacting, or (c) alone (no one nearby) —with a
+matching desire-for-solitude question 29. Choosing (b) or (c) was coded as solitude (or desire for solitude), while (a)
+denoted non-solitude 29. In that sample, solitude was frequently chosen: wanting to be alone accounted for 55.3% and
+wanting others nearby without interaction accounted for 30.5% 47. Evidence gap: The exact verbatim wording of the
+desire-item prompt options is absent from the available text 29. Desired solitude is not uniformly cheerful. Although
+chosen solitude tends to feel more positive and less lonely than involuntary solitude 29, Lay et al. observe that people
+also seek solitude when anxious, sad, or low in energy, possibly to cope 29. In their analyses, desiring solitude
+coincided with lower positive affect for middle-aged participants (though not older adults), yet also tracked lower
+low-arousal negative affect and less loneliness 47. A companion paper (150 individuals) distinguished two everyday
+profiles: positive solitude (calm, near absence of negative affect and effortful thought) and negative solitude
+(negative affect and effortful thought), noting that trait social self-efficacy and desire for solitude aligned with
+positive solitude, while both trait self-rumination and self-reflection aligned with negative solitude 48. Location
+matters too: current solitude carried 5.1 times greater odds of being at home and 3.2 times greater odds of not being
+outside, while desiring solitude carried 1.7 times greater likelihood of being at home—consistent with avoiding cafés
+and public venues with stronger social expectations 29. Cultural context further shifts meaning: individualistic norms
+frame solitude as autonomy whereas collectivistic norms may view solitude-seeking as withdrawal, yet East Asian values
+supporting calm contemplation can reduce solitude-linked loneliness 30. A 2024 BMC Public Health longitudinal adolescent
+ESM study (3 waves; nT2 = 204, mean age 16.5, 79% girls) likewise showed "wanting to be alone" and "feeling like an
+outsider" shifted with pandemic stressors and prior social support 49. Separately, a secondary Psychology Today summary
+of the 14-item Motivation for Solitude Scale (Thomas & Azmitia, 2019) describes general/trait reasons ("When I spend
+time alone, I do so because...") spanning restorative motives (quiet, privacy, creativity, feeling energized) and
+discomfort-based motives (anxious, not liked, unable to be oneself, regretting words/actions) 50. Inference for Guna. A
+binary "Alone vs. With people" switch collapses four distinct everyday states: alone by choice, alone wishing for
+company, physically surrounded yet wanting quiet, and physically alone while digitally connected. Pairing an
+actual-state choice (including "others
+
+--- PDF page 7 ---
+nearby, not interacting") with an optional wanted this? toggle preserves Lay et al.'s central distinction in two taps or
+fewer, without treating a preference for quiet on a tired day as a warning sign. Draining vs. Uplifting Interactions
+Documented practice. Empirical diary and ESM work shows that social uplift and depletion do not sit on a single
+opposite-pole line. First, immediate enjoyment and delayed fatigue frequently occur together: Leikas and Ilmarinen
+(2017) found that sociable/extraverted (and conscientious) states predicted immediate mood gains and lower fatigue , but
+higher fatigue roughly 3 hours later , for introverts and extraverts alike 34. A replication ESM study (N = 74; 1,046
+observations) confirmed that extraverted behavior related to feeling tired 2–3 hours afterward 33. Second, gain and cost
+can occur within the same episode or workday. A 2026 hybrid-work ESM study ( Corporate Communications: An International
+Journal ; 26 participants, 549 surveys over one week) grounded in Communicate Bond Belong (CBB) theory moves past raw
+contact counts to examine communication episodes —catching up, small talk, joking around, meaningful talk—through their
+striving potential (affection, meaningfulness, pleasantness, self-disclosure) and relatedness-to-energy ratio , noting
+that any single informal exchange can feel enriching or awkward and exhausting 28. Organizational daily-diary research
+(72 employees, 3 surveys/day for 10 workdays; 614 observations) similarly shows that challenging workplace speaking-up
+("voice") can raise prosocial satisfaction while simultaneously increasing subjective depletion (interpreted via ego
+depletion, which the authors note is subjective and varies across people) when others push back and self-control is
+needed 53. Related work associates autonomous motivation with lower depletion than externally controlled effort 54, and
+a 4-day diary study (83 participants) shows that even pleasant, absorbed "flow" states interact with breaks and evening
+psychological detachment to shape end-of-day energy 55. Third, brief contacts matter, yet global labels flatten them.
+Although RIR and ICR typically discard exchanges under 10 minutes 5, the Connection During Conversations Scale (CDCS)
+highlights that fleeting weak-tie contacts (such as chatting with a barista or Lyft driver) can foster felt connection
+41. Sun et al. (2020) note that happiness and social connectedness act as distinct well-being dimensions 31, and a
+three-sample preprint (2019–2021) found that a simple binary "meaningful interaction in the past hour" item replicated
+across samples in tracking momentary well-being—whereas partner-type (strong vs. weak ties) and channel (face-to-face
+vs. digital) moderators failed to replicate during 2020 lockdowns 56. Inference for Guna. Asking users to choose either
+"uplifting" or "draining" right after a conversation misses one of the most ordinary realities on a low-energy day: a
+warm exchange that still leaves someone drained two to three hours later. Independent, multi-selectable optional chips
+for felt uplift/connection and energy cost—plus permission to attach a brief delayed note afterward without overwriting
+the first entry—reflect these temporal dynamics while keeping tapping minimal. Privacy Around Other People A diary about
+company, conversation, and laughter inevitably holds traces of people who never consented to be logged, stored on an
+Android handset that may not remain exclusively in one
+
+--- PDF page 8 ---
+pair of hands. Four documented risk vectors shape this space. Non-consenting third parties and identifiability
+(documented practice). Classic social-journal templates such as the RIR print an Initials: field to track repeat
+partners 6, though the extracted Reis and Wheeler chapter does not detail anonymization rules for initials—emphasizing
+instead treating participants as "co-investigators" with strong confidentiality assurances and the right to withdraw and
+take their diaries 6. Research-ethics standards treat identifying bystanders carefully: ICMJE-aligned publishing
+guidance bars names, initials, or identifying descriptors without consent 58; qualitative methods guidance advises
+protecting non-consenting third parties captured in participant-generated records 59; health-privacy guidance
+distinguishes privacy (autonomy over one's personal sphere) from confidentiality (preventing unwarranted disclosure) and
+describes key-coding to separate identifiers 60; and a 2026 digital-ethics synthesis emphasizes that every reviewed
+study treats anonymization as a risk-reduction strategy rather than a guarantee , given traceability and
+re-identification clues 61. Beyond identifiers, a longitudinal friendship diary study on personal versus secondhand
+secrets highlights how ambiguous the line is between self-disclosure, gossip, and confidentiality: even when two people
+disagree on what counts as secret, perceived confidentiality breaches undermine trust 62. Shared devices and household
+norms (documented practice). Research presented at USENIX SOUPS 2026 ( Sharing Digital Devices is Normal and Cultural ,
+studying collectivist immigrant households in Canada) exposes a structural mismatch between single-user device
+assumptions and real shared-device living—noting that impromptu lending and borrowing also occur in non-collectivist
+homes 63. Where transparency signals care and family trust, asserting personal device boundaries can generate moral
+tension; dependents routinely closed apps, cleared histories, and logged out before handing devices back, reframing
+device privacy risk as relational and cascading rather than individual 63. Similarly, a 2023 WhatsApp audio-diary study
+with female journalists in Burkina Faso found that sharing workplace phones prevented participants from safely keeping
+private diaries on those devices 14. Shoulder surfing and unlock exposure (documented practice). Smartphone shoulder
+surfing—opportunistic viewing of private screens or inputs—is documented as an omnipresent bystander risk (Saad et al.,
+MobileHCI 2021) 65. Qualitative authentication research reports that swipe patterns and image-based locks are seen as
+easy for observers to notice or guess, whereas PINs are somewhat easier to shield physically—though a shared device PIN
+undermines app privacy built on top of it 66. Privacy literature also notes aural eavesdropping alongside visual
+shoulder surfing when content is spoken aloud 68. Notifications and external third-party leakage (documented practice).
+No dedicated empirical study of Android diary notification previews appeared in the sources reviewed. Related findings
+note that incoming text/OTP messages expose sensitive content on borrowed phones 66, mobile operating systems do not
+expose reliable push-delivery receipts back to apps 27, and lock-screen prompt concepts trade visual exposure for lower
+tap friction39. Externally, commercial self-tracking apps carry acute disclosure hazards: in 2021, the period tracker
+Flo reached a US federal settlement over sharing data with third parties, including
+
+--- PDF page 9 ---
+advertisers, without user consent, and Malki et al. (2024) reported that almost half of reviewed menstruation-tracking
+app privacy policies explicitly stated personally identifiable information (such as demographics, phone numbers, and in
+one case a home address) was shared with third-party advertisers 69. Transmitting personal or sensitive data to third
+parties without explicit consent is prohibited across most jurisdictions 70. Inference for Guna. In small social
+circles, initials or recognizable anecdotes can expose another person even without full names, and recording a friend's
+confidence turns a glanced-over screen into a relational breach. Shared-device realism suggests Guna should not assume
+exclusive phone possession: generic role tags rather than initials, neutral app chrome with fast closing, opaque silent
+notifications if reminders are enabled at all, optional PIN-over-swipe app locking (recognizing shared OS PIN limits
+66), and zero third-party advertising or analytics SDKs protect both user and bystanders with negligible effort.
+Limitations of the Available Evidence No study reviewed here tested an optional, zero-obligation, 1-to-2-tap social
+diary specifically among people navigating fatigue or low-capacity days. Eisele et al.'s "short" ESM questionnaire still
+carried 30 items in university students 3; μ EMA pilots tested healthy campus participants at 72 prompts per day on
+smartwatches 8; Lay et al. sampled adults aged 50–85 (56% East Asian, 36% European) 29; and ICR studies relied heavily
+on mothers and undergraduates4. Adherence percentages from those samples should not be extrapolated directly to Guna.
+Moreover, evidence on ESM questionnaire length is not uniform: although Eisele et al. found longer surveys raised burden
+and careless responding while frequency did not 3—and a 2024 ambulatory assessment study (284 students) noted longer
+surveys shifted response tendencies, referencing prior work showing narrowed within-person variation 71—contrasting
+findings report either sampling frequency (not length) affecting careless responding 36 or null effects of length on
+burden and compliance 37. Similarly, Eisele et al. did not find momentary burden rising over 14 days 26, whereas Samply
+platform documentation (citing Eisele et al., 2022) warns that participant attrition is steepest in days 1–3 27.
+Systematic missingness, recall distortion, and reactivity further limit what self-report diaries represent. ATUS omits
+sleep, grooming, and personal activities from "who was with" tracking 2 and showed lower response among socially
+isolated people (in a 2004 analysis, 60% of nonresponse stemmed from inability to reach vs. 40% refusals) 23. A prior
+weekday recall-diary study reported 10%–20% fewer activities once recall exceeded one day 25; RIR logs omit 5%–10% of
+interactions 6; and in ESM, missed prompts are not random —fatigue, symptom severity, and social context bias what gets
+skipped 27. Evaluatively loaded self-reports (such as small talk versus substantive talk) are vulnerable to idealized
+self-views 72. Keeping a diary can also alter the behavior being logged 14 and, when participants feel pressed to
+reflect closely on difficult experiences, can trigger unintended anxiety or re-experiencing of distress 14. Finally,
+source-level gaps remain. Exact solitary-versus-social laughter percentages and triggers of laughing alone could not be
+verified because PMC11096579 was inaccessible 45 and available excerpts of Martin and Kuiper (1999) omitted the
+breakdown table 12. Verbatim desire-item
+
+--- PDF page 10 ---
+prompt wording in Lay et al. 29 and explicit initials-anonymization instructions in the RIR chapter6 were absent from
+accessible text. The Motivation for Solitude Scale summary comes from a secondary Psychology Today article 50; copies of
+two book/journal documents are hosted on Scribd 13; the meaningful-interaction synthesis is a preprint56; and Samply
+observations come from platform documentation summarizing peer-reviewed research 27. Implications for Optional Recording
+in Guna Every design implication below is inference extrapolated from the documented literature above—not an empirically
+validated specification for Guna. None employs gamification, streaks, achievement rewards, medical framing, or sensor
+acquisition. Design Dimension Documented Anchor (Empirical / Guideline) Inference for Guna's Optional Recording Low-tap
+entry floor Longer ESM surveys raise burden 3; μ EMA single-tap prompts averaged 5.4 s with lower distraction and 10-s
+Undo 7 Offer a single-screen, 1-to-2-tap optional check-in (one context chip, then Save/Close) with brief inline Undo.
+Never require multi-item rating grids like ICR's ten 9-point scales 4 or mandatory prose Optionality & neutral absence
+Lived informatics normalizes lapsing and resuming 16; punitive low-total visuals ( Fish'n'Steps "sad fish") discouraged
+revisiting data 17 Treat skipped days neutrally—no completion rates, no "missed day" markers, no catch-up prompts, and
+no gamified metaphors (neither sad-fish penalties nor achievement-garden rewards 17). Allow optional back-dating with a
+subtle note of delayed entry rather than demanding full daily reconstruction Company & solitude vocabulary Lay et al.
+separate actual vs. desired solitude, including "others nearby, not interacting" 29; digital media blur physical Offer
+four flat actual-state choices ( alone , around others / quiet , talking or together , online / text-call ) plus an
+optional wanted
+
+--- PDF page 11 ---
+aloneness 46 this? toggle—capturing "surrounded, wanting quiet" or "alone by choice" without typing Conversation &
+energy Immediate uplift can coexist with 2–3 hr delayed fatigue 33; CBB pairs relatedness with energy cost 28; brief
+weak-tie talks matter 41; RIR drops <10-min contacts 6 Remove any minimum duration threshold. Keep uplifting / connected
+and draining / tiring as independent, multi-selectable optional chips—not opposite ends of one scale—and permit a quick
+later note ("tired afterward") without altering the original entry Laughter capture DLR tracks overt laughter alone vs.
+with others, but counts vary 0–89/day 12 Treat laughter purely as an optional moment tag (not a counter or quota),
+offering alone or with others without requiring laughter to be loud or frequent—leaving room for quiet solitary
+amusement Hard-day safety valve Forced reflection can trigger anxiety or distress 14; diaries can act as a private,
+legitimate pause 15 Keep free-text reflection collapsed behind an optional button so users are never nudged to unpack a
+rough day. Ending after one tap—or zero taps—should feel complete Privacy around other people Initials still risk
+exposure; anonymization only reduces risk 6; shared devices & shoulder surfing break single-user assumptions 63;
+sensitive self-tracking apps have leaked PII to Default to generic role chips ( close , family , work , brief/stranger )
+instead of names or initials, with a quiet reminder if typing names or others' secrets. If opt-in reminders exist, use
+
+--- PDF page 12 ---
+advertisers 69 silent, opaque Android notifications with zero preview text. Provide neutral visual chrome, rapid close,
+PIN-over-swipe app lock (noting shared OS PIN limits 66), and a strict local-only, no-third-party-sharing posture
+Avoiding blind interruptions Blind prompting disrupts context-sensitive moments 39; OS delivery receipts are opaque 27;
+missed prompts skew toward fatigue 27 Default to user-initiated ("pull") recording, with at most gentle opt-in reminders
+whose silence never triggers escalating re-prompts—protecting solitude when the user wants to stay off-screen Direct
+Source Links Sources are grouped by method or theme, with publication tier noted to calibrate confidence. Method / Theme
+Source & Tier Direct Link Time-Use: ATUS BLS ATUS User's Guide (Sept 2026; official agency, 2025 response rate) 24
+bls.gov/tus/atususersguide. pdf Time-Use: ATUS WB BLS Well-Being Module Data Dictionary 19; WB Microdata Files
+(selection error note) 73; ATUS Changes 21 (official agency) wbmintcodebk.pdf · wbdatafiles.htm · changes.pdf Time-Use:
+ATUS Alone NBER Working Paper w34239 (ATUS 4 am–4 am, "who with" exclusions, 2020 gap) 2 nber.org/system/files/workin
+g_papers/w34239/w34239. pdf
+
+--- PDF page 13 ---
+Time-Use: ATUS Bias Outpatient visits study (2003–2006 response & 2004 nonresponse; peer-reviewed) 23; CUNY paper (2003
+rate) 18 researchgate.net/.../232710 901 · academicworks.cuny.edu/.../ 1128 Time-Use: HETUS Eurostat HETUS 2018
+Guidelines (Nov 2020; official agency) 1 ec.europa.eu/.../KS-GQ-20- 011-EN-N.pdf Time-Use: Recall Lag Sociological
+Methodology 53(1) (2022, MOTUS Belgium; peer-reviewed) 25 researchgate.net/.../364182 416 Time-Use: Light / UN ILO light
+diary deck 9; UNSD revised guide (Series F, No. 127) 22; UN Women report10 (intergovernmental)
+ilo.org/media/250076/downl oad · unstats.un.org/.../Seriesf_12 7e.pdf · data.unwomen.org/.../Meas uring%20time%20use.pdf
+DRM Kahneman et al. (2004), Day Reconstruction Method (academic PDF) 11 greatergood.berkeley.edu/...
+/Kahneman-DayReconstruc tionMethod.pdf ESM Burden Eisele et al. (2022), Assessment 29(2) (peer-reviewed) 3
+Eisele2022TEOSF.pdf · pubmed/32909448 ESM Length / Counter Multivariate Behavioral Research (2024) 71; JBDS note 36;
+edited-volume chapter 37 tandfonline.com/.../2354233 · jbds.isdsa.org/.../141 · muse.jhu.edu/.../4394543 ESM Attrition
+Samply Analytics Docs ( platform docs citing peer-reviewed lit.) 27 samply.uni-konstanz.de/doc s/analytics μ EMA Intille
+et al., smartwatch μ EMA pilots (PMC / RG; peer-reviewed) 7 PMC6128356 · PMC6143290 · researchgate.net/.../310820
+
+--- PDF page 14 ---
+071 · researchgate.net/.../349509 813 Solitude Concepts Conceptualizations of solitude review (PMC; peer-reviewed) 46
+PMC10156970 Wanting Solitude Lay et al., Choosing Solitude , J. Gerontol. B (peer-reviewed) 29 academic.oup.com/.../4970
+999 · researchgate.net/.../324604 701 Solitude Profiles & Culture Lay et al., By myself and liking it 48; Solitude in
+context 30 (peer-reviewed) researchgate.net/.../326371 343 · researchgate.net/.../338051 219 Solitude Longitudinal BMC
+Public Health 24(1) (2024, adolescent solitude; peer-reviewed) 49 pure.eur.nl/.../s12889-024-1 8458-1.pdf Solitude Trait
+(MSS) Psychology Today summary of Thomas & Azmitia (2019) ( secondary ) 50 psychologytoday.com/.../mo
+tivations-for-solitude Draining / Uplifting Leikas & Ilmarinen (2017) & replication (peer-reviewed) 33
+researchgate.net/.../303891 620 · researchgate.net/.../341677 282 · jessiesun.me/.../jacques-ha milton-2019.pdf CBB /
+Energy / Flow Hybrid-work CBB ESM (2026) 28; OCBO diary53; SDT energy 54; flow diary55 (peer-reviewed)
+emerald.com/.../CCIJ-03-20 26-0101 · researchgate.net/.../368329 162 · lirias.kuleuven.be/.../c1ef22f b ·
+isonderhouden.nl/.../267.pdf
+
+--- PDF page 15 ---
+Interaction Depth Meaningful interaction ESM ( preprint ) 56; Sun et al. (2020) 31; Mehl et al. (2010) 72
+psyarxiv.org/gu4pv_v1/dow nload · jessiesun.me/.../sun-2020b. pdf · simine.com/.../Mehl_et_al_ PSYCHSCIENCE_2010.pdf
+Social Journals: RIR Reis & Wheeler chapter PDF 6; MSU ETD (initials metric) 57 sas.rochester.edu/.../ReisW
+heeler_SocialInteraction.pdf · d.lib.msu.edu/etd/20379 Social Journals: ICR/CDCS ICR studies (ERIC / RG) 4; CDCS ( PLOS
+ONE via RG) 41 ED334617.pdf · ED381818.pdf · researchgate.net/.../251231 573 · researchgate.net/.../377497 564 Laughter:
+DLR Martin & Kuiper (1999), Humor (RG 12; Scribd host 13); JNVB ref (17.6/day) 44; inaccessible PMC 45
+researchgate.net/.../269621 027 · scribd.com/.../MartinKuiper1 999 · ovid.com/.../laughter-in-con versation ·
+PMC11096579 Solicited Diaries WhatsApp audio-diary (2023) 14; Bradford audio-diary 15; Hyers excerpt ( Scribd host ) 42
+researchgate.net/.../373662 574 · bradscholars.brad.ac.uk/.../ download · scribd.com/.../Diary-Method s Lived
+Informatics Epstein et al. framing PDF ( Fish'n'Steps / UbiFit ; peer-reviewed) 17; thesis summary 16
+escholarship.org/.../qt51k9h 1mg.pdf · oro.open.ac.uk/.../Barker%2 0Thesis Privacy: Shared Devices Shanza et al., USENIX
+SOUPS 2026 (peer-reviewed) 63 & usenix.org/.../soups2026-sh anza.pdf · dspacemainprd01.lib.uwater
+
+--- PDF page 16 ---
+UWaterloo thesis 64 loo.ca/.../content Privacy: Shoulder Surfing Gruenefeld pub. list (MobileHCI '21) 65; PLOS ONE auth
+study 66; image-auth thesis 67; Modern Socio-Technical Privacy ( Scribd host ) 68 uwe-gruenefeld.de/publicati on.htm ·
+journals.plos.org/.../pone.03 44162 · epublications.vu.lt/.../30815 7245.pdf · scribd.com/.../Modern-Socio
+-Technical-Perspectives-on- Privacy Privacy: Third Parties Secondhand secrets diary 62; digital ethics (2026) 61; Flo /
+Malki et al.69; HHS ASPE report 60; qualitative ethics 59; ICMJE policy 58; EU/integrity consent note 70
+researchgate.net/.../378681 540 · southam.pub/.../net2026260 en.pdf · tandfonline.com/.../2508258 ·
+aspe.hhs.gov/.../privacy-hea lth-research · pressbooks.calstate.edu/.../ qualmethods · hsr-journal.com/.../ethics ·
+ofis-france.fr/.../ResearchInt egrityGENAI...pdf Works cited 1. Harmonised European Time Use Surveys (HETUS) 2018
+Guidelines, https://ec.europa.eu/eurostat/documents/3859598/11597606/KS-GQ-20-011-EN-N .pdf 2. Social Substitution? Time
+Use Responses to Increased Workplace, https://www.nber.org/system/files/working_papers/w34239/w34239.pdf 3. The effects
+of sampling frequency and questionnaire length on,
+https://www.researchgate.net/publication/339389021_The_effects_of_sampling_fr
+equency_and_questionnaire_length_on_perceived_burden_compliance_and_care
+less_responding_in_experience_sampling_data_in_a_student_population 4. Everyday Communicationas an Indicat - ERIC,
+https://files.eric.ed.gov/fulltext/ED334617.pdf 5. Interpersonal communication motives in everyday interactions,
+https://www.researchgate.net/publication/251231573_Interpersonal_communicatio n_motives_in_everyday_interactions 6.
+Rochester Interaction Record - School of Arts & Sciences,
+
+--- PDF page 17 ---
+https://www.sas.rochester.edu/psy/people/faculty/reis_harry/assets/pdf/ReisWheel er_SocialInteraction.pdf 7.
+Microinteraction Ecological Momentary Assessment Response Rates, https://pmc.ncbi.nlm.nih.gov/articles/PMC6128356/ 8.
+(PDF) Measuring Criterion Validity of Microinteraction Ecological,
+https://www.researchgate.net/publication/349509813_Measuring_Criterion_Validit
+y_of_Microinteraction_Ecological_Momentary_Assessment_Micro-EMA_Explorato
+ry_Pilot_Study_With_Physical_Activity_Measurement 9. Measuring own-use provision of services through labour force
+surveys, https://www.ilo.org/media/250076/download 10. measuring time use: an assessment of issues and challenges in,
+https://data.unwomen.org/sites/default/files/documents/Publications/Measuring%2 0time%20use.pdf 11. Daniel Kahneman
+Reconstruction Method A Survey Method for, https://greatergood.berkeley.edu/images/uploads/Kahneman-DayReconstructionM
+ethod.pdf 12. (PDF) Daily occurrence of laughter: Relationships with age, gender,
+https://www.researchgate.net/publication/269621027_Daily_occurrence_of_laught
+er_Relationships_with_age_gender_and_Type_A_personality 13. Daily Laughter: Age, Gender, Personality Insights | PDF -
+Scribd, https://www.scribd.com/document/468890788/MartinKuiper1999DailyLaughterHu morJournal 14. Instant Messaging meets
+Diary Studies: Employing WhatsApp in, https://www.researchgate.net/publication/373662574_Instant_Messaging_meets_
+Diary_Studies_Employing_WhatsApp_in_Audio_Diary_Research_with_Female_J ournalists_in_Burkina_Faso 15. bradscholars,
+https://bradscholars.brad.ac.uk/bitstreams/7a8f19bc-083c-496a-bdff-4a2e67137c3 6/download 16. Designing Personal
+Informatics Technologies for Meaningful, https://oro.open.ac.uk/79470/23/Matthew%20Barker%20Thesis%20Final%281%2 9.pdf
+17. Lapses as a Design Opportunity in Personal Informatics - eScholarship,
+https://escholarship.org/content/qt51k9h1mg/qt51k9h1mg.pdf 18. Fathers' Time Investments in Children: Do Sons Get More?,
+https://academicworks.cuny.edu/cgi/viewcontent.cgi?article=1128&context=si_pub s 19. American Time Use Survey (ATUS)
+Data Dictionary, https://www.bls.gov/tus/dictionaries/wbmintcodebk.pdf 20. ATUS Questionnaires - Bureau of Labor
+Statistics, https://www.bls.gov/tus/questionnaires.htm 21. Changes Between the 2003-2025 Data Files,
+https://www.bls.gov/tus/other-documentation/changes.pdf 22. Guide to Producing Statistics on Time Use,
+https://unstats.un.org/unsd/publication/SeriesF/Seriesf_127e.pdf
+
+--- PDF page 18 ---
+23. (PDF) How Much Time Do Patients Spend on Outpatient Visits?,
+https://www.researchgate.net/publication/232710901_How_Much_Time_Do_Patie
+nts_Spend_on_Outpatient_Visits_The_American_Time_Use_Survey 24. American Time Use Survey User's Guide - Bureau of Labor
+Statistics, https://www.bls.gov/tus/atususersguide.pdf 25. (PDF) Data Quality and Recall Bias in Time-Diary Research,
+https://www.researchgate.net/publication/364182416_Data_Quality_and_Recall_B
+ias_in_Time-Diary_Research_The_Effects_of_Prolonged_Recall_Periods_in_Self- Administered_Online_Time-Use_Surveys 26. The
+Effects of Sampling Frequency and Questionnaire Length on, https://ppw.kuleuven.be/okp/_pdf/Eisele2022TEOSF.pdf 27.
+Analytics — Samply Docs, https://samply.uni-konstanz.de/docs/analytics 28. Connected or drained? An experience sampling
+study on informal, https://www.emerald.com/ccij/article/doi/10.1108/CCIJ-03-2026-0101/1405896/Co
+nnected-or-drained-An-experience-sampling-study 29. Choosing Solitude: Age Differences in Situational and Affective,
+https://academic.oup.com/psychsocgerontology/article/75/3/483/4970999 30. Solitude in context: On the role of culture,
+immigration, and, https://www.researchgate.net/publication/338051219_Solitude_in_context_On_the
+_role_of_culture_immigration_and_acculturation_in_the_experience_of_time_to_o neself 31. Is Well-Being Associated With
+the Quantity and Quality of Social, https://jessiesun.me/publication/sun-2020b/sun-2020b.pdf 32. Connected or drained?
+An experience sampling study on informal, https://www.researchgate.net/publication/417261813_Connected_or_drained_An_
+experience_sampling_study_on_informal_communication_and_well-being_in_hyb rid_work_settings 33. (PDF) Sociable behavior
+is related to later fatigue - ResearchGate,
+https://www.researchgate.net/publication/341677282_Sociable_behavior_is_relate
+d_to_later_fatigue_moment-to-moment_patterns_of_behavior_and_tiredness 34. Happy Now, Tired Later? Extraverted and
+Conscientious Behavior, https://www.researchgate.net/publication/303891620_Happy_Now_Tired_Later_E
+xtraverted_and_Conscientious_Behavior_Are_Related_to_Immediate_Mood_Gain s_but_to_Later_Fatigue 35. The Effects of
+Sampling Frequency and Questionnaire Length on, https://pubmed.ncbi.nlm.nih.gov/32909448/ 36. Careless Responding in
+Daily Diary Research: Detection and, https://jbds.isdsa.org/jbds/article/view/214/141 37. Chapter 3. Designing an
+Experience Sampling Study - Project MUSE, https://muse.jhu.edu/pub/258/oa_edited_volume/chapter/4394543 38. Publications
+- mHealth Research Group, Northeastern University, https://www.mhealthgroup.org/publications.html 39. μ EMA:
+Microinteraction-based Ecological Momentary Assessment,
+https://www.researchgate.net/publication/310820071_mEMA_Microinteraction-bas
+ed_Ecological_Momentary_Assessment_EMA_Using_a_Smartwatch
+
+--- PDF page 19 ---
+40. ED 381 818 - ERIC, https://files.eric.ed.gov/fulltext/ED381818.pdf 41. (PDF) Measuring the experience of social
+connection within specific, https://www.researchgate.net/publication/377497564_Measuring_the_experience_
+of_social_connection_within_specific_social_interactions_The_Connection_Durin g_Conversations_Scale_CDCS 42. Diary
+Methods | PDF | Positivism | Sociology - Scribd, https://www.scribd.com/document/807479511/Diary-Methods 43. PACMHCI V5
+CSCW2 October 2021 - NSF Public Access Repository, https://par.nsf.gov/servlets/purl/10376300 44. Laughter in
+Conversation: Features of Occurrence and Acoustic,
+https://www.ovid.com/journals/jnvb/pdf/10.1023/b:jonb.0000023654.73558.72~lau
+ghter-in-conversation-features-of-occurrence-and-acoustic 45. Laughter in everyday life: an event-based experience
+sampling, https://pmc.ncbi.nlm.nih.gov/articles/PMC11096579/ 46. Are you alone? Measuring solitude in childhood,
+adolescence, and, https://pmc.ncbi.nlm.nih.gov/articles/PMC10156970/ 47. Choosing Solitude: Age Differences in
+Situational and Affective, https://www.researchgate.net/publication/324604701_Choosing_Solitude_Age_Dif
+ferences_in_Situational_and_Affective_Correlates_of_Solitude-Seeking_in_Midlife _and_Older_Adulthood 48. (PDF) By myself
+and liking it? Predictors of distinct types of solitude,
+https://www.researchgate.net/publication/326371343_By_myself_and_liking_it_Pr
+edictors_of_distinct_types_of_solitude_experiences_in_daily_life 49. s12889-024-18458-1 - Erasmus University Rotterdam,
+https://pure.eur.nl/files/146036256/s12889-024-18458-1.pdf 50. Motivations for Solitude Explain Why Loners Love Being
+Alone, https://www.psychologytoday.com/us/blog/the-athletes-way/201904/motivations-for
+-solitude-explain-why-loners-love-being-alone 51. Journal of Experimental Psychology: General - Jessie Sun,
+https://jessiesun.me/publication/jacques-hamilton-2019/jacques-hamilton-2019.pdf 52. Extraverted Behavior: Benefits and
+Costs | PDF - Scribd, https://www.scribd.com/document/918596307/Jacques-Hamilton-2019 53. Energizing and depleting? The
+daily effects of organizationally, https://www.researchgate.net/publication/368329162_Energizing_and_depleting_
+The_daily_effects_of_organizationally_focused_citizenship_behaviors 54. Employee motivation profiles, energy levels, and
+approaches to, https://lirias.kuleuven.be/retrieve/c1ef22fb-4a72-44c9-a973-539c0009c403 55. A study on the role of daily
+recovery, https://www.isonderhouden.nl/doc/pdf/arnoldbakker/articles/articles_arnold_bakker _267.pdf 56. contextualizing
+meaningful social interactions - PsyArXiv, https://www.psyarxiv.org/gu4pv_v1/download 57. Social interaction : sex
+differences in the exchange of emotional, https://d.lib.msu.edu/etd/20379?q=Copy 58. Editorial Ethics | Health, sport,
+rehabilitation,
+
+--- PDF page 20 ---
+https://hsr-journal.com/index.php/journal/ethics 59. Appendix. Student-Friendly Qualitative Methods,
+https://pressbooks.calstate.edu/qualmethods/back-matter/appendix-student-friendl y-qualitative-methods/ 60. Privacy and
+Health Research - HHS ASPE, https://aspe.hhs.gov/reports/privacy-health-research 61. Ethics of netnography on
+contemporary platforms, https://southam.pub/journals/files/net/net2026260en.pdf 62. The role of sharing and receiving
+secrets in friendship across time, https://www.researchgate.net/publication/378681540_Just_between_us_The_role
+_of_sharing_and_receiving_secrets_in_friendship_across_time 63. Privacy and Security Challenges in Collectivist
+Immigrant Households, https://www.usenix.org/system/files/soups2026-shanza.pdf 64. S. Shanza - University of Waterloo,
+https://dspacemainprd01.lib.uwaterloo.ca/server/api/core/bitstreams/1959885a-1c 75-48d6-a3d4-dd4b87276caa/content 65.
+2023 - Uwe Gruenefeld, https://uwe-gruenefeld.de/publication.htm 66. Comparing perceptions of users on digital
+authentication through, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0344162 67. Usability-Driven
+Security Design Patterns Naudojimo patogumu, https://epublications.vu.lt/object/elaba:308157245/308157245.pdf 68. Modern
+Socio-Technical Perspectives On Privacy | PDF - Scribd,
+https://www.scribd.com/document/721067884/Modern-Socio-Technical-Perspectiv es-on-Privacy 69. menstrual tracking apps,
+data and risk in Aotearoa New, https://www.tandfonline.com/doi/pdf/10.1080/1177083X.2025.2508258 70. Research Integrity
+and GenAI: A Systematic Analysis of Ethical,
+https://www.ofis-france.fr/wp-content/uploads/2025/04/ResearchIntegrityGENAITo masFoltynek.pdf 71. The Effects of
+Questionnaire Length on the Relative Impact of, https://www.tandfonline.com/doi/full/10.1080/00273171.2024.2354233 72.
+Psychological Science - Simine Vazire, https://www.simine.com/docs/Mehl_et_al_PSYCHSCIENCE_2010.pdf 73. American Time
+Use Survey Well ‐ Being Module Microdata Files, https://www.bls.gov/tus/modules/wbdatafiles.htm 74. μ EMA:
+Microinteraction-based Ecological Momentary Assessment, https://pmc.ncbi.nlm.nih.gov/articles/PMC6143290/

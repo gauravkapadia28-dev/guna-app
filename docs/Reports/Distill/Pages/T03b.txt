@@ -1,0 +1,239 @@
+T03b Retrospective Journaling Under Uncertainty.pdf
+
+--- PDF page 1 ---
+Connecting Later Observations to Earlier Experiences in Low-Effort Diaries Across eight journaling traditions—clinical
+paper diaries, digital symptom trackers, micro-diary apps, analog rapid-logging notebooks, dedicated chronological
+diaries, encrypted self-chat streams, networked outliners, and epistemic-separation frameworks from cognitive therapy
+and ethnography—no single existing system combines low-tap mobile capture with clear structural separation between
+chronological sequence, explicit association, suspected explanation, and unresolved alternatives. Documented systems
+divide along a consistent trade-off: tools built for rapid entry on difficult days rely on loose chronological proximity
+or multi-hour buckets that obscure what preceded what, whereas tools built for precise cross-referencing or tentative
+framing impose typing, link syntax, or multi-column effort that breaks down when energy is scarce 1 . For Guna—a private
+Android diary designed for days when even a few taps feel difficult—the core design problem is representational rather
+than analytical. This comparison examines only how journals record and connect later observations to earlier experiences
+under uncertainty, explicitly excluding causal analysis, statistical or algorithmic analysis methods, sensor
+acquisition, gamification, and medical advice. Throughout, documented practice (features and empirical findings directly
+supported by official documentation, clinical templates, user reports, and peer-reviewed human-computer interaction
+research) is separated from inference (applying those mechanisms to the meal-and-dose case and translating findings into
+optional recording implications for Guna). Four Epistemic States in the Meal and Earlier-Dose Case Consider a recurring
+low-clarity scenario: a person takes an earlier dose at 08:30 , eats a meal at 12:15 , and notices discomfort at 13:00 ,
+unsure whether the discomfort relates to the meal, the earlier dose, both together, or something else entirely.
+Journaling formats differ in which of four distinct epistemic states they can represent without pressuring the writer to
+overstate certainty: ● Sequence records temporal order alone (08:30 earlier dose → 12:15 meal → 13:00 discomfort),
+preserving precedence without claiming a connection. ● Explicit association attaches a deliberate pointer from the later
+observation (13:00 discomfort) to one or more earlier entries (08:30 dose, 12:15 meal) as noteworthy prior context,
+without stating why or asserting responsibility. ● Suspected explanation captures a subjective working hunch ("wondering
+if the meal sat poorly") while keeping that interpretation structurally distinct from the raw observational record. ●
+Unresolved alternatives holds multiple competing or non-exclusive candidates open simultaneously (meal?, earlier dose?,
+both?, or unsure), treating ambiguity as a complete, valid entry state rather than an unfinished form.
+
+--- PDF page 2 ---
+Peer-reviewed qualitative studies show why collapsing these four states creates real friction when people are unsure
+what mattered. In a CHI 2026 interview study of 23 adults living with poorly understood chronic conditions ( Between
+Control and Uncertainty , Jerónimo, Guerreiro, & Gouveia ), self-tracking proved double-edged: tools premised on finding
+clear triggers often generated frustration, self-blame, and negative views of everyday activities whenever clear
+patterns failed to materialize 5 . Similarly, a DIS 2018 study of migraine tracking ( Schroeder et al. ) documented that
+symptoms commonly stem from an accumulation of multiple factors rather than a single trigger, and that trigger-focused
+logs frequently invited hasty conclusions—such as eliminating a food after a single co-occurrence 6 . Cross-Domain
+Comparison of Journal Linking Mechanisms Looking beyond clinical food and symptom diaries widens the design repertoire
+to include analog page threading, chat quote-replies, bidirectional block references, and structured epistemic
+templates. The matrix below summarizes how eight documented journaling paradigms map onto the four epistemic states and
+low-tap mobile capture, followed by a detailed comparison separating documented practice from inferred behavior on the
+meal-and-dose case.
+
+--- PDF page 3 ---
+Paradigm & Direct Sources Documented Practice (Recording & Linking) Applied to Meal + Earlier-Dose Case (Inference)
+Primary Documented Limitations Clinical Paper Diaries Chronological tables align Day and time with food, 08:30 dose
+(placed in comments or a separate drug Demands extensive recall (brands, ingredients, portion
+
+--- PDF page 4 ---
+NHS CUH , Bridge View NHS , Allergy UK , Migraine Trust ( Headache PDF ) mood, and symptoms; the CUH template omits a
+dedicated medication column (leaving an Any other comments column) 7 . Allergy UK logs food times alongside exercise,
+heat, stress, and illness 8 . Migraine Trust separates a Symptom/Medicati on Diary from a Trigger Diary completed even
+on symptom-free days 9 . sheet), 12:15 meal, and 13:00 discomfort occupy chronological rows. Sequence survives, whereas
+explicit association, tentative hunches, and open alternatives exist only as ad-hoc margin prose. sizes); meal-slot
+forms like Bridge View drop exact timestamps 7 . No structural pointer connects non-adjacent rows. Structured Symptom
+Trackers Bearable Symptoms / Factors , Migraine Buddy Guide / Teen Data Bearable logs symptoms and factors by whole day
+or 6-hour Time Periods (PRE/AM/MID/PM); exact symptom timestamps require paid Custom Health Measurements, and exact
+factor timing relies on custom binary entries (e.g., "Took meds at 7am") 4 . Migraine Buddy attaches retrospective
+possible triggers—including "no idea" (which a vendor blog reports was logged in 14% In Bearable's default buckets,
+12:15 meal and 13:00 discomfort both land in MID while 08:30 dose sits in AM, blurring intra-period order and offering
+no direct link. In Migraine Buddy, discomfort becomes an attack card where meal or dose must be checked as a "trigger"
+or left as "no idea". Bearable users on Reddit report 6-hour brackets blur exact timing and cannot tie later pain to a
+specific prior event 15 ; a Google Play reviewer reports confusing setup during brain fog 16 . Trigger picklists
+conflate prior context with suspected cause.
+
+--- PDF page 5 ---
+of teen attacks)—to each attack 13 . Micro-Diary Apps Daylio Notes / Privacy / Photos / Day Grouping Local-first,
+single-device log pairing a mood tap with activity icons, optional photos (up to 9), and optional text notes or
+templates 17 . Relating earlier activities to later states relies on same-entry or whole-day grouping (Same Day,
+Previous Day, Next Day), not explicit links between separate entries 20 . Fast capture of separate daily entries (dose,
+meal, discomfort), but connecting 13:00 discomfort specifically to both 08:30 dose and 12:15 meal requires retyping them
+inside the discomfort note. No structural link between distinct entries; day-level grouping merges unrelated same-day
+events unless manually distinguished in free text 20 . Analog Rapid Logging & Threading Bullet Journal Threading /
+Collections / Book Log Short daily chronological bullets (•, ○, -) expand only as much as each day requires 21 .
+Threading links scattered related pages by writing previous or next page numbers beside the page number (Book Logs
+refine pointers to page, paragraph, line with ^ shorthand); Collections gather dispersed entries All three events appear
+cleanly in sequence in the Daily Log; a writer can thread a discomfort note to an earlier page or migrate recurring
+notes into a Collection when energy returns, keeping "meal or dose?" in prose. Threading operates primarily at page or
+collection granularity and is critiqued as a "high-friction chore" in a productivity vendor review ( ClickUp ) 1 ; page
+pointers carry no epistemic distinction.
+
+--- PDF page 6 ---
+later 23 . Chronological Digital Diaries Day One Linking Guide , Forum One-Way Links , Android Link Thread Chronological
+entries support cross-linking via a search-based Link picker (v2026.13+, including >> on desktop) or a manual Copy
+Markdown Link / Copy Entry URL flow via Entry Info/Metadata, which is the documented entry-linking method for Android 2
+. 13:00 discomfort can embed explicit hyperlinks to both the 08:30 dose and 12:15 meal entries within prose describing
+ambiguity ("unsure whether [dose] or [meal]"). Links are one-way (users requested backlinks and parent-child hierarchy
+in April 2026) 26 ; Android copy-paste linking requires navigating multiple menus 2 ; forum threads document past
+Android URL bugs and broken links across export/import 27 . Encrypted Self-Chat Streams Signal Note to Self , Signal
+Reply End-to-end encrypted chronological message stream sent to oneself 29 . Swiping right on a message bubble creates a
+quoted reply anchored to that specific earlier message; on Android, tapping the reply icon inside a bubble displays all
+replies to it 30 . Very low-tap capture of 08:30 dose and 12:15 meal. At 13:00, swiping right quotes one earlier bubble
+(such as 12:15 meal), leaving 08:30 dose to be mentioned in plain text or attached in a second separate reply.
+Single-target reply design anchors each reply to one message at a time 30 , making multi-candidate unresolved
+associations (dose and meal) awkward; scrolling long chat histories adds friction. Networked Outliners & Knowledge Notes
+Obsidian Daily Notes / Links / Chronological daily notes where any file, heading, or individual block can be referenced
+via [[wikilinks]], 13:00 discomfort can reference both the 08:30 dose block and the 12:15 meal block inline,
+automatically Typing syntax ([[ ]], (( )), ^id) and searching blocks on a mobile keyboard creates high friction on
+difficult days;
+
+--- PDF page 7 ---
+Backlinks , Logseq Docs / Block Refs ^block-id, or Logseq's block references ((( )) with mobile inline search noted in a
+community guide ), automatically surfacing bidirectional backlinks (plus Obsidian's unlinked mentions) 31 . surfacing
+the discomfort note when later reviewing either earlier entry, while prose holds alternatives open. links are untyped by
+default, so neutral context and suspected explanations look identical. Epistemic-Separat ion Frameworks NHS Thought
+Record , Beck Institute , VA 5-Column , Emerson, Fretz & Shaw ( TOC ) CBT Thought Records separate Situation (external
+event or internal physical sensation), Automatic Thought (rated 0–100% for belief), supporting/opposin g evidence, and
+Alternative Explanations 3 . Ethnographic fieldnotes separate brief in-situ jottings (scratch memory aids) from fuller
+descriptive entries and in-process analytic writing ( asides, commentaries, memos ) 38 . Separates 13:00 discomfort
+(observation) from "maybe the meal" (tentative interpretation/aside ) and explicitly prompts for alternative
+explanations ("could be the 08:30 dose or unrelated"), while jottings allow brief capture now and elaboration later. CBT
+worksheets require 5–7 columns and 5–10 minutes per episode 3 —untenabl e during acute fatigue or brain fog.
+Ethnographic separation relies on writing discipline rather than mobile UI scaffolding. Three structural trade-offs run
+across these eight paradigms. First, temporal granularity determines whether sequence survives without explicit linking
+. When apps collapse time into 6-hour windows (Bearable's default Time Periods) or whole-day groupings (Daylio's
+day-level comparisons, meal-slot NHS sheets), intra-day order disappears 4 . Without timestamps, a 12:15 meal followed
+by 13:00 discomfort is indistinguishable from discomfort
+
+--- PDF page 8 ---
+preceding the meal unless the user adopts higher-friction custom workarounds 4 . Second, pointer cardinality governs
+whether unresolved alternatives stay honest . Signal's swipe-to-reply offers one of the lowest-tap explicit links on
+Android, yet it binds each reply to a single earlier message 30 . When a writer genuinely cannot tell whether discomfort
+relates to the 08:30 dose or the 12:15 meal, a single-target pointer forces an artificial choice—mirroring how trigger
+picklists convert open uncertainty into premature attribution 6 . By contrast, Obsidian and Logseq support multi-target,
+bidirectional block references that keep multiple candidates linked at once, but depend on syntax and inline search that
+are cumbersome when energy is depleted 32 . Third, structural separation between observation and tentative
+interpretation exists almost exclusively outside everyday diary apps . CBT Thought Records ( Beck Institute ; VA MIRECC
+) explicitly remind writers that an automatic thought "may be 100% true, 0% true or somewhere in the middle" and prompt
+directly for "an alternative explanation" 3 . Ethnographic fieldnote practice ( Emerson, Fretz, & Shaw ) separates rapid
+in-the-moment jottings from later descriptive notes and distinct in-process analytic commentary 38 . Consumer diaries
+rarely build this boundary into the interface, letting factual observations and passing guesses blend into a single note
+or trigger tag. Limitations of Existing Practice and Available Evidence Peer-reviewed personal informatics research
+documents recurring failure modes when diaries assume continuous, high-structure entry during fluctuating energy or
+symptoms. People log most intensively during flare-ups and instability while skipping stable days, producing negatively
+skewed histories that can feel discouraging on review; continuous logging can also serve as an unwelcome daily reminder
+of illness or heighten fixation on discomfort ( Jerónimo et al., CHI 2026 ; Schroeder et al., DIS 2018 ; Ancker et al.,
+JMIR 2015 ) 5 . Under the Lived Informatics Model ( Epstein et al. ), lapsing stems not only from forgetting, but from
+upkeep burden , suspending during breaks, and intentional skipping when required detail—such as breaking a meal into
+individual ingredients—feels too costly 43 . When tools treat continuous records as the norm, returning after a gap
+feels intimidating, as if starting from zero 6 . At the software level, entry-to-entry linking in mainstream
+chronological journals remains brittle or asymmetric. Official guides and forum threads show that links in Day One are
+one-way 26 , require multi-step copy-paste flows on Android 2 , and have experienced historical Android link-parsing
+issues as well as broken pointers when exporting and re-importing journals 27 . Important evidence gaps also bound this
+comparison. No controlled empirical study was found directly comparing multi-target associative linking interfaces
+against chronological-only logs under severe fatigue or low-tap constraints. Evidence regarding commercial apps draws
+partly on vendor documentation, a vendor blog statistic (Migraine Buddy's 14% "no idea" teen trigger figure, which is
+not peer-reviewed 14 ), and public forums or app-store reviews (Reddit, Day One Forums, Google Play), which reflect
+self-selected users rather than representative samples 15 . Likewise, while Emerson, Fretz, & Shaw define rapid jottings
+and classify asides, commentaries, and memos as distinct in-process analytic writing 38 , full operational guidelines
+for asides and commentaries were not fully available in the excerpted text, so this comparison
+
+--- PDF page 9 ---
+relies only on their documented structural separation from descriptive jottings. Implications for Optional Recording in
+Guna The design implications below are inferences for Guna , synthesized from the documented practices and empirical HCI
+studies cited above—specifically Kornfield et al. (CHI 2020) on finite energy, Jerónimo et al. (CHI 2026) on
+uncertainty-aware tracking, Schroeder et al. (DIS 2018) on flexible goals and lapsing, Epstein et al. on intentional
+skipping, Ayobi et al. (CHI 2018) on flexible paper-inspired recording, and Chung et al. (IMWUT 2019) on lightweight
+photo placeholders: 1. Preserve exact timestamped sequence as the 1–2 tap floor: Automatically attach an editable local
+timestamp to every entry without requiring categories, ratings, or links. On hard days, jotting "earlier dose", "meal",
+or "discomfort"—or capturing a quick photo placeholder of a plate or wrapper, as observed in lightweight food diaries (
+Chung et al. ) 44 —should stand as a finished record without collapsing intra-day order into coarse multi-hour buckets 4
+. 2. Decouple in-the-moment jotting from deferred linking: Drawing on ethnographic jottings 38 and Kornfield et al.'s
+finding that people use higher-energy windows to organize tools for harder days 45 , linking a later observation to
+earlier entries should remain strictly optional during capture and effortlessly addable hours or days later—or skipped
+entirely. 3. Offer a neutral, multi-target "earlier context" picker: To avoid both Signal's single-parent quote limit 30
+and Obsidian/Logseq's mobile syntax overhead 32 , provide an optional drawer of recent chronological entries (e.g., past
+24–48 hours, with optional scrolling) where a user can tap zero, one, or multiple items (08:30 earlier dose and 12:15
+meal). Label the link neutrally ( Related earlier entries or Prior context , never Triggers ) and store bidirectional
+back-references locally so revisiting an earlier dose or meal also surfaces linked later observations 5 . 4. Separate
+suspected explanations from raw observations: Borrow the epistemic boundary of CBT Thought Records and ethnographic
+commentary without their multi-column workload 3 by placing an optional, visually distinct Working thought / hunch field
+alongside—never mixed into—the raw 13:00 discomfort observation, allowing hunches to be revised or appended later
+without altering what was originally observed. 5. Make unresolved alternatives and "unsure" first-class states: When
+multiple earlier entries are linked, keep them unranked by default and support an explicit Unsure / multiple
+possibilities marker (plus an optional "something else?" note). Echoing Migraine Buddy's "no idea" option 14 and
+Jerónimo et al.'s call to normalize inconclusive tracking 5 , this treats uncertainty as an expected outcome rather than
+missing data. 6. Support non-continuous use without guilt or streaks: Omit streaks, levels, completion rates, and
+nagging reminders—an absence chronic-illness reviewers explicitly praise ( Bearable Play Store review ) 16 . Ensure
+returning after multi-day or multi-week pauses requires zero catch-up 6 , and if users wish to counterbalance bad-day
+log asymmetry,
+
+--- PDF page 10 ---
+provide an optional, unprompted one-tap neutral marker (such as "quiet / stable day") 5 . Works cited 1. The Bullet
+Journal Promise: Analog Clarity Meets Digital Power, https://clickup.com/blog/bullet-journaling-in-the-digital-age/ 2.
+Linking to websites and other entries - DayOneApp,
+https://dayoneapp.com/guides/tips-and-tutorials/linking-journal-entries/ 3. Thought Record Side One: Worksheet | Beck
+Institute, https://beckinstitute.org/wp-content/uploads/2021/08/Thought-Record-Workshe et.pdf 4. Log when a symptom
+happened - Bearable app, https://bearable.app/support/howto/log-when-a-symptom-happened/ 5. Understanding Self-Tracking
+Practices in Enigmatic Disease, https://www.rubengouveia.com/papers/chi26c-sub4388-cam-i16.pdf 6.
+https://depstein.net/assets/pubs/jschroeder_dis18.pdf 7. Nutrition and Dietetics Food, Mood and Symptom Diary,
+https://www.cuh.nhs.uk/documents/1984/Food_mood_and_symptom_diary_v3_yu NRNFG.pdf 8. Food & Symptoms Diary | Allergy UK,
+https://www.allergyuk.org/wp-content/uploads/2021/07/Food___Symptoms_Diary _original.pdf 9. Keeping a migraine diary,
+https://migrainetrust.org/live-with-migraine/self-management/keeping-a-migrain e-diary/ 10. Headache Diary | The
+Migraine Trust, https://migrainetrust.org/wp-content/uploads/2025/03/The-Migraine-Trust-heada che-diary.pdf 11. ood and
+symptom diary. - Bridge View Medical, https://bridgeviewmedical.nhs.uk/media/mx5pzifa/bvm-3day-food-and-symptom
+-diary.docx 12. Log when a Factor happened - Bearable app,
+https://bearable.app/support/howto/log-when-a-factor-happened/ 13. Migraines: The Importance of tracking attacks,
+https://migrainebuddy.com/migraines-the-importance-of-log-symptoms-in-a-re port/ 14. Migraine in Teens: Data Answers the
+Main Questions, https://migrainebuddy.com/migraine-in-teens-data-answers-the-main-questions / 15. Track factors or
+symptoms exact time : r/BearableApp - Reddit, https://www.reddit.com/r/BearableApp/comments/1hy6cem/track_factors_or_sy
+mptoms_exact_time/ 16. Bearable - Period Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.bearable&listing=period-track er
+
+--- PDF page 11 ---
+17. Add note to entry – Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/add-note-to-entry/ 18.
+Use multiple devices – Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/using-multiple-devices/
+19. Add and manage photos – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/tutorials/adding-and-managing-photos/ 20. Activity and Mood Statistics - Daylio
+FAQ, https://daylio.net/faq/docs/daylio-faq/about/activity-and-mood-statistics/ 21. Bullet Journal Ideas: 45 Pages and
+How to Draw Them - Plannedo, https://plannedo.com/blog/bullet-journal-ideas/ 22. How to Make a Bullet Journal: A Step by
+Step Guide - Elana Lyn Gross, https://elanalyn.com/2017/02/17/how-to-bullet-journal-2/ 23. Threading - Bullet Journal,
+https://bulletjournal.com/blogs/bulletjournalist/threading 24. How to Organize Your Bullet Journal With Collections and
+Threading, https://bulletjournal.com/blogs/faq/collections 25. The Book Log - Bullet Journal,
+https://bulletjournal.com/blogs/bulletjournalist/book-log 26. Linking Entries | Day One Forums - DayOneApp,
+https://forums.dayoneapp.com/forums/topic/linking-entries/ 27. Align links to other entries when importing a journal -
+Day One Forums, https://forums.dayoneapp.com/forums/topic/align-links-to-other-entries-when-i mporting-a-journal/ 28.
+Can't Link Journal Entries inside Day One,
+https://forums.dayoneapp.com/forums/topic/cant-link-journal-entries-inside-day- one/ 29. Note to Self - Signal Support,
+https://support.signal.org/hc/en-us/articles/360043272451-Note-to-Self 30. Reply to a specific message - Signal Support,
+https://support.signal.org/hc/en-us/articles/6851465208986-Reply-to-a-specific- message 31. Daily notes - Obsidian Help,
+https://obsidian.md/help/plugins/daily-notes 32. LogSeq - Block References - Boris Mann,
+https://bmannconsulting.com/notes/logseq-block-references/ 33. Backlinks - Obsidian Help,
+https://obsidian.md/help/backlinks 34. Internal links - Obsidian Help, https://obsidian.md/help/links 35. The difference
+between Logseq's block embeds and block references,
+https://discuss.logseq.com/t/the-difference-between-logseqs-block-embeds-an d-block-references/8459 36. Thought record
+CBT exercise - Every Mind Matters - NHS, https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-tec
+hniques/thought-record/ 37. 5-Column Thought Record,
+https://www.mirecc.va.gov/visn5/EBT/CBT-D/CBT-D-5-Column-Thought-Record-5 08.pdf
+
+--- PDF page 12 ---
+38. WRITING ETHNOGRAPHIC FIELD NOTES - Bill Wolff, PhD,
+https://williamwolff.org/wp-content/uploads/2016/01/emerson-fieldnotes-2011.pd f 39. Emerson et al..pdf,
+http://public.gettysburg.edu/~dperry/Class%20Readings%20Scanned%20Docum ents/Methods/Emerson%20et%20al..pdf 40. Writing
+Ethnographic Fieldnotes - BiblioVault, https://www.bibliovault.org/BV.landing.epl?ISBN=9780226206851 41. Thought Record
+Sheet: 7 column - Get Self Help, https://www.getselfhelp.co.uk/docs/ThoughtRecordSheet7.pdf 42. Personal Data Tracking
+and Patients With Multiple Chronic Conditions, https://pubmed.ncbi.nlm.nih.gov/26290186/ 43. A Lived Informatics Model
+of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 44. Patient-Provider
+Collaboration Using Lightweight Food Diaries in, https://www.qiaosiwang.me/Publications/Chung-2019.pdf 45. “Energy is a
+Finite Resource”: Designing Technology to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7877799/

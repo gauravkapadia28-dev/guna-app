@@ -1,0 +1,378 @@
+T01a Diary Temporal Representation Conventions.pdf
+
+--- PDF page 1 ---
+Temporal Conventions for Low-Friction Personal Diaries: Precision, Recoverability, and Optional Recording in Guna Most
+software date-time formats were designed for machine synchronization or appointment scheduling, where exact instants and
+crisp start–end spans are mandatory. By contrast, a private Android diary built for days when even a few taps feel
+difficult regularly receives incomplete, approximate, or delayed statements such as "I slept around 1 pm" or "the fan
+was on sometime this evening." Across archival, linguistic, calendar, and survey conventions, the decisive distinction
+is not simply points versus intervals , but outer containment windows (when something happened at some time within a
+boundary) versus actual elapsed intervals (when a state was ongoing throughout a continuous span) 1 . False precision
+enters a diary whenever software silently promotes an unstated boundary or vague qualifier into an exact clock instant
+or an elapsed duration. Tracing the two anchor statements exposes this distortion directly: encoding "I slept around 1
+pm" as 13:00:00 or 13:00–14:00 fabricates second-level exactness, collapses onset ( fell asleep ) with state ( was
+asleep ), and invents an unstated wake time; encoding "the fan was on sometime this evening" as 18:00–21:00 turns an
+uncertain containment window into a fabricated three-hour continuous run while locking a fluid personal term ( "evening"
+) to fixed clock hours 2 . Throughout this report, Documented Practice (rules, syntax, and empirical findings attested
+directly in standards and peer-reviewed or institutional sources) is separated explicitly from Inference (recoverability
+limits and optional-recording design implications derived for Guna). All design implications stay strictly within
+manual, optional recording—excluding gamification, medical guidance, passive sensor acquisition, and downstream analysis
+methods. Documented Practice: Diary and Temporal Standards Compared Across engineering, cultural heritage, linguistics,
+and time-use research, four distinct temporal primitives recur: exact times (zero-extent instants or exact clock
+readings), approximate points (coarse or explicitly hedged anchors), time windows (outer bounding ranges or named
+periods within which an event falls), and actual elapsed intervals (continuous spans with start/end or duration). No
+single existing standard handles all four cleanly at the sub-day clock level while keeping manual entry effort low.
+Conventio n / Exact Times Approxima te Points Time Windows (Containm Actual Elapsed Intervals Primary Trade-off & Direct
+
+--- PDF page 2 ---
+Tradition (Instants) ent / Periods) (Duration / Span) Source RFC 3339 & RFC 9557 (IXDTF) Strict unambiguo us instant
+(YYYY-MM- DDThh:mm: ss+hh:mm); RFC 9557 adds bracketed time-zone tags and updates Z so it no longer implies UTC is the
+preferred local reference point 10 . Not supported; full seconds and offset are required 11 . Not supported; RFC 3339
+explicitly excludes periods and intervals 11 . Not supported 11 . Built for machine logs and recording timestamps ;
+forces false exactness if applied to human recall. RFC 3339 , RFC 9557 ISO 8601-1:201 9 & ISO 8601-2:201 9 24-hour clock
+points and reduced-pr ecision clock forms (Thh:mm, Thh) 15 . ISO 8601-2:201 9 permits ~ (approximat e), ? (uncertain),
+and % (both) on date and clock component s (prefix for one component, suffix for group) 16 . Reduced-pr ecision dates
+and hours act as calendar-ali gned windows; Level 2 sets ([...]) express one-of-a-s et 16 . Four interval forms
+(start/end, start/durati on, duration/en d, duration), e.g., PT2H 15 . Expressive syntax, but ISO 8601-2:201 9 clock
+qualifiers are excluded from EDTF and W3C datatypes, which enjoy broader software support 16 . ISO 8601 , WWP ISO Guide
+
+--- PDF page 3 ---
+Library of Congress EDTF (2019) Complete Level 0 date-time with optional UTC or offset 19 . ~, ?, %, and unspecified X
+are defined for dates only , not clock times 19 . One-of-a-s et [...], unspecified digits (1985-04-X X), and season/qua
+rter codes (21–41) for dates only 19 . Date-only intervals (start/end), plus open (..) and unknown (null) endpoints;
+time of day is explicitly excluded 19 . Strong archival distinction between open vs. unknown ends, but excludes sub-day
+clock times; parsers such as Python edtf pad ~ by ±100% of the precision unit 19 . LoC EDTF , Python edtf iCalendar (RFC
+5545) & JSCalenda r (RFC 8984) DTSTART (DATE-TIME with Z, TZID, or floating local time); omitting DTEND on a DATE-TIME
+VEVENT sets end equal to start (zero duration) 22 . Not supported natively 23 . VJOURNAL attaches descriptive notes to a
+calendar date (transparen t, no duration); a DATE-typed VEVENT without DTEND defaults to one day 23 . DTSTART
+(inclusive) + DTEND (non-inclusi ve) or DURATION; JSCalendar separates start, timeZone, and duration across DST 23 .
+Designed for scheduling and free/busy blocks; has no native open-ende d ongoing span or approximat e point 23 . RFC 5545
+VEVENT , RFC 5545 VJOURNAL , RFC 8984 TEI P5 Guidelines (att.databl @when (Schematro n rules <precision> (low/mediu
+m/high, @notBefore / @notAfter (earliest/lat @from / @to (continuous Cleanest separation of
+
+--- PDF page 4 ---
+e & Ch. 22) forbid combining @when with range attributes) 1 . stdDeviatio n) and <certainty> (degree, locus) target
+individual attributes independen tly 5 . est possible bounds) and @period (named period pointers) 1 . elapsed
+start/end), combinable asymmetric ally (e.g., @from with @notAfter) 1 . epistemic certainty, numeric precision, outer
+bounds, and elapsed spans; XML markup is verbose. TEI att.datable. w3c , TEI Ch. 22 CIDOC CRM (v7.1.3 / RDF) Models all
+time as spans (E52 Time-Span), not instants; exactness holds when inner and outer bounds coincide 2 . Expressed via
+slack between outer (P82) and inner (P81) bounding pairs 2 . P82 at some time within (RDF P82a begin of the begin to
+P82b outer end): narrowest known outer bounds 2 . P81 ongoing throughout (RDF P81a end of the begin to P81b begin of the
+end): guaranteed continuous inner span 2 . Formal algebra separating sometime within from ongoing throughout ; omitting
+P81 prevents false duration claims 2 . CRM P81 , CRM P82 , CRM Issue 288 TimeML 1.2.1 / ISO-TimeM L & Allen / OWL-Time
+<TIMEX3 type="TIME" > and OWL-Time time:Instant (zero extent, disjoint from ProperInter <TIMEX3 mod="APPR OX"> keeps
+approximati on separate from the target ISO clock value 33 . ISO-extend ed TIME values, DateTimeInt erval, and
+qualitative Allen relations (during, includes, <TIMEX3 type="DUR ATION"> (PT...) and time:Proper Interval (non-zero
+extent); draft OWL-Time Preserves linguistic hedges and purely relative ordering, though full XML/OWL annotation is
+
+--- PDF page 5 ---
+val) 31 . before) without clock numbers 31 . extension adds TemporalAg gregate for scattered parts 32 . heavyweigh t.
+TimeML 1.2.1 , OWL-Time , Allen 1983 Unicode CLDR dayPeriods Pairs clock hour with period label (7:00 in the evening) 36
+. Not designed for approximati on; notes that time rounding must precede period lookup 7 . Non-overla pping locale rules
+over 24 hours (e.g., English afternoon1 12:00, evening1 18:00, night1 21:00) 6 . Not an elapsed-int erval model; parsing
+a day period without an hour selects the first matching rule's midpoint 7 . Useful localized vocabulary, but fixed
+locale boundaries conflict with personal routines and midpoint fallback fabricates exact times 7 . CLDR Day Periods ,
+CLDR Design Time-Use Surveys (ATUS, HETUS, DRM) ATUS logs sequential minute-leve l start/stop spells (4:00 am–4:00 am),
+yet respondent s still round to 5, 10, 15, or 30 minutes 37 . DRM explicitly asks for approximat e episode start/end
+times (typical scenes 15 min–2 hr) 39 . DRM segments the day into Morning (waking–no on/lunch), Afternoon (noon–6 pm or
+lunch–dinn er), Evening (6 pm–bed or dinner–slee Exhaustive 24-hr contiguous spells (ATUS) or fixed slots (HETUS: 144 ×
+10-min slots; India TUS 2024: 30-min slots) 37 . Exhaustive 24-hour coverage imposes heavy burden (DRM takes 45–75 min);
+fixed slots force rounding short activities up or down 41 .
+
+--- PDF page 6 ---
+p) 39 . BLS ATUS , HETUS 2018 , DRM Docs Personal & Archival Diaries (Org mode, Bullet Journal, EHC, Bitemporal ) Org
+active <...> vs. inactive [...] timestamps (optional 5-min rounding); Bitemporal separates determinat e transaction
+_time from valid_time 47 . Org and Bullet Journal rely on free-text hedges; Bitemporal places historical indetermina cy
+strictly in valid_time 47 . Bullet Journal rapid logging scopes entries to a date header only ; Event History Calendars
+anchor recall to autobiogra phical landmarks 50 . Org ranges (10:00-12:0 0 or --) compute elapsed time via org-evaluat
+e-time-ran ge 48 . Fits low-friction human habits (unstructur ed dates, quick capture), but plain text lacks typed
+guardrails unless formalized. Org Timestamp s , Bullet Journal , Snodgrass 1992 , EHC Review Why Human Diary Entries
+Diverge from Exact Real-Time Clocks Two bodies of documented empirical research explain why demanding exact, real-time
+clock timestamps in a personal diary produces systematic distortion rather than higher fidelity. First, experimental
+pragmatics shows that human time reporting follows scale granularity and the Round Numbers Round Interpretation (RNRI)
+principle 52 : speakers default to coarser scales (such as 5-minute or 15-minute increments) because coarse expressions
+require lower processing cost and act as a safeguard against being wrong 8 . Second, diary compliance and personal
+informatics studies show that manual logging in daily life is routinely delayed, batched, or skipped when collection
+effort rises 56 .
+
+--- PDF page 7 ---
+In the same study by Solt, Cummins, and Palmović (2017) , participants also processed coarse 15-minute clock sequences
+(:00, :15, :30, :45) with 93.1% accuracy, compared with 89.7% at 5-minute granularity and 84.5% at 1-minute granularity
+55 . In large-scale time-use surveys, the UN Statistical Commission's Guide to Producing Statistics on Time Use
+similarly notes that respondents frequently round clock reports to 5, 10, 15, or 30 minutes 38 , and World Bank
+fieldwork highlights rounding artifacts in 24-hour recall diaries alongside short episodes under 15 minutes 60 .
+Meanwhile, Stone et al. (2002) documented that on 32% of paper-diary days, binders were never opened at all despite 92%
+claimed compliance within 30-minute windows—showing how routinely diary entries are backfilled after the fact 58 . In
+HCI personal informatics, Epstein and colleagues' lived informatics and abandonment studies document that high manual
+collection cost leads to skipping, lapsing, and abandonment 56 , reinforcing why low-energy tools benefit from brief,
+skippable interactions 61 .
+
+--- PDF page 8 ---
+Tracing the Two Utterances: Recoverability vs. False Precision To examine how temporal conventions preserve or corrupt
+meaning, both target statements are separated below into Documented Semantics (what linguistic theory and formal
+specifications establish about their structure) and Inference for Guna (which statements can truthfully be recovered
+later, and exactly where false precision enters).
+
+--- PDF page 9 ---
+
+
+--- PDF page 10 ---
+Comparative Trace of Both Utterances Dimension Utterance 1: "I slept around 1 pm" Utterance 2: "the fan was on sometime
+this evening." Documented Semantics Approximate point + aspectual ambiguity. "1 pm" sits on a coarse 1-hour scale (
+Krifka 2007 ; Solt 2014 ) 52 . "Around" is semantically vague—producing a peaked belief centered on 13:00 with an
+unfixed tolerance radius, unlike a sharp "between" box ( Égré et al. 2022 ) 8 . In English, "slept" is also aspectually
+ambiguous between onset ( fell asleep around 1 pm ) and a state/nap overlapping 1 pm (Inference) . Existential
+containment in a vague named period. "Evening" is a locale- and person-dependent day period ( CLDR English :
+18:00–21:00; DRM : 18:00–bedtime or dinner–sleep; Klein & Rovatsos 2011 ) 6 . "Sometime" expresses P82 at some time
+within ( CIDOC CRM ) / notBefore–notAfter ( TEI P5 ) / IS_INCLUDED ( TimeML )—leaving inner continuous extent (P81 /
+from–to) omitted 1 . Cleanest Documented Encodings ISO 8601-2:2019 : YYYY-MM-DDT13~ (approximate hour) 16 . TimeML :
+<TIMEX3 type="TIME" value="YYYY-MM-DDT13:00 " mod="APPROX"/> 33 . TEI P5 : <time when="13:00"> paired with <precision
+precision="low"/> 1 . (EDTF excludes clock times 19 ). CIDOC CRM : P82 set to evening outer bounds, P81 explicitly
+omitted 2 . TEI P5 : @period="#evening" (or @notBefore/@notAfter with <precision precision="low"/>) 5 . Allen's Algebra
+: any non-disjoint relation with the evening interval 34 . Truthfully Recoverable Later (Inference) 1. A sleep event was
+associated with roughly the 13:00 local hour on that diary day. 1. On that diary day, the state fan=on held during at
+least one moment or sub-interval intersecting the user's subjective
+
+--- PDF page 11 ---
+2. Coarse ordering relative to well-separated events (e.g., after an 08:00 entry, before a 19:00 entry). 3. If
+recorded_at is stored separately (e.g., 16:40), that the entry was recalled retrospectively rather than logged live.
+"evening." 2. Grouping with other "evening" entries as a symbolic day-part. 3. Non-disjointness with evening (though not
+confinement to evening). Where False Precision Enters (Inference grounded in documented failure modes) 1. Zero-padding
+(13:00:00) : RFC 3339 / VEVENT requires seconds, erasing hour-level coarseness 11 . 2. Zero- or default-duration
+fabrication : Omitting DTEND on VEVENT asserts zero duration 23 ; UI defaults (e.g., 13:00–14:00) invent an unstated
+wake time. 3. Arbitrary fuzzy padding : Expanding 13~ by ±100% of unit to [12:00, 14:00] (as Python edtf does for dates
+21 ) turns vague "around" into a sharp "between" claim 8 . 4. Aspect collapse : Hard-coding start = ~13:00 misrepresents
+"was napping around 1 pm" (e.g., 12:40–13:20); HETUS 10-min slot-snapping (13:00–13:10) fabricates both endpoints 42 .
+1. Window-as-Duration promotion : Storing from: 18:00, to: 21:00 promotes P82 (containment) into P81 (continuous run),
+falsely claiming a 3-hour uninterrupted run 2 . 2. Hard-coded locale clocks : Silently binding "evening" to CLDR
+18:00–21:00 misclassifies 17:30 or 21:30 if the user's evening tracks dusk or dinner-to-bed 6 . 3. Midpoint collapse :
+CLDR's hour-less fallback picks the period center (19:30), inventing an exact clock time 7 . 4. Boundary exclusivity :
+Assuming the fan was off before 18:00 or after 21:00— "was on sometime this evening" does not rule out earlier start or
+later continuation. The Two Most Subtle Traps in These Traces
+
+--- PDF page 12 ---
+First, vagueness is not equivalent to a sharp bounded interval (Documented Practice: Égré et al. 2022 ; Égré & Icard ) 8
+. Saying "around 1 pm" does not commit the writer to a hard fence at 12:30 or 13:30; it conveys proximity to 13:00 with
+an open tolerance radius. Whenever a diary backend converts "around 1 pm" into a hard numeric window (12:30–13:30) for
+convenient filtering, it silently transforms a speaker's hedge against error into a falsifiable boundary assertion
+(Inference) . Second, a state observed during a window is neither confined to the window nor coextensive with it
+(Inference grounded in CIDOC CRM P81/P82 and Allen 1983 ) 2 . For "the fan was on sometime this evening," the fan might
+have been switched on at 16:00 and stayed on past 22:00, run for ten minutes at 20:15, or cycled twice. Out of Allen's
+13 mutually exclusive interval relations, "sometime this evening" rules out only the two disjoint relations (precedes,
+preceded-by) and the two pure boundary touches (meets, met-by), leaving all nine interior-intersecting relations
+(overlaps, overlapped-by, starts, started-by, during, contains, finishes, finished-by, equals) open 34 . Any schema that
+writes "this evening" into the same start_time / end_time columns used for an elapsed span (18:00–21:00) erases the
+difference between "occurred within a three-hour window" and "lasted three hours." Beyond the Two Examples: Six
+Structural Temporal Edge Cases Low-energy diary keeping routinely produces six additional temporal situations that break
+naive single-timestamp schemas. 1. Delayed Recording vs. Event Time (Valid Time ≠ Transaction Time) Documented practice:
+Temporal database theory ( Snodgrass 1992 ; Jensen & Snodgrass 1999 ) formally separates valid time (when a fact held in
+reality—which may be indeterminate and entered out of chronological order) from transaction time (when the record was
+written—which is always system-determinate and strictly monotonic) 47 . Only a "degenerate" bitemporal database equates
+the two 47 . Consumer journals such as Day One permit editing an entry's date-time retroactively 67 , whereas
+audit-trail guidance warns that overwriting creation timestamps corrupts provenance 68 . Inference for Guna: On
+difficult days, a user may log yesterday's events at 11:00 today. Storing only one mutable timestamp conflates live
+logging with delayed recall and erases recall lag. Keeping an immutable recorded_at alongside an optional, separately
+typed event_time allows truthful later recovery of both when something happened (as known) and when it was noted . 2.
+Untimed, Date-Only, and Landmark-Anchored Entries Documented practice: Bullet Journal rapid logging groups brief entries
+under a daily date header without requiring clock times 50 , and Ayobi et al. (2018) observe that paper notebooks
+accommodate fluctuating daily needs by letting users vary their representations 70 . Similarly, RFC 5545 VJOURNAL
+attaches notes to a DATE with zero calendar duration 25 , and Event History Calendars ( Belli 1998 ) use personal
+landmark events as temporal anchors for retrospective recall 51 . Inference for Guna: A note such as "felt drained after
+lunch" carries genuine ordering
+
+--- PDF page 13 ---
+information (Allen's after relative to a landmark 34 ) without any clock number. Forcing a clock picker either pressures
+the user into guessing digits or discourages logging altogether. 3. Midnight Crossings and Diary-Day Boundaries
+Documented practice: Both BLS ATUS and Eurostat HETUS define the "diary day" from 04:00 a.m. to 04:00 a.m. rather than
+midnight to keep late-evening routines together, yet time-use researchers note that even a 04:00 boundary artificially
+divides overnight sleep into two separate diary blocks 37 . Unicode CLDR's day-period design explicitly warns that
+midnight-crossing labels like "Tuesday night" create calendar ambiguity around 01:00 a.m. 7 . Inference for Guna: If a
+user writes "couldn't sleep tonight" at 01:20 on Wednesday, pinning it strictly to Wednesday's calendar date—or cutting
+overnight intervals at 00:00 or 04:00—creates misleading day boundaries. Separating the user's subjective diary day from
+the raw ISO date of recorded_at prevents silent misfiling. 4. Open-Ended Ongoing States vs. Unknown Endpoints Documented
+practice: LoC EDTF distinguishes an open endpoint (.., meaning ongoing or no end) from an unknown endpoint (null string,
+meaning a bound exists but is unknown) 19 . By contrast, RFC 5545 VEVENT has no native "open end" construct and treats a
+DATE-TIME event with no DTEND as ending at its start instant 23 . Inference for Guna: "Started raining at 3 pm" (still
+raining when saved) is an open interval (3 pm / ..), whereas "woke up at 7 am" (bedtime forgotten) is an unknown-start
+interval (/ 7 am). Collapsing "ongoing," "unknown," and "instantaneous" into a single null end_time corrupts later
+reading. 5. Intermittent or Discontinuous Occurrences Documented practice: EDTF Level 2 conjunction sets ({...}), TimeML
+SET , and the W3C work-in-progress OWL-Time extension TemporalAggregate distinguish discrete, repeated, or interrupted
+temporal parts from a single unbroken interval 33 . Inference for Guna: An entry like "power went out on and off all
+afternoon" cannot be represented truthfully as a continuous 12:00–18:00 block without falsely asserting a six-hour
+blackout. Pairing a window (afternoon) with an optional continuity flag (once | intermittent | unknown) avoids
+fabricating continuity. 6. Local Wall-Clock Time, Travel, and Daylight Saving Transitions Documented practice: Storing
+bare UTC instants (Z) drops local wall-clock context and breaks nominal calendar durations across daylight-saving
+transitions, where a local day can span 23 or 25 elapsed hours 75 . Conversely, RFC 5545 floating times (without Z or
+TZID) silently change instant meaning across time zones 22 . Both RFC 9557 (offset + time zone tag) and JSCalendar
+(LocalDateTime + IANA timeZone) preserve local wall-clock intent alongside unambiguous instant resolution 10 . Inference
+for Guna: A private diary should preserve the local wall-clock time and IANA zone where the event happened—so "around 1
+pm" logged in one zone still reads "around 1 pm" if reviewed in another—while storing recorded_at as an RFC 9557-style
+zoned instant. Limitations of Existing Conventions and the Evidence
+
+--- PDF page 14 ---
+Base 1. Sub-day uncertainty gap in lightweight standards (Documented Practice) : The most widely implemented archival
+uncertainty specification— Library of Congress EDTF —explicitly excludes clock times from intervals, qualifiers (~, ?,
+%), unspecified digits (X), and sets 19 . ISO 8601-2:2019 extends qualifiers to clock times 16 , but lacks the broad
+consumer tooling of W3C/RFC profiles 14 . Meanwhile, expressive humanities schemas ( TEI P5 and CIDOC CRM ) capture the
+semantics accurately but are too verbose for direct user entry 2 . 2. No universal clock boundaries for named day
+periods (Documented Practice & Evidence Gap) : While Unicode CLDR provides locale defaults (such as English evening
+beginning at 18:00) 6 and a YouGov daily poll (Jan 2021, n=12,214 U.S. adults) illustrates how widely people diverge
+even on when "morning" begins (e.g., 13% midnight, 5% 1 a.m.) 79 , no primary cross-cultural survey in the available
+record establishes consensus clock hours for "evening" start and end; cross-cultural guides and public consultations
+explicitly treat "when does evening start?" as unresolved 64 . 3. Time-use survey protocols assume exhaustive accounting
+(Documented Practice) : ATUS , HETUS , and DRM partition an entire 24-hour day without gaps, trading away fine fidelity
+(10- to 30-minute slot rounding 42 ) and imposing heavy completion time (45–75 minutes for the full DRM 41 ) unsuitable
+for a low-tap personal diary. 4. Empirical HCI evidence gap (Evidence Gap) : Personal informatics studies document
+collection burden, lapsing, and the adaptability of paper bullet journals ( Epstein et al. 2020 ; Ayobi et al. 2018 ) 56
+, but no controlled empirical study in the available literature directly compares how structured temporal uncertainty
+models affect entry abandonment or later autobiographical trust in ultra-low-effort mobile diaries. Implications for
+Optional Recording in Guna This section is Inference / Design Synthesis , translating the documented standards and
+empirical findings above into low-friction optional recording rules for Guna. 1. Make Event Time Strictly Optional and
+Never Substitute Save Time Every entry should store an immutable system transaction timestamp (recorded_at, in RFC 9557
+form: instant + offset + IANA time zone) solely as recording provenance, never displayed as "when this happened" unless
+the user explicitly chooses "Now." The zero-tap default should be an untimed entry attached only to a diary day (with a
+lightweight "Today" / "Yesterday" choice when logging after midnight). This mirrors Bullet Journal rapid logging and
+Snodgrass's bitemporal separation while eliminating the silent distortion created when apps stamp delayed entries with
+the save clock. 2. Model event_time as a Five-Mode Discriminated Union Rather than forcing all entries into
+start_timestamp / end_timestamp columns, represent optional event_time as a typed union that forbids silent promotion
+across epistemic categories—borrowing the semantic discipline of TEI P5 and CIDOC CRM in a minimal local schema:
+
+--- PDF page 15 ---
+Optional event_time Mode Minimum Fields Stored What It Truthfully Encodes Guardrail Against False Precision untimed
+(default) diary_date (or null) Entry belongs to a diary day (or none); no clock claim made. Never copies recorded_at
+into event_time. exact_point local_datetime, tz, precision (minute | second) User explicitly confirmed a clock reading
+(e.g., tapped "Now" or entered 13:07). Preserves stated precision; never appends :00 seconds when entered to the minute.
+approx_point anchor_local_time, tz, precision (hour | 15m | 5m), qualifier (approx | uncertain | both), optional role
+(onset | within_state | unknown) "Around 1 pm" — peaked proximity without hard boundary fences. Never expands ~ into
+hard notBefore/notAfter bounds or a default duration; keeps role: unknown unless the user specifies onset vs. state.
+window (CIDOC P82 / TEI notBefore..notAfte r) period_token (e.g., evening, morning) and/or explicit not_before /
+not_after, plus optional continuity (once | intermittent | unknown) "Sometime this evening" — event intersected an outer
+window. Disjoint from elapsed duration; never computes end - start or collapses a token to a CLDR midpoint (19:30).
+Symbolic tokens stay symbolic in storage. elapsed_interval (CIDOC P81 / TEI from..to) start (exact, approx, unknown, or
+open), end (exact, approx, unknown, or open), and/or explicit Actual continuous span (e.g., "napped 1:15–2:30" or "power
+out since 10 am, ongoing" ). Separates open (ongoing) from unknown (forgotten bound); allows asymmetric precision on
+start
+
+--- PDF page 16 ---
+duration (PT...) vs. end (e.g., exact start, approximate end). An optional relative_anchor field (relation: before |
+during | after, referencing a landmark label or another entry ID) can capture "after lunch" without requiring any clock
+input. 3. Preserve Verbatim Text as the Primary Record Because natural-language hedges ( "around 1 pm," "sometime this
+evening," "on and off" ) carry nuance that no compact picker captures fully, Guna should preserve the user's verbatim
+text as primary truth and treat any tapped time chip as an optional, non-destructive structured index—never rewriting
+the user's words into normalized clock prose. 4. Keep Symbolic Day Periods Symbolic When a user taps a low-effort chip
+such as "Evening," store the symbolic token "evening" alongside the diary date rather than writing 18:00 and 21:00 into
+the record. For daily review, display symbolic periods in a soft sequence (Morning → Afternoon → Evening → Night, in an
+unpinned "Sometime this evening" band rather than placed at 19:30) so shifting routines or seasonal dusk never
+retroactively falsify past entries. 5. Enforce Honest Rendering on Later Review False precision enters as readily at
+read time as at write time . When rendering past entries, preserve each mode's epistemic grammar visually: display ~1 pm
+(never 1:00 PM or 1:00–2:00 PM), render "Sometime this evening" as an unpinned period group (never a three-hour block),
+note delayed provenance subtly when recorded_at lags the diary day, and omit duration figures for any entry lacking a
+true elapsed_interval. On days when even a few taps feel hard, letting a person record only what they actually know
+—without forcing clock digits, penalizing gaps, or inventing boundaries afterward—is what keeps a diary low-burden in
+the moment and truthful when reread later. Works cited 1. TEI class att.datable.w3c - Text Encoding Initiative,
+https://www.tei-c.org/release/doc/tei-p5-doc/en/html/ref-att.datable.w3c.html 2. Issue about P82 and P81 usage - CIDOC
+CRM, https://cidoc-crm.org/Issue/ID-288-issue-about-p82-and-p81-usage 3. ongoing throughout – P81 - OntoME,
+https://ontome.net/property/71/namespace/188 4. at some time within – P82 - OntoME, https://ontome.net/ontology/p72 5.
+https://www.tei-c.org/release/doc/tei-p5-doc/en/html/CE.html 6. Day Periods - Unicode.org,
+https://www.unicode.org/cldr/charts/latest/supplemental/day_periods.html 7. Day-Period Design - Unicode CLDR Project,
+https://cldr.unicode.org/development/development-process/design-proposals/da
+
+--- PDF page 17 ---
+y-period-design 8. arXiv:2008.11841v4 [cs.CL] 1 Sep 2022, https://arxiv.org/pdf/2008.11841 9. Temporal Vagueness,
+Coordination and Communication, https://homepages.inf.ed.ac.uk/ewan/publications/Klein2011TVC.pdf 10. RFC 9557: Date and
+Time on the Internet: Timestamps with, https://www.rfc-editor.org/info/rfc9557/ 11. RFC 3339: Date and Time on the
+Internet: Timestamps, https://www.rfc-editor.org/info/rfc3339/ 12. RFC 9557: Date and Time on the Internet: Timestamps
+with, https://daily.dev/posts/rfc-9557-date-and-time-on-the-internet-timestamps-with -additional-information-diziq6mqu
+13. RFC 9557 - Date and Time on the Internet: Timestamps with, https://tex2e.github.io/rfc-translater/html/rfc9557.html
+14. ISO 8601 (Date and Time Format) — Definition & Meaning, https://www.ogtechnologies.co/glossary/iso-8601/ 15. ISO
+8601 - Wikipedia, https://en.wikipedia.org/wiki/ISO_8601 16. Dates and Times in DH An annotated application profile of
+ISO 8601, https://wwp.northeastern.edu/research/publications/documentation/other/dates_ and_times_in_DH.xhtml 17.
+Extended Date/Time Format (EDTF) Specification, https://www.loc.gov/standards/datetime/edtf.html 18. TEI class
+att.datable - Text Encoding Initiative,
+https://www.tei-c.org/Vault/P5//current/doc/tei-p5-doc/en/html/ref-att.datable.ht ml 19. Extended Date/Time Format
+(EDTF) Specification, https://www.loc.gov/standards/datetime/ 20. Information interchange - Representation of dates and
+times — Part 2, https://www.loc.gov/standards/datetime/iso-tc154-wg5_n0039_iso_wd_8601-2_2 016-02-16.pdf 21. python-edtf
+- PyPI, https://pypi.org/project/edtf/ 22. RFC 5545 - Internet Calendaring and Scheduling Core Object,
+https://datatracker.ietf.org/doc/html/rfc5545 23. 3.6.1. Event Component - iCalendar.org,
+https://icalendar.org/iCalendar-RFC-5545/3-6-1-event-component.html 24. RFC 8984: JSCalendar: A JSON Representation of
+Calendar Data, https://www.rfc-editor.org/info/rfc8984/ 25. 3.6.3. Journal Component - iCalendar.org,
+https://icalendar.org/iCalendar-RFC-5545/3-6-3-journal-component.html 26. PLIP: Event end date should comply with RFC
+5545 iCalendar #4310, https://github.com/plone/Products.CMFPlone/issues/4310 27. Definition of the CIDOC Conceptual
+Reference Model, https://cidoc-crm.org/sites/default/files/CIDOC%20CRM_v6.2.9%2030-4-2020%2 0.pdf 28. Add P81a, P81b,
+P82a and P82b data properties · Issue #5 - GitHub, https://github.com/erlangen-crm/ecrm/issues/5
+
+--- PDF page 18 ---
+29. CIDOC-CRM and the First Prototype of a Semantic Portal for the, https://ceur-ws.org/Vol-4009/paper_14.pdf 30. 7.1.3
+· master · CIDOC-CRM / CIDOC CRM Base - GitLab,
+https://gitlab.isl.ics.forth.gr/cidoc-crm/cidoc_crm_rdf/-/tree/master/7.1.3 31. Time Ontology in OWL - W3C,
+https://www.w3.org/TR/owl-time/ 32. Time Ontology in OWL - W3C, https://www.w3.org/TR/2016/WD-owl-time-20160712/ 33.
+https://timeml.github.io/site/publications/timeMLdocs/timeml_1.2.1.html 34. Maintaining knowledge about temporal
+intervals, https://cse.unl.edu/~choueiry/Documents/Allen-CACM1983.pdf 35. Extensions to the OWL-Time Ontology - temporal
+aggregates - W3C, https://www.w3.org/TR/vocab-owl-time-agg/ 36. Date/Time Patterns - Unicode CLDR Project,
+https://cldr.unicode.org/translation/date-time/date-time-patterns 37. American Time Use Survey - Bureau of Labor
+Statistics, https://www.bls.gov/opub/hom/atus/archive/20180731/pdf/atus-20180731.pdf 38. Guide to Producing Statistics
+on Time Use 1, https://unstats.un.org/UNSDWebsite/statcom/session_55/documents/BG-3k-Guid
+e_to_Producing_Statistics_on_Time_Use-55UNSC_background-E.pdf 39. The Day Reconstruction Method (drm): Instrument
+Documentation, https://www.researchgate.net/publication/279235616_The_Day_Reconstruction_M
+ethod_drm_Instrument_Documentation 40. A Survey Method for Characterizing Daily Life Experience: The Day,
+https://www.researchgate.net/publication/8150315_A_Survey_Method_for_Charac
+terizing_Daily_Life_Experience_The_Day_Reconstruction_Method 41. The Day Reconstruction Method (DRM): Instrument
+Documentation, https://m3ewb-research.media.uconn.edu/wp-content/uploads/sites/3234/2024/0
+1/drm_documentation_july_2004.pdf 42. Harmonised European Time Use Surveys (HETUS) 2018 Guidelines,
+https://ec.europa.eu/eurostat/documents/3859598/9710775/KS-GQ-19-003-EN-N .pdf 43. Glossary:Harmonised European Time Use
+Surveys (HETUS), https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Harm
+onised_European_Time_Use_Surveys_(HETUS) 44. समय के उपयोग का सव ण TIME USE SURVEY,
+https://www.mospi.gov.in/sites/default/files/publication_reports/TUS_Factsheet_2 5022025.pdf 45. (PDF) Time use diary
+design for our times - an overview, presenting,
+https://www.researchgate.net/publication/343000853_Time_use_diary_design_fo
+r_our_times_-_an_overview_presenting_a_Click-and-Drag_Diary_Instrument_CaD DI_for_online_application 46. Time Use Study
+– Your Diary Booklet, https://natcen.ac.uk/sites/default/files/2024-02/P18799_DiaryBooklet_v1_DIGITAL. pdf 47. Temporal
+Databases, https://www2.cs.arizona.edu/~rts/pubs/LNCS639.pdf
+
+--- PDF page 19 ---
+48. Creating Timestamps (The Org Manual), https://orgmode.org/manual/Creating-Timestamps.html 49. Timestamps (The Org
+Manual), https://orgmode.org/manual/Timestamps.html 50. How to Bullet Journal,
+https://bulletjournal.com/pages/how-to-bullet-journal 51. Applications of calendar instruments in social surveys: a
+review - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC2798968/ 52. Approximate Interpretations of Number Words: A Case
+for Strategic, https://semantics.uchicago.edu/kennedy/classes/s09/experimentalsemantics/krifk a07.pdf 53. An alternative
+theory of imprecision - Proceedings, https://journals.linguisticsociety.org/proceedings/index.php/SALT/article/download
+/24.514/2434/2963 54. Approximate interpretation of number words | Request PDF,
+https://www.researchgate.net/publication/318523641_Approximate_interpretation _of_number_words 55. The Preference for
+Approximation Stephanie Solt1 ZAS Berlin, http://www.crcummins.com/Solt_Cummins_Palmovic_2017_submitted.pdf 56. A Lived
+Informatics Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 57. Beyond
+Abandonment to Next Steps: Understanding and Designing, https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074/ 58. (PDF)
+Patient Non-Compliance with Paper Diaries - ResearchGate,
+https://www.researchgate.net/publication/11355870_Patient_Non-Compliance_wi th_Paper_Diaries 59. Patient non-compliance
+with paper diaries - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC111114/ 60. and Recall-Based Approaches to Time
+Use Measurement, https://documents1.worldbank.org/curated/en/099814102072416574/pdf/IDU195d
+006a6196d314cc21a96310b5efaaff3cd.pdf 61. A Lived Informatics Model of Personal Informatics | Request PDF,
+https://www.researchgate.net/publication/280082213_A_Lived_Informatics_Mode l_of_Personal_Informatics 62. Explaining
+vague language - HAL, https://hal.science/hal-05195725v1/document 63. Allen's Interval Algebra,
+https://www.ics.uci.edu/~alspaugh/cls/shr/allen.html 64. Mirrors and windows An intercultural communication textbook,
+https://www.ecml.at/Portals/1/documents/ECML-resources/pub123aE2003_Huber Kriegler.pdf?ver=5Aw81V-uLFiKr3Gl0fXeUQ%3D%3D
+65. Semantics Archive - LYING AND VAGUENESS,
+https://semanticsarchive.net/Archive/TZjY2Q4N/egre_icard_lying_vagueness.pdf 66. (PDF) Temporal data management -
+ResearchGate, https://www.researchgate.net/publication/3296807_Temporal_data_management 67. Change the date & time of an
+entry - DayOneApp, https://dayoneapp.com/guides/tips-and-tutorials/change-the-date-time-of-an-e ntry/ 68. Fixing
+ERP-Accounting Audit Trail Gaps: A Field Guide - TkTurners,
+
+--- PDF page 20 ---
+https://www.tkturners.com/blog/fix-erp-accounting-audit-trail-gaps 69. What is Rapid Logging? - Bullet Journal,
+https://bulletjournal.com/blogs/faq/what-is-rapid-logging-understand-rapid-loggi ng-bullets-and-signifiers 70. Flexible
+and Mindful Self-Tracking: Design Implications from Paper,
+https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-
+Tracking_Design_Implications_from_Paper_Bullet_Journals 71. Retrospective data collection using event history calendars
+- PubMed, https://pubmed.ncbi.nlm.nih.gov/12131240/ 72. Event history calendars and question list surveys -
+ResearchGate, https://www.researchgate.net/publication/12068975_Event_history_calendars_an
+d_question_list_surveys_a_direct_comparison_of_interviewing_methods 73. Time use, mobility and expenditure: an
+innovative survey design for, https://pmc.ncbi.nlm.nih.gov/articles/PMC6507445/ 74. How to write dates part 2: EDTF -
+pilsudski.org, https://www.pilsudski.org/en/news/blog/849-how-to-write-dates-part-2-edtf 75. RFC 9557: Date and Time on
+the Internet: Timestamps with, https://news.ycombinator.com/item?id=42356060 76. What Is the ISO 8601 Date and Time
+Format?, https://unixepochtime.com/blog/fundamentals/what-is-iso-8601-date-and-time-f ormat 77. ICS/iCalendar Reference
+(RFC 5545) | JSON CSV Tools, https://jsoncsvtools.com/guides/ics-format/ 78. jsCalendar - CalConnect DEVGUIDE,
+https://devguide.calconnect.org/jscalendar/ 79. What hour do you believe morning begins (the hour where, if you,
+https://yougov.com/en-us/daily-results/20210105-668c0-1 80. TRANSPORT & INFRASTRUCTURE COMMITTEE Date:Wednesday,
+https://democracy.cambridgeshirepeterborough-ca.gov.uk/Data/Transport%20an
+d%20Infrastructure%20Committee%20(October%202018%20%E2%80%93%20 March%202024)/20230315/Agenda/391.pdf 81. Daniel
+Kahneman, Experience, https://pdodds.w3.uvm.edu/files/papers/others/everything/kahneman2004a.pdf 82. Mapping and Taking
+Stock of the Personal Informatics Literature, https://depstein.net/assets/pubs/depstein_imwut20.pdf

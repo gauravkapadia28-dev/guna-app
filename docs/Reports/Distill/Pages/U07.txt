@@ -1,0 +1,376 @@
+U07 Personal Diary Experience Gaps.pdf
+
+--- PDF page 1 ---
+Mapping What Diaries Miss: A Source-Grounded Brief for Guna Surveying personal diary practices across time use, symptoms
+and health, ordinary activities, relationships, and well-being points to a recurring blind spot: structured recording
+tools favor discrete, bounded, named, and productive or problem-focused events, leaving low-key positive, uneventful,
+and ambiguous days systematically under-recorded 1. Starting independently of health tracker menus—and excluding passive
+or automatic sensor acquisition, gamification, medical advice, and analysis methods—this brief compares twelve diary
+traditions and benchmarks, identifies twelve commonly lost experiences plus a voluntary zero-entry state, groups them by
+user value, sensitivity, and recording burden, and distills implications for optional, low-tap recording in Guna.
+Throughout, documented practice (what official manuals, peer-reviewed studies, archives, or primary literary texts
+report) is separated from inference (extrapolated gaps and optional-recording hypotheses for Guna). Two evidentiary
+limits frame everything that follows: no full primary protocol for the Day Reconstruction Method (DRM) was available
+beyond a brief overview 5, and no retrieved study directly tested unpaid, strictly private, zero-to-two-tap Android
+diaries for low-capacity days, while participant attitudes toward blank days, low-energy days, privacy, third-party
+disclosure, and rereading discomfort were not detailed in the reviewed excerpts of a key qualitative digital-diary study
+6. 1. Comparison of Personal Diary Traditions Each row identifies its source type (official standard, peer-reviewed
+work, archive, literary text, vendor site, blog, or forum) so claims carry proportionate weight. Where a detail
+originates in secondary commentary or reading notes rather than the primary text, that distinction is marked inline.
+Domain & Tradition (Source Type) Direct Source Link Documented Recording Focus Lost Between Categories (Documented vs.
+Inferred) Burden & Primary Risk Time use: ICATUS 2016 & light diaries (UN official standard & Indian TUS catalog) ICATUS
+2016 PDF · BG-3h · UN Light Diary · India TUS Exhaustive, mutually exclusive 24-hour activities across 9 major
+divisions, 56 divisions, and Doc.: Purpose-only coding strips secondary context, and longer intervals compress short
+episodes 7. Inf.: High (full 24-hour diary); moderate (light pre-coded). Demands completeness and exclusivity.
+
+--- PDF page 2 ---
+165 groups (or 25 pre-coded light-diary categories, including "other"); UN training slides describe pre-coded caps
+around 30 1. Purpose-based coding plus context (location, "with whom," "for whom," paid/unpaid, ICT device) 9; India's
+TUS splits simultaneous slots equally 11. Felt tone, non-action, and overlapping mental load vanish behind task labels.
+Time use: MTUS quality rules (Academic archive manual) MTUS User Guide r5 Treats a diary as poor if it has fewer than 7
+episodes, misses 2 or more of 4 basic activities (listed examples: eating/drinking, sleep/rest, personal care;
+exceptions also name travel and exercise), or lacks age/sex 12. Lumps "do Doc.: Short travel and short personal care
+frequently go unreported 12. Inf.: Quiet, repetitive, or spare days resemble defective records unless exempted. High.
+Frames low-variety days as incomplete.
+
+--- PDF page 3 ---
+nothing, think, time out, or take a work break" into sleep/rest; grants exceptions for carers and all-day stays at own
+or another's home (≥1,000 min, no travel, ≥12 episodes) 12. Health & symptoms: Qualitative solicited diaries
+(Peer-reviewed studies & review) McCombie et al. PMC · LMIC Review · PubliCo PMC Text or audio narratives: 5–10 min
+every other day over 2 weeks in eating-disorder recovery (plus school youth in the companion REACH study; 49 follow-up
+participants across both) surfacing 6 values—self-ex pression, flexibility, non-judgement , open communication , helpful
+reflection, meaningful impact 6; 11 LMIC studies (HIV, menstrual health, mental Doc.: Phone "constant availability"
+feels intrusive, deep reflection can force "mental gymnastics," and entries clash with obligations 6. Inf.: Richer than
+symptom menus, yet still anchored to a condition or crisis. Moderate. Repeated prompting around difficult topics risks
+distress 6.
+
+--- PDF page 4 ---
+illness) 13; 21 Swiss COVID-19 diarists over 2–4 weeks 14. Ordinary life: Mass Observation Project (UK archive;
+1937–1950s, revived 1981–present) Directives 1939–55 · The Keep · Day Surveys · Past Directives Anonymous panel writing
+(M-O numbers), day diaries (diaries ran 1939–1965), and themed directives (catalogued through Autumn 2025), including
+The Pace of Life (1992), Pleasure (1993), Staying Well and Everyday Life (1998), Having a Laugh (2002), Being 'thrifty'
+(2016), Nothing and the 'road not taken' (2020), Everyday Health and Wellbeing (2020), and Kindness (2021) 16. Doc.:
+Elicits humor, thrift, pleasure, kindness, and "nothing" rarely asked elsewhere 17. Inf.: Panel directives still steer
+writers toward topics framed for an external archive. Variable; episodic rather than daily. Self-selected civic writers.
+Ordinary life: Perec's infra-ordinary Approaches to What? PDF · arq 2022 · Blog Focuses on the banal, habitual, and
+Doc.: Habituation blinds people Unbounded if exhaustive; very low as a
+
+--- PDF page 5 ---
+(Translated essay; peer-reviewed arq ; blogs) 1 · Blog 2 · Design Project background noise—teaspo ons, pockets, beds,
+doors, stairs, grey sky, passing buses—rather than front-page spectacles 4. Secondary blogs note his endotic vs. exotic
+framing and a student observation of commuters edging closer to a lone plastic flower underground 22. to daily texture;
+a blog notes Perec's Place Saint-Sulpice inventory stops abruptly without a natural ending 4. Inf.: One tiny detail
+grounds uneventful days; exhaustive cataloging backfires on low-tap days. single fragment. Fragmentary writing: The
+Pillow Book / zuihitsu (Classical text; Morris intro PDF & Columbia AFE) Morris Intro PDF · Columbia AFE Non-daily,
+non-chronologi cal bedside notes (compiled late 10th to early 11th century CE; earliest surviving manuscripts date
+roughly 500 years later), featuring 164 lists (e.g., "Things that cannot be compared," "Things that have lost their
+power"), stray scenes, and Doc.: Explicitly not a daily or even monthly log; Morris notes a theory that it grew more
+deliberate after circulating at court post-996 24. Inf.: Historical precedent for zero-obligation, list-fragment
+recording of quiet beauty or irritation. Very low per fragment; no daily cadence expected.
+
+--- PDF page 6 ---
+small letdowns (expecting one visitor, hearing another's name) 24. Negative space: Sociology of nothing (Peer-reviewed
+sociology; book preview; notes blog) Sussex Figshare · Book Preview · Scott Chapter · Reading Notes Blog · Friendship
+Margins 2025 Primary sources frame non-identificati on, non-participatio n, nonevents, unuttered words, untaken actions,
+and "reverse-marki ng" 26. Secondary reading notes on Scott (2018) distinguish commission (conscious refusal; saying
+"Nothing…" to protect privacy) from omission (default drift) 29. A separate 2025 article building on Scott explores
+"affective nothingness" at friendship margins 30. Doc.: Unmarked absences and diffuse relational shifts are subjectively
+meaningful yet routinely left out of accounts 26. Inf.: Closed menus cannot tell intentional rest from drift or
+incapacity. Low conceptually; awkward if forced into rigid checkboxes. Non-linear time: Crip time (Disability studies
+essay; secondary Samuels 2017 DSQ · The Polyphony 2024 Creative nonfiction essay describing asynchronous Doc.: Normative
+clock schedules marginalize Low to note briefly; emotionally heavy when
+
+--- PDF page 7 ---
+commentary) lived time ("look 25, feel 85"), grief time , sick time (unequal work-to-rest ratios), and listening to
+bodyminds' "broken languages" 31. Secondary commentary adds liminal pre-diagnosis waiting and generative/dre aming time
+without "abled panic" 32. asynchronous pace, loss, and slow adaptation 31. Inf.: Uniform daily grids erase quiet pacing
+competence and out-of-sync days. naming grief. Relationships: Rochester Interaction Record (Peer-reviewed psychology)
+Reis & Wheeler 1991 PDF · Nezlek 1990 PDF · PubMed 1983 Event-triggered record of discrete social interactions (5
+quantitative count/length/di spersion variables; 7 qualitative ratings—intima cy, self-/other-discl osure, pleasantness,
+satisfaction, initiation, influence—usin g 1–9 scales in the classic format) plus partner initials 2. Doc.: Aims to
+separate closeness from enjoyment against retrospective halo bias 2. Inf.: Misses comfortable solitude, silent
+co-presence, unsent messages, and vague tension; initials still risk third-party exposure. Moderate–high (repeated
+multi-scale rating per interaction).
+
+--- PDF page 8 ---
+Well-being: ESM & DRM (Peer-reviewed reviews + secondary/ven dor pages) Scollon et al. 2003 PDF · DRM PMC · Frontiers
+2022 · SimplyPsychol ogy · m-Path vendor Repeated in-moment prompts (ESM) reduce memory bias; DRM approximates momentary
+data retrospectively 5 . Secondary summary (SimplyPsychol ogy) cites ~79% mean compliance (6 prompts/day, 7 days; nearly
+500 studies), 81.9% adult mobile ESM, and ~72% youth 3. Doc.: Unsampled settings (driving, swimming, church), declining
+quality after 2–4 weeks 35; secondary/ven dor sources note event logs skew to "memorable, intense events," non-random
+skipping (stress/work/so cial), interference, and construct response shifts 3. Inf.: Subtle, calm, and ambiguous states
+are missed or skewed. High (frequent interruptions and disruption) 3. Personal informatics: Lived tracking & ambiguity
+(Peer-reviewed HCI) Rooksby et al. 2014 PDF · Epstein et al. 2015 PMC · Epstein et al. 2016 PDF · Clawson et al. 2015
+PDF · Gaver et al. 2003 Tracking styles: goal-driven, documentary, diagnostic, rewards, and streak-focused
+("fetishised") 37. Four lapse types: forgetting, upkeep (incl. Doc.: Gaps conflate suspending tracking (holiday) with
+suspending the activity (injury); stopping can provoke guilt after habit-oriented tracking 38. Low if selective &
+documentary; high under granular upkeep.
+
+--- PDF page 9 ---
+battery drain), skipping (redundant, private, or overly granular—e.g., recipe ingredients), and suspending 38. Ambiguity
+of information, context, and relationship framed as an interpretive resource 39. Gifted/won trackers saw higher
+immediate resale in 470 Craigslist ads 41. Inf.: Forced precision erodes comfort on uncertain days. Privacy & Android
+diary apps (Vendor pages, Play Store, blog, Reddit forum) Inner Journal vendor · Play Store listing · Penzu vendor ·
+Privacy blog · r/Journaling Local-only storage, PIN/biometric locks, hiding from recent apps, manual voice-to-text,
+English/Hindi 42. Informal blog/forum tactics: code words, analogies, dual journals, omitting one's own name 43. Doc.:
+Inner Journal's optional E2E mode leaves dates, moods, tags, and photo/day coordinates in cleartext 45; Play Store app
+(updated Oct 2026) pairs local lock with writing streaks, streak widgets, and "never miss a day" reminders 42; Penzu
+emails past entries 46. Inf.: Metadata leaks and streak Low to type; high privacy risk if metadata leaks or devices are
+snooped 44.
+
+--- PDF page 10 ---
+pressure invite self-censorship or abandonment. Taken together, documented practice across formal time-use, relational,
+and momentary instruments reveals a shared design trade-off: standardizing records narrows what counts as worth keeping.
+Commercial apps marketed as calm or private often reintroduce metadata exposure, streak widgets, automated past-entry
+resurfacing, or daily reminders 42. By inference , the five survey domains—time use, symptoms, ordinary activities,
+relationships, and well-being—implicitly treat meaningful life as discrete, nameable, clock-bound events rather than
+diffuse, quiet, negative-space, or contradictory days. 2. Meaningful Experiences Lost Between Categories Looking beyond
+standard diary and tracker examples, the twelve candidate experiences below repeatedly fall between time-use blocks,
+symptom lists, activity checklists, interaction logs, and mood scales. They span positive , uneventful , and ambiguous
+days, with documented grounding separated from inferred reasons menus lose them. Candidate Lost Experience Day Types
+Documented Grounding Why Standard Menus Lose It (Inference) 1. Active non-doing & relieved refusal (cancelling plans
+gladly, not replying, choosing stillness) Uneventful, quietly Positive, Ambiguous Secondary notes on Scott (2018) (
+commission ; "Nothing…" defending privacy) 29; MO Directive 120 17. Time-use merges it into sleep/rest 12; habit tools
+frame skipped actions as lapses. 2. Passive drift, near-events & liminal waiting (waiting on news, an idle afternoon,
+wrong-name knock) Uneventful, Ambiguous Secondary notes on Scott ( omission ) 29; nonevents 28; Shōnagon's wrong-visitor
+disappointment 25; liminal waiting 32. Menus log completed occurrences, never suspense, stalled time, or near-misses. 3.
+Averted dread & negative relief (the friction, flare, or Quietly Positive, Uneventful Inferred extension of Scott's
+"reverse-marking" Symptom and activity logs count what occurred,
+
+--- PDF page 11 ---
+conflict that didn't happen) (inverting figure and ground to notice absences) 27. rarely offering relief space for what
+didn't materialize. 4. Infra-ordinary sensory anchors & tiny delights (light, tea, a laugh, small kindness, tolerable
+noise) Low-key Positive, Uneventful Perec's endotic details & blogged plastic-flower observation 4; Shōnagon's lists 24;
+MO Having a Laugh , Kindness 17. Event logs lean toward intense/memorable peaks 3; deficit framing overlooks minor
+warmth. 5. Everyday resourcefulness, thrift & quiet adaptation (making do, small workarounds, dreaming time) Positive,
+Uneventful, Ambiguous MO Being 'thrifty' 17; secondary crip time commentary on generative/dreamin g time without "abled
+panic" 32. Competence on slow or constrained days fits neither "paid work" nor "symptom." 6. Relational margins, silent
+co-presence & non-lonely solitude (nearness without talk, almost-sent texts) Ambiguous, Positive, Uneventful RIR logs
+discrete interactions only 2; 2025 article building on Scott ("affective nothingness" at friendship margins) 30. Social
+trackers ignore parallel presence, restful solitude, and subtle shifts "faster than the word" 30. 7. Asynchronous /
+out-of-sync time & unlived paths (pace mismatch, mourning a former self, "road not taken") Ambiguous, Low-capacity
+Samuels' crip time , sick time , and grief time 31; MO 'road not taken' 17; Scott's untaken actions 28. Fixed 24-hour
+grids assume interchangeable days and sideline grief for unlived trajectories. 8. Unresolved ambivalence & contradictory
+tone ("okay and uneasy," relieved yet sad, Ambiguous Gaver et al. on ambiguity of information, context, and relationship
+39; explainer noting Single-valence mood tags force premature certainty, flattening meaningful
+
+--- PDF page 12 ---
+"can't tell") neutral prompts allow mixed entries 15. uncertainty 39. 9. Invisible upkeep, micro-transitions &
+overlapping load (short care, water, worrying while cooking) Uneventful, Low-capacity MTUS missing short personal
+care/travel & carer exceptions 12; equal slot-splitting 11; LMIC obligation clashes 13. Micro-efforts fall below
+thresholds; mutually exclusive categories drop concurrent mental load. 10. Quiet continuity ("steady; nothing peaked,
+nothing broke") Uneventful, Steady Positive Perec's repetitive ordinary 4; Epstein et al. noting familiarity leads
+people to skip logging 38. Tools equate "worth noting" with change; uneventful stability looks identical to
+disengagement. 11. Unuttered words, petty candor & private rehearsal (biting one's tongue, "what-if" quitting, blunt
+venting) Ambiguous, Private Scott's "unuttered words" 28; informal blog/forum accounts of venting, analogies, and
+imaginary decisions 43. Gratitude/wellness prompts subtly discourage petty, angry, or ambivalent honesty. 12. Post-hoc
+shift in meaning (realizing later a calm day felt hollow or clear advice turned confusing) Ambiguous (retrospective)
+Explainer's example (clear appointment turning confusing at home) 15; vendor summary of construct reconceptualization 3
+6. Single-pass timestamped entries lock Day 1's reading in place with no gentle margin for hindsight. These twelve
+candidates reflect a triple blind spot . Positive days of low intensity—quiet relief, averted dread, thrift, tiny
+humor—vanish because recording systems hunt disruption or dramatic peaks 3. Uneventful days vanish because statistical
+and cultural scripts mistake repetition and steadiness for empty or defective logs 4. Ambiguous days vanish because
+interface conventions equate precision with usefulness, suppressing the interpretive openness that Gaver et al. treat as
+personally meaningful 39.
+
+--- PDF page 13 ---
+3. Grouping Candidates by User Value, Sensitivity, and Recording Burden To keep Guna usable on days when even a few taps
+feel difficult, the twelve candidates—plus one voluntary zero-entry meta-state —are organized into four tiers across
+inferred user value , sensitivity (privacy, household snooping, and third-party deductive disclosure), and recording
+burden (manual, non-sensor effort only). Group Included Candidates User Value (Inferred) Sensitivity (Privacy &
+3rd-Party Risk) Recording Burden Fit for Hard Low-Tap Days Group A: Safe, Light Anchors #4 Infra-ordinar y anchors &
+tiny delights; #10 Quiet continuity High calm texture & steadiness : preserves everyday beauty and baseline calm without
+inventing drama. Low: rarely identifies third parties, secrets, or sensitive status (provided no location/ide ntifying
+metadata is attached). Very low: 1 word, fragment, or optional single tap; no prose required. Core fit. Works equally
+across positive, uneventful, and low-energy days. Group B: Agency, Pace & Negative Space #1 Active non-doing & relieved
+refusal; #3 Averted dread & negative relief; #5 Resourceful ness, thrift & adaptation; #8 Unresolved High self-permis
+sion & pacing witness: honors choice, quiet competence , negative relief, and mixed feelings without Low–Mediu m: vague
+fragments stay low; specifics about money, caregiving, health pacing, or feared events raise exposure if seen by Very
+low–Low: terse fragment or neutral cue; climbs quickly if prompted to explain "why." Strong fit if kept terse. Drop
+follow-up elaboration that triggers "mental gymnastics" 6.
+
+--- PDF page 14 ---
+ambivalenc e; #9 Invisible upkeep & micro-transi tions demanding clarity. household/e mployers 44. Group C: Relational,
+Grief & Private Exposure #2 Passive drift & liminal waiting; #6 Relational margins & silent co-presenc e; #7 Asynchrono
+us time & unlived paths; #11 Unuttered words, petty candor & private rehearsal High private candor: room for ambiguous
+ties, grief for former capacity, waiting limbo, or blunt honesty 31. Variable–Hi gh: low for an idle afternoon (#2), but
+high for high-stakes waiting, named others ( deductive disclosure ) 4 8, health/grief vulnerability , stigmatized topics
+13, or snooping backlash 44. Low–Mode rate: optional code word or fragment stays light; explaining relationship s or
+grief adds cognitive weight. Strict opt-in only. Support intentional vagueness, initials, or code words 44. Group D:
+Meta-State & Rare Retrospect ive Voluntary zero-entry / blank day; #12 Post-hoc shift in meaning High anti-guilt value
+(zero-entry) & occasional perspective (#12). Variable: an unannotate d blank reveals nothing; adding a reason ("too
+heavy") leaks state; #12 inherits the prior entry's Zero (blank day) to moderate (#12, revisiting earlier text).
+Zero-entry: always valid. #12: steadier-da y opt-in only (risks revisiting distress 15).
+
+--- PDF page 15 ---
+sensitivity. Two trade-offs run across all four groups. First, value erodes when burden asks for explanation :
+qualitative health-diary participants warned against reflection turning into "mental gymnastics" 6, paralleling Epstein
+et al.'s finding that granular ingredient-by-ingredient entry drove complete abandonment 38. Consequently, Group B and C
+experiences remain viable on hard days only as optional zuihitsu -scale fragments 24, never prose forms. Second,
+perceived sensitivity shapes honesty before any breach happens : qualitative ethics scholarship highlights deductive
+disclosure —identifying a third party from context even when names are removed 49—while clinical-research interviews
+define privacy broadly as control of access across associations, beliefs, finances, and health 47. Even
+vendor-advertised end-to-end text encryption can leave dates, moods, tags, and coordinates exposed in cleartext 45. In
+informal blog and forum accounts, writers cope via code words, analogies, dual journals, or omitting names 43—meaning
+deliberate vagueness is a protective design feature, not missing detail. 4. Limitations and Evidence Gaps Population,
+cultural, and historical skew restricts how far any single tradition generalizes. Foundational RIR studies sampled US
+college students (e.g., 43 male and 53 female college seniors; first-year undergraduates) 2, and ESM reviews flag
+persistent self-selection and generalizability limits 35. Mass Observation reflects self-selected UK civic volunteers
+writing under anonymous panel numbers 16. The Swiss PubliCo digital diary enrolled 21 longitudinal diarists—16 women and
+5 men, ages 16–85, concentrated in ages 66–75—most of whom preferred email or postal mail over the online platform 14.
+The Pillow Book reflects elite Heian court life across a roughly 500-year manuscript gap 24; the LMIC health-diary
+review covers just 11 screened studies (mostly 2020 onward) 13; Mishra and Gupta (2024) reflect a researcher's reflexive
+field diary on Indian working women rather than lay personal journaling 53; and Samuels' crip time essay is powerful
+creative nonfiction, not population data 31. Source-tier disparities and unretrieved primary material create explicit
+blind spots. Several ESM compliance figures (~79%, 81.9%, ~72%) come from a secondary explainer (SimplyPsychology)
+summarizing external meta-analyses without full primary tables 3, while response-shift descriptions trace to a vendor
+educational page (m-Path) 36. Observations on self-censorship, snooping, and code words draw primarily on Reddit forum
+anecdotes, a journaling blog, a software blog, and a 2021 Psychology Today commentary rather than controlled studies 43;
+Play Store data-safety statements reflect developer declarations 42; and Penzu's encryption claims are unverified vendor
+marketing 46. Earlier UN and SCAD documents still cite ICATUS's 15-section draft rather than the finalized 9-division
+2016 standard 1. Crucially, no full DRM protocol 5, no independent usability study of consumer symptom-tracker menus,
+and no study of ultra-minimal unpaid Android diaries appeared in the evidence reviewed; likewise, participant views on
+low-energy days, blank days, privacy, third-party disclosure, and rereading discomfort were not detailed in the
+accessible excerpts of McCombie et al. 6.
+
+--- PDF page 16 ---
+Finally, research compliance rates overstate real-world unpaid adherence, while reactivity evidence remains genuinely
+contested. Across 21 non-blank school-setting ESM studies compiled in a 2022 Frontiers review, reported compliance
+spanned 47.6% (no listed incentive) to 97% (paper, once daily, fixed incentive), with 13 of those 21 rows listing fixed
+or incremental financial incentives and 8 reporting none/NA 55. Yet SimplyPsychology notes that causes remain unsettled:
+one meta-analysis of nearly 500 studies linked compliance to payment rather than prompt count, whereas a separate adult
+mobile-ESM meta-analysis found no significant payment effect and linked compliance to prompt and item load in
+non-clinical sets 3. Average figures also mask trajectories—steady 50% vs. dropping from 100% to 0% look identical on
+average 56—with lower compliance/retention reported for studies with higher proportions of male participants and people
+with psychotic disorders 57, and reporting quality declining after 2–4 weeks 35. On reactivity, vendor and participant
+accounts describe disruption and irritation6, whereas aggregate research (e.g., chronic arthritis pain diaries cited by
+Scollon et al.) reports small or negligible aggregate reactivity effects, leaving individual-level disruption open 35.
+5. Implications for Optional Recording Separating what is documented from what is inferred yields five
+optional-recording commitments for Guna—free of gamification, medical advice, passive sensor acquisition, and analysis
+methods: 1. Normalize irregular cadence and guilt-free blank days. Documented: Zuihitsu illustrates a centuries-old
+precedent for non-daily, non-chronological notes 24; LMIC diary reviews highlight friction between timely collection and
+writing at a "self-appointed pace" 13; HCI research documents forgetting, upkeep, skipping, and suspending alongside
+post-abandonment guilt when tools imply habit goals 38. Implication (inferred): Treat silence as ordinary and valid;
+never display streaks, completion counts, missed-day markers, or "never miss a day" nudges 42. 2. Offer ultra-light,
+strictly user-initiated input—zero passive sensors. Documented: Qualitative mental-health participants valued choosing
+between text and audio 6, LMIC reviews flag audio/visual formats for literacy and workload barriers 13, and upkeep
+burden (including battery drain from background logging) accelerates abandonment 38. Implication (inferred): Keep every
+record manually initiated and stoppable at a word, zuihitsu fragment, optional manual voice note, or blank
+save—excluding GPS, wearables, background audio, weather, and automatic context capture entirely, and keeping all
+metadata tags skippable. 3. Make ordinariness, low-key positivity, and ambiguity welcome. Documented: Neutral wording
+permits positive, negative, mixed, or ordinary entries 15; Perec and Shōnagon foreground habitual texture and minor
+delights 4; Gaver et al. show ambiguity supports personal interpretation 39. Implication (inferred): Any optional,
+on-request prompt should be brief, neutral, and skip-friendly—leaving space for "steady," "mixed," "didn't do it, glad,"
+or "nothing blew up," without forcing valence or symptom framing. 4. Build local-first, metadata-minimal privacy that
+honors vagueness. Documented:
+
+--- PDF page 17 ---
+Commercial E2E text encryption can leave dates, moods, tags, and coordinates in cleartext 45; qualitative ethics
+documents deductive disclosure49; informal diarists report self-censoring or stopping over snooping fears 43; and
+plain-language confidentiality explanations avoid overwhelming readers with jargon 58. Implication (inferred): Default
+to on-device-only storage with no account, cloud sync, or cleartext mood/tag/location metadata; support PIN/biometric
+locks and hiding content from Android's recent-apps screen 42; welcome initials or code words without asking for
+names44; and explain privacy briefly in everyday language. 5. Default to quiet—no push reminders, social layers, or
+unsolicited resurfacing. Documented: Constant smartphone availability feels burdensome 6; prompts can interrupt and
+irritate 36; unsolicited past-entry emails46 or automatic "on this day" resurfacing42 assume past moments are welcome
+later; and unchosen tools face higher immediate abandonment in secondary-market ad data 41. Implication (inferred): Keep
+reminders off by default, exclude community/sharing layers 45, and make looking back strictly pull-only so past grief,
+tension, or hard days never ambush someone opening the app. Claim Layer Documented in Surveyed Sources Inferred for Guna
+(Optional Recording Hypothesis) What gets lost Short care/travel & carer/domestic exemptions (MTUS) 12; nonevents,
+unuttered words & friendship margins (Scott; 2025 article) 26; asynchronous time (Samuels) 31; infra-ordinary &
+non-daily lists (Perec; Shōnagon) 4; subtle/stressful gaps (ESM) 3. Twelve candidates (Groups A–D) spanning positive,
+uneventful, and ambiguous days merit optional space independent of task, symptom, and mood menus. Burden & lapses
+Forgetting, upkeep, skipping, suspending & guilt (Epstein) 38; "mental gymnastics" & phone-availability burden
+(McCombie) 6; mixed meta-analytic compliance Mandatory multi-tap forms fail on low-energy days; optional 0–1-fragment
+capture and guilt-free blank days cut friction and self-blame.
+
+--- PDF page 18 ---
+drivers 3. Privacy & exposure Deductive disclosure 49; informal snooping/self-censorship accounts 43; cleartext metadata
+in commercial E2E diary 45; plain-language trust 58. Metadata-free local storage, hidden recents, voluntary
+vagueness/code words, and pull-only lookback reduce Group C exposure risk. Open uncertainties Full DRM protocol,
+consumer symptom-menu usability, and McCombie excerpts on blank/low-energy days & rereading discomfort were unavailable
+5. Treat optional Group B–D affordances as testable hypotheses with prospective low-energy Android users—never assumed
+preferences. Works cited 1. International Classification of Activities for Time-Use Statistics 2016,
+https://unstats.un.org/unsd/gender/timeuse/23012019%20ICATUS.pdf 2. Rochester Interaction Record - School of Arts &
+Sciences, https://www.sas.rochester.edu/psy/people/faculty/reis_harry/assets/pdf/ReisWheel er_SocialInteraction.pdf 3.
+Experience-Sampling Method - Simply Psychology, https://www.simplypsychology.org/experience-sampling-method.html 4.
+Approaches to What (The infra-ordinary) - xenopraxis, http://xenopraxis.net/readings/perec_what.pdf 5. A Direct
+Comparison of the Day Reconstruction Method (DRM) and, https://pmc.ncbi.nlm.nih.gov/articles/PMC7508776/ 6. Qualitative
+digital diary methods: participant-led values for ethical, https://pmc.ncbi.nlm.nih.gov/articles/PMC7617831/ 7.
+International Classification of Activities for Time Use Statistics 2016,
+https://www.unescwa.org/sites/default/files/archive/u593/unsd-tustat.pdf 8. II. Scope and coverage of time-use data - UN
+Statistics Division, https://unstats.un.org/UNSDWebsite/demographic-social/time-use/guidelines/II/ 9.
+BG-3h-ICATUS-2016-13-February-2017-E.pdf, https://unstats.un.org/unsd/statcom/48th-session/documents/BG-3h-ICATUS-2016
+-13-February-2017-E.pdf 10. Activities for Time Use Statistics (ICATUS) - UNECE,
+https://www.unece.org/fileadmin/DAM/stats/documents/ece/ces/ge.30/2014/mtg_1
+/Item_8_UNSD_ICATUS_revision_HSS_SENT_01.pdf 11. India - Time Use Survey (TUS), January 2019-December 2019,
+
+--- PDF page 19 ---
+https://microdata.gov.in/NADA/index.php/catalog/223 12. MULTINATIONAL TIME USE STUDY USER'S GUIDE AND,
+https://www.timeuse.org/sites/ctur/files/public/ctur_report/5715/mtus-user-guide-r5. pdf 13. A methodological review of
+solicited diaries as a qualitative tool in, https://www.researchgate.net/publication/385182188_A_methodological_review_o
+f_solicited_diaries_as_a_qualitative_tool_in_health_research_in_low-_and_middle -income_countries 14. Soliciting Diaries
+for “Real-Time” Insights Into the COVID-19 Pandemic, https://pmc.ncbi.nlm.nih.gov/articles/PMC11484068/ 15. Diary
+Methods | Methodology Hub, https://methodologyhub.com/methods/qualitative/diary-methods/ 16. Mass-Observation Archive -
+Special Collections - University of Sussex,
+https://www.sussex.ac.uk/library/speccoll/collection_descriptions/massobsdirective s.html 17. List of past directives -
+Mass Observation Archive, https://massobs.org.uk/pastdirectives/ 18. Day Surveys 1937-38 - University of Sussex,
+https://www.sussex.ac.uk/library/special-collections/mass-obs-search/day-surveys 19. The Mass Observation collection -
+The Keep, https://www.thekeep.info/collections/mass-observation-archive/the-mass-observati on-collection/ 20. The beauty
+of ordinary life according to Georges Perec, https://elegantdesignthinking.com/2019/03/09/the-beauty-of-ordinary-life/
+21. From the infraordinary to the extraordinary: Georges Perec and,
+https://www.cambridge.org/core/journals/arq-architectural-research-quarterly/articl
+e/from-the-infraordinary-to-the-extraordinary-georges-perec-and-domesticity/5289 39FD34541E97F9378BB439556B5F 22.
+Uncovering the Infraordinary - STUDIO CHRONOTOPE, https://www.studiochronotope.com/uncovering-the-infraordinary.html 23.
+Observation & the Everyday – Rhythms, Fragments & the Infra-ordinary,
+https://thecitymodule.wordpress.com/2012/03/08/observation-the-everyday-rhythm s-fragments-the-infra-ordinary/ 24. The
+Pillow Book.pdf, https://dn720003.ca.archive.org/0/items/the-pillow-book/The%20Pillow%20Book.p df 25. The Pillow Book of
+Sei Shônagon, https://afe.easia.columbia.edu/special/japan_600ce_pillowbook.htm 26. A sociology of nothing:
+understanding the unmarked, https://sussex.figshare.com/articles/journal_contribution/A_sociology_of_nothing_
+understanding_the_unmarked/23442716 27. The Social Life of Nothing: Silence, Invisibility and Emptiness in,
+https://api.pageplace.de/preview/DT0400.9781351581516_A37405426/preview-9 781351581516_A37405426.pdf 28. Nothing
+Important | 7 | Exploring the Personal and Social Meanings of,
+
+--- PDF page 20 ---
+https://www.taylorfrancis.com/chapters/edit/10.4324/9781003002642-7/nothing-im portant-susie-scott 29. Susie Scott “A
+sociology of nothing” - konspektid - WordPress.com,
+https://konspektikaust.wordpress.com/2019/11/20/susie-scott-a-sociology-of-nothi ng/ 30. What happens when nothing
+happens? Affective nothingness at the, https://www.tandfonline.com/doi/full/10.1080/14649365.2025.2522650 31. Six Ways
+of Looking at Crip Time - Disability Studies Quarterly, https://dsq-sds.org/article/ojs_id/5824/ 32. MedHums 101: What
+is Crip Time? - The Polyphony, https://thepolyphony.org/2024/01/26/medhums-101-what-is-crip-time/ 33. Self report
+diaries in the study of social interaction - William & Mary,
+https://jbnezl.people.wm.edu/Reprints/1990-Contemporary-Social-Psych.pdf 34. Loneliness, social interaction, and sex
+roles - PubMed, https://pubmed.ncbi.nlm.nih.gov/6631669/ 35. experience sampling: promises and pitfalls,
+http://gruberpeplab.com/teaching/psych231_fall2013/documents/231_Scollon2003 .pdf 36. What Is the Experience Sampling
+Method (ESM ... - m-Path, https://m-path.io/learn/what-is-esm/ 37. Personal Tracking as Lived Informatics - John
+Rooksby, https://johnrooksby.org/papers/livedinformatics.pdf 38. A Lived Informatics Model of Personal Informatics - PMC
+- NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 39. (PDF) Ambiguity as a resource for design - ResearchGate,
+https://www.researchgate.net/publication/221516884_Ambiguity_as_a_resource_f or_design 40. Understanding and Designing
+for Life after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 41. Investigating the
+Abandonment of Personal Health-Tracking, https://www.andrewmiller.net/pdf/2015_Clawson.pdf 42. Diary Journal without Ads
+– Apps on Google Play, https://play.google.com/store/apps/details?id=ai.daily.diary.journal.aidailydiaryjourn
+al&hl=en_IE 43. How much self-censoring do you do when you Journal? - Reddit,
+https://www.reddit.com/r/Journaling/comments/15w50u7/how_much_selfcensoring _do_you_do_when_you_journal/ 44. 7 Ways to
+Keep Your Journal Private - Journaling Saves, https://journalingsaves.com/journaling-privacy/ 45. Inner Journal - Free
+Online Journal & Private Personal Diary, https://journalpersonaldiary.com/en 46. Write In Private: Free Online Diary And
+Personal Journal | Penzu, https://penzu.com/ 47. Perspectives regarding privacy in clinical research among ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7158072/
+
+--- PDF page 21 ---
+48. How to use participant diaries in qualitative research - Quirkos,
+https://www.quirkos.com/blog/post/qualitative-participant-diaries/ 49. Protecting Respondent Confidentiality in
+Qualitative Research - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC2805454/ 50. When Parents Read a Teen's Diary
+Without Asking, https://www.psychologytoday.com/sg/blog/loving-bravely/202104/when-parents-re
+ad-a-teens-diary-without-asking 51. (PDF) Protecting Respondent Confidentiality in Qualitative Research,
+https://www.researchgate.net/publication/38024945_Protecting_Respondent_Conf identiality_in_Qualitative_Research 52.
+(PDF) Experience Sampling: Promises and Pitfalls, Strengths and,
+https://www.researchgate.net/publication/23545489_Experience_Sampling_Promi ses_and_Pitfalls_Strengths_and_Weaknesses
+53. Exploring the Use of Diary Entries for Qualitative Researchers, https://nsuworks.nova.edu/tqr/vol29/iss5/3/ 54.
+Activities for Time-Use ICATUS, https://scad.gov.ae/documents/20122/264827/ctivities+for+Time-Use+Statistics+%
+28ICATUS%29+-+EN.xlsx/c2c519db-c180-f533-2376-02288f5c02aa?t=16540799 25124 55. The Experience Sampling Method in
+Monitoring Social Interactions, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.84469 8/full
+56. Young people's compliance with the Experience Sampling Method,
+https://pure.amsterdamumc.nl/ws/files/151107914/Young-peoples-compliance-with -the-experience-sampling-method-esm.pdf
+57. Compliance and Retention With the Experience Sampling Method, https://pmc.ncbi.nlm.nih.gov/articles/PMC6925392/ 58.
+Exploring the Use of Diary Entries for Qualitative Researchers,
+https://nsuworks.nova.edu/cgi/viewcontent.cgi?article=6330&context=tqr

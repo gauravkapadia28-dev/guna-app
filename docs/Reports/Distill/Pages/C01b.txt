@@ -1,0 +1,515 @@
+C01b Charaka Samhita Philological Term Tracing.pdf
+
+--- PDF page 1 ---
+Tracing Modern Diary Labels to Sanskrit in the Caraka Samhita If you want to map an everyday English label in your
+private personal diary back to a Sanskrit term in the Caraka Sa ṃ hitā without importing modern medical assumptions or
+internet-blog distortion, use a four-stage philological workflow : unpack your diary label into plain, non-diagnostic
+features; search across multiple transliteration encodings, synonyms, and compound stems; inspect the primary mūla verse
+directly inside a Trikamjī-based Sanskrit witness rather than relying on English summaries; and log three separate
+layers— primary text , classical commentary , and modern interpretation —alongside an explicit confidence grade.
+Treating a single English word like tired or anxious as a one-to-one equivalent of a Sanskrit term breaks down quickly
+because the Caraka Sa ṃ hitā frames human experience within humoral, channel-based ( srotas ), sensory, psychological,
+social, and ethical perspectives that do not align cleanly with contemporary biomedical or psychological labels 1 .
+Applied to two ambiguous everyday diary concepts— fatigue / low energy and worry / mental restlessness —this method
+separates credible lexical anchors (such as cintyānā ṃ cāticintanāt in Vimānasthāna 5.13, durmanā ḥ , dhyāyati , bibheti
+, and vyathitendriya ḥ in Sūtrasthāna 17.73, lobha-śoka-bhaya-krodha-māna-vegān in Sūtrasthāna 7.27, and
+anavasthitacittatva in Sūtrasthāna 20.11) from uncertain or misleading matches (such as uncited Caraka attributions for
+klama and Cakrapā ṇ idatta’s karmāsāmarthyam , stark translation collisions in Sūtrasthāna 20.17 between “anorexia
+nervosa” and “contentment,” and social-media retrofitting of stress , burnout , or brain fog ) 5 . Every verifiable
+passage below separates primary Sanskrit from commentary and modern glosses, provides direct links to available
+witnesses, and flags where primary lines or commentary notes still require direct inspection. This guide is strictly
+philological and editorial; it gives no medical, diagnostic, or treatment advice. Source Layers and Editions: Separating
+Primary Text, Commentary, and Modern Interpretation Reliable diary tracing begins by tracking which historical voice you
+are actually quoting . The Caraka Sa ṃ hitā is not a single-author text composed at one moment; scholars place its
+earliest stratum—alongside the compendia of Bhela and Suśruta—around the beginning of the Common Era 1 . Traditional
+attributions and chapter colophons distinguish three redactional layers: original composition by Agniveśa , revision and
+elaboration by Caraka , and later restoration and supplementation by D ṛḍ habala 11 . Structurally, the extant treatise
+comprises 120 chapters ( adhyāyas ) across eight sections ( sthānas ) — Sūtrasthāna (30), Nidānasthāna (8), Vimānasthāna
+(8), Śārīrasthāna (8), Indriyasthāna (12), Cikitsāsthāna (30), Kalpasthāna (12), and Siddhisthāna (12)—written in mixed
+verse ( śloka ) and prose 15 . The Carak Sa ṃ hitā New Edition (CSNE) notes that Siddhisthāna 12.52 states a total of
+12,000 verses, whereas the surviving edition contains 8,419 verses and 1,111 prose paragraphs 17 . While CSNE summarizes
+that shortfall as “some 2,000 verses” appearing to have been lost, the literal arithmetic gap
+
+--- PDF page 2 ---
+from 12,000 is 3,581 verses—or 2,470 units if each prose paragraph is counted one-to-one 17 . Within the primary layer (
+mūla ), D ṛḍ habala is credited with reconstructing 41 of the 120 chapters (34.2%) : 12 in Kalpasthāna , 12 in
+Siddhisthāna , and 17 in Cikitsāsthāna (often rounded in secondary summaries to “one third”) 13 . A
+practitioner-oriented overview on EasyAyurveda notes three competing opinions about which 17 Cikitsāsthāna chapters
+belong to D ṛḍ habala: a simplified view assigns him chapters 14–30; a widely cited non-sequential reconstruction leaves
+13 chapters ( 1–8, 14, 19, 21, 24, and 25 ) from the earlier layer and assigns him chapters 9–13, 15–18, 20, 22, 23, and
+26–30 ; and a third view holds that the original sequence remained intact until Cakrapā ṇ i’s time 13 . Secondary
+summaries also diverge in precision on biography and dating—an online SlideShare deck places D ṛḍ habala in 4th-century
+CE Kashmir 21 , while EasyAyurveda identifies him as the son of Kapilabala from Pañcanandapura (modern Panjnor near
+Srinagar) 13 —so treat the redactional layer itself as a contextual flag in your diary rather than asserting an exact
+century from tertiary summaries. Above the primary text sits the commentary layer ( vyākhyā / ṭ īkā ) . According to
+CSNE, approximately 43 Sanskrit commentaries were written over the centuries, among which Cakrapā ṇ idatta’s
+Āyurvedadīpikā is regarded as the most authoritative 17 . Because a medieval commentator explains technical idioms,
+resolves syntax, and narrows terms for later audiences, Cakrapā ṇ i’s gloss must never be merged silently into the mūla
+column. Below commentary sits modern interpretation , covering historical-philological scholarship, institutional
+English translations, government standard treatment guidelines (STGs), wiki compilations, and popular blogs. Indological
+scholarship illustrates why keeping that third boundary explicit prevents anachronism. Studies of Ayurvedic literature
+note that core Sanskrit terms resist neat modern equivalents: Gerrit Jan Meulenbeld examines the structural framing of
+humoral discourse and explicitly raises the problem of adequately translating doṣa- 3 , while Dominik Wujastyk’s The
+Roots of Ayurveda emphasizes that early Ayurvedic writings portray manas (“mind”) in embodied terms flowing through
+bodily tubes rather than as a modern abstract psyche 3 . Historical reception reveals how fluid such mappings are: in
+the introduction to the Usman Report (1923) translations , Christèle Barois, Suzanne Newcombe, and Dagmar Wujastyk quote
+an early 20th-century respondent (M. R. Ry. Ayurveda Bhushana Pandit C.V. Subramania Sastri) attempting to align the
+three doṣas with Western science as “nervous impulses” ( vāta ), the “oxidational process” ( pitta ), and “lymph” (
+śleṣma ) 23 . Today’s equivalent impulse maps classical Sanskrit labels onto burnout , stress , cachexia , anorexia
+nervosa , or neurasthenia 5 . Separating textual layers keeps your diary from mistaking a modern label for classical
+Sanskrit usage. Resource or Edition Textual Layer Coverage, Language & Format Direct Link / Reference Key Caveats &
+Verification Notes Trikamjī Ācārya (ed., Primary mūla + Sanskrit Widely cited edition with Print benchmark Standard
+citation
+
+--- PDF page 3 ---
+1941) , with Cakrapā ṇ idatta ’s Āyurvedadīpik ā commentary commentary; base text for reprints, STGs, and GRETIL 11
+(later reprints listed by Chowkhambha / Chaukhambha) 27 anchor; no open-access full critical edition across manuscripts
+was found in the sources examined here P.V. Sharma , Caraka Sa ṃ hitā (4 vols., Chaukhambha Orientalia) Scholarly
+English translation + critical notes Vol. 1: Sū. – In. ; Vol. 2: Ci. – Si. ; Vols. 3–4: Critical Notes 28 Chaukhambha
+listing 28 Dedicated critical-notes volumes separate interpretive choices; publisher table lists language as English
+without confirming whether full Sanskrit is printed 28 R.K. Sharma & Bhagwan Dash , Caraka Sa ṃ hitā (7 vols.,
+Chowkhambha Sanskrit Series Office, 2002) Primary Sanskrit + English translation + Cakrapā ṇ i-bas ed exposition
+Complete set; ISBN 978817080071 2 29 Chowkhambha listing 29 Combines translation with “Critical Exposition Based on
+Cakrapani Datta’s Ayurveda Dipika”—verify which lines are mūla vs. commentary 30 CCRAS–NIIM H e-Caraka ( e-Samhita )
+Primary mūla + Sanskrit commentary + pā ṭ habheda Sanskrit text, Cakrapā ṇ i commentary, variant readings
+niimh.res.in/eb ooks/ecaraka 32 Sanskrit only (no English translation) 15 ; older academic
+
+--- PDF page 4 ---
+( pā ṭ hāntara ), script selector, search 15 syllabi still cite the .nic.in URL path 12 GRETIL (Göttingen) & Zenodo
+mirror Primary mūla + partial commentary Machine-searc hable plain text / TEI XML (caraka_u.htm, sa_agniveza-c
+arakasaMhitA- parts-comm.tx t) based on Trikamjī 26 GRETIL file 38 · Zenodo archive 37 Selected parts only —absence from
+this file does not prove absence from the entire treatise 26 Digital Corpus of Sanskrit (DCS) , Oliver Hellwig Digitally
+segmented Sanskrit corpus Searchable for lexical units and their collocations 40 Heidelberg URL cited in literature
+(kjc-fs-cluster. kjc.uni-heidelb erg.de/dcs/ind ex.php) 40 Confirm current active host before relying on the old link;
+useful for checking inflected forms and collocations Cologne Digital Sanskrit Dictionaries (CDSL) Classical general
+lexicons Monier-William s (1899) and Apte (AP90Scan) searchable headwords/full text 42 Monier-William s search 42 · CDSL
+portal 45 Gives general Sanskrit dictionary meanings rather than Caraka -specifi c clinical usage Carak Sa ṃ hitā New
+Edition (CSNE) Primary text + transliteration + English translation + modern monographs Open-access MediaWiki (CC
+BY-NC-SA 4.0); 120 chapters, 809 articles; Tattva Vimarśa & Vidhi Vimarśa ; some pages CSNE home 46 · Chapter index 18
+Work in progress ( Vidhi Vimarśa incomplete in places) 17 ; occasional transliteration slips (e.g.,  लड्गं / li ḍ ga ṁ
+for
+
+--- PDF page 5 ---
+updated through 2026 9 liṅga ṁ ) 47 Wisdom Library Mirrored institutional English translation Digitized Shree
+Gulabkunverba Ayurvedic Society translation with partial interlinking 15 Wisdom Library India 48 Electronic mirror of an
+older print translation; no full critical Sanskrit apparatus beside passages 15 siva.sh ( Charak Samhita viewer) Digital
+verse viewer (Devanāgarī + English + unlabeled SLP1) Clean verse permalinks (e.g., sutra-sthana/1 7/73, vimana-sthana
+/5/13) 8 Example: Ca.Sū. 17.73 10 Displays unlabeled SLP1 transliteration 2 0 and occasional dated clinical glosses
+(e.g., “neurasthenia”) 10 Govt. / Institutional STG PDFs (MCIM, CCRAS, CGI São Paulo) Modern clinical standardizatio n
+Cite Trikamjī for symptom/termi nology lists (e.g., ālasya , klama ) 12 MCIM STG PDF 24 · Brazil STG PDF 25 Designed for
+contemporary treatment guidelines, not philological history; omit variant readings and semantic debates Practitioner
+blogs & user uploads (EasyAyurveda, Scribd, YouTube) Popular modern interpretation Discovery aids, chapter outlines, and
+informal summaries 5 EasyAyurveda klama 6 · YouTube example 53 Never standalone proof : frequent uncited quotes,
+off-by-one numbering,
+
+--- PDF page 6 ---
+cross-treatise mixing, and modern retrofitting 5 One archival detail helps prevent broken bookmarks: Indian government
+and academic syllabi still print niimh.nic.in/ebooks/ecaraka 12 , while the NIIMH portal indexed today resolves at
+niimh.res.in/ebooks/ecaraka/?mod=read 32 . Likewise, CSNE chapter pages carry Creative Commons licensing and DOIs—
+Sūtrasthāna 20 lists 10.47468/CSNE.2020.e01.s01.022 and notes 2020 [2026] 9 —making them cleanly citable as a modern
+reference edition, though not a replacement for Trikamjī’s Sanskrit text or Cakrapā ṇ i’s original commentary 15 . A
+Seven-Step Workflow for Tracing a Modern Diary Label Before querying a single Sanskrit word, assume your English diary
+label is too compressed . Everyday words such as drained , foggy , stressed , or restless blend bodily sensation,
+trigger, mood, duration, and modern health vocabulary into one label. Expanding the four-stage strategy from the opening
+into concrete actions produces a repeatable seven-step lookup procedure: 1. Strip modern diagnostic labels into
+observable features. Rewrite a diary note like “burnout” or “anxiety” in plain descriptive language: physical vs.
+mental, triggered by exertion vs. unprovoked, sleepy vs. agitated, bodily heaviness vs. racing thoughts. 2. Build a
+Sanskrit semantic cluster rather than guessing one word. Pair Monier-Williams (1899) 42 with Caraka chapter indexes such
+as CSNE’s Adhyāya list 18 to assemble near-synonyms, verbal roots, and compounds instead of locking onto the first term
+returned by a blog. 3. Run stem-truncated, multi-encoding queries. Strip case endings (-āt, -asya, -e, -ā ḥ ) and
+account for sandhi mergers and transliteration differences (IAST, ISO 15919, HK, ITRANS, SLP1, Devanāgarī, and informal
+ASCII) before treating a term as absent 7 . 4. Read every hit inside its full primary mūla sentence. Inspect the
+surrounding clauses in e-Caraka 32 or Trikamjī’s printed edition 27 , noting whether the word sits inside a general
+definition, a single- doṣa ( nānātmaja ) enumeration, a srotas etiology, a dhātu / ojas -depletion verse, or a
+restraint-ethic ( vega ) list 4 . 5. Confirm treatise, redactional stratum, and pā ṭ habheda (variant readings). Verify
+that the line actually belongs to the Caraka Sa ṃ hitā —not the Suśruta Sa ṃ hitā or another compendium 6 —record
+whether it sits in a retained Caraka chapter or a D ṛḍ habala-supplemented chapter 13 , and check e-Caraka ’s footnote
+layer for pā ṭ hāntara / pā ṭ habheda variants 33 . 6. Inspect Cakrapā ṇ idatta’s Āyurvedadīpikā separately from the
+verse. Record what the commentator adds as its own layer; if you have not inspected Cakrapā ṇ i’s Sanskrit directly,
+mark that column “Not yet checked in Āyurvedadīpikā ” instead of copying an
+
+--- PDF page 7 ---
+uncited blog paraphrase 6 . 7. Compare at least two translations and assign a confidence grade. Place one scholarly or
+institutional rendering beside a second (e.g., CSNE vs. siva.sh, or P.V. Sharma vs. Sharma & Dash) so contradictions
+surface immediately 4 . Standardize every citation in your notebook as Ca.<Sthāna>. <Chapter>.<Verse> plus the edition
+tag (for example, Ca.Sū. 17.73, Ca.Vi. 5.13; Trikamjī 1941, CSNE, or siva.sh). Published citations vary widely: CS, Su,
+26 11 in older historical surveys 55 , 1,30,7 (numeral 1 for Sūtrasthāna ) in Indological monographs 56 , Cha.Sa.Sutra
+Sthana 20/11 in CSNE 9 , and Sutrasthana; Chapter 20, Verse 17 in Ayurvedic journal articles 57 . Verse numbers also
+drift by one or two lines depending on how prose headings and half-verses are counted—for instance, EasyAyurveda’s list
+for Ca.Sū. 20.11 announces “80” vāta disorders yet places anavasthitacittatva at #81 5 . Keeping the edition name next
+to every number ensures you can re-locate the exact line later. Transliteration Encoding Pitfalls Across Digital
+Sanskrit Corpora Transliteration mismatch is the most common mechanical cause of failed diary lookups. Five standard
+Romanization schemes circulate across scholarly and digital Sanskrit platforms ( IAST , ISO 15919 , Harvard-Kyoto [HK] ,
+ITRANS , and SLP1 ), alongside Devanāgarī , CSNE’s hybrid format , and informal blog ASCII . Crucially, HK, ITRANS, and
+SLP1 are case-sensitive and assign different ASCII letters to aspirates, retroflexes, and sibilants 20 . Devanāgarī IAST
+ISO 15919 Harvard-K yoto (HK) ITRANS SLP1 श्रम śrama śrama zrama shrama Srama क्लम klama klama klama klama klama तन्द्रा
+tandrā tandrā tandrA tandrA tandrA आलस्य ālasya ālasya Alasya Alasya Alasya ग्ला न glāni glāni glAni glAni glAni िचन्ता
+cintā cintā cintA cintA cintA अनव स्थतिचत्त त्व anavasthita cittatva anavasthita cittatva anavasthita cittatva
+anavasthita chittatva anavasTitac ittatva
+
+--- PDF page 8 ---
+दुम नस् / दुम नाः durmanas / durmanā ḥ durmanas / durmanā ḥ durmanas / durmanAH durmanas / durmanAH durmanas / durmanAH
+व्यिथतेिन्द्रय vyathitendri ya vyathitendri ya vyathitendri ya vyathitendri ya vyaTitendriy a ऋतु / स्मृ त / धृ त ṛ tu /
+sm ṛ ti / dh ṛ ti r ̥ tu / smr ̥ ti / dhr ̥ ti Rtu / smRti / dhRti RRitu / smRRiti / dhRRiti ftu / smfti / Dfti अङ्गमद 
+aṅgamarda aṅgamarda aGgamarda a~Ngamard a aNgamarda उद्वेग /  वषाद udvega / viṣāda udvega / viṣāda udvega / viSAda
+udvega / viShAda udvega / vizAda सं हता sa ṃ hitā sa ṁ hitā saMhitA saMhitA saMhitA Live Caraka websites introduce two
+further quirks beyond the standard five schemes 20 . CSNE pairs a hybrid ISO/IAST diacritic line (macrons on ē/ō,
+ring-under r ̥ , dot-above ṁ ) with a custom ASCII line using Ru for ṛ , ~a for avagraha , ~g for ṅ, and ~j for
+ñ—visible in Kalpana Siddhi ( Ca.Si. 1) and Atreyabhadrakapyiya ( Ca.Sū. 26) —alongside occasional typos such as  लड्गं
+/ li ḍ ga ṁ for liṅga ṁ 47 . Informal websites also drop vowel length and conflate ś and ṣ as sh (e.g., Shosha, Kashaya,
+vishesha 5 ), and small orthographic variants circulate across sites, such as mukha strava on CSNE 9 versus mukha srava
+on EasyAyurveda 5 . Two live verses on siva.sh illustrate why recognizing the encoding matters immediately. Without
+naming the scheme, siva.sh Ca.Sū. 17.73 outputs biBeti durbalo'BIkzRaM DyAyati vyaTitendriyaH duSCAyo durmanA rUkzaH
+kzAmaScEvOjasaH kzaye 10 , and siva.sh Ca.Vi. 5.13 outputs guruSItamatisnigDamatimAtraM samaSnatAm rasavAhIni duzyanti
+cintyAnAM cAticintanAt 8 . Both strings are pure SLP1 (B = bh, S = ś, z = ṣ, D = dh, T = th, R = ṇ , C = ch, E = ai, O =
+au), mapping deterministically to IAST bibheti durbalo'bhīkṣ ṇ a ṃ dhyāyati vyathitendriya ḥ duśchāyo durmanā rūkṣa ḥ
+kṣāmaścaivaujasa ḥ kṣaye and guruśītamatisnigdhamatimātra ṃ samaśnatām rasavāhīni duṣyanti cintyānā ṃ cāticintanāt 20 .
+Even after fixing the transliteration scheme, Sanskrit sandhi (euphonic fusion), avagraha elision, and inflection
+disguise dictionary headwords inside verses. In those same two passages, searching literally for abhīkṣ ṇ am, indriya,
+ojas, or aticintana misses the target because durbala ḥ + abhīkṣ ṇ am contracts to durbalo'bhīkṣ ṇ a ṃ (initial a elided
+behind the apostrophe), vyathita + indriya ḥ fuses to vyathitendriya ḥ ( a + i → e ), kṣāma ḥ + ca + eva + ojasa ḥ
+merges into kṣāmaścaivaujasa ḥ , ca + aticintanāt contracts to cāticintanāt , and
+
+--- PDF page 9 ---
+du ḥ /dur + chāyā assimilates to duśchāyo 8 . Searching inner consonant skeletons (cintan, durman, vyathit, anavasthit,
+tandr) avoids these misses. In downloaded PDFs, watch also for legacy-font OCR corruption: the ResearchGate upload of
+CSNE’s Na Vegān Dhāra ṇ īya Adhyāya ( Ca.Sū. 7) corrupts the Devanāgarī conjuncts of verse 27 into unreadable glyphs
+while keeping its ISO-hybrid Romanized text intact 7 . Concept 1: Fatigue, Low Energy, and Tiredness Writing “tired,”
+“exhausted,” or “low energy” in a diary compresses several distinct experiences: exertion-linked fatigue, unprovoked
+exhaustion, drowsiness, bodily heaviness, disinclination to act, and reduced functional capacity. In the Caraka Sa ṃ
+hitā and its later Ayurvedic reception, those nuances scatter across distinct Sanskrit nouns—several grouped among the
+20 kapha -specific ( śleṣma nānātmaja ) disorders of Sūtrasthāna 20.17, others cited inside symptom lists, and one (
+klama ) frequently blurred across Caraka , Suśruta , and Cakrapā ṇ i 5 . Sanskrit Term (IAST / Dev.) & Structure
+Verifiable Caraka Locus (with Direct Link) Primary Text Layer (Mūla) Commenta ry Layer (Āyurveda dīpikā) Alternate
+Translation s & Modern Drift Confidenc e Grade (Diary Use) śrama (श्रम) — simple noun Excess-exer cise context of Ca.Sū.
+7 mentions “exhaustion, fatigue” in English summary ( CSNE upload 7 ); exact mūla verse pending e-Caraka check Verbatim
+Sanskrit line not in examined sources Not verified verbatim Popularly separated as “exertional fatigue” 6 ; grouped in a
+Scribd upload with āyāsa/klam a/glāni/sāda 52 Uncertain / Contested — verify exact Caraka verse before logging klama
+(क्लम) — simple noun (√ klam ) Mentioned as “exhaustion ” inside EasyAyurve Defining phrase anāyāsaja śrama is broken
+EasyAyurve da attributes कमा साम य म् ( karmāsām Brazil STG: fadiga 25 ; EasyAyurve da: “burnout Uncertain / Contested —
+unverified locus &
+
+--- PDF page 10 ---
+da’s summary of Ca.Sū. 17 ( Paittika H ṛ droga ) 59 and Portuguese STG terminology 25 ; no verbatim defining Caraka
+verse located down on EasyAyurve da without a Caraka verse locator 6 arthyam , “inability to perform normal activities”)
+to Cakrapā ṇ i with no citation 6 syndromes, ” “chronic fatigue,” “brain fog,” “cachexia,” and Rājayakṣma symptom 6
+commentar y; heavy modern projection tandrā (तन्द्रा) — simple noun Ca.Sū. 20.17 ( CSNE 9 , CSNE Kapha doṣa 60 , siva.sh
+51 ) Listed among 20 śleṣma nānātmaja vyādhi ( Caraka layer 13 ); verbatim Devanāgarī line pending e-Caraka check 9 Not
+verified verbatim Consistent: “Drowsines s” (CSNE 9 ; EasyAyurve da 5 ) Credible — Moderate (locus verified; Sanskrit
+line & gloss pending) ālasya (आलस्य) — abstract noun Ca.Sū. 20.17 ( CSNE 9 ); also cited in Ca.Sū. 12.12 ( utsāha vs.
+ālasya ) 61 and Ca.Ci. 8.103–104 in MCIM STG 24 Listed among 20 kapha nānātmaja disorders ( Sū. 20.17) and paired with
+utsāha ( Sū. 12.12); verbatim verse pending e-Caraka Not verified verbatim Tone shifts sharply: “Lassitude” (CSNE 9 ,
+MCIM STG 24 ), “Laziness” (EasyAyurv eda 5 ), letargia (Brazil STG 25 ) Credible — Moderate (prefer neutral “lassitude”
+over moral “laziness”)
+
+--- PDF page 11 ---
+check 9 gurugātrat ā (गुरुगात्रता) — compound ( guru + gātra + -tā ) Ca.Sū. 20.17 ( CSNE 9 , CSNE Kapha doṣa 60 ) Listed
+among 20 kapha nānātmaja disorders; verbatim Sanskrit line pending e-Caraka check 9 Not verified verbatim Stable:
+“Heaviness in body” / “heaviness of the body” (CSNE 9 , EasyAyurve da 5 ; cf. gaurava in MCIM STG excerpt citing Ci.
+8.103–104 24 ) Credible — Moderate (transparen t compound morpholog y) glāni (ग्ला न) — simple noun Paired in secondary
+notes alongside śrama and klama 6 No verbatim Caraka verse verified in examined sources Uncited secondary paraphrase s
+only 6 EasyAyurve da equates klama , śrama , glāni in prose, then defines glāni separately as “Mental and Physical
+Exhaustion / Depression” in its table 6 Uncertain / Contested — self-contra dicting secondary glosses t ṛ pti (तृि ) —
+cautionary neighbor Ca.Sū. 20.17 ( CSNE 9 , siva.sh 51 ) Listed first among 20 kapha nānātmaja disorders 5 Not verified
+verbatim Stark collision : “Contentm ent” (CSNE 9 ) vs. “anorexia nervosa” (EasyAyurv Uncertain / Contested — do not map
+to modern psychiatric label
+
+--- PDF page 12 ---
+eda 5 ) staimitya (स्तैिमत्य) — cautionary neighbor Ca.Sū. 20.17 ( CSNE 9 ) Listed among 20 kapha nānātmaja disorders 5
+Not verified verbatim Stark collision : “Rigidity/Im mobility” or “Rigidity/stif fness” (CSNE 9 ) vs. “timidness ”
+(EasyAyurv eda 5 ) Uncertain / Contested — unresolved conflict across translators Three practical lessons emerge from
+comparing these fatigue-related terms. First, synonym collapse erases nuance : EasyAyurveda cites the formula क्लमः
+श्रमो ग्ला नवा  (“ klama means śrama or glāni ”) 6 to treat the three as interchangeable, yet in its very next table
+separates śrama (“exertional fatigue”), klama (unprovoked exhaustion via anāyāsa + janya + śrama ), and glāni (“mental
+and physical exhaustion / depression”)—while also labeling klama ’s mechanism “ (Hypothetical) Pathogenesis ” 6 . The
+same article also shifts to citing Suśruta without a verse locator 6 ; remember that Suśruta Sa ṃ hitā Sūtrasthāna 15 (
+Doṣa-dhātu-mala-kṣaya-v ṛ ddhi-vijñānīya ) is a separate treatise 54 , so mixing it silently into a Caraka entry breaks
+provenance. Second, compounds distinguish direct textual terms from explanatory glosses . Compare gurugātratā ( guru ,
+heavy + gātra , body + -tā , state 5 ), which sits inside Ca.Sū. 20.17’s classical list, with anāyāsa + janya + śrama 6
+, an analytical gloss circulated in modern summaries without a Caraka verse citation. Never assume a neat Sanskrit
+compound on a practitioner website is a direct Caraka quotation without checking e-Caraka . Third, alternate
+translations shift moral and clinical framing . Rendering ālasya as “laziness” (EasyAyurveda 5 ) colors a private diary
+note with self-criticism; rendering it “lassitude” (CSNE and MCIM STG 9 ) or letargia (Brazil STG 25 ) better reflects a
+descriptive list contrasting with utsāha (“enthusiasm”) in Sū. 12.12 61 . Even more glaringly, the unreconciled splits
+on t ṛ pti (“Contentment” vs. “anorexia nervosa”) and staimitya (“Rigidity/Immobility” vs. “timidness”) within the same
+verse ( Ca.Sū. 20.17) show why you must always preserve the Sanskrit term alongside at least two translations rather
+than trusting a single English gloss 5 . Concept 2: Worry, Overthinking, Mental Restlessness, and Low Mood Everyday
+diary labels like stressed , anxious , overthinking , unsettled , or down prove even more ambiguous than fatigue. Rather
+than clustering them in a single chapter on psychology, the Caraka Sa ṃ hitā distributes them across four distinct
+textual genres : ethical-restraint lists of
+
+--- PDF page 13 ---
+mental impulses ( Ca.Sū. 7.27), srotas -etiological verses linking mental exertion to bodily transport channels ( Ca.Vi.
+5.13), single- doṣa ( nānātmaja ) disorder lists ( Ca.Sū. 20.11), and systemic depletion descriptions ( Ca.Sū. 17.73) 5
+. Sanskrit Term (IAST / Dev.) & Structure Verifiable Caraka Locus (with Direct Link) Primary Text Layer (Mūla) Commenta
+ry Layer (Āyurveda dīpikā) Alternate Translation s & Modern Drift Confidenc e Grade (Diary Use) cintyānā ṃ cāticintanā t
+(िचन्त्यानां चा तिचन्तनात्) — gen. pl. gerundive + sandhi abl. ( ca + ati-cintanāt ) Ca.Vi. 5.13 ( siva.sh 8 , CSNE
+Sroto Vimāna 4 ) Verbatim verse verified (guruśītama ti...): paired with heavy/cold/ unctuous/e xcess eating as a factor
+disturbing rasavāhīni ( rasa channels) 8 Not verified verbatim siva.sh & CSNE: “perform excessive mental work” 4 ;
+EasyAyurve da: “tension, stress and worries” / “over worry” (once under Annavaha ) 63 Credible — High for overthinkin g
+phrase; Uncertain for clinical “stress” anavasthit acittatva (अनव स्थतिच त्तत्व) — compound ( an- + ava-sthita + citta +
+-tva ) Ca.Sū. 20.11 ( siva.sh 50 , CSNE 9 ) Listed in vātaja nānātmaja vyādhi ( Caraka layer 13 ), right after asvapna
+(sleeplessn ess) 5 ; verbatim Devanāgarī line pending e-Caraka CSNE confirms Cakrapā ṇ i comments on 20/11, but his note
+on this item is not in the examined excerpt 9 “Unstable mind” (EasyAyurv eda, misnumber ed #81 of “80” 5 ); literally
+“state of an unfixed mind” Credible — Moderate (verify exact Sanskrit line & Cakrapā ṇ i gloss)
+
+--- PDF page 14 ---
+check durmanā ḥ (दुम नाः; stem durmanas ) — compound ( dur- + manas ) Ca.Sū. 17.73 ( siva.sh 10 , CSNE 64 ) Verbatim
+verse verified ( ojasa ḥ kṣaye context) 10 Not verified verbatim Sharp divergence : siva.sh prints “neurasthe nia” (a
+dated diagnostic label) 10 ; EasyAyurve da: “cheerless, depressed mood” 59 Credible — High as descriptive phrase; reject
+“neurasthen ia” dhyāyati (ध्याय त) — finite verb (√ dhyai ) Ca.Sū. 17.73 ( siva.sh 10 , CSNE 64 ) Verbatim verse
+verified (bibheti durbalo'bhī kṣ ṇ a ṃ dhyāyati...) 1 0 Not verified verbatim False friend : commonly linked to
+contemplati on/meditati on ( dhyāna ), yet here rendered “constant worry” (siva.sh 10 ) / “worry” (EasyAyurv eda 59 )
+Credible — High (context overrides generic root meaning) vyathitend riya ḥ (व्यिथतेिन्द्रयः) — bahuvrīhi compound (
+vyathita + indriya ) Ca.Sū. 17.73 ( siva.sh 10 , CSNE 64 ) Verbatim verse verified 10 Not verified verbatim siva.sh:
+“discomfort of the senses” 10 ; EasyAyurve da: “affliction of sense Credible — High (sensory distress, not strictly
+emotion)
+
+--- PDF page 15 ---
+organs with pain” 59 bibheti (िबभे त) — finite verb (√ bhī ) Ca.Sū. 17.73 ( siva.sh 10 , CSNE 64 ) Verbatim verse
+verified (literally “fears”) 10 Not verified verbatim siva.sh: “timidity” 10 ; EasyAyurve da substitutes the noun Bhaya
+and glosses it “fear complex” 59 Credible — High for “fearful / timid”; drop “fear complex” lobha-śoka -bhaya-kro
+dha-māna- vegān — dvandva inside tatpuruṣa Ca.Sū. 7.27 ( ResearchG ate CSNE upload 7 ) Verbatim Romanized verse
+verified; Devanāgarī PDF glyphs corrupted— verify in e-Caraka 7 Not verified verbatim “Greed, grief, fear, anger,
+egoism” (+ shamelessn ess, jealousy, atirāga [rendered “excessive affliction (in anything)” in [81]], and abhidhyā ) 7
+Credible — High for Romanized wording (glyph check pending) cintā (िचन्ता) — standalone noun Secondary summaries pair it
+with śoka , bhaya , krodha 6 , or in tyakta vyāyāma, cintā 59 Compound ed/verbalize d in verified Vi. 5.13 (cāticintanā
+t) 8 ; standalone loci need e-Caraka check Not verified verbatim “Excessive thinking / worries” 6 or “stress” 63 — yet
+EasyAyurve da’s Sū. 17 note glosses tyakta ... cintā as “lack of thinking” 59 Uncertain / Contested if mapped blindly to
+“anxiety disorder”
+
+--- PDF page 16 ---
+Three philological hazards stand out here. First, context-driven false friends punish word-for-word lookups: √ dhyai
+evokes calm contemplation in everyday Sanskrit references, yet inside Ca.Sū. 17.73 its finite verb dhyāyati stands
+directly beside bibheti (“fears”), durbala ḥ (“weak”), vyathitendriya ḥ (“distressed in the senses”), and durmanā ḥ
+(“cheerless/distressed in mind”) 10 , prompting both siva.sh and EasyAyurveda to translate it as anxious brooding or
+“worry” 10 . Notice too how EasyAyurveda swaps the verse’s finite verb bibheti for the noun Bhaya (“fear complex”)—a
+reminder to verify grammar against the actual mūla 10 . Second, multi-word compounds carry both sandhi fusion and
+ethical framing . In Ca.Sū. 7.27 (lobhaśokabhayakrodhamānavegān vidhārayet | nairlajjyerṣyātirāgā ṇ āmabhidhyāyāśca
+buddhimān), five emotional impulses collapse into one accusative plural compound, followed by fused nairlajjya + īrṣyā +
+atirāgā ṇ ām and abhidhyāyā ḥ + ca ( abhidhyāyāśca ) 7 . The section heading Mānasika vega (“mental urges”) is an
+editorial label placed above the verse rather than a phrase in the mūla itself 7 , and the optative vidhārayet frames
+these impulses within restraint ethics for an intelligent person ( buddhimān )—quite different from modern
+affect-tracking journals. Notice also a subtle translation quirk right inside that CSNE upload: atirāga is printed as
+“excessive affliction (in anything)” rather than the usual sense of excessive attachment or passion—another spot to
+double-check in Monier-Williams and P.V. Sharma before quoting 7 . Third, mental effort is coupled directly to bodily
+channels . In Ca.Vi. 5.13, cintyānā ṃ cāticintanāt does not sit inside a psychological taxonomy; it stands right beside
+heavy, cold, overly unctuous, and excessive eating as a factor disturbing the rasavāhīni ( rasa -carrying channels) 4 .
+Even the translation register shifts across sites: siva.sh and CSNE render it “perform excessive mental work” 4 , while
+EasyAyurveda paraphrases it as “tension, stress and worries” —and accidentally lists “over worry” once under
+Annavahasrotamsi (while glossing them as carrying Rasa or plasma) 63 . Checking the mūla prevents turning a
+channel-etiology verse into a generic modern slogan about “stress.” Worked Examples: Credible vs. Uncertain Diary
+Matches The seven worked examples below apply the full workflow to realistic diary sentences, keeping primary text,
+commentary, modern interpretation, and confidence verdicts strictly separate. Credible Match 1: “Stuck over-analyzing
+and mentally overworked today” The candidate Sanskrit is cintyānā ṃ cāticintanāt (िचन्त्यानां चा तिचन्तनात्) at Ca.Vi.
+5.13 ( Vimānasthāna , Ch. 5 Sroto Vimāna , v. 13; retained Caraka stratum 13 ), accessible directly on siva.sh 8 and
+CSNE Sroto Vimāna 4 . Primary text ( mūla ): गुरुशीतम त स्नग्धम तमात्रं समश्नताम्। रसवाही न दुष्य न्त िचन्त्यानां
+चा तिचन्तनात् ॥ १३॥ (*guruśītamatisnigdhamatimātra ṃ samaśnatām | rasavāhīni duṣyanti cintyānā ṃ cāticintanāt | | 13
+||*) 8 . An Ayurvedic college PDF independently cites the phrase as a cause of rasavaha srotoduṣ ṭ i 62 , and journal
+literature references Vi. 5 in Trikamjī’s edition 27 . Commentary ( Āyurvedadīpikā ): Cakrapā ṇ i’s exact gloss on Vi.
+5.13 is not verified in the sources examined
+
+--- PDF page 17 ---
+here; inspect e-Caraka 32 to see how he explains cintyānām . Modern interpretation: siva.sh and CSNE render it “perform
+excessive mental work” 4 , whereas EasyAyurveda broadens it to “tension, stress and worries” 63 . Verdict — Credible —
+High (phrase) / Uncertain (clinical “stress”): Exact Devanāgarī, IAST, and chapter-verse locator are verified. It works
+reliably as a diary tag for overthinking / heavy mental exertion , provided you preserve its rasavāhīni context and
+avoid reading “burnout” or “anxiety disorder” back into the verse. Credible Match 2: “Feeling timid, raw-sensed,
+brooding, and cheerless” The candidate Sanskrit cluster is bibheti ... dhyāyati vyathitendriya ḥ ... durmanā ḥ at Ca.Sū.
+17.73 ( Sūtrasthāna , Ch. 17 Kiyanta ḥ śiraseeya Adhyāya , v. 73; retained Caraka stratum 13 ), accessible on siva.sh 10
+and CSNE 64 . Primary text ( mūla ): िबभे त दुब लोऽभीक्ष्णं ध्याय त व्यिथतेिन्द्रयः। दुश्छायो दुम ना रूक्षः
+क्षामश्चैवौजसः क्षये ॥ ७३॥ (*bibheti durbalo'bhīkṣ ṇ a ṃ dhyāyati vyathitendriya ḥ | duśchāyo durmanā rūkṣa ḥ
+kṣāmaścaivaujasa ḥ kṣaye | | 73 ||*) 10 . Commentary ( Āyurvedadīpikā ): Not verified verbatim; check Cakrapā ṇ i’s
+gloss on dhyāyati and durmanā ḥ inside e-Caraka 32 . Modern interpretation: siva.sh prints “timidity, debility, constant
+worry, discomfort of the senses, loss of lustre, neurasthenia , dryness and emaciation” 10 , while EasyAyurveda
+substitutes “fear complex,” “worry,” “affliction of sense organs with pain,” and “cheerless, depressed mood” 59 .
+Verdict — Credible — High (descriptors) / Reject diagnosis: Every Sanskrit word is verified, making durmanā ḥ ,
+dhyāyati, and vyathitendriya ḥ sharp descriptive tags. Reject siva.sh’s dated diagnostic label “neurasthenia” and
+EasyAyurveda’s “fear complex,” and do not treat a diary note as self-diagnosing ojasa ḥ kṣaya (depletion of ojas ).
+Credible Match 3: “Sharp surge of grief, anger, fear, or jealousy” The candidate Sanskrit is
+lobhaśokabhayakrodhamānavegān ... nairlajjyerṣyātirāgā ṇ āmabhidhyāyāśca at Ca.Sū. 7.27 ( Sūtrasthāna , Ch. 7 Na Vegān
+Dhāra ṇ īya Adhyāya , v. 27; retained Caraka stratum 13 ), linked via the ResearchGate CSNE upload 7 . Primary text (
+mūla ): Unambiguous Romanized wording reads *lobhaśokabhayakrodhamānavegān vidhārayet | nairlajjyerṣyātirāgā ṇ
+āmabhidhyāyāśca buddhimān | | 27 ||* (normalized from ISO-hybrid ō/ē; because the PDF’s Devanāgarī line suffers
+font-encoding OCR corruption, verify glyphs directly in e-Caraka ) 7 . Commentary ( Āyurvedadīpikā ): Not verified
+verbatim. Modern interpretation: Translated in [81] as greed, grief ( śoka ), fear ( bhaya ), anger ( krodha ), egoism (
+māna ), shamelessness ( nairlajjya ), jealousy ( īrṣyā ), “excessive affliction (in anything)” ( atirāga —flag to
+double-check against standard “excessive attachment/passion”), and desire for another’s wealth ( abhidhyā ), under the
+editorial heading Mānasika vega 7 . Verdict — Credible — High (Romanized text; Devanāgarī glyph check pending): Reliable
+for naming acute emotional impulses, provided you record the verse’s original restraint ethic (vidhārayet) rather than
+reframing it as modern psychology. Credible Match 4: “Restless, scattered, unable to keep my mind settled” The candidate
+Sanskrit is anavasthitacittatva (अनव स्थतिचत्तत्व) at Ca.Sū. 20.11 ( Sūtrasthāna , Ch.
+
+--- PDF page 18 ---
+20 Mahārogādhyāya , v. 11; retained Caraka stratum 13 ), linked on siva.sh 50 , CSNE 9 , and EasyAyurveda 5 . Primary
+text ( mūla ): Compound morphology is transparent ( an- + avasthita + citta + -tva = unfixed/unstable state of mind).
+Verse 20.11 enumerates the 80 prevalent vātaja nānātmaja disorders 5 , though the verbatim Devanāgarī line is absent
+from the examined excerpts and EasyAyurveda numbers it #81 despite stating “80” 5 . Commentary ( Āyurvedadīpikā ):
+CSNE’s comparative table confirms Cakrapā ṇ i comments on Cha.Sa.Sutra Sthana 20/11 9 , but only the first few entries
+appear in the available excerpt. Modern interpretation: EasyAyurveda renders it “unstable mind” 5 ; a 2022 International
+Ayurvedic Medical Journal (IAMJ) article cites Sū. 20.11 via the Shastri & Chaturvedi 2017 reprint rather than
+Trikamjī’s edition 65 . Verdict — Credible — Moderate: Strong morphological fit for mental restlessness; flag the
+pending verification of verbatim Sanskrit spelling, exact verse count, and Cakrapā ṇ i’s gloss in e-Caraka or Trikamjī
+(1941) 27 . Uncertain Match 1: “Exhausted for no reason / burnout / brain fog” → klama The proposed term is klama /
+anāyāsa-janya śrama, widely presented on EasyAyurveda as an Ayurvedic label for unprovoked exhaustion, burnout, or brain
+fog 6 . Primary text ( mūla ): No verifiable defining Caraka Sa ṃ hitā verse appears in the primary sources examined
+here. Klama does appear as a symptom name in STG literature and Sū. 17 summaries 25 , yet the analytical definition
+(anāyāsa + janya + śrama) is given without a Caraka chapter-and-verse locator—and the article blends in Suśruta (a
+separate treatise; compare Suśruta Sa ṃ hitā Sūtrasthāna 15 ) 6 . Commentary ( Āyurvedadīpikā ): EasyAyurveda quotes
+कमा साम य म् ( karmāsāmarthyam , “inability to perform normal activities”) as Cakrapā ṇ i’s definition with zero
+sthāna/adhyāya/verse citation 6 . Modern interpretation: Extended to “chronic fatigue,” “burnout syndromes,” “brain
+fog,” and “cachexia,” beside a flow explicitly tagged “ (Hypothetical) Pathogenesis ” 6 . Verdict — Uncertain /
+Contested: Do not log klama = burnout or karmāsāmarthyam as verified Caraka teaching until you pull the exact Caraka
+verse and Cakrapā ṇ i note inside e-Caraka 32 . Uncertain Match 2: “No appetite / shy / depressed” → t ṛ pti and
+staimitya ( Ca.Sū. 20.17) Both terms sit inside the 20 śleṣma nānātmaja disorders of Ca.Sū. 20.17 , linked on CSNE
+Mahārogādhyāya 9 , CSNE Kapha doṣa 60 , and EasyAyurveda Ca.Sū. 20 5 . Primary text ( mūla ): Verifiable locus (with
+verbatim Devanāgarī line pending e-Caraka inspection); an IAMJ paper also cites Sū. 20.17 in Trikamjī’s edition 57 .
+Commentary ( Āyurvedadīpikā ): Not verified verbatim. Modern interpretation: Direct, unreconciled conflict. CSNE
+translates t ṛ pti as “Contentment” and staimitya as “Rigidity/Immobility” or “Rigidity/stiffness” 9 , whereas
+EasyAyurveda translates t ṛ pti as “anorexia nervosa” and staimitya as “timidness” 5 . Verdict — Uncertain / Contested:
+A verified verse number does not make a match credible when English translations clash so sharply. Never map “anorexia
+nervosa” or “shyness” onto Ca.Sū. 20.17 without inspecting Cakrapā ṇ i’s Sanskrit gloss and P.V. Sharma’s scholarly
+translation 28 .
+
+--- PDF page 19 ---
+Uncertain Match 3: “Low mental stamina” → manas bala hāni and uncited social-media claims A Scribd document upload
+attributes the phrase “Manas bala hani” to Cakrapā ṇ i while collapsing Ayasa/Srama/Klama/Glani/Sada together under
+“Vata Pittaj” 52 ; short-form social-media content likewise cites Caraka generically as Charaka Samhita, Sutrasthana Ch.
+( YouTube Short 53 ) or quotes unattributed Sanskrit verses in motivational videos 66 . Primary text ( mūla ) &
+Commentary: Zero sthāna , adhyāya , or śloka citation. Modern interpretation: Tertiary study notes and popular wellness
+content built for quick engagement rather than textual verification 52 . Verdict — Rejected / Unverified: Treat uncited
+uploads and truncated citations strictly as search leads, never as Caraka Sa ṃ hitā diary references. Confidence Grading
+Rubric for Your Diary Grade Minimum Verification Required How to Log It in Your Diary Credible — High Exact
+sthāna.adhyāya.verse verified; verbatim primary Sanskrit (Devanāgarī or unambiguous Romanized text) checked; treatise
+confirmed as Caraka Log Sanskrit + Ca. locus + literal sense; flag pending commentary/Devanāgarī checks and dated
+alternate glosses separately Credible — Moderate Verified locus and transparent word/compound in reliable reference
+(CSNE / Trikamjī citation), but verbatim Sanskrit line or Cakrapā ṇ i gloss still pending Log provisionally with [verify
+in e-Caraka] tag and note redactional stratum ( Caraka vs. D ṛḍ habala ) Uncertain / Contested Conflicting translations
+across sources (e.g., t ṛ pti , staimitya ), missing Caraka verse locator (e.g., klama definition, śrama line), or
+cross-treatise mixing ( Suśruta ) Log under “Open Questions,” record competing glosses side by side, and assert no
+equivalence Rejected / Unverified Uncited blog/Scribd/YouTube attribution, truncated Do not log as Caraka ; note briefly
+why you set the
+
+--- PDF page 20 ---
+citation, or anachronistic clinical label projected backward ( burnout , anorexia nervosa , neurasthenia ) claim aside
+Practical Private-Diary Entry Template and Verification Checklist Copy this compact Markdown table into your notebook,
+Obsidian vault, or printed journal. Separating primary text , commentary , and modern interpretation into distinct
+columns keeps later re-readings from blending your own observation with classical texts or modern wellness commentary:
+Date & My Own Label (Non-D iagnost ic) Sanskri t Candid ate (Devan āgarī + IAST) Verifia ble Citatio n, Edition & Direct
+Link Stratu m (Carak a / D ṛḍ hab ala / Disput ed) Primar y Text (Mūla Contex t) Comm entary (Āyurv edadīpi kā) Alterna
+te Transla tions & Moder n Notes Confid ence Grade & Open Check e.g., 22 Dec 2026 — stuck re-chec king plans; heavy
+mental exertion िचन्त्यानां चा तिचन्त नात् ( cintyān ā ṃ cāticint anāt ) Ca.Vi. 5.13 ( siva.sh 8 ; CSNE 4 ) Caraka (
+Vimāna sthāna 5) 13 Paired with heavy/c old/unc tuous/e xcess diet as rasavāhī ni factor 8 Not yet checke d in e-Carak a
+“Excessi ve mental work” (siva.sh/ CSNE 4 ) vs. “tension , stress and worries ” (blog 63 ) Credibl e — High (phrase );
+check Āyurve dadīpik ā in e-Carak a Blank row Devanā garī Ca.<Sth. >. Check 41 Quote or literal Quote Cakrap Record ≥2
+Grade + exact
+
+--- PDF page 21 ---
+templat e ( IAST ) <Ch>.<v .> + edition + URL D ṛḍ hab ala chapter s 13 gist + genre ( srotas , nānātm aja , vega ,
+kṣaya ) ā ṇ i only if verified directly translati ons; flag anachro nisms follow- up task Before closing any diary entry
+that includes a Sanskrit term, run through this six-point checklist: ● Have you described what you noticed in plain,
+non-diagnostic language before picking a Sanskrit word, avoiding self-diagnosis? ● Did you test stem-truncated,
+sandhi-aware queries across the relevant transliteration scheme (IAST, ISO 15919, HK, ITRANS, SLP1, or Devanāgarī) 20 ?
+● Does your citation point to the actual Caraka Sa ṃ hitā (not Suśruta or an uncited upload) with edition name and
+sthāna.adhyāya.verse 6 ? ● Did you record whether the chapter sits in the retained Caraka layer or D ṛḍ habala’s
+41-chapter reconstruction (noting the non-sequential Cikitsāsthāna debate when applicable) 13 ? ● Are primary text ,
+Cakrapā ṇ idatta’s commentary , and modern interpretation separated visibly—with uninspected commentary left honestly
+blank or marked pending? ● Have you logged translation disagreements and uncertainty explicitly, without deriving any
+treatment or self-care instruction from classical lists? One overarching research gap remains worth noting as you build
+your journal: no open-access, manuscript-collated critical edition of the complete Caraka Sa ṃ hitā —nor a peer-reviewed
+semantic study distinguishing śrama , klama , glāni , and cintā exclusively within Caraka —was located in the sources
+examined here. Digital work still rests heavily on Jādavjī Trikamjī Ācārya’s 1941 edition and its reprints 11 . Pairing
+e-Caraka 32 for Sanskrit mūla , Cakrapā ṇ i, and variant readings with P.V. Sharma’s 4-volume English translation and
+critical notes 28 —while logging every unresolved doubt openly—provides the strongest philological grounding currently
+available for a private personal diary. Works cited 1. Full text of "Transactions of the American Philosophical
+Society", https://archive.org/stream/TransactionsOfTheAmericanPhilosophicalSociety_2018
+1104/TAPhS%2075%2C%207%20Kenneth%20G.%20Zysk%20-%20Religious%20 Healing%20in%20the%20Veda_djvu.txt 2. Ayurvedic Medical
+Ethics Explained | PDF | Ayurveda | Vedas - Scribd,
+https://www.scribd.com/document/886159058/Wujastyk-Dagmar-Well-mannered
+-Medicine-Medical-Ethics-and-Etiquette-in-Classical-Ayurveda-2013-2012-Oxfo rd-University-Press-USA-Libgen-li 3.
+Copyright By Amy Louise Hyne-Sutherland 2015,
+https://repositories.lib.utexas.edu/bitstreams/3936c837-78b0-480e-90cf-c52051
+
+--- PDF page 22 ---
+930581/download 4. Sroto Vimana - Caraka Samhita Online,
+https://www.carakasamhitaonline.com/index.php?title=Sroto_Vimana 5. Charak Samhita Sutrasthan 20: Tridosha Qualities,
+Diseases, https://www.easyayurveda.com/qualities-diseases-treatment-of-vata-pitta-and-k apha/ 6. Klama: Meaning,
+Symptoms, Diagnosis and ... - Easy Ayurveda, https://www.easyayurveda.com/klama-meaning-symptoms-diagnosis-and-differ
+ential-diagnosis-treatment-principles-and-modern-perspectives/ 7. (PDF) Naveganadharaniya Adhyaya, Charaka Samhita Sutra
+Sthana, https://www.researchgate.net/publication/331208122_Naveganadharaniya_Adhya ya_Charaka_Samhita_Sutra_Sthana 8.
+Section On Specific Medical Principles (vimana Sthana) · Charak, https://www.siva.sh/caraka-samhita/vimana-sthana/5/13
+9. Maharoga Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Maharoga_Adhyaya 10. Verse 73 ·
+Kiyanta Shiraseeya Adhyaya (diseases Of Three ... - siva.sh, https://www.siva.sh/caraka-samhita/sutra-sthana/17/73 11.
+Mantra SUNY Series in Religious Studies - pdfcoffee.com, https://pdfcoffee.com/download/mantra-8-pdf-free.html 12.
+MANAGEMENT OF DERMATOLOGICAL DISORDERS - ccras,
+https://ccras.nic.in/wp-content/uploads/2026/10/01102026-STG-Dermatological- Disorders-Ayurveda.pdf 13. Acharya
+Dridhabala – Time Period, Works, Contribution To Ayurveda, https://www.easyayurveda.com/acharya-dridhabala/ 14. Charak
+Samhita New Edition, https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_( Wiki)_Project 15. (PDF)
+Charak Samhita Online Edition- A step towards globalization,
+https://www.researchgate.net/publication/387972218_Charak_Samhita_Online_Edi
+tion-_A_step_towards_globalization_of_Ayurveda 16. Sutra Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Sutra_Sthana 17. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition 18. Adhyaya(chapters) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Adhyaya(chapters) 19. Charaka Samhita - Indian Cultural Portal,
+https://www.indianculture.gov.in/healing-through-the-ages/pan-india-other/title= Charkha_Samhita/nid=3001411 20.
+unknown_url 21. Dridabala.pptx, https://www.slideshare.net/slideshow/dridabalapptx/266170143 22. Ayurvedic Medicine in
+Colonial India | PDF | Ayurveda - Scribd, https://www.scribd.com/document/368502476/TSAM-9 23. Introduction to The Usman
+Report (1923): Translations of Regional,
+
+--- PDF page 23 ---
+https://oro.open.ac.uk/71069/14/71069.pdf 24. Downloads_17012023_Ayurvedic Standard Treatment Guildelines.pdf,
+https://mcimindia.co.in/Files/Downloads_17012023_Ayurvedic%20Standard%20Tr eatment%20Guildelines.pdf 25. Ministério
+AYUSH Governo da Índia Escola de Ayurveda, https://www.cgisaopaulo.gov.in/pdf/Diretrizes%20de%20Tratamento%20Padrao
+%20em%20Ayurveda.pdf 26. Sources and Licences · Sanskrit Manthan, https://sanskritmanthan.in/sources 27. WORLD JOURNAL
+OF PHARMACEUTICAL RESEARCH, https://www.wisdomlib.org/uploads/journals/wjpr/volume-12,-october-issue-17_23 301.pdf 28.
+Caraka Samhita (4 volume set) - Chaukhambha, https://www.chaukhambha.com/product/caraka-samhita-4-volume-set/ 29. Caraka
+Samhita (7 Vols.) - Chaukhamba Books, https://chaukhambabooks.co.in/product/Caraka-Samhita-7-Vols-d3SXC 30. Caraka
+Samhita (7 Vols.) - Chaukhamba Books, https://chaukhamba.co.in/index.php?route=product/product&product_id=2773 31. Buy
+Charak Samhita [Caraka Samhita] - RK Sharma; Bhagwan Dash,
+https://www.flipkart.com/charak-samhita-caraka-samhita-rk-sharma-bhagwan-d
+ash-1-7-all-vols-set-books-sanskrit-text-english-translation-2024-25-ed-paperb ack/p/itm6fb82390040e7 32. e-Samhita -
+National Institute of Indian Medical Heritage, https://www.niimh.res.in/ebooks/ecaraka/?mod=read 33. Caraka Samhita User
+Manual | PDF | Web Server - Scribd, https://www.scribd.com/document/464680128/usermanual 34. Charak Samhita Online
+Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 35. Samhita
+Adhyayan-3 (Study of Ayurveda Classical Text), https://www.drgach.ac.in/document_file/Sanskrit%20Samhita%20Siddhant.pdf
+36. Samhita Adhyayan-3 - (AyUG-SA3) - NCISM, https://ncismindia.org/7.%20NCISM_IIIBAMS_AyUG-SA3.pdf 37. GRETIL -
+Göttingen Register of Electronic Texts in Indian ... - Zenodo, https://zenodo.org/records/6466333 38. Agnivesa:
+Carakasamhita - GRETIL, https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 39. Duchowość
+i cielesność w perspektywie współczesnych badań, https://wydawnictwo.umw.edu.pl/source/978-83-7055-632-7.pdf 40. 744 -
+Department of Sanskrit Studies - University of Hyderabad,
+https://sanskrit.uohyd.ac.in/faculty/amba/PUBLICATIONS/papers/SA_AK_Skt.pdf 41. Science and Scientification in South
+Asia and Europe, https://dokumen.pub/science-and-scientification-in-south-asia-and-europe-978
+0367371715-9780429353215.html 42. Monier-Williams Sanskrit Dictionary 1899 Advanced,
+https://www.sanskrit-lexicon.uni-koeln.de/scans/MWScan/2020/web/webtc2/inde x.php
+
+--- PDF page 24 ---
+43. MITRA-lexicon: Lexica of attested translations from Sanskrit ... - arXiv, https://arxiv.org/html/2610.25934v1 44.
+Word Sense Alignment of Sanskrit Lexica - University of Hyderabad,
+https://igmlnet.uohyd.ac.in/hi-res/hcu_images/TH13817.pdf 45. Process-Sanskrit,
+https://www.sanskritvoyager.com/docs/process 46. Charak Samhita, https://www.carakasamhitaonline.com/ 47. Kalpana Siddhi
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php/Kalpana_Siddhi 48. India Portal,
+https://www.wisdomlib.org/india?sort=words 49. Asita, Asitā, Ashita, Aśīta, Āśita, Āsita: 36 definitions -
+WisdomLib.org, https://www.wisdomlib.org/definition/asita 50. Verse 11 · Maharoga Adhyaya (dosha Specific Classification
+Of, https://www.siva.sh/caraka-samhita/sutra-sthana/20/11 51. Verse 17 · Maharoga Adhyaya (dosha Specific Classification
+Of, https://www.siva.sh/caraka-samhita/sutra-sthana/20/17 52. Anatomical Study of Manipura Chakra | PDF | Diabetes -
+Scribd, https://www.scribd.com/document/956558032/DI124E-Book 53. Why "Healthy" Salads Make You Bloat | Charaka Samhita
+- YouTube, https://m.youtube.com/shorts/7XiFgCnzeXo 54. Sushruta Samhita Sutrasthana Chapter 15: Dosha Dhatu Mala,
+https://www.easyayurveda.com/sushruta-15-doshadhatumala-kshayavruddhi-vijn aninya-adhyaya/ 55. Full text of "History Of
+Medicine In India" - Internet Archive, https://archive.org/stream/dli.ernet.211686/211686-History%20Of%20Medicine%2
+0In%20India_djvu.txt 56. Yoga in Modern India: The Body between Science and Philosophy,
+https://dokumen.pub/yoga-in-modern-india-the-body-between-science-and-phi losophy-9781400843435.html 57. Critical
+Analysis Of Margavarana Samprapti In Hridroga W.S.R To,
+https://www.wisdomlib.org/uploads/journals/iamj/2022-issue-1-january/116_120_1. pdf 58. Atreyabhadrakapyiya Adhyaya -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Atreyabhadrakapyiya_Adhyaya 59. Diseases Of Head, Heart
+And Abscess - Charaka Samhita, https://www.easyayurveda.com/diseases-head-heart-abscess-charaka-samhita- sutrasthana-17/
+60. Kapha dosha - Charak Samhita, https://www.carakasamhitaonline.com/index.php?title=Kapha_dosha 61. Vata Kalakaliya
+Adhyaya - Charaka Sutrasthana 12 - Easy Ayurveda, https://www.easyayurveda.com/vata-kalakaliya-adhyaya-charaka-12/ 62.
+mam,s sumatibhai shah ayurved mahavidyalaya, hadapsar, pune,
+https://www.ssayurved.org/wp-content/uploads/2023/08/10_4.3.2-A-Data-on-ac quisition-of-books.pdf 63. Charaka Srotasam
+Vimana: 5th Chapter - Body Channels, https://www.easyayurveda.com/charaka-srotasam-vimana-5th-chapter/
+
+--- PDF page 25 ---
+64. Kiyanta Shiraseeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Kiyanta_Shiraseeya_Adhyaya 65. Nitin Seju et al: An Overview On
+Parkinson's Disease And Its, https://www.wisdomlib.org/uploads/journals/iamj/2022-issue-3-march/643_650.p df 66. षड्
+दोषा:पुरुषेणेह हातव्या भूतगिमच्छता।  नद्रा तंद्रा भयं क्र ोधा:आलस्य, https://www.youtube.com/watch?v=F_1Vwewjacw

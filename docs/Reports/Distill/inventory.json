@@ -1,0 +1,610 @@
+[
+  {
+    "id": "C01a",
+    "file": "C01a Charaka Samhita Source Attribution Guide.pdf",
+    "pages": 20,
+    "words": 5084,
+    "check": [
+      2,
+      7,
+      13
+    ]
+  },
+  {
+    "id": "C01b",
+    "file": "C01b Charaka Samhita Philological Term Tracing.pdf",
+    "pages": 25,
+    "words": 7371,
+    "check": []
+  },
+  {
+    "id": "C02a",
+    "file": "C02a Classical Sanskrit Ordinary Experience Survey.pdf",
+    "pages": 21,
+    "words": 7142,
+    "check": [
+      3,
+      8,
+      9
+    ]
+  },
+  {
+    "id": "C02b",
+    "file": "C02b Lived Experience in Ayurvedic Sthanas.pdf",
+    "pages": 25,
+    "words": 8100,
+    "check": [
+      4,
+      10
+    ]
+  },
+  {
+    "id": "C03a",
+    "file": "C03a Charaka Samhita Food Identification.pdf",
+    "pages": 21,
+    "words": 6414,
+    "check": [
+      3,
+      11,
+      13
+    ]
+  },
+  {
+    "id": "C03b",
+    "file": "C03b Food Distinctions in Charaka Samhita.pdf",
+    "pages": 20,
+    "words": 5962,
+    "check": [
+      4,
+      9,
+      12
+    ]
+  },
+  {
+    "id": "C04a",
+    "file": "C04a Eating in the Charaka Samhita.pdf",
+    "pages": 22,
+    "words": 6863,
+    "check": [
+      3,
+      13,
+      15
+    ]
+  },
+  {
+    "id": "C04b",
+    "file": "C04b Charaka Samhita Urges and Elimination.pdf",
+    "pages": 20,
+    "words": 5740,
+    "check": [
+      3,
+      7,
+      13
+    ]
+  },
+  {
+    "id": "C05a",
+    "file": "C05a Laughter in the Charaka Samhita.pdf",
+    "pages": 19,
+    "words": 5952,
+    "check": [
+      4,
+      6
+    ]
+  },
+  {
+    "id": "C05b",
+    "file": "C05b Charaka Samhita Mental State Mapping.pdf",
+    "pages": 25,
+    "words": 6580,
+    "check": []
+  },
+  {
+    "id": "C06a",
+    "file": "C06a Charaka Samhita Sleep and Wakefulness.pdf",
+    "pages": 22,
+    "words": 6276,
+    "check": [
+      8,
+      17
+    ]
+  },
+  {
+    "id": "C06b",
+    "file": "C06b Charaka Samhita Routine and Exertion.pdf",
+    "pages": 24,
+    "words": 7351,
+    "check": [
+      3,
+      7
+    ]
+  },
+  {
+    "id": "C07a",
+    "file": "C07a Charaka Samhita Land and Habituation.pdf",
+    "pages": 17,
+    "words": 5521,
+    "check": [
+      5,
+      11
+    ]
+  },
+  {
+    "id": "C07b",
+    "file": "C07b Charaka Samhita Seasons and Climate.pdf",
+    "pages": 18,
+    "words": 5801,
+    "check": [
+      2
+    ]
+  },
+  {
+    "id": "C08",
+    "file": "C08 Charaka Samhita Practices Textual Analysis.pdf",
+    "pages": 22,
+    "words": 7320,
+    "check": [
+      5,
+      9,
+      15
+    ]
+  },
+  {
+    "id": "C09a",
+    "file": "C09a Charaka Samhita Substance Boundaries.pdf",
+    "pages": 19,
+    "words": 6809,
+    "check": []
+  },
+  {
+    "id": "C09b",
+    "file": "C09b Charaka Samhita_ Desire and Intimacy.pdf",
+    "pages": 36,
+    "words": 10408,
+    "check": [
+      2,
+      3,
+      7,
+      13
+    ]
+  },
+  {
+    "id": "E01",
+    "file": "E01 Activity Diary Structure Comparison.pdf",
+    "pages": 14,
+    "words": 4021,
+    "check": []
+  },
+  {
+    "id": "E02a",
+    "file": "E02a Strength Journal Comparison for Guna.pdf",
+    "pages": 11,
+    "words": 2848,
+    "check": []
+  },
+  {
+    "id": "E02b",
+    "file": "E02b Cross-Domain Workout Diary Comparison.pdf",
+    "pages": 10,
+    "words": 2600,
+    "check": []
+  },
+  {
+    "id": "E03a",
+    "file": "E03a Indoor Comfort Diaries Survey.pdf",
+    "pages": 12,
+    "words": 2599,
+    "check": []
+  },
+  {
+    "id": "E03b",
+    "file": "E03b Low-Effort Daylight And Outdoor Diaries.pdf",
+    "pages": 9,
+    "words": 2313,
+    "check": []
+  },
+  {
+    "id": "E04",
+    "file": "E04 Personal Records Of Place Change.pdf",
+    "pages": 17,
+    "words": 4507,
+    "check": []
+  },
+  {
+    "id": "F01a",
+    "file": "F01a Indian Household Food Vocabularies Survey.pdf",
+    "pages": 21,
+    "words": 5113,
+    "check": [
+      2,
+      8,
+      10
+    ]
+  },
+  {
+    "id": "F01b",
+    "file": "F01b Indian Dish Databases and Diaries.pdf",
+    "pages": 19,
+    "words": 4471,
+    "check": [
+      7,
+      9,
+      11
+    ]
+  },
+  {
+    "id": "F02",
+    "file": "F02 Low-Effort Mobile Food Logging Workflows.pdf",
+    "pages": 9,
+    "words": 2378,
+    "check": []
+  },
+  {
+    "id": "F03a",
+    "file": "F03a Dietary Recall vs. Low-Effort Diaries.pdf",
+    "pages": 10,
+    "words": 2652,
+    "check": []
+  },
+  {
+    "id": "F03b",
+    "file": "F03b Documented Food Difference Descriptions.pdf",
+    "pages": 10,
+    "words": 3101,
+    "check": []
+  },
+  {
+    "id": "F04",
+    "file": "F04 Beverage Logging Across Diary Types.pdf",
+    "pages": 17,
+    "words": 4781,
+    "check": []
+  },
+  {
+    "id": "F05",
+    "file": "F05 Food, Appetite, GI Diary Comparison.pdf",
+    "pages": 17,
+    "words": 4941,
+    "check": []
+  },
+  {
+    "id": "F06",
+    "file": "F06 Bowel Diary Recording Survey.pdf",
+    "pages": 31,
+    "words": 6268,
+    "check": []
+  },
+  {
+    "id": "M01",
+    "file": "M01 Mood Diaries, Instruments, and Vocabulary.pdf",
+    "pages": 19,
+    "words": 4769,
+    "check": []
+  },
+  {
+    "id": "M02a",
+    "file": "M02a Longitudinal Mood Diaries and States.pdf",
+    "pages": 17,
+    "words": 4672,
+    "check": [
+      2,
+      9
+    ]
+  },
+  {
+    "id": "M02b",
+    "file": "M02b Retrospective Period Reconstruction Methods.pdf",
+    "pages": 17,
+    "words": 5026,
+    "check": []
+  },
+  {
+    "id": "M03",
+    "file": "M03 Self-Report Diary Vocabulary Comparison.pdf",
+    "pages": 21,
+    "words": 5002,
+    "check": []
+  },
+  {
+    "id": "M04",
+    "file": "M04 Symptom Diaries and Domain Catalogues.pdf",
+    "pages": 18,
+    "words": 4263,
+    "check": []
+  },
+  {
+    "id": "M05",
+    "file": "M05 Recording Desire Beyond Opposite Labels.pdf",
+    "pages": 27,
+    "words": 5428,
+    "check": []
+  },
+  {
+    "id": "M06",
+    "file": "M06 Low-Friction Social Diary Methods.pdf",
+    "pages": 20,
+    "words": 5453,
+    "check": []
+  },
+  {
+    "id": "M07a",
+    "file": "M07a Sexual Well-Being Diary Review.pdf",
+    "pages": 25,
+    "words": 5424,
+    "check": [
+      2,
+      10,
+      11
+    ]
+  },
+  {
+    "id": "M07b",
+    "file": "M07b Private Adult Intimacy Logging Comparison.pdf",
+    "pages": 18,
+    "words": 4505,
+    "check": []
+  },
+  {
+    "id": "P01",
+    "file": "P01 Personal Tracker Logging Models.pdf",
+    "pages": 15,
+    "words": 3713,
+    "check": []
+  },
+  {
+    "id": "P02a",
+    "file": "P02a Diary Activity Record Distinctions.pdf",
+    "pages": 14,
+    "words": 4099,
+    "check": []
+  },
+  {
+    "id": "P02b",
+    "file": "P02b Participant Diary Action State Comparison.pdf",
+    "pages": 13,
+    "words": 3161,
+    "check": [
+      2,
+      9
+    ]
+  },
+  {
+    "id": "R01",
+    "file": "R01 Health Journal Review Screen Traceability.pdf",
+    "pages": 16,
+    "words": 4611,
+    "check": []
+  },
+  {
+    "id": "R02",
+    "file": "R02 Reflective vs Prediction Diary Practices.pdf",
+    "pages": 17,
+    "words": 4233,
+    "check": []
+  },
+  {
+    "id": "R03a",
+    "file": "R03a Provenance Patterns in Health Interfaces.pdf",
+    "pages": 19,
+    "words": 4461,
+    "check": [
+      5,
+      11
+    ]
+  },
+  {
+    "id": "R03b",
+    "file": "R03b Health App Uncertainty Communication.pdf",
+    "pages": 21,
+    "words": 5170,
+    "check": []
+  },
+  {
+    "id": "S01",
+    "file": "S01 Sleep Diaries and Optional Recording.pdf",
+    "pages": 24,
+    "words": 6203,
+    "check": []
+  },
+  {
+    "id": "S02",
+    "file": "S02 Recognizing One Night Across Records.pdf",
+    "pages": 17,
+    "words": 4478,
+    "check": []
+  },
+  {
+    "id": "S03a",
+    "file": "S03a Indian Medicine References for Diaries.pdf",
+    "pages": 24,
+    "words": 5388,
+    "check": [
+      9,
+      16
+    ]
+  },
+  {
+    "id": "S03b",
+    "file": "S03b Personal Log Substance Identification.pdf",
+    "pages": 14,
+    "words": 3921,
+    "check": []
+  },
+  {
+    "id": "S04a",
+    "file": "S04a Medication Diary Models and Sparsity.pdf",
+    "pages": 13,
+    "words": 3492,
+    "check": []
+  },
+  {
+    "id": "S04b",
+    "file": "S04b Sleep and Medication Diary Linking.pdf",
+    "pages": 16,
+    "words": 4335,
+    "check": [
+      4,
+      10
+    ]
+  },
+  {
+    "id": "S05a",
+    "file": "S05a Low-Burden Consumption Diary Comparison.pdf",
+    "pages": 8,
+    "words": 2485,
+    "check": []
+  },
+  {
+    "id": "S05b",
+    "file": "S05b Descriptive Substance Journal Comparison.pdf",
+    "pages": 9,
+    "words": 2482,
+    "check": []
+  },
+  {
+    "id": "S06",
+    "file": "S06 Experience Diary Follow-Up Survey.pdf",
+    "pages": 15,
+    "words": 3967,
+    "check": []
+  },
+  {
+    "id": "T01a",
+    "file": "T01a Diary Temporal Representation Conventions.pdf",
+    "pages": 20,
+    "words": 4988,
+    "check": [
+      7,
+      9
+    ]
+  },
+  {
+    "id": "T01b",
+    "file": "T01b Longitudinal Diary Temporal Models.pdf",
+    "pages": 16,
+    "words": 4038,
+    "check": [
+      2,
+      6,
+      12,
+      16
+    ]
+  },
+  {
+    "id": "T02",
+    "file": "T02 Diary Observation State Semantics.pdf",
+    "pages": 23,
+    "words": 4638,
+    "check": []
+  },
+  {
+    "id": "T03a",
+    "file": "T03a Multi-Category Diary Representation Models.pdf",
+    "pages": 16,
+    "words": 4050,
+    "check": [
+      2,
+      9
+    ]
+  },
+  {
+    "id": "T03b",
+    "file": "T03b Retrospective Journaling Under Uncertainty.pdf",
+    "pages": 12,
+    "words": 3142,
+    "check": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "T04a",
+    "file": "T04a Personal Health Record Display Patterns.pdf",
+    "pages": 17,
+    "words": 4323,
+    "check": []
+  },
+  {
+    "id": "T04b",
+    "file": "T04b Diary Event Reconciliation UX.pdf",
+    "pages": 15,
+    "words": 3634,
+    "check": [
+      4,
+      9
+    ]
+  },
+  {
+    "id": "T05a",
+    "file": "T05a Mobile Calendar and Diary Views.pdf",
+    "pages": 17,
+    "words": 4743,
+    "check": []
+  },
+  {
+    "id": "T05b",
+    "file": "T05b Multi-Scale Journal Meaning Preservation.pdf",
+    "pages": 18,
+    "words": 4147,
+    "check": [
+      2,
+      10
+    ]
+  },
+  {
+    "id": "T06",
+    "file": "T06 Diary Search and History Workflows.pdf",
+    "pages": 18,
+    "words": 4856,
+    "check": []
+  },
+  {
+    "id": "U01a",
+    "file": "U01a Low-Effort Diary Optional Recording.pdf",
+    "pages": 10,
+    "words": 2888,
+    "check": []
+  },
+  {
+    "id": "U01b",
+    "file": "U01b Private Android Diary Comparison.pdf",
+    "pages": 12,
+    "words": 2757,
+    "check": []
+  },
+  {
+    "id": "U02a",
+    "file": "U02a Personal Tracker Logging Discovery Comparison.pdf",
+    "pages": 9,
+    "words": 2885,
+    "check": []
+  },
+  {
+    "id": "U02b",
+    "file": "U02b Android Tracker Quick-Entry Patterns.pdf",
+    "pages": 12,
+    "words": 3084,
+    "check": []
+  },
+  {
+    "id": "U05",
+    "file": "U05 Low-Effort Log Data Models.pdf",
+    "pages": 20,
+    "words": 5001,
+    "check": []
+  },
+  {
+    "id": "U06",
+    "file": "U06 Offline Help vs Contextual Guidance.pdf",
+    "pages": 8,
+    "words": 2407,
+    "check": []
+  },
+  {
+    "id": "U07",
+    "file": "U07 Personal Diary Experience Gaps.pdf",
+    "pages": 21,
+    "words": 4617,
+    "check": []
+  }
+]

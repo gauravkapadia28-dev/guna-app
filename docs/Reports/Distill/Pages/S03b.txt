@@ -1,0 +1,306 @@
+S03b Personal Log Substance Identification.pdf
+
+--- PDF page 1 ---
+Identifying Uncatalogued Supplements and Aids in Personal Diaries Personal diaries and clinical-adjacent reference
+systems identify uncatalogued supplements, nonprescription aids, and unnamed substances by trading off between curated
+catalogues (higher standardization, higher entry effort, systematic blind spots) and open text or custom entries (lower
+entry effort, weaker identity tracking over time) 1. Among the publicly documented features reviewed across consumer
+apps, harm-reduction forks, local-first Markdown logs, and reference standards, none was documented to combine
+ultra-low-effort capture for difficult days, private personal aliasing, multi-purpose tagging per use, temporal
+versioning, and an explicit separation between a product name and verified composition 6. The most transferable patterns
+come from outside mainstream symptom trackers: clinical interoperability models (HL7 FHIR) decouple human wording, coded
+identity, multiple purposes, and explicit unknowns 8; substance and plant registries (GSRS/UNII, Kew MPNS) represent
+mixtures, vernacular synonyms, and record-version drift 10; and an open food-logging draft standard recommends exporting
+foods in denormalized form so changing composition does not break historical records 7. Key caveats limit certainty:
+internal schemas for Bearable and Track & Graph were unavailable 16, the original PsychonautWiki Journal Android
+repository was archived on November 8, 2025 17, several registry and market figures come from secondary summaries2, and
+for dietary supplements neither a retail label nor a label database establishes batch-level composition 9. Throughout
+this report, documented practice (directly attested in specifications, repositories, product pages, or published papers)
+is separated from inference (design implications for optional recording in Guna). Comparison of Personal Logs and
+Adjacent Standards (Documented Practice) Every row below summarizes documented practice only, noting source type and
+vintage where available; Guna-specific extrapolations appear in the final section. System or Standard Identification
+Approach Missing, Custom, or Composite Items Documented Gap or Limitation Source Type & Vintage Bearable (
+health-tracker ) 21 Pre-populated sections (Meds/supplem ents, Factors, Food Diary, Users add/remove custom items, hide
+potentially triggering No public schema docs retrieved; user blog reports setup fatigue Vendor pages (Play Store Dec 16,
+2026 23); blog (Aug 2021,
+
+--- PDF page 2 ---
+Symptoms) plus custom items and notes 6 metrics, and attach notes (e.g., per symptom/sleep or Extra Notes); encrypted
+cloud backup with optional PIN 6 and inconsistent item ordering in exports 6; Factors restrict timing to 6-hour chunks
+or all day 6 updated Aug 2026 6); Reddit (5y ago 24) Track & Graph 16 Android app for recording custom personal data 16
+Tracker, group, and note schema undocumented in accessible material 16 Linked repository docs could not be retrieved;
+aliasing, offline storage, and export format cannot be verified 16 GitHub listing only 16; docs inaccessible 16
+PsychonautWi ki Journal lineage: archived repo , multilingual fork , Piru , T Experience Reporter 17 Piru provides an
+offline substance reference and imports exports from PsychonautWi ki Journal, DrugsPRO, and compatible formats 26 Fork
+changelog confirms a custom-substa nce feature 27; separate iOS app (T Experience Reporter) lists notes, voice notes,
+photos, and custom emoji or symbol icons per substance 28 Original Android repo archived Nov 8, 2025 (read-only) 17;
+Piru text ends before detailing custom fields 26; no primary schema docs retrieved for mixtures, aliases, or purity
+uncertainty GitHub 17, F-Droid archive ref 29, aggregator 27, App Store 28 Local-first Markdown: HealthDeck & StoryPad
+30 Plain .md files with YAML frontmatter (HealthDeck) 30 Unconstrained user naming and free-text notes (e.g., No alias
+resolution, multi-purpose taxonomy, or Community plugin directory 30 & Google Play 31
+
+--- PDF page 3 ---
+or a single folder-less timeline (StoryPad, a general journal) 31; local/offline 30 enzyme dosing notes in HealthDeck);
+plain Text/Markdown export 30 composition verification described; HealthDeck discloses AI-assisted ("vibe-coded")
+development 30 Food diaries & standards: Open Food Facts FLDS , Waistline & FoodYou list , Cronometer comparison 2 A
+GitHub directory lists on-device Android storage for Waistline/Food You and >3M community items in Open Food Facts 32; a
+comparison blog describes Cronometer as curating USDA SR Legacy, FNDDS, and licensed sources 2 FLDS draft groups
+composite foods using an optional Recipe column with identical logged timestamps rather than modeling cooking steps 7
+Waistline CSV export omits specific foods/products 7; comparison blog cites wide error in crowd-sourced DBs (e.g.,
+MyFitnessPal) 2 ; GS1/GDSN and NAct ontology lack direct food-logging support 7 Wiki draft 7, GitHub lists (Mar 2026
+32), secondary blog 2 HL7 FHIR MedicationStat ement (IPS) & R4 Datatypes 8 medicationCod eableConcept (human text plus
+optional Coding list with userSelected) or medicationRef erence 8 Supports text-only concepts 8, absent/unknow n
+medication codes 8, and data-absent-re ason when expected values or timing are missing 8 Built for clinical exchange
+(SNOMED CT, EDQM routes) rather than low-energy self-entry 8; STU1 notes an anticipated R5 migration to MedicationUsa ge
+35 Primary standards specs (R4; IPS STU1.1 / Sep 2024 8) FDA/NCATS Substance-lev Permits Distinct salts, Secondary
+
+--- PDF page 4 ---
+GSRS & UNII ( lookup overview ) 10 el UNIIs across 7 classes: chemical, protein, nucleic acid, polymer, mixture,
+structurally diverse, concept 10 INCOMPLETE definitions (e.g., "fish, unspecified" as Concept); guide recommends human
+stewardship for polymer, mixture, structurally diverse, concept, or incomplete records 10 hydrates, and stereoisomers
+carry different UNIIs; all 177,120 public records show "Not Deprecated", with superseded IDs surviving only as
+LEGACY_FDA _UNII codes 10 technical guide (snapshot Oct 31, 2026 10) & aggregator 37 Kew MPNS & Ayurvedic Rasna /
+Pratinidhi Dravyas 14 Accepted botanical names and subspecies linked to vernacular, pharmaceutical , and trade names
+(>500,000 tracked per author profile 15); supplies IDMP vocabulary 14 Reconciles vernacular and pharmacopoei al naming
+15; Ayurvedic literature documents botanical controversy ( Rasna ) and drug substitution ( Pratinidhi Dravyas ) 38
+Accepted taxonomy still involves expert judgment (e.g., four Hypericum perforatum subspecies) 14; vernacular-to-s pecies
+ambiguity persists across trade 38 Peer-reviewed PMC 14, ResearchGate 3 8, author profile 15 NIH ODS DSLD & EHR
+Free-Text Studies 40 214,790 archived US current and historical Supplement Facts labels 40; clinical notes embed
+supplement DSLD classifies Other Combinations (35.6%; 76,506), Botanical (25.9%; 55,666), and Unknown form Label-only
+(not verified composition) 9; US-marketed scope 40; truncated PMC excerpt reports only 19.65%, 14.67%, and Primary US
+gov DB 40; peer-reviewed PMC 3
+
+--- PDF page 5 ---
+mentions in free text 3 (0.2%; 399) 40; RxNorm-style parsing segments brand, ingredient, plant part, and form 41 12.88%
+coverage across compared resources 3 Across domains, rigid catalogues gain comparability by excluding or flattening edge
+cases, while open text captures everyday wording at the cost of collapsing alias, label, and ingredient into one string.
+When tracking schemas fail to fit real needs, people documentedly migrate to spreadsheets, bullet journals, or social
+posts 1. Core Challenges Across Identification Dimensions Personal Aliases, Vernacular Names, and Discreet Shorthand
+Documented practice: Non-catalogue names arise from three mechanisms beyond spelling mistakes. First is linguistic and
+taxonomic divergence : Kew's MPNS maps vernacular, pharmaceutical, and scientific names 15, Ayurvedic literature
+documents botanical controversy around Rasna and drug substitution ( Pratinidhi Dravyas ) 38, a dietary list covering
+Māori, Pacific, and Asian foods required adding 44 items (including Lassi , Bhatura , poha , Barfi , Laddu , KoKo Samoa
+, and Hangi ) absent from the provisional catalogue 4, and clinical notes mix formal terms with abbreviations (etoh) and
+street names (meth) 43. Second is personal shorthand : StoryPad captures free-form wording 31, and T Experience Reporter
+supports custom emoji or symbol icons per substance 28. Third is privacy and stigma : in a UK survey of 250 adults with
+long-term health conditions, three-quarters recorded health or lifestyle data daily, yet two-thirds rarely or never
+shared it and 58% reported condition-related stigma, ranking security concerns highest in sharing decisions 44. Separate
+qualitative studies identify substance use and sexual health as especially sensitive 45, highlight elevated stigma risk
+if mental-health links are exposed46, and record embarrassment over medicine dependence 47. Inference: Treating a
+personal alias solely as a search synonym ignores why users write it. A phrase like "night cup" or a neutral dot icon
+may signal genuine uncertainty about ingredients, a household or regional name, or deliberate obfuscation on a
+glanceable screen. HL7 FHIR's CodeableConcept models this cleanly by keeping text (what the user wrote) separate from
+zero or more optional Coding entries, marking at most one with userSelected = true 12. Uncertain, Composite, and Omitted
+Ingredients Documented practice: Single-ingredient items are rare in US supplement labeling. In NIH ODS's DSLD (214,790
+labels), single vitamins represent 1.0% (2,160 labels), whereas Other Combinations represent 35.6% (76,506), Botanicals
+25.9% (55,666), and Unknown supplement form 0.2% (399) 40. NIH ODS cautions that proprietary blends prevent comparing
+active-compound amounts across products 19. Dietary researchers address the same ambiguity
+
+--- PDF page 6 ---
+in mixed dishes—especially those prepared by others—using multi-variant ingredient templates and composite generic
+ingredients (e.g., a generic deep-frying fat blend) rather than exact recipes 4. GSRS accommodates incomplete chemistry
+explicitly via Mixture, Structurally diverse, and Concept records annotated INCOMPLETE 10. For missing entries, FHIR
+differentiates absent/unknown from negative : IPS MedicationStatement permits an absent/unknown medication code 8, and
+Observation.dataAbsentReason enforces rule obs-6, allowing a missing-reason code only when no value exists 11. In
+contrast, consumer diaries leave omitted entries blank, and one validation study (with PepsiCo co-authors) found drinks
+(14%–20%) and snacks (6%–14%) were the most commonly forgotten items 48. Inference: Leaving an item blank or forcing a
+match against a single-ingredient catalogue corrupts uncertain entries. A low-burden diary needs explicit first-class
+states distinguishing "unknown item", "mixed or proprietary blend", "skipped", and "not taken", plus a flat optional
+bundle label (adapting FLDS's Recipe column 7) for multi-item mixes without requiring component weights. Multi-Purpose
+Use and Category Fluidity Documented practice: Products cross both regulatory boundaries and user purposes. NIH ODS
+notes that beetroot juice and concentrate are typically labeled as foods , whereas beetroot powder appears in dietary
+supplements 49. In clinical text, surrounding context separates distinct purposes (such as prescribed versus
+recreational drug use, or aspirin for MI prevention) 43. HL7 FHIR separates what (medication[x]) from why (reasonCode /
+reasonReference, cardinality 0..*, allowing multiple simultaneous reasons per statement), status (active, stopped,
+on-hold, unknown, not-taken), and as-needed preconditions 8. While Bearable and Human Health let users place supplements
+alongside symptoms 6, no retrieved public documentation verifies structured multi-purpose tagging per individual use
+within low-friction consumer logs. Inference: Purpose belongs on the log entry , not fixed permanently on the item
+definition , so a single tea, aid, or OTC product can serve shifting roles without cloning duplicate items. Changes Over
+Time Documented practice documents five distinct sources of temporal drift: 1. Product reformulation and sourcing:
+Manufacturers switch vendors or raw-material suppliers over time 51; DSLD archives both current and historical labels40.
+Open Food Facts' FLDS draft proposes exporting foods in denormalized form inside each meal specifically because food
+composition changes over time 7. 2. Label-standard revisions: NIH ODS notes that 400 IU of vitamin D appears as 100% DV
+on older Supplement Facts labels and 50% DV on newer ones 52. Chemical form also alters reference limits—only preformed
+vitamin A has a tolerable upper intake level (UL), unlike beta-carotene, and folate, magnesium, niacin, and vitamin E
+carry ULs only from supplements and fortified foods 52. 3. Registry record versioning: A secondary GSRS guide comparing
+an openFDA snapshot (September 9, 2026) with the public GSRS API (October 31, 2026) reports that UNIIs stayed constant
+while versions incremented by 2 to 11 edits in roughly seven
+
+--- PDF page 7 ---
+weeks—Aspirin (R16CO5Y76E) from v108 to v119, Metformin (9100L32L2N) v43 to v52, Caffeine (3G6A5W338E) v131 to v141,
+Nusinersen (5Z9SP3X666) v23 to v25, and Adalimumab (FYS6T7F842) v119 to v129 10. 4. Timestamp granularity: A Bearable
+Reddit request (5y ago) notes that Meds/Supplements allowed multiple daily entries, whereas pre/am/mid/pm buckets for
+custom ratings and symptoms obscured short-acting timing differences (e.g., 6 pm vs. 8 pm); a user blog describes
+Factors offering only 6-hour chunks or all day 6. FHIR supports exact dateTime, Period, or effective[x] with
+data-absent-reason 8. 5. Tracking rhythm and vocabulary shifts: Studies distinguish routine from occasional,
+event-triggered self-tracking 53, describe lapsing and resumption as normal in chronic conditions 54, note withdrawal
+during acute episodes too intense to manage deliberately55, and observe evolving domain understanding over time 56.
+Inference: Reusing a single mutable item record silently rewrites past entries whenever a bottle changes, a label
+switches DV conventions, or a user learns a more specific name. Immutable per-entry snapshots preserve what the user
+actually knew and used on that date. Product Name vs. Verified Composition Separating four epistemic layers prevents a
+casual nickname or marketing claim from masquerading as verified chemical identity. Layer Example Representative Sources
+What It Actually Establishes (Documented) 1. Personal name or alias "evening tea", "blue bottle", neutral emoji StoryPad
+31, CodeableConcept.t ext 12, custom icons 28 Only how the person chooses to refer to, recall, or mask an item 2.
+Claimed product label Brand, Supplement Facts, proprietary blend, %DV, "purity" / "nature" text NIH DSLD 40, Open Food
+Facts 7 What a seller printed or submitted under the labeling rules of that time 19 3. Canonical registry ID UNII
+(salt/hydrate/stereoi somer), MPNS binomial + subspecies, RxNorm template GSRS 10, MPNS14, RxNorm parser 41 A
+standardized concept mapping synonyms—not proof a bottle matches it 10
+
+--- PDF page 8 ---
+4. Verified composition Lot-specific compendial and targeted lab testing USP–NF standards 9, adulteration reviews 51
+Identity, purity, strength, and screened contaminants for the tested lot and analytes only 9 Documented practice shows a
+wide, structural gap between Layer 2 (label) and Layer 4 (verified composition), cited here strictly as a data-integrity
+limitation rather than health guidance. Under the US Dietary Supplement Health and Education Act (DSHEA, 1994),
+pre-DSHEA ingredients require no premarket FDA approval (novel ingredients require a 75-day notification) 51. According
+to USP's 2024 policy position, conformance to USP–NF standards is voluntary unless claimed on the label, and USP–NF's
+800+ documentary standards and roughly 200 physical reference standards cover approximately 70% of prominently marketed
+ingredients 9. A 2025 Journal of Natural Products review identifies failure to establish identity, purity, strength, and
+composition specifications as the most prevalent cGMP violation, noting that look-alike botanicals (such as three seeds
+resembling sour jujube seed, Ziziphus jujuba var. spinosa ) and adulterants (like melamine inflating non-specific
+total-nitrogen protein tests via Kjeldahl) defeat casual checks 51. Even preparation method shifts composition under the
+same herb name: a 2002 Permanente Journal article contrasts traditional water-extracted kava with concentrated 70%
+kavalactone extracts 59. Empirical product testing reinforces this gap. A peer-reviewed sport-supplement review reports
+that 14%–50% of tested supplement samples contained anabolic agents or other prohibited substances; cited studies found
+66.7% of previously recalled products still contained banned ingredients, the unapproved stimulant DMBA appeared in 12
+energy products (86% of that tested sample) at 13–120 mg/serving, and 67% of Acacia rigidula -labeled products contained
+undeclared adulterants 20. Earlier Taiwan hospital-pharmacy testing of 2,609 traditional Chinese medicine products
+(published 2002) found 23.7% adulterated with undeclared pharmaceuticals 59. A secondary clinical blog summarizing
+published work cites 1,068 unique adulterated products in FDA's Tainted Supplements database (2007–2021), a 2021 PLOS
+ONE finding of 0%–120% active-compound variance between pills in the same bottle across 29 herbal supplements, and 57%
+mislabeling among Amazon-tested products despite a December 2020 certificate-of-analysis policy—while noting that
+manufacturer-paid verifiers (USP, NSF, ConsumerLab, IFOS) differ in scope and carry a potential soft conflict of
+interest 18. Inference: Mapping a personal log entry to a canonical ingredient ID without flagging its evidence basis
+creates false precision, presenting a label claim as a confirmed substance. Key Limitations Evidence and access
+limitations: Public schema documentation for Bearable was unavailable, forcing reliance on vendor pages, a 2021/2026
+personal blog, and a Reddit thread 6. Track & Graph's repository docs could not be accessed 16, and the archived
+PsychonautWiki Journal repository leaves forks and App Store pages as indirect evidence 17. Official
+
+--- PDF page 9 ---
+documentation for India's NAMASTE portal was not retrieved. Several sources are secondary, commercial, or dated:
+selfhostednutrition.org promotes an alternative tracker 2; intuitionlabs.ai summarizes public FDA/NCATS/EMA/ISO/HL7
+material 10; fishtownmedicine.com synthesizes cited studies 18; HealthDeck discloses AI-assisted coding30; the dietary
+recall study in PMC10468702 lists PepsiCo co-authors 48; and the kava/TCM article dates to 200259. Truncated passages in
+Piru 26 and PMC112138233 prevented verifying full field details and the names of the three compared supplement
+resources. Domain and burden limitations: Even curated software struggles with non-catalogue items and user effort.
+Rule-based RxNorm-style parsing of supplement product names reached 0.86 accuracy on manual review, leaving roughly 14%
+unresolved despite iDISK, TGA, and RxNorm lexicons 41. Self-administered 24-hour dietary recalls took a median of 25
+minutes in a Japanese cohort, with roughly 60% rating ease of use "somewhat difficult" or "difficult" 5, and 10 of 65
+adults (~15%, reported rounded as 2% "very complicated" and 14% "complicated") struggled with a consumer-style
+food-diary app 48. Studies of chronic-condition and mental-health tracking document abandonment, frustration, and
+negative emotional reactions—reported by 36% of university respondents overall and 56.52% of those with mental illness
+(p = .004) in one survey 47. Implications for Optional Recording in Guna (Inference) The following matrix and principles
+are inference —extrapolations from the documented evidence above for a private Android diary designed for low-energy
+days. They deliberately exclude gamification, medical advice, sensor acquisition, and analysis methods. Optional Effort
+Tier User Action Minimum Stored Record Documented Concept Adapted Tier 0: Skipped Close app or log nothing No entry
+created; silence ≠ "not taken" Acute withdrawal 55; normal lapsing 54; FHIR missing ≠ zero 11 Tier 1: One-tap marker Tap
+saved alias, neutral symbol, or "unsure / something" entry_id, time (exact, coarse window, or unknown), alias_snapshot,
+status = took | unknown Zero-typing entry 22; custom icons 28; FHIR absent/unknown code 8
+
+--- PDF page 10 ---
+Tier 2: Optional context Pick 0–N plain-word purposes or a bundle label purposes[] (optional free text/tags), optional
+flat bundle_label FHIR reasonCode 0..* 8; FLDS flat Recipe grouping 7 Tier 3: Deferred label record Add label text,
+blend flag, or optional local bottle photo on an easier day Immutable label_snapshot (claimed_text, ingredients_raw,
+proprietary_blend, label_date, local_attachment_re f) + composition_basis Blog's in-clinic photo practice 18; DSLD
+historical labels 40; FLDS denormalization 7 Tier 4: Optional external ID Paste an external code (UNII, MPNS, DSLD ID)
+outside core logging Separate link marked author = user and link_date, preserving alias_snapshot FHIR userSelected +
+text 13; GSRS version-aware tracking 10 1. Separate alias, claimed label, canonical ID, and verification basis. Give
+each reusable item an editable local display alias (supporting discreet wording or symbols for glance privacy 28), while
+writing an immutable snapshot of that alias and any attached label text into each logged entry (adapting FLDS
+denormalization 7). Switching brands or seeing a new Supplement Facts panel should create a new label-snapshot version
+rather than rewriting history (mirroring DSLD archives and GSRS versioning 10). Default composition_basis to unknown or
+label_only_unverified—never treating a database match as verified contents 9. 2. Treat uncertainty as a valid, complete
+state. Offering optional flags such as unknown item , proprietary/mixed blend , approximate/partial , withheld for
+privacy , and time unknown avoids forcing inaccurate catalogue choices and separates omitted from not taken 8. Coarse
+day-part windows and optional exact timestamps should coexist in the same timeline 8. 3. Keep purpose and bundling on
+the entry. Because foods, teas, botanicals, and OTC aids cross categories and roles 43, allow zero, one, or multiple
+plain-language purposes per logged use 8, plus an optional flat bundle name for mixtures taken together without
+demanding ingredient weights 4. 4. Prioritize local portability and non-clinical neutrality. Plain, local exports (e.g.,
+UTF-8 JSON, CSV retaining both alias and snapshotted label text, or Markdown frontmatter) avoid Waistline's omitted CSV
+product names and Bearable's reported export-order
+
+--- PDF page 11 ---
+inconsistencies 6. Allowing a private local alias distinct from an optional export label supports selective sharing 44,
+while neutral, optional, non-medicalized wording limits the friction, embarrassment, and clinical-device anxiety
+documented in stricter trackers 47. Works cited 1. Co-Designing Food Trackers with Dietitians - ACM CHI - Medium,
+https://medium.com/acm-chi/co-designing-food-trackers-with-dietitians-d3a32e4cc aa1 2. The best Cronometer alternative,
+per Reddit (and why the honest, https://selfhostednutrition.org/comparisons/best-cronometer-alternative-reddit-202 6/ 3.
+Using electronic health records for clinical pharmacology research, https://pmc.ncbi.nlm.nih.gov/articles/PMC11213823/
+4. Developing a food list for a new 24 ‐ h dietary recall tool for ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12168050/ 5. Applicability of a Web-based 24-hour Dietary Recall Tool for ... -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10319522/ 6. Curating Data: How To Organize Health Data With Bearable,
+https://unwantedlife.me/curating-data-a-basic-how-to-organize-health-data-with-be arable 7. Food Logging Data Standard -
+Open Food Facts wiki, https://wiki.openfoodfacts.org/Food_Logging_Data_Standard 8. HL7.FHIR.UV.IPS\Medication Statement
+(IPS) - FHIR v4.0.1 - HL7.org, https://hl7.org/fhir/uv/ips/STU1.1/StructureDefinition-MedicationStatement-uv-ips.h tml
+9. Regulatory reform is necessary to help ensure the quality of dietary,
+https://www.usp.org/sites/default/files/usp/document/public-policy/USP_Policy%20 Position_DietarySupplements_2024.pdf
+10. FDA GSRS UNII: Substance Master Crosswalk for SPL and IDMP,
+https://intuitionlabs.ai/articles/fda-gsrs-unii-substance-master-spl-idmp-crosswalk 11. Observation - FHIR v4.0.1,
+https://hl7.org/fhir/R4/observation-definitions.html 12. Datatypes - FHIR v4.0.1 - HL7.org,
+https://hl7.org/fhir/R4/datatypes.html 13. Datatypes-definitions - FHIR v4.0.1 - HL7.org,
+https://hl7.org/fhir/R4/datatypes-definitions.html 14. A review of issues of nomenclature and taxonomy of Hypericum,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6585798/ 15. Bob Allkin's research works | Royal Botanic Gardens, Kew, London,
+https://www.researchgate.net/scientific-contributions/Bob-Allkin-2181163006 16. GitHub - SamAmco/track-and-graph: An
+android app for tracking, https://github.com/SamAmco/track-and-graph 17. gitignore -
+isaakhanimann/psychonautwiki-journal-android - GitHub,
+https://github.com/isaakhanimann/psychonautwiki-journal-android/blob/main/.gitig nore 18. Supplement Quality &
+Contamination | Fishtown Medicine,
+
+--- PDF page 12 ---
+https://www.fishtownmedicine.com/digital-health-literacy/supplement-quality-conta mination 19. Dietary Supplements for
+Weight Loss - Health Professional Fact Sheet, https://ods.od.nih.gov/factsheets/WeightLoss-HealthProfessional/ 20.
+Prevalence of adulteration in dietary supplements and ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10570429/ 21.
+Bearable Symptom Tracker App | Track Pain, Mood & Medication, https://bearable.app/ 22. Health Tracker - Bearable app,
+https://bearable.app/health-tracker/ 23. Symptom, Mood & Period Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.bearable 24. Allow multiple entries for custom ratings and symptoms -
+Reddit, https://www.reddit.com/r/BearableApp/comments/v6tgkq/allow_multiple_entries_fo r_custom_ratings_and/ 25.
+process-graph free download - SourceForge, https://sourceforge.net/directory/?q=process-graph 26. GitHub -
+kageroumado/piru: Dose journal for iPhone, Apple Watch, https://github.com/kageroumado/piru 27. Journal Multilingual
+11.9 Free Download for Android | FileCart, https://filecart.com/get/journal-multilingual 28. T+ - Experience Reporter
+ಆ್ಯಪ್ - App Store, https://apps.apple.com/in/app/t-experience-reporter/id6756550051?l=kn&platform =tv 29. F-Droid
+Insights - Site personnel de David BELEY, https://dbeley.github.io/fdroid-insights/ 30. HealthDeck – Obsidian Plugin,
+https://www.obsidianstats.com/plugins/healthdeck 31. StoryPad: My Diary Journal – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.tc.writestory&hl=en_IE 32.
+GagnDeep/awesome-best-ai-tools-for-fitness-trainers-2026 - GitHub,
+https://github.com/GagnDeep/awesome-best-ai-tools-for-fitness-trainers-2026 33. List of awesome nutrition tracking
+software. - GitHub, https://github.com/jrhizor/awesome-nutrition-tracking 34. HL7.FHIR.US.CORE\US Core Vital Signs
+Profile - Definitions, https://hl7.org/fhir/us/core/STU6/StructureDefinition-us-core-vital-signs-definitions. html 35.
+HL7.FHIR.UV.IPS\Medication Statement (IPS) - FHIR v4.0.1 - HL7.org,
+http://www.hl7.org/fhir/uv/ips/STU1/StructureDefinition-MedicationStatement-uv-ip s.html 36. Resource Profile:
+Medication Statement (IPS) - HL7 International,
+https://hl7.org/fhir/uv/ips/2024Sep/StructureDefinition-MedicationStatement-uv-ips. html 37. UNII Code Lookup: Search
+FDA GSRS Substance IDs, https://www.clinicalister.com/data-sources/gsrs-unii 38. An overview of the causes of current
+practices in Pratinidhi Dravyas, https://www.researchgate.net/publication/236978219_An_overview_of_the_cause
+
+--- PDF page 13 ---
+s_of_current_practices_in_Pratinidhi_Dravyas_substitution_of_drugs_in_Ayurved
+a_including_newer_techniques_for_their_evaluation 39. Nomenclature Verification and Determination Slip Updates for,
+https://training.nthrys.com/training-partners/online-training-partner-for-nomenclatur
+e-verification-and-determination-slip-updates-for-medicinal-vouchers 40. Home | Dietary Supplement Label Database (DSLD)
+| NIH Office of, https://dsld.od.nih.gov/ 41. Normalizing Dietary Supplement Product Names Using the RxNorm,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6792000/ 42. Identifying Supplement Use Within Clinical Notes - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5961809/ 43. Hybrid bag of approaches to characterize selection criteria for
+cohort, https://pmc.ncbi.nlm.nih.gov/articles/PMC7647216/ 44. Collecting and sharing self-generated health and lifestyle
+data - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8905063/ 45. Understanding the attitudes and experiences of people
+living with, https://pmc.ncbi.nlm.nih.gov/articles/PMC9019355/ 46. On the privacy of mental health apps - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9643945/ 47. Self-tracking for Mental Wellness: Understanding Expert ... - PMC
+- NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5600512/ 48. Web-Based 24-Hour Dietary Recall Tool for Russian Adults
+and, https://pmc.ncbi.nlm.nih.gov/articles/PMC10468702/ 49. Dietary Supplements for Exercise and Athletic Performance,
+https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessi onal/ 50. Best Bearable Alternatives for
+Chronic Illness Tracking (2026) - Juno, https://junocompanion.com/blog/tool-choice/bearable-alternatives 51. Dietary
+Supplement Adulteration: Laboratory Approaches to Risk,
+https://www.researchgate.net/publication/393961037_Dietary_Supplement_Adulte
+ration_Laboratory_Approaches_to_Risk_Mitigation 52. Frequently Asked Questions (FAQ),
+https://ods.od.nih.gov/HealthInformation/ODS_Frequently_Asked_Questions.aspx 53. Routine self-tracking of health:
+reasons, facilitating factors, and the, https://pmc.ncbi.nlm.nih.gov/articles/PMC5977566/ 54. MigraineTracker: Examining
+Patient Experiences with Goal-Directed, https://pmc.ncbi.nlm.nih.gov/articles/PMC11090491/ 55. Being (In)Visible:
+Privacy, Transparency, and Disclosure in the Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC8034868/ 56. PACMHCI V5
+CSCW2 October 2021 - NSF Public Access Repository, https://par.nsf.gov/servlets/purl/10376300 57. Dietary Supplements -
+The Nutrition Source, https://nutritionsource.hsph.harvard.edu/dietary-supplements/ 58. Dietary Supplement Adulteration:
+Laboratory Approaches to Risk, https://pmc.ncbi.nlm.nih.gov/articles/PMC12632163/
+
+--- PDF page 14 ---
+59. Dietary Supplements and Botanical Medicines,
+https://www.thepermanentejournal.org/doi/pdf/10.7812/TPP/02.906?download=tru e 60. Negotiating with digital
+self-monitoring: A qualitative study on how, https://pmc.ncbi.nlm.nih.gov/articles/PMC11041077/ 61. The Perceived
+Utility of Smartphone and Wearable Sensor Data in, https://pmc.ncbi.nlm.nih.gov/articles/PMC11174977/ 62. Tracking and
+its Potential for Older Adults with Memory Concerns, https://pmc.ncbi.nlm.nih.gov/articles/PMC12188979/

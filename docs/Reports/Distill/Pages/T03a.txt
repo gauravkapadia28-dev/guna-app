@@ -1,0 +1,304 @@
+T03a Multi-Category Diary Representation Models.pdf
+
+--- PDF page 1 ---
+Representing Multi-Category Occurrences in Low-Friction Private Diaries Personal diaries represent a single real-world
+occurrence belonging to several categories through two competing data architectures: occurrence-anchored containers
+(where one timestamped entry, inline-parsed text note, or outline block carries multiple tags, links, or state markers)
+and facet-anchored grids (where a calendar day is divided into independent rows or toggles, splitting one lived moment
+across separate controls) 1. Across eight surveyed systems—Daylio, Day One, Bearable, Nomie, Logseq, Obsidian, Bullet
+Journal, and Loop Habit Tracker—occurrence-anchored models preserve the unity of a multi-facet event and distinguish
+repeated occurrences on the same day, whereas facet-anchored grids optimize quick daily marking at the cost of severing
+event identity and colliding when an activity happens more than once 2. For Guna , a private Android diary designed for
+days when even a few taps feel difficult, minimizing raw tap count is only part of the problem. Field research on
+minimalist self-tracking indicates that perceived simplicity depends less on the absolute number of button presses than
+on whether the recording method matches how a person wants to express an experience, while rigid checklists and visible
+empty boxes routinely evoke self-criticism and abandonment 10. To keep evidence boundaries clear, this report explicitly
+separates documented practice (verified from official product guides, open-source repositories, peer-reviewed studies,
+and attributed community reports) from inference (scenario traces and optional-recording design implications for Guna).
+Concise Architectural Comparison (Documented Practice) The mechanics of overlapping categories, same-day repetitions,
+and partial corrections flow directly from the native storage unit each diary exposes.
+
+--- PDF page 2 ---
+
+
+--- PDF page 3 ---
+The comparison below summarizes documented practice across all eight surveyed systems, distinguishing official
+documentation from community reports where relevant. System (Archetype ) Native Storage Unit Multi-Categ ory Representa
+tion Separate Same-Day Occurrenc es Retracting / Correcting One Aspect Direct Source Links Daylio (Timestamp ed entry +
+activity chips) Date + time + mood-first entry + activity chips + optional note and up to 9 photos 1 Multiple activity
+chips selected on one entry; a Goal can link to one activity (goals can also be ticked without creating an entry) 1
+Multiple timestampe d entries allowed per day, though r/Daylio users report conflicting personal conventions to avoid
+mixing whole-day states with discrete events 1 Removing a tick on an activity-linke d Goal requires removing the
+activity from the entry 15. User reports indicate deleting an activity strips it from past entries, whereas archiving
+hides it 18 Goals FAQ · Multi-entry thread · Deletion thread Day One (Freeform entry + flat tags) Discrete entry in
+Timeline/Lis t view with metadata 2 Multiple flat tags attached to one entry via Entry Info / Metadata 2 Separate
+entries on the same day, each carrying its own independen t tag set 2 Remove one tag from a single entry without
+disturbing other tags; bulk removal via tag filter and multi-select. Official Deleting Tags Guide · Tags Tutorial
+
+--- PDF page 4 ---
+Android caveat: tags on trashed entries remain in the tag list 2 Bearable (Day-bucket ed factor grid) Daily sheet of
+independen t binary or scale Factors 3 One occurrence is split across separate Factor toggles with no unified event
+container 3 Default is on/off per day; optional Time Periods divide days into four 6-hour buckets (PRE, AM, MID, PM) in
+Symptoms and Other Factors. Finer timing requires separate binary "Factor Ranges" 3 Official archive notes default
+symptoms cannot be edited and can only be hidden 27. Community posts indicate past dates are editable via the date
+picker and custom factors can be hidden without deleting history 28 Log When a Factor Happened · Support Archive · User
+Editing Thread Nomie (v5 / 6-OSS / Daily Nomie) (Inline text-parsed log) Timestamp ed log.note string parsed in real
+time 4 Typed inline tokens in one note: #tracker(val ), @person, +context; Daily Nomie docs also describe "Also
+Include", "Combo", Separate timestampe d log entries in the Timeline, each holding its own note string 4 Individual
+notes can be edited or deleted from the Timeline 31; removing one inline token drops only that parsed element 4. Nomie
+6-OSS README · Custom Trackables Docs · Timeline Docs
+
+--- PDF page 5 ---
+and Habit (1/-1) trackables 4 Community reports document label-renam ing UI bugs 32 Logseq (Block-level linked outliner)
+Indented Markdown or Org-mode bullet block on a daily Journal page 7 One block combines task keywords (TODO/DOI
+NG/DONE), page links [[...]], tags #..., properties, and nested child blocks 7 Multiple sibling blocks on the same daily
+Journal page, independen tly linked and foldable 7 Blocks edit in place from Journal or Linked References 36, with
+task-state toggles and ~~strikethro ugh~~ 7. Forum users note page renames do not update unlinked plain text 35 Logseq
+Docs · Markdown Cheat Sheet · Linked Refs Discussion Obsidian (File-level daily note) One Markdown file per calendar
+date via Daily Notes core plugin 37 Inline #tags or file-level Properties (multi-word space-sepa rated tags are
+unsupporte d) 37 Multiple lines inside one daily note, or separate note files linked by a date property 37 Tags edit
+directly as text; bulk tag renaming/d eleting was requested in Obsidian forums and addressed via community tools such as
+Tag Wrangler 39. File Daily Notes Help · Properties Tags Thread · Tag Mass Action
+
+--- PDF page 6 ---
+Properties apply to the entire note 37 Bullet Journal (Paper rapid logging) Short one-line bullet entry in a Daily Log 6
+Primary bullet encodes mode (• Task, ○ Event, – Note); left-margin Signifiers add context 6 (a community guide notes
+signifiers can also be added post-hoc 41) Separate lines on the Daily Log, each carrying its own bullet and signifiers 6
+Non-destruc tive ink mutation: • becomes × (complete), > (migrated), < (scheduled) , or is struck through from the
+center of the bullet when irrelevant 6 Rapid Logging Guide · How to Bullet Journal Loop Habit Tracker (Siloed per-habit
+row) One row per habit with one cell per date (yes/no or numeric value + optional date note) 5 No cross-habit event
+link; one multi-facet occurrence must be marked across separate rows or explained in a date note 5 Binary rows hold one
+state per day; measurable rows hold one numeric value per day 5 Supports explicit Skip (external barrier without
+falsifying completion, including for measurable habits) and Unset for measurable habits 43 Skip Discussion #88 · Review
+& Release Summary · Google Play Listing Tracing Multi-Category and Same-Day Walks (Inference Applied to Documented
+Schemas) Applying the documented data structures above to two concrete walk scenarios exposes where each architecture
+holds together and where it fractures. The scenario walkthroughs below are inferences grounded in documented schema
+rules .
+
+--- PDF page 7 ---
+One Occurrence Across Four Categories Consider a single real occurrence: a walk with a friend in daylight that counted
+as exercise and fulfilled a planned practice . Three structural tensions surface immediately. First, typed versus flat
+facets determine how much meaning survives without extra writing. In Day One , all four aspects become equal siblings in
+a flat tag list (such as #social, #daylight, #exercise, #planned-practice), preserving the unity of the walk but making
+no structural distinction between companion, environment, activity, and intent 2. Nomie preserves unity while typing
+those roles inside a single log.note string—for instance, @friend #walk(1) +daylight #exercise #practice(1)—and Daily
+Nomie's "Also Include" and "Save on Tap" options let a recurring bundle be logged quickly 4. Logseq achieves comparable
+unity inside one daily Journal block (DONE Walk with [[Alex]] #daylight #exercise #practice), surfacing that block
+across the linked references of all four pages 7. Second, front-loaded framing fields add cognitive friction on
+low-energy days. In Daylio , one timestamped entry can carry chips for a person, daylight, and exercise, while selecting
+an activity linked to a Goal automatically ticks that planned practice 1. Because Daylio's standard entry flow opens by
+asking for a mood before activities 1, logging a straightforward walk requires first classifying an emotional state
+(unless the user only ticks a standalone Goal without making a full entry 15). Third, planned practice differs
+structurally from observed attributes . Bullet Journal makes that distinction explicit: an unplanned walk is logged as
+an Event (○), whereas an intended commitment begins as a Task (•) that turns into × once completed, with left-margin
+Signifiers supplying context 6. By contrast, Bearable and Loop Habit Tracker lack an occurrence container to bind the
+four facets together. In Bearable, a user toggles independent Factors across categories such as social life, exercise,
+and habits 3; in Loop, the user marks multiple independent habit rows 5. Looking back later confirms that socializing,
+daylight, exercise, and practice all occurred on that date, but cannot confirm they belonged to the same walk.
+Contrasting Separate Walks on the Same Day Now contrast that single event with two separate walks on the same day —say,
+a brief unplanned solo daylight walk at 08:30 and a planned social exercise walk at 16:30, or two walks occurring during
+the same afternoon. Occurrence-anchored tools separate repeated walks naturally, with one recurring caveat. In Day One ,
+Nomie , Logseq , and Bullet Journal , each walk occupies its own entry, timestamped log, bullet block, or line 2. The
+morning walk carries only daylight (and ○ Event in Bullet Journal), while the afternoon walk carries social, exercise,
+and planned practice (DONE / ×), keeping both events cleanly distinct. Daylio also allows multiple timestamped entries
+per day 1, so two walks can be entered separately; however, r/Daylio discussions document persistent user confusion over
+how to handle whole-day states (like "good night sleep") alongside multiple point-in-time entries, pushing users toward
+ad-hoc rules such as selecting each activity only once per day or logging all activities inside a single bedtime summary
+8. Facet-anchored grids collide when events repeat. In Bearable , default daily mode merges both walks into one set of
+daily toggles 25. Enabling Time Periods separates the day into four
+
+--- PDF page 8 ---
+6-hour chunks (PRE, AM, MID, PM) 3: an 08:30 walk (AM) and a 16:30 walk (MID) land in different columns, yet two walks
+within the same 6-hour window (for example, 13:00 and 16:30, both in MID) collide completely, and the grid still cannot
+show which factor in MID belonged to which walk 3. Bearable's official alternative—creating separate binary Factor
+Ranges for specific clock hours—expands the checklist substantially 3, working against low-tap simplicity28. In Loop
+Habit Tracker , a binary row holds one daily state and a measurable row holds one daily numeric value 5, so two walks
+either collapse into a single checkmark or require manual summation into one daily figure, erasing their distinct
+contexts. What Users See When Correcting or Retracting One Aspect (Documented Practice and User Reports) In everyday
+low-energy logging, users frequently correct a mis-tapped chip, decide an overcast walk did not really count as
+daylight, retract a planned-practice claim without erasing the walk, or retire an outdated category. Across the surveyed
+diaries, local retraction (editing one facet of a single occurrence) and global category changes (renaming, hiding,
+archiving, or deleting a category across the diary) produce sharply different visible effects.
+
+--- PDF page 9 ---
+
+
+--- PDF page 10 ---
+Coupled retraction prevents clean partial edits. Daylio's official Goals guide documents that selecting an activity
+linked to a Goal automatically ticks the goal, and states explicitly that "if you want to remove the tick – you will
+need to remove the activity from your entry" 15. A user who walked briefly and wants to record the movement without
+counting it toward a planned practice cannot untick the practice without stripping the walk activity from that entry.
+Globally, however, deleting the Goal leaves the underlying activity intact 15. Global deletion versus archiving creates
+an asymmetric trust risk. In r/Daylio community threads, one user reported that accidentally deleting an activity
+removed it from 90 past entries as well as the picker menu, while other users noted that archiving preserves historical
+records at the cost of cumbersome unarchive-and-rearchive steps if an archived person or activity occasionally returns
+18. In Bearable, official archived documentation notes that default symptoms cannot be edited and can only be hidden 27,
+while r/BearableApp commenters describe hiding custom factors to preserve past records alongside user requests for
+spring-cleaning and factor-merging tools to curb option overwhelm 28. Ghost artifacts and syntax drift can linger after
+edits. Day One's official help guide documents clean removal of a single tag from one entry or across filtered entries,
+yet warns Android users that tags attached to entries in the Trash still appear in the tag list until Trash is cleared
+2. In Logseq, community descriptions note that editing a block inside a Linked References view updates the source block
+in place 36, but forum users report that renaming a page updates [[...]] hard links without updating unlinked plain-text
+mentions, that Linked References lists can feel disorganized, and that occasional display bugs hiding block references
+required re-indexing to resolve 35. In Nomie, because structured facets are parsed directly from log.note, removing a
+single #tracker, @person, or +context token from a Timeline entry removes only that facet 4; however, r/nomie bug
+reports describe label-renaming defects such as undeletable leftover characters and double hashes 32. Non-destructive
+retraction preserves historical honesty. Because ink on paper cannot vanish cleanly, Bullet Journal instructs users to
+strike out an irrelevant Task from the center of its bullet (•), retiring the obligation while leaving visible evidence
+that it had been planned 9. Loop Habit Tracker mirrors that transparency digitally with an explicit Skip state (and an
+Unset option for measurable entries), added after users emphasized wanting not to lie about completing a habit when
+external circumstances—such as a holiday or closed facility—intervened 43. Beyond Walks: Patterns Across Everyday
+Occurrences (Documented Practice and Empirical Research) The representational tensions visible in the walk scenarios
+recur across ordinary diary domains. Whole-day conditions versus discrete moments. Documented practices in Daylio and
+Bearable highlight a structural divide between attributes characterizing an entire day or overnight state—such as sleep
+quality, menstrual cycle phase, or an after-midnight sleep factor—and discrete events such as meals or conversations 8.
+When a diary uses a single
+
+--- PDF page 11 ---
+container for both, users either repeat background conditions across multiple entries 8 or lose individual event
+boundaries inside daily toggles 3. Meals, people, and layered context. Nomie's repository documentation illustrates how
+ordinary moments combine distinct entity types in a single record—for example, Went to dinner with @mom +meal or Today
+@em @maddy and I #walked(4) +memory 4. Bearable's hydration guide similarly documents users distinguishing beverage type
+(water, tea, coffee), quantity, and timing context (before midday or before sleep) 22. In outlining tools, Logseq
+community users keep one concise parent block and nest secondary observations underneath 35, while Bullet Journal
+separates actionable commitments (•), observed experiences (○), and non-actionable thoughts or feelings (–) 6.
+Qualitative felt experiences versus countable facts. In a December 2020 IMWUT study of manual self-tracking (
+Understanding Physical Practices and the Role of Technology in Manual Self-Tracking ), Abtahi et al. interviewed 18
+trackers—who tracked a mean of 3.9 items (SD 1.4, range 1–7)—and found that participants preferred expressive physical
+formats for subjective, hard-to-quantify experiences (emotions, gratitude, energy, relationships, observations) while
+favoring digital tools for binary or easily quantifiable items 11. Similarly, Barker-Canler et al.'s field study of
+Chromatize ( Flexible Minimalist Self-Tracking to Support Individual Reflection ) found that symbolically rich,
+low-burden capture (user-selected colors paired with open-ended custom topics) helped users retain the emotional feel of
+mild everyday moments without forcing numerical abstraction 10. Disrupted routines, changing lives, and blank days. In
+Beyond Abandonment to Next Steps (surveying 193 people and interviewing 12), Epstein et al. documented that people lapse
+or discontinue self-tracking when manual entry feels like a chore ("I got behind on keeping up with it and couldn't find
+the time to start back up"), when life circumstances shift (injury, pregnancy, moving, divorce, or switching to
+activities the tool does not fit), when privacy or sharing concerns intrude (45.2% of respondents who stopped tracking
+location cited sharing concerns), or when records trigger discomfort and guilt 12. Crucially for low-energy days, Abtahi
+et al. found that half of their 18 interviewees (9) viewed physical trackers as a source of negativity, 6 reported
+self-criticism, and 3 described them as "a physical record of my failure," including frustration at failing to complete
+even a simple act like coloring a box 11. Limitations (Documented Architecture Gaps and Evidence Boundaries) Limitations
+of surveyed diary architectures. Flexible tools frequently impose heavy upfront setup before the first low-effort entry
+can happen: research on paper bullet journals notes that manual customization demands substantial configuration effort
+50, one r/BearableApp user reported wiping all data seven times across two days due to setup frustration 28, and Logseq
+users report that gaining clear overviews over linked blocks often requires writing custom queries 35. Conversely,
+constrained tools create friction through mood-first entry flows (Daylio)1 or binary daily cells that flatten nuance
+(Bearable default mode, Loop) 5. Across multiple tools, schema evolution remains brittle—risking retroactive loss of
+historical records on delete (Daylio
+
+--- PDF page 12 ---
+user reports) 18, leaving Trash-linked ghost tags (Day One Android)2, or scattering links across unsorted backlink lists
+(Logseq) 35. Limitations of available evidence. Official vendor or project documentation underpins the core mechanics
+reported for Daylio goals/moods/photos 13, Day One tag deletion2, Bearable time periods/factors 3, Nomie/Daily Nomie
+syntax and trackables4, Bullet Journal rapid logging6, and Loop's skip and unset features 43. However, several critical
+behaviors—Daylio's retroactive removal across 90 entries 18 and multi-entry workarounds8, Bearable's custom-factor
+hide/edit flow 28, Logseq's in-place editing description36 and re-indexing bug47, and Nomie's tracker-rename bug 32—rely
+on community forums or third-party guides rather than formal vendor specifications. In addition, the official Obsidian
+Tags help page could not be retrieved in full 51, retrieved Nomie documentation did not specify how deleting a tracker
+definition affects existing log.note text, the retrieved excerpts of Barker-Canler et al. 10 and Abtahi et al.11 lacked
+empirical findings on editing or blank days, and only bibliographic citations were available for Civan et al. (2008) on
+folders versus tags 52. Implications for Optional Recording in Guna (Design Inference) Translating the documented
+architectures and empirical findings above into a private, local-first Android diary for difficult days suggests six
+design principles. All six are design inferences and intentionally avoid gamification, medical advice, sensor
+acquisition, and analytical methods. 1. Anchor on a minimal occurrence stub with optional, deferred facets. Make every
+logged moment a lightweight, timestamped occurrence container with zero mandatory fields—neither a required mood pick
+nor a full checklist. Drawing on prior low-burden systems reviewed in Barker-Canler et al. ( SleepTight , where
+home-screen capture raised logging compliance to 93% versus 72% for opening the full app, and Chong et al.'s immediate
+timestamping with deferred context) 10 alongside Bullet Journal's post-hoc signifiers 41, allow one tap on a hard day to
+drop a quiet stub ("Walk" or a single chosen symbol) and attach optional facets ( with someone , daylight , movement ,
+planned practice ) immediately or later if energy permits. 2. Decouple planned-practice status from what actually
+happened. Avoid Daylio's hard binding between an activity chip and a goal tick 15. Store observed occurrence facets
+separately from planned-practice status (for example: done, set aside, or not part of a plan). Retracting the
+planned-practice label leaves the walk intact; setting a practice aside records reality honestly without forcing a user
+to falsify completion or stare at an unchecked box, adapting Bullet Journal's non-destructive strikethrough 9 and Loop's
+explicit skip semantics 45. 3. Separate discrete occurrences from optional whole-day context. To avoid both Daylio's
+multi-entry duplication dilemma 8 and Bearable's 6-hour bucket collisions3, give each day two quiet, optional layers: a
+day-level backdrop (for whole-day states such as rest quality or general conditions) and a chronological list of zero,
+one, or multiple discrete occurrences . Two walks in the same afternoon sit cleanly as two separate
+
+--- PDF page 13 ---
+entries with distinct facets, without bucket boundaries or multiplied hourly toggles. 4. Offer one-tap preset bundles
+that unpack into independent chips. Adapt Daily Nomie's "Also Include" and "Save on Tap" ergonomics 30 without locking
+the resulting facets together. A single tap on a user-created shortcut (such as Social Daylight Walk ) can generate one
+occurrence pre-tagged with those four independent chips; if the sky was overcast, tapping daylight once removes that
+single facet while leaving the other three untouched. 5. Make retraction local, archive-first, and free of ghost
+artifacts. Removing a facet from one entry should mutate only that occurrence (matching Day One 2 and Nomie4). Globally
+retiring a category should default to archive/hide —clearing it from low-energy pickers while keeping past entries
+intact and readable, preventing retroactive loss 18. On Android, exclude soft-deleted or trashed entries from active
+category lists immediately so retracted items never linger as ghosts 2, and pair destructive or accidental taps with a
+quiet, immediate Undo action. 6. Treat blank days and sparse records as neutral silence. Because empty tracking grids
+can become "a physical record of my failure" 11 and falling behind drives abandonment12, Guna's timeline and calendar
+should render unrecorded days quietly—with no warning gaps, overdue prompts, or backfill pressure. Keeping all records
+strictly local and on-device removes the sharing and third-party exposure anxieties documented by Epstein et al. 12
+(mirroring Loop's offline, no-account privacy model5), while keeping starter category sets compact (aligned with the
+mean of 3.9 tracked items observed by Abtahi et al. 11) keeps the screen calm when even a few taps feel hard. Works
+cited 1. Daylio Design Critique - by Alexis Hale - Medium,
+https://medium.com/@xixi743/daylio-design-critique-23b0f17f5f5a 2. Deleting tags - Day One Journal,
+https://dayoneapp.com/guides/tips-and-tutorials/deleting-tags/ 3. Log when a Factor happened - Bearable app,
+https://bearable.app/support/howto/log-when-a-factor-happened/ 4. open-nomie/nomie6-oss: Opensource version of Nomie 6 -
+GitHub, https://github.com/open-nomie/nomie6-oss 5. Loop Habit Tracker Review 2026: Free, Android-Only?,
+https://operatorstandardreview.com/loop-habit-tracker-review 6. What is Rapid Logging? - Bullet Journal,
+https://bulletjournal.com/blogs/faq/what-is-rapid-logging-understand-rapid-logging- bullets-and-signifiers 7. Logseq
+Markdown: Cheat Sheet with Syntax Examples, https://facedragons.com/foss/logseq-markdown-cheat-sheet/ 8. How do you deal
+with multiple entries per day? : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/rosz73/how_do_you_deal_with_multipl e_entries_per_day/
+
+--- PDF page 14 ---
+9. How to Bullet Journal, https://bulletjournal.com/pages/how-to-bullet-journal 10.
+https://oro.open.ac.uk/97309/8/97309final.pdf 11. 115 Understanding Physical Practices and the Role of Technology,
+https://shape.stanford.edu/research/ManualSelfTracking/Self_Tracking_Practices. pdf 12. Beyond Abandonment to Next
+Steps: Understanding and Designing, https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074/ 13. Create and manage moods -
+Daylio FAQ, https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/ 14. Add and manage photos –
+Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/adding-and-managing-photos/ 15. Set up and
+track goals in Daylio – Knowledge Base, https://daylio.net/faq/docs/daylio-faq/tutorials/setting-up-goals/ 16. Multiple
+entries per day : r/Daylio - Reddit, https://www.reddit.com/r/Daylio/comments/qvu42c/multiple_entries_per_day/ 17.
+Posting Multiple Times a Day : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/102bxaj/posting_multiple_times_a_day/ 18. Can I get back an activity I just
+deleted? : r/Daylio - Reddit, https://www.reddit.com/r/Daylio/comments/1cevdxn/can_i_get_back_an_activity_i
+_just_deleted/ 19. Delete Activities : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/esuwyl/delete_activities/ 20. Use archived activities : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/11n3acm/use_archived_activities/ 21. Day One Tutorials: Tags - YouTube,
+https://www.youtube.com/shorts/f5Py1BuVnec 22. How to track or edit hydration? - Bearable app,
+https://bearable.app/support/common-questions/how-to-track-or-edit-hydration/ 23. Support - Page 5 of 9 - Bearable,
+https://bearable.app/support-archive/page/5/ 24. Health Tracker - Bearable app, https://bearable.app/health-tracker/ 25.
+Ability to customise time settings for factors/symptoms... | Bearable,
+https://changemap.co/bearable-/bearable-roadmap/task/4189-customizable-time-p eriods-or-specific/ 26. Track multiple
+times per day in the health check-in. - Bearable app,
+https://bearable.app/support/common-questions/track-multiple-times-per-day-in-th e-health-check-in/ 27. Support -
+Bearable app, https://bearable.app/support-archive/ 28. So frustrated : r/BearableApp - Reddit,
+https://www.reddit.com/r/BearableApp/comments/1fauvyb/so_frustrated/ 29. README.md - open-nomie/nomie5 - GitHub,
+https://github.com/open-nomie/nomie5/blob/v5-develop/README.md 30. Custom Trackable - dailynomie,
+https://www.dailynomie.com/%F0%9F%93%96-docs/%F0%9F%A7%B0-custom-tr ackable/ 31. Timeline Tab - dailynomie,
+
+--- PDF page 15 ---
+https://www.dailynomie.com/%F0%9F%93%96-docs/%F0%9F%95%A6-docs-time line-tab/ 32. r/nomie - Reddit,
+https://www.reddit.com/r/nomie/ 33. Logseq Docs, https://docs.logseq.com/ 34. Logseq - Markdown Guide,
+https://www.markdownguide.org/tools/logseq/ 35. Have you ever designed for Unlinked References? - Questions & Help,
+https://discuss.logseq.com/t/have-you-ever-designed-for-unlinked-references/1989 6 36. Backlinks Magic (Logseq Style) -
+Obsidian Plugin, https://community.obsidian.md/plugins/backlinks-magic 37. Daily notes - Obsidian Help,
+https://obsidian.md/help/plugins/daily-notes 38. 1.4 Frontmatter and Properties Tags - Bug graveyard - Obsidian Forum,
+https://forum.obsidian.md/t/1-4-frontmatter-and-properties-tags/67146 39. Tag Mass Action: Add, Rename, and Delete a tag
+in multiple files, https://forum.obsidian.md/t/tag-mass-action-add-rename-and-delete-a-tag-in-multi
+ple-files-tag-wrangler/567?page=2 40. How to Start a Simple Bullet Journal,
+https://bulletjournal.com/blogs/bulletjournalist/how-to-start-a-simple-bullet-journal 41. Customizing Your Rapid Logging
+System with Signifiers, https://www.debitthiscreatethat.com/beyond-basic-bullets-customizing-your-rapid-l
+ogging-system-with-signifiers/ 42. Habitica vs Loop Habit Tracker: Which Fits Mood Logging? - ZenDuel,
+https://zenduel.com/habitica-vs-loop-habit-tracker-mood-habit-logging/ 43. Loop Habit Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details?id=org.isoron.uhabits 44. Releases · iSoron/uhabits - GitHub,
+https://github.com/iSoron/uhabits/releases 45. Allow user to skip days without breaking streak #88 - GitHub,
+https://github.com/iSoron/uhabits/discussions/88 46. Spring cleaning: removing and merging factors : r/BearableApp,
+https://www.reddit.com/r/BearableApp/comments/121j8fx/spring_cleaning_removi ng_and_merging_factors/ 47. Block Reference
+Markdown Links - Bug? - Bug Reports - Logseq, https://discuss.logseq.com/t/block-reference-markdown-links-bug/31195 48.
+Why I no longer use LOGseq for taskmanagement (but somehow still,
+https://discuss.logseq.com/t/why-i-no-longer-use-logseq-for-taskmanagement-but- somehow-still-do/5815 49. Understanding
+and Designing for Life after Personal Informatics,
+https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_ Tool_Use 50. Flexible and Mindful
+Self-Tracking: Design Implications from Paper,
+https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-T
+racking_Design_Implications_from_Paper_Bullet_Journals 51. https://obsidian.md/help/tags 52. Understanding the
+management of personal records at home,
+
+--- PDF page 16 ---
+https://rune.une.edu.au/server/api/core/bitstreams/ecfc22fb-f67b-44c9-8cb5-b12c9 e737b54/content 53. Personal
+information management - Wikipedia, https://en.wikipedia.org/wiki/Personal_information_management

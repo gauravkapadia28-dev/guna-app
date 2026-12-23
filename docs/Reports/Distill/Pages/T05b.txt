@@ -1,0 +1,338 @@
+T05b Multi-Scale Journal Meaning Preservation.pdf
+
+--- PDF page 1 ---
+Preserving Meaning Across Day, Week, and Month Views in Optional Time-Based Diaries Time-based journals preserve meaning
+across day, week, and month views through three documented mechanisms: elastic spatial allocation (allowing dense days
+to expand and quiet days to collapse), multi-layered abstraction (separating enduring spans from point events through
+parallel ribbons, facets, or semantic zoom), and deliberate distillation (curating what carries forward across scales
+rather than mechanically summarizing every timestamp) 1. Where conventional trackers break down—particularly on days
+when even a few taps feel difficult—is by treating every calendar cell as a mandatory compliance grid. Research across
+personal informatics, paper bullet journaling, clinical diaries, and national time-use surveys shows that rigid grids
+turn unlogged days into visual indictments ("a physical record of my failure") 6 and collapse critically different
+realities— confirmed non-occurrence , planned pause , tentative recollection , and no record —into one ambiguous blank
+7. Throughout this comparison, documented practice (empirical HCI findings, published visualization studies, official
+survey protocols, and established analog methods) is explicitly separated from inference (design implications
+synthesized for Guna, a private Android diary built for optional, low-effort recording). Because the existing literature
+concentrates on motivated analog journalers, externally reviewed clinical diaries, and laboratory visualization tests
+rather than strictly private low-energy mobile journals, several edge cases—most notably cross-week rollups of repeated
+meals, open-ended phase persistence across mobile zooms, and persistent "unconfirmed" draft states—lack direct empirical
+benchmarks and are flagged accordingly. Multi-Scale Architecture Across Day, Week, and Month Views Documented time-based
+systems handle the zoom from hour-level capture to month-level reflection along two broad axes. Paper methods preserve
+personal relevance through spatial elasticity and manual review, whereas digital timeline interfaces preserve structural
+orientation through semantic zoom and collapsible tracks.
+
+--- PDF page 2 ---
+Documented Multi-Scale Paradigms Paradigm & Day View Week View Month View Documented Strengths &
+
+--- PDF page 3 ---
+Direct Source Mechanism Mechanism Mechanism Trade-Offs Bullet Journal ( Official Method ; Ayobi et al., 2018 ; Tholander
+& Normark, 2020 ) Elastic Daily Log; rapid-logged bullets (• task, ○ event, – note) take only the vertical space used 4.
+Optional user-crafted weekly spread bridging daily logs and monthly overviews 5. Two-page Monthly Log (calendar page +
+task inventory) paired with Migration filtering 4. Strength: Skipped days leave no blank pages 14. Trade-off: High
+manual setup effort; difficult to search or synthesize across months 6. Structured Paper Planners ( Hobonichi Cousin ;
+Hobonichi App Help ) Fixed daily page or 24-hour vertical grid (practitioner forum notes also highlight Jibun Techo's
+midnight-to-mid night 30-minute grid 17). Side-by-side 7-day spread with a vertical 5:00 AM–4:00 AM timeline (vendor
+spec) 18. Monthly calendar grid for macro dates and recurring events 17. Strength: Keeps late-night activity intact on
+one day 19. Trade-off: Pre-dated daily pages make unlogged days visibly empty. National Time-Use Diaries ( ATUS Guide ;
+HETUS 2018 ; MinUTo App Study ) Exhaustive 24-hour episode sequence ( 4:00 AM–4:00 AM ); in the MinUTo app study,
+minimum 10-minute slots averaged ~17 episodes/day 22 . Sampled days (e.g., 1 weekday + 1 weekend day in MinUTo) rather
+than continuous weeks 23. Population-lev el summaries rather than personal narrative overviews 22. Strength: Captures
+continuous 24-hour structure. Trade-off: ~20 minutes of daily entry (in MinUTo) is prohibitive for low-energy optional
+use 23.
+
+--- PDF page 4 ---
+Focus+Conte xt Calendars ( DateLens / Heer & Shneiderman ; TimeZoom ) Magnified focal day/hour detail nested inside
+surrounding context 1. Continuous fisheye expansion and semantic zoom across months, weeks, days, and hours 2. Compact
+graphical overview of each day's activity on a small screen 1. Strength: Preserves temporal orientation across scales on
+mobile-sized displays 1. Trade-off: Designed around scheduled blocks rather than sparse personal notes. Faceted Personal
+Histories ( LifeLines Review ; Norman et al. Evaluation ) Timeline acts as a "giant menu" clicking directly from markers
+into detailed records 3. Horizontal parallel facets (ribbons) aligned on a shared horizontal time axis 3. Single-screen
+overview where users open or collapse facets to manage visual density 3. Strength: Outperformed tabular views on
+interval comparisons and recall (4.33 vs. 2.83 of 6 questions, p < .001) 29. Trade-off: Static timelines struggle with
+exact dates, attribute coding, and overlaps 29. Experiential & Goal-Directed Diaries ( Barker-Canler et al. ;
+MigraineTracke r ; Epstein et al., 2016 ) Low-burden in-the-moment check-ins ("soft reflection") or quick symptom logs
+30. Compact weekly counts or day-of-week summaries when history is sparse 30. Color-coded calendar tiles + category
+dots; multi-month timelines primarily for extensive histories 30. Strength: Supports self-awareness without heavy
+quantification 31 . Trade-off: Flexible user-defined symbols can
+
+--- PDF page 5 ---
+lose semantic consistency over time 31. Two empirical findings explain why multi-scale diaries either endure or
+collapse. First, Barker-Canler et al. distinguish soft reflection (casual, in-the-moment awareness accumulated through
+minimal check-ins) from hard reflection (compressing a varied day into a single symbolic summary or reviewing past
+records) 31. A month view that requires one reductive rating per day forces hard reflection at capture time, raising
+effort precisely when capacity is lowest. Second, Epstein et al. (2016) found that preferred temporal views depend on
+history density: short or intermittent trackers find sparse multi-month timelines discouraging and prefer compact
+pattern summaries, whereas long-term consistent trackers value multi-month overviews 32. Seven Edge Cases: Documented
+Practice vs. Inference for Optional Recording The matrix below separates documented practice from design inference for
+Guna across the seven target edge cases. Edge Case Documented Practice & Direct Sources Documented Failure Mode
+Inference for Optional Recording (Guna) 1. Ongoing phases (multi-day states, illness, travel, projects) LifeLines
+isolates enduring spans as horizontal facet ribbons separate from point events 3. Bullet Journals group enduring threads
+in indexed Collections and carry active items forward via monthly migration 4. MigraineTracker encodes primary day
+states via background tile color while layering secondary items as dots 30. Requiring users to re-log an ongoing
+condition every morning increases upkeep fatigue and breaks continuity during low-energy stretches. (No empirical
+mobile-diary study in the reviewed literature directly tested open-ended phase persistence across zoom levels.) Model
+phases as stateful spans ("started on date X, active until closed") pinned as a subtle header ribbon across Day, Week,
+and Month views—requiring zero daily taps to persist.
+
+--- PDF page 6 ---
+2. Dense days (high activity or event bursts) Bullet Journal practitioner guides ( Goals & Progress ) note elastic
+vertical space (a busy day takes a full page; a quiet day takes three lines) 5. DateLens uses fisheye expansion and
+semantic zoom 1. Foodprint displays chronological photo strips alongside a date × time-of-day view 33. Static timelines
+suffer from overlapping marks and unreadable labels ( Norman et al. ) 29; fixed calendar cells clip entries or erase
+detail. Keep Day View vertically elastic (stream/list-first, not fixed-height hour slots). In Week and Month views,
+display a calm density cue or expandable cluster marker rather than truncating entry text. 3. Repeated meals (and
+recurring staples) Cordeiro et al. (2015a) found 54% of 141 surveyed food journalers missed entries from forgetting, and
+high entry friction produced negative nudges —avoiding hard-to-log meals 34. Lightweight photos (including empty plates
+or wrappers) aided recall 33. A 2025 mobile food-diary study references entering meals that are the same as or similar
+to previous ones 36. Re-entering repetitive meals drives upkeep fatigue and dropout (median past journaling duration of
+2–3 months among lapsed respondents in Cordeiro et al.) 35. (No controlled study in the reviewed literature evaluated
+visual rollups of repeated meals across week or month views.) Provide one-tap "same as recent" reuse at capture time
+with an optional short variation note. Keep individual entries distinct in Day View, and optionally collapse identical
+staples into quiet frequency chips in Week/Month views so anomalies stay visible. 4. Approximate times ("late
+afternoon", Gschwandtner et al. (2016) compared 6 temporal-uncertaint Mandatory minute pickers add friction and
+manufacture Offer coarse time buckets (Morning, Afternoon, Evening,
+
+--- PDF page 7 ---
+"sometime Tuesday") y encodings and recommended ambiguation (lighter color value for uncertain bounds) or error bars for
+duration/bound judgments, and gradient plots for probability judgments 37. Visual uncertainty work ( set-uncertainty
+study ) encodes undefined uncertainty (U > 0) with thinner strokes and lighter grays 38. Day Reconstruction and iScale
+use coarse chronological ordering to cue recall 39. false precision on recalled entries; crisp solid bars mislead later
+readers into treating estimates as exact timestamps. "Today—time unsure") alongside optional clock times. Render
+approximate entries with softened/lighter edges or a tilde (~) so Week and Month views preserve temporal honesty. 5.
+Gaps (unlogged hours, days, or weeks) Epstein et al. (2015) classify four lapse pathways: forgetting, upkeep difficulty,
+intentional skipping, and suspending 41. Trace & Zhang (2019) document accountable and expressive gaps that users read
+as markers of transitions, illness, stress, or undivided Uncolored boxes in fixed habit grids trigger self-criticism and
+failure feelings ( IMWUT 2020 manual-tracking study ) 6. Silent omission obscures missingness, whereas zero-filling
+fabricates inactivity ( Song & Szafir, 2019 ) 7. Display gaps as neutral, quiet whitespace with no broken-chain cues.
+Allow an optional, never-required retroactive label on a gap ("travel", "offline week", "low energy") to support
+expressive wayfinding.
+
+--- PDF page 8 ---
+family time 9. Practitioner Bullet Journal guides ( Tiny Ray of Sunshine ) note that daily logs simply resume wherever
+the previous entry stopped 14. 6. Unconfirmed records (stubs, deferred details, recalled entries) In a 2026 Lithuanian
+migraine-diary survey (n = 345 diary users), 29.6% recorded by recall on pain-free days rather than during an attack 43.
+MigraineTracker supports two-stage capture (bare initial entry plus an optional follow-up reminder to add details after
+recovery) 30. Foodprint used wrapper photos as deferred recall anchors 33. Clinical EMA work ( Stone & Shiffman ) warns
+against covert paper backfilling 44, while daily-diary guidance citing Kahneman et al. ( PsychOpen ) notes next-day
+reconstruction Treating hurried stubs or days-later recollections as visually identical to verified entries erodes
+retrospective trust; requiring complete fields at capture causes total abandonment on hard days. (No private-diary UI
+study in the reviewed literature tested explicit cross-scale "unconfirmed" badges.) Make one-tap stub capture
+first-class (save immediately with zero required fields). Visually mark unconfirmed or backfilled records (e.g., dashed
+border or muted fill) across Day, Week, and Month views—with zero overdue nudges if left unresolved.
+
+--- PDF page 9 ---
+remains reasonably unbiased 46. 7. Overnight sessions (sleep, late-night care or work crossing midnight) ATUS and HETUS
+2018 run the diary day from 4:00 AM to 4:00 AM 22. Hobonichi Cousin/HON prints 5:00 AM–4:00 AM 19, and the Hobonichi App
+lets users choose 0:00 or 4:00 applied forward-only 21. NHS Sleep Diaries center midnight (6 PM–10 AM) 47. The 24 Hours
+app listing states overnight sleep counts on the wake day 48. Midnight boundaries fracture late-evening stories across
+two dates 21. Conversely, Knutson et al. document that even a 4:00 AM cutoff splits a single night's sleep across two
+ATUS diary days, preventing direct single-night duration totals 50. Store every overnight session as a single continuous
+interval decoupled from display grouping. Offer a user-set waking-day cutoff (default 04:00, applied forward-only so
+past pages stay stable) while rendering an intact overnight connector across adjacent days in Week View. Two
+cross-cutting observations emerge from this comparison. First, no fixed clock boundary handles every overnight session :
+shifting the day start to 4:00 AM preserves late-night waking continuity (events between midnight and 4:00 AM stay
+attached to the evening they belong to 21), yet Knutson et al. show that a 4:00 AM boundary still bisects overnight
+sleep itself 50. Separating the stored continuous interval from the visual day boundary—and letting overnight spans
+bridge adjacent day columns—resolves a structural constraint paper grids cannot. Second, on approximate times ,
+Gschwandtner et al.'s recommendation of lighter color values ( ambiguation ) over dense distributional graphics fits the
+low-cognitive-load requirements of a personal mobile diary 37. Distinguishing Absence of Records from Absence of
+Activity A central interpretive failure in optional journals is semantic collapse : when a user opens a month view and
+sees empty space, can they tell whether nothing happened or whether they never opened the app ?
+
+--- PDF page 10 ---
+Comparison of Documented Mechanisms Mechanism Documented Practice & Direct Sources How It Separates "No Record" from "No
+Activity" Documented Risk / Limitation 1. Implicit Blank / Zero-Filling Common in default charts and tightly structured
+survey protocols (e.g., ABCD documentation assumes blank equals zero only under defined skip rules) 51; visual effects
+evaluated by Song & Szafir (2019) 7. Does not separate them. Absent records are either visually removed or displayed as
+zero 7. In FDA diary evaluations (2019–2023) , treating zero-event days and missing days identically altered daily-rate
+findings 8. In Tang et al. (2018) , ambiguity between inactivity and non-recording led to 6%–47% of days being
+classified as insufficient depending on cutoffs 52.
+
+--- PDF page 11 ---
+2. Explicit Multi-State Notation Practitioner habit-tracker blogs ( Kabit ; Cozy Habit Tracker ) describe multi-symbol
+legends: filled dot (done), empty circle (missed/none), X (planned skip/rest day), alongside untouched blanks 10. Survey
+instruments add explicit "N/A" or "Don't know" options ( DivA thesis ) 54. Assigns distinct visual marks to confirmed
+non-occurrence, planned skip, and unlogged omission 10. Upkeep cost: Explicitly tapping "nothing happened today" still
+requires opening the diary—which fails on low-energy days. 3. Planned Pause / Suspension State MigraineTracker provides
+a dedicated lapsing/pause mode (e.g., vacations) that silences prompts and marks an intentional break 30. Epstein et al.
+(2015) separate suspending from forgetting 41. Explicitly brackets multi-day periods as intentionally unrecorded rather
+than inactive or failed 30. Requires advance intent; sudden fatigue or overwhelm begins without flipping a pause toggle.
+4. Contextual & Relational Sensemaking Tang & Kay (2017) and Trace & Zhang (2019) show people explain gaps using life
+context (weekends, travel, illness, surrounding spikes) 9. A visual-sensemaking missingness framework Readers rely on
+adjacent evidence —both autobiographical context and other records logged on the same day—to judge whether silence
+reflects inactivity or non-use 9. Autobiographical recall fades over months; without subtle structural cues showing
+whether anything else was logged that day, older blanks grow opaque.
+
+--- PDF page 12 ---
+separates missing entities (whole records absent) from missing attributes (partial detail absent) 56. Inference for
+Optional Recording: An optional diary should never obligate users to log "nothing happened" just to disambiguate a
+chart. Instead, it can pair epistemic default humility (every blank space means no record , never zero ) with optional
+explicit non-occurrence or pause marks only when the user wants to note a calm day or planned break. Crucially, applying
+the entity-versus-attribute distinction 56, a category-filtered Week or Month view can quietly differentiate "other
+entries were logged on Tuesday, just not this one" from "the diary was not opened on Wednesday" —giving future readers
+strong interpretive context at zero extra tap cost . Beyond These Examples: Additional Forces Shaping Multi-Scale
+Meaning Looking beyond the seven edge cases above, six documented phenomena in personal informatics and autobiographical
+memory research govern whether a time-based journal stays meaningful across months. Semantic drift and recording
+reactivity quietly reshape the archive. In flexible, open-ended diaries, Barker-Canler et al. document that the personal
+meaning of a self-defined tag, symbol, or color can shift over time, weakening long-term consistency 31. Simultaneously,
+diary research ( Bolger et al., 2003 ) and food-journaling studies ( Cordeiro et al., 2015a, 2015b ) show that recording
+friction alters lived behavior itself—creating negative nudges where people avoid activities or foods that are tedious
+to enter 34. Inference for Guna: Month views should anchor user-defined labels to concrete recent examples to soften
+drift, and capture friction must stay uniform across entry types so harder-to-log aspects of life are not systematically
+erased from long-term views. Non-recording is emotionally asymmetric, and remembering is reconstructive rather than
+exhaustive. Gaps cluster around both ends of lived intensity: periods of depleted energy, illness, or fluctuating mental
+load ( Epstein et al., 2016 ; Kornfield et al., 2020 ) and deeply absorbing social or restorative periods such as family
+weekends ( Trace & Zhang, 2019 ) 9. A 2024 autobiographical-memory review also notes that people sometimes prefer not to
+be unexpectedly confronted with distressing past episodes 61. Meanwhile, Elsden et al. (2016) argue that personal
+archives rarely require "total capture"; drawing on Bartlett's theory of reconstructive memory, sparse qualitative
+anchors often evoke richer personal recall than exhaustive logs 61. Inference for Guna: A three-word fragment or single
+photo on a hard day preserves more Month-View meaning than structured form fields, and Month View should let users
+gently fold or collapse difficult spans without deleting them. Perceived simplicity depends on style-fit, and overview
+density must adapt to sparsity.
+
+--- PDF page 13 ---
+Barker-Canler et al. found that users experience a tool as "simple" not merely when tap count is minimized through
+rigid, low-resolution choices, but when it supports their preferred logging style—expressive or categorical—with minimal
+friction 31. At longer horizons, Epstein et al. (2016) showed that displaying sprawling timelines to intermittent
+trackers magnifies emptiness rather than surfacing meaning 32. Inference for Guna: A single capture surface should
+accept either a one-tap label or a brief freeform fragment interchangeably, and sparse months should offer a compact
+"recorded moments" view alongside the calendar grid so a month with four logged days feels intact rather than 87% empty.
+Evidence Limitations Applying this body of research to a private, low-energy Android diary requires accounting for four
+substantive limitations: ● Sampling and survivorship bias in manual-journaling studies: Key paper bullet-journal studies
+( Ayobi et al., 2018 ; IMWUT 2020 manual-tracking study ) drew heavily from Instagram posts and snowball networks of
+engaged, often artistic journalers—acknowledging skew toward students, researchers, and motivated hobbyists 6. Their
+willingness to craft custom spreads does not generalize to low-capacity days. ● Laboratory versus lived-context gap in
+temporal uncertainty visualization: Gschwandtner et al. (2016) evaluated temporal-uncertainty encodings with
+visualization students performing analytical interval tasks (where some participants still confused earliest/latest
+start and end bounds 63), and Song & Szafir (2019) tested missingness in conventional bar and line charts 7. Neither
+directly tested glanceable readability on small mobile screens for fatigued personal diarists. ● External accountability
+in clinical and survey diaries: Time-use surveys ( ATUS , HETUS ), regulatory diaries ( ISPOR/FDA ), and
+clinician-shared tools ( MigraineTracker , Foodprint ) benefit from external review; a qualitative patient-provider
+tracking study documents that expecting a clinician to read entries raises logging detail and accountability 64. A
+strictly private diary operates without that external pull. ● Direct empirical blind spots: Across the reviewed
+literature, no controlled longitudinal HCI studies were found evaluating (1) cross-scale visual rollups of repeated
+meals in week or month views, (2) open-ended ongoing phase persistence across mobile calendar zooms, or (3) persistent
+user-facing unconfirmed/draft indicators in private non-clinical diaries. Design guidance in these areas is explicitly
+inferred rather than experimentally validated. Implications for Optional Recording in Guna (Inferred Design Principles)
+Synthesizing the documented findings above—while avoiding gamification, medical advice, sensor acquisition, and
+automated analysis or imputation—points to seven design principles for Guna: 1. Treat "unlogged" as a dignified default,
+never as zero. Render untouched days as open, low-contrast whitespace with no empty checkboxes, missing-day counts, or
+
+--- PDF page 14 ---
+completion ratios. Reserve distinct quiet marks for logged activity , optional explicit non-occurrence , and optional
+planned pause , and let filtered category views quietly distinguish days with other logged entries from completely
+untouched days. 2. Decouple capture effort from temporal precision. Allow every entry to save in a single tap or short
+fragment with zero mandatory fields. Support coarse time buckets ("morning", "earlier today", "around Tuesday")
+alongside optional exact timestamps, rendering approximate intervals with softened, lighter edges (ambiguation) so Week
+and Month views never fabricate false precision. 3. Make two-stage, unconfirmed capture a first-class workflow. On hard
+days, let users drop a bare stub—a tag, a few words, or a quick photo anchor—visually distinguished as tentative (dashed
+border or muted fill) across Day, Week, and Month views. Allow later refinement if desired, with zero overdue prompts if
+a stub remains unconfirmed indefinitely. 4. Pair elastic Day views with faceted Week views and distilled Month views.
+Keep Day View vertically elastic (expanding for dense days, shrinking to nothing on quiet days). In Week View, pin
+ongoing phases as continuous top ribbons and draw overnight sessions as intact cross-day connectors over a user-set
+waking-day cutoff (default 04:00, applied forward-only so past pages never reshuffle). In Month View, pair multi-day
+phase ribbons and subtle logged-day markers with a compact list of recorded moments so sparse months remain coherent. 5.
+Remove repetitive-entry friction without hiding variation. Offer one-tap reuse ("same as recent") for repeated meals or
+routines to prevent negative nudges and upkeep drop-off, while keeping an optional single-line tweak when something
+differed. 6. Support voluntary human curation rather than automated scoring. Adapt Bullet Journal Migration into an
+optional, ignorable end-of-week or end-of-month gesture: let users pin a few resonant entries or title a stretch
+("recovery week", "family visit") so personal narrative—not computed totals—anchors long-term memory. 7. Protect
+long-term legibility and emotional pacing. Keep user-defined tags tied to brief recent examples to cushion semantic
+drift across months, and let users fold or mute difficult spans in Month View without erasing the underlying private
+record. Works cited 1. Time | PDF | Time Series | Chart - Scribd, https://www.scribd.com/document/1004290986/Time 2.
+Interactive Dynamics for Visual Analysis, https://homes.cs.washington.edu/~jheer/files/interactive-dynamics.pdf 3.
+Graphical Overview and Navigation of Electronic ... - DiVA Portal,
+https://www.diva-portal.org/smash/get/diva2:258861/FULLTEXT01.pdf 4. How to Bullet Journal,
+https://bulletjournal.com/pages/how-to-bullet-journal 5. Bullet Journal for Productivity: A Complete System Guide,
+https://goalsandprogress.com/bullet-journaling-for-productivity/ 6. 115 Understanding Physical Practices and the Role of
+Technology, https://shape.stanford.edu/research/ManualSelfTracking/Self_Tracking_Practices.
+
+--- PDF page 15 ---
+pdf 7. Wheres My Data? Evaluating Visualizations with Missing Data,
+https://cmci.colorado.edu/visualab/papers/song_VIS_2018.pdf 8. Use of Diaries to Capture Patient-Reported Outcomes in
+FDA New, https://www.ispor.org/docs/default-source/cti-meeting-21021-documents/198c2773
+-2973-4c85-969a-31db2fab83ff.pdf?sfvrsn=6a59f794_0 9. Towards a Typology of Self-Tracking Gaps - Library,
+http://library.usc.edu.ph/ACM/CHI2019/2exabs/LBW2515.pdf 10. Bullet Journal Habit Tracker: 20 Bujo Layouts & Ideas -
+Kabit, https://kabitapp.com/blog/bullet-journal-habit-tracker 11. Resistance, Imperfection, and Self-Creation in Bullet
+Journaling, https://www.researchgate.net/publication/341689457_Crafting_Personal_Informati
+on_-_Resistance_Imperfection_and_Self-Creation_in_Bullet_Journaling 12. Flexible Self-Tracking with Bullet Journals |
+PDF | Mood (Psychology, https://www.scribd.com/document/944123983/Ayobi-Et-Al-Flexible-and-Mindful-Se lf-tracking-2018
+13. Learn Bullet Journaling: Part 1 - Introduction,
+https://mhpl.shortgrass.ca/blog/learn-bullet-journaling-part-1-introduction 14. Thorough Guide to the Bullet Journal
+System - Tiny Ray of Sunshine, https://www.tinyrayofsunshine.com/blog/bullet-journal-guide 15. What Is Bullet
+Journaling? A Simple Guide to Start - RytePad, https://rytepad.com/what-is-bullet-journaling/ 16. Flexible and Mindful
+Self-Tracking: Design Implications from Paper,
+https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-T
+racking_Design_Implications_from_Paper_Bullet_Journals 17. Does anyone know of a midnight to midnight planner that comes
+in, https://www.reddit.com/r/planners/comments/1lr4tbi/does_anyone_know_of_a_mi dnight_to_midnight/ 18. Hobonichi
+Original vs Cousin vs Weeks: Which One? | Blesket, https://blesket.com/blogs/news/hobonichi-original-vs-cousin-vs-weeks
+19. HON - Techo Type Guide - Hobonichi Techo 2026, https://www.1101.com/store/techo/en/2026/all_about/hon/ 20. Cousin -
+Techo Type Guide - Hobonichi Techo 2026, https://www.1101.com/store/techo/en/2026/all_about/cousin/ 21. Changing the
+Timeline Start Time (Start of the Day), https://help.1101.com/hc/en-us/articles/4849045647902-Changing-the-Timeline-St
+art-Time-Start-of-the-Day 22. Essential Notes for Using the 2003-2012 Data,
+https://www.timeuse.org/sites/ctur/files/819/ahtus-using-2003-2012-26-january-20 14.pdf 23. A New Time-Use Diary App to
+Measure Parental Investments, https://www.econstor.eu/bitstream/10419/282788/1/dp16661.pdf 24. Guide to Producing
+Statistics on Time Use, https://unstats.un.org/unsd/publication/SeriesF/Seriesf_127e.pdf 25. American Time Use Survey
+User's Guide - Bureau of Labor Statistics,
+
+--- PDF page 16 ---
+https://www.bls.gov/tus/atususersguide.pdf 26. TimeZoom: A Flexible Detail and Context Timeline,
+https://mt.inf.tu-dresden.de/cnt/uploads/Dachselt_2006_CHI_TimeZoom.pdf 27. A Comparison of Several Key Information
+Visualization Systems for, https://aclanthology.org/W10-1112.pdf 28. LifeLines: Visualizing Personal Histories | Request
+PDF, https://www.researchgate.net/publication/2365797_LifeLines_Visualizing_Persona l_Histories 29. Viewing personal
+history records: A comparison of Tabular format,
+https://www.researchgate.net/profile/Kent-Norman/publication/2428676_Viewing_
+personal_history_records_A_comparison_of_Tabular_format_and_graphical_pres
+entation_using_LifeLines/links/02e7e5315e3b31a5da000000/Viewing-personal-hi
+story-records-A-comparison-of-Tabular-format-and-graphical-presentation-using-Li feLines.pdf 30. MigraineTracker:
+Examining Patient Experiences with Goal-Directed, https://pmc.ncbi.nlm.nih.gov/articles/PMC11090491/ 31.
+https://oro.open.ac.uk/97309/8/97309final.pdf 32. https://depstein.net/assets/pubs/depstein_ubi16.pdf 33.
+Patient-Provider Collaboration Using Lightweight Food Diaries in,
+https://people.ucsc.edu/~cfchung/assets/papers/imwut2019-foodprint.pdf 34. Barriers and Negative Nudges: Exploring
+Challenges in Food, https://homes.cs.washington.edu/~jfogarty/publications/chi2015-barriersandnegati venudges.pdf 35.
+Exploring Opportunities for Lightweight Photo-Based Capture,
+https://homes.cs.washington.edu/~jfogarty/publications/chi2015-decaf.pdf 36. Automatic Image Recognition Meal Reporting
+Among Young Adults, https://mhealth.jmir.org/2025/1/e60070 37. Visual Encodings of Temporal Uncertainty: A Comparative
+User Study, https://repositum.tuwien.at/handle/20.500.12708/148266 38. Visualizing Uncertainty in Sets - DSpace
+Repository, https://dspace.library.uu.nl/server/api/core/bitstreams/7887e960-edfd-4eb3-a79e-6 2bf64f882f5/content 39.
+(PDF) Footprint Tracker: Supporting Diary studies with lifelogging,
+https://www.researchgate.net/publication/262315245_Footprint_Tracker_Supportin g_Diary_studies_with_lifelogging 40.
+Reconstructing Experiences through Sketching - arXiv, https://arxiv.org/html/0912.5343v3 41. A Lived Informatics Model
+of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 42. A Lived Informatics Model of
+Personal Informatics - Daniel Epstein, https://depstein.net/assets/pubs/depstein_ubi15.pdf 43. Evaluating migraine
+tracking methods: a study of headache diary,
+https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2026.1904398 /pdf 44. Patient non-compliance with
+paper diaries - PMC - NIH,
+
+--- PDF page 17 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC111114/ 45. Electronic Diaries: Appraisal and Current Status - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2796846/ 46. Diary Studies in Social and Personality Psychology: An
+Introduction, https://spb.psychopen.eu/index.php/spb/article/view/2679/2679.html 47. Sleep diary,
+https://library.sheffieldchildrens.nhs.uk/wp-content/uploads/2022/05/Sleep-diary.pd f 48. 24 Hours: Visual Day Planner –
+Apps on Google Play, https://play.google.com/store/apps/details?id=com.scrollingisevil.twentyfourhours& hl=en_GB 49.
+Understanding User Behavior Through Log Data and Analysis,
+http://wendynorris.com/wp-content/uploads/2018/12/Dumais-2014-Understanding-
+User-Behavior-Through-Log-Data-and-Analysis.pdf 50. Sociodemographic and behavioral predictors of bed time and wake,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2783185/ 51. Mental Health - ABCD Study Data Documentation,
+https://docs.abcdstudy.org/latest/documentation/non_imaging/mh.html 52. Defining Adherence: Making Sense of Physical
+Activity Tracker Data, http://depstein.net/assets/pubs/lmtang_imwut18.pdf 53. How to Use a Habit Tracker (and Keep It
+Up) | Cozy, https://www.cozyhabittracker.com/blog/how-to-use-a-habit-tracker 54. Accessibility of eHealth as perceived
+by people with impairment, https://www.diva-portal.org/smash/get/diva2:1898652/FULLTEXT01.pdf 55. Data Sensemaking in
+Self-Tracking: Towards a New Generation of,
+https://ris.utwente.nl/ws/files/280650133/2022_IJHCI_Data_Sensemaking_in_Self _Tracking.pdf 56. Toward A Better
+Understanding of Missingness in Visual Analytics, https://tl-tianyi-li.github.io/assets/pdf/ma2022hdi.pdf 57. (PDF)
+Research Diaries - ResearchGate, https://www.researchgate.net/publication/279537887_Research_Diaries 58. Understanding
+and Designing for Life after Personal Informatics,
+https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_ Tool_Use 59. “Energy is a Finite Resource”:
+Designing Technology to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7877799/ 60. “Energy is a Finite Resource”:
+Designing Technology to Support, https://www.semanticscholar.org/paper/%E2%80%9CEnergy-is-a-Finite-Resource
+%E2%80%9D%3A-Designing-Technology-Kornfield-Zhang/2eb7621de7c3e21c01 012f900a47ecf066403e52 61. Understanding
+Autobiographical Memory in the Digital Age, https://www.tandfonline.com/doi/pdf/10.1080/1047840X.2024.2384125 62. (PDF)
+A Quantified Past: Toward Design for Remembering With,
+https://www.researchgate.net/publication/282899567_A_Quantified_Past_Toward_
+
+--- PDF page 18 ---
+Design_for_Remembering_With_Personal_Informatics 63. Uncertainty in Bar Graphs,
+https://www.cs.rpi.edu/~cutler/classes/visualization/S18/lectures/11_uncertainty_b ar_graphs.pdf 64. Boundary
+Negotiating Artifacts in Personal Informatics: Patient, https://pmc.ncbi.nlm.nih.gov/articles/PMC5432205/

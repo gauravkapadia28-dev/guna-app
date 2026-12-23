@@ -1,0 +1,191 @@
+U02a Personal Tracker Logging Discovery Comparison.pdf
+
+--- PDF page 1 ---
+Where Does This Go? First-Time Logging in Broad Personal Trackers Broad personal trackers handle an unfamiliar
+experience in four distinct ways: bucketed multi-section forms (Bearable), natural-language entry over a structured
+health hub (Guava), flat mood-and-activity entries with optional notes (Daylio), and inline text parsing into structured
+nouns (Nomie 6 OSS) 1 . A fifth local-first Android option, Track & Graph, supports custom tracking under GPL-3.0,
+though publicly accessible documentation in the available record does not expose its first-time categorization or search
+flows 5 . Across the documented apps, category overlap and setup-time decisions —not tap count alone—create friction
+when a first-time user encounters something unfamiliar on a low-energy day. This report separates documented practice
+(exact features, tap paths, and user-reported behavior from official help documentation, repositories, and community
+threads) from inference (likely cognitive and usability consequences for Guna when even a few taps feel difficult). Note
+one overarching evidence caveat: most workflow details come from vendor documentation and community reports rather than
+independent usability studies. Consistent with Guna’s scope, gamification, medical guidance, sensor acquisition, and
+analysis methods are excluded. Concise Comparison Tracker Primary logging surface Everyday language Category overlap
+handling Search & older entries Direct sources Bearable Single scrollable, customizabl e screen split into toggleable
+sections (Symptoms, Mood, Other Factors, Nutrition, Health Measureme nts, Extra Document ed: Free-text notes in Extra
+Notes or attached to ratings via a page-plus icon; custom labels allowed 2 . No sentence Document ed: Support archive
+publishes explicit “Which should you use?” guides (e.g., Symptom Group vs. Significant Event vs. Extra Note vs. Status)
+2 . Document ed: Search bars appear inside setup menus (Symptom Group and Factor Ranges), not as universal logging
+search 2 . Universal/cr oss-factor Homepage , Support Archive , How-To , Roadmap
+
+--- PDF page 2 ---
+Notes, Statuses) 2 parsing documente d; help archive does not address everyday vs. clinical terminology 2 . search
+appears as a user request on the roadmap 9 . Extra Notes are reviewed via timeline filter 2 . Guava Tabbed health hub
+(Home + Symptoms button, Add Entry, Ask Guava bar) 4 Document ed: Ask Guava accepts typed or spoken sentences (e.g., “I
+have a headache, and I skipped my coffee this morning” ) and logs items automatical ly 4 . Plan limits are inconsistent
+across vendor pages: the symptom-tr acker page states voice logging is free 12 , whereas the FAQ caps Document ed: One
+experience can be filed as a custom symptom, custom tag, "Additional Details" note, food tag, or custom lifestyle factor
+4 . No single canonical routing rule is documente d. Document ed: Assistant searches past records and logs 4 ; symptom
+pages include "view all entries" and a "Photos" view 4 ; manual meal logging remembers past items for re-selection 11 .
+Symptom Tracker , FAQ , Ultimate Guide , Long COVID Guide
+
+--- PDF page 3 ---
+Assistant questions at 3 on Free and places voice logging on Premium 10 . Daylio Two-tap mood and activity picker, with
+optional NOTE, photos (up to 9), or voice memo 1 Document ed: Plain-langu age Note field and voice memos sit beneath
+preset or custom mood emojis and activity icons 1 . No automatic text parsing is documente d 1 . Document ed: Minimal
+taxonomy (moods, activities, notes) limits bucket count 1 . Inference: Users still decide whether an unusual event is a
+mood, a reusable activity, or a one-off note. Document ed: Entries are stored in list or calendar view with built-in
+search 1 . Photos are reached via More > Photo Gallery, then Show Entry → tap day entry → Edit 14 . Homepage , FAQ
+Tutorials , Photos Guide , Edit Activities Nomie 6 OSS Button grid (track board) backed by a plain-text log note field 3
+Document ed: Free-text notes embed structured tokens parsed in real time: #tracker(val ue), @person, +context (e.g.,
+“Went Document ed: Distinct prefixes separate trackers (#), people (@), and contexts (+) 3 . Inference: First-time users
+must still learn syntax and Not documente d: Available repository documenta tion does not describe search, filtering, or
+past-entry editing workflows 3 . Nomie 6 OSS , Nomie 5 Fork
+
+--- PDF page 4 ---
+to dinner with @mom +meal” ) 3 . decide whether prose warrants a reusable #tracker. Track & Graph Local-first custom
+Android tracker (GPL-3.0) 5 Not documente d in available README or mirror sources 5 . Not documente d in available
+sources 5 . Not documente d in available sources 5 . GitHub , SourceForg e Mirror Four Mechanics of Unfamiliar Logging
+Everyday Language Documented practice. Among the compared trackers, Guava and Nomie 6 OSS are the ones documented to
+parse everyday phrasing directly into structured entries. Guava’s Ask Guava bar accepts conversational text or voice
+statements and routes them into separate log types 4 , though vendor pages disagree on free-tier availability for voice
+logging 10 . Nomie 6 OSS keeps plain sentences inside the log’s note string and extracts #, @, and + tokens in real
+time, preserving ordinary prose alongside structured fields 3 . Daylio and Bearable treat everyday language as a
+secondary attachment : Daylio offers an optional note or voice memo below mood and activity picks 1 , while Bearable
+offers Extra Notes on the home screen or per-rating notes behind a page-plus icon 2 . Inference. When a user lacks the
+exact word for a new experience—or lacks energy to pick a category—free-text-first capture lowers the upfront barrier.
+However, token-based parsing (Nomie) introduces day-one syntax to remember, and cloud-dependent conversational routing
+(Guava) creates an awkward fit for a private, offline-first diary. Category Overlap Documented practice. Multi-section
+trackers routinely expose overlapping homes for the same experience. Bearable addresses this directly in its support
+archive with explicit disambiguation rules comparing Symptom Group, Significant Event, Extra Note, and Status, as well
+as Time Periods versus Custom Health Measurements 2 . Guava divides entries across symptoms, symptom tags, "Additional
+Details" notes, meal entries/food tags, medications, and custom lifestyle factors 4 . Even lighter models create
+boundary choices: Daylio separates moods, activities, and notes 1 , while Nomie separates #trackers, @people, and
++contexts 3 . Community feedback reflects the cost of setup-heavy flexibility: a blogger reported deleting Bearable on
+first try after struggling to sort through customizations 7 , and a YouTube viewer asked Bearable to emphasize during
+onboarding that “you don't have to track EVERYTHING” 17 .
+
+--- PDF page 5 ---
+Inference. Overlap forces a premature taxonomy decision . On a difficult day, deciding whether an unfamiliar sensation
+belongs under Mood, Energy, Symptoms, or Extra Notes adds cognitive friction before anything is saved. Search and
+Discovery Documented practice. Search is unevenly deployed as a wayfinding tool for logging. In Bearable, documented
+search bars sit inside configuration flows—adding symptoms to a Symptom Group or adding binary options to Factor Ranges
+2 —and community members on Bearable’s public ChangeMap roadmap have requested both universal symptom search (77 votes)
+and a search bar across all factors (15 votes) 9 . Daylio advertises browsing entries in list or calendar views or using
+a search 1 . Guava uses its Assistant bar to search past records and logs 4 and remembers manual meals for quick reuse
+11 . Neither Nomie 6 OSS nor Track & Graph documents search workflows in the available sources 3 . Inference. Without a
+universal “type to find where to log” bar, a user unsure which bucket holds a concept must browse multiple sections
+manually or risk creating near-duplicate custom items under slightly different names. Follow-Ups Hidden Inside Older
+Entries Documented practice. In multi-section trackers, follow-up context tends to live inside sub-layers tied to an
+older date rather than at the surface. Bearable attaches per-rating symptom and energy notes behind a page-plus icon and
+reviews Extra Notes via a timeline filter 2 ; roadmap requests cite friction around jumping to past dates and copying or
+editing previous entries 9 . Daylio stores up to 9 photos under NOTE, and navigating back to edit the associated record
+from More > Photo Gallery requires tapping the photo, selecting Show Entry, tapping the day entry, and choosing Edit 14
+. Guava exposes symptom history through "view all entries" and a symptom’s "Photos" view 4 . By contrast, a third-party
+blog comparison highlights a deferred-detail pattern in MigrainePal, a single-condition diary: one tap records the
+episode start time so the user can put the phone down, leaving pain details, aura, and notes until they are able 18 .
+Inference. Burying follow-up details behind secondary icons or gallery paths makes it harder to return days later and
+append “turns out this was from dinner” —especially when the initial note sits in a different section from the later
+realization. Tracing Two Scenarios (and Beyond) Post-Meal Reaction A post-meal reaction illustrates cross-category
+splitting , because the suspected antecedent (a meal) and the lived experience (the reaction) land in separate modules
+across most broad trackers. In Bearable ( documented ), food items or tags sit under Nutrition (… → add/edit → custom
+Variable or binary Factor), while reactions live under Symptoms (such as a Digestive group or Log other for an inactive
+symptom), rated 0–4 and optionally divided into four six-hour blocks (Pre, Am, Mid, Pm), with prose tucked behind the
+page-plus icon or Extra Notes 2 ; timestamped meal entries and food-item notes appear as user requests on the roadmap 9
+. In Guava ( documented ), manual meal logging uses tags such as "gluten", "dairy",
+
+--- PDF page 6 ---
+"fried", or "high sugar" alongside optional meal photos 11 , while reactions live in Symptoms with optional 0–10
+severity, Body Map, tags such as "itchy" or "painful", and "Additional Details" notes 4 ; conversational entry in Ask
+Guava can combine both facts in one sentence, subject to plan limits 4 . Daylio ( documented ) has no dedicated food or
+symptom modules in the available docs, so users pick a mood, select or create activities, and describe both meal and
+reaction in the free-text Note, photo, or voice memo 1 . Nomie 6 OSS ( documented ) keeps both elements inside a single
+plain-text log combining prose and tags such as #pizza or +meal 3 . Inference: Bearable and manual Guava require
+splitting one lived episode across two home-screen modules and potentially two setup flows. Daylio and Nomie keep the
+narrative intact in one place, trading away structured separation unless the user invents and remembers consistent tags.
+Creating a Practice Creating a reusable item to track going forward varies sharply in setup depth. Bearable ( documented
+) routes users across four distinct creation paths depending on the mental model: a custom Symptom (Add/Edit → Group →
+type name → Confirm), a custom Symptom Group (… → Add/edit → Add Symptom Group), a custom Factor (+ → "Add Factor" →
+Confirm → binary or variable scale), or a custom Health Measurement (customise homepage → enable Health Measurements → …
+→ Add/edit → Create custom measurement with scale, Count, or Duration) 2 . Guava ( documented ) creates non-built-in
+types via Home → add entry → more types → add your own type, prompting for a name, optional tags, and numerical or
+non-numerical tracking 11 , while symptom groups are built via gear icon → "New Group" 4 . Daylio ( documented ) manages
+custom activities in one flat list, editable later via More > Edit Activities 21 . Nomie ( documented in the Nomie 5
+fork repository) represents trackers as track board buttons spanning tick (single tap), value (numeric), range, timer,
+and meta (multi-tracker sequence) 16 . Inference: Every structured tracker asks users to commit to a data type (binary,
+variable, count, duration, or group) before they have logged the practice even once. When someone is merely testing a
+new habit or noticing a recurring sensation, choosing the wrong schema early creates cleanup overhead—echoed by a
+Bearable roadmap request (11 votes) for “spring cleaning” unused factors and merging or moving them between categories 9
+. Beyond These Two Examples Unfamiliar experiences extend well beyond meals and new habits. For vague or shifting states
+(such as an “off afternoon” or lingering overwhelm), structured severity scales push users to name and rate something
+poorly defined 2 ; Daylio’s two-tap model and Bearable’s Extra Notes soften that pressure, though inference suggests
+users still stall when preset labels miss the mark. For prolonged life periods (such as adjusting after a move or
+disruption), Bearable explicitly separates Statuses (multi-day toggles) and Significant Events (single-date markers)
+because daily symptom or factor toggles represent extended phases poorly 2 . For rare or one-off episodes , permanent
+home-screen items create clutter; Bearable’s Log other button for inactive symptoms 2 and free-text notes in Daylio and
+Nomie 1 absorb rare moments without inflating the daily list. For social and situational memories , Nomie promotes
+people (@person)
+
+--- PDF page 7 ---
+and contexts (+context) to first-class inline tokens alongside #trackers 3 , avoiding the need to misclassify “who I was
+with” as an activity or bury it inside unsearchable prose. Limitations and Evidence Gaps Evidence across this comparison
+leans heavily on vendor help centers, marketing pages, and open-source READMEs. No independent usability study or
+benchmark comparing first-time logging errors, tap counts, or task completion across these five trackers was found in
+the available record. Additionally, open-source Android documentation is incomplete: Track & Graph’s accessible README
+and mirror confirm local-first storage and optional biometric protection 5 but lack documentation on categorization,
+search, or past-entry editing 5 ; Nomie 6 OSS documents its parsing syntax thoroughly 3 but lacks search/edit guides and
+is noted on Reddit as receiving few updates 23 . Privacy models also diverge: Daylio, Nomie, and Track & Graph emphasize
+local-only or self-hosted storage 1 , Bearable encrypts backups on its servers 24 , and Guava’s conversational routing
+relies on a cloud Assistant with conflicting vendor statements on free-tier voice access 10 . Finally, none of the
+documented trackers clearly details a low-effort way to retroactively promote a casual plain-text phrase into a reusable
+tracked practice without manual re-entry. Implications for Optional Recording in Guna Peer-reviewed HCI research on
+everyday tracking provides a useful design anchor. Following the Lived Informatics Model (Epstein et al., UbiComp 2015)
+25 , Epstein et al. (CHI 2016) document that rigid manual entry drives tracking burden, burnout, guilt, and lapsing;
+people stop not only because of collection effort, but also due to emotional discomfort with what logs reveal, privacy
+concerns, life disruptions, or simply learning enough (“happy abandonment”) 26 . Combining those documented findings
+with the tracker comparison points to five design inferences for Guna: 1. Capture in plain language first, classify
+later (or never). Combine Daylio’s optional-note lightness 1 and Nomie’s prose-first log 3 without token syntax (#, @,
++) or mandatory upfront buckets. On hard days, a single unstructured line should count as a complete entry. 2. Treat
+deferred follow-up as a first-class action. Adopt the deferred-detail pattern observed in lighter diaries 18 : let users
+drop a minimal anchor and append context, tags, or links to an earlier day once energy returns, rather than tucking
+notes behind rating icons or photo galleries 2 . 3. Provide one universal search across prose, items, and dates. Avoid
+splitting search into setup-only menus 2 . A single lightweight search bar helps a first-time user see whether they
+already mentioned something similar before creating duplicates. 4. Let practices emerge gradually from repetition. Avoid
+forcing binary, variable, count, or duration choices before the first log 2 . Keep optional recording flexible so a
+casual note can stay a one-off, or be promoted into a reusable label only after it recurs naturally. 5. Normalize gaps,
+partial entries, and stopping. Following Epstein et al.’s guidance to support intermittent tracking, “happy
+abandonment,” and guilt-free re-engagement 26 ,
+
+--- PDF page 8 ---
+omit nagging reminders, missing-entry penalties, and mandatory daily checklists. Returning after a silent week should
+feel indistinguishable from writing on day one. Works cited 1. Daylio - Journal, Diary and Mood Tracker,
+https://daylio.net/ 2. Support - Bearable app, https://bearable.app/support-archive/ 3. open-nomie/nomie6-oss:
+Opensource version of Nomie 6 - GitHub, https://github.com/open-nomie/nomie6-oss 4. The Ultimate Guide to Using Guava,
+https://guavahealth.com/article/guava-ultimate-guide 5. GitHub - SamAmco/track-and-graph: An android app for tracking,
+https://github.com/SamAmco/track-and-graph 6. Track & Graph download | SourceForge.net,
+https://sourceforge.net/projects/track-graph.mirror/ 7. Curating Data: How To Organize Health Data With Bearable,
+https://unwantedlife.me/curating-data-a-basic-how-to-organize-health-data-wit h-bearable 8. Chronic Pain App & Pain
+Journal - For Better Pain Management, https://bearable.app/chronic-pain-app-journal/ 9. Suggestions | Bearable Roadmap
+on changemap, https://changemap.co/bearable-/bearable-roadmap/900-suggestions/ 10. FAQ - Guava Health,
+https://guavahealth.com/faq 11. Manage Long COVID with Guava,
+https://guavahealth.com/article/manage-long-covid-with-guava 12. Symptom Tracker App: Log, Track, and Find Triggers -
+Guava Health, https://guavahealth.com/symptom-tracker 13. How To Use Guava To Discover More About Your Symptoms,
+https://guavahealth.com/article/how-to-use-guava-to-discover-more-about-you r-symptoms 14. Add and manage photos –
+Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/adding-and-managing-photos/ 15. Daylio: Daily
+Life Tracker ಆ್ಯಪ​ - App Store, https://apps.apple.com/in/app/daylio/id6760725710?l=kn 16. leokhoa/nomie: Nomie - Mood +
+Life Tracker - GitHub, https://github.com/leokhoa/nomie 17. A Complete Guide To Using The Bearable App in 2025 -
+YouTube, https://www.youtube.com/watch?v=C6LpL-xPYI8 18. Migraine Buddy vs Bearable: Migraine Diary or Whole-Body
+Tracker?, https://elevenapril.com/blog/migraine-buddy-vs-bearable 19. Roadmap - This is only the beginning of Bearable!
+What's next?, https://www.reddit.com/r/BearableApp/comments/ilqy32/roadmap_this_is_only_th e_beginning_of_bearable/ 20.
+Manage MCAS with Guava, https://guavahealth.com/article/manage-mcas-mast-cell-activation-syndrome-wi
+
+--- PDF page 9 ---
+th-guava 21. Set up and track goals in Daylio – Knowledge Base,
+https://daylio.net/faq/docs/daylio-faq/tutorials/setting-up-goals/ 22. Configure and Enter data into Bearable,
+https://bearable.app/support/howto/configure-and-enter-data-into-bearable/ 23. what are some services that hardly get
+mentioned, if ever? - Reddit, https://www.reddit.com/r/selfhosted/comments/1b99ysf/what_are_some_services
+_that_hardly_get_mentioned/ 24. Bearable Symptom Tracker App | Track Pain, Mood & Medication, https://bearable.app/ 25.
+A Lived Informatics Model of Personal Informatics - PubMed, https://pubmed.ncbi.nlm.nih.gov/40959606/ 26.
+https://depstein.net/assets/pubs/depstein_chi16c.pdf

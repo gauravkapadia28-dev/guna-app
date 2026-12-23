@@ -1,0 +1,375 @@
+M01 Mood Diaries, Instruments, and Vocabulary.pdf
+
+--- PDF page 1 ---
+Comparing Mood Diaries, Momentary Self-Report Instruments, and Everyday Emotional Vocabulary for Guna For a private,
+offline Android diary built for days when even a few taps feel difficult, none of the three traditions— mood diaries ,
+momentary self-report instruments , or everyday emotional vocabulary —meets every requirement alone. Mood diaries
+(open-source Android apps, commercial trackers, and analog notebooks) lead on offline privacy, low-tap entry, and
+optional notes, yet most still center on a single mood scale 1 . Momentary self-report instruments (experience-sampling
+short scales, grids, and pictorial tools) separate dimensions such as valence, energy, calmness, control, or
+co-occurring positivity and negativity, while demanding more visual space or multi-item input 5 . Everyday emotional
+vocabulary (curated lexicons, emotion wheels, cross-linguistic taxonomies, and broader feeling maps) captures
+qualitative nuance, quiet pleasant states, and bodily or cognitive sensations, yet dense fixed word lists raise scanning
+effort and selection bias 10 . A single signed scale (such as bad to good or −5 to +5) structurally erases orthogonal
+states like feeling exhausted yet anxious, cancels co-occurring opposite feelings toward the middle, blurs neutral with
+ambivalent , unsure , or too drained to choose , conflates low-arousal intensity with mildness, hides non-emotion bodily
+states, and flattens intra-day shifts 5 . Throughout this concise brief, documented practice and empirical evidence are
+kept distinct from inferred design implications for Guna. Diagnosis, clinical or numeric scoring, gamification, medical
+advice, sensor acquisition, and data-analysis methods are excluded; where cited apps or papers include those features,
+they are noted only to bound the comparison, not recommended. 1. Overview Across the Three Traditions Dimension Mood
+Diaries (OSS Android, Commercial & Analog) Momentary Self-Report Instruments (ESM & Pictorial) Everyday Emotional
+Vocabulary (Lexicons & Taxonomies) Core aim Personal record-keeping, quick daily logs, optional notes, and memory
+capture 1 In-the-moment self-report designed to reduce retrospective recall bias 5 Fine-grained naming and distinction
+of subjective states across contexts 10
+
+--- PDF page 2 ---
+Typical input One mood icon/number, optional tags, short note, or photo/audio 3 Sliders, 2D grid tap, photo/cartoon
+pick, radial wheel, or Yes/No pairs 5 Single or layered preset words, or open free-text words 8 Independent axes Usually
+1 scale; a few OSS apps add separate energy, anxiety, focus, or sleep inputs 1 Commonly 2–3 axes (valence × arousal,
+valence × control, positivity × negativity, or V/E/C) 5 Implicitly mapped (e.g., energy × pleasantness quadrants) or
+grouped semantically 11 Mixed feelings Rarely structural; handled only via extra tags, notes, or custom rows 3 Native in
+Evaluative Space Grid and Yes/No unipolar pairs; blocked in 1-pick grids 6 Strong with multi-word layering or free text;
+blocked if forced to pick one word 8 Low-energy burden Lowest with 1-tap widgets or notification buttons; heavier when
+setup/notes feel expected 3 Low for 1-tap grids/images; higher for multi-slider or dense radial tools 5 High when
+scanning 40–144 words on a phone (Inference) Privacy posture Ranges from no-network GPL-3.0 Android builds to commercial
+cloud platforms 2 Measurement formats only; privacy depends on the host app or study protocol 5 App-dependent (e.g., How
+We Feel Play Store disclosure lists possible location sharing) 11 2. Representative Examples, Limitations, and Direct
+Sources Beyond mainstream commercial mood apps, the table compares privacy-focused open-source diaries, analog systems
+(including multi-row paper logs), lesser-known pictorial tools, unipolar ambivalence measures, and cross-linguistic
+taxonomies. Source types are noted inline so primary evidence is distinguished from blogs, forums, and encyclopedic
+summaries. Example & Capture Mixed, Key Direct Source
+
+--- PDF page 3 ---
+Tradition Format & Dimensions Pleasant & Intra-Day Support Documented Limitation & Type Vibecheck (OSS Android diary)
+Tracks mood, energy, focus, and sleep; offline-first, no account/telem etry; daily JSON auto-backup (last 7 files kept)
+1 Covers mood and energy as distinct fields; mixed-valence support not documented in README 1 Small repo (18 stars);
+bundles symptom-trac king framing and excluded trend/groundin g extras 1 Vibecheck GitHub (Primary repo, GPL-3.0) 1 Mood
+Cairns (OSS Android diary) Offline F-Droid app, zero network permission; built-in happiness, anxiety, stress, boredom,
+and pain scales plus custom scales 2 Reports anxiety, stress, happiness, boredom, and pain separately 2 Documented here
+only via a competing developer's blog ( SoulSync author); minimal journaling 2 RaedusLabs review (Secondary developer
+blog) 2 Daily You (OSS Android diary) 1–5 mood module, Markdown notes, tags, media; home-screen widget & notification
+mood buttons; offline + encrypted backups/optio nal sync 3 Lowest-tap Android entry pattern; the 1–5 mood module alone
+cannot split energy, anxiety, or mixed states 3 Structured affect storage remains a single 1–5 module unless users
+improvise with tags/notes 3 Daily You GitHub (Primary repo, GPL-3.0) 3 Daylight (OSS Offline, no Custom scales Developer
+r/foss Daylight
+
+--- PDF page 4 ---
+Android diary) internet permission, Android cloud backup off, app lock; quick tap plus optional notes, photos, and
+custom scales 22 allow optional extra dimensions alongside fast daily capture 22 forum post discloses code largely
+AI-generated; bundles excluded health/report features 22 post (Developer self-report) 22 SoulSync (OSS Android diary)
+10-point mood scale (high/low precision), backdated date/time picker, custom emotion/activit y tags, local SQLite,
+optional encrypted backup 37 Timestamped backdating and daily low/high display support multiple entries per day 37
+Primary 10-point scale blurs energy/anxiety unless tagged separately; includes excluded stats/insights 37 SoulSync
+GitHub (Primary repo, GPL-3.0) 37 Moodiary, Pixy, moodlog & Daylio (Diaries) Moodiary : offline Flutter/Rust diary,
+biometric lock (also optional BYO-key AI & WebDAV/S3 sync) 38 . Pixy : MIT offline year-in-pixels 4 0 . moodlog
+(Linux/iOS): mood, energy, anxiety, notes 26 . Daylio : custom moods, notes, moodlog separates energy and anxiety;
+year-in-pixels flattens each day to one color 26 Moodiary exposes thin structured-aff ect details; moodlog snippet lists
+Linux/iOS only; Daylio FAQ omits multi-entry/ski p mechanics 26 Moodiary · Fossdroid · mood-journal · mood-tracker- app
+· Daylio FAQ (Repos/lists/ve ndor FAQ) 26
+
+--- PDF page 5 ---
+font/contrast settings 41 Bullet Journal, Year in Pixels & Paper Diary Cards (Analog) Rapid Logging with symbols/colors
+4 ; Year in Pixels daily color cell 42 ; paper diary cards with separate positive/negati ve emotion rows 30 User-owned
+taxonomy; dual-row cards separate positive and negative feelings; 1-pixel/day erases intra-day shifts 4 Slower
+handwriting 43 ; tedious drawing/colori ng and peeking-privac y worries 44 ; decorative setups invite overwhelm 24 Silva
+et al. · Niimbot · Lazy Genius · Lemon8 · Rediscover Analog (Paper / vendor & personal blogs / social post) 4 MDMQ
+6-Item Short Scale (ESM bipolar) "At this moment I feel:" across six 7-step bipolar sliders (0–6, anchored very ) for
+Valence (V), Energetic Arousal (E), and Calmness (C) 5 Distinguishes V, E, and C within-person across moments (4×/day, 7
+days, n = 187); bipolar pairs block opposite co-occurrence 5 Sliders started at 0 requiring movement to proceed; 20-item
+adolescent unipolar variant adds length and mixes positive/negati ve items inside calmness 5 Wilhelm & Schoebi 2007 ·
+Ovid · KIT MS (Peer-reviewe d) 5 Affect Grid (Single-item visual) Single selection on a 2D labeled grid: pleasure–displ
+easure × arousal–sleepi ness 6 Quick intra-day capture; separates energized vs. calm pleasant states; no mixed opposite
+valence 6 Merges high-arousal unpleasant states (e.g., irritated vs. nervous ) into one quadrant 9 ; abstract axes; no
+completion-ti me benchmark found UBC course notes · Semantic Scholar (Academic summaries of Russell et al. 1989) 6
+
+--- PDF page 6 ---
+Self-Assessm ent Manikin (SAM) (Pictorial) Three 9-point pictorial rows (on/between 5 figures): Pleasure, Arousal,
+Dominance 27 Adds Dominance (control); non-verbal; bipolar rows prevent co-occurring opposites 27 Pictorial tools are
+sometimes misunderstood in food-emotion tasks 47 ; SAM arousal matched prior norms weakly at extremes (r  = 0.02 at very
+high arousal vs. 0.90 pleasure) 49 AffectButton PDF · UNIGE chapter (Peer-reviewe d) 27 Affective Slider (Digital
+pictorial) Two continuous digital sliders with humanlike-fac e anchors for Pleasure and Arousal 50 Mobile-native SAM
+alternative (vs. SAM: r  = 0.852 pleasure, 0.860 arousal, n = 309) 49 Omits dominance, separate anxiety, and discrete
+labels; validated on image stimuli rather than daily mood; no completion-ti me benchmark found 49 Betella & Verschure
+2016 (PLOS ONE) (Peer-reviewe d) 51 Pick-A-Mood (Pictorial character) Cartoon set (3 characters, 9 expressions each):
+Neutral + Calm, Relaxed, Cheerful, Excited, Sad, Bored, Tense, Irritated 9 Built for longer-lasting moods ; splits
+calm-pleasant vs. energized-plea sant 9 Single pick blocks mixed moods and intensity gradations; omits nervous
+(low-power anxious state) after discussing dominance 9 Desmet et al. 2016 PDF (Peer-reviewe d design journal) 9 PAM,
+EmojiGrid & PAM : 1 of 16 photos (4×4 Single-tap visual PAM : unanchored PAM (arXiv) · PMC9888759 ·
+
+--- PDF page 7 ---
+HDRPS+ (Image/emoji grids) grid, 100-image pool) 34 . EmojiGrid : emoji V×A grid 52 . HDRPS+ : 20 thematic image sets
+(7-day diary n = 442; 80.3% ≥5 days; 78% rated accurate/very accurate) 53 selection; low-text format designed in HDRPS+
+for lower-literacy groups 34 labels, aesthetic-pref erence confounding, small pool causing repeats 50 . EmojiGrid :
+tested on media clips 52 . HDRPS+ : needs finer granularity & cross-cultural tests 53 EmojiGrid · HDRPS+ (Preprint /
+peer-reviewed ) 34 Evaluative Space Grid (ESG) & Yes/No Unipolar (Mixed-valence ) ESG : single 2D grid of separate
+Positivity & Negativity axes 7 . Dichotomous-t hen-unipolar : "Feel X? Yes/No; how much?" (1–5) 31 . Also Schimmack's
+modified unipolar & BEAMS 7 Explicitly captures ambivalence (grid interior or dual Yes) and true neutral separately from
+pure states 7 ESG omits energy/arousal and is slightly less strictly unipolar than Yes/No pairs; Yes/No pairs are slower
+(200 stimuli took >10 min longer) and showed inconsistent order effects 7 ESG (RG) · Larsen et al. 2001 (Peer-reviewe d)
+7 Geneva Emotion Wheel (GEW) (Hybrid wheel) Circular discrete families (v1.0: 16; v2.0: 20 pairs/40 words; updated to
+v3.0) on Valence × Decouples intensity from category; includes None and Other ; 10 languages (3 full versions, 7
+validated term High visual/tap density on small phones (Inference) ; prioritizes Control/Power over physical
+energy/fatigue 2 UNIGE GEW · Rating study · GRID meets Wheel (Official academic) 8
+
+--- PDF page 8 ---
+Control/Power; 5 intensity circles + None + Other 8 lists) 8 8 How We Feel / Mood Meter (Vocabulary app) 144 defined
+English words (+ 36 strategies) in 4 energy × pleasantness quadrants; user accounts highlight layering multiple words 11
+Differentiates quiet vs. energized pleasant states and supports multi-word layering 11 Blog claims entries are
+encrypted/ano nymized 11 , yet Play Store disclosure lists possible 3rd-party location sharing & 5 collected data types
+36 ; forced haptics criticized 36 How We Feel · Google Play · themoodmeter blog · Character Lab · Medium 11 Broad
+Lexicons & Feeling Maps (Vocab science) Cowen & Keltner (2017) : 27 categories w/ gradients 21 . Jackson et al. (2019) :
+cross-languag e colexification 10 . Nummenmaa (2018) : 5 feeling clusters 13 . UNIGE : 100+ terms in 5 languages / 36
+GALC states 29 . HUMAINE EARL : 49 terms 17 . Willcox (1982) Feeling Distinguishes awe/relief/carin g/powerlessne ss,
+untranslatable cultural terms, and cognitive, somatic, and homeostatic states 10 Debate: 27 discriminating categories
+vs. 3 variance-explai ning dimensions 12 ; fixed lists bias/miss states (~7% outside art-study set) 12 ; free words vary
+widely 12 Cowen & Keltner · PMC12894546 · 2026 art study · Jackson & Lindquist · Nummenmaa 2018 10
+
+--- PDF page 9 ---
+Wheel 59 Three smaller visual formats ( AffectButton [3 dimensions], Russkman IM [2 dimensions], and EmoCards [2
+dimensions]) also appear in affective-tool reviews 50 . As an older commercial baseline (data vintage: January 2017,
+English-only apps with ≥25 ratings), Caldeira et al. (2017/2018) found that 19 audited Android mood apps relied on notes
+(18/19), preset words (16/19), reminders (12/19), scales (11/19), emoji (10/19), custom words (10/19), pictures (7/19),
+color (3/19), and audio (2/19) 23 . 3. Core Affective Design Questions Mood, energy, and anxiety: independent versus
+combined reporting. Documented practice divides between separate fields and unified 2D/3D spaces. Vibecheck , Mood
+Cairns , and moodlog log fields separately (mood alongside energy, anxiety, stress, or focus) 1 , and Wilhelm and
+Schoebi's MDMQ short scale separates valence , energetic arousal ( tired–awake , full of energy–without energy ), and
+calmness ( agitated–calm , relaxed–tense ) 5 . Crucially, valence and calmness were empirically distinguishable within
+persons across moments even though they merged when averaged between persons 45 . A 2025 web-app study also showed a
+single emoji mood scale tracked valence most closely (r = 0.67), energetic arousal moderately (r = 0.56), and calmness
+least (r = 0.46) 61 . By contrast, 2D valence–arousal grids ( Affect Grid , Affective Slider , EmojiGrid , HDRPS+ , Mood
+Meter ) place anxiety and anger together as high-arousal unpleasant states, fusing low energy with calm and equating
+agitation with high energy 6 . Control/power axes ( SAM , GEW , Pick-A-Mood 's discussion of irritated vs. nervous )
+further separate forceful anger from powerless anxiety 9 . Inference for Guna: Keeping mood , energy , and
+calmness/anxiety as independent, individually skippable channels preserves exhausted-yet-anxious states that 2D grids
+collapse. Mixed feelings and opposing states. Three theoretical frameworks disagree on polar opposites 14 . The
+circumplex model ( Russell & Carroll, 1999 ) holds that polar opposites ( happy–sad , calm–tense ) are mutually
+exclusive while non-opposite activated states ( excited and stressed ) can co-occur 14 . The Positive/Negative
+Activation model (Watson & Tellegen, 1985; 1999) similarly treats high-activation PA and NA as largely independent while
+keeping happiness and sadness bipolar opposites 14 . The Evaluative Space Model (Cacioppo & Berntson, 1994) argues
+positive and negative substrates are separable, allowing coactivation even of polar opposites during bittersweet moments
+14 . Using dichotomous-then-unipolar items ( Yes/No, then 1–5 ), researchers documented co-occurring happiness and
+sadness during graduations, dorm move-outs, tragicomic films, and disappointing wins or relieving losses—without
+corresponding rises in non-target pairs ( calm–tense , excited–depressed ), countering simple acquiescence 7 . Still,
+alternative interpretations remain debated, including self-report interpretation issues and order effects (64% vs. 36%
+co-endorsement when happy preceded sad in one study, though inconsistent across studies) 14 . Inference for Guna:
+Optional multi-select words—or separate pleasant and unpleasant pickers modeled conceptually on ESG and dual-row paper
+cards 7 —let users record bittersweet or conflicted moments without resolving theoretical debates over simultaneity.
+
+--- PDF page 10 ---
+Pleasant states beyond generic "good." Vocabularies consistently split pleasant states by activation, calm, social
+meaning, and thought tone. Pick-A-Mood separates calm/relaxed from cheerful/excited 9 ; the Mood Meter divides
+calm/relaxed/content from excited/inspired/joyful 11 ; the encyclopedic HUMAINE EARL list (Wikipedia) separates positive
+and lively , quiet positive ( calmness, contentment, relaxation, relief, serenity ), caring ( affection, empathy, love
+), and positive thoughts ( pride, hope, satisfaction, trust ) 17 ; and Cowen and Keltner (2017) map gradients from
+calmness to aesthetic appreciation and awe alongside amusement and admiration 21 . In a 22-person mood-app interview
+study, Schueller et al. (2021) also found some users preferred documenting positive moods over negative ones 65 .
+Inference for Guna: Keeping quiet pleasant states ( relief, calm, rested ) distinct from high-energy joy avoids treating
+peaceful low-energy days as "flat" or "low." Changes within a day versus single-day summaries. Desmet et al. (2016)
+separate short-lived emotions (seconds, minutes, or a few hours) from longer-lasting moods 9 . Research on the peak-end
+rule and memory-experience gap shows retrospective summaries decay from episodic feeling toward semantic belief,
+overweighting the most intense ( peak ) and/or most recent ( end ) moments—though worst experiences alone drove
+immediate recall in a daily eating-happiness study (d = 0.53, fading at 4 weeks) 15 . A 28-day momentary-versus-calendar
+study found poor sensitivity (0.05–0.17) and near-zero agreement for recalling significant mood shifts retrospectively
+68 , and daily-diary research documents overestimated retrospective links between behaviors and affect 69 . Separately,
+practitioner-blog summaries of ESM platforms note earliest morning prompts are most likely to be missed 70 . Year in
+Pixels locks an entire day to one color 42 , whereas SoulSync allows backdated timestamped entries 37 . Inference for
+Guna: Optional timestamped entries—zero, one, or multiple moments per day—preserve intra-day shifts without imposing
+repeated daily check-ins. 4. What a Single Signed Scale Cannot Convey A single signed scale works only as a coarse
+global snapshot. Documented research exposes eight categories of information it cannot carry: Missing Information
+Structural Failure of a Single Signed Scale Documented Basis Documented Alternative Orthogonal dimensions (energy,
+anxiety/calmness, control) Collapses distinct axes; tired + calm and exhausted + anxious blur together MDMQ
+within-person V/E/C; emoji scale tracked calmness weakest; PAD/GEW control 5 Separate fields ( Vibecheck , Mood Cairns ,
+MDMQ ) or 2D/3D grids 1 Mixed opposite Positivity and Evaluative Space ESG , Yes/No
+
+--- PDF page 11 ---
+feelings negativity mathematically cancel toward the middle Model; bittersweet events & wins/losses 7 unipolar pairs,
+dual-row cards, or word layering 7 Midpoint ambiguity Conflates neutral , indifferent , ambivalent , undecided , "it
+depends" , unclear wording , and satisficing Attitudinal Likert survey literature ( Chyung et al. 2017 ; Nadler et al.
+2015 ) 16 Explicit "None" , "I don't know / no opinion" , or separate skip 8 Arousal vs. intensity Low-arousal intense
+feelings (e.g., grief) can look "mild" or "low" Emotion classification note distinguishing arousal from intensity
+(Wikipedia) 17 Decoupled intensity marker (e.g., GEW radial circle size) 8 Pleasant-state variety Flattens relief ,
+serenity , affection , awe , and excited joy onto one pole Pick-A-Mood , Mood Meter , HUMAINE EARL , Cowen & Keltner 9
+Calm vs. lively pleasant terms or curated multi-label sets 9 Non-emotion bodily & cognitive states Omits fatigue , brain
+fog , discomfort, and homeostatic states common on hard days Nummenmaa et al. 2018 5-cluster map; fatigue HCI 13 Custom
+tags or optional somatic/cognitive/h omeostatic terms 2 Discrete & cultural concepts Erases anger vs. fear , shame vs.
+guilt , and untranslatable terms; fixed sets miss states Jackson & Lindquist ; 7% outside predefined art-study set 10
+Custom words, multilingual lists, and "Other" free text 8 Intra-day trajectory & intentional Discards within-day shifts
+and blurs "no emotion felt" with Peak-end recall gap; emotion duration; GEW Optional timestamped entries, "None" , and
+
+--- PDF page 12 ---
+absence "too drained to log" "None" 8 guilt-free omission 8 (Inference: On low-capacity days, a single scale may
+actually raise decision friction when a user tries to map an ambiguous state like "calmly depleted" or "anxious yet
+relieved" onto one line.) 5. Evidence Limitations and Source Caveats No independent, side-by-side completion-time
+benchmark comparing Affect Grid , SAM , Affective Slider , PAM , and Pick-A-Mood appeared in the reviewed literature, so
+speed comparisons remain qualitative. Key studies also draw on narrow samples: Eisele et al. (2022) (Epub 2020) tested
+Dutch-speaking university students aged 18–30 under a 90-second item timeout—not fatigued, voluntary diarists 33 ;
+HDRPS+ anchored images with 58 Sichuan University students 53 ; EmojiGrid used UK young adults viewing media clips 52 ;
+midpoint-ambiguity findings come from attitudinal Likert surveys rather than mood diaries 16 ; and Caldeira et al.'s
+(2017/2018) app audit reflects January 2017 store listings 23 . Several frequently circulated figures rest on unverified
+secondary or vendor blogs: a commercial mood-tracker blog ( Foxtale ) cites 3.3% median 30-day retention across 93
+mental-health apps, a 2026 review linking reminders to lower adherence, rumination risks, and FTC data-sharing actions
+against BetterHelp and Cerebral without primary records inspected here 35 . Likewise, Mood Cairns details come from a
+rival developer's blog 2 , Daylight from a Reddit post 22 , and Bullet Journal / Year in Pixels practices largely from
+vendor blogs, personal blogs, and social media 24 . Findings on protocol burden are also mixed. Eisele et al. (2022)
+reported longer questionnaires—not higher beep frequency (3, 6, or 9/day)—increased momentary burden (post-study mean
+2.17 vs. 1.71 on a 7-point scale, with no rise over 14 days) 33 ; however, a peer-reviewed volume chapter notes null
+length effects on burden and compliance 75 , and a vendor blog summary ( LifeData ) cites a 2019 meta-analysis finding
+fewer daily assessments improved compliance among people with severe mental disorders alongside a 2022 meta-analysis of
+477 studies (mean duration 11.2 days; 68% lasting 2–10 days) where denser protocols ran shorter 76 . Finally, selective
+non-logging biases any diary when users avoid negative moods 66 , miss mornings 70 , or experience cognitive fog 72 ;
+sensory overload can also stem from minor UI choices like unconfigurable vibration 36 . 6. Implications for Optional
+Recording in Guna Documented practice and empirical constraints. Across the reviewed literature, burden tracks item load
+and overwhelm more reliably than prompt availability: Eisele et al. (2022) advises against long questionnaires 33 ,
+ESM-Q expert consensus (2025) prioritizes distinct, consistently worded items 18 , and practitioner advice echoes "build
+for your worst day first" 32 . Lived-informatics and fatigue-HCI work treat lapsing and resumption as ordinary, calling
+for flexible, pared-back tracking aligned with fluctuating capacity rather than exhaustive data capture 72 . Survey
+methodology favors separating explicit neutral from "don't know / not applicable" 16 , mirroring GEW 's None and Other
+options 8 . In youth app reviews (n = 1,803 reviews across 53 apps), Widnall et al. (2020) ranked accessibility
+(34.05%), flexibility (20.52%),
+
+--- PDF page 13 ---
+and accurate representation of fluctuating moods (17.86%) highest 80 . Offline, no-internet-permission Android builds (
+Mood Cairns , Daylight ) offer verifiable containment beyond privacy policies 2 , while widget and notification controls
+( Daily You ) minimize app-launch friction 3 . Finally, multilingual and bodily-feeling studies show fixed English
+emotion lists miss culturally specific, somatic, and cognitive states 8 , and blog syntheses warn that poorly timed or
+excessive reminders can reduce adherence 35 . Inferred optional-recording design for Guna (Inference) . Translating
+those documented constraints into Guna's low-capacity, non-diagnostic, non-gamified, sensor-free, analysis-free scope
+suggests a strictly optional, progressively revealed architecture where hard days stay at 0–1 taps: Optional Layer
+Inferred Interaction (0 to Few Taps) Problem Addressed Low-Capacity Behavior Layer 0: Pause or bare check-in Explicit
+"None / quiet" , "Hard to name" , "Skip" , or timestamped blank mark Separates "nothing felt" and "too drained" from a
+false neutral midpoint; respects lapsing 0–1 tap via optional silent home-screen widget; no streak counters, badges, or
+nagging reminders Layer 1: Independent channels Three uncoupled, individually skippable controls— Mood / Pleasantness ,
+Energy , and Calmness / Anxiety —using plain word or calm visual anchors (no signed numbers) Preserves exhausted +
+anxious , calm + tired , and quiet relief without fusing axes Answer 1 channel alone (e.g., Energy ) and leave the other
+2 untouched Layer 2: Mixed & nuanced states Collapsed-by-defa ult multi-select shortlist (or separate pleasant /
+unpleasant pickers) spanning quiet positive ( calm, relieved ), lively Captures bittersweet co-occurrence,
+pleasant-state variety, and non-emotion states without a 144-word One reveal tap when wanted; editable
+custom/multilingual words and "Other"
+
+--- PDF page 14 ---
+positive ( cheerful, inspired ), tense ( anxious, overwhelmed ), depleted ( sad, drained ), and somatic/cognitive (
+foggy, heavy, unrefreshed ) grid Layer 3: Context & intra-day moment Optional brief note, manually recorded local voice
+memo (no transcription), or timestamped backdated entry clearly marked "right now" vs. "earlier today" Preserves
+intra-day changes and acute vs. lasting states while softening peak-end recall drift Zero, one, or several
+entries/day—never required Structural defaults Zero Android INTERNET permission, no accounts/cloud telemetry, optional
+local encrypted backup & app lock, portable JSON/Markdown export, scalable fonts/high contrast, haptics and animations
+off by default or one-toggle controllable Contains privacy risk beyond promises and avoids sensory overload during
+fatigue Static, predictable layout; notifications strictly opt-in Kept cleanly separated from documented evidence, these
+inferred layers accommodate days when only silence or one tap is possible—while letting higher-capacity days record
+independent mood, energy, and anxiety, simultaneous mixed feelings, quiet or lively pleasant
+
+--- PDF page 15 ---
+states, bodily sensations, personal vocabulary, and shifts within a day. Works cited 1. Vibecheck-Private-Mood-Tracker -
+aradar46 - GitHub, https://github.com/aradar46/Vibecheck-Private-Mood-Tracker 2. The Best Open-Source Mood Trackers for
+Android (2026), https://raeduslabs.com/blog/best-open-source-mood-trackers-2026 3. GitHub - Demizo/Daily_You: Private
+diary & mood journal, https://github.com/demizo/daily_you 4. Bullet Journal for mental health self-care: the role of
+Information, https://www.researchgate.net/publication/399130964_Bullet_Journal_for_mental_
+health_self-care_the_role_of_Information_Design 5. (PDF) Assessing Mood in Daily Life - ResearchGate,
+https://www.researchgate.net/publication/225274249_Assessing_Mood_in_Daily_L ife 6. touch that communicates emotion
+“haptic affect”, https://www.cs.ubc.ca/~cs543/2015W2/classNotes/543-cw04a-communicating-A ffect.pdf 7. (PDF) The
+Evaluative Space Grid: A Single-Item Measure of,
+https://www.researchgate.net/publication/228300349_The_Evaluative_Space_Gri
+d_A_Single-Item_Measure_of_Positivity_and_Negativity 8. The Geneva Emotion Wheel - Swiss Center For Affective Sciences,
+https://www.unige.ch/cisa/gew 9. Mood measurement with Pick-A-Mood - Pure,
+https://pure.tue.nl/ws/files/42094497/DesmetFinalVersion.pdf 10. 1 Origins and Consequences of Cultural Variation in
+Emotion, https://cowbell-sparrow-l45l.squarespace.com/s/Jackson-Lindquist_Emotion-and -Language.pdf 11. How We Feel App
+Guide - The Mood Meter, https://www.themoodmeter.com/the-how-we-feel-app-harnessing-emotional-a
+wareness-for-a-healthier-mind/ 12. Investigating the Structure of Emotion: Tools, Pitfalls and ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12894546/ 13. Maps of subjective feelings - PNAS,
+https://www.pnas.org/doi/10.1073/pnas.1807390115 14. (PDF) Further Evidence for Mixed Emotions - ResearchGate,
+https://www.researchgate.net/publication/49740697_Further_Evidence_for_Mixed _Emotions 15. A Review of the Peak-end Rule
+in Mental Health Contexts, https://www.researchgate.net/publication/382071483_A_Review_of_the_Peak-en
+d_Rule_in_Mental_Health_Contexts 16. Evidence-Based Survey Design: The Use of a Midpoint on the Likert,
+https://core.ac.uk/download/pdf/147014152.pdf 17. Emotion classification - Wikipedia,
+
+--- PDF page 16 ---
+https://en.wikipedia.org/wiki/Emotion_classification 18. ESM-Q: A consensus-based quality assessment tool for
+experience, https://jessiesun.me/publication/eisele-2025/eisele-2025.pdf 19. Design of Ecological Momentary Assessment
+Technologies, https://academic.oup.com/iwc/article/32/3/257/5897245 20. Overwell vs. How We Feel: Two apps compared,
+https://myoverwell.com/blog/overwell-explained/overwell-vs-how-we-feel 21. Self-report captures 27 distinct categories
+of emotion bridged by, https://www.researchgate.net/publication/319529804_Self-report_captures_27_di
+stinct_categories_of_emotion_bridged_by_continuous_gradients 22. Daylight: a free and private GPLv3 mood journal for
+Android with no, https://www.reddit.com/r/foss/comments/1y9whzw/daylight_a_free_and_private_ gplv3_mood_journal/ 23.
+Mobile apps for mood tracking: an analysis of features and user, https://pmc.ncbi.nlm.nih.gov/articles/PMC5977660/ 24.
+What Is a Bullet Journal? A Beginner's Guide + Label Printer Tips,
+https://www.niimbot.com/us/blogs/what-is-a-bullet-journal-how-to-start-one 25. App Of The Week: How We Feel - Medium,
+https://medium.com/@ProfuseHabits/app-of-the-week-how-we-feel-5a16dc1da 636 26. mood-tracker-app · GitHub Topics,
+https://github.com/topics/mood-tracker-app 27. AffectButton: A method for reliable and valid affective self-report,
+https://scispace.com/pdf/affectbutton-a-method-for-reliable-and-valid-affective -self-36flrvi7zs.pdf 28. (PDF) Geneva
+Emotion Wheel Rating Study - ResearchGate, https://www.researchgate.net/publication/280880848_Geneva_Emotion_Wheel_R
+ating_Study 29. Research Material - Swiss Center For Affective Sciences - UNIGE,
+https://www.unige.ch/cisa/research/materials-and-online-research/research-mat erial 30. Goal-Directed Self-Tracking in
+the Management of Chronic Health, https://jesscs.github.io/pubs/pdfs/thesis.pdf 31. Can People Feel Happy and Sad at the
+Same Time?, https://affectandemotionlab.weebly.com/uploads/9/0/9/6/90962030/larsen_mcgr aw_cacioppo_2001.pdf 32.
+Journaling Systems for Personal Growth Tracking: Guide,
+https://goalsandprogress.com/journaling-systems-personal-growth-tracking/ 33. The Effects of Sampling Frequency and
+Questionnaire Length on, https://ppw.kuleuven.be/okp/_pdf/Eisele2022TEOSF.pdf 34. Self-assess Momentary Mood in Mobile
+Devices - arXiv, https://arxiv.org/pdf/2211.01015 35. Best Mood Tracker Apps 2026: Tested and Reviewed - Foxtale,
+https://joinfoxtale.com/blog/best-mood-tracker-apps-2026 36. How We Feel - Apps on Google Play,
+https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter
+
+--- PDF page 17 ---
+37. GitHub - Antimatter543/mood-tracker: Private, offline mood tracker, https://github.com/Antimatter543/mood-tracker
+38. ZhuJHua/moodiary: A fully open source cross-platform diary app, https://github.com/ZhuJHua/moodiary 39. Moodiary -
+Open source mood diary - Fossdroid, https://fossdroid.com/a/moodiary.html 40. mood-journal · GitHub Topics,
+https://github.com/topics/mood-journal 41. Tutorials – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/tutorials/ 42. Aesthetic Mood & Cycle Trackers: DIY Bullet Journal for Emotional,
+https://www.lemon8-app.com/@darlingcottagediary/7324139012917084677?regio n=us 43. How to Bullet Journal: The Absolute
+Ultimate Guide, https://www.thelazygeniuscollective.com/blog/how-to-bullet-journal 44. 4 Things I Don't Track in my
+Bullet Journal - Analog From Here, https://rediscoveranalog.com/things-i-dont-track-in-my-bullet-journal/ 45. Assessing
+Mood in Daily Life - Ovid, https://www.ovid.com/journals/ejpsa/fulltext/10.1027/1015-5759.23.4.258~assessin
+g-mood-in-daily-life-structural-validity-sensitivity 46. Physical activity and mood in daily life – a multi-burst
+ambulatory, https://publikationen.bibliothek.kit.edu/1000193287/181336795 47. Exploring new formats of the
+Self-Assessment Manikin in the design, https://www.semanticscholar.org/paper/Exploring-new-formats-of-the-Self-Asse
+ssment-in-the-Hayashi-Posada/c3a623355cb24b7990cf4cd6f696900c9415357b/ figure/3 48. Emotions: Methods of Assessment -
+UNIGE, https://access.archive-ouverte.unige.ch/access/metadata/3f496331-daad-4f5e-9 c9f-d098311b3923/download 49. The
+Affective Slider: A Digital Self-Assessment Scale for the,
+https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0148037&typ e=printable 50. A new affective
+measurement tool - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9888759/ 51. The Affective Slider: A Digital
+Self-Assessment Scale for the, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0148037 52. Affective
+rating of audio and video clips using the EmojiGrid - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8080979/ 53. HDRPS+:
+a new affective pictorial scale applicable to organizational, https://pmc.ncbi.nlm.nih.gov/articles/PMC12370707/ 54.
+assessing emotional feeling via self-report - UNIGE,
+https://access.archive-ouverte.unige.ch/access/metadata/74e0e3a5-c1b5-478d-a 363-4280fe276d5c/download 55. Feel Free -
+Character Lab, https://characterlab.org/tips-of-the-week/feel-free/ 56. How We Feel, https://howwefeel.org/ 57.
+Self-report captures 27 distinct categories of emotion bridged by,
+
+--- PDF page 18 ---
+https://www.pnas.org/doi/10.1073/pnas.1702247114 58. (PDF) From Text to Thought: How Analyzing Language Can,
+https://www.researchgate.net/publication/349734198_From_Text_to_Thought_Ho
+w_Analyzing_Language_Can_Advance_Psychological_Science 59. Efficacy of artificial intelligence‑integrated emotional
+granularity, https://www.ijclinicaltrials.com/index.php/ijct/article/download/1042/559/6076 60. Emotional responses to
+art in situ and on screen: a test of ... - Frontiers,
+https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1960 728/full 61. Associations between
+wearables vital parameters and self, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.16238
+86/pdf 62. The Case for Mixed Emotions - University of Colorado Boulder,
+https://leeds-faculty.colorado.edu/mcgrawp/pdf/larsen.mcgraw.2014.pdf 63. Meaningful Endings and Mixed Emotions: The
+Double-Edged Sword, https://pmc.ncbi.nlm.nih.gov/articles/PMC8817627/ 64. Conflicted Emotions Following Trust-Based
+Interaction, https://digitalcommons.chapman.edu/cgi/viewcontent.cgi?referer=&httpsredir=1& article=1091&context=esi_pubs
+65. Understanding People's Use of and Perspectives on Mood-Tracking, https://pubmed.ncbi.nlm.nih.gov/34383678/ 66. (PDF)
+Understanding People's Use of and Perspectives on Mood,
+https://www.researchgate.net/publication/352725524_Understanding_People's_Us
+e_of_and_Perspectives_on_Mood-Tracking_Apps_Interview_Study 67. Memorable meals: The memory-experience gap in
+day-to-day, https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0249190&typ e=printable 68. Clinical
+Assessment of Affective Instability - Ovid,
+https://www.ovid.com/journals/plast/fulltext/10.1037/a0016869~clinical-assessme
+nt-of-affective-instability-comparing-ema 69. An Analysis of the Memory-Experience Gap for Peoples' Estimates,
+https://d-nb.info/1250169259/34 70. Predictors of response compliance in ESM / EMA research - m-Path,
+https://m-path.io/blog/predictors-of-response-compliance-in-esm-ema-researc h-10/ 71. The Use and Interpretation of
+Mid-Points in Items on Questionnaires, https://www.researchgate.net/publication/274402253_Stuck_in_the_Middle_The_
+Use_and_Interpretation_of_Mid-Points_in_Items_on_Questionnaires 72. Patient Perspectives on Self-Management Technologies
+for Chronic, https://www.researchgate.net/publication/332745217_Patient_Perspectives_on_Se
+lf-Management_Technologies_for_Chronic_Fatigue_Syndrome 73. (PDF) The Effects of Sampling Frequency and Questionnaire
+Length, https://www.researchgate.net/publication/344205735_The_Effects_of_Sampling_F
+requency_and_Questionnaire_Length_on_Perceived_Burden_Compliance_and_C
+areless_Responding_in_Experience_Sampling_Data_in_a_Student_Population
+
+--- PDF page 19 ---
+74. The Effects of Sampling Frequency and Questionnaire Length on, https://pubmed.ncbi.nlm.nih.gov/32909448/ 75. Chapter
+3. Designing an Experience Sampling Study - Project MUSE, https://muse.jhu.edu/pub/258/oa_edited_volume/chapter/4394543
+76. Participant Daily Burden's Impact on Momentary Ecological Studies,
+https://www.lifedatacorp.com/how-participant-daily-burden-impacts-a-moment ary-ecological-study/ 77. Co-Designing Pacing
+Technologies for People with Energy-Limiting, https://curis.ku.dk/ws/files/395696403/Masters_Thesis_final.pdf 78.
+Functionality Review of Mobile Apps for the Tracking and Self, https://mhealth.jmir.org/2026/1/e84755 79.
+MigraineTracker: Examining Patient Experiences with Goal-Directed, https://pmc.ncbi.nlm.nih.gov/articles/PMC11090491/
+80. User Perspectives of Mood-Monitoring Apps Available to Young, https://pmc.ncbi.nlm.nih.gov/articles/PMC7585773/

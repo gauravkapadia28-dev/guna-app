@@ -1,0 +1,560 @@
+C02b Lived Experience in Ayurvedic Sthanas.pdf
+
+--- PDF page 1 ---
+Overlooked Lived Experience in the Latter Half of the Caraka Sa ṃ hitā: A Private Philological Survey For a private
+personal diary, the final four sections ( sthāna s) of the classical Caraka Sa ṃ hitā — Indriya , Cikitsā , Kalpa , and
+Siddhi —are rarely read as records of ordinary human interiority. Standard curricula treat them as manuals of fatal
+prognosis, disease management, emetic-purgative pharmacy, and pañcakarma clinical procedures 1 . Once all procedural and
+therapeutic instructions are stripped away, however, a quieter phenomenology surfaces across these 66 chapters: the
+explicit admission that another person's sensory world is fundamentally private ( atīndriya ), the subtle fickleness of
+comfort and temperament before a fever breaks, the classification of most dreams as ordinary waking residue, the slow
+dimming of delight and six inner faculties, the arc from convivial vividness to stupor in intoxication, the felt imprint
+of landscape on human constitution, and the toll of everyday urge-suppression ( sandhāra ṇ a ) 5 . Reading these
+passages privately requires maintaining two strict epistemic boundaries. First, personally observable accounts
+(first-person sensations, dreams, mood shifts, diurnal pain rhythms, thirst, and daily habits) must remain distinct from
+practitioner judgements (humoral diagnoses, inferential readings, and classical fatal countdowns) and specialised
+contexts (palliative prognosis, psychiatric episodes lacking self-insight, courtly drinking rituals, and supervised
+purification wards). Second, the primary Sanskrit text must remain visibly separated from classical commentary (such as
+Cakrapā ṇ idatta's Āyurvedadīpikā ) and modern interpretation (contemporary biomedical analogies or ecological
+scholarship) 12 . Every verifiable passage below is anchored by section, chapter, and verse with direct links; where
+primary Sanskrit text, classical commentary, or chapter verses could not be verified in full—or where authorship,
+editions, and secondary online translations diverge—those uncertainties are flagged plainly. No procedural instructions,
+diagnostic criteria, or treatment advice appear here. Epistemic Boundaries and Textual Stratigraphy An experiential
+observation in the Caraka Sa ṃ hitā rarely stands alone as a bare diary entry; it is almost always nested inside a
+practitioner's inferential frame and situated within a bounded clinical, ritual, or social setting 5 . Peeling those
+layers apart before reading prevents private self-reflection from collapsing into ancient clinical verdicts or modern
+diagnostic labels. Analytical Filter Inner / Primary Layer Middle / Mediating Layer Outer / Contextual Layer
+Observational Separation Personally Observable: Practitioner Judgement: Specialised Context:
+
+--- PDF page 2 ---
+Dreams and waking residue, sensory and mood shifts, thirst, febrile fickleness, diurnal pain patterns, and everyday
+urge-suppression habits 5 Inference via questioning ( anumāna ), doṣa and gu ṇ a attribution, physical palpation, and
+classical prognostic countdowns 5 End-of-life and palliative assessment, loss-of-insight psychiatric and seizure care,
+supervised purification wards, and ritualised drinking etiquette 2 Textual Stratigraphy Primary Sanskrit Text: Classical
+Caraka and D ṛḍ habala verses and prose 20 Classical Commentary: Cakrapā ṇ idatta's Āyurvedadīpikā and later medieval
+glosses (e.g., Śivadāsa Sena, Niścalakara) 2 Modern Interpretation: Contemporary Indological philology, ecological
+anthropology, and biomedical analogies 9 The text's own layered history directly shapes the four sections surveyed here.
+Traditional and modern scholarly accounts identify four stages of composition: the teachings of Ātreya Punarvasu, their
+original compilation by his disciple Agniveśa (lost independently), a comprehensive redaction ( pratisa ṁ skara ṇ a ) by
+Caraka—variously dated between the 3rd/2nd century BCE and the 2nd century CE—and a major restoration by the Kashmiri
+physician D ṛḍ habala (identified in secondary historical accounts as son of Kapilabala of Pañcanandapura, near modern
+Srinagar), whose date remains uncertain and is variously placed between the 4th and 6th centuries CE 20 . D ṛḍ habala
+states explicitly in the closing portions ( Cikitsā 30 and Siddhi 12) that 41 of the treatise's 120 chapters had been
+lost and were reconstructed by him from surviving sources: 17 chapters of Cikitsā Sthāna , all 12 chapters of Kalpa
+Sthāna , and all 12 chapters of Siddhi Sthāna —representing 62.1% of the 66 chapters surveyed in this dossier 20 . Three
+textual uncertainties govern any close diary reading of these four sections. First, while all 12 chapters of Indriya
+Sthāna belong to the earlier Caraka layer and all 24 chapters of Kalpa and Siddhi belong to D ṛḍ habala, commentators
+and modern writers disagree over which 17 of Cikitsā Sthāna 's 30 chapters D ṛḍ habala supplied; secondary Ayurvedic
+summaries note both a simplified view (assigning Ch. 14–30) and a non-sequential reconstruction in which 13 earlier
+chapters survived (Ch. 1–8, 14, 19, 21, 24, 25, with chapter-order shifts across editions) while D ṛḍ habala filled the
+remaining 17 gaps (Ch. 9–13, 15–18, 20, 22–23, 26–30) 25 . Second, Siddhi Sthāna 12.52 states that the complete treatise
+holds 12,000 verses, yet extant editions contain 8,419 verses and 1,111 prose paragraphs—leaving roughly 2,000 verses
+unaccounted for and fueling a classical commentarial debate (discussed via Cakrapā ṇ idatta and Niścalakara's
+
+--- PDF page 3 ---
+Ratnaprabhā ) over whether a lost Uttara-Tantra once existed 4 . Verse numbering also shifts slightly between the 1941
+Nir ṇ aya Sāgar Press edition edited by Yādavjī Trikamjī Ācārya (digitized via SARIT), the Caraka Sa ṃ hitā New Edition
+(carakasamhitaonline.com), and the English translation hosted on Wisdom Library (wisdomlib.org) 2 . Finally, two sibling
+compendia share this eight- sthāna architecture but survive only incompletely. The Bhela Sa ṃ hitā (an earlier version
+possibly developing c. 400–750 CE, according to standard encyclopedic summaries) is known chiefly from an incomplete c.
+1650 CE Thanjavur manuscript and a c. 9th-century Tuyoq fragment; secondary research confirms its 12-chapter Indriya
+Sthāna preserves parallel prognostic material, including Chapter 10 ( Chāyā Adhyāya , 13 verses, from which only a
+single hemistich, Bhela Indriya 10.8, was verified here) 34 . The Kāśyapa Sa ṃ hitā ( V ṛ ddha Jīvakīya Tantra ),
+described in Ayurvedic pediatric literature as the sole surviving classical Kaumārabh ṛ tya compendium, maps the same
+four sthāna s alongside an 80-chapter Khila Sthāna (200 chapters planned), yet likewise survives in incomplete form 37 .
+Because primary Sanskrit verses from Bhela and Kāśyapa across these four sections were not available in the verified
+corpus, this dossier centers on the Caraka Sa ṃ hitā and flags those sibling texts as unverified archival gaps.
+Section-by-Section Coverage Audit Across the 66 chapters composing Indriya , Cikitsā , Kalpa , and Siddhi Sthāna in the
+Caraka Sa ṃ hitā , 19 chapters yielded directly verified primary Sanskrit or English experiential passages in this
+survey (28.8%), while 47 chapters were audited by chapter title, structural scope, or thematic summary only
+(71.2%)—either because their verse-level text was not retrieved or because their contents consist predominantly of
+excluded pharmaceutical and procedural instructions.
+
+--- PDF page 4 ---
+Section (Sthāna) Total Chapters Textual Layer Directly Verified Experientia l Chapters Unverified / Excluded Chapters
+Principal Coverage & Retrieval Uncertainti
+
+--- PDF page 5 ---
+& Verses es Indriya Sthāna (Section V, Caraka ) 12 2 Earlier Caraka layer (all 12) 20 10 chapters: Ch. 1 (vv. 4–5, 7–8,
+10, 12–26), Ch. 2 (vv. 1–7), Ch. 3 (vv. 1–5), Ch. 4 (vv. 1–9 + auditory hemistich), Ch. 5 (vv. 1–13; v. 43 hemistich +
+vv. 28–46 summary), Ch. 7 (vv. 1–13), Ch. 8 (vv. 1–14), Ch. 9 (vv. 1–10, 19–22), Ch. 11 (vv. 1–12), Ch. 12 (vv. 1–8) 5
+Ch. 6 ( Katamāniś arīrīya ) and Ch. 10 ( Sadyomara ṇ īya ) verified by title/scope only 29 Full Sanskrit text of Indriya
+4.10+ (auditory, olfactory, gustatory, tactile verses) and Indriya 5.28–47 (beyond the v. 43 opening) was not retrieved;
+Cakrapā ṇ i's commentar y was verified only on 1.1–2 2 . Cikitsā Sthāna (Section VI, Caraka ) 30 1 13 earlier Caraka +
+17 D ṛḍ habala (exact list debated) 25 5 chapters: Ch. 3 ( Jvara , Sanskrit vv. 3–10, 12–37), Ch. 9 ( Unmāda , Sanskrit
+& English vv. 4–10), Ch. 10 ( Apasmāra / Atattvābhini 25 chapters audited by title/scope only (plus an unindexed 2-line
+Vājīkara ṇ a verse fragment); all formulas and clinical regimens Primary Sanskrit verses were not retrieved verbatim for
+Cikitsā 22 ( T ṛ ṣ ṇ ā ), full Cikitsā 10, or Cikitsā 24.41–100 (where
+
+--- PDF page 6 ---
+veśa , partial Sanskrit & summary vv. 54–60 + Nidāna 8 parallel), Ch. 22 ( T ṛ ṣ ṇ ā , English vv. 4–8, 11), Ch. 24 (
+Madātyaya , Sanskrit vv. 1–10, 36–40; secondary English vv. 41–51, 62–67, 74–78, 98–100) 8 excluded 1 secondary web
+translations are used). Variant chapter ordering exists for Ch. 24–25 across printings 25 . Kalpa Sthāna (Section VII,
+Caraka ) 12 4 All 12 reconstruct ed by D ṛḍ habala 21 1 chapter: Ch. 1 ( Madanakal pa , English prose §§3–9 on human
+variability and the three ecological landscapes) 7 Ch. 2–12 ( Jīmūtaka through Dantī-Drava ntī & measure tables) audited
+by title/scope only; 600 preparation s excluded 51 Primary Sanskrit prose for Ch. 1.6–9 was not directly retrieved;
+analysis rests on the Wisdom Library English translation and secondary ecological scholarship 7 . Siddhi 12 3 All 12 3
+chapters: Ch. 2–5, Verbatim
+
+--- PDF page 7 ---
+Sthāna (Section VIII, Caraka ) reconstruct ed by D ṛḍ habala 21 Ch. 1 ( Kalpanāsid dhi , Sanskrit vv. 1–11; English vv.
+1–13½), Ch. 6 ( Vamana-Vi recana-Vyā pat , English vv. 4–18½), Ch. 9 ( Trimarmīya , secondary guide citing sandhāra ṇ a
+terms in vv. 29, 35, 37, 74, 79–81 and Sanskrit v. 81) 11 7–8, 10–12 audited by title/scope only; all Pañcakarm a
+procedures and complicatio n treatments excluded 3 verses on subjective signs of well-compl eted purification in Siddhi
+1 (referenced by topic in the SARIT index) and full primary Sanskrit for Siddhi 6 and 9 were not directly retrieved 11 .
+Parallel Witnesses ( Bhela & Kāśyapa ) 66 each (planned) 38 Incomplete surviving manuscript s 34 Secondary notes only (
+Bhela Indriya 10.8 hemistich; Kāśyapa pediatric scope) 36 All primary Sanskrit chapters unverified in this survey
+Manuscript s survive partially; primary verse verification across all four sections remains an open archival task 34 .
+Indriya Sthāna: Private Perception, Subtle Fading, and Ordinary Dreams Because Indriya Sthāna is formally devoted to
+ariṣ ṭ a lakṣa ṇ a —signs believed to foretell imminent death—it is easily dismissed as a catalogue of external portents
+2 . Read closely for
+
+--- PDF page 8 ---
+lived experience, however, it preserves the treatise's sharpest reflections on individual baseline variability, the
+inaccessibility of another person's sensory qualia, quiet erosions of delight and character, and the ordinary waking
+roots of most dreams. 1. Individual Baseline and the Privacy of Sensory Qualia ( Indriya 1.4–5, 1.10; 4.3–9) Primary
+Text: In the opening chapter, Var ṇ asvarīya ( Caraka Sa ṃ hitā Up to Date, Indriya 1 ), the text distinguishes between
+signs independent of the person ( puruṣamanāśrita ) and signs rooted within the person ( puruṣasa ṃ śraya , 1.4) 14 .
+Evaluating any person-bound shift requires first knowing the individual's natural baseline ( prak ṛ ti ), shaped by six
+overlapping factors: तत्र प्रकृ  तजा  तप्रसक्ता च, कु लप्रसक्ता च, देशानुपा तनी च, कालानुपा तनी च, वयोऽनुपा तनी च,
+प्रत्यात्म नयता चे त| ( Indriya 1.5) tatra prak ṛ tir jātiprasaktā ca, kulaprasaktā ca, deśānupātinī ca, kālānupātinī
+ca, vayo'nupātinī ca, pratyātmaniyatā ceti. "Natural baseline follows lineage/community, family, region, time/season,
+age, and individual-specific idiosyncrasy ( pratyātmaniyatā ) ." 14 Verse 1.10 extends this baseline-relative standard
+directly to felt affect and bodily texture: var ṇ abhedena glāniharṣaraukṣyasnehā vyākhyātā ḥ —malaise ( glāni ),
+cheerfulness ( harṣa ), dryness ( raukṣya ), and unctuousness ( sneha ) are likewise read only against one's own prior
+norm 14 . Three chapters later, Indriyānīka ( Caraka Sa ṃ hitā Online, Indriya 4 ) makes a remarkably direct
+epistemological claim about first-person perception: अनुमानात् परीक्षेत दश नादी न तत्त्वतः| अद्धा  ह  व दतं
+ज्ञानिमिन्द्रयाणामतीिन्द्रयम्||४|| ( Indriya 4.4) anumānāt parīkṣeta darśanādīni tattvata ḥ / addhā hi vidita ṁ jñānam
+indriyā ṇ ām atīndriyam. "One should examine sight and the other sensory perceptions truthfully through inference (
+anumāna ), for the actual cognition of another's sense faculties is surely beyond the senses ( atīndriyam ) ." 5 Verses
+4.5–9 then record unsettling, unprovoked ( animitta ) perceptual inversions arising despite outwardly healthy sense
+organs ( svasthebhya ḥ ): seeing the sky as solid like earth and the earth as empty void like sky ( ghanībhūtam ivākāśam
+ākāśam iva medinīm , 4.7); visualizing the wind moving in physical form across the sky while failing to see the flame of
+a kindled fire ( māruto'mbaragocara ḥ ... agnir nāyāti cādīpta ḥ , 4.8); seeing a net stretched across clear still or
+flowing water where no net exists ( jale suvimale jālam ajālāvatate , 4.9); and, in the auditory hemistich verified
+beyond verse 9, hearing sound where none occurs or failing to apprehend actual sounds ( aśabdasya ca ya ḥ śrotā śabdān
+yaśca na budhyate ) 5 . ( Uncertainty Flag: The full Sanskrit text of Indriya 4.10 onward covering auditory, olfactory,
+gustatory, and tactile verses was not retrieved in full.) Classical Commentary: Cakrapā ṇ idatta (cited on Indriya
+1.1–2) explains that the title word indriya here signifies prā ṇ a (vital life force), whose bodily seat is sneha or
+ojas and whose liṅga (identifying marks) are the sense organs 2 . No verbatim Cakrapā ṇ i commentary on Indriya 4.4–9
+was retrieved. Modern Interpretation: Contemporary editors of the Caraka Sa ṃ hitā New Edition interpret Indriya 4.3–4
+as an early model of clinical history-taking (inferring private sensory alterations
+
+--- PDF page 9 ---
+through patient questioning) and pair indriyaduṣ ṭ i (sensory impairment) with Sūtra Sthāna 25.40, paraphrasing perfect
+health as "life without any indication or perception of being alive" 2 . That modern editorial paraphrase is evocative
+for contemplative journaling, though it represents a contemporary gloss rather than a literal philological translation.
+Epistemic Separation: Noticing one's personal baseline ( pratyātmaniyatā ), subtle shifts between glāni (languor) and
+harṣa (cheerfulness), or puzzling perceptual anomalies belongs to personally observable lived experience . Treating
+unprovoked sensory distortions as proof of imminent death ( mara ṇ asya lakṣa ṇ am ) belongs strictly to practitioner
+judgement inside the specialised prognostic context of end-of-life care. 2. Quiet Loss of Delight, Focus, and Six Inner
+Faculties ( Indriya 11.3–12) Primary Text: Chapter 11, A ṇ ujyotīya ( Caraka Sa ṃ hitā Online, Indriya 11 ), offers one
+of the least-discussed portraits of gradual inward dimming in Sanskrit medical prose and verse (Sanskrit verified
+directly; English rendered literally below): अणुज्यो तरनेकाग्रो दुश्छायो दुम नाः सदा| र तं न लभते या त परलोकं
+समान्तरम्||३|| ( Indriya 11.3) a ṇ ujyotir anekāgro duśchāyo durmanā ḥ sadā / rati ṁ na labhate yāti paraloka ṁ
+samāntaram. "One whose vital heat/luster has shrunk ( a ṇ ujyoti ), who is scattered and unable to concentrate (
+anekāgra ), dulled in complexion ( duśchāya ), perpetually troubled in mind ( durmanā ḥ sadā ), and who finds no delight
+or contentment ( rati ṁ na labhate ) , departs within a year." 6 Verse 11.5 invokes a striking naked-eye night-sky
+benchmark—failing to discern the faint star Arundhatī near the Seven Sages ( saptarṣī ṇ ā ṁ samīpasthā ṁ yo na paśyaty
+arundhatīm )—while verse 11.7 names six foundational inner capacities retreating without external cause ( ahetukam ) 6 :
+भ क्तः शीलं स्मृ तस्त्यागो बुिद्धब लमहेतुकम्| षडेता न  नवत न्ते षि भमा सैम  रष्यतः||७|| ( Indriya 11.7) bhakti ḥ śīla ṁ
+sm ṛ tis tyāgo buddhir balam ahetukam / ṣa ḍ etāni nivartante ṣa ḍ bhir māsair mariṣyata ḥ . "Devotion/attachment (
+bhakti ), habitual conduct/temperament ( śīla ), memory ( sm ṛ ti ), generosity/letting go ( tyāga ), discernment (
+buddhi ), and strength ( bala )—these six retreat without apparent cause [assigned a six-month classical horizon]." 6
+Verses 11.10–11 further record bodily tremor ( śarīrakampa ), bewilderment ( sammoha ), gait and speech resembling
+intoxication ( mattasyevopalabhyante ), and an unexplained estrangement or aversion toward one's own kin ( svajanadveṣ ṭ
+ā ) 6 . Placing these inward markers alongside the shorter countdown signs verified in Chapters 8, 9, and 12 reveals a
+striking gradient in how Indriya Sthāna structures its classical prognostic windows.
+
+--- PDF page 10 ---
+Classical Commentary & Modern Interpretation: No verbatim Cakrapā ṇ i commentary on Indriya 11 was retrieved (flagged).
+Modern secondary studies routinely map Indriya Sthāna signs onto contemporary neurological, psychiatric, or oncological
+categories 36 . For a private journal, the deeper takeaway is conceptual rather than diagnostic: the classical observers
+treated relational and ethical vitality ( bhakti , śīla , tyāga , affection for kin) as inseparable from bodily warmth
+and perceptual acuity . Epistemic Separation: Persistent lack of delight ( rati ṁ na labhate ), scattered attention (
+anekāgra ), waning generosity or affection for family, and dim night vision are personally or
+
+--- PDF page 11 ---
+domestically observable . The fatal horizons ("one year," "six months," "one month") are strictly practitioner
+judgements belonging to ancient prognostic conventions. 3. Seven Kinds of Dreams and the Ordinarily Inert Five ( Indriya
+5.8–13, 5.28–46) Primary Text: Chapter 5, Pūrvarūpīya ( Caraka Sa ṃ hitā Online, Indriya 5 ), records haunting dream
+narratives tied to fatal disease prodromes: riding southward on dogs, camels, or donkeys (5.8); drinking liquor with
+ghosts ( pretai ḥ saha piben madya ṁ ) or being dragged by a dog (5.9); perceiving the sky reddened like lac (
+lākṣāraktāmbarābha ṁ , 5.10); being led away in a dream by a woman while garlanded in red, wearing red, and laughing
+repeatedly ( raktasragraktasarvāṅgo raktavāsā muhur hasan , 5.11); and dreaming of a fierce thorny creeper growing in
+one's heart-chest ( latā ka ṇṭ akinī yasya dāru ṇ ā h ṛ di jāyate , 5.13) 9 . Crucially, however, the chapter resists
+treating every disturbing dream as an omen. Its sevenfold dream taxonomy—whose opening Sanskrit hemistich is directly
+verified ( d ṛ ṣ ṭ a ṁ śrutānubhūta ṁ ca prārthita ṁ kalpita ṁ tathā )—sorts dreams by origin into seven classes: (1) d
+ṛ ṣ ṭ a (seen), (2) śruta (heard), (3) anubhūta (felt/experienced), (4) prārthita (desired/longed for), (5) kalpita
+(imagined/fabricated by thought), (6) bhāvika (premonitory), and (7) doṣaja (arising from humoral agitation) 9 .
+According to the Caraka Sa ṃ hitā Online editorial summary of verses 5.43–46 (echoed by a secondary online scripture
+digest stating that verse 43 declares the first five kinds "bear no result"), the first five categories—encompassing
+ordinary personal dreaming—stem from everyday experience and are mild or non-prognostic , leaving only bhāvika and
+doṣaja dreams to carry prognostic weight 9 . ( Uncertainty Flag: Only the opening hemistich of verse 5.43 was directly
+verified in Sanskrit; the full wording of verses 5.28–47 and the timing rules across the night in 5.44–46 rely on
+secondary editorial summaries 9 .) Classical Commentary & Modern Interpretation: No verbatim classical commentary on
+Indriya 5.28–47 was retrieved. The Caraka Sa ṃ hitā Online editorial notes analogize Caraka's account of dreaming in a
+half-wakeful mental state to high brain activity during modern REM sleep 9 ; that neurophysiological comparison is
+strictly a modern interpretation . Epistemic Separation: Tracing a morning dream back to what one recently saw, heard,
+felt, wished for, or invented ( d ṛ ṣ ṭ a through kalpita ) is a grounded, personally observable diary habit. Treating
+symbolic terror-dreams (5.8–13) as bhāvika or doṣaja death prodromes is a practitioner judgement embedded in classical
+prognostic lore. 4. Practitioner-Bound Chapters Contrasted ( Indriya 2, 3, 7, 8, 9, 12) The remaining verified chapters
+of Indriya Sthāna demonstrate where the treatise moves decisively away from private interiority into external clinical
+inspection. Chapter 2, Puṣpitaka ( Caraka Sa ṃ hitā Online, Indriya 2 , vv. 3–6), compares fatal signs to a blossom (
+puṣpa ) heralding fruit ( phala ), while notably attributing misreading—either mistaking a benign sign for fatal or
+failing to recognize a fatal one—to the physician's own error of judgement ( prajñāparādhajam , 2.6) 42 . Chapter 3,
+Parimarśanīya ( Caraka Sa ṃ hitā Online, Indriya 3 , vv. 3–5), is entirely practitioner-conducted palpation with a
+"normal-state hand" ( prak ṛ tisthena pā ṇ inā ) checking for cessation of pulsing parts, chilling of warm regions,
+hardening of soft flesh, and slackening of joints 17 .
+
+--- PDF page 12 ---
+Chapters 7 and 8— Pannarūpīya ( Caraka Sa ṃ hitā Online, Indriya 7 , vv. 3–13) and Avākśirasīya ( Caraka Sa ṃ hitā
+Online, Indriya 8 , vv. 3–14)—focus similarly on external visual inspection of pupil reflections ( kumārikā ), distorted
+cast shadows ( praticchāyā ) in moonlight, sun, lamp, water, or mirror, elemental qualities of facial luster ( chāyā ),
+and a heavy, numb, dry tongue ( pretajihvā , 8.14), though verse 8.8 records a vivid sensory failure: complete inability
+to feel hairs being pulled out ( āyamyotpā ṭ itān keśān yo naro nāvabudhyate ) 41 . Finally, Chapters 9 and 12—
+Yasyaśyāvanimittīya ( Caraka Sa ṃ hitā Up to Date, Indriya 9 , vv. 3–10, 19–22) and Gomayacūr ṇ īya ( Caraka Sa ṃ hitā
+Online, Indriya 12 , vv. 3–8)—blend purely external or omen-based signs (chest drying first after bathing, 12.5; oily
+cow-dung-like scalp powder, 12.3; messenger characteristics) with acutely observed bodily states: craving sour tastes (
+amlābhilāṣī , 9.5), a shuffling gait with drooping shoulders ( nikaṣann iva ya ḥ pādau cyutā ṁ sa ḥ paridhāvati , 12.4),
+and consuming well-prepared food without deriving any benefit from it (12.8) 40 . Cikitsā Sthāna: Feverish Micro-Shifts,
+Inner Emptiness, Thirst, and the Arc of Intoxication Although Cikitsā Sthāna 's 30 chapters are organized around disease
+management 1 , the introductory verses of five directly verified chapters preserve remarkably nuanced phenomenological
+observation. Setting aside every formula and regimen brings four neglected domains of lived experience into view. 1.
+Fever as Dual Somatic-Psychic Heat and Premonitory Fickleness ( Cikitsā 3.4, 3.26, 3.28–31, 3.36–37) Primary Text: In
+Jvara Cikitsā ( Caraka Sa ṃ hitā Online, Cikitsā 3 ), fever is defined not as an isolated surface temperature, but as
+tormenting body, senses, and mind together ( dehendriyamanastāpī , 3.4), marked inherently by dual somatic and mental
+heat ( santāpo dehamānasa ḥ , 3.31) alongside distaste ( aruci ), thirst ( t ṛ ṣ ṇ ā ), body-ache ( aṅgamarda ), and
+distress in the heart-mind ( h ṛ di vyathā , 3.26) 8 . Its premonitory portrait (3.28–29) is unusually perceptive for
+everyday self-observation: आलस्यं नयने सास् ्रे जृम्भणं गौरवं क्र मः| ज्वलनातपवाय्वम्बुभ क्तद्वेषाव न श्चतौ||२८||
+अ वपाकास्यवैरस्ये हा नश्च बलवण योः| शीलवैकृ तमल्पं च ज्वरलक्षणमग्रजम्||२९|| ( Cikitsā 3.28–29) ālasya ṁ nayane sāsre j ṛ
+mbha ṇ a ṁ gaurava ṁ krama ḥ / jvalanātapavāyvambubhaktidveṣāv aniścitau //28// avipākāsyavairasye hāniśca balavar ṇ ayo
+ḥ / śīlavaik ṛ tam alpa ṁ ca jvaralakṣa ṇ am agrajam //29// "Lassitude, watery eyes, yawning, heaviness, [and krama ḥ
+—flagged below]; unsettled, shifting liking and aversion toward fire, sunlight, breeze, and water ; indigestion,
+foul/altered taste in the mouth, waning of strength and complexion, and a slight warp in one's ordinary
+temperament/character ( śīlavaik ṛ tam alpa ṁ ca ) —these are the forerunners of fever." 8 ( Uncertainty Flag: The
+verified online Sanskrit text prints krama ḥ at the end of 3.28a rather than klama ḥ ["fatigue"]; because no critical
+apparatus was retrieved here, that printed reading is flagged rather than silently emended 8 .) Verses 3.36–37 then
+distinguish fever arising first in the
+
+--- PDF page 13 ---
+body ( śārīra ) from fever arising first in the mind ( mānasa ), naming the experiential triad of mental heat:
+distraction/scatteredness ( vaicittya ), restlessness/discontent ( arati ), and languor/dejection ( glāni ) ,
+accompanied by sensory alteration ( indriyā ṇ ā ṁ ca vaik ṛ tya ṁ ) 8 . Classical Commentary & Modern Interpretation: No
+verbatim Cakrapā ṇ i commentary on Cikitsā 3.28–37 was retrieved. Reading śīlavaik ṛ tam alpa ṁ as early febrile
+irritability or mānasa jvara as stress-induced psychosomatic fever represents modern interpretation rather than an
+explicit classical gloss. Epistemic Separation: Shifting attraction and aversion to warmth, breeze, sunlight, or water,
+yawning, foul mouth-taste, slight uncharacteristic irritability, and mental vaicittya/arati/glāni are directly
+personally observable . The mythological origin narrative of Rudra's wrath (3.14–25) and the eightfold humoral taxonomy
+(3.32–35) belong to classical cosmology and practitioner classification 8 . 2. Inner Emptiness, Affective Numbness, and
+Cognitive Fixation ( Cikitsā 9.4–10; 10.54–60) Primary Text ( Unmāda , Caraka Sa ṃ hitā Online, Cikitsā 9 ): Verse 9.4
+observes that psychological shock ( mano'bhighāta ) can be precipitated by recurrent extremes of either terror ( bhaya )
+or exhilaration ( harṣa ) 18 . Verses 9.6–7 then articulate an extraordinarily stark portrait of inward unmooring:
+धी व ्र्रमः सत्त्वप रप्लवश्च पया कु ला दृ ष्टरधीरता च| अबद्धवाक्त्वं हृदयं च शून्यं सामान्यमुन्मादगदस्य  लङ्गम्||६|| स
+मूढचेता न सुखं न दुःखं नाचारधमा  कु त एव शा न्तम्|  वन्दत्यपास्तस्मृ तबुिद्धसञ्ज्ञो  ्र्रमत्ययं चेत इतस्ततश्च||७|| (
+Cikitsā 9.6–7) dhīvibhrama ḥ sattvapariplavaśca paryākulā d ṛ ṣ ṭ ir adhīratā ca / abaddhavāktva ṁ h ṛ daya ṁ ca śūnya ṁ
+sāmānyam unmādagadasya liṅgam //6// sa mū ḍ hacetā na sukha ṁ na du ḥ kha ṁ nācāradharmau kuta eva śāntim / vindaty
+apāstasm ṛ tibuddhisañjño bhramaty aya ṁ ceta itastataśca //7// "Perverted intellect, psychic agitation, restless eyes,
+impatience, incoherent speech, and a feeling of emptiness in the heart-mind ( h ṛ daya ṁ ca śūnyam ) are the general
+symptoms of unmāda . With a deranged mind, the person experiences neither pleasure nor pain , adheres to no conduct or
+ethical duties, and finds peace nowhere ( kuta eva śāntim ). Having lost memory, intellect, and sensory recognition, his
+mind wanders restlessly from one object to another." 18 Verse 9.10 portrays the vāta -dominant presentation through
+unprovoked, out-of-context expressions—inappropriate laughter, smiling, dancing, singing, speaking, wild limb movements,
+and weeping ( asthānahāsasmitan ṛ tyagītavāgaṅgavikṣepa ṇ arodanāni )—intensifying after food digests ( jīr ṇ e balam )
+18 . Primary Text ( Apasmāra and Atattvābhiniveśa , Caraka Sa ṃ hitā Online, Cikitsā 10 ): Chapter 10 describes visual
+auras preceding or accompanying seizure episodes (a secondary online translation notes paśyan śuklāni rūpā ṇ i ,
+visualizing white objects, mirrored more fully in the earlier parallel Nidāna Sthāna 8.6–8 via Wisdom Library , which
+details premonitory eyebrow spasms, phantom sounds/acousma, fierce blazing blood-smeared visions, or glossy white
+shapes) 62 . Near the close of Chapter 10 (vv. 54–60), the text introduces Atattvābhiniveśa ("clinging to the unreal,"
+enumerated in Sūtra 19.3 as Mahāgada ), verified partially in Sanskrit
+
+--- PDF page 14 ---
+( viṣamā ṁ kurute buddhi ṁ nityānitye hitāhite / atattvābhiniveśa ṁ ... ): a severe disturbance under rajas and tamas in
+which intellect grows crooked regarding what is enduring versus transient ( nityānitye ) and what is wholesome versus
+harmful ( hitāhite ) 48 . ( Uncertainty Flag: Complete Sanskrit verses for Cikitsā 10.1–15 and 10.54–60 were not
+retrieved verbatim; visual aura details rely on the Nidāna 8 parallel and a secondary website summary 62 .) Classical
+Commentary: Śivadāsa Sena (cited on Cikitsā 9.5 via Caraka Sa ṃ hitā Online ) discusses the obstruction of mind-carrying
+channels ( manovaha srotas ) anchored in h ṛ daya 22 . Cakrapā ṇ i's full commentary on Chapters 9 and 10 was not
+retrieved directly. Modern Interpretation: Contemporary clinical papers frequently map Unmāda onto psychotic disorders,
+Apasmāra onto epilepsy, and Atattvābhiniveśa onto DSM-5 obsessive-compulsive disorder (OCD) or fixed delusional states 1
+. Those comparisons are modern clinical analogies that stand apart from the classical philosophical concern with
+nityānitya (enduring vs. impermanent) discernment. Epistemic Separation: Although moments of hollowness ( h ṛ daya ṁ
+śūnyam ), restlessness ( adhīratā ), or flattened feeling can arise transiently in ordinary life, Unmāda , Apasmāra ,
+and Atattvābhiniveśa explicitly occupy specialised psychiatric and seizure contexts in which memory, discernment, and
+recognition ( sm ṛ ti, buddhi, sañjñā ) break down; they are framed for external observers and practitioners rather than
+personal self-diagnosis. 3. Morbid Thirst as Somatic and Psychological Craving ( Cikitsā 22.4–8, 11) Primary Text: In T
+ṛ ṣ ṇ ā Cikitsā ( Caraka Sa ṃ hitā Online, Cikitsā 22 , English translation of vv. 4–8, 11; Uncertainty Flag: primary
+Sanskrit verses were not directly retrieved ), morbid thirst arises not only from starvation, dry or salty foods,
+alcohol, or wasting illness, but also from emotional shock, fear, fatigue, grief, and anger , parching the fluid
+channels at the base of the tongue, throat, palate, and kloma so that "though the patient perpetually drinks water yet
+his thirst is not quenched" 16 . Classical Commentary & Modern Interpretation: No classical commentary was retrieved.
+The Caraka Sa ṃ hitā Online editorial introduction emphasizes the semantic span of t ṛ ṣ ṇ ā —covering both
+physiological thirst and insatiable psychological craving or greed—contrasting it with purely physical pipāsā and
+comparing it to modern psychogenic polydipsia (explicitly a modern interpretation ) 16 . Epistemic Separation: Observing
+how grief, anger, or fear physically parches the mouth and throat—or noticing an inner craving that physical consumption
+does not quiet—is personally observable . Sorting morbid thirst into five or eight humoral subtypes belongs to
+practitioner judgement 16 . 4. The Three Stages of Intoxication and Embodied Pleasure vs. Collapse ( Cikitsā 24.8–10,
+36–51, 62–67, 74–78, 98–100+) Primary Text: Chapter 24, Madātyaya Cikitsā ( Caraka Sa ṃ hitā Online, Cikitsā 24 ;
+siva.sh, Ca Ci 24.36–40 ; AgeAyurveda SARIT index ), offers the section's most lucid, unmoralized phenomenology of
+altered consciousness. Opening with an aesthetic praise of surā (wine) taken in proper measure, verse 24.9 names what it
+quiets and awakens:
+
+--- PDF page 15 ---
+शोकार तभयोद्वेगनािशनी या महाबला | या प्री तया  र तया  वाग्या पु ष्टया  च  नवृ  तः ||९|| ( Cikitsā 24.9)
+śokāratibhayodveganāśinī yā mahābalā / yā prītir yā ratir yā vāg yā puṣ ṭ ir yā ca nirv ṛ ti ḥ . "Mighty dispeller of
+grief ( śoka ), discontent ( arati ), fear ( bhaya ), and agitation ( udvega ); she who is affection ( prīti ), delight
+( rati ), eloquence ( vāk ), nourishment ( puṣ ṭ i ), and serene ease ( nirv ṛ ti )." 47 Verses 24.37 and 24.39–40 then
+chart intoxication ( mada ) through the progressive disturbance of ojas (vital essence) seated in h ṛ daya : ओजस्य वहते
+पूवा  हृ द च प्र तबो धते । मध्यमो  वहतेऽल्पे च  वहते तूत्तमो मदः ॥३७॥ हृ द मद्यगुणा वष्टे हष स्तषा  र तः सुखम् ।
+ वकाराश्च यथासत्त्वं िचत्रा राजसतामसाः ॥३९॥ जायन्ते मोह नद्रान्ता मद्यस्या त नषेवणात् । स मद्य व ्र्रमो नाम्ना 'मद'
+इत्यिभधीयते ॥४०॥ ( Cikitsā 24.37, 39–40) ojasy avihate pūrvo h ṛ di ca pratibodhite / madhyamo vihate'lpe ca vihate
+tūttamo mada ḥ //37// h ṛ di madyagu ṇ āviṣ ṭ e harṣas tarṣo rati ḥ sukham / vikārāśca yathāsattva ṁ citrā rājasatāmasā
+ḥ //39// jāyante mohanidrāntā madyasyātiniṣeva ṇ āt / sa madyavibhramo nāmnā 'mada' ity abhidhīyate //40// "The first
+stage arises when the heart is awakened while ojas remains unharmed; the middle when ojas is mildly disturbed; the third
+when ojas is severely impaired. When the heart is pervaded by liquor's qualities, exhilaration, thirst/longing, delight,
+and pleasure arise—followed, according to one's psychic temperament ( yathāsattvam ) , by varied rājasika and tāmasika
+distortions ending in infatuation and sleep." 10 Secondary English translations and partial transliterations (hosted on
+easyayurveda.com and an uploaded secondary transcript) trace the three-stage arc in vv. 41–51, 62–67, 74–78, and 98–100
+15 . In the first stage ( prathama mada , vv. 41–43, 62–67) , the drinker feels exhilaration ( praharṣa ṇ a ), affection
+( prītikara ), heightened appreciation of the qualities of food and drink ( pānānnagu ṇ adarśaka ), and spontaneous ease
+in music, song, humor, and storytelling— without losing wisdom, memory, or sensory capacity ( na ca buddhism ṛ tiharo
+viṣayeṣu na cākṣama ḥ , 24.43), culminating in restful sleep and refreshed waking ( sukhanidrāprabodha ); even for the
+elderly or the grief-stricken, the text remarks, the enjoyment of the five senses in this stage has no worldly parallel
+15 . By the second and third stages (vv. 44–51) , speech, thought, and gait unravel until the drinker lies inactive like
+a broken tree , alive yet resembling a corpse, unable to recognize friends or pleasing things, stripped of the very
+happiness sought in drinking and unable to distinguish wholesome from harmful 15 . Verses 74–78 add temperamental
+nuance—noting that a tāmasika individual grows excited in speech yet insatiable in eating and drinking, ending in anger
+and stupor—while verses 98–100+ catalogue the somatic toll of madātyaya : excruciating bodily pain, chest anguish ( h ṛ
+di vyathā ), incessant thirst, chills alternating with heat, lightning-like pain ( vidyuttulyā vedanā ) across head,
+flanks, bones, and joints, severe yawning, twitching, fatigue, and chest tightness 46 . ( Uncertainty Flag: Primary
+Sanskrit was verified directly only for vv. 1–10 and 36–40; vv. 41–100 rely on secondary online translations and have
+not been collated directly against the 1941 Nir ṇ aya Sāgar critical text 10 .) Classical Commentary & Modern
+Interpretation: Cakrapā ṇ i's commentary on Cikitsā 24 was not retrieved directly; a secondary journal review cites
+Mādhavakara characterizing the second stage by drowsiness, lethargy, and irrelevant speech and motion 68 . Contemporary
+clinical
+
+--- PDF page 16 ---
+presentations frame madya as ethanol (a CNS depressant) and madātyaya as acute and chronic alcoholism 69 —useful modern
+context, but analytically separate from Caraka's ojas – h ṛ daya phenomenology. Epistemic Separation: The subjective arc
+from warm conviviality and sensory vividness ( prathama mada ) to blurred judgement, temperamental amplification, or
+hangover-like vidyuttulyā pain is personally observable . Assigning sattva/rajas/tamas typologies and humoral madātyaya
+subtypes is practitioner judgement . Equally important, verses 24.11–28 anchor moderate drinking inside a specialised
+courtly and ritualised social context (clean garments, seasonal garlands, perfumes, prayers, attentive setting),
+explicitly contrasting refined conviviality with indiscriminate, exhausted drinking that "works as a poison" 15 . Note
+on Remaining Cikitsā Chapters: The other 25 chapters of Cikitsā Sthāna were audited by title and scope only. Chapters 1
+( Rasāyana ) and 2 ( Vājīkara ṇ a ) frame themes of aging, vitality, and progeny—glimpsed in an unindexed Sanskrit
+excerpt comparing a fertile man with offspring to a many-branched, fruit-bearing tree ( prabhūtaśākha ḥ śākhīva , verse
+10 of a Vājīkara ṇ a sub-chapter; exact pāda numbering unverified in the available excerpt) 1 —while the fuller verses
+on childlessness and the remaining 23 disease chapters were not verified at verse level. Kalpa Sthāna: Sensory Ecology
+and Human Singularity Behind the Pharmacy Reconstructed entirely by D ṛḍ habala 21 , the 12 chapters of Kalpa Sthāna
+enumerate 600 emetic and purgative formulations across 11 botanical chapters plus a closing table of weights and
+measures 51 . Excluding all pharmaceutical and procedural instructions removes Chapters 2–12 almost in their
+entirety—leaving the opening prose of Chapter 1 ( Madanakalpa ) as an unexpected meditation on how environment shapes
+lived embodiment . Nine Axes of Human Singularity and Three Felt Landscapes ( Kalpa 1.6, 1.8–9) Primary Text: Verified
+in English via the Wisdom Library translation ( Wisdom Library, Kalpa Sthāna Ch. 1a , §§6–9; Uncertainty Flag: primary
+Sanskrit prose was not directly retrieved ), Chapter 1 pauses inside its pharmaceutical introduction to declare that
+human beings vary simultaneously across nine axes: body, morbid tendency, constitution, age, vitality, digestive fire,
+personal proclivities, habituation ( sātmya ), and stage of condition (§6) 7 . Paragraph 8 then paints three
+sensory-ecological landscapes and the human bodily texture belonging to each. Jāṅgala (arid open land) is characterized
+by expansive open space, continuous dry winds under which young branches dance, rough gravel frequently obscured by
+mirages, and quails, partridges, and cakora birds; its inhabitants are described as well-knit and hardy (with Vāta and
+Pitta predominant) 7 . Ānūpa (marshy wet-land) comprises dense forests and marshes, groves of date, tamāla , coconut,
+and plantain, reed-lined riverbanks, hills, bordering seas or rivers, and frequent cold winds 7 . Sādhāra ṇ a
+(ordinary/mixed country) blends flora and fauna from both and is inhabited by people marked by firmness, delicacy,
+balanced strength, clear complexion, well-knit frames, and average qualities 7 .
+
+--- PDF page 17 ---
+Classical Commentary & Modern Interpretation: No classical commentary on Kalpa 1.6–9 was retrieved. In modern
+Indological scholarship, Francis Zimmermann's landmark study The Jungle and the Aroma of Meats (1992/1999) places this
+jāṅgala – ānūpa ecology at the heart of classical Indian medicine, demonstrating how Sanskrit treatises treat terrain,
+wind, vegetation, and bodily texture as a unified sensory continuum 13 . Epistemic Separation: Feeling how dry winds,
+open horizons, marshy humidity, or seasonal shifts alter one's own bodily comfort—and recognizing personal variability
+across age, habit, and vitality—is personally observable . Selecting clean harvesting sites with water to the right
+(§9), performing auspicious harvesting rites in white garments facing east or north (noted in secondary study digests),
+and compounding 600 purgatives belong entirely to the specialised pharmaceutical context 7 . Siddhi Sthāna: Everyday
+Urge-Suppression, Sun-Tracking Pain, and Domestic Metaphors of Release Also reconstructed in full by D ṛḍ habala 21 ,
+Siddhi Sthāna (12 chapters) is unique among the B ṛ hattrayī (the three major classical treatises) for devoting an
+entire concluding section to the rational standardization ( yukti and tarka ) of Pañcakarma procedures and their
+complications 3 . Once all procedural rules and clinical interventions are excluded, two small but striking clusters of
+lived experience remain in Chapters 1, 6, and 9. 1. Mental Composure, Indigestion-Mood Links, and Domestic Analogies (
+Siddhi 1.12; 6.10–17) Primary Text: Verified in Sanskrit for Siddhi 1.1–11 ( Caraka Sa ṃ hitā Online, Kalpana Siddhi )
+and in English via Wisdom Library, Siddhi 1 (vv. 3–13½) and Wisdom Library, Siddhi 6 (vv. 4–18½), these opening verses
+quietly register affective readiness and everyday sensory observation. Verses 6.10 and 6.17 note the qualitative
+difference between distracted bodily compliance and clearing the mind of turbulent passions and inauspicious sentiments
+to steady one's attention 19 . Verse 6.14 links digestive timing directly to mood, observing that acting on the body
+while a prior meal remains undigested brings on depression/lowness and constipation 19 . To make invisible bodily
+transitions concrete, both chapters reach for ordinary domestic images: water slipping effortlessly off an oiled vessel
+(6.11), moisture trickling from green wood held near fire (6.12), dirt loosening in soaked cloth (6.13), and a tiny
+spark slowly fed with straw and dung-cakes until it burns steadily (1.12) 19 . Uncertainty Flag: Although Agniveśa's
+opening inquiry ( Siddhi 1.3–5) explicitly asks for the signs of successful, insufficient, and excessive purification,
+and the SARIT chapter index ( AgeAyurveda, Ca Si 1 ) confirms Siddhi 1 runs to 61 verses addressing signs of proper and
+faulty action (including vv. 41–53 for basti and head purgation), the verbatim Sanskrit and English verses detailing the
+patient's subjective post-purification sensations were not retrieved in this survey and are therefore flagged rather
+than paraphrased from memory 33 . Classical Commentary & Modern Interpretation: No classical commentary on Siddhi 1 or 6
+
+--- PDF page 18 ---
+was retrieved. Contemporary preambles frame Siddhi Sthāna through the modern idiom of clinical standard operating
+procedures (SOPs) and reproducible scientific reasoning ( yukti ) 3 . Epistemic Separation: Noticing how an undigested
+meal dulls mood (6.14) or contrasting an agitated mind with composed attention (6.17) is personally observable .
+Everything governing oleation, sudation, emesis, purgation, and enema evaluation belongs strictly to practitioner
+judgement inside the specialised Pañcakarma ward . 2. The Three Vital Roots, Ordinary Holding Back ( Sandhāra ṇ a ), and
+Sun-Tracking Pain ( Siddhi 9.29, 35, 37, 74, 79–81) Primary Text: Chapter 9, Trimarmīya Siddhi ( Caraka Sa ṃ hitā
+Online, Trimarmiya Siddhi ; siva.sh, Siddhi 9.1–5 ), examines disorders of the body's three vital centers ( marmas ):
+heart ( h ṛ daya ), head ( śiras ), and bladder ( basti ) 72 . According to a detailed secondary classical-text guide
+(ayurvedahub.in, Trimarma guide ; Uncertainty Flag: full primary Sanskrit for Siddhi 9 beyond v. 81 was not retrieved
+directly from a critical edition ), the chapter introduces these "three roots" through vivid images: in the heart,
+vessels, breaths, and mind meet like spokes in a wheel's hub; in the head, the senses rest like rays in the sun; and the
+bladder receives the body's water-channels as the sea takes in rivers 11 . For a private diary, the guide's collation of
+Siddhi 9 highlights one thoroughly mundane, overlooked daily habit— holding back natural bodily urges ( sandhāra ṇ a /
+vidhāra ṇ a ) , recurring across five verses of this single chapter: holding back urine ( vidhāra ṇ āt , 9.29; cira ṁ
+dhārayato mūtram , 9.35; mūtra ṁ dhārayata ḥ ... vidhāra ṇ āt , 9.37) and general urge-suppression ( vegasandhāra ṇ a ,
+9.74; sandhāra ṇ āt , 9.79), echoing Sūtra Sthāna 17.10 on holding back tears ( bāṣpanigraha ) 11 . Verses 9.79–81 then
+capture a strikingly specific temporal experience of head pain— Sūryāvarta ("sun-turning" headache), listed alongside
+one-sided pain ( ardhāvabhedaka ), acute temporal pain ( śaṅkhaka ), and anantavāta 11 . In Sūryāvarta , pain climbs
+after sunrise with the sun's heat and eases at dusk:  दनक्षये ततः स्त्याने म स्तष्के सम्प्रशाम्य त ( Siddhi 9.81, as
+cited in secondary classical guide) dinakṣaye tata ḥ styāne mastiṣke sampraśāmyati. "At day's end, the mastiṣka [brain
+matter] having thickened, it subsides." 11 Classical Commentary & Modern Interpretation: No classical commentary on
+Siddhi 9 was retrieved. Contemporary glosses commonly equate ardhāvabhedaka with migraine and sūryāvarta with
+daylight-tracking headache syndromes 73 ; these are modern clinical analogies distinct from Caraka's humoral-thermal
+explanation of mastiṣka . Epistemic Separation: Noticing the quiet everyday habit of postponing urination or swallowing
+tears—or observing how a headache tracks daylight hours—is personally observable . Explaining sūryāvarta through heating
+and thickening of brain matter is classical practitioner theory , whereas acute chest, head, or urinary distress belongs
+strictly to specialised medical evaluation rather than textual self-reading 11 . Comparative Synthesis: Separating What
+Belongs to a Personal Diary Across all four sections, the material most illuminating for a private personal diary
+appears
+
+--- PDF page 19 ---
+precisely where the personally observable core is disentangled from the practitioner judgement and specialised context
+surrounding it. Section & Verified Anchor Overlooked Lived-Experie nce Theme Personally Observable Core Practitioner
+Judgement Layer Specialised Context / Exclusion Boundary Indriya 1.5, 1.10; 4.4–9 5 Individual baseline & privacy of
+sensory qualia Personal idiosyncrasy ( pratyātmaniya tā ); languor vs. cheerfulness; unprovoked perceptual glitches
+Inferring private perception ( anumāna ); reading animitta changes as fatal ariṣ ṭ a End-of-life prognostic assessment
+Indriya 11.3–11 6 Gradual inner dimming & fading of relational faculties Persistent low mood, scattered focus, loss of
+delight ( rati ), waning memory/gener osity, kin-aversion Assigning 1-year, 6-month, and 1-month fatal countdown windows
+Palliative / terminal prognosis Indriya 5.8–13, 5.43–46 9 Sevenfold dream origins & waking residue Recognizing ordinary
+dreams as echoes of what was seen, heard, felt, wished, or imagined Sorting bhāvika / doṣaja dreams as fatal disease
+prodromes by nocturnal timing Classical oneiromancy & fatal prodrome reading Cikitsā 3.26–37 8 Fever as somatic-menta l
+heat & premonitory Shifting liking/aversion to sun, breeze, fire, water; watery eyes; Eightfold humoral fever taxonomy;
+Rudra origin myth; clinical Acute febrile care (all regimens excluded)
+
+--- PDF page 20 ---
+fickleness subtle warp in temperament ( śīla ); vaicittya, arati, glāni classification Cikitsā 9.4–10; 10.54–60 18 Inner
+emptiness, blunted affect, visual auras & fixation Transient resonance of h ṛ daya ṁ śūnyam (hollowness) or
+restlessness; pre-episode visual forms Diagnosing Unmāda , Apasmāra , Atattvābhinive śa ; doṣa/gu ṇ a attribution
+Psychiatric & seizure contexts lacking self-insight Cikitsā 22.4–11 16 Thirst as physical & emotional craving Dry
+mouth/throat triggered by grief, fear, or anger; unquenchable craving ( t ṛ ṣ ṇ ā ) Five or eight humoral subtypes of
+morbid thirst Severe dehydration & wasting diseases Cikitsā 24.9, 36–51, 62–78 10 Aesthetic lift vs. collapse in
+intoxication Sensory vividness, convivial ease, and clear memory ( prathama mada ) vs. loss of agency and hangover pain
+Ojas – h ṛ daya staging; sattva/rajas/ta mas temperament typing Courtly/ritualis ed drinking etiquette (24.11–28) &
+alcoholism care Kalpa 1.6, 1.8 7 Embodied climate & human variability Feeling how arid winds, humidity, and terrain
+register in bodily tone; 9 axes of personal singularity Jāṅgala/ānūpa humoral predominance; drug potency matching
+Botanical harvesting rites & 600 purgative preparations (excluded)
+
+--- PDF page 21 ---
+Siddhi 6.10–17; 9.29–81 11 Everyday urge-suppressi on & sun-tracking pain Postponing urination or tears ( sandhāra ṇ a
+); indigestion-link ed lowness; daylight-tracki ng headache Mastiṣka thickening theory; Trimarma pathology; yukti
+outcomes Supervised Pañcakarma wards & acute vital-organ care (excluded) Two sobering caveats close this survey. First,
+archival completeness remains partial : 47 of the 66 chapters in Caraka were surveyed only by scope or excluded for
+procedural bulk; verbatim critical Sanskrit remains to be verified directly against the 1941 Nir ṇ aya Sāgar / SARIT
+edition for Indriya 4.10+, Indriya 5.28–47, Cikitsā 10, Cikitsā 22, Cikitsā 24.41–100, Kalpa 1, and Siddhi 1, 6, and 9;
+Cakrapā ṇ idatta's Āyurvedadīpikā commentary could be verified only in isolated notes; and the parallel Bhela and
+Kāśyapa treatises remain unverified at primary verse level 2 . Second, classical phenomenology is not clinical counsel :
+these verses record how ancient physicians watched the subtle frontiers of perception, temperament, landscape, pleasure,
+and pain, but they offer neither diagnostic tools nor treatment advice for contemporary life. Works cited 1. Chikitsa
+Sthana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Chikitsa_Sthana 2. Indriya Sthana - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Indriya_Sthana 3. Siddhi Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Siddhi_Sthana 4. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition 5. Indriyaneekam Indriyam Adhyaya - Charak
+Samhita, https://carakasamhitaonline.com/index.php?title=Indriyaneekam_Indriyam_Adhya ya 6. Anujyotiyam Indriyam Adhyaya
+- Charak Samhita, https://www.carakasamhitaonline.com/index.php?title=Anujyotiyam_Indriyam_Ad hyaya 7. Chapter 1a -
+Introduction to the Kalpasthana, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108306 1.html 8.
+Jwara Chikitsa - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Jwara_Chikitsa 9. Purvarupeeyam Indriyam
+Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Purvarupeeyam_Indriyam_Adhy aya
+
+--- PDF page 22 ---
+10. Verses 36 - 40 · Madatyaya Chikitsa (management Of ... - siva.sh,
+https://www.siva.sh/caraka-samhita/chikitsa-sthana/24/36-40 11. Trimarma: Charaka's Three Roots, Heart, Head and
+Bladder, https://ayurvedahub.in/blogs/ayurvedic-wellness/trimarma-charaka-samhita-sidd
+hi-sthana-9-hridaya-shiras-basti-three-roots-of-the-body-classical-guide 12. (PDF) A review through Charaka
+Uttara-Tantra - ResearchGate, https://www.researchgate.net/publication/256764733_A_review_through_Charaka _Uttara-Tantra
+13. The Carakasa ṃ hita - Philosophy and Medicine in Early Classical India,
+https://istb-staticsites.univie.ac.at/caraka/materials/170/index.html 14. Varnasvariyam Indriyam Adhyaya - Charak
+Samhita, https://www.charakasamhitauptodate.com/index.php?title=Varnasvariyam_Indriya m_Adhyaya 15. Madatyaya Chikitsa:
+Alcoholism Treatment | PDF | Vedas - Scribd, https://www.scribd.com/document/360847682/24th-chapter-of-Charaka-Samhit
+a-Chikitsa-Sthana-deals-with-symptoms-and-treatment-for-alcoholism-docx 16. Trishna Chikitsa - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Trishna_Chikitsa 17. Parimarshaneeyam Indriyam Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Parimarshaneeyam_Indriyam_A dhyaya 18.
+https://www.carakasamhitaonline.com/index.php/Unmada_Chikitsa 19. Complications of Emesis (vamana) and Purgation
+(virecana), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108308 2.html 20. Charak Samhita: The
+Complete Guide (8 Sthanas, 120 Chapters), https://ayurvedahub.in/blogs/ayurvedic-wellness/charak-samhita-complete-guide
+-charaka-8-sthanas-120-chapters-classical-ayurveda 21. Dridhabala: The Restorer of the Charaka Samhita - Eternal Raga,
+https://eternalraga.com/en/universe/dridhabala 22. Manas (mind and mental health) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Manas 23. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_( Wiki)_Project 24. Ayurveda Samhitas | PDF -
+Scribd, https://www.scribd.com/document/1030350316/Presentation-2 25. Acharya Dridhabala – Time Period, Works,
+Contribution To Ayurveda, https://www.easyayurveda.com/acharya-dridhabala/ 26. Charaksamhita | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/787890598/Charaksamhita 27. Charaka Samhita - Wikipedia - Index of /,
+https://static.hlt.bme.hu/semantics/external/pages/Rta/en.wikipedia.org/wiki/Chara ka_Samhita.html 28. Charaka Samhita -
+Parul University,
+
+--- PDF page 23 ---
+https://www.paruluniversity.ac.in/wp-content/uploads/2025/12/Charaka_Samhita. pdf 29. Adhyaya(chapters) - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Adhyaya(chapters) 30. Madātyayacikitsita Adhyāya (Charaka
+Samhita, Cikitsāsthāna 24), https://nighantu.ageayurveda.com/text/charaka-samhita/cikitsasthana/24/ 31. Matrix of
+Religion and Health System", Impact of Pandemic on,
+https://www.researchgate.net/publication/374030824_Susheel_Kumar_Sharma_O
+vercoming_the_Hard_Times_Matrix_of_Religion_and_Health_System_Impact_of_P
+andemic_on_Society_Culture_and_Education_NDR_CHANDRA_Temjenwala_Ao_E ditors_New_Delhi_Authorspress_2023_pp 32. Charaka
+Samhita (English translation), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english 33. Kalpanāsiddhi Adhyāya
+(Charaka Samhita, Siddhisthāna 1), https://nighantu.ageayurveda.com/text/charaka-samhita/siddhisthana/1/ 34. Bhela
+Samhita - Wikipedia, https://en.wikipedia.org/wiki/Bhela_Samhita 35. Sanskrit Notes Sampoornam Paper 2 | PDF - Scribd,
+https://www.scribd.com/document/1003438635/Sanskrit-Notes-Sampoornam-Pa per-2 36. Chaaya adhyaya of Bhela indriya sthana
+- An explorative study, https://medcraveonline.com/IJCAM/chaaya-adhyaya-of-bhela-indriya-sthana---a
+n-explorative-study.html 37. Aushadha Bheshajiyam of Kashyapa Indriya Sthana - an explorative,
+https://medcraveonline.com/IJCAM/aushadha-bheshajiyam-of-kashyapa-indriya- sthana---an-explorative-study.html 38.
+Ayurveda - Your Spiritual Destination | Bhakti, Shraddha Aur Ashirwad, https://www.templepurohit.com/ayurveda/ 39. A
+Review Contribution of Kashyap Samhita In Pediatric Speciality,
+https://ijprajournal.com/issue_dcp/A%20Review%20Contribution%20of%20Kashy ap%20Samhita%20In%20Pediatric%20Speciality.pdf
+40. Gomayachurniyam Indriyam Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Gomayachurniyam_Indriyam_A dhyaya 41. Pannarupiyam Indriyam Adhyaya -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Pannarupiyam_Indriyam_Adhya ya 42. Pushpitakam Indriyam
+Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Pushpitakam_Indriyam_Adhyaya 43. Avakshiraseeyam
+Indriyam Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Avakshiraseeyam_Indriyam_Adh yaya 44.
+Yasyashyavanimittiyam Indriyam Adhyaya - Charak Samhita,
+https://www.charakasamhitauptodate.com/index.php?title=Yasyashyavanimittiya m_Indriyam_Adhyaya 45. Katamanisharireeyam
+Indriyam Adhyaya - Charak Samhita,
+
+--- PDF page 24 ---
+https://www.carakasamhitaonline.com/index.php/Katamanisharireeyam_Indriyam _Adhyaya 46. Charaka Madatyaya Chikitsa 24th
+Chapter - Alcoholism, https://www.easyayurveda.com/charaka-madatyaya-chikitsa-24th-chapter/ 47. Madatyaya Chikitsa -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Madatyaya_Chikitsa 48. Apasmara Chikitsa - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Apasmara_Chikitsa 49. HISTORICAL AND CLASSICAL PERSPECTIVES ON VAJIKARANA,
+https://www.iipseries.org/assets/docupload/rsl2026E2ADBE7D0A740A3.pdf 50. Caraka Samhita Chikitsa.qxd - Vedic Reserve,
+https://vedicreserve.miu.edu/charaka/charaka_chikitsa1to15.pdf 51. Kalpasthana (Kalpa Sthana) — Section on
+Pharmaceutics, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108306 0.html 52. Kalpa Sthana -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Kalpa_Sthana 53. Charaka Samhita: Kalpa & Siddhi Notes |
+PDF | Ayurveda - Scribd, https://www.scribd.com/document/457042287/C-S-Ka-Si-1 54. From traditional Mediterranean,
+Ayurvedic and Chinese medicine to, https://lcm.amegroups.org/article/view/6533/html 55. Chapter 1 - Successful line of
+Treatment (kalpana-siddhi), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108307 7.html 56.
+Kalpana Siddhi - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Kalpana_Siddhi 57. Siddhisthana (Siddhi
+Sthana) — Section on Successful Treatment, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108307
+6.html 58. MODULE 1 notes.pdf | PDF | Ayurveda | Vedas - Scribd,
+https://www.scribd.com/document/1098540647/MODULE-1-notes-pdf 59. Indriyasthana (Indriya Sthana) — Section on Sensorial
+Prognosis, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108301 0.html 60. A systematic
+concordance between Charaka's Indriya Sthana, https://www.maulikjournal.com/archives/2026/vol3issue2/PartA/3-2-7-147.pdf
+61. Dreams In Charaka Samhita, Indriyasthana Chapter 5, https://varanasipooja.com/dreams/scriptures/charaka-samhita/ 62.
+Chapter 8 - The Pathology of Epilepsy (apasmara-nidana),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc629262. html 63. Charaka - Apasmara Chikitsa - 10th
+chapter - Easy Ayurveda, https://www.easyayurveda.com/charaka-apasmara-chikitsa-chapter/ 64. Chapter 19 - The Eight
+Abdominal affections (udara-roga), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627529.
+
+--- PDF page 25 ---
+html 65. Rajas - Charak Samhita, https://www.charakasamhitauptodate.com/index.php?title=Rajas 66. Integrative Management
+of Atattvabhinivesha (Obsessive, https://ayushdhara.in/index.php/ayushdhara/article/view/2411 67. 100 marks PAPER –I
+Charak Samhita 1., https://www.ymtayurvedcollege.org/wp-content/uploads/2024/06/1.2.1-b.pdf 68. Concept of Madataya
+(Alcoholism): “An Ayurvedic Review”, https://www.acspublisher.com/journals/index.php/irjay/article/download/14537/132 42
+69. AYURVEDIC REVIEW ON MADATYAYA AND ITS MANAGEMENT, https://ijcrt.org/papers/IJCRT2104468.pdf 70. Madatyaya -
+alcoholism | PPTX - Slideshare, https://www.slideshare.net/slideshow/madatyaya-alcoholism/79686443 71. Roots of Wisdom,
+Branches of Devotion - CORE, https://core.ac.uk/download/pdf/223172787.pdf 72. Trimarmiya Siddhi (management Of Diseases
+Of Three Vital Organs, https://www.siva.sh/caraka-samhita/siddhi-sthana/9/1-5 73. Trimarmiya Siddhi - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Trimarmiya_Siddhi

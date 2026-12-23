@@ -1,0 +1,236 @@
+F03b Documented Food Difference Descriptions.pdf
+
+--- PDF page 1 ---
+Describing Sensory and Preparation Differences in Familiar Food When only the second serving of a familiar dish tastes
+spicier than usual, sensory science and culinary records point to four distinct explanations that feel similar in
+everyday eating: cumulative oral irritation (though recent real-food testing questions how strong this is compared with
+lab swabs), physical stratification of fat-soluble capsaicin as oil separates or water evaporates, matrix and saliva
+shifts between bites, and perceptual carryover from the first serving 1 . Capturing that moment faithfully requires
+separating relative change (different from the first serving or usual batch), absolute intensity (how strong the
+sensation is overall), and serving temperature (how physically hot or cold the food is), because documented research
+treats these as separate variables that do not move in lockstep 2 . Across food science and human-computer interaction
+(HCI) research, conventional food diaries miss these nuances. They privilege ingredient lists, calorie totals, and
+database lookups over loose recipes, preparation drift, reheating effects, non-basic oral sensations, and eating
+context—while assuming steady daily effort that breaks down on tiring or socially awkward days 9 . Throughout this
+report, documented practice from peer-reviewed studies, technical references, and informal culinary sources is separated
+explicitly from design inferences for Guna, a private Android diary for days when even a few taps feel difficult. Why
+Only the Second Serving Tastes Spicier Documented practice. Research on repeated spicy exposure distinguishes sharply
+between laboratory tongue probes and naturalistic eating. Older studies using capsaicin-saturated filter papers or
+cotton swabs found that oral irritation tends to grow across successive samples, a phenomenon known as sensitization 1 .
+By contrast, Cunningham and Hayes (2025, Physiology & Behavior ) reported minimal sensitization during repeated
+capsaicin exposure while eating a real food, suggesting the discrepancy may relate to stimulus field size (a small spot
+on the tongue versus the whole mouth) or tongue movement (static versus dynamic) 1 . Separately, desensitization can
+cross between irritants: judges desensitized to capsaicin also rated cinnamaldehyde and piperine burn as less intense 13
+. Even without neural sensitization, a second serving can physically deliver more capsaicin or release it more sharply.
+Reference data (Wikipedia) notes that pure capsaicin is hydrophobic and poorly soluble in water (0.0013 g/100 mL) 4 .
+Informal culinary sources describe two mechanisms during cooking and resting: as a stew simmers, water evaporates while
+oil remains and coats the surface (Airspice blog) 3 , and as a dish rests, separated oil floats to the top—an effect
+home cooks describe exploiting by skimming oil to soften heat or stirring it back in to intensify a serving (Cooking
+StackExchange; Reddit) 14 . An industry formulation note likewise explains that carrier and emulsion structure govern
+dispersion and heat release, so the same capsaicin concentration produces a different perceived heat in a broth versus a
+thicker sauce 16 . In Baron’s (1996) time-intensity study, higher fat levels generally resulted in lower perceived heat
+intensity scores 2 .
+
+--- PDF page 2 ---
+Oral state and residual sensation add a third layer. Related-article abstracts displayed on ResearchGate report that
+capsaicin increased average saliva flow by 92% (p < 0.0001)—with lower-saliva participants giving lower spiciness and
+aroma ratings—and that warm water with cucumber or cracker dipped burn more effectively than plain cold or warm water 2
+. In sensory testing, residual sensations from an earlier sample are documented as carryover effects, producing contrast
+or convergence shifts on the next serving 5 . Inference for Guna. A diary note saying “second serving was spicier” can
+reflect a different portion (oily surface layer, reduced pot), a different mouth state (lingering burn, saliva change,
+palate cleanser), or a cooking change . Preserving an optional clue about serving position or surface oiliness records
+that ambiguity honestly without claiming a biological cause. Relative Change, Absolute Intensity, and Serving
+Temperature Documented practice. Sensory evaluation distinguishes three separate ways of framing “how strong” a dish
+feels: 1. Relative change (comparison to a reference). Difference-from-Control (DFC) or Deviation from Reference tests
+ask assessors to rate the degree of difference between a test sample and a known control, capturing more than a simple
+yes/no answer 7 . Paired comparison / 2-AFC and Duo-Trio formats similarly anchor judgment against a reference sample 22
+. Just-About-Right (JAR) scaling evaluates an attribute against an ideal anchor, though peer-reviewed commentary
+criticizes JAR for measuring intensity and acceptability simultaneously 24 . 2. Absolute intensity (standalone
+magnitude). The generalized Labeled Magnitude Scale (gLMS) measures oral sensation intensity on a numeric scale anchored
+at 0 (no sensation) up to 100 8 . Time-Intensity profiling tracks MAX (peak intensity), TMAX (time to peak), and RATE
+(rate of release), as Baron (1996) did over 3-minute intervals 2 . Trained panels also calibrate absolute intensity
+against fixed concentrations—for example, sucrose, sodium chloride, or citric acid anchored to 6 on a 15-point scale 26
+. 3. Serving temperature (physical thermal state). Chemical burn and physical heat feel intertwined in part because
+TRPV1 is a heat-activated channel (activation threshold around 40°C) that also responds to capsaicin 27 . Yet controlled
+sensory studies show serving temperature does not simply multiply perceived intensity. In Baron (1996), warming samples
+increased RATE—the only time-intensity parameter affected by temperature—leaving MAX and TMAX unaffected 2 . A
+PubMed-indexed study (PMID: 39581590) similarly found that serving temperature had minimal impact on spiciness intensity
+(p > 0.05), whereas liquid-type sauces elicited higher spiciness intensities 6 . For basic tastes, Lipscomb, Rieck, and
+Dawson found salty intensity unaffected by serving temperature, whereas sourness was perceived as more intense at 23°C
+compared with 3°C and 60°C, and sweetness was less suppressed in mixtures than salty and sour 28 . Inference for Guna.
+Everyday words like “hotter” collapse thermal temperature and chemical pungency into one label. Asking a tired person to
+assign a calibrated absolute score (such as a
+
+--- PDF page 3 ---
+0–100 gLMS rating) demands far more mental anchoring than noticing a relative shift (“more than usual” or “sharper than
+first bowl”). Treating relative change, absolute intensity, and serving temperature as distinct optional dimensions
+avoids silently treating a lukewarm sour dish or a piping-hot broth as a change in spice level. Beyond Spice:
+Preparation, Matrix, Non-Basic Sensations, and Context Documented practice. Sensory science and culinary sources
+document several non-spice shifts in familiar food. On seasoning balance and timing, an informal culinary blog describes
+how fat softens sharp chili edges (at the risk of heaviness), sweetness rounds heat, under-seasoned food can seem hotter
+because savory notes fade behind the burn, and acid timing matters—long-cooked stews often need acid added at the end to
+stay bright, whereas extra vinegar in an already vinegary sauce can sharpen the bite 29 . Cooking, resting, and
+reheating create further drift. Further stewing increases volatile compounds associated with alcoholic, sweet, and
+caramel-like notes 30 , while thermal oil extraction induces lipid oxidation (hydroperoxides degrading into aldehydes
+and ketones) 31 . Reheated meat develops a recognized sensory shift called Warmed-Over Flavor (WOF), and cooling drives
+retrogradation that alters texture upon reheating 32 . Beyond the five basic tastes, a 2026 Frontiers in Nutrition
+article catalogues non-basic oral sensations including astringency, pungency, cooling, metallic sensation, fatty
+mouthfeel, oleogustus, tingling, numbing, and kokumi 35 . Particle and texture language also overlaps semantically in
+everyday use, with researchers investigating how consumers distinguish chalky from gritty or sandy in beverages 36 .
+Finally, context and expectation alter perception of the same food. An educational sensory-testing guide catalogs
+non-food influences including habitual adaptation, individual threshold differences (such as supertasters or genetic
+variation in cilantro perception), fatigue, expectation, stimulus, and halo errors, dim lighting (which lowers perceived
+flavor intensity), room temperature and humidity, noise, and serving-container color 18 . Outside the lab, observational
+research in adolescents noted that eating the same food at home versus away from home may result in different emotional
+reinforcement 38 . Inference for Guna. When a familiar meal feels “off” or different, the shift may stem from reheated
+aroma, retrograded texture, missing late-added acid, astringency, numbness, metallic notes, or room lighting and
+setting—none of which fits a single spice or basic-taste slider. What Food Diaries Fail to Capture Documented practice.
+Two empirical studies explain why existing mobile food diaries break down around everyday sensory and preparation
+variation. In Cordeiro et al. (2015, CHI; N = 141 current and lapsed journalers plus 5,526 forum posts across
+MyFitnessPal, FatSecret, and CalorieCount), users reported four structural barriers 9 . First, “what and how much” gaps
+made home-cooked meals difficult to log because people follow recipes loosely, cannot quantify oil or exact ingredient
+proportions, miss cooking-method nuance, and struggle to estimate portions 9 . Second, database friction combined
+unreliable crowdsourced entries with missing
+
+--- PDF page 4 ---
+home-cooked or ethnic dishes and overwhelming duplicate search results 9 . Third, one-size-fits-all calorie designs
+dropped context needed for non-calorie goals 9 . Fourth, all-or-nothing compliance nudged users toward easier-to-log
+packaged food, turned missed entries into abandonment, and triggered guilt or social embarrassment during meals with
+others 9 . In Ziesemer et al. (2020; N = 183 participants, 5,473 eating events over 8 days across three EMA studies),
+90% of participants in Study 1 and 92% in Study 3 recalled missing at least one eating event 10 . Intraclass correlation
+coefficients showed 38% or less of compliance variance reflected stable individual differences—meaning momentary
+context, not willpower, drives whether an entry happens 10 . Logging declined modestly over 8 days (b = −0.11 to −0.14,
+p < 0.001), driven largely by dropped snacks between Day 1 and Day 2 10 . Reported reasons for unrecorded events
+included multitasking (53.6% Study 1; 34.1% Study 2), lack of awareness or forgetfulness (47.8% Study 1; 25.0% Study 2),
+device obstacles (18.8% Study 1; 31.8% Study 2), workplace or social barriers (14.5% Study 1; 25.0% Study 2), and
+deliberate non-logging—including discomfort recording a second helping around peers 10 . In Study 3, actual skipped
+meals represented 7% of entries roughly evenly across breakfast, lunch, and dinner, highlighting the value of
+distinguishing did not eat from did not log and offering an addendum option for retrospective entries 10 . (A commercial
+gout-app blog similarly notes cognitive friction, decision fatigue, and abandonment cycles while cautioning against
+citing unverifiable abandonment rates 39 ; Ziesemer et al.’s separate suggestion regarding passive sensing is excluded
+because sensor acquisition is outside Guna’s scope 10 .) Inference for Guna. Requiring exact ingredients, penalizing
+silence, or making a second-serving note feel awkward in company directly reproduces the abandonment drivers documented
+in HCI and EMA literature. Concise Comparison of Documented Approaches Dimension Documented Way of Describing It Source
+Type & Direct Link Status Key Limitation Repeated spice exposure (second serving) Oral sensitization on filter
+paper/swabs vs. minimal sensitization in real food; cross-desensiti zation Peer-reviewed: Cunningham & Hayes 2025 ,
+Filter-paper sensitization , Cross-desensit ization 1 Documented Full abstract for real-food study unavailable; lab swab
+protocols differ from home eating 1 .
+
+--- PDF page 5 ---
+Phase separation & matrix effects Hydrophobic capsaicin, evaporation/flo ating oil, broth vs. thick sauce dispersion,
+fat lowering perceived heat Mixed (journal/wiki/in dustry/blog/for um): Baron 1996 , Wikipedia Capsaicin , Unilong note
+, Airspice blog , Reddit LPT 2 Documented (mixed rigor) Oil-skimming and pot-layering examples rely largely on informal
+culinary posts rather than controlled home trials. Relative change Difference-fro m-Control / Deviation from Reference,
+2-AFC, Duo-Trio, Just-About-Ri ght (JAR) Peer-reviewed & technical guides: Lab Manager DFC , MDPI DFC , PMC 2-AFC , PMC
+JAR critique 7 Documented Built for side-by-side panels with a physical control; JAR conflates intensity with
+acceptability 7 . Absolute intensity gLMS (0 = no sensation to 100), Time-Intensity (MAX, TMAX, RATE), trained 15-pt
+reference scale Peer-reviewed: MDPI gLMS , Baron 1996 , Lipscomb et al. 8 Documented High calibration and training
+burden; poorly suited to low-effort self-logging. Serving temperature Alters RATE (not MAX/TMAX) for capsaicin; minimal
+spiciness effect in sauce study; sourness peaks at 23°C vs. 3°C/60°C Peer-reviewed: PubMed 39581590 , Lipscomb et al.
+JFR , Baron 1996 2 Documented Full abstract of PubMed 39581590 unavailable; basic-taste model solutions may not
+generalize to complex dishes 6 .
+
+--- PDF page 6 ---
+Beyond spice: balance & reheating Fat/sweet/acid timing/salt; stewing volatile drift; Warmed-Over Flavor;
+retrogradation; lipid oxidation Peer-reviewed & culinary blogs: PMC stewing , MDPI oxidation , Reheating science ,
+Balance blog 29 Documented (mixed rigor) Culinary balancing and reheating explainers are qualitative rather than
+standardized scales. Non-basic oral sensations & texture Astringency, pungency, cooling, metallic, fatty, oleogustus,
+tingling, numbing, kokumi; chalky/gritty/sa ndy Peer-reviewed: Frontiers Nutrition 2026 , PSU publications 35 Documented
+Everyday descriptor overlap (e.g., chalky vs. gritty) creates ambiguity without context 36 . Carryover, bias & context
+Contrast/conv ergence carryover; adaptation; lighting, noise, expectation, container color; home vs. away Peer-reviewed
+& educational: PMC carryover , Sensory biases guide , Gong et al. 2022 5 Documented Lab booth controls (ISO 8589, red
+lights, cleansers) do not directly reflect casual diary wording 18 . Diary gaps & missed events Loose recipes/oil/port
+ions, DB overload, 90%–92% missed events, ≤38% trait ICC, 7% skipped meals, addenda Peer-reviewed HCI/EMA & vendor blog:
+Cordeiro et al. 2015 , Ziesemer et al. 2020 , Cagoutte blog 9 Documented Study samples tracked meals generally, not
+low-effort sensory-differ ence diaries; blog is non-primary.
+
+--- PDF page 7 ---
+Optional low-tap capture framing Separating relative shift, temperature, serving layer, non-basic feel, retrospective
+addendum, and “skipped” Derived synthesis for Guna (no direct study tests this Android UI) Inference Untested with
+Guna’s target users; requires lightweight usability validation outside this report. Evidence Limitations Four gaps bound
+these conclusions. First, no peer-reviewed study reviewed here tests a private, ultra-low-effort sensory-difference
+diary for days when a few taps feel hard; HCI evidence examines calorie- and eating-event tracking 9 , while sensory
+scales come from controlled lab panels or product testing 7 . Second, full abstracts were unavailable for two central
+PubMed records—Cunningham & Hayes (2025) on minimal real-food sensitization and the serving-temperature/sauce-type
+spiciness study (PMID: 39581590)—so sample sizes, effect sizes, and tested foods cannot be reported here 1 . Third,
+everyday “second bowl” stratification evidence skews informal , relying on culinary blogs, StackExchange, and Reddit
+rather than controlled home-serving measurements 3 . Fourth, everyday consumer phrasing is under-documented relative to
+technical vocabulary: science names kokumi , oleogustus , warmed-over flavor , and retrogradation , whereas laypeople
+describe those shifts loosely, and descriptor overlap (such as chalky versus gritty ) remains unresolved 34 .
+Implications for Optional Low-Effort Recording in Guna The following design implications are inferences drawn from the
+documented practice above, not empirically tested prescriptions for Guna. ● Keep relative change lighter than absolute
+intensity. Because calibrated absolute scales demand training and mental anchoring 8 , the lowest-effort optional
+gesture can remain a relative observation against memory of the familiar dish (such as same , different , stronger ,
+milder , or blank), with numeric intensity never required. ● Decouple serving temperature from chemical burn and taste.
+Optional one-word qualifiers separating physically hotter / cooler / lukewarm from spicier / sharper / sourer avoid
+conflating TRPV1-like warmth or temperature-sensitive sourness with ingredient changes 6 . ● Capture serving position
+and preparation as optional tags, not recipe forms. Instead of asking for ingredient weights or oil volumes—the barrier
+documented by Cordeiro et al. 9 —optional single-tap notes can mark common reasons two servings diverge: second serving
+, top/oily layer , bottom of pot , reheated , thick/reduced , acid added late , or eaten with dairy/water . ● Leave room
+for non-basic sensations and plain words. Compact optional descriptors
+
+--- PDF page 8 ---
+aligned with documented non-basic sensations ( numbing/tingling , drying/astringent , cooling , metallic , fatty/coating
+, reheated smell ) plus optional free text avoid forcing familiar dishes into five basic tastes 34 . ● Respect context
+and silence. Because momentary context drives most missed entries and social discomfort suppresses logging second
+helpings 10 , keeping Guna private, allowing retrospective addenda when energy returns, and offering a neutral
+distinction between did not eat and did not log aligns with observed human limits 9 . Omitting streaks, reminders,
+scoring, sensors, and interpretive feedback leaves silence as a valid day rather than a failed entry. Works cited 1.
+Minimal sensitization to repeated capsaicin exposure during, https://pubmed.ncbi.nlm.nih.gov/40876703/ 2. CAPSAICIN HEAT
+INTENSITY ‐ CONCENTRATION, CARRIER, FAT, https://www.researchgate.net/publication/230163668_CAPSAICIN_HEAT_INTENSI
+TY_-_CONCENTRATION_CARRIER_FAT_LEVEL_AND_SERVING_TEMPERATURE_EFF ECTS 3. 69. Is "Oil Separation" the Sign That Stewing
+Is Done? The Question, https://note.com/airspice/n/ne168f57111f7?hl=en 4. Capsaicin - Wikipedia,
+https://en.wikipedia.org/wiki/Capsaicin 5. Novel Modelling Approaches to Characterize and Quantify ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6262531/ 6. Influences of serving temperatures on human perceived spiciness,
+https://pubmed.ncbi.nlm.nih.gov/39581590/ 7. Sensory Evaluation Methods in Food and Beverage Research,
+https://www.labmanager.com/sensory-evaluation-methods-in-food-and-beverag e-research-34289 8. Gender Moderates the
+Associations Between Responsiveness to, https://www.mdpi.com/2072-6643/17/10/1653 9. Barriers and Negative Nudges:
+Exploring Challenges in Food ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4755274/ 10.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7593856/ 11. The generalizability of capsaicin sensitization and
+desensitization, https://pubmed.ncbi.nlm.nih.gov/10405101/ 12. Minimal sensitization to repeated capsaicin exposure
+during, https://pennstate.pure.elsevier.com/en/publications/8cbc3616-344e-47cb-804e-f f0bb2e63c6b 13. (PDF) Responses to
+Repeated Oral Irritation by Capsaicin, https://www.researchgate.net/publication/224861131_Responses_to_Repeated_Or
+al_Irritation_by_Capsaicin_Cinnamaldehyde_and_Ethanol_in_PROP_Tasters_and_N on-tasters 14. can anyone explain why oil
+separation in a curry is indicator that the,
+https://cooking.stackexchange.com/questions/35918/can-anyone-explain-why-oil
+
+--- PDF page 9 ---
+-separation-in-a-curry-is-indicator-that-the-food-is-c 15. LPT: if a soup or stew that you are cooking is too spicy, add
+extra oil, https://www.reddit.com/r/LifeProTips/comments/smulz0/lpt_if_a_soup_or_stew_th at_you_are_cooking_is_too/ 16.
+News - Capsaicin in Food Formulation, https://www.unilongmaterial.com/news/capsaicin-in-food-formulation/ 17. CAPSAICIN
+HEAT INTENSITY ‐ CONCENTRATION, CARRIER, FAT, https://www.scilit.com/publications/a6c6a1e674e93b312e7087e97b02e039 18.
+Common Biases in Sensory Testing and How to Avoid Them,
+https://agriculture.institute/food-quality-testing-and-evaluation/common-biases-i n-sensory-testing/ 19. Difference from
+Control Testing Overview | PDF | Sampling (Statistics),
+https://www.scribd.com/document/748538674/Difference-from-Control-Testing- White-Paper 20. Sensory Evaluation: A
+practical handbook, https://library.atu.edu.kz/files/50883.pdf 21. Thurstonian Model for the Difference-from-Control
+Test - MDPI, https://www.mdpi.com/2227-9717/13/7/2105 22. An Overview of Sensory Characterization Techniques - PMC -
+NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC8834440/ 23. Sensory Evaluation Techniques in Food Science | PDF - Scribd,
+https://www.scribd.com/document/855187901/SensoryEvaluationTechniquesBook Chapter 24. Just-About-Right and ideal scaling
+provide similar insights into the, https://pmc.ncbi.nlm.nih.gov/articles/PMC4104712/ 25. Intensity of Salt Taste and
+Prevalence of Hypertension Are Not, https://colab.ws/articles/10.1007%252Fs12078-012-9118-8 26. Effect of Temperature on
+the Intensity of Basic Tastes : Sweet , Salty,
+https://www.semanticscholar.org/paper/Effect-of-Temperature-on-the-Intensity-
+of-Basic-%3A-%2C-Lipscomb-Rieck/082c836492a97b76709dfeb95f95cdd6d150 f8f3 27. The Mysteries of Capsaicin-Sensitive
+Afferents - Frontiers, https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2020.55419 5/full 28.
+Effect of Temperature on the Intensity of Basic Tastes: Sweet, Salty,
+https://ccsenet.org/journal/index.php/jfr/article/view/56854 29. How to Balance Spicy Food Without Losing Flavour -
+Mat's Hot Shop, https://matshotshop.com/en-de/blogs/news/how-to-balance-spicy-food 30. Effects of stewing,
+refrigeration, and reheating on the volatile flavor, https://pmc.ncbi.nlm.nih.gov/articles/PMC13734900/ 31. Impact of
+Oil Temperature and Splashing Frequency on Chili Oil Flavor, https://www.mdpi.com/2304-8158/14/6/1006 32. Bundle:
+Understanding Food [+Lab Manual] [4 ed.] 9781111485351,
+https://dokumen.pub/bundle-understanding-food-lab-manual-4nbsped-97811114
+85351-9780538497954-9780538734981-0538734981-1111485356.html
+
+--- PDF page 10 ---
+33. Ingredients in Meat Products - Earthworm Express,
+https://earthwormexpress.com/wp-content/uploads/2020/09/Rodrigo_Tarte_Ingr edients_in_Meat_Products_Pro-1.pdf 34. The
+Science of Reheating Food: Why Leftovers Never Taste the Same, https://koriscience.com/the-science-of-reheating-food-en/
+35. Beyond basic taste: mechanisms, measurement, and food-matrix,
+https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2026.1962396/f ull 36. John E Hayes Pennsylvania
+State University - ResearchGate, https://www.researchgate.net/profile/John-Hayes-10 37. Publications — Research —
+Department of Food Science, https://foodscience.psu.edu/research/publications 38. Skipping Breakfast and Eating
+Breakfast Away From Home Were, https://pmc.ncbi.nlm.nih.gov/articles/PMC9643789/ 39. Why So Many Users Abandon Food
+Tracking Apps | Gout-Cha!, https://www.cagoutte.app/en/blog/why-users-abandon-food-tracking-apps/ 40. DESIGNS TO BALANCE
+THE EFFECT OF ORDER OF, https://www.researchgate.net/publication/229484238_DESIGNS_TO_BALANCE_TH
+E_EFFECT_OF_ORDER_OF_PRESENTATION_AND_FIRST-ORDER_CARRY-OVER_EFF ECTS_IN_HALL_TESTS

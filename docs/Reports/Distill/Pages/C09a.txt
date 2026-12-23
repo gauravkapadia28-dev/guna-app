@@ -1,0 +1,453 @@
+C09a Charaka Samhita Substance Boundaries.pdf
+
+--- PDF page 1 ---
+Studying the Porous Boundary Between Food, Drink, Medicine, and Poison in the Carakasa ṃ hitā Wednesday, 23 December
+2026 — Delhi. Tracing where the Carakasa ṃ hitā draws the line between ordinary food, drink, medicine, and other
+substances, my clearest takeaway is that the treatise does not sort substances into airtight ontological boxes . All
+dravyas (substances) are framed as sharing a five-elemental ( pāñcabhautika ) substrate—a rule echoed in secondary
+dravyagu ṇ a lecture material and rooted in Sūtrasthāna 26 1 —while food ( āhāra ) and medicine ( auṣadha or bheṣaja )
+operate through the same fivefold pharmacological grammar of rasa (taste), gu ṇ a (quality), vīrya (potency), vipāka
+(post-digestive transformation), and prabhāva (specific unreduced effect) 2 . Fermented intoxicating drink ( madya ,
+defined simply as substances producing mada ) and poison ( viṣa ) sit along the same conditional continuum 4 . What
+separates a staple pulse from a therapeutic agent, or an intoxicant from ambrosia or venom, is use, purpose, bodily
+state, contextual alignment, yoga (proper application), and yukti (reasoned coordination of multiple factors) —not a
+fixed label stamped permanently on a plant or mineral 2 . Three caveats frame everything below. First, the extant
+Carakasa ṃ hitā is a stratified compilation ( Agniveśatantra , redacted by Caraka and reconstructed by D ṛḍ habala)
+whose dominant surviving commentary—Cakrapā ṇ idatta's eleventh-century Āyurvedadīpikā —writes across centuries of lost
+commentators and roughly a millennium after the classical core, so "what Caraka says" is rarely a flat, single-author
+utterance 10 . Second, several landmark passages I wanted to examine word-for-word are truncated or accessible only
+through secondary English paraphrases in the digital editions consulted today; every such gap and verse-numbering
+ambiguity is flagged explicitly rather than patched from memory. Third, modern efforts to map these classical categories
+onto botanical binomials, biomedicine, biochemical pharmacology, or statutory "food supplement" laws routinely flatten
+relational, moral, and experiential frameworks into false equivalences 13 . Consistent with the ground rules for this
+diary, these notes remain strictly philological and descriptive: no formulas, no dosages, no preparation methods, and no
+treatment advice. 1. Textual Strata, Commentarial Filters, and Verification Hygiene Before quoting a single verse, I
+need to keep clear what kind of textual object the Carakasa ṃ hitā actually is. Every chapter colophon attributes the
+work to the Agniveśatantra —composed by Agniveśa, foremost of six disciples of Punarvasu Ātreya (Agniveśa, Bhela,
+Jatūkar ṇ a, Parāśara, Hārīta, and Kṣārapā ṇ i)—subsequently redacted by Caraka (a process the tradition calls pratisa ṃ
+skāra ), and reconstructed where missing by D ṛḍ habala, son of Kapilabala of Pañcanadapura, as confirmed in the
+Siddhisthāna 12.54
+
+--- PDF page 2 ---
+colophon preserved in digitized translations 10 . Chronology remains genuinely unsettled: the Central Council for
+Research in Ayurvedic Sciences (CCRAS) places the classical Sa ṃ hitās broadly across the first millennium BCE–CE 19 ;
+K. R. Srikantha Murthy notes that the Carakasa ṃ hitā is assigned by some scholars to the third century BCE while
+contrasting this with Kaniṣka's first-century CE reign 10 ; and a non-peer-reviewed general reference portal
+(indicportal.org) conventionally dates D ṛḍ habala to the fourth century CE while noting theories of multiple "Carakas"
+11 . Even basic counts warrant skepticism: that same portal repeats "8 sthānas , 120 adhyāyas , and 9,295 sūtras "—the
+120-chapter total checks out across the eight sthānas (30 + 8 + 8 + 8 + 12 + 30 + 12 + 12 = 120) 20 —yet misstates D ṛḍ
+habala's additions as "31 chapters" while naming 17 chapters of Cikitsāsthāna plus all of Kalpasthāna (12) and
+Siddhisthāna (12), which sums to 41 (17 + 12 + 12 = 41) 11 . I am not repeating "31" or the uncorroborated "9,295 sūtras
+" count as verified facts. Just as sobering is how much of the commentarial bridge vanished. Srikantha Murthy's
+introduction (accessed via an OCR-heavy Scribd copy) catalogues lost commentaries by Bha ṭṭ āra Haricandra (6th c. CE,
+Carakanyāsa , surviving in manuscript only through Sūtrasthāna 3), Svāmikumāra (6th c.), Āṣā ḍ havarma (9th c.),
+Gayādāsa (11th c.), Bāṣpacandra/Vāpyacandra (11th c.), and a twelfth-century commentator whose OCR-garbled name reads
+"Vriida kunda" (possibly V ṛ ndaku ṇḍ a ) 10 . That loss forces modern readers to lean heavily on Cakrapā ṇ idatta (11th
+c. CE), author of the Āyurvedadīpikā ( Carakatātparya ṭ īkā )—and I noted a biographical detail directly relevant to
+today's topic: he was the son of Nārāya ṇ adatta and served as kitchen superintendent to King Nayapāla of Bengal
+(1038–1055 CE) 10 . The principal surviving commentator on classical Indian medicine straddled palace cuisine and
+pharmacy. Later layers include Śivadāsa Sena's Tattvapradīpikā (manuscript surviving through Sūtrasthāna 26) and
+Gaṅgādhara Roy's Jalpakalpataru (1799–1855 CE) 10 . Nor was ancient Āyurveda itself monolithic: Gerrit Jan Meulenbeld's
+comparison of human sa ṃ hitās with the veterinary Hastyāyurveda of Pālakāpya shows classical treatises openly recording
+divergent views and preserving traces of older competing schemas, such as four- doṣa models adding blood ( raktadoṣa )
+and differing jāṅgala / ānūpa ecological disease profiles 22 . Even structurally, the Sūtrasthāna —which Cikitsāsthāna
+30.45 calls the "head" of the human-body analogue of the treatise 23 —refuses to exile food to an appendix. Its 30
+chapters form seven thematic tetrads ( catuṣkas ) plus a closing pair ( saṅgrahadvaya ): Bheṣaja (medicines, chs. 1–4),
+Svastha (preservation of health, chs. 5–8), Nirdeśa (management guidelines, chs. 9–12), Kalpanā (therapeutic
+purification procedures, chs. 13–16), Roga (diseases, chs. 17–20), Yojanā (guidelines for disease management, chs.
+21–24), Annapāna (food and beverages, chs. 25–28), and Saṅgraha (summary, chs. 29–30) 20 . Placing Annapāna inside the
+theoretical "head" puts dietetics on the same conceptual plane as bheṣaja and pathology. To keep my own citations
+honest, the table below logs every witness tier and domain consulted today.
+
+--- PDF page 3 ---
+Epistemic Layer Source / Edition Consulted Direct URL Verification Status & Key Limits Primary text (archival print
+scan) Carakasa ṃ hitā with Āyurvedadīpikā , ed. Jādavjī Trikamjī Ācārya (1941 Nirnaya Sagar Press) Internet Archive scan
+24 Widely cited standard Sanskrit reference printing; metadata verified, full page scans not read line-by-line today
+Primary text (TEI / Indology corpus) SARIT & GRETIL electronic texts (1941 Nirnaya Sagar / 1994 Chaukhambha reprint)
+SARIT portal 25 ; GRETIL Caraka 26 Academic Indology corpora; selected parts on GRETIL; full lemma searches not run
+today Primary text (digital verse extracts) Ca.Sū. 1.126, 26.12; Ca.Vi. 1 topical index (SARIT-aligned) Sū. 1.126
+(siva.sh) 27 ; Sū. 1.126 (Prague) 6 ; Sū. 26.12 28 ; Vi. 1 index 29 Partial Devanagari/IAST verified; Sū. 26.12
+truncates mid-sentence at tā ṃ ; Prague URL uses database row=128 for printed v. ` Primary text + editorial wiki Charak
+Samhita New Edition ( Sū. 1, 8, 11, 26, 27, 30; Ci. overview) Sū. 1 18 ; Sū. 26 2 ; Sū. 27 30 ; Sū. 30 31 Helpful
+bilingual wiki; mixes Sanskrit verses with modern editorial glosses and biomedical mappings (must be separated)
+Classical commentary Cakrapā ṇ idatta, Āyurvedadīpikā on Ca.Sū. 26.12 ĀVDīp 26.12 9 Verbatim Sanskrit commentary
+sentence verified for Sū. 26.12
+
+--- PDF page 4 ---
+Peer-reviewed / academic scholarship Meulenbeld (JEAS), CCRAS ( JDRAS ), PMC mineral study, CUP chapter, academic theses
+& papers JEAS Vol. 1 22 ; JDRAS 19 ; PMC3252715 32 ; CUP PDF 21 ; Charles Univ. thesis 13 High analytical credibility;
+note CCRAS is an institutional Ministry of Ayush body advocating modernization alongside history Secondary translations
+& web paraphrases Ca.Ci. 24 paraphrases; Srikantha Murthy Vol. I (Scribd OCR); minor Ayurvedic journals EasyAyurveda Ci.
+24 5 ; Scribd Ci. 24 33 ; IJMRT 34 ; WJPMR 35 ; IJRAP 36 Lower evidentiary tier. EasyAyurveda and Scribd Ci. 24 share
+identical phrasing (common lineage, not independent witnesses); IJRAP cites EasyAyurveda directly. Provisional pending
+Sanskrit check Unreliable / promotional outliers Uncited pain/anesthesia review; wellness blog; practitioner manual
+IJDDT PDF 37 ; AyurvedaHub blog 38 ; Practitioner book 14 Flagged strictly as cautionary examples of uncited
+attribution, blog-level summaries, or contemporary wellness reframing 2. The Shared Substrate: Why "Substance" Precedes
+"Food" or "Medicine" Primary Text The opening architecture of the Carakasa ṃ hitā begins not with pharmacy labels but
+with life, harm, benefit, and knowledge . In Sūtrasthāna 1.6–7 , diseases appear as impediments to penance ( tapas ),
+abstinence ( upavāsa ), study ( adhyayana ), celibacy ( brahmacarya ), religious vows ( vrata ), and lifespan ( āyus )
+18 . The threefold knowledge taught thereafter is hētuliṅgauṣadhajñāna ṁ svasthāturaparāya ṇ am ("knowledge of cause,
+sign, and remedy—the refuge of both the healthy and the ill," Ca.Sū. 1.24 ) 18 , enacted through six foundational
+
+--- PDF page 5 ---
+categories: sāmānya (similarity), viśeṣa (dissimilarity), gu ṇ a (quality), dravya (substance), karma (action), and
+samavāya (inherence) ( Ca.Sū. 1.28–29 ; my literal rendering of the printed Sanskrit) 18 . The discipline's scope rests
+on hitāhita ṁ sukha ṁ du ḥ khamāyustasya hitāhitam —beneficial and unbeneficial, happy and unhappy life, and what
+benefits or harms it ( Ca.Sū. 1.41 ) 18 . Later, Ca.Sū. 30.26 crystallizes this dual mandate as prayōjana ṁ cāsya
+svasthasya svāsthyarakṣa ṇ amāturasya vikārapraśamana ṁ ca —preserving the health of the healthy and calming the
+disorders of the afflicted 31 . Already in v. 1.24, auṣadha is tasked with serving both the healthy ( svastha ) and the
+sick ( ātura ) 18 . Two celebrated verses define how porous the substance categories remain. First, Ca.Sū. 26.12 opens:
+अने नोपदे शे न नानौष धभू तं जग त  क  चद्द्रव्यमु पलभ्यते तां 28 ( anenopadeśena nānauṣadhibhūta ṃ jagati
+kiñciddravyamupalabhyate tā ṃ ... ) Literally: "By this instruction, there is found in the world no substance that is
+not medicinal..." — Uncertainty flag: the available digital text cuts off at tā ṃ , so I am deliberately not
+reconstructing the rest of the sentence from memory. Second, Ca.Sū. 1.126 (Devanagari partial at siva.sh , lacking the
+final word viṣam , which appears in the Prague IAST edition) sets the mirror boundary with poison 6 : yōgādapi viṣa ṁ
+tīkṣ ṇ amuttama ṁ bhēṣaja ṁ bhavēt| bhēṣaja ṁ cāpi duryukta ṁ tīkṣ ṇ a ṁ sampadyatē viṣam||126|| 6 "Through proper
+application ( yoga ), even a sharp poison ( tīkṣ ṇ a viṣa ) becomes the best medicine ( uttama bheṣaja ); and medicine,
+when misapplied ( duryukta ), turns into a sharp poison." That is a functional redefinition, not poetic flourish. Even
+the epistemic boundary around who knows a substance is permeable: CCRAS cites Ca.Sū. 1.120 as instructing physicians to
+learn drug properties from cowherds, hunters, and forest dwellers ( JDRAS ) 19 , though I did not verify the Sanskrit
+wording of v. 1.120 directly today. In Ātreyabhadrakāpyīya ( Ca.Sū. 26 ), both food ( āhāra ) and medicine ( auṣadha )
+operate through the same analytical grammar: six perceived tastes ( rasa : sweet, sour, saline, pungent, bitter,
+astringent), twenty qualities ( gu ṇ a , spanning ten opposing pairs such as heavy/light, dull/sharp, cold/hot,
+unctuous/dry, smooth/coarse, coagulating/liquid, soft/hard, immobile/movable, subtle/gross, and cleansing/sticky),
+potency ( vīrya , framed as twofold—cold/hot—or eightfold), post-digestive action ( vipāka , twofold as heavy/light or
+threefold as sweet/sour/pungent), and specific unreduced potency ( prabhāva ) 2 . Those Sū. 26 definitions come via the
+wiki's structured English summary; the individual Sanskrit sūtras beyond partial v. 12 were unavailable in the pages
+consulted today 2 . Meanwhile, an English translation hosted on a college website (rkamc.org.in) renders Ca.Sū. 25.31
+(Sanskrit unverified today) as: "Only the use of wholesome food promotes growth of the person. And only the use of
+un-wholesome food is the cause of disorders" 39 . And in Ca.Vi. 1 (28 verses in the SARIT-aligned 1941 edition), the
+opening measures chapter addresses doṣa , drug, and body alongside the six rasas (vv. 1.3–12) and names sa ṁ skāra
+(processing) and sa ṁ yoga (combination) conceptually in v. 1.22 as factors shaping food—without recipes 29 . Classical
+Commentary
+
+--- PDF page 6 ---
+Separating primary text from commentary immediately shows its value here. It is easy to read Ca.Sū. 26.12 as a romantic
+slogan claiming "everything heals." Cakrapā ṇ idatta's Āyurvedadīpikā on Ca.Sū. 26.12 quietly tightens that claim 9 :
+aneneti pratiniyatadravyagu ṇ opadeśena yat pārthivādi dravya ṃ yadgu ṇ a ṃ tadgu ṇ e dehe sa ṃ pādye tad bheṣaja ṃ
+bhavatītyartha ḥ || 9 Literally: "By this instruction concerning the fixed qualities of substances ( pratiniyatadravyagu
+ṇ opadeśena ), whichever earthy or other [elemental] substance possesses a given quality, when that quality is to be
+produced in the body ( tadgu ṇ e dehe sa ṃ pādye ), becomes medicine—that is the meaning." The boundary criterion in
+Cakrapā ṇ idatta's gloss is targeted correspondence with bodily requirement , not indiscriminate universality.
+Carakasamhitaonline also invokes the famous label calling food mahābheṣaja ("great medicine") in its introduction to Sū.
+27 —yet carefully attributes it to Maharṣi Kaśyapa (a separate classical text, whose chapter/verse citation is truncated
+in the consulted page), not to Caraka 30 . I should never slip Kaśyapa's phrase into Caraka's mouth. Modern
+Interpretation Modern dravyagu ṇ a pedagogy recasts this functional divide crisply: a digitized Introduction to Dravyagu
+ṇ a textbook (hosted on Scribd) states that dravyas are divided by use into āhāra (diet) or auṣadha (drug), and
+attributes to Caraka a distinction between dravya-prabhāva (effect of drug-composition) and gu ṇ a-prabhāva (action via
+vīrya ), linking vīrya and prabhāva to cintya śakti ("rational potency") and acintya śakti ("empirical potency";
+Sanskrit locus unverified in today's texts) 3 . The same textbook stresses that rasa is not a direct readout of
+elemental composition, but an indirect inference routed through doṣas —printing four mahābhūta pairings (sweet = p ṛ
+thvī + jala , sour = p ṛ thvī + tejas , saline = jala + tejas , pungent = vāyu + tejas ) while leaving bitter and
+astringent unavailable in the consulted excerpt 3 . At the anthropological pole, a paper on Indian medical traditions
+quoting Debiprasad Chattopadhyaya (1977) and Sharma & Dash's (2001) translation sums up food's existential primacy with
+the paraphrase "Life is nothing but food transformed into life" ( ResearchGate ) 40 , dissolving rigid walls between
+sustenance, body, and mind. By contrast, a popular practitioner manual leans into idioms like "inseparable biochemical
+combination" and "every human cell is a centre of awareness" ( PDF ) 14 , projecting contemporary cell biology and
+holistic-wellness language straight onto antiquity. 3. Ordinary Foods, Drinks, Boundary Seeds, and Lived Experience
+Primary Text: Where Kitchen Goods Bleed into Therapeutics If I ever doubted that Caraka 's food catalogue ignores modern
+supermarket-versus-pharmacy divisions, Annapānavidhi ( Ca.Sū. 27) settles it in a single chapter 30 . Right at Ca.Sū.
+27.4, broad sensory rules arrive bundled with immediate exceptions : bitter substances are mostly vāta -stimulating and
+anaphrodisiac except sprouts of country willow, gu ḍ ūcī , and wild snake gourd; pungent substances are vāta
+-stimulating and aphrodisiac except long pepper ( pippalī ) and ginger 30 . Taste gives a heuristic, never an
+exceptionless law.
+
+--- PDF page 7 ---
+Within the grain ( śūkadhānya ) and legume ( śamīdhānya ) food classes of Ca.Sū. 27, ordinary staples carry
+pharmacological, sexual, respiratory, and even external uses side by side. Early in the grain group, vrīhi rice ( Ca.Sū.
+27.15) is flagged as sweet, sour post-digestively, heavy, and pitta -increasing 30 . Barley ( yava , v. 19) is dry,
+cold, non-heavy ( aguru ), sweet, somewhat astringent, increasing wind and stool, stabilizing, strength-giving ( balya
+), and dispelling śleṣma (phlegm/ kapha ) disorders; right beside it, bamboo seed ( ve ṇ uyava , v. 20) is dry, sweet
+with an astringent aftertaste ( kaṣāyānurasa ), alleviating kapha-pitta , fat ( medas ), worms ( krimi ), and poison (
+viṣaghna ) —inside a cereal verse 30 . Moving into legumes, horse gram ( kulattha , v. 26: uṣ ṇ ā ḥ kaṣāyā ḥ pākē'mlā ḥ
+kaphaśukrānilāpahā ḥ | kulatthā grāhi ṇ a ḥ kāsahikkāśvāsārśasā ṁ hitā ḥ || ) is described as hot, astringent, sour
+post-digestively, reducing kapha , semen ( śukra ), and vāta , binding/absorbing ( grāhi ), and beneficial for cough,
+hiccup, dyspnea, and piles 30 . (Those glosses on vv. 15, 19–20, and 26 are my literal readings of the printed Sanskrit;
+matching English lines were not reproduced in the excerpted page.) Chickpeas, lentils, vetchling, and common peas ( ca ṇ
+aka, masūra, kha ṇḍ ikā, hare ṇ u , Ca.Sū. 27.28–29a—note the verse break ||28|| falls after virūkṣa ṇ ā ḥ , placing the
+line pittaślēṣma ṇ i śasyantē sūpēṣvālēpanēṣu ca at the opening hemistich of v. 29) are praised in pitta–śleṣma states
+both in soups ( sūpeṣu ) and in external pastes ( ālepaneṣu ) 30 . The very same pulse serves the bowl and the skin.
+Still sharper boundary crossings sit inside the same legume group. Black gram ( māṣa , exact verse number truncated in
+the consulted page) is rendered in the site's English translation as an "excellent aphrodisiac," strength-promoter, and
+vāta -reliever 30 . And Ca.Sū. 27.33 places pigeon pea ( ā ḍ hakī ) alongside avalguja and e ḍ agaja ( avalguja ḥ sai ḍ
+agajo , noted as reducing kapha and vāta )—which the site's modern botanical gloss identifies as bakuchi ( Psoralea
+corylifolia Linn.) and wild senna ( Cassia tora Linn.)—with kākā ṇḍ a / ātmaguptā following at v. 34 30 . Today almost
+no urban pantry files bakuchi seed beside lentils and chickpeas; in Ca.Sū. 27, plant morphology puts it squarely in the
+pulse chapter. (Separately, a wellness blog cites dried meat in Ca.Sū. 5.10 and stale/ paryuṣita food in Ca.Sū. 8.20 38
+, and a wiki note links Mātrāśitīya Adhyāya [ Ca.Sū. 5] to daily consumable and non-consumable lists [ wiki page ] 41
+—all unverified in Sanskrit in today's session.) Descriptions of Purpose and Reported Experience What strikes me
+philologically about Caraka is how intensely phenomenological its food-and-drink vocabulary is. Rather than reducing
+ingestion to fuel or nutrient totals, the text tracks what consumption feels like in mouth, gut, heart, senses, and
+mind. In the Ca.Sū. 26 summary, rasa is described as the only attribute perceived directly upon contact with the tongue;
+vīrya is determined in bodily contact/association between taste and vipāka ; vipāka is inferred post-digestively from
+systemic shifts such as kapha aggravation; and prabhāva names the residue where lived outcome outstrips prediction 2 .
+In the SARIT-aligned topical index of Vimānasthāna 1.24–25 , the closing eating rules describe warm, unctuous, measured
+food taken after prior digestion, in a pleasant place, at moderate pace, and with attention , attaching explicit
+experiential reasons to each 29 . Purpose hinges on how the eater meets the meal, not merely what is swallowed. That
+experiential frame extends straight into habit, ethics, and vitality. In Tistraishaniya Adhyāya
+
+--- PDF page 8 ---
+( Ca.Sū. 11.38–42) , sensory unsuitability ( asātmyendriyārthasa ṁ yoga ) is defined through non-relief ( anupaśaya ),
+equating suitability/habituation directly with comfort: sātmyārthō hyupaśayārtha ḥ ("the sense of sātmya is indeed
+upaśaya [alleviation/ease]") 7 . Beside it sit prajñāparādha (errors of judgment in body, speech, or mind—mentioning
+fear, grief, anger, greed, confusion, pride, envy, and misconceptions, among others) and kāla / pari ṇ āma (seasonal
+time) 7 . In Indriyopakrama ṇ īya ( Ca.Sū. 8) , sadv ṛ tta interweaves eating with daily grooming and social conduct:
+earlier unnumbered lines in the consulted excerpt pair hospitality and clean speech with dhūmapa (smoke inhalation) and
+daily taila on head, ears, nostrils, and feet; the v. 21 cluster forbids eating hunched or urinating while taking food;
+and the v. 25 cluster forbids eating at dawn or dusk alongside avoiding wine, gambling, and prostitutes 42 . And in
+Ca.Sū. 30.13–14 , safeguarding h ṛ daya (heart) and para ojas (supreme vital essence) binds diet, drugs, and conduct
+into one functional goal— h ṛ dya ṁ yat syādyadaujasya ṁ srotasā ṁ yat prasādanam (whatever is cordial to the heart,
+supportive of ojas , and clarifying to the channels)—coupled immediately with mental calm ( praśama ) and wisdom ( jñāna
+), followed at v. 15 by non-violence, valor, knowledge, self-control, realization, and celibacy as supreme life-factors
+31 . Finally, viruddhāhāra (incompatible food) in Ca.Sū. 26 shows even wholesome foods turning hostile purely through
+relationship —incompatibility of place ( deśa ), time ( kāla ), digestive strength ( agni ), processing, or
+combination—defined as dislodging vitiated doṣas from their seats without expelling them 2 . Individual Sanskrit verses
+detailing each subtype were unavailable in today's pages 2 . A secondary translation excerpt notes that the text
+conditions even antagonistic-food harm on suitability ( sātmya ), strong digestive power, and young age (verse number
+not printed in that excerpt) 39 . Substance Class Anchor Citation in Carakasa ṃ hit ā Primary Textual Function / Purpose
+Reported Experience / Effect Profile Key Boundary Ambiguity Ordinary grains & legumes ( śūka- / śamīdhānya ) Ca.Sū.
+27.15, 19–20, 26, 28–29a 30 Daily nourishment; also specific doṣa and organ support Dry/unctuous, heavy/light,
+stabilizing, wind-generatin g, balya , v ṛ ṣya ; legumes serve soups and external pastes Staples carry therapeutic
+claims ( kāsa , hikkā , viṣaghna ) and topical uses ( ālepana ) Botanical seeds classed under food Ca.Sū. 27.33–34 30
+Listed inside śamīdhānya food chapter Avalguja & e ḍ agaja : noted as reducing kapha and Modern glosses ( Psoralea
+corylifolia ,
+
+--- PDF page 9 ---
+legumes vāta ; kākā ṇḍ a / ātmag uptā likened to māṣa Cassia tora ) treat them as medicinal herbs, not pantry pulses
+Incompatible food pairings ( viruddhāhāra ) Ca.Sū. 26 (outline 2.10) 2 Antagonistic food–drug–bo dy interaction
+Dislodges doṣas without expelling them; conditioned by deśa, kāla, agni , combination 2 Ordinary foods become pathogenic
+purely by context or pairing , not inherent toxicity Fermented drinks ( madya ) Ca.Sū. 8.25 42 ; Ca.Ci. 24 5 Relief from
+exertion, delight, aestheticized sociability—or cause of madātyaya 5 Prathama mada : exhilaration, song, food-appreciat
+ion, sound sleep; t ṛ tīya mada : dead-like loss of judgment 5 Straddles am ṛ ta , food, moral hazard, and viṣa —plus
+tension between Sū. 8 and Ci. 24 Poisons ( viṣa ) Ca.Sū. 1.126 6 ; Ca.Ci. 23.44 (index only) 43 ; Ci. 24.58–60 5 Lethal
+agent if raw/misapplied ; reversed into uttama bheṣaja or rasāyana if properly applied Generic B ṛ hattrayī summary:
+vitiates blood, tridoṣa , and h ṛ daya (no Caraka verse quoted) 44 Not ontologically sealed off from bheṣaja or rasāyana
+; reversibility depends on yoga vs. duryukta Minerals & metals ( gandhaka, suvar ṇ a, loha , etc.) Ca.Ci. 1.1, 1.3, 1.4,
+16, 17 (cited in PMC3252715 ) 32 Embedded in classical rasāyana and systemic chapters (no Inorganic/meta llic items used
+inside internal medicine chapters Challenges claim that minerals began only with medieval
+
+--- PDF page 10 ---
+formulas listed here) Rasaśāstra (10th–12th c. CE) 19 Rasāyana & vājīkara ṇ a Ca.Sū. 30.56–58 31 ; Chikitsāsthāna 1–2 15
+Longevity, tissue resilience, aging care, vitality, sexual health, progeny Oriented toward healthy persons seeking
+vitality, not solely acute illness relief Sits between preventive nourishment, tonic, and pharmaceutica l intervention
+Later / unverified psychotropics ( ahiphena, bhaṅgā, dhattūra ) No verified Carakasa ṃ hitā verse in consulted sources
+19 Cited in later nigha ṇṭ us , poison rosters, or uncited analgesia essays Sedative/narco tic effects asserted
+generically without Caraka loci High risk of anachronistic back-projectio n into Caraka (Section 4) 4. Ambivalence of
+Madya , Viṣa , Minerals, and Unverified Psychotropics Provisional Witness Note on Cikitsāsthāna 24 ( Madātyaya ) Before
+commenting on fermented drinks, I have to hang a bright warning flag over Cikitsāsthāna 24 ( Madātyaya Chikitsā ) : I do
+not have direct SARIT or GRETIL Sanskrit text for this chapter in front of me today. The observations below rely on
+secondary English paraphrases ( EasyAyurveda 5 and a Scribd document sharing identical phrasing—even identical typos
+such as "tress having falling flowers" and "air-conditioned (Yathartuka)" 33 —which points to shared text lineage rather
+than independent translation), corroborated on isolated points by a minor journal citing the 2010 Shukla–Tripathi
+Hindi/Sanskrit edition ( IJMRT ) 34 and a single Sanskrit simile preserved on carakasamhitaonline.com ( Upamāna pramā ṇ
+a ) 43 . Every Ci. 24 verse number below remains provisional until checked against the 1941 Nirnaya Sagar edition. The
+Triad of Reversibility and Intertextual Tension Nowhere does the Carakasa ṃ hitā 's refusal of fixed substance
+boundaries sharpen more vividly than in Ca.Ci. 24.58–60 (paraphrased in EasyAyurveda 5 ; v. 24.60 also indexed in IJMRT
+34 ). Taken appropriately, alcohol ( madya ) acts like ambrosia ( am ṛ ta ) , just as food sustains living beings; yet
+taken inappropriately—or in excess by a body regularly ununctuous and exhausted by exercise ( vyāyama ), as vv. 24.26–28
+specify— madya acts as poison 5 . Food itself, the very sustainer of life, causes death when consumed improperly 5 .
+Conversely, poison ( viṣa ) , which brings death, functions like a rejuvenator ( rasāyana ) when used appropriately 5 .
+What makes me pause—and what casual summaries rarely confront—is the intertextual
+
+--- PDF page 11 ---
+friction inside the Carakasa ṃ hitā itself . In Sūtrasthāna 8.25 ( Sadv ṛ tta ), the normative code of conduct flatly
+advises not to take interest in wine ( madya ), gambling, or prostitutes 42 . Yet in Cikitsāsthāna 24.26–28, madya
+appears in courtly, ritualized, aestheticized settings: cleanliness, seasonal perfumes, garlands, ornaments, prayers and
+offerings to gods and dvijas , auspicious touch, seasonally appropriate ( yathārtuka —mistranslated anachronistically on
+the web as "air-conditioned"!) flower-strewn pavilions, gleaming vessels, and pleasant company (I am deliberately
+omitting specific culinary accompaniments and drinking rules so nothing reads like a recipe or recommendation) 5 . Both
+chapters stand inside the same treatise. I cannot collapse that tension into a single tidy doctrine: it may reflect
+distinct genres and audiences (general restrained ethics in Sū. 8 versus elite urban medicine and harm-awareness in Ci.
+24), or layered editorial history . Either way, pretending the text speaks with one unblinking voice on drink would be
+dishonest. Phenomenology of Madya vs. Ojas The experiential arc in Ca.Ci. 24 is unusually rich because madya 's
+qualities directly oppose ojas —the vital essence seated in the heart ( h ṛ daya ), alongside sattva (mind), buddhi
+(intellect), indriyas (senses), and ātman (self) 31 . IJMRT also cites Caraka praising madya for dispelling exertion and
+delighting the mind 34 , while Ci. 24 tracks intoxication as a progressive contest between madya and personhood 5 . An
+honest gap sits inside my notes on the famous ten-versus-ten quality contrast. Only partial lists appear across the
+consulted pages: for madya , six Sanskrit terms are named— tīkṣ ṇ a (sharp), sūkṣma (subtle), amla (sour), vyavāyi
+(pervading the body prior to digestion), āśuga (swift), and uṣ ṇ a (hot)—plus two English-only oppositions in Ci. 24
+(dryness countering ojas 's unctuousness, and expansiveness countering ojas 's smoothness) 5 . For ojas , IJMRT prints
+seven of ten Sanskrit terms: guru, śīta, m ṛ du, ślakṣ ṇ a, bahala, madhura, sthira 34 (alongside English "unctuousness"
+and "leisureliness/clarity" in the Scribd paraphrase 33 ). I will not supply the missing items from memory. Stage of
+Mada (Ca.Ci. 24, Provisional Secondary Citations) State of Ojas & H ṛ daya Reported Subjective & Social Experience
+Integrity of Buddhi, Sm ṛ ti, & Ethics First stage ( prathama mada ) , vv. 41–43 5 Ojas unafflicted; heart stimulated 5
+Exhilaration ( praharṣa ṇ a ); affection/pleasure (rendered "Passion" for prītikara ); proper appreciation of Wisdom (
+buddhi ), memory ( sm ṛ ti ), and sensory perception ( indriya ) remain unimpaired 5
+
+--- PDF page 12 ---
+food and drink ( pāna–anna–gu ṇ a– darśaka ); music, song, humor, and stories; culminates in sound sleep ( sukha nidrā )
+and waking freshness 5 Second stage ( madhyama mada ) 5 Ojas mildly afflicted 5 Verse-level phenomenology unavailable in
+consulted texts today — flagged for direct Sanskrit lookup Unverified; not reconstructed from memory Third stage ( t ṛ
+tīya mada ) , vv. 46–51 5 ; simile at Upamāna pramā ṇ a 43 Ojas entirely afflicted 5 "bhagnadaruivanish kriya" (inactive
+like a broken tree/log) 33 ; alive yet resembling a dead person; fails to recognize friends or pleasant things;
+condemned and disliked by others 5 Loses discrimination between rightful/happy/usefu l and wrong/miserable/ha rmful 33
+Secondary summaries of Ci. 24 also catalogue delayed or chronic clusters—such as dhva ṁ saka (dryness of mouth,
+intolerance, drowsiness, sleep, excessive salivation) and vikṣaya (mental confusion, vomiting, pain, thirst, headache,
+cardiac abnormality)—and note the textual concept of anupāna (post-prandial vehicle), where drink briefly occupies an
+adjunct role in Ci. 24.146–148 (all protocols and quantities omitted) 5 . Again, IJRAP cites Kaśyapa , not Caraka, for
+classifying madātyaya as āmaja —a reminder to keep distinct classical authors separated 36 . Minerals, Metals, and the
+Trap of Later Psychotropics Two "other substance" domains test discipline against anachronism. First, a common shortcut
+claims organic herbs monopolize the classical Sa ṃ hitās while minerals entered Āyurveda only with medieval Rasaśāstra
+(10th–12th century CE onward), whose texts warned of toxicity in ways CCRAS likens to modern pharmacovigilance 19 . That
+shortcut is only half accurate: a peer-reviewed audit in PMC3252715 documents that sulphur ( gandhaka ), copper pyrite (
+mākṣika ), stibnite ( añjana ), gold ( suvar ṇ a ), silver ( rajata ), iron ( loha ), copper ( tāmra ), and iron slag (
+ma ṇḍ ūra ) already appear in Carakasa ṃ hitā Cikitsāsthāna 1.1, 1.3, 1.4, 16, and 17 (referencing a 1984 printed
+edition; all formulation names and preparations deliberately
+
+--- PDF page 13 ---
+excluded here) 32 . A contemporary practitioner book further divides substances into sendriya (organic) and nirindriya
+(inorganic) 14 , though I have not verified whether Caraka uses that exact Sanskrit pair. Second, ahiphena (opium),
+bhaṅgā (cannabis), and dhattūra invite rampant anachronism online. CCRAS's JDRAS paper explicitly classifies opium (
+ahiphena ) alongside coffee ( kahwa ) as a later cross-cultural introduction absorbed after the classical Sa ṃ hitā
+period 19 . Yet a low-tier journal paper hosted on impactfactor.org ( IJDDT PDF ) discusses "Ayurvedic surgeons"
+administering madya and ahiphena before surgery and claims— without any chapter or verse citation —that "Charaka advised
+that the patient should be given tikshna sura before the operation" 37 . That conflates Suśruta 's surgical tradition,
+later nigha ṇṭ u narcotics, and uncited Caraka claims into an unverifiable amalgam; I am setting it aside completely
+pending primary-text lookup. Likewise, PMC3252715 lists dhattūra and ahiphena in a generic classical poison roster 32 ,
+and a Cambridge University Press chapter glosses bhang as bhaṅgā in Sanskrit 21 , without giving any Carakasa ṃ hitā
+locus for any of the three . Still, intellectual honesty cuts both ways: without a full-corpus lemma search across
+GRETIL or SARIT, lack of verified citations here is not proof of non-occurrence across every recension . Even
+"substances" bleed into non-material observances : an article on viṣa cites a mantra discipline pairing abstinence from
+strī (women), madhu (honey), mā ṁ sa (meat), and madya (alcohol) with restrained eating and purity ( IJAAR )—yet the
+excerpt does not establish whether that verse belongs to Caraka or another B ṛ hattrayī text, so I flag its attribution
+as open 44 . 5. Three-Layer Separation: Primary Text vs. Commentary vs. Modern Interpretation Almost every interpretive
+slip I make in Āyurveda happens when a modern editorial gloss overwrites a classical commentator, or a commentator
+silently narrows a primary verse. Setting five recurring cases side by side keeps the strata visibly distinct. Concept /
+Passage Primary Text Layer (Carakasa ṃ hitā) Classical Commentary / Cross-Text Layer Modern Interpretation Layer
+(Scholarly & Popular) Sū. 26.12 ("nothing non-medicinal") Partial verified fragment: anenopadeśena nānauṣadhibhūta ṃ
+jagati kiñciddravyamupala bhyate tā ṃ ... ( siva.sh ) 28 Cakrapā ṇ idatta ( ĀVDīp ): restricts claim to elemental
+substance possessing a fixed quality when that quality is to be produced in the Often flattened online into "everything
+in nature is medicine"; Sū. 27's intro also imports Kaśyapa's separate mahābheṣaja
+
+--- PDF page 14 ---
+body 9 phrase 30 Rasa & prabhāva ( Sū. 26) Tongue-perceived taste, qualities, potency, post-digestive action, and
+unreduced residue (summary via Sū. 26 wiki ) 2 Dravyagu ṇ a textbook cites dravya-prabhāva / g u ṇ a-prabhāva and cintya
+/ acintya śakti ; notes rasa also denotes mercury ( pārada ), expressed plant juice, and first dhātu 3 Popular manual
+recasts dravya–gu ṇ a–karm a as "biochemical combination" 14 —ob scuring inferential, non-molecular epistemology
+Madātyaya ( Ci. 24) Conditional triad ( am ṛ ta / death / rasāyana ); ojas vs. madya ; prathama song/sleep vs. t ṛ tīya
+bhagnadāru log ( EasyAyurveda 5 ; Upamāna 43 ) IJRAP cites Kaśyapa (separate text!) calling madātyaya āmaja 36 ;
+Shukla–Tripathi Hindi Vaidyamanoramā layer cited in IJMRT 34 Minor journals frame madātyaya as "alcoholism / lifestyle
+disorder" and write that pittaja madātyaya "can be likened to alcoholic hepatitis" ( WJPMR ) 35 Disease & preventive
+labels ( Ci. 1, 6, 9, 10; suvar ṇ aprāśana ) Prameha , unmāda , apasmāra , rasāyana , vājīkara ṇ a defined inside doṣa ,
+ojas , tissue, and vitality frameworks 15 Carakasamhitaonlin e 's Pramā ṇ a page inserts ṣa ṭ kriyākāla (no Caraka verse
+citation attached) alongside Caraka -cited diagnostic terms 8 Wiki maps madhumeha → "diabetes mellitus", unmāda →
+"psychotic disorders", apasmāra → "epilepsy" 15 ; Baghel lecture souvenir states vaccine "includes the same mechanism"
+as suvar ṇ aprāśana ( PDF ) 16 Food vs. medicine legality Functional continuum governed by yoga / duryukta , Later nigha
+ṇṭ us and rasaśāstra continually absorb new plants and Modern law imposes crisp bins: a Charles University thesis notes
+
+--- PDF page 15 ---
+sātmya , and prayojana ( Sū. 1.126, 26.12, 30.26) 6 minerals 19 Ayurvedic medicines receive "food supplements" status in
+Czech regulatory context (text truncates after "Czech.") 13 6. Limits of Modern Mappings—and What Remains Open to Verify
+Five structural limits block any neat one-to-one mapping between Carakasa ṃ hitā categories and modern frameworks.
+First, epistemological non-equivalence . Modern pharmacology anchors drug action in isolated chemical entities, receptor
+dynamics, and quantitative dose–response curves. Caraka builds inference from sensory encounter ( rasa ), relational
+bodily qualities ( gu ṇ a ), potency ( vīrya ), post-digestive shift ( vipāka ), and prabhāva 2 . Crucially, prabhāva
+(glossed in the Dravyagu ṇ a textbook as acintya śakti , "empirical potency"—literally "inconceivable potency") is not
+an archaic placeholder waiting to be replaced by "phytochemical synergy"; it is the classical system's own explicit
+marker of theoretical limits , naming empirical outcomes that defy deduction from rasa , vīrya , or vipāka 2 . Second,
+taxonomic, lexical, and botanical ambiguity . Single Sanskrit words splinter across domains: rasa shifts between
+gustatory taste, expressed plant juice, primary body dhātu , and mercury ( pārada ) 3 . Translators diverge over
+mineral/plant homonyms: a digitized Sūtrasthāna footnote records that sudhā can denote "lime" yet is read by another
+authority as "poison" ( PDF ) 45 . Even the web paraphrase of Ca.Ci. 24 casually renders yathārtuka ("seasonally
+appropriate") as "air-conditioned" 5 —a comical reminder of how fast modernizing glosses slip inside translation.
+Botanical binomials such as Psoralea corylifolia for avalguja and Cassia tora for e ḍ agaja inside Ca.Sū. 27.33 30 are
+modern scholarly identifications layered atop ancient names, while Meulenbeld's veterinary comparison warns against
+assuming uniformity even within ancient Indian medical prose 22 . Third, nosological mismatch and clinical over-reach .
+Comparing pittaja madātyaya to "alcoholic hepatitis" 35 , madhumeha to "diabetes mellitus" 15 , unmāda to "psychotic
+disorders" 15 , apasmāra to "epilepsy" 15 , or suvar ṇ aprāśana to vaccination 16 compresses multi-axis
+syndromes—entangling doṣas , ojas , h ṛ daya , subjective experience, social censure, and moral discernment—into single
+biomedical lesions or mechanisms. Treated loosely as historical signposts, such comparisons orient beginners; treated as
+identities, they distort both Sanskrit philology and biomedicine. Fourth, cultural and statutory binaries . Contemporary
+regulation separates grocer, pharmacy, liquor store, and statutory categories such as "food supplements" 13 .
+Anthropological and Indological scholarship—spanning Francis Zimmermann's foundational La jungle et le fumet
+
+--- PDF page 16 ---
+des viandes (1982) 46 and work linking food to caste identity 46 , alongside an ethnographic PhD thesis (Hall 2019,
+University of Adelaide) observing in its discussion of household practice (drawing on Langford, Wujastyk, and
+Zimmermann) that "food, medicine and God collapse together" 47 —suggests that Caraka 's porous continuum maps far more
+faithfully onto lived domestic, seasonal, and social worlds than onto modern product-law shelves. Fifth, documentary
+gaps in today's reading session leave a concrete verification checklist for my next pass through the 1941 Nirnaya Sagar
+scan or a live SARIT/GRETIL search: ● Full Sanskrit text and Cakrapā ṇ idatta context for the second half of Ca.Sū.
+26.12 (beyond tā ṃ ), plus the individual viruddhāhāra subtype verses in Ca.Sū. 26 2 . ● Direct Sanskrit verification of
+Ca.Sū. 1.68 (cited in PMC3252715 without verse text) 32 , Ca.Sū. 1.120 (cowherds/hunters/forest-dwellers citation) 19 ,
+Ca.Sū. 5.10 , Ca.Sū. 8.20 38 , Ca.Sū. 25.31 39 , the truncated māṣa verse number in Ca.Sū. 27 30 , and the
+antagonistic-food verse cited in rkamc.org.in 39 . ● Complete ten-item Sanskrit lists of madya gu ṇ as and ojas gu ṇ as
+, Stage 2 ( madhyama mada ) phenomenology , exact Sanskrit and verse numbering for Ca.Ci. 24.26–28, 41–51, 58–60, and
+146–148, and the text of Ca.Ci. 23.44 5 . ● Exact mahābhūta pairings for bitter ( tikta ) and astringent ( kaṣāya )
+rasas missing from the consulted Dravyagu ṇ a pages 3 . ● Exhaustive corpus lemma search across GRETIL/SARIT for bhaṅgā
+, ahiphena , dhattūra , tīkṣ ṇ a surā (in surgical contexts), sendriya / nirindriya , dravya-prabhāva / gu ṇ a-prabhāva
+, and ṣa ṭ kriyākāla to separate verified Carakasa ṃ hitā attestations from later nigha ṇṭ u and sibling- sa ṃ hitā
+bleed-through 3 . ● Primary verification of the mantra -abstinence verse cited in IJAAR to confirm whether it belongs to
+Caraka or another B ṛ hattrayī text 44 . Closing the notebook tonight, the sharpest lesson mirrors Caraka 's own
+restraint: refusing to freeze substances into permanent bins ("food," "drink," "medicine," "poison") goes hand in hand
+with refusing to freeze a layered ancient text into a modern brochure—whether holistic wellness manual or biomedical
+glossary. Keeping primary text , commentary , and modern interpretation visibly apart leaves fewer tidy slogans, and far
+more honest clarity. Works cited 1. Jala Mahabhuta.pptx - Slideshare,
+https://www.slideshare.net/slideshow/jala-mahabhutapptx/261010378 2.
+https://www.carakasamhitaonline.com/index.php/Atreyabhadrakapyiya_Adhyaya 3. Introduction To Dravyaguna | PDF - Scribd,
+https://www.scribd.com/document/473317914/Introduction-to-Dravyaguna 4. Bindiya et al: Therapeutic insights into
+madakari karma, https://iamj.in/public/article/88392d1b-c726-409a-8347-075bcc95c2ee/pdf?down load=1 5. Charaka Madatyaya
+Chikitsa 24th Chapter - Alcoholism, https://www.easyayurveda.com/charaka-madatyaya-chikitsa-24th-chapter/ 6. Ayurvedic
+Consortium of Europe - Ayurveda Online,
+
+--- PDF page 17 ---
+https://www.ayurveda-online.net/view_caraka_es.php?id=1&row=128 7. Tistraishaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tistraishaniya_Adhyaya 8. Pramana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Pramana 9. ĀVDīp zu Ca, Sū., 26, 12 - Vande Mataram Library,
+https://vmlt.in/books/ayurvedadipika/avdip-zu-ca-su-26-12 10. SRIKANTHA MURTHY, K. R. - CARAKA SAMHITA Vol I PDF -
+Scribd, https://www.scribd.com/document/340463176/SRIKANTHA-MURTHY-K-R-CARAK A-SAMHITA-vol-I-pdf 11. Classical Indic
+Medicine II: History of Ayurveda, https://indicportal.org/classical-indic-medicine-ii-history-of-ayurveda/ 12.
+Charaka-Samhita-Acharya-Charaka.pdf | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/1108436648/Charaka-Samhita-Acharya-Char aka-pdf 13. CHARLES UNIVERSITY FACULTY OF
+HUMANITIES, https://dspace.cuni.cz/bitstream/handle/20.500.11956/179972/140110354.pdf?seq uence=4&isAllowed=y 14.
+Ayurvedic Medicine The Principles of Traditional Practice.pdf,
+https://files.spiritmaji.com/books/diet-herbal-ayurveda-remedies/Ayurvedic%20
+Medicine%20The%20Principles%20of%20Traditional%20Practice.pdf 15. Chikitsa Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Chikitsa_Sthana 16. PROF.M.S.BAGHEL MEMORIAL LECTURES 1 | Chandola H. M.,
+https://carakasamhitaonline.com/Souvenir-Prof.M.S.Baghel%20Memorial%20Lect ures.pdf 17. History of Ayurveda: Kottakkal
+Series 56 | PDF | Medicine - Scribd, https://www.scribd.com/document/930100685/History-of-Ayurveda-N-v-Krishna
+nkutty-Varier-compressed 18. Deerghanjiviteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Deerghanjiviteeya_Adhyaya 19. Anusandhanena Abhyudayah : Progress through
+research ... - Ovid, https://www.ovid.com/jnls/jdra/fulltext/10.4103/jdras.jdras_382_25~anusandhanen
+a-abhyudayah-progress-through-researchthe 20. Charaka Samhita: Complete Guide to All 8 Sthanas & 120 Chapters,
+https://ayurvedahub.in/pages/charaka-samhita 21. The Materia Medica ofAyurveda,
+https://resolve.cambridge.org/core/services/aop-cambridge-core/content/view/A
+0652E424EB26BF0EB62B8977F75FCBC/9788175968752c3_p40-62_CBO.pdf/the- materia-medica-of-ayurveda.pdf 22. journal of the
+european ayurvedic society - Wisdom Library,
+https://www.wisdomlib.org/uploads/ocr/essays/european-ayurvedic-society/vol1/j ournalofeuropea01unse.pdf 23. Sutra
+Sthana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Sutra_Sthana
+
+--- PDF page 18 ---
+24. Charaka Samhita ( Sanskrit) Of Agnivesha With Ayurveda Dipika,
+https://archive.org/details/jTZt_charaka-samhita-sanskrit-of-agnivesha-with-ayur veda-dipika-commentary-ed.-by-vai 25.
+SARIT Corpus Search, https://sarit.indology.info/?order=author 26. Agnivesa: Carakasamhita - GRETIL,
+https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 27. Fundamental Principles (sutra
+Sthana) · Charak Samhita · siva.sh, https://www.siva.sh/caraka-samhita/sutra-sthana/1/126 28. Fundamental Principles
+(sutra Sthana) · Charak Samhita · siva.sh, https://www.siva.sh/caraka-samhita/sutra-sthana/26/12 29. Rasa Adhyāya
+(Charaka Samhita, Vimānasthāna 1): verses and topics,
+https://nighantu.ageayurveda.com/text/charaka-samhita/vimanasthana/1/ 30. Annapanavidhi Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Annapanavidhi_Adhyaya 31. Arthedashmahamooliya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Arthedashmahamooliya_Adhya ya 32. Introduction to 'Rasashaastra' the
+Iatrochemistry of Ayurveda - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC3252715/ 33. Madatyaya Chikitsa: Alcoholism
+Treatment | PDF | Vedas - Scribd, https://www.scribd.com/document/360847682/24th-chapter-of-Charaka-Samhit
+a-Chikitsa-Sthana-deals-with-symptoms-and-treatment-for-alcoholism-docx 34. International Journal of Multidisciplinary
+Research Transactions - ijmrt, https://www.ijmrt.in/papers/Kashyap%20Vinod%20Kumar%20%20et%20al%20D oI.pdf 35. CLINICAL
+ASPECTS OF MADATYAYA, https://www.wjpmr.com/download/article/122052024/1717068429.pdf 36. PDF - Review Article,
+https://ijrap.net/admin/php/uploads/2559_pdf.pdf 37. Anesthesia and Pain Management in Ayurveda - Impactfactor,
+https://impactfactor.org/PDF/IJDDT/16/IJDDT,Vol16,Issue91s,Article133.pdf 38. Stale Food in Ayurveda: Charaka's Rule and
+5 Exceptions, https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-stale-food-par yushita-sutrasthana-8-20
+39. Charaka Samhita, https://www.rkamc.org.in/images/Charaka-Samhita-Acharya-Charaka.pdf 40. (PDF) Is food natural or
+cultural? Food, body and the mind in Indian,
+https://www.researchgate.net/publication/333616764_Is_food_natural_or_cultural_
+Food_body_and_the_mind_in_Indian_medical_traditions 41. Nitya sevaniya - asevaniya dravya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php?title=Nitya_sevaniya_-_asevaniy a_dravya 42. Indriyopakramaniya Adhyaya -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Indriyopakramaniya_Adhyaya 43. Upamana pramana - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php?title=Upamana_pramana
+
+--- PDF page 19 ---
+44. [Sumanth Shenoy H et al : Manasika Chikitsa in Visha- A Review],
+https://www.ijaar.in/index.php/journal/article/download/1015/975 45. caraka-samhita - Hindu Scriptures,
+https://www.hinduscriptures.com/wp-content/uploads/2018/01/12B_Sutrasthana_ Chapter%201_12.pdf 46. A WORLD OF
+NOURISHMENT REFLECTIONS ON FOOD IN, https://pdfs.semanticscholar.org/62d9/160d44b5899db321c19440fa0c86eb0b5c 96.pdf 47.
+marked and unmarked spacetimes of everyday Ayurveda,
+https://digital.library.adelaide.edu.au/dspace/bitstream/2440/121912/1/Hall2019_Ph D.pdf

@@ -1,0 +1,163 @@
+F02 Low-Effort Mobile Food Logging Workflows.pdf
+
+--- PDF page 1 ---
+Mobile Food Logging Workflows: A Comparison for Guna Among the mobile nutrition diaries reviewed here, none publicly
+documents all five low-effort workflows—multi-add, comma-separated list entry, repeating a plate, duplicating one
+serving, and reconstructing yesterday's meals—without trade-offs in tap count, paywalls, silent defaults, or
+duplicate-entry hazards 1 . Documented practice shows that structured trackers such as Cronometer and MacroFactor
+emphasize batch selection, staged plates, and clipboard reuse, whereas KidneyPal is the only reviewed app that
+explicitly documents plain, comma-separated list entry 4 . Across apps, documentation also differs sharply on what
+silently carries over (diary group, timestamp, serving count, or cooking defaults) and rarely specifies undo behavior or
+paste overwrite rules 3 . This brief separates documented practice (primary vendor help articles, store listings, and
+labeled user reports) from inference (design implications for Guna as a private Android diary on days when even a few
+taps feel difficult). It omits gamification, medical advice, sensor acquisition, and analysis methods. Workflow
+Comparison Matrix The table below compares documented mobile workflows across Cronometer, MacroFactor, MyFitnessPal,
+KidneyPal, EatFit, and Lose It!, noting direct source links and gaps where vendor documentation is silent. Workflow App
+& Direct Source Effort (Document ed Steps) Correction s Duplicate Handling Silently Carries Over Add several foods at
+once Cronomete r ( Mobile - Add a Food ) 6 + → Search Food → Filter icon → toggle Enable Multi-Add → check boxes →
+Review Items → Add to Diary 6 . Review list before adding 6 ; post-log delete via swipe left → red Delete 8 . Not
+documente d in source 6 . Not documente d (space-sep arated keywords only narrow single-food search) 6 . Add MacroFact
+Default Edit Not Bypasses
+
+--- PDF page 2 ---
+several foods at once or ( How to Log Food , Multi-Add Foods ) 4 Speed Mode: tap small + on each food tile (or swipe
+left-to-right → Multi-Add → +), open Plate, edit quantities, tap Log Foods 4 . portions/uni ts or tap remove on the
+staged Plate before logging 4 . Undo not documente d 4 . documente d in source 4 . intermediat e portion/unit setup
+screens when adding to the Plate 4 . Enter a comma-se parated list KidneyPal ( Quick Log Guide ) 5 + Add in meal (or
+center +) → Say or Type → type plain comma-se parated list (no special format) → Continue → Review → Add to Diary 5 .
+Editable text box pre-analysis (× to clear); "No Food Detected" forces retry; yellow amount-mis match banner for single
+food/amou nt entries only; post-analys is remove/edit /Re-analyze with details 5 . Saved-food suggestion chips (up to 3)
+log directly. In mixed lists, typed words stay in the box and must be deleted manually or the item logs twice 5 . Saved
+foods keep last-logged serving count; "I cook without added salt" applies silently; unspecified plain milk defaults to
+2% milk ; center + assigns time-appro priate meal for saved chips 5 . Enter a comma-se parated list MacroFact or ( How
+to Log Food ) 4 Natural-lan guage Describe: type/speak Vendor recommen ds reviewing Not documente d in source 4 .
+Comma-del imiter behavior is not
+
+--- PDF page 3 ---
+meal → Find Foods → always opens Plate for review → Log Foods 4 . and editing matched items on the Plate before logging
+4 . specifically documente d 4 . Repeat a plate (saved meal / recurring) Cronomete r ( Mobile - Create Custom Meal , Set
+Repeating Foods ) 1 Custom Meal: create via Foods tab or Diary Multi-Select → Create Meal From Selection, then search &
+add like a food 2 . Repeat Items (Gold): one-time setup in Foods → Repeat items (+Add on Android); daily prompt → tap
+Log Items once 1 . Adjust Meal or Explode Meal (Only This Time or Always) 2 . Repeat items can be paused (Disable) or
+deleted 1 . Retire keeps history; Delete deletes all diary history 2 . Not documente d whether tapping Log Items twice
+duplicates entries 1 . Repeat Items carry Amount, Serving Size, Timestamp, and Diary Group 1 . Repeat a plate (saved
+meal) MyFitness Pal ( Create, find, and log saved meals , Edit/delete ) 1 Android: + → Log Food → My Meals → select meal
+slot → + Edit or delete saved meals without altering Not documente d in source 11 . Logs as individual food items rather
+than a single named
+
+--- PDF page 4 ---
+0 (iOS omits Log Food). Available to all users without Premium 11 . past diary entries 10 . Copy saved meal (app-only):
+tap meal → 3 dots → Copy Meal 11 . meal entry 11 . Locks in adjusted serving amounts when saved 12 . Duplicate one
+serving Cronomete r ( Mobile - Copy & Paste , Edit Diary Entries ) 3 Swipe entry right → blue menu icon → Copy (then
+navigate → Paste), or Copy To Today. Menu also lists Repeat 3 . Tap entry to edit Amount, Serving Size, Timestamp, or
+Diary Group; swipe left → Delete 8 . Overwrite vs duplicate behavior is not documente d 3 . Defaults to pasting into the
+same diary group unless user swipes target group header → Paste. Timestamp carry-over not documente d 3 . Duplicate one
+serving MacroFact or ( Copy and Paste ) 7 Tap food tile → Copy → horizontally scroll paste options (Clipboard icon
+beside hour, To Now, To Today, To Tomorrow, Paste Inline, Multi-paste Inline, To Edit quantities on timeline after
+pasting; Library items also expose Duplicate 4 . Multi-paste Inline explicitly keeps clipboard active for repeated
+pastes across days 7 . To Today, To Tomorrow, Paste Inline, and Multi-paste Inline preserve the same time of day 7 .
+
+--- PDF page 5 ---
+Date & Time) 7 . Reconstru ct yesterday' s meals Cronomete r ( Mobile - Copy & Paste , Edit Diary Entries ) 3 Whole day:
+top-right menu → Copy Previous Day. Single meal group: swipe group header right → blue menu icon → Copy Yesterday's
+Group 3 . Delete unwanted copied entries individually (swipe left → Delete) 8 . Overwrite vs duplicate behavior is not
+documente d 3 . Carries diary entries into the same diary groups; excludes imported activity and biometrics 3 .
+Reconstru ct yesterday' s meals MacroFact or ( Copy and Paste ) 7 Whole day: navigate to yesterday → top-left menu →
+copy day → paste option. Single hour: tap hour header to select all foods under that hour 7 . Edit or remove individual
+entries after pasting. Not documente d for pasting onto non-empty days 7 . Same time-of-day carry-over applies to To
+Today, To Tomorrow, Paste Inline, and Multi-paste Inline 7 . Reconstru ct yesterday' s meals EatFit ( Google Play
+listing ) 13 Vendor store claim: "Copy a previous Not documente d in listing 13 . Not documente d in listing 13 . Not
+documente d; listing notes
+
+--- PDF page 6 ---
+day in one tap" 13 . search shows foods usually eaten at that meal first 13 . Reconstru ct yesterday' s meals Lose It! (
+Official tips blog ; user reports: Reddit 1 , Reddit 2 ) 14 Official blog notes copying a previous day's meal 16 . User
+reports describe Add Food → Meals → select prior meal 14 . User reports state Android requires copying the full meal and
+deleting unwanted items (unlike iOS unselecting ) 14 . Not documente d 14 . Not documente d in official Android help
+articles reviewed 14 . Patterns Beyond the Five Core Workflows Beyond direct copy-and-add mechanics, documented mobile
+diaries show four structural patterns that shape daily friction and error recovery. Staging plates versus immediate
+commit. MacroFactor separates selection from commitment through its Plate , letting users combine Multi-Add, Describe,
+and portion edits in one buffer before tapping Log Foods once 4 . By contrast, MyFitnessPal writes saved meals straight
+into the diary as flattened individual foods 11 , and Cronometer logs custom meals as a single object that can later be
+unpacked via Explode Meal (Only This Time or Always) 2 . Persistent clipboards and date-range pre-logging. Rather than
+waiting until the next day, MacroFactor supports pasting forward onto multiple dates via To Dates (tapping or dragging
+across a calendar) and retains the clipboard during Multi-paste Inline 7 . Cronometer handles recurring items through a
+scheduled prompt (Repeat Items) that asks the user to tap Log Items each day, gated to Gold subscribers 1 . Template
+immutability versus cascading deletion. Both MacroFactor ( Does Editing Affect History ) and MyFitnessPal ( Edit/delete
+Saved Meals ) explicitly preserve historical diary entries when a template is edited or deleted 10 . Cronometer splits
+this behavior: Retire removes a custom meal from future lists while preserving history, whereas Delete deletes both the
+meal template and all diary history 2 .
+
+--- PDF page 7 ---
+Offline-first local entry and day-freezing. Outside commercial trackers, the open-source self-hosted project NutriTrace
+( GitHub README ) documents a native Android app with offline mode, no accounts, no telemetry, and optional Trace AI
+(conversational logging, Smart Log voice/text, and photo proposals that require user confirmation)—though gesture-level
+tap counts and duplicate rules are not specified in its README 19 . Separately, Cronometer exposes Mark Day as Complete
+to freeze diary editing, reversible later by marking the day incomplete 8 . Documentation Gaps and Limitations Missing
+undo and overwrite specifications. Neither Cronometer's mobile copy/paste documentation nor MacroFactor's food-logging
+overview documents an Undo action or specifies whether copying a day or group appends duplicates or overwrites existing
+entries 3 . Similarly, Cronometer documents diary-group carry-over on paste but is silent on timestamps 3 , whereas
+MacroFactor explicitly documents time-of-day carry-over 7 . Platform parity friction. MyFitnessPal adds an extra Log
+Food step on Android compared to iOS when logging saved meals 11 . For Lose It!, selective meal-copying is reported by
+users as iOS-only, with Android users copying a full meal and deleting unwanted items 14 . Source hierarchy and
+coverage. Official help-center articles for MyFitnessPal's Multi-Add or Copy Yesterday and Lose It!'s Android copy flows
+were absent from the reviewed sources; those observations rely on community forum and Reddit posts 14 . EatFit's one-tap
+previous-day copy is a vendor Play Store claim without independent verification or step-level documentation 13 .
+Paywalls and daily quotas. Cronometer gates Repeat Items to Gold subscribers 1 , and KidneyPal limits free Quick Log
+usage to 5 AI analyses per day (resetting at midnight local time) before falling back to "Log without AI" (manual entry,
+saved foods, and recipes) 5 . Implications for Optional Recording in Guna (Inference) The recommendations below are
+inferences drawn from the documented patterns and failure modes above, calibrated for Guna as a private Android diary on
+days when even a few taps feel difficult. Decouple low-effort capture from optional editing. On hard days, opening
+search filters or navigating extra menu steps (such as Cronometer's Multi-Add toggle or MyFitnessPal's Android Log Food
+step) adds avoidable friction 6 . Accepting a plain, unformatted comma-separated list on the primary screen—paired with
+a one-tap saved-plate or "copy yesterday" action—lets recording end immediately without forcing a staging-plate review
+or mandatory portion edits 4 . Optional detail can stay tucked behind an explicit expand action, borrowing Cronometer's
+Explode Meal concept only when requested 2 . Eliminate mixed-list duplication traps by default. KidneyPal's Quick Log
+illustrates a subtle failure mode: keeping a saved food's words in the text box after tapping its suggestion chip shifts
+the burden of deduplication onto a fatigued user 5 . In Guna, tapping a matched saved-food chip inside a comma-separated
+line should automatically strip that token from the
+
+--- PDF page 8 ---
+draft text, or mark it resolved inline, so mixed lists cannot silently double-log. Make silent carry-overs explicit and
+minimal. Copy workflows routinely carry over hidden state—diary groups in Cronometer, timestamps in MacroFactor, and
+last-used servings or an implicit 2% milk default in KidneyPal 3 . For an optional diary, avoid guessing unstated
+attributes silently; if yesterday's meal or a saved plate carries a slot or portion forward, display it as a subtle,
+editable label right on the entry, and make append-versus-replace behavior unmistakable on non-empty days. Guarantee
+immutable history and single-tap reversal. Because Cronometer's Delete removes past diary entries alongside a custom
+meal 2 , Guna should follow MacroFactor and MyFitnessPal in keeping past entries immutable when templates are edited or
+retired 10 . Pairing every batch action (add list, repeat plate, copy yesterday) with a transient one-tap undo reduces
+the cost of mis-taps on low-energy days. Keep core shortcuts local, private, and un-gated. Commercial apps gate
+recurring items or quick-text parsing behind subscriptions and daily caps 1 . Consistent with an offline-first private
+Android model like NutriTrace's local storage design 19 , keeping saved plates, comma-separated drafting, single-item
+duplication, and yesterday reconstruction entirely on-device—with zero accounts, zero quotas, and no "Mark Day as
+Complete" prompt—keeps recording genuinely optional rather than an incomplete chore. Works cited 1. Mobile - Set
+Repeating Foods - Cronometer Support, https://support.cronometer.com/hc/en-us/articles/16510562495764-Mobile-Set-R
+epeating-Foods 2. Mobile - Create Custom Meal - Cronometer Support,
+https://support.cronometer.com/hc/en-us/articles/16510542794004-Mobile-Crea te-Custom-Meal 3.
+https://support.cronometer.com/hc/en-us/articles/360018695932-Mobile-Copy-P aste 4. How to Log Food in MacroFactor,
+https://help.macrofactorapp.com/en/articles/215-how-to-log-food-in-macrofacto r 5. Quick Log: Voice & Text | KidneyPal
+User Guide, https://kidneypal.app/guide/quick-log 6. Mobile - Add a Food - Cronometer Support,
+https://support.cronometer.com/hc/en-us/articles/360018955211-Mobile-Add-a-F ood 7. Copy and Paste | MacroFactor,
+https://help.macrofactorapp.com/en/articles/95-copy-and-paste 8. Mobile - Edit Diary Entries - Cronometer Support,
+https://support.cronometer.com/hc/en-us/articles/360019003171-Mobile-Edit-Dia ry-Entries 9. Multi-Add Foods |
+MacroFactor, https://help.macrofactorapp.com/en/articles/40-multi-add-foods
+
+--- PDF page 9 ---
+10. Edit or delete your Saved Meals - MyFitnessPal Help,
+https://support.myfitnesspal.com/hc/en-us/articles/360032623811-Edit-or-delete- your-Saved-Meals 11.
+https://support.myfitnesspal.com/hc/en-us/articles/360032625331-Create-find-a nd-log-your-saved-meals 12. What to do if
+the serving size you need isn't available, https://support.myfitnesspal.com/hc/en-us/articles/360032272852-What-to-do-if
+-the-serving-size-you-need-isn-t-available 13. AI Calorie Counter ・ Diet ・ EatFit – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.mymealplanner.grechakura&hl =en_IN 14. Any way to copy meals? :
+r/LoseitApp - Reddit, https://www.reddit.com/r/LoseitApp/comments/x0fb86/any_way_to_copy_meals/ 15. Does Lose it App now
+have a feature where you can ... - Reddit, https://www.reddit.com/r/LoseitApp/comments/1vrps13/does_lose_it_app_now_h
+ave_a_feature_where_you_can/ 16. 7 Tips for Building Healthy Tracking Habits - Lose It!,
+https://www.loseit.com/articles/simple-tips-to-make-logging-with-lose-it-even-e asier/ 17. Log Food to Future Days -
+MacroFactor, https://help.macrofactorapp.com/en/articles/51-log-food-to-future-days 18. Does Editing a Recipe or Custom
+Food Item Affect My Food Log, https://help.macrofactorapp.com/en/articles/240-does-editing-a-recipe-or-custo
+m-food-item-affect-my-food-log-history 19. GitHub - TraceApps/nutritrace: Self-hosted personal nutrition tracker,
+https://github.com/traceapps/nutritrace/ 20. I have a question for those who use MFP. : r/loseit - Reddit,
+https://www.reddit.com/r/loseit/comments/1bj0rs/i_have_a_question_for_those_w ho_use_mfp/ 21. Food Tracking -
+MyFitnessPal Community, https://community.myfitnesspal.com/en/discussion/1091711/food-tracking 22. A sneak peek at the
+Lose It! redesign : r/LoseitApp - Reddit, https://www.reddit.com/r/LoseitApp/comments/1quagl8/a_sneak_peek_at_the_los
+e_it_redesign/

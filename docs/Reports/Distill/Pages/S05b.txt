@@ -1,0 +1,194 @@
+S05b Descriptive Substance Journal Comparison.pdf
+
+--- PDF page 1 ---
+Retrospective Descriptive Journals for Cannabis and Underrepresented Substances: Privacy, Uncertainty, and Low-Effort
+Design Descriptive substance journals split sharply along two axes: what they allow someone to name without guessing and
+where the record resides . Commercial cannabis apps (Releaf, Tetragram, Strainprint) prioritize dispensary-style product
+catalogs, symptom scales, and clinician or research sharing, leaving limited representation for unlabelled, botanical,
+mixed, or non-cannabis substances while introducing cloud-based privacy trade-offs 1 . By contrast, open-source
+substance journals (legacy PsychonautWiki Journal, Piru, Freaklog), community archive conventions (Erowid, Drugs-Forum),
+and analog notebooks (Goldleaf) more commonly accommodate custom or free-text identities, uncertainty bounds, relative
+timing, and local-only or anonymous storage 5 . Across all categories, documented HCI research indicates that lapsing,
+skipping entries, and incomplete ("broken") data are routine features of everyday self-tracking rather than user
+failure—making optionality central to low-effort retrospective logging 10 . Key evidence caveats apply: primary form
+schemas for Erowid's submission page and full README or Google Play Data Safety disclosures for several Android apps
+could not be accessed directly, so required-versus-optional field details rely on public repositories, secondary papers,
+app store metadata, and community reports 13 . Privacy compliance claims for commercial cannabis apps (HIPAA, PIPEDA,
+PHIPA) come from vendor statements or third-party blogs rather than independent audits 1 . Comparison of Descriptive
+Journals and Documentation Formats Tool / Format (Direct Link) Identity & "Other" Handling Context & Subjective
+Experience Uncertainty & Timing Privacy, Retention & Portability PsychonautWi ki Journal — legacy archive , F-Droid ,
+Play Store Bundled PsychonautWi ki, TripSit, and saferparty.ch library 18 . Community Consumption logs with optional
+grouping for mixes and custom Exact required/optio nal uncertainty fields could not be verified from the Open-source era
+(GPL-3.0): F-Droid listing states fully offline, data never leaves
+
+--- PDF page 2 ---
+JSON tool supports custom substance names ( substance-inj ector ) 19 ; a Reddit user reports custom substances and
+grouping for mixes in newer builds 20 . dosage/duratio n ranges (per Reddit user report) 20 . archived README alone 15 .
+device; exports Journal.json 18 . Archived Nov 8, 2025: moved to a private proprietary repository 15 . Play Store
+listing still states data never leaves device, while Play reviews and Reddit users report a 3-substance cap/paywall and
+claim v12+ adds online permissions 20 . Piru — GitHub , App Store metadata Multi-source offline library (substance.wiki
+, dose.wiki, PsychonautWi ki, FreeOD Wiki, TripSit, DailyMed, PubChem, Wikidata), source priority selection, and custom
+substances 7 . Timestamped session notes with mood, intensity, effects, tags, and meal (empty, light, full) 7 . Explicit
+range notation for estimated doses (e.g., 10 ± 1 mg per App Store metadata); ISO 8601 or epoch timestamps; review-first
+prefill URLs 7 . GPL-3.0; on-device journal, exports, encrypted backups, App Lock, decoy journal, multiple profiles, and
+optional accountless E2EE relay sync; imports PsychonautWi ki Journal and DrugsPRO exports 7 . Freaklog Fork of Forked
+logging Regression GPL-3.0;
+
+--- PDF page 3 ---
+Android — GitHub (pilz0/better-jo urnal) PsychonautWi ki Journal adding custom routes of administration (ROAs) 16 .
+model; full field changes unverified beyond custom ROAs, export dependencies, and time handling 16 . tests explicitly
+cover DST gaps/overlaps, half-hour offsets, and all 1,440 daily time slots 16 . encrypted backups (with tampering/trun
+cation tests) and filtered exports 16 . Optional AI assistant (off by default) sends messages and queried journal data
+to a user-chosen provider if enabled; API keys stored encrypted on device 16 . Releaf App — Play Store , deletion policy
+Cannabis and CBD products/variet ies on hand, administration form, and amount 2 . Effects, side effects, free-text Notes
+for session thoughts, and clinician-share able reports 2 . Push check-in reminders (smoke/vape timing bug fixed in
+Android 16 update) 4 . No account required 24 . Play Data Safety (Aug 2026): may collect Location, Personal info, and 3
+other types ; may share Personal info with third parties ; encrypted in transit 4 . Deletion via email (7–10 business
+days) removes PII but retains anonymized session data
+
+--- PDF page 4 ---
+for research 24 . Tetragram — Website , Play Store Strain/product name, delivery method, and origin ("Where did the
+product come from?") 1 . Symptoms, health goals, ratings, comments, photos; community groups and dispensary links 1 .
+Retrospective product/sympt om journal; no documented uncertainty-ra nge fields 1 . Play Data Safety (Jun 2026): may
+collect Personal info , encrypted in transit, deletion requestable 25 . Vendor states it does not sell personal data and
+shares data insights with research partners 1 . A third-party blog (Veriheal) claims HIPAA compliance 17 . Strainprint —
+DocMJ overview , DankLog review Strain/product, cannabinoid/te rpene focus, dose/amount, and mode of administration 3 .
+Pre-session baseline symptom rating (1–10 scale) and post-session symptom follow-up 2 . Prompted follow-up check-ins 2 .
+Archival datasets are used in peer-reviewed studies 28 . A clinic blog quotes Strainprint as HIPAA, PIPEDA, and PHIPA
+compliant; archival user data is shared/used in published research 3 . Erowid & Forum Conventions — Erowid submit ,
+Drugs-Forum Erowid catalogs >800 substances 31 . Community reports use free-text salt, form, and Explicit Set , Setting
+, preconditions (prior substances, food), body context, and Explicit Unknown entries ( Drug User's Bible ), error bounds
+((12 ± 2)mg), T- preconditions, Erowid accepts anonymous submissions with no account required, though its
+
+--- PDF page 5 ---
+thread batch names, plus mixtures 9 . open narrative prose 9 . T+ offsets, and morning-after reflections separated from
+in-session notes 9 . purpose is public archiving rather than private journaling 5 . Goldleaf Paper Journals — Collection
+, Patient Journal , Blank / Taster Cultivar/produc t, form (flower, concentrates, edibles), and blank strain lab-result
+pages 6 . Guided flavor/effect pages ( Cannabis Taster ), 25+ days of medical-orient ed pages ( Patient Journal ), or
+lined Blank Journal 6 . Guided timelines; a Leafly reviewer notes jotting down early reactions before effects make
+recall harder 6 . Physical A5 or pocket notebooks with discrete matte cover; zero network, account, or telemetry
+exposure 6 . Documented Practice Across Core Dimensions Identity beyond a generic "Other" bucket. Commercial cannabis
+journals anchor identity to retail taxonomy—strain or cultivar names, dispensary origins, cannabinoid/terpene profiles,
+and standardized product forms 1 . That framing fits poorly with unlabelled, homemade, botanical, mixed, or non-cannabis
+preparations. Open-source and community formats handle underrepresented substances through layered mechanisms: custom
+substance definitions (PsychonautWiki Journal via JSON injector or newer builds, Piru) 7 , custom ROAs (Freaklog) 16 ,
+multi-source reference libraries that expose where each field originates (Piru) 7 , substance grouping for mixtures
+(reported by a Reddit user in PsychonautWiki Journal) 20 , and free-text descriptions of salt, form, and batch (Erowid
+and Drugs-Forum) 9 . Context without rigid forms. A preprint referencing Erowid's submission form identifies substance,
+dose, setting, and timeline as core elements 37 . Community trip-report templates expand this by separating set (mood,
+baseline state), setting (location, social context), and preconditions (prior substances taken hours earlier, food
+timing) from the main event 9 . Piru offers a lightweight structured subset via tags and a three-state meal selector
+(empty, light, full) 7 , whereas commercial cannabis apps center on health goals or symptoms 1 . Uncertainty and
+missingness. Three documented practices avoid forcing fabricated precision: range notation such as 10 ± 1 mg in Piru
+metadata and (12 ± 2)mg in Drugs-Forum 8 ; explicit Unknown values (for example, unknown maximum dose in The Drug User's
+Bible ) 33 ; and qualitative prose alongside optional fields 4 . Beyond substance journaling, HCI research on
+
+--- PDF page 6 ---
+lived informatics ( Epstein et al., 2015 , 2016 ; data sensemaking research ) distinguishes documentary tracking
+(recording without behavior-change goals) from goal-driven tracking, and identifies four ways people lapse: forgetting,
+difficulty managing upkeep, intentionally skipping entries , and suspending tracking 10 . In Epstein et al.'s survey (n
+= 193) and interviews (n = 12), abandoning rigid tracking frequently left users feeling frustrated, guilty, or relieved
+("freedom") rather than neutral 38 . Timing and retrospective separation. In community reports, writers rarely rely
+solely on exact wall-clock timestamps. They pair relative offsets (T-12h, T-8h, T-30min prior context; T+0h anchor;
+T+0,5, T+6, T+14h milestones) with two-stage notes : short contemporaneous fragments written during or just after an
+experience, kept separate from reflective notes written the following morning 6 . On Android, Freaklog's test suite
+highlights technical edge cases that disrupt retrospective timestamps—specifically DST gaps/overlaps and half-hour
+timezone offsets 16 . Privacy, governance, and trust durability. PsychonautWiki Journal's transition illustrates a
+structural privacy risk: a project previously distributed on F-Droid as offline-only GPL-3.0 software was archived on
+November 8, 2025, moved to a private proprietary repository, and met user backlash over a 3-substance free cap and
+community reports alleging online permissions in v12+ 15 . Commercial cannabis apps carry wider data-exposure surfaces:
+Releaf discloses possible sharing of Personal info with third parties and retains anonymized session data for research
+after email-based account deletion 4 ; Tetragram shares data insights with research partners 1 ; and Strainprint
+archival datasets appear in peer-reviewed studies 28 . Freaklog adds a newer boundary consideration: an optional AI
+assistant (off by default) that transmits queried diary entries to a user-selected provider if enabled 16 . By contrast,
+Goldleaf paper journals and local-first FOSS tools (Piru, legacy PsychonautWiki Journal) keep records off central
+servers, adding exports, encrypted backups, App Lock, and decoy/multi-profile options in Piru's case 6 . Evidence and
+Tool Limitations ● Incomplete direct schema access: Direct extraction from Erowid's submission CGI, legacy
+PsychonautWiki Journal's README, Freaklog's detailed feature notes, and full Play Store pages failed due to access
+restrictions 13 . Complete inventories of mandatory versus optional fields cannot be verified from available sources. ●
+Unverified vendor privacy claims: Assertions of HIPAA, PIPEDA, or PHIPA compliance and "do not sell" commitments trace
+to vendor sites, clinic blogs, or third-party reviews rather than independent security audits 1 . ● Community reports
+vs. audited specs: Details about PsychonautWiki Journal v12+ permissions, custom dosage ranges, and mixing groups
+originate in Reddit threads rather than official changelogs 20 . ● High-effort bias across existing tools: Commercial
+apps and FOSS dose journals alike optimize for engaged, multi-field logging (catalog lookup, pre/post ratings, product
+inventories, or long narratives) rather than days when even a few taps feel difficult 2 . ● Export fragility: Community
+experience shows JSON exports are not reliably forward-
+
+--- PDF page 7 ---
+or backward-compatible—migrating between PsychonautWiki Journal versions or returning from Freaklog's custom ROAs can
+break or require manual JSON editing 16 . Inferences and Implications for Optional Recording in Guna The following
+points are design inferences drawn from the documented practices and HCI literature above, not empirically validated
+specifications for Guna. 1. Layered identity instead of a dead-end "Other." Where dispensary catalogs misrepresent
+non-retail substances and dense databases add lookup friction, a low-effort diary benefits from accepting whatever
+specificity the user already has: a saved custom label, a brief free-text description (covering mixtures or uncertain
+preparations), or blank/unknown. Keeping origin, batch, and route strictly optional avoids pushing people to choose a
+misleading catalog match or an uninformative "Other" bucket. 2. Distinct states for missing, uncertain, and skipped.
+Documented conventions (Unknown, 10 ± 1 mg, intentionally skipped entries) imply that a single empty field blurs three
+retrospective truths: unknown , roughly remembered , and skipped for capacity 8 . Supporting approximate wording,
+optional ranges, or leaving fields blank without validation friction lets entries remain honest without forcing
+guesswork. 3. Two-speed retrospective recording. Borrowing the community separation between quick fragments and
+next-morning reflections, an entry on a difficult day can stay minimal—a brief mark or phrase with an approximate or
+relative time reference—while optional context (set, setting, prior food, co-substances, or subjective prose) remains
+appendable later without requiring baseline inputs 6 . Distinguishing when an entry was written from when an event
+occurred also reduces distortion during DST or timezone shifts 16 . 4. Guilt-free gaps. Lived informatics findings on
+lapsing, frustration, and guilt suggest treating missing days and partial records as neutral, first-class entries 11 .
+Avoiding nagging reminders, completion cues, or catch-up expectations keeps optional recording compatible with
+low-energy days. 5. Architecture-level privacy and durable exit. PsychonautWiki Journal's relicensing backlash and
+commercial cannabis apps' research-retention terms indicate that trust depends more on offline architecture and portable
+exits than on policy copy 15 . For a sensitive Android diary, strongest alignment comes from fully offline storage with
+no required account, no third-party telemetry or outbound AI calls, optional local lock and encrypted backups (as seen
+in Piru and Freaklog) 7 , and documented, human-readable exports (such as plain text or versioned JSON) that stay usable
+even if the app stops being maintained. Works cited 1. Tetragram App - Medical Cannabis App, https://tetragramapp.com/
+
+--- PDF page 8 ---
+2. Best Cannabis Tracking and Strain Journal Apps in 2026 - DankLog,
+https://danklog.com/blog/best-cannabis-tracking-apps/ 3. Here's How the Strainprint App Teaches You How to Use Cannabis,
+https://docmj.com/heres-how-the-strainprint-app-teaches-you-how-to-use-can nabis-better/ 4. releaf marijuana tracking –
+Apps on Google Play, https://play.google.com/store/apps/details?id=com.releafapp.releaf&hl=en_SG 5. MPT trip report -
+Actualized.org, https://www.actualized.org/forum/topic/40386-mpt-trip-report/ 6. Goldleaf: The Patient Journal: A
+Medical Cannabis Companion | Leafly, https://www.leafly.ca/brands/goldleaf/products/goldleaf-the-patient-journal-medi
+cal-cannabis-companion 7. GitHub - kageroumado/piru: Dose journal for iPhone, Apple Watch,
+https://github.com/kageroumado/piru 8. Piru : suivi de médicaments - App Store - Apple,
+https://apps.apple.com/us/app/piru-suivi-de-m%C3%A9dicaments/id6816091306 ?l=fr-FR 9. Experiences - 4-HO-MET experiences
+| Drugs-Forum, https://drugs-forum.com/threads/4-ho-met-experiences.41072/ 10. Data Sensemaking in Self-Tracking:
+Towards a New Generation of, https://ris.utwente.nl/ws/files/280650133/2022_IJHCI_Data_Sensemaking_in_Self_ Tracking.pdf
+11. A Lived Informatics Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/
+12. Lived Informatics in Self-Tracking | PDF | Motivation - Scribd,
+https://www.scribd.com/document/932129388/Epstein-Et-Al-A-Lived-Informatics -Model-of-Personal-Informatics-2015 13.
+https://www.erowid.org/experiences/exp_submit.cgi 14.
+https://play.google.com/store/apps/details?id=com.releafapp.releaf&hl=en_US 15.
+isaakhanimann/psychonautwiki-journal-android - GitHub, https://github.com/isaakhanimann/psychonautwiki-journal-android
+16. GitHub - pilz0/better-journal: vibecoded fork of psychonautwiki journal, https://github.com/pilz0/better-journal 17.
+Best Cannabis Apps: Mobile Tools for Delivery, Tracking & More,
+https://www.veriheal.com/blog/our-favorite-cannabis-related-phone-apps/ 18. Journal | F-Droid - Free and Open Source
+Android App Repository, https://obfusk.gitlab.io/jekyll-fdroid/packages/com.isaakhanimann.journal/ 19.
+D3SOX/psychonautwiki-journal-substance-injector - GitHub,
+https://github.com/D3SOX/psychonautwiki-journal-substance-injector 20. Anyone else upset about the PsychonautWiki
+Journal app ... - Reddit, https://www.reddit.com/r/researchchemicals/comments/1nb8loy/anyone_else_ups
+et_about_the_psychonautwiki/ 21. Journal - F-Droid.Org Main Repository,
+https://apt.izzysoft.de/fdroid/index/apk/com.isaakhanimann.journal?repo=main 22. PsychonautWiki Journal - Apps on Google
+Play,
+
+--- PDF page 9 ---
+https://play.google.com/store/apps/details?id=com.isaakhanimann.journal 23. Psychonautwiki app now requires premium for
+you to log more than, https://www.reddit.com/r/Drugs/comments/1n9wofp/psychonautwiki_app_now_r equires_premium_for_you/
+24. Delete Releaf App Account, https://releafapp.com/delete-account 25. Tetragram - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.tetragram.ims 26. Cannabis Journaling: Keep Track of Your Weed Usage,
+https://cannigma.com/treatment/cannabis-journaling/ 27. Cannabinoid efficacy for pain: dose, chronicity and route -
+Frontiers, https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2026.1888 863/full 28. Medical
+Cannabis for the Treatment of Migraine in Adults: A Review,
+https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2022.871187/ full 29. Short- and Long-Term Effects
+of Cannabis on Headache and Migraine, http://greenleafmc.ca/wp-content/uploads/2019/12/Short-and-Long-Term-Effects
+-of-Cannabis-on-Headache-and-Migraine-The-Journal-of-Pain.pdf 30. A large-scale survey of cannabis use for sleep:
+preferred products, https://www.explorationpub.com/journals/em/article/1001171 31. Interdisciplinary Collaboration in
+Computational Social Science, https://mediatum.ub.tum.de/doc/1706286/1706286.pdf 32. Magic Mushroom Experiences-A
+Colection of Good, Bad, Mystical, https://www.scribd.com/document/43092201/Magic-Mushroom-Experiences-A-
+Colection-of-Good-Bad-Mystical-and-Other-Type-of-Trips-From-Erowid 33. The Drug Users Bible [Extended Edition]: Harm
+Reduction, Risk, https://dokumen.pub/the-drug-users-bible-extended-edition-harm-reduction-ris
+k-mitigation-personal-safety-0995593698-9780995593695.html 34. "Crappy New Year": evaluation, stance and drinking
+stories, https://repository.lsu.edu/cgi/viewcontent.cgi?article=3287&context=gradschool_t heses 35. Posta rusrapporter
+på Erowid - Flashback Forum, https://www.flashback.org/t1038901 36. Accessories - Bluepoint Wellness CT,
+https://bluepointwellnessct.com/accessories/ 37. Can LLMs Get High? A Dual-Metric Framework for Evaluating,
+https://assets-eu.researchsquare.com/files/rs-8682370/v1/4da12887-1acc-48d9-8 cb6-3633e966405e.pdf 38. Understanding and
+Designing for Life after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 39. Do Not Sell My
+Personal Information - Releaf App, https://releafapp.com/do-not-sell-my-personal-information

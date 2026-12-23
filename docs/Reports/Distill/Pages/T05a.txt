@@ -1,0 +1,345 @@
+T05a Mobile Calendar and Diary Views.pdf
+
+--- PDF page 1 ---
+Comparing Mobile Calendar and Diary Views for Guna None of the mobile calendar, diary, or tracking views reviewed here
+combines point events (meals, doses), intervals (overnight sleep, overlapping activities), ongoing states (a multi-day
+phase), and changing ratings (mood shifts) in one screen without hiding entries, degrading readability, or requiring
+taps to inspect details 1 . Proportional day grids show duration and open gaps until minimum-height blocks crowd
+collisions or stretch scrolling 3 ; chronological feeds keep short entries readable while dropping visual duration and
+concurrency ( Inference grounded in 8 ); radial clocks show daily rhythm and free space yet have limited room for
+simultaneous text ( Inference grounded in 10 ); phase-and-dot calendars carry multi-day context while omitting intraday
+sequence ( Inference grounded in 12 ); and faceted multi-lane timelines separate heterogeneous categories into parallel
+rows, though classic LifeLines lacks continuous rating curves 5 . For Guna —a private Android diary built for days when
+even a few taps feel heavy—the strongest design Inference is a calm, hybrid single-day overview: a pinned phase header
+with non-color cues, a compact rating strip without fabricated curves between unlogged hours, and collision-safe
+event/interval lanes backed by an instant plain-list fallback. Direct empirical evidence on this exact task is sparse: a
+2020 IEEE TVCG study noted limited prior visualization research for small displays 15 , and clinical timeline
+evaluations have tested specialists rather than fatigued mobile diarists 16 . Throughout this brief, Doc marks verified
+product documentation, issue reports, standards, or peer-reviewed findings; Inference marks analytical extrapolation to
+Guna. Gamification, medical advice, sensor acquisition, and statistical or predictive analysis methods are excluded.
+Comparison of Mobile Calendar, Diary, and Research View Families The matrix compares seven view archetypes across Guna's
+four temporal primitives, zero-tap visibility, and documented or inferred failure modes. Source vintages span 2011–2026;
+older references and user/issue reports are flagged as such. View Family & Direct Sources Point Events (meals, doses)
+Intervals & Overlaps (sleep, concurre nt activities ) Ongoing States (phase) Changin g Ratings (mood shifts) Visible
+Without Opening Each Entry Key Limitatio ns (Doc & Inferenc e)
+
+--- PDF page 2 ---
+Proporti onal Day Grid Google Calendar 8 ; Etar 19 ; Fossify 21 ; Tuta #4702 3 ; Toggl Docs 22 Doc: Placed at clock time
+as short blocks; Google displays tasks alongside events 3 . Inferenc e: Zero-dur ation points need minimum box height,
+implying fake duration 3 . Doc: Bar length reflects duration; Etar adds staggere d overlaps 1 9 ; Tuta's fix moved
+colliding 15-min blocks side-by-s ide and widened hour rows 3 ; Toggl Android overlays local calendars with tracked
+entries 23 . Doc: Weekly/all -day top strip or sorted before timed events 6 ; Google working hours (work/sch ool web
+setup only) are fixed recurring rules 25 ; Fossify shows multi-day spans on each Day/Wee k date 6 . Doc: Not natively
+supporte d in reviewed calendars . Inferenc e: Reusing event color-co ding 18 risks conflatin g ratings with categorie
+s. Doc: Open whitespa ce gaps and bar proportio ns; Toggl's Calendar -view docs (web/des ktop UI describe d) list a
+purple "now" line and Day-view start/end times 22 . Inferenc e: Narrow split columns truncate labels. Doc: Open Etar
+issues report one of two simultane ous events hidden (#2173), zoom resetting (#2165), and missing overflow indicator
+(#2166) 4 ; Toggl Calendar docs cap past view at 90 days 22 . Chronol ogical Feed / Agenda List Google Schedule 1 ; Day
+One Web 9 & Android 26 ; Daylio 27 Doc: Single-co lumn entries by day; Day One web Timeline orders newest first 8 ;
+Daylio supports multiple small Doc: No proportio nal duration bars documen ted in reviewed lists 8 . Inferenc e:
+Concurre nt items serialize Doc: No pinned multi-day phase band documen ted in Day One or Daylio list views 9 . Etar
+all-day sorting is Doc: Daylio records separate individual mood entries (plus notes/ph otos) 12 . Inferenc e: Magnitud e
+Doc: Stacked single-col umn list/timeli ne cards 8 . Inferenc e: Avoids horizonta l cramping so short titles stay Doc: A
+2022 Google Calendar Product Expert reply confirms Schedule view omits empty days with no option
+
+--- PDF page 3 ---
+local entries per day (user review + 2016 review) 12 . into a stack, hiding overlap. affected by UTC timezone offsets
+(#382) 24 . changes must be read word-by- word across rows. legible without opening rows. to show blank dates 1 .
+Inferenc e: True time spacing disappea rs. Single-S pine Visual Planner Structure d Help 2 Doc: Tasks and events appear
+along one personal timeline 2 . Doc: Help article (Sep 2026) states users cannot add multiple timelines for one user to
+handle overlappi ng tasks; side-by-s ide layout is planned only for collabora ting with another user 2 . Doc: Not
+documen ted in retrieved help pages. Doc: Not documen ted in retrieved help pages. Doc: Single personal timeline without
+competin g parallel tracks 2 . Inferenc e: Preserves horizonta l room for titles. Doc: Structural single-tra ck
+constrain t prevents represent ing concurre nt personal activities or layered states cleanly 2 . Radial / Circular &
+Spiral Clock Sectogra Doc: Sectogra ph positions events at their Doc: Sectogra ph plots proportio nal pie sectors Doc:
+Owaves frames whole-da y circadian Doc: Not documen ted in Sectogra ph or Owaves Doc: Free-time gaps, distance from
+"now" to Doc: Owaves lists iPhone, iPad, and Apple
+
+--- PDF page 4 ---
+ph 10 ; Owaves 33 ; SpiraCloc k 11 clock hours 10 . Inferenc e: Brief point events collapse to hairline sectors or
+collide at dense hours. on a 12h default clock (optional 24h mode, 1–12h zoom) 10 ; SpiraCloc k winds near future and
+brief past on an inner spiral 11 . Overlap stacking rules undocum ented for Sectogra ph. blocks (sleep, meals, moveme
+nt, focus) 33 , not multi-day phases. descripti ons 10 . next sector, proportio nal durations , and optional Android
+widget 10 . ecosyste m (no Android listed in excerpt) 3 3 ; a Play Store user review reports Sectogra ph's widget time
+turning stale until woken 32 . Inferenc e: Curved small-radi us sectors restrict text labeling. Phase-C olored Calendar
+& Dot Matrix Clue Support 13 ; drip 34 ; Daylio (PMC 2016) 12 Doc: Clue displays small colored dots for logged categorie
+s per day 13 ; drip (open-so urce React Native Android Doc: Not built for intraday duration bars or concurre nt blocks
+12 . Doc: Clue shades day backgrou nds by stage/flo w (white clouds mark predicted PMS); default Clue Tracking mode Doc:
+Daylio's 2016 review documen ts day cells colored by logged smiley(s) 1 2 . Inferenc e: Multiple Doc: Month-sc ale phase
+continuit y and logged-c ategory presence at one glance 12 . Doc: Clue distinguis hes most states by hue/shad e 13 (
+Inferenc e: WCAG 1.4.1 risk 35 ); Fossify #603 intention ally omits
+
+--- PDF page 5 ---
+app) uses custom SVG icons in Cycle Day Overview 34 . hides predictio ns, leaving logged dots only 13 . swings compres s
+without intraday order. event dots on today/sel ected day 37 . Zero intraday order. Coarse Time-Bu cket / Wake-Da y
+Hybrid Bearable Roadmap 38 ; Hucklebe rry 39 Doc: A Bearable roadmap item notes Factors logged as on/off or four coarse
+buckets (6-, 6–12, 12–18, 18+) 38 . Doc: Hucklebe rry (baby tracker, v263+) toggles Day-view reports between 12 AM–12 AM
+(totals excluding sleep) and configura ble wake "Day start time" 39 . Doc: Not documen ted as multi-day phase bands in
+retrieved help articles. Doc: Retrieved Bearable pages do not specify how mood ratings align visually alongside factor
+buckets 38 . Doc: Coarse part-of-d ay grouping and unsplit overnight sleep narrative 3 8 . Doc: Bearable users request
+specific activity picking beyond coarse windows 3 8 . Inferenc e: Four-ban d buckets hide within-wi ndow sequence (e.g.,
+dose before vs. after meal). Faceted Multi-La ne Timeline + Quantita tive Strip (Researc Doc: Category -aligned markers/
+dots positione d on horizonta Doc: Horizonta l bars/box es sized to start/end dates Doc: Multi-day spans run across
+facet lanes; collapsed LifeLines Doc: LifeLines lacks continuo us curves 5 ; CareCrui ser and Doc: Thick vertical
+"today" rule, category alignmen t, Doc: Primarily desktop EHR prototyp es 14 . Related collapsed
+
+--- PDF page 6 ---
+h) LifeLines 1 4 ; CareCrui ser 17 ; Qualizon / Horizon 43 l time-axis lanes 14 . across grouped rows; PHiP adapts
+horizonta l lines to low-res epilepsy mobile screens 14 . Inferenc e: Separate facets isolate overlaps. facets turn into
+thin presence /absence "silhouett es" 14 . Qualizon pair quantitati ve curves with qualitativ e intervals/ plans 17 ;
+Track & Graph supplies Android line/bar charts and dated notes separatel y 45 . collapsed silhouette s hinting where
+records exist before drill-dow n 14 . -horizon- graph findings note visual complexit y lowers confiden ce and raises
+perceive d task difficulty 4 3 . Two practical boundaries sit outside calendar layout itself. First, stepper UI
+libraries such as Timeline-View suit parcel or step progress—strictly ordinal sequences, not proportional time 47 .
+Applying Aigner et al.'s four-part time taxonomy ( scale : ordinal vs. discrete/continuous; scope : point-based vs.
+interval-based; arrangement : linear vs. cyclic; determinacy : determinate vs. indeterminate) 11 , ordinal steppers
+erase whether two entries were five minutes or five hours apart, and point-based logs carry zero information about the
+space between samples 11 . Second, local privacy posture differs between product descriptions and store metadata:
+Fossify Calendar requests no Android Internet permission 21 ; Etar supports offline phone-only calendars via Android
+CalendarContract (sync requires external adapters such as DAVx5) 20 ; Track & Graph (GPLv3) stores data locally with
+optional App Lock (v10.2.0) 45 ; and drip leaves cycle data on-device 34 . By contrast, Daylio's site and Play
+description state journal entries stay local and are never sent to its servers, while its Play Store Data Safety panel
+declares App activity , App info and performance , and Device or other IDs (encrypted in transit, undeletable) 27 .
+Sectograph's Play listing declares "No data collected," while AppBrain lists requested permissions including network,
+account authentication, and billing consistent with calendar sync, reminders, and Wear OS 32 . Reading a Single Day With
+Six Concurrent Elements When one day combines meals , mood changes , doses , overnight sleep , a phase , and overlapping
+activities , each view preserves only a subset of temporal cues without tapping. The final column summarizes an
+Inference for adapting faceted lanes to portrait Android.
+
+--- PDF page 7 ---
+Element (Temporal Type) Proportion al Day Grid Chronologi cal Feed / Agenda Radial 24h Clock Phase-and -Dot Matrix
+Adapted Faceted Day View (Inference) Meals (point or brief interval) Doc: Short blocks collide with adjacent items
+unless inflated 3 . Doc: Separate row in list 8 . Inference: Label stays legible. Inference: Thin slice or icon crowds
+on busy days 10 . Doc: Category dot only; clock time omitted 13 . Compact icon + label pin on an Events lane without
+fabricated bar length. Mood changes (changing rating series) Doc: No native curve. Inference: Plotting as event boxes
+loses magnitude axis. Doc: Individual entries log multiple moods per day (Daylio) 12 . Inference: Dual angle + radius
+encoding is hard to scan on small dials. Doc: Daylio 2016 colors one day cell by smiley(s) 12 ; intraday order compresse
+d. Slim aligned rating strip plotting discrete dots only—never connecting unlogged gaps as continuous curves, per
+point-doma in limits 11 . Doses (exact point event) Doc: Min-height collision risk 3 ; Etar #2173 reports one of two
+simultaneo us events hidden 4 . Doc: Separate labeled row 8 . Inference: Simultaneo us markers stack at one angle. Doc:
+Presence dot only (no time or count) 13 . Distinct shape + text marker (never color alone 35 ); handle identical
+timestamps safely (cf. Track & Graph crash fix 46 ).
+
+--- PDF page 8 ---
+Overnight sleep (midnight-c rossing interval) Doc: One custom Android layout example clips overnight spans at 24:00 7 ;
+Huckleberr y toggles midnight vs. wake-day start 40 . Inference: Splits across two date headers unless anchored to wake
+day 40 . Doc: 12h default; optional 24h mode 10 . Inference: 12h wraps sleep across two dials; 24h stays intact.
+Inference: Absent from day-dot grids; duration invisible. Configurabl e day-bound ary anchor (midnight or wake-start,
+matching Huckleberr y 40 ) plus visible carry-over chevrons across edges. A phase (multi-day ongoing state) Doc: Spans
+Days/Week s 6 , but Fossify #1237 (v1.10.3) drops days 2–6 in Month+Day list 6 . Doc: No pinned band; Etar all-day items
+shift under UTC TZ bugs (#382) 24 . Doc: No multi-day phase band documente d in Sectograph or Owaves 10 . Doc: Core
+strength: continuous day-cell background tint (Clue) 13 . Pinned header chip + subtle patterned edge rule visible across
+the entire scrolled day, with text/icon backup. Overlappin g activities (concurrent intervals) Doc: Split columns (Etar,
+Tuta) 3 ; a Reddit r/Fossify report notes hourly items jumping left/right in Week Doc: Listed serially 8 . Inference:
+Simultaneit y requires mental timestamp math. Inference: Concentric rings shrink available inner radius rapidly. Doc:
+Indistinguis hable from sequential tags. Expand sub-lanes only during collisions, showing an explicit count chip (e.g.,
++1 overlap) instead of hiding items 4 .
+
+--- PDF page 9 ---
+view 49 . Three structural tensions drive these failures. First, civil midnight breaks overnight sleep : a 2019–2020
+Stack Overflow Google Calendar thread documents API/Android all-day events vanishing unless assigned exclusive next-day
+end dates 50 , and Huckleberry explicitly separates 12 AM–12 AM totals (excluding sleep) from wake-anchored days 40 .
+Second, minimum touchable height fights proportionality : Android lacks table-like rowspan, so under one 2011 Stack
+Overflow custom-layout formula —assigning a 60 dp minimum to a 15-minute slot (60 ÷ 15 = 4 dp/min)—one hour expands to
+240 dp and a 24-hour day stretches to 5,760 dp (24 × 240), forcing constant vertical scrolling 1 . Third, combining
+discrete lanes with quantitative ratings adds visual load : CareCruiser and Qualizon demonstrate feasibility on larger
+displays 17 , yet related collapsed-horizon-graph evaluations warn that dense visual complexity depresses confidence and
+raises perceived difficulty 43 . What Remains Visible Without Opening Each Entry Zero-tap legibility depends as much on
+what a view refuses to drop as on what it draws. Visibility Outcome Documented Behavior or Issue Source Type & Vintage
+Shown without tapping Proportional gaps and durations (Sectograph, proportional grids) 10 ; "now" line (LifeLines
+"today" rule; Toggl purple line) 14 ; collapsed presence/absence silhouettes (LifeLines) 14 ; multi-day tint + category
+dot presence (Clue) 13 ; Day-view start/end text (Toggl) 22 ; card titles/notes in feeds (Day One web, Daylio) 9 .
+Vendor docs, Play listings, academic surveys (1996–2026) Empty dates silently erased Google Calendar Schedule view omits
+days with no entries; no native option to display blank days without visible fake placeholders 1 . Google Community
+Product Expert reply (2022)
+
+--- PDF page 10 ---
+Multi-day state dropped Fossify #1237 (v1.10.3, /e/OS + DAVx5): a July 13–18 all-day event appeared only on July 13 in
+Month+Day view 6 . Open GitHub bug report "Today" dot suppressed Fossify #603: maintainer confirmed event indicators are
+intentionally omitted on today and the selected date in Month view 37 . Closed GitHub issue (Jul 2025) Collisions hide
+or clip text Etar #2173 (one of two simultaneous events hidden) and #2166 (overflow indicator) 4 ; Tuta #4702 masked
+prior text before widening rows 3 ; Track & Graph v10.5.1 fixed clipped line-graph point annotations 46 . GitHub issues
+& release notes (2022–2026) Context, retention, or refresh cliffs Fossify #1449 (v1.12.2) resets selected date on
+rotation in Month+Day view 51 ; Toggl Calendar docs cap history at 90 days 22 ; Sectograph review notes stale widget
+time until woken 32 . GitHub bug, vendor KB (Jul 2026), Play review Inference for Guna: Define a zero-tap readability
+floor before designing detail sheets. Without opening a single entry, five facts should remain visible: (1) active phase
+via text plus icon/pattern (surviving grayscale, addressing WCAG 1.4.1 35 ), (2) overnight boundary crossings, (3) every
+logged item count—never silently hidden behind an overlap, (4) discrete rating marks across time without implying
+unlogged values, and (5) neutral, preserved empty dates distinguishing "nothing logged" from hidden errors. Beyond the
+Examples: Edge Cases, Accessibility, and Android Realities Designing strictly for crisp meals, doses, and sleep misses
+four cross-cutting mobile realities. First, indeterminate timing is common on hard days: Aigner et al. formally
+distinguish
+
+--- PDF page 11 ---
+determinate timestamps from indeterminate or coarsened granularities 11 , and Bearable's four-bucket Factors (6-, 6–12,
+12–18, 18+) illustrate low-friction coarse entry 38 . Inference: Visually differentiate exact pins from fuzzy period
+pills rather than forcing invented timestamps like 14:00. Second, timezone shifts and exact-timestamp edge cases break
+naive storage: Etar #382 documents UTC-stored all-day events drifting to 00:00 local time (UTC+01/+02 in DST) or firing
+Do Not Disturb on the UTC date until fixed in v1.0.54 24 , while Track & Graph patched crashes caused by exact matching
+timestamps (rc-v10.3.0) and a timer foreground-service timeout (v10.1.3) 46 . Inference: Store user wall-clock intent
+separately from UTC instants, and never depend on live background timers to record intervals. Third, static overview
+layouts likely beat animated transitions on phones . In a controlled experiment ( Brehmer et al., IEEE TVCG 2020 ; n =
+96 crowdworkers, nine scatterplot trend tasks), static small multiples yielded consistently faster task completion than
+non-interactive animation, with slightly lower confidence and task-dependent accuracy 15 . Inference: Static mini day
+strips stacked calmly above a selected day are a safer orientation aid than sweeping zoom animations—and avoid
+split-gesture confusion like Fossify #1111 , where swiping the bottom day panel flips the whole month 52 . Note also
+Aigner et al.'s broader caution that data axes oriented perpendicular to the time axis are harder to read and often
+require visual attenuation 11 . Fourth, Android accessibility rules directly break rigid pixel-height timelines when
+users enlarge display text or rely on single taps: Constraint Documented Android / W3C Standard Implication for Guna
+(Inference) Non-linear font scaling Android 14+ scales text non-linearly up to 200% : avoid sp for padding or view
+heights, set both textSize and lineHeight in sp, avoid fontScale/scaledDensity math 53 . Fixed dp-height hour blocks
+clip enlarged text. Rows must expand dynamically or switch cleanly to stacked cards at high scale 53 . Text size &
+wrapping Body ≥16 sp; wrap text rather than truncate, or provide direct access to untruncated text ( NZ Govt A11y ) 54 .
+Side-by-side collision columns cannot shrink labels past readability; collapse excess overlaps into full-width
+expandable rows.
+
+--- PDF page 12 ---
+Touch targets & spacing Android Material recommends ≥48 × 48 dp (~9 mm; 7–10 mm physical) ( Google ) 55 ; a WeAccess
+guide notes Android's ≥8 dp gap and Apple's 44 × 44 pt 57 . WCAG 2.2 AA 2.5.8 requires 24 × 24 CSS px (with
+spacing/essential exceptions); AAA 2.5.5 is 44 × 44 px 58 . Tiny 15-min slivers or dense clock pins need invisible 48 dp
+padded hit targets, physically limiting tight vertical or radial stacking 55 . Color independence & contrast WCAG 1.4.1
+(Level A): never hue alone—test in grayscale 35 . Contrast 1.4.3/1.4.11: ≥4.5:1 normal text (under 18 sp regular or 14
+sp bold per Android docs /WCAG) and ≥3:1 large text and non-text UI objects 54 . Phase bands, mood dots, and dose
+markers need paired shape/icon/pattern/text cues alongside readable contrast—critical on dim night screens. Pointer,
+motion, orientation WCAG 2.5.1 (gestures), 2.5.4 (motion actuation), 2.5.7 (dragging), 1.3.4 (orientation), 3.3.7
+(redundant entry) 59 . Provide single-tap alternatives for drag-resizing, swipes, or pinch-zoom; keep date/scroll intact
+on rotation (avoiding Fossify #1449 51 ). Screen readers (TalkBack) Unique item descriptions, explicit Role semantics,
+avoid redundant phrasing, mark decorative icons null / hideFromAccessibility 56 . Back any custom Canvas timeline with a
+structured semantic node tree so TalkBack reads chronological entries clearly. Limitations of the Evidence No retrieved
+peer-reviewed study tests fatigued or low-energy Android users reading point events, intervals, ongoing states, and
+ratings simultaneously. Brehmer et al. (2020) studied crowdworkers comparing scatterplots 15 . In the Health Timeline
+study (five professional psychiatrists out of 10 invited, 10 three-minute assessments each = 50 total), the timeline
+
+--- PDF page 13 ---
+yielded higher mean insight value (1.7 vs. 1.26, p < 0.01), higher cumulative value (11.87 vs. 10.96, p < 0.01), and 7
+top-value insights vs. 0 on text— yet slower time to first insight (13.16 s vs. 7 s, p < 0.01) , even though an older
+LifeLines study cited in the companion paper reported 50% faster post-test memory recall (p < 0.004) 16 . Graphical
+timelines do not automatically beat plain text for rapid glancing. Commercial sources (Daylio, Clue, Bearable,
+Structured, Sectograph, Owaves) publish marketing pages, FAQs, and roadmap posts rather than controlled usability
+evaluations or overlap algorithms 2 . A timeline-shape evaluation excerpt defines proportional tasks ( When , What ,
+Find ) without reporting final winners 61 ; Chaudhry's Daylio review dates to 2016 12 ; Day One's detailed guide
+describes its web client while noting ongoing mobile parity 9 and the Android listing cited is a third-party aggregator
+(download.it) 26 . Forum, Reddit, Stack Overflow, and open GitHub issue reports surface real failure mechanisms 1
+without establishing prevalence or verifying every open bug against current releases. Implications for Optional
+Recording Longitudinal self-tracking research explains why rigid logging breaks down on difficult days. In Epstein et
+al.'s Lived Informatics Model ( UbiComp 2015 ; full text PMC12435389 ), people lapse in four distinct ways: forgetting ,
+upkeep (maintenance fatigue), skipping (deliberately omitting entries that feel already known, too private, or too
+difficult to enter , such as breaking down recipe ingredients), and suspending (pausing tracking) 62 . Crucially,
+suspending tracking and suspending the activity itself look identical in raw data despite having opposite meanings 62 .
+In follow-up research ( CHI 2016 ; n = 193 surveyed, 12 interviewed), coders noted guilt after abandoning high-cost
+tracking in 16.2% of physical-activity trackers and 8.9% of finance trackers—though those figures come from goal-driven
+activity/finance domains rather than private low-energy diaries 64 . De Maeyer (2025) similarly observes that incomplete
+logging leaves lasting gaps in personal records 65 . Translating those documented findings into Guna's recording
+contract yields five concrete Inferences —none using streaks, scores, nudges, sensors, or mandatory fields: 1. Keep
+every field, type, and timestamp precision optional. Mirroring Daylio's setup FAQ (too many choices early slow capture
+66 ) and WCAG 3.3.7 (reducing redundant entry 59 ), let users save a meal name without items, a mood rating without
+text, a dose without exact minutes, or a coarse "Afternoon" window instead of triggering skipping 62 . 2. Preserve blank
+days visibly and neutrally. Do not mimic Google Calendar Schedule view's omission of empty days 1 , which erases
+temporal continuity. Leave unlogged hours visually quiet—never red, crossed out, or plotted as zero—so silence reads
+calmly as "nothing recorded." 3. Offer an optional, zero-obligation pause marker. Because empty logs cannot separate
+skipping, forgetting, suspending tracking, and inactivity 62 , allow an optional single-tap marker such as "not logging
+/ resting" so future reading preserves honest context without demanding upkeep. 4. Eliminate upkeep traps on intervals
+and phases. Broken start/stop timers invite
+
+--- PDF page 14 ---
+spreadsheet-style fatigue 62 and Android foreground-service timeouts 46 . Allow overnight sleep and multi-day phases to
+stay open-ended or carry forward silently until voluntarily closed or edited. 5. Support guilt-free re-entry and an
+instant text-list fallback. Omit completion ratios, backlog queues, and "days active" counters so returning after a
+pause opens quietly onto today. Pair any hybrid day view with a one-tap plain chronological list —serving 200% font
+scaling 53 , screen readers, and exhausted days when rapid textual scanning beats graphical parsing (7 s vs. 13.16 s
+first insight in Health Timeline 16 ). Works cited 1. Show schedule view every day, even if no event or task is
+scheduled, https://support.google.com/calendar/thread/169825873/show-schedule-view-eve
+ry-day-even-if-no-event-or-task-is-scheduled?hl=en 2. Can I Add Multiple Timelines? - Structured Help Center,
+https://help.structured.app/en/articles/10668546 3. Overlapping calendar events in day view · Issue #4702 ·
+tutao/tutanota, https://github.com/tutao/tutanota/issues/4702 4. Issues · Etar-Group/Etar-Calendar - GitHub,
+https://github.com/Etar-Group/Etar-Calendar/issues 5. Connecting Time-Oriented Data and Information to a Coherent,
+https://www.researchgate.net/publication/221519565_Connecting_Time-Oriented
+_Data_and_Information_to_a_Coherent_Interactive_Visualization 6. Google Calendar All day event Sync issue #1237 -
+GitHub, https://github.com/FossifyOrg/Calendar/issues/1237 7. Android: Layout for overlapping events in calendar - Stack
+Overflow, https://stackoverflow.com/questions/7203767/android-layout-for-overlapping-ev ents-in-calendar 8. View your
+day, week, or month - Google Calendar Help - Google Help,
+https://support.google.com/calendar/answer/6110849?hl=en&co=GENIE.Platform %3DAndroid 9. Getting Started with Day One on
+the Web - Day One Journal, https://dayoneapp.com/guides/day-one-on-the-web/getting-started-on-the-web / 10. Download
+Sectograph. Day & Time planner App for Android | Bazaar, https://cafebazaar.ir/app/prox.lab.calclock?l=en 11.
+Visualization Techniques for Time-Oriented Data - A Rostock,
+https://vca.informatik.uni-rostock.de/~ct/publications/Aigner15VisTechniquesForTi me.pdf 12. Daylio: mood-quantification
+for a less stressful you - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5344152/ 13. What do the different colors
+and symbols in the Cycle and Calendar, https://support.helloclue.com/hc/en-us/articles/39305317739037-What-do-the-di
+fferent-colors-and-symbols-in-the-Cycle-and-Calendar-View-mean
+
+--- PDF page 15 ---
+14. Interactive Information Visualization to Explore and Query Electronic,
+https://www.emerald.com/fthci/article/5/3/207/1323405/Interactive-Information-Vi sualization-to-Explore 15. (PDF) A
+Comparative Evaluation of Animation and Small Multiples,
+https://www.researchgate.net/publication/335273924_A_Comparative_Evaluation_
+of_Animation_and_Small_Multiples_for_Trend_Visualization_on_Mobile_Phones 16. an insight-based study of a timeline
+visualization of clinical data - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6704521/ 17. Exploring and visualizing
+plans, events, and effects interactively, https://www.researchgate.net/publication/224227562_CareCruiser_Exploring_and
+_visualizing_plans_events_and_effects_interactively 18. Google Calendar – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.google.android.calendar&hl=e n_IN 19. Releases ·
+Etar-Group/Etar-Calendar - GitHub, https://github.com/Etar-Group/Etar-Calendar/releases 20. Etar-Group/Etar-Calendar:
+Android open source calendar - GitHub, https://github.com/Etar-Group/Etar-Calendar 21. Fossify Calendar,
+https://www.fossify.org/apps/calendar/ 22. Tracking time in the Calendar view | Toggl Knowledge Base,
+https://support.toggl.com/en-us/article/tracking-time-in-the-calendar-view-1fftm 9r/ 23. Show the durations for all
+entries in the calendar view for Android app,
+https://community.toggl.com/t/show-the-durations-for-all-entries-in-the-calenda r-view-for-android-app/4114 24. All day
+events and Timezones (unexpected time offsets) #382 - GitHub, https://github.com/Etar-Group/Etar-Calendar/issues/382 25.
+Set your working hours - Android phone & tablet - Google Calendar,
+https://support.google.com/calendar/answer/7638168?hl=en&co=GENIE.Platform %3DAndroid 26. Day One Journal for Android -
+Free download, https://day-one-journal.en.download.it/android 27. Daylio - Journal, Diary and Mood Tracker,
+https://daylio.net/ 28. Daylio Journal - Mood Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=net.daylio&hl=en_IN 29. Best Time to Track Mood During Day - Daylio,
+https://daylio.net/best-time-to-track-mood/ 30. Tasks & Timeline - Structured Help Center,
+https://help.structured.app/en/categories/1824002-tasks-timeline 31. Lesson 10 - Moving Tasks from Inbox to Timeline and
+Vice Versa, https://www.youtube.com/watch?v=onHBVuDPv1M 32. Sectograph. Day & Time planner - Apps on Google Play,
+https://play.google.com/store/apps/details?id=prox.lab.calclock 33. Owaves — The visual calendar for a healthier day,
+https://owaves.com/ 34. GitHub | an open-source, symptothermal cycle tracking app · GitHub,
+
+--- PDF page 16 ---
+https://github.com/jfr3000/drip 35. Understanding Success Criterion 1.4.1: Use of Color | WAI - W3C,
+https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html 36. WCAG 1.4.1 Use of Color - Complete Guide -
+Accessibility.build, https://accessibility.build/wcag/1-4-1 37. Current date hightlight not aligned · Issue #603 ·
+FossifyOrg/Calendar, https://github.com/FossifyOrg/Calendar/issues/603 38. Ability to customise time settings for
+factors/symptoms... | Bearable, https://changemap.co/bearable-/bearable-roadmap/task/4189-customizable-tim
+e-periods-or-specific/ 39. How do I change the day's start and end times? - Huckleberry Labs,
+https://huckleberry.zendesk.com/hc/en-us/articles/4404729168147-How-do-I-cha nge-the-day-s-start-and-end-times 40. Can I
+adjust what a "day" is, so it will be 12AM - Huckleberry Labs,
+https://huckleberry.zendesk.com/hc/en-us/articles/33112188312211-Can-I-adjust-
+what-a-day-is-so-it-will-be-12AM-12AM-instead-of-morning-to-morning 41. Symptom, Mood & Period Tracker - Apps on Google
+Play, https://play.google.com/store/apps/details?id=com.bearable&hl=en 42. [PDF] LifeLines: visualizing personal
+histories - Semantic Scholar, https://www.semanticscholar.org/paper/LifeLines%3A-visualizing-personal-histori
+es-Plaisant-Milash/6c47a8d6a27c24ad2a5ad73e90eb2c6a54017be3 43. Comparative Evaluation of an Interactive Time-Series
+Visualization, https://www.researchgate.net/publication/254199976_Comparative_Evaluation_of
+_an_Interactive_Time-Series_Visualization_that_Combines_Quantitative_Data_wit h_Qualitative_Abstractions 44. an
+insight-based study of a timeline visualization of clinical data,
+https://www.researchgate.net/publication/335329718_Health_timeline_an_insight-
+based_study_of_a_timeline_visualization_of_clinical_data 45. GitHub - SamAmco/track-and-graph: An android app for
+tracking, https://github.com/SamAmco/track-and-graph 46. Releases · SamAmco/track-and-graph - GitHub,
+https://github.com/SamAmco/track-and-graph/releases 47. Timeline View is a simple and highly customizable android ... -
+GitHub, https://github.com/vipulasri/Timeline-View 48. Sectograph. Day & Time planner for Android - Free App - AppBrain,
+https://www.appbrain.com/app/sectograph-day-time-planner/prox.lab.calclock 49. Weird display issue with overlapping
+events in Fossify Calendar, https://www.reddit.com/r/Fossify/comments/1nv5un9/weird_display_issue_with_o
+verlapping_events_in/ 50. How to fix problem with all day events not visible on Google calendar?,
+https://stackoverflow.com/questions/56226342/how-to-fix-problem-with-all-day- events-not-visible-on-google-calendar 51.
+[Bug] Selected date resets when rotating the screen in "Monthly and, https://github.com/FossifyOrg/Calendar/issues/1449
+52. [Month+Day View] Bottom half swipe = prev/next day #1111 - GitHub,
+
+--- PDF page 17 ---
+https://github.com/FossifyOrg/Calendar/issues/1111 53. Features and APIs Overview - Android Developers,
+https://developer.android.com/about/versions/14/features 54. Text contrast and typography in mobile apps,
+https://govtnz.github.io/web-a11y-guidance/ka/accessible-ux-best-practices/mob
+ile-apps/mobile-app-a11y-by-feature-type/text-contrast-and-typography.html 55. Touch target size - Android Accessibility
+Help, https://support.google.com/accessibility/android/answer/7101858?hl=en 56. Make apps more accessible | App quality
+- Android Developers, https://developer.android.com/guide/topics/ui/accessibility/apps 57. Touch Target Size for Mobile:
+24px, 44pt & 48dp Explained, https://www.weaccess.ai/blogs/mobile-touch-target-size 58. Touch Target -
+Accessibility.com, https://www.accessibility.com/glossary/touch-target 59. Guidance on Applying WCAG 2.2 to Mobile
+Applications ... - W3C, https://www.w3.org/TR/wcag2mobile-22/ 60. Mobile Accessibility: The Requirement Everyone Says
+They Respect, https://insights.overapp.com/mobile-accessibility-the-requirement-everyone-say s-they-respect-41f30978ff68
+61. (PDF) Evaluating the Effect of Timeline Shape on Visualization Task,
+https://www.researchgate.net/publication/338955857_Evaluating_the_Effect_of_Ti
+meline_Shape_on_Visualization_Task_Performance 62. A Lived Informatics Model of Personal Informatics - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 63. A Lived Informatics Model of Personal Informatics - PubMed,
+https://pubmed.ncbi.nlm.nih.gov/40959606/ 64. Understanding and Designing for Life after Personal Informatics,
+https://depstein.net/assets/pubs/depstein_chi16c.pdf 65. From personal health informatics to digital twins in healthcare
+- Pure, https://pure.tue.nl/ws/files/365603639/20251014_De_Maeyer_hf.pdf 66. Create and manage moods - Daylio FAQ,
+https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/

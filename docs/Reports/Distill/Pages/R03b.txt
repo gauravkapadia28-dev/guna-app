@@ -1,0 +1,403 @@
+R03b Health App Uncertainty Communication.pdf
+
+--- PDF page 1 ---
+Communicating Uncertainty Without Pressure: Cross-Domain Patterns for Guna Health apps rarely cause undue certainty or
+tracking pressure through their disclaimers alone; empirical research, regulatory drafts, and documented product designs
+indicate that default visibility, alert timing, missing-data semantics, and user-controlled disclosure carry far more
+communicative weight. Across the consumer apps and adjacent digital-health tools reviewed here (dated through December
+2026 where specified), common failure modes include pushing three-tier strain labels before asking how the user feels,
+turning monitoring on by default, treating skipped days ambiguously, and tucking non-illness context into help pages
+rather than the message itself 1. Stronger documented patterns—drawn from pacing tools, emotional check-ins,
+safety-critical status messaging, public-health style guides, accessibility notes, patient portals, and
+behavioral-health protocols—use neutral language, separate "unrecorded" from "none," limit interruptions, and let users
+pull summaries when ready 4. To keep evidence distinct from extrapolation, Sections 1 through 3 report Documented
+Practice and Empirical Evidence , labeling each source tier (official product documentation, peer-reviewed research,
+non-binding draft regulatory or accessibility guidance, vendor or clinic blogs, and anecdotal forums or store reviews)
+and isolating brief Inference callouts only where translating findings to Guna. Section 4 outlines evidence limitations
+and documentation gaps. Section 5 sets out Inference —implications tailored strictly to communication, comprehension,
+and optional recording in Guna, a private Android diary for days when even a few taps feel difficult—excluding
+gamification, medical advice, sensor acquisition, and analysis methods. Documented Comparison: Warnings, Forecasts,
+Defaults, and Missing Evidence Table 1 compares how ten documented tools and prototypes communicate warnings, forecasts,
+defaults, and missing evidence. Product & Source Tier Warnings Forecasts Defaults Missing Evidence Comprehe nsion &
+Pressure Signals Oura Symptom Radar & Health Three-level label: "No signs", "Minor No date or duration forecast; framed
+as On by default: all Health Radar Requires ≥7 nights of sleep data in the past Anecdotal forums: Users describe
+
+--- PDF page 2 ---
+Radar Official help ( Symptom Radar , Health Radar ); PDF ; vendor blog 5 signs", "Major signs" of "something straining
+your body"; Nighttime Breathing uses "Steady", "Mostly steady", "Varied". Help docs add "trust how you feel" and link
+Rest Mode (pauses Activity Score and goal). Confounder s (sleep, alcohol, training, jet lag, vaccines, pregnancy,
+stress, GLP-1s) and medical-con dition caveats sit in help/blog text rather than the alert summary. "early signs" of
+possible common respiratory illness before symptoms appear, though blog states signals show that metrics shifted, not
+why . features turn on automaticall y at setup; Symptom Radar spotlights clear shifts on Today (toggleable off).
+Contrast: Blood Pressure Signals stays in neutral "Monitoring for signals" with no result shown unless a pattern
+appears. 14 days; displays "Calibrating or Missing Sleep Data" or "Calculating ". "strong signs of strain" (translated
+from German) as "dramatic" ( Reddit ), frustration when "no individual biometric stands out" ( Reddit ), "TURN ON REST
+MODE?" annoyance during luteal phase or pregnancy ( Reddit 1 , Reddit 2 ), and speculative pregnancy reading ( What to
+Expect ). 1
+
+--- PDF page 3 ---
+Fishtown Medicine "4-Gate Soft Body Check-In" Clinic design article (Dec 2026) ( Fishtown Medicine ) 2 Lists ordinary
+causes before illness ("travel, a hard workout, alcohol, cycle shifts, or a new med dose - and sometimes right before a
+bug"), then asks "How are you feeling today?" Frames signals as recent multi-night shifts rather than illness
+predictions. Quiet by default: zero overnight push pings; capped at 1 soft in-app check-in per 14 rolling days. Reply
+defaults to "I feel fine", and an optional one-tap tag ("Just life", etc.) clears silently. Not documente d for blank
+check-in days in available text. Proposed policy (not independen tly trialed); written explicitly to counter what the
+author terms "nocebo fatigue" from lock-screen warnings. 2 Visible Official help ( PaceSetter ); vendor explainer ; App
+Store notes 7 Stability Score (1–5) carries explicit caveat: "A stable score doesn't always mean you'll feel good, and a
+lower score doesn't mean something is wrong." App Store release notes state colors were removed PaceSetter displays an
+even-paced daily energy-bud get guide (not a flare forecast). Suggested budget adjustments are optional ("accept the
+suggestion, or stay with your baseline"). PaceSetter end time defaults to midnight (adjustable 6 p.m.–4 a.m.); pacing
+notifications are toggleable on/off. Evening check-in tracker order is user-reorde rable. States onboarding "starts
+learning about you"; initial budget appears after 4 days (help doc) or 5 days (vendor explainer). Non-judgme ntal
+caveats and non-color encoding lower alarm; live alerts and daily budgets still sustain monitoring load. (Minor internal
+doc discrepancy : 4 vs. 5 days.) 7
+
+--- PDF page 4 ---
+from tagged activities and insights, and daily score rings scale by size so they do not rely on color alone. Clue
+(Conceive) Official help ( Clue Support ) 20 No warning strings in available official documentati on. Explains why
+fertile suggestions continue past predicted ovulation day, adding explicit autonomy copy: "Whether or not you feel like
+still having sex or doing home inseminatio n after your predicted ovulation day is up to you." Not documente d in
+available official Clue text. Gap: official Clue wording for "insufficient data" or wide prediction ranges was not
+available for review. Autonomy-p reserving wording softens prescriptive pressure on predicted days. 20 Bearable Official
+help ( Bearable Support ) 4 Not documente d in available official text. Not documente d in available official text. Days
+are treated as incomplete until marked "Day "Day Complete" explicitly distinguishe s "missing Clear user-facing intent,
+yet risk of misundersta
+
+--- PDF page 5 ---
+Complete" (initial onboarding default not documente d). data on incomplete days" from "purposefull y blank data" (no
+symptoms) — but states "Currently, this is not applied to insights." nding if users assume blank versus complete days
+already change summaries. 4 Migraine Buddy Official Help Center , How-To Guides , Weather Report ; Play Store 21
+Disclaimer: "Patterns, suggestions , estimates and plans in Migraine Buddy are for information al purposes only."
+Weather forecast uses tentative association phrasing ("which some users associate with their migraine attacks").
+Pressure Variation Forecast can be masked from the homepage and requires location permission to activate (fresh-install
+toggle state not stated). Screens support "Auto-skip screen"; "Remind me later" keeps entries open. Android
+notifications are toggled only in OS Monthly report states: "If you haven't recorded enough attacks we'll kindly let you
+know", noting confidence rises with more records (exact tier labels unavailable) . Masking and auto-skip lower recording
+friction, though Android offers less in-app alert control. Third-party guidance ( Relief blog ) adds "Not sure" as valid
+and frames symptom-fr ee days as "your control group". 24
+
+--- PDF page 6 ---
+settings (unlike iOS in-app types). Apple Health (State of Mind) & How We Feel Official iPhone / Watch guides; Yale
+Medicine ; HWF Practitioner s 12 No warnings; How We Feel frames "emotions are neither good nor bad". A third-party
+guide describes Apple's slider as "unpleasant to pleasant". 29 No forecasts; Apple charts state mood "may correlate
+with" or is "associated with" lifestyle factors. Descriptive emotion words and impact tags are optional ; Apple During
+Your Day and End of Day reminders are toggleable, though onboarding recommend s twice-daily logs ( AppleInsid er, 2023
+). How We Feel introduces "3 Check-ins" as "low-pressu re". 30 No missing-day penalty copy documente d; Apple supports
+logging past days. Anecdotal App Store review (2022) credits nuanced naming versus "good and bad" scales that led to
+quitting; a 2025 Google Play review flags selection vibration with no visible off setting as sensory friction. 31 Cara
+Care for IBS (DiGA) Vendor site , EU Play Store , older AU App Class 1 medical device; states intended use and
+contraindica tions (under Compares "best and worst days" rather than predicting flare dates ( Play Store ; Triggerbites
+4-week follow-up questionnair e is "optional, but highly recommend ed". Older Not documente d in available official
+text. Anecdotal review (undated, legacy Play Store listing): user finds the daily
+
+--- PDF page 7 ---
+Store listing 33 18, over 70, pregnancy). blog, 2026 ). 36 App Store listing notes the default comparison framing covers
+food eaten on the "same day" (echoed by Triggerbites blog noting no delayed windows). "symptom score" "insulting" for
+calling anxiety "easy", illustrating how compressed labels can invalidate lived experience. 36 Dexcom CGM & RangeTrac e
+Official Signal Loss , No Readings , UK Icons FAQs; RangeTrac e (read Dec 2026) 10 Safety-critic al glucose alerts,
+distinct from wellness nudges. No behavioral forecast copy in available FAQs. Independen t Mac app RangeTrac e defaults
+"No data for" wait to 30 min, counts only awake time, and silences signal-loss notices during quiet hours. Richest
+status taxonomy reviewed: separates "Signal Loss", "No Readings", "Brief sensor error" (notes clearing within 1 hr in G6
+US FAQ or 3 hrs in UK icons FAQ), "Sensor Failed", and warm-up "Hourglass" . RangeTrac e reports Dexcom G7 holds last
+Clear fallback instruction ("Use meter."). Still, anecdotal forum threads reflect severe alert fatigue ("Dexcom, shut
+up!!!", advising turning off signal-loss alerts, and a critical alert notifying users that critical alerts are off,
+Reddit ). 41
+
+--- PDF page 8 ---
+reading 10.5 min before showing a dash, and appends staleness text ("8 min ago", "20 min ago · delayed", "45 min ago...
+feed may be down"). Beyond consumer health apps, empirical studies, regulatory drafts, and public standards explain why
+phrasing, uncertainty format, defaults, and missing-data labels shift user comprehension and emotional burden (Table 2).
+Domain & Source Source Tier Documented Pattern or Finding Uncertainty wording & trust PNAS, 2020 ( summary ); Full Fact
+guide, 2020 42 Peer-reviewed (5 UK surveys; n = 5,780 per summary) + guide In Experiment 4 (contested numbers), numeric
+ranges (M = 5.27 vs. 4.47, d = 0.50) and +/− (M = 5.24, d = 0.50) raised perceived uncertainty without significantly
+lowering trust; using "around" alone did not register as uncertain. Lengthy explicit verbal disclaimers raised perceived
+uncertainty (M = 5.52, d = 0.68) but lowered trust in numbers (3.28 vs. 3.90, d = 0.42). Across studies, source trust
+declined slightly (d = −0.12), driven by verbal uncertainty
+
+--- PDF page 9 ---
+(d = −0.21), though Survey 5 showed no significant trust shifts. Official verbal probability bands span wide numeric
+ranges (e.g., IPCC "likely" = 66–100%; EU "common" = 1–10%). Visualization literature notes "deterministic construal
+error"—users failing to recognize a graphic encodes uncertainty ( Semantic Scholar listing ). 45 Belief–evidence
+consistency PNAS Nexus 46 Peer-reviewed (2 preregistered online experiments: n = 600, n = 1,001) Crossover interaction
+on COVID-19 vaccines and extreme weather: when evidence matched prior beliefs, communicating uncertainty lowered trust;
+when evidence contradicted prior beliefs, communicating uncertainty raised trust, without polarization in trust or
+belief. AI-enabled device UX FDA Draft Guidance ; DLA Piper, Jan 2025 ; Emergo, Feb 2026 ; Innolitics 47 Non-binding
+draft guidance + legal/HF summaries Advises evaluating under- and over-reliance , offering transparent model cards,
+letting users toggle overlays or thresholds while showing the active operating point, and explaining the potential
+impact of lost inputs . Confidence & partial explanations Google PAIR Guidebook ( worksheet ; codelab ) 51 Industry UX
+guidance Advises omitting confidence displays when unactionable (e.g., 85.8% vs. 87%) or misleadingly high; recommends
+partial
+
+--- PDF page 10 ---
+explanations and N-best alternatives ("Most likely X, Y, or Z") to discourage blind acceptance. Health plain language &
+mental-health copy NHS Digital Service Manual ( formatting ); Doctor Devify summary 9 Public-health standard + secondary
+blog on 2025 NHS Trust guide NHS targets reading age 9–11 (11–14 for complex topics), sentences ≤20 words, active voice,
+plain terms before jargon, no metaphors, left-aligned text, minimal bold/no italics (screen readers do not announce
+bold/italic/emphasis tags differently by default), and explicit ratios ("4 out of 5") over vague qualifiers ("good
+chance"). Sussex service users reported "assessment" feels like "a test you pass or fail" and "discharge" like "the door
+closing", prompting advice to ask individual word preferences. Cognitive accessibility defaults W3C COGA Note ( draft ,
+design guide , 2018 WD , 2019 WD ) 8 Informative Working Group Note (not normative, per W3C WAI ) 60 Core Note
+prescribes "Limit Interruptions", "Make Short Critical Paths", "Avoid Too Much Content", and familiar, consistent
+controls. Earlier 2018/2019 Working Drafts detail "turn off distractions by default", "option for simplicity", literal
+language, alternatives for numbers, and avoiding double negatives or nested clauses.
+
+--- PDF page 11 ---
+Moral valence, lapsing & informative missingness JMIR, 2015 ; CHI '26 ; CHI '16 ; UbiComp '16 ; discontinuance review ;
+JMIR Res Protoc, 2012 61 Peer-reviewed HCI & medical informatics studies Patients moralize both values ("I cheated") and
+skipped tracking ("bad patient", "lazy", while clinicians sometimes labeled diligent loggers "obsessive"); providers
+noted "target/nontarget" avoids "good/bad" judgment. In enigmatic diseases (n = 23), tracking felt "double-edged"
+(control vs. self-blame). Lapsing brings guilt or relief; return prompts helped guilty Fitbit users but felt
+"presumptive" to users who saw tracking as useless or negative . In an eDiary pilot (n = 10 AYA cancer patients), one
+participant missed an entry when too ill and another on learning of leukemia relapse—showing absence is not zero
+symptoms. Guidance versus pushy alerts PMC10503698 67 Peer-reviewed qualitative study (n = 16) Raw outputs leave users
+asking "should I do something about it?", yet pushy alerts—especially negative ones or prompts about already-felt
+sensations—added stress (2 participants felt more stressed by smartwatch heart-rate alerts pushing breathing exercises).
+Subjective Reporting Before Seeing an Estimate Among the consumer tools reviewed, ordering splits cleanly into two
+contrasting patterns. Visible's release 26.10.1 explicitly gates its Overnight Stability Score behind subjective input:
+
+--- PDF page 12 ---
+"Wear your band to bed, then rate your sleep in the morning to see your score" 7. By contrast, Fishtown Medicine's
+prototype surfaces the recent biometric shift first ("nudged up 2 nights in a row") along with everyday non-illness
+causes, and only then asks "How are you feeling today?" with "I feel fine" as the default reply 2. Neither source
+reports an independent trial comparing subjective-first versus estimate-first comprehension. Outside consumer wellness
+apps, clinical behavioral-health protocols use prediction-before-reveal explicitly as a comprehension aid (cited here as
+communication parallels, not clinical advice). Australia's Centre for Clinical Interventions ( CCI module ) directs
+readers: "Before you step on the scale, make a prediction about what the number will be. Plot that on the chart," paired
+with normal-fluctuation context (such as hydration or menstrual shifts up to 2 kg) and a four-week horizon 68. Waller
+and Mountford (clinical paper) likewise recommend eliciting a specific estimate beforehand and presenting the reveal as
+"a relatively unexciting event", cautioning against rushing straight to the number to relieve momentary anxiety 69. In
+human-AI health research , a Columbia University dissertation (Pichon dissertation, Ch. 4 ) documents an evaluation flow
+where participants recorded a primary assessment (including difficulty and certainty) before viewing an AI-generated
+health status, then completed a secondary assessment afterward—though only contents and figure captions were publicly
+accessible, so outcome directions cannot be reported 70. Why ordering might affect felt experience receives partial
+support from expectation and discrepancy studies. Draganich and Erdal found participants told they had "below average"
+sleep performed worse on the PASAT attention test, yet not on Digit Span or Symbol Digit Modalities Test—indicating
+selective rather than blanket expectation effects ( Smithsonian , PubMed ) 71. Baron et al. (J Clin Sleep Med, 2017)
+coined orthosomnia (n = 3 case series) for perfectionistic focus on wearable sleep data overriding clinical feedback,
+and in an October 2026 University of Utah Health article , Baron advises stepping back to "experience how you feel
+versus looking at what a device tells you" and reviewing data every one to two weeks 73. Counter-evidence keeps claims
+bounded: a vendor review (Oct 2026) emphasizes orthosomnia is a descriptive label rather than a formal diagnosis, notes
+most surveyed users report more benefit than harm (with insomnia sufferers reporting more harm), and summarizes a small
+controlled trial (n = 26) where both tracker and paper-diary groups improved overall, though only the paper-diary group
+increased average time asleep and sleep efficiency 75. Reported prevalence varies sharply by threshold and source—that
+vendor review cites 3% (strict), 8.6% (moderate), or 14% (loose), whereas a secondary clinic blog (July 2026) says
+"close to a third" of tracker users screened positive for tracker-related sleep anxiety in a 2026 U.S. survey 75. That
+same vendor review reports an average night-to-night score swing of 10.2 points across 849,971 night-pairs (24.3-point
+weekly best-to-worst spread around a mean of 80), illustrating why single-day numbers appear volatile 75. Separately, a
+JMIR 2024 scoping review documented mixed or absent alignment between passive physiological signals and validated
+burnout or anxiety questionnaires (for example, resting heart rate differed by burnout status in one study, while sleep,
+activity, skin conductance, and anxiety-change scores did not align) 77. Inference for Guna: Subjective-first ordering
+avoids anchoring a user's felt day to a system summary—and PNAS Nexus 's crossover result suggests (as a cross-domain
+hypothesis, since
+
+--- PDF page 13 ---
+it tested civic topics rather than personal health) that tentative phrasing matters most when an estimate clashes with
+prior personal belief 46. However, locking a summary behind mandatory rating (as Visible does for its Overnight
+Stability Score 7) adds taps on low-energy days. For Guna, subjective check-in works better as an optional first view,
+never a mandatory gate. The Experience of Choosing to Reveal an Estimate Evidence from electronic patient portals
+(MyChart) and eating-disorder weighing protocols shows that forced immediate reveal and forced concealment each burden
+different people, while preference for access remains high. In a multi-scenario portal preference study ( PMC8741580 ,
+also summarized in AARP ), respondents welcomed immediate release for routine tests (strep, cholesterol), yet many
+deemed portal-first release unacceptable for sensitive diagnoses (cancer, Alzheimer's, potential miscarriage) even if
+waiting three weeks for a clinician, citing missing clarification and next steps 78. By contrast, in a confirmed-viewer
+portal survey (ResearchGate), 3,881 respondents (28.0%) felt somewhat, very, or extremely worried while waiting to view
+results, most reported reduced anxiety after viewing, and only 629 (4.6%) felt more anxious—linked to higher baseline
+anxiety (OR 2.02; 95% CI 1.89–2.16) and potentially cancer-diagnostic tests (OR 1.55; 95% CI 1.13–2.10), not abnormal
+results overall (OR 1.17; 95% CI 0.96–1.43) 11. Overall, 12,095 (88.3%) planned to view future results immediately (766
+[5.6%] preferred waiting for a clinician); even among the 629 whose anxiety increased , 497 (79.5%) still intended to
+view immediately 11. Complementing self-reports, a Vanderbilt MyChart log study (2022–2023; 290,349 adult patients,
+968,774 results; PMC11979724 ) observed portal refreshing while awaiting 25.9% of results—higher for high-sensitivity
+(39.3%; 25,280 of 64,356) than low-sensitivity tests (24.9%; 225,516 of 904,418; p < .001) 80. Enabling notifications
+was associated with higher refresh odds for both high-sensitivity (OR 1.11; 95% CI 1.06–1.17) and low-sensitivity
+results (OR 1.54; 95% CI 1.49–1.59), and refreshing for low-sensitivity tests showed a larger association with 24-hour
+messaging (mean marginal effect 1.03 vs. 0.41)—pointing toward trait worry and push cues rather than test stakes alone
+80. In eating-disorder care (referenced strictly for disclosure-experience parallels), Froreich et al. studied 41 women
+with current or past anorexia or bulimia (26 inpatients, 13 blind-weighed) ( Journal of Eating Disorders, 2020 ;
+PMC7429892 ) 81. Most preferred blind weighing, describing lower dread, reduced preoccupation, stronger "body trust",
+and less anxiety around weighing (especially acutely)—yet noted post-discharge lack of support as a major drawback, and
+some still experienced "intolerance of weight uncertainty", wondering what the hidden number was, while open-weighed
+patients voiced need for control ("If I don't know the number, then I don't feel in control") 81. Conversely, researcher
+Levinson (EAT Lab blog, 2017) uses a "purple elephant" thought-suppression analogy to warn that avoidance can maintain
+fear, whereas supported exposure often disconfirms worst expectations 83. No randomized evidence cited in these studies
+establishes overall superiority of blind over open weighing 82. In software design, user-controlled masking (Migraine
+Buddy 24), feature toggles (Oura6), suppressing unactionable confidence (Google PAIR 51), and user-configurable overlays
+with clear active-state indicators (FDA draft guidance summary 49) apply selective disclosure without permanent hiding.
+
+--- PDF page 14 ---
+Inference for Guna: Because push alerts amplify checking/worry and hidden suspense breeds uncertainty 80, calm
+pull-to-reveal beats both extremes—only if the entry point carries zero tease. A badge reading "Tap to see warning"
+invites anticipatory anxiety; an unbadged, static "Summary (optional)" row protects agency for those who feel calmer
+looking and relief for those who prefer skipping. Limitations and Documentation Gaps The evidence base carries five
+substantive limitations. First, consumer app documentation comes from vendor help centers, blogs, or store listings
+rather than independent usability or comprehension trials testing competing wordings, and minor internal mismatches
+exist (e.g., Visible's 4-day vs. 5-day budget wait 18; Dexcom's 1-hour vs. 3-hour clearing guidance39). Second, forum
+posts and app-store reviews (Oura, Dexcom, Migraine Buddy, How We Feel, Cara Care) reflect self-selected, vocal users
+and cannot establish prevalence of alarm, invalidation, or nocebo reactions 1. Third, key primary details were
+unavailable in publicly accessible text: official Clue copy for "insufficient data" or prediction ranges 20, Migraine
+Buddy's exact confidence-tier table 21, Bearable's onboarding default (while noting "Day Complete" does not yet affect
+insights) 4, and empirical results from Pichon's dissertation Chapter 470. Fourth, sample and domain transfer require
+caution: the portal studies drew from single, largely insured academic centers, and the viewer survey measured
+pre-viewing anxiety retrospectively using nonvalidated items 11; Froreich et al. studied 41 women (with younger,
+lower-BMI open-weighed patients than blind-weighed or recovered groups) 81; the CHI '26 enigmatic-disease sample was 20
+of 23 female 62; and van der Bles et al. (2020) and PNAS Nexus tested civic/scientific statements on online panels
+rather than personal health states 42. Neither wearables causing insomnia nor blind weighing outperforming open weighing
+is established by randomized trials in these sources 75. Finally, Dexcom CGM, Cara Care (DiGA), and FDA AI-device drafts
+govern safety-critical or regulated tools where omitting alerts carries physical stakes 34; copying their escalation
+urgency into a private, non-diagnostic diary like Guna would import unwarranted pressure. Implications for Optional
+Recording in Guna (Inference) Every implication in Table 3 is inference adapted from the documented evidence above for
+Guna's low-effort Android diary context, avoiding gamification, medical advice, sensors, and analysis methods. Design
+Area Inferred Choice for Guna Documented Basis Residual Trade-off Defaults & notifications Zero push alerts or
+lock-screen W3C COGA "turn off distractions by Users who want gentle prompting
+
+--- PDF page 15 ---
+warnings by default; keep any opt-in reminders configurable inside Guna rather than only via Android OS settings.
+default" 8; MyChart notification–refresh association (OR 1.11 / 1.54) 80; Dexcom alert fatigue 41; Fishtown zero
+overnight pings 2; Migraine Buddy's Android OS-only limitation 24. must discover opt-in settings (as in Apple's
+toggleable End of Day option 26). Missing-data states Distinguish not logged (passive default), skipped / hard day , not
+sure , and nothing to note today —never equating blank with "fine" or "zero". Bearable "Day Complete" distinction 4;
+eDiary misses occurring during illness/relapse 66; Relief blog "Not sure" 25; FDA draft focus on explaining
+missing-input impact 49. Exposing four options upfront raises tap cost; keep passive "Not logged" automatic and reveal
+alternatives only on tap. Neutral, transparent copy Plain literal wording (≤20 words, reading age ~9–11) naming only
+what was recorded ("3 of the past 14 days recorded"), avoiding "good/bad", "major", "low", or "easy". Give a
+one-sentence basis; skip long defensive disclaimers. NHS guide 9; Sussex "pass or fail" critique 55; JMIR moral valence
+("target/nontarget") 6 1; van der Bles verbal-disclaimer trust drop 42; Cara Care "easy" review 36; Oura unexplained
+alerts 1. Bare counts can leave users wondering "should I do something?" 67, so optional help text should list ordinary
+everyday context without commands. Insufficient history Show calm, non-alarming status ("Not enough entries yet to show
+Oura Blood Pressure Signals "Monitoring for signals" 6; Curious users may still ask when patterns appear unless the
+display
+
+--- PDF page 16 ---
+a summary")—no red badges, warning icons, or backfilling—labeling any minimum purely as a display floor, not a
+reliability guarantee. RangeTrace calm staleness text 10; Visible removing colors from insights 7; Migraine Buddy
+"kindly let you know" 21; PAIR / van der Bles 42. minimum is stated clearly in plain words. Subjective-first & optional
+reveal Open directly to effortless optional recording (or calm blank home); place any summary behind an unbadged, static
+"Summary (optional)" control—never auto-shown on launch and never gated behind mandatory input. Visible
+sleep-before-score 7 (without its gate); CCI prediction-before-re veal 68; MyChart preference for access on demand
+(88.3%) 11; blind-weighing suspense risk 81; PNAS Nexus crossover hypothesis 46. Some users may overlook an unbadged
+row; consistent placement (W3C COGA 56) supports findability without creating suspense. Gaps & returning Omit "missed X
+days", "welcome back", and catch-up nudges; treat a returning day identically to any other, with retroactive logging
+strictly user-initiated. UbiComp '16 finding that return messages felt "presumptive" to disenchanted trackers 64; JMIR
+"lazy" / "bad patient" guilt 61; CHI '26 shifting needs across good/bad days 62. A minority who liked gentle return
+reminders 64 will not get automatic check-ins unless they opt in. Low-effort Android clarity Single-screen critical
+path, familiar Android controls, left-aligned text, non-color visual W3C COGA short critical paths & simplicity 56; NHS
+formatting 54; Visible non-color rings 7; Moving detail one tap deeper requires honest labels so exhausted users never
+have to
+
+--- PDF page 17 ---
+signifiers, no double negatives, and a clear toggle to disable touch vibration/haptics. How We Feel Play Store vibration
+complaint 31. remember hidden gestures 57. Together, the reviewed evidence points to a single restraint-first
+communication posture for Guna: default to silence, preserve blankness as valid and distinct from "fine," keep any
+displayed summary narrow and explicitly tied to what was actually recorded, and put every reveal firmly under user pull
+rather than automated push 2. Works cited 1. Oura shows “strong signs of strain” even though all my metrics look,
+https://www.reddit.com/r/ouraring/comments/1qwezvn/oura_shows_strong_signs_ of_strain_even_though_all/ 2. Can Your
+Smartwatch Predict Illness Before Symptoms? Oura,
+https://www.fishtownmedicine.com/articles/emerging-science/can-smartwatches-pr edict-illness-before-symptoms 3. PSA to
+Oura: Luteal phase is not a sickness : r/ouraring - Reddit,
+https://www.reddit.com/r/ouraring/comments/1i1z4bt/psa_to_oura_luteal_phase_is _not_a_sickness/ 4. What happens when I
+mark 'day complete'? - Bearable app, https://bearable.app/support/common-questions/what-happens-when-i-mark-day-c
+omplete/ 5. How Oura Can Help Monitor Signs of Illness - The Pulse Blog, https://ouraring.com/blog/symptom-radar/ 6.
+Health Radar | Oura Member Care, https://support.ouraring.com/hc/en-us/articles/52627030482707-Health-Radar 7. Visible:
+Pacing for illness - App Store - Apple, https://apps.apple.com/us/app/visible-pacing-for-illness/id1624474919 8. Making
+Content Usable for People with Cognitive and Learning, https://www.w3.org/TR/2018/WD-coga-usable-20181211/ 9. How we
+write - NHS digital service manual, https://service-manual.nhs.uk/content/how-we-write 10. Dexcom Signal Loss: What It
+Means and What to Check | RangeTrace, https://rangetrace.app/dexcom-signal-loss 11. Patient Anxiety About Immediately
+Released Laboratory Test Results, https://www.researchgate.net/publication/416415453_Patient_Anxiety_About_Imm
+ediately_Released_Laboratory_Test_Results 12. The How We Feel App: Helping Emotions Work for Us, Not Against Us,
+https://medicine.yale.edu/news-article/the-how-we-feel-app-helping-emotions-work -for-us-not-against-us/ 13. Advancing
+Human Health with Oura,
+
+--- PDF page 18 ---
+https://7217787.fs1.hubspotusercontent-na1.net/hubfs/7217787/Advancing-Huma n-Health-With-Oura-Dec_2025.pdf 14. Symptom
+Radar | Oura Member Care, https://support.ouraring.com/hc/en-us/articles/35593651188115-Symptom-Radar 15. Yeah, brah,
+I'm luteal : r/ouraring - Reddit, https://www.reddit.com/r/ouraring/comments/1i50pdw/yeah_brah_im_luteal/ 16. Oura Ring?
+- Trying to Conceive | Forums - What to Expect Community,
+https://community.whattoexpect.com/forums/trying-to-conceive/topic/oura-ring-167 267876.html 17. Symptom radar - I hate
+that it doesn't tell me anything : r/ouraring,
+https://www.reddit.com/r/ouraring/comments/1lik6mr/symptom_radar_i_hate_that_ it_doesnt_tell_me/ 18. PacePoints and the
+PaceSetter - Visible Help Center, https://help.makevisible.com/en/articles/9562114-pacepoints-and-the-pacesetter 19. How
+the Visible Band and App Work Together, https://www.makevisible.com/how-it-works 20. Why do I still see a suggestion to
+try to conceive after my predicted, https://support.helloclue.com/hc/en-us/articles/7955858700308-Why-do-I-still-see-
+a-suggestion-to-try-to-conceive-after-my-predicted-ovulation-day 21. Weather Advanced Reports - Migraine Buddy,
+https://migrainebuddy.com/weather_and_migraine_report/ 22. Help Center - Migraine Buddy,
+https://migrainebuddy.com/help-center/ 23. Migraine Buddy - Track&Control – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.healint.migraineapp&hl=en_IN 24. How-To Guides - Migraine Buddy,
+https://migrainebuddy.com/help-center/category/how-to-guides/ 25. Migraine Log Template: A Step-by-Step Guide for 2026,
+https://reliefmigraine.app/blog/migraine-log-template 26. Log your state of mind in Health on iPhone - Apple Support
+(IN), https://support.apple.com/en-in/guide/iphone/iph6a6decb13/ios 27. Log your state of mind on Apple Watch,
+https://support.apple.com/en-in/guide/watch/apd7de0f5610/watchos 28. Practitioners - How We Feel,
+https://howwefeel.org/practitioners 29. How to use Apple's mood tracker (State of Mind) on iPhone and,
+https://happinesstodayapp.com/blog/apple-mood-tracker/ 30. How to use the new mental health features in iOS 17 -
+AppleInsider, https://appleinsider.com/inside/ios-17/tips/how-to-use-the-new-mental-health-loggi ng-in-ios-17 31. How We
+Feel – Apps on Google Play, https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter&hl=en_I N 32. How We
+Feel - App Store, https://apps.apple.com/in/app/how-we-feel/id1562706384 33. Irritable Bowel Syndrome for Patients -
+Cara Care, https://cara.care/en/reizdarm 34. Cara Care – Apps on Google Play,
+
+--- PDF page 19 ---
+https://play.google.com/store/apps/details?id=com.gohidoc.caraeu&hl=en_IN 35. (Old Version) Cara Care - App Store,
+https://apps.apple.com/au/app/old-version-cara-care/id1133687886 36. Cara Care: FODMAP, IBD, IBS Tr – Apps on Google
+Play, https://play.google.com/store/apps/details?id=com.gohidoc.cara&hl=en_IN 37. Triggerbites vs Cara Care: which IBS
+app is right for you?, https://triggerbites.com/blog/triggerbites-vs-cara-care 38. What does the Signal Loss alert mean?
+- Dexcom, https://www.dexcom.com/en-us/faqs/what-does-signal-loss-alert-mean 39. What does the No Readings alert mean? -
+Dexcom, https://www.dexcom.com/en-us/faqs/what-does-no-readings-alert-mean 40. Dexcom Icons, Alerts & Symbols: What Do
+They Mean?, https://www.dexcom.com/en-gb/faqs/dexcom-icons-alerts 41. Dexcom keeps saying signal loss but everything is
+working fine, https://www.reddit.com/r/dexcom/comments/1mxik0m/dexcom_keeps_saying_sign al_loss_but_everything_is/ 42.
+The effects of communicating uncertainty on public trust in facts and, https://www.pnas.org/doi/10.1073/pnas.1913678117
+43. Paper Summary: The Effects of Communicating Uncertainty on,
+https://www.lesswrong.com/posts/oNxPqB3kyCd2kYnXH/paper-summary-the-effe cts-of-communicating-uncertainty-on 44. How to
+communicate uncertainty | Full Fact, https://fullfact.org/media/uploads/en-communicating-uncertainty.pdf 45. [PDF]
+Communicating uncertainty about facts, numbers and science,
+https://www.semanticscholar.org/paper/Communicating-uncertainty-about-facts%2
+C-numbers-and-Bles-Linden/12f9f466c2e40676c632155dc7f5c31d1f765cac 46. effect of uncertainty communication on public
+trust depends on belief, https://academic.oup.com/pnasnexus/article/4/3/pgaf071/8052021 47. FDA's Human Factors
+Expectations for AI-enabled Software Functions,
+https://www.emergobyul.com/news/fdas-human-factors-expectations-ai-enabled-s oftware-functions 48. FDA issues Artificial
+Intelligence-Enabled Device Software,
+https://www.dlapiper.com/en/insights/publications/2025/01/fda-issues-artificial-intel
+ligence-enabled-device-software-functions-guidance 49. 2025 Draft FDA Guidance - Artificial Intelligence-Enabled Device,
+https://innolitics.com/articles/draft-fda-ai-device-software-guidance/ 50. Artificial Intelligence-Enabled Device -
+Software Functions: Lifecycle, https://www.fda.gov/media/184856/download 51. Explainability + Trust - People + AI
+Research - Withgoogle.com, https://pair.withgoogle.com/chapter/explainability-trust/ 52. Explainability and Trust
+worksheet - People + AI Research, https://pair.withgoogle.com/worksheet/explainability-trust.pdf 53. Building Trusted AI
+Products with the PAIR Guidebook - Codelabs, https://codelabs.developers.google.com/codelabs/pair-guidebook 54.
+Formatting - NHS digital service manual,
+
+--- PDF page 20 ---
+https://service-manual.nhs.uk/content/formatting 55. NHS language guide: alternatives to patient and discharge,
+https://www.doctordevify.com/nhs-updates/nhs-language-guide-alternatives-to-pati ent 56. Making Content Usable for
+People with Cognitive and Learning, https://www.w3.org/TR/coga-usable/ 57. people with cognitive and learning
+disabilities - W3C on GitHub, https://w3c.github.io/coga/content-usable/ 58. Design Guide | Making Content Usable for
+People with ... - W3C, https://www.w3.org/TR/coga-usable/design_guide.html 59. Making Content Usable for People with
+Cognitive and Learning, https://www.w3.org/TR/2019/WD-coga-usable-20190716/ 60. Making Content Usable for People with
+Cognitive and Learning, https://www.w3.org/WAI/news/2021-04-29/COGA/ 61. Personal Data Tracking and Patients With
+Multiple Chronic Conditions, https://www.jmir.org/2015/8/e202/ 62. Understanding Self-Tracking Practices in Enigmatic
+Disease, https://www.rubengouveia.com/papers/chi26c-sub4388-cam-i16.pdf 63. Understanding and Designing for Life after
+Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 64. Lapses as a Design Opportunity in
+Personal Informatics - eScholarship, https://escholarship.org/content/qt51k9h1mg/qt51k9h1mg.pdf 65. Digital
+self-tracking, habits and the myth of discontinuance: It doesn't,
+https://www.researchgate.net/publication/359367631_Digital_self-tracking_habits_
+and_the_myth_of_discontinuance_It_doesn't_just_'stop' 66. Initial Evaluation of an Electronic Symptom Diary for
+Adolescents, https://www.researchprotocols.org/2012/2/e23/ 67. Designing self-tracking experiences: A qualitative study
+of the ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10503698/ 68. Break Free From ED - 03 - Understanding the
+Number On the Scale, https://www.cci.health.wa.gov.au/~/media/CCI/Consumer-Modules/Break-Free-Fro
+m-ED/Break-Free-From-ED---03---Understanding-the-Number-On-the-Scale.pdf 69. Weighing patients within
+cognitive-behavioural therapy for eating, https://eprints.whiterose.ac.uk/id/eprint/86288/3/WRRO_86288.pdf 70.
+Supporting the Work of Patients and Providers in Complex Chronic,
+http://www.columbia.edu/~ab3886/docs/Pichon_Diss_columbia_0054D_19025.pdf 71. You Can Get Placebo Sleep - Smithsonian
+Magazine, https://www.smithsonianmag.com/smart-news/you-can-get-placebo-sleep-180949 410/ 72. Placebo sleep affects
+cognitive functioning - PubMed, https://pubmed.ncbi.nlm.nih.gov/24417326/ 73. Orthosomnia: Are Some Patients Taking the
+Quantified Self Too Far?, https://pmc.ncbi.nlm.nih.gov/articles/PMC5263088/ 74. Orthosomnia: When Sleep Tracking Makes
+It Harder to Sleep, https://healthcare.utah.edu/healthfeed/2026/10/orthosomnia-when-sleep-tracking-
+
+--- PDF page 21 ---
+makes-it-harder-sleep 75. Orthosomnia explained: Can wearables really make sleep worse?,
+https://www.ultrahuman.com/blog/orthosomnia-explained/ 76. Orthosomnia: Sleep Tracker Anxiety Explained | ScienceWorks,
+https://www.scienceworkshealth.com/post/orthosomnia-sleep-tracker-anxiety 77. Wearable Technologies for Detecting
+Burnout and Well-Being in, https://www.jmir.org/2024/1/e50253/ 78. Informed or anxious: patient preferences for release
+of test results of, https://pmc.ncbi.nlm.nih.gov/articles/PMC8741580/ 79. Waiting for Medical Test Results: Dealing With
+the Anxiety, Uncertainty, https://www.aarp.org/caregiving/medical/ease-test-result-anxiety/ 80. Repeated Access to
+Patient Portal While Awaiting Test Results and, https://pmc.ncbi.nlm.nih.gov/articles/PMC11979724/ 81. Blind versus open
+weighing from an eating disorder patient ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7429892/ 82. (PDF) Blind
+versus open weighing from an eating disorder patient,
+https://www.researchgate.net/publication/343697865_Blind_versus_open_weighin
+g_from_an_eating_disorder_patient_perspective 83. The Importance of SEEING your Weight in Eating Disorder Treatment,
+https://www.louisvilleeatlab.com/blog--in-the-press/the-importance-of-seeing-your- weight-in-eating-disorder-treatment

@@ -1,0 +1,374 @@
+F01b Indian Dish Databases and Diaries.pdf
+
+--- PDF page 1 ---
+Indian Dish Databases, Nutrition Diaries, and Recipe Libraries for Low-Effort Private Recording No single openly
+licensed reference dataset recognises both homemade and restaurant Indian dishes offline without major coverage,
+composition, or legal gaps. Authoritative Indian composition tables cover raw ingredients rather than cooked plates 1;
+open Indian recipe databanks model one canonical home-style recipe per dish name and omit restaurant variants 1; and
+proprietary Indian diaries or global nutrition APIs hold broader dish catalogs while prohibiting database extraction,
+offline bundling, or persistent caching 4. Equally problematic for a low-effort diary, most consumer apps flatten a
+recalled dish name, a reference recipe, and verified kitchen ingredients into identical rows, projecting single-integer
+precision onto meals whose true composition is unknown 2. For Guna—a private Android diary built for days when even a
+few taps feel difficult—the core design requirement is epistemic honesty paired with optional elaboration . Looking
+beyond consumer calorie apps to public-health dietary survey standards ( INDDEX24 , GloboDiet , FoodEx2 ), food
+ontologies ( FoodOn , FKG.in ), plain-text recipe formats ( Cooklang , Schema.org/Recipe ), and offline-first diaries (
+Waistline , FitTrack , Regoal ) reveals practical patterns for recording a meal in one or two taps without fabricating
+ingredients. Throughout this report, documented practice (what published tables, apps, specifications, and terms
+explicitly do) is separated from inference for Guna (design implications derived from that evidence). Comparative
+Landscape: Databases, Diaries, Recipe Libraries, and Beyond Documented practice: Reference resources span five distinct
+classes—national composition tables, cooked-dish and knowledge-graph datasets, consumer and local-first diaries, open
+recipe formats, and dietary surveillance standards. None unifies Indian homemade diversity, independent restaurant
+opacity, and permissive offline redistribution. Category & Resource Direct Source Homemade Indian Coverage Restaurant
+Indian Coverage Distinguish es Past Name / Recipe / Known Ingredients Documente d Reuse & Offline Status Indian Raw FCT:
+NIN PDF / FAO 528 raw key foods None (raw staples Raw ingredients Restricted: Personal
+
+--- PDF page 2 ---
+ICMR–NIN IFCT 2017 across 6 Indian regions with vernacular names; excludes composite dishes (eggs are the sole cooked
+item) 1 only) 1 only use permitted with credit; electronic storage/repr oduction for a product requires written NIN
+permission 9 Indian Cooked DB: Anuvaad INDB Portal / PMC Paper / GitHub 1,014 final recipes compiled from two University
+of Delhi nutrition manuals and 148 web recipes, linked to 1,095 raw foods 1 Not distinguishe d from homemade 1 One
+canonical recipe per dish; no instance-lev el override 3 CC BY for paper, code, and recipe tables; raw IFCT/NVIF files
+excluded and must be requested from NIN 1 Academic Recipe DBs: IIIT-D RecipeDB & CulinaryDB RecipeDB / CulinaryDB
+RecipeDB: 118,171 global recipes from Western portals; CulinaryDB: compound-i ngredient tables and a TarlaDalal subset
+(2,609 None RecipeDB structures ingredients per recipe; CulinaryDB models compound sub-ingredi ents 11 CC BY-NC-SA 3.0
+Unported: Non-comme rcial only; derivatives must share-alike 1 1
+
+--- PDF page 3 ---
+recipes per thesis citation) 11 Indian Knowledge Graph: FKG.in arXiv 2024a / arXiv 2024b Models regional variants,
+multilingual aliases, homonyms ( saag ), and spice forms crawled from public blogs 15 Not specifically modelled
+Separates stored source recipe from dynamically computed composition 16 Paper under CC BY-NC-ND 4.0 ; relies on crawled
+blogs and manual verification lag 17 Communit y Indian DB: Sangat Food DB GitHub V0 seed targeting 200+ urban North/West
+Indian dishes with katori gram defaults and Hindi names 19 None Flat ingredients_ summary text rather than structured
+ingredient rows 19 CC BY-SA 4.0 (ShareAlike ); assumes IFCT 2017 is public domain, conflicting with NIN's copyright
+notice 9 Global Reference FCT: USDA FoodData Central FDC Portal / API Guide Minimal (e.g., US-recipe pakora in FNDDS);
+reliable fallback for generic raw staples 20 US-centric chains and survey dishes 22 Separates lab whole foods
+(Foundation ), survey dishes (FNDDS), and label panels (Branded) 23 Public domain (CC0 1.0): Offline bundling allowed;
+attribution requested 24 Packaged Commons: Open Food Data Portal / API Docs Not designed for Packaged goods only (a
+Crowdsourc ed label ingredients; ODbL 1.0 (DB ShareAlike
+
+--- PDF page 4 ---
+Facts homemade dishes 27 third-party app's docs report 13,000+ Indian SKUs) 29 unvalidated and prone to parsing noise 30
++ prominent UI attribution), DbCL (contents), CC BY-SA (images); nightly dumps enable offline mirrors 32 Official Indian
+App: Nutrify India Now 2.0 Google Play / Terms ICMR–NIN raw foods and recipes; local-langua ge search; ingredient
+substitution and custom recipes 34 Limited / unspecified Supports recipe customizati on and personal recipes; terms
+state outputs are approximat e 34 Proprietary app (beta); service agreement reserves ICMR–NIN use of entered user data
+34 Commercia l Indian Diaries: HealthifyMe , Fittr HealthifyMe Terms Industry blogs describe granular Indian dish lists,
+household units ( katori , roti ), and transliteratio n aliases 36 Broad branded/res taurant catalogs; user posts report
+restaurant-s tyle overestimat es on some staples 38 Varies; user forum posts note limited custom-reci pe support in
+HealthifyMe 39 Proprietary : Personal service license only; no extraction or redistributio n 4 Global Diaries:
+Cronometer , MyFitnessP al, Cronometer Edit / Custom Food Weak native Indian cooked coverage; users build MFP: 14M+
+mostly crowdsourc ed items with heavy duplicate Cronometer separates source filters + Adjust vs. Explode Proprietary :
+MFP closed to new API requests per
+
+--- PDF page 5 ---
+MacroFacto r custom recipes from raw weights 39 noise; Cronometer : curated sources 42 Recipe + Retire ; MacroFacto r
+elevates history matches 7 integration provider docs 47 Commercia l APIs: FatSecret, Nutritionix, Edamam, Spoonacula r
+FatSecret / Nutritionix / Edamam Primarily Western/US DA-derived; FatSecret non-US markets require paid Premier 48
+Strongest for US chains; sparse for independen t Indian eateries 49 Flat item/recipe lookups; no diary-level epistemic
+state Offline-hos tile: Nutritionix bans all caching; FatSecret caps cache at 24 h (opaque IDs only indefinitely);
+third-party review notes Spoonacula r 1 h cap; Edamam bans DB copying 5 Open-Sour ce Local Diaries: Waistline,
+OpenNutriT racker, Food You, FitTrack, Regoal, NutriTrace Waistline / FitTrack / Regoal / NutriTrace FitTrack bundles
+INDB (1,069 foods) + Hindi synonyms; Regoal supports private user-import ed IFCT; others use USDA/OFF/ EU FCTs 20
+Minimal for Indian restaurants Waistline splits Meal (expands) vs. Recipe (single row) + Quick Add; FitTrack saves
+immutable entry snapshots 2 0 FOSS code (MIT/GPLv3 /AGPL-3.0); offline-first patterns; Regoal deliberately omits IFCT
+from bundles 33
+
+--- PDF page 6 ---
+Open Recipe Formats & Managers: Schema.org /Recipe, Cooklang, Mealie, Tandoor Schema.org / Cooklang / Mealie vs. Tandoor
+Format-agn ostic; popular Indian recipes reside on copyrighted blogs (Archana's Kitchen, Hebbar's Kitchen, Tarla Dalal)
+56 Not applicable (home cooking) Schema.org and Mealie allow plain-text ingredients alongside linked rows; Cooklang
+supports unquantified @salt 59 Open specs (Cooklang MIT parsers; Mealie AGPL-3.0; Tandoor AGPL + Commons Clause);
+scraped blog content remains copyrighted 57 Dietary Survey & Ontology Standards: INDDEX24, GloboDiet, FoodEx2, FoodOn
+INDDEX24 / GloboDiet / FoodEx2 / FoodOn Built for mixed-dish disaggregati on across diverse diets; FoodOn lacks Indian
+composite dishes 18 GloboDiet and FoodEx2 encode preparation setting (homemade vs. restaurant/f ast food) as explicit
+facets 66 INDDEX24 splits Standard Recipe (SR) vs. Non-Stand ard Recipe (NSR) ; FoodEx2 includes explicit Unknown facets
+68 FoodOn & FoodEx2 docs: CC BY 4.0 70; INDDEX24/ GloboDiet: Institutional survey platforms 63 Synthesis: Looking beyond
+commercial calorie apps exposes a clear architectural divide. Consumer diaries prioritize search recall over flat dish
+lists, steering Indian users into proprietary catalogs (HealthifyMe, Fittr) or crowdsourced duplicate noise
+(MyFitnessPal) 19. By contrast, dietary surveillance protocols (INDDEX24, GloboDiet, FoodEx2) and local-first tools
+(Waistline, Cronometer, Mealie, FitTrack) explicitly separate what was named , what a reference table assumes , and what
+was directly observed —a model far better suited to private, optional recording. Epistemic Distinction: Suggested Past
+Name vs. Recognised Recipe vs. Actually Known Ingredients A single dish label on screen—such as "Dal Tadka" —can reflect
+three incompatible levels of
+
+--- PDF page 7 ---
+knowledge. Merging them causes low-effort entries to impersonate verified ingredient logs. Documented practice: A
+suggested past name operates as a personal recall cue rather than verified composition. MacroFactor surfaces previously
+logged history matches at the top of search results, and FitTrack recalls recent foods, portions, and yesterday's meals
+to reduce taps 7. A technical review of MacroFactor and Cronometer explicitly cautions that a familiar past name does
+not verify that today's item matches the prior product variant or serving preset 7. For moments when even lookup is too
+heavy, Waistline and OpenNutriTracker offer a Quick Add entry without linking to a stored food record 53, and Mealie's
+Schema.org importer accepts ingredient lines as unlinked plain text until a user chooses to bind them to structured
+foods 60. A recognised recipe resolves a dish name to an assumed canonical composition. Anuvaad INDB maps each dish name
+to one representative manual or blog recipe (for example, INDB's rajma reflects one specific recipe), and USDA FNDDS
+models pakora from one standard US recipe 3. In dietary surveillance, INDDEX24 formalizes this distinction as a Standard
+Recipe (SR) —a fallback assumption used when a respondent did not prepare the dish or cannot report its
+ingredients—whereas FKG.in separates stored source recipe text from dynamically derived composition 17. Actually known
+ingredients capture instance-level kitchen or label facts without mutating shared templates. Cronometer separates
+database-sourced records from custom recipes and exposes three distinct post-logging operations: Edit Recipe (updates
+the saved template), Adjust Recipe (alters ingredients for that single diary entry while keeping one row), and Explode
+Recipe (expands the entry into separate ingredient rows for that day while leaving the original recipe untouched) 46.
+Waistline similarly separates a Meal (a grouped shortcut that expands into editable diary rows) from a Recipe (a
+composed single-row entry) 55, while INDDEX24 records a Non-Standard Recipe (NSR) whenever an eaten dish departs from a
+
+--- PDF page 8 ---
+standard reference 68. To prevent silent falsification of partial knowledge, Cooklang supports unquantified ingredients
+(@salt for an implicit "some") alongside measured quantities 61, and Schema.org/Recipe accepts mixed plain-text and
+structured PropertyValue entries 59. For longitudinal integrity, FitTrack writes immutable snapshots onto diary entries
+so later template or database changes never rewrite history 20, and Cronometer separates Retire (hides a custom food
+from future lists while preserving past logs) from Delete (removes it from history) 45. Inference for Guna: Silently
+upgrading a suggested past name into a recognised recipe , or displaying a recognised recipe as actually known
+ingredients , undermines a diary meant for low-energy days. Tapping a past name ( "Khichdi" ) should save cleanly as a
+complete Tier 1 record—preserving that the dish was eaten without pretending to know whether it held home ghee, mixed
+vegetables, or restaurant butter. Variants Sharing a Name and Uncertain Composition Documented practice: Even when a
+dish is named accurately, Indian meals exhibit wide compositional dispersion across regions, kitchens, and cooking
+contexts—variance that single-point database entries conceal.
+
+--- PDF page 9 ---
+Identical Indian dish names routinely mask divergent recipes and cooking methods. In a classic South Asian composition
+study, Kassam-Khamis et al. (1995) documented markedly higher carbohydrate, protein, and fat in Gujarati mung dhal than
+in Punjabi mung dhal 77. Hospitality curriculum texts document how biryani diverges structurally between Lucknow pakki
+biryani (pre-cooked components layered) and Hyderabadi kachchi biryani (raw marinated ingredients cooked together under
+dum ) 78. Lexically, saag refers to different leafy greens across regions16, and ingredients such as coriander appear in
+non-interchangeable forms (fresh herb, dried seeds, powder, or paste) 15. Cross-national tables widen the gap: INDB
+composite-dish values differed non-systematically from UK Food Composition Table equivalents 1, while USDA FNDDS pakora
+(125 kcal/100 g) reflects a standard US recipe rather than Indian home or street preparations 21. Added cooking fat and
+service setting create the largest unobservable swing. Under official FSSAI calculation examples , 10 mL of refined oil
+contributes 90 kcal 80; an Indian food-tracking vendor's guide illustrates that a single unlogged tablespoon of ghee
+(~130 kcal) across three
+
+--- PDF page 10 ---
+meals can shift a daily total by 300+ kcal 38. Dietary survey documentation for INDDEX24 similarly notes that
+away-from-home variations diverge from standard home recipes and are generally higher in fat 81. Yet restaurant
+transparency in India remains legally narrow: under the FSSAI Labelling and Display Regulations, 2020 (clarified in
+April 2024 , with restaurant-compliance blogs reporting active 2026 state enforcement such as Maharashtra FDA Order
+716/2026 82), only Food Service Establishments holding a Central Licence or operating 10+ outlets (and their
+delivery-aggregator listings) must show kcal per serving, serving size, the 8 notified allergen categories, and
+veg/non-veg symbols 80. Single-outlet restaurants, State-licensed independent cloud kitchens, event caterers, free
+condiments, and customer-modified dishes are exempt 80. Even for covered chains, a 25% deviation in calorific value is
+legally tolerated 80, and menus do not have to disclose full ingredient lists80. Raw-to-cooked yield changes, incomplete
+retention data, and household vessels compound this uncertainty. A nutrition-platform synthesis from Voy India notes
+that reported single-food table disagreements run ~6–25%, self-reported food records under-report energy by 11–41%
+against doubly labelled water, and cooking alters mass dramatically—roughly tripling rice weight (~3.0×), raising
+lentils and chickpeas 2.4–2.5×, and reducing spinach by ~70% (~0.3×) 2. Anuvaad INDB explicitly omits cooking
+weight-change (yield) corrections and could match only 42.62% of recipe ingredients to USDA nutrient retention
+factors—leaving 57.38% unmatched, with the highest documented cooking losses in vitamin C, potassium, and phosphorus 1.
+Household measures ( katori , roti , spoon) vary widely across kitchens, and everyday spices or ginger-garlic paste
+often go unmeasured 3. Even mature nutrition software hits edge cases here: Cronometer staff confirmed a user-reported
+bug in which combining cooked-weight overrides with "Explode Recipe" on weight-based recipes halved the exploded energy
+88. Inference for Guna: Compositional uncertainty is a permanent property of Indian dining, not a user-entry failure to
+be corrected with follow-up prompts. Any missing or unverified ingredient field should stay explicitly unknown—mirroring
+an open-source Indian food reference engine's rule of tagging missing values status: missing rather than imputing zero
+89 and FoodEx2's explicit Unknown facet 69—while letting a single optional chip distinguish homemade from restaurant
+meals without interrogating the user about invisible cooking oil. Reuse Restrictions for Reference Data Documented
+practice: Licensing and terms-of-service clauses eliminate most Indian dish catalogs and commercial nutrition APIs for
+an offline-first private Android app before technical limitations even arise.
+
+--- PDF page 11 ---
+
+
+--- PDF page 12 ---
+The sharpest legal trap in Indian food data is IFCT 2017's redistribution clause . While IFCT 2017 encourages personal
+use with acknowledgment, its copyright notice states that "no part of this publication can be stored or reproduced in
+any electronic format for creating a product without the prior written permission of the National Institute of
+Nutrition, Hyderabad" 9. Community repositories diverge sharply on this restriction: ifct2017/ifct2017 switched to
+AGPL-3.0 in April 2025 90, prabhubng/indian-nutrition-data applies CC0-1.092, and sangat-food-db cites IFCT as a
+public-domain government publication under CC BY-SA 4.0 19. By contrast, both the INDB GitHub repository (which omits
+raw IFCT/NVIF files and instructs users to obtain them from NIN) 10 and the open-source app Regoal (which refuses to
+bundle IFCT and instead lets users load their own private CSV/JSON copy on-device) 52 honor NIN's printed boundary.
+Anuvaad INDB itself is published under CC BY 1, making its recipe names, codes, and derived summary tables reusable
+offline with attribution—as used by FitTrack , openCalory , and IRONLOG 20. However, its exclusion of raw IFCT files and
+its inclusion of 148 recipes sourced from third-party food blogs (recipe_links.xlsx) mean downstream apps can reuse
+INDB's structured tables with attribution but cannot scrape source blog prose or assume NIN redistribution rights 10.
+Copyleft and non-commercial walls further narrow offline bundling. Open Food Facts permits commercial use and nightly
+offline mirrors, but ODbL 1.0 requires prominent UI attribution with clickable links and triggers ShareAlike on any
+merged derivative database—the reason openCalory licenses its combined catalog under ODbL 1.0 32. Live OFF lookups are
+also capped at 15 read req/min/IP and 10 search req/min/IP, explicitly ruling out search-as-you-type 30. Meanwhile,
+RecipeDB and CulinaryDB use CC BY-NC-SA 3.0 Unported 11, and the FKG.in paper uses CC BY-NC-ND 4.0 18, blocking
+commercial products and creating ambiguity for future app monetization. Commercial nutrition APIs and Indian recipe
+blogs are structurally incompatible with private offline storage. Nutritionix strictly prohibits caching any API
+data—including item names, brand names, and IDs—without written agreement 6. FatSecret limits caching to 24 hours
+(allowing indefinite storage only of opaque IDs), restricts free tiers to US data, and requires apps to be generally
+public 5. Edamam forbids copying its database and restricts paid-tier caching to four basic macros 48, while a
+third-party API review reports Spoonacular caps user-requested caching at one hour 48. Live API search also leaks typed
+meal queries over the network—a privacy boundary explicitly documented by OpenNutriTracker 53. Popular Indian food blogs
+(Archana's Kitchen, Hebbar's Kitchen, Tarla Dalal, Monsoon Spice) remain copyrighted, and Indian bloggers have publicly
+objected to unauthorized app scraping 56. Limitations of Available Evidence ● No independent Indian head-to-head
+benchmark: No peer-reviewed study comparing HealthifyMe, Fittr, Nutrify India Now 2.0, and INDB across actual Indian
+homemade and restaurant plates was found; circulating accuracy figures for Western trackers trace mainly to vendor
+blogs, coaching comparisons, or Canadian athlete samples rather than Indian
+
+--- PDF page 13 ---
+meals 7. ● No open Indian restaurant dish repository: Despite FSSAI's 2020 menu-labelling mandate and reported 2026
+state enforcement 80, no public open-license dataset compiles Indian restaurant dish compositions, and most Indian
+eateries fall below the 10-outlet or Central Licence threshold 80. ● Undocumented multi-variant rules in INDB: Although
+INDB removed 258 duplicate manual entries and assigned unique codes plus bilingual names, its publication does not
+specify a formal schema for storing distinct regional variants that share an exact dish name 1. ● Contested IFCT
+derivative licensing: Third-party GitHub mirrors of IFCT 2017 apply mutually incompatible licenses (AGPL-3.0, CC0-1.0,
+CC BY-SA 4.0) despite NIN's written-permission clause 9; relying on community mirrors without NIN consent carries clear
+copyright exposure 52. Implications for Optional Recording in Guna Inference for Guna (grounded in the documented
+practice above): Designing for days when even a few taps feel difficult requires inverting conventional nutrition
+trackers. Instead of demanding dish matching, portion weights, and ingredient decomposition up front, Guna can treat
+recording as an optional ladder built on five concrete choices: 1. Make Tier 1 (plain text or one-tap past name) a
+complete entry: Borrow the low-friction resting state of Waistline and OpenNutriTracker's Quick Add and Mealie's
+unlinked plain-text lines 53. Tapping a recent personal name or typing "dal chawal" should save in one or two taps with
+no forced reference match, no required serving weight, and no fabricated ingredients. 2. Store explicit epistemic
+provenance and optional context facets: Never silently promote a recalled name into a reference recipe or known
+ingredients. Tag every diary row with an explicit tier (past_name_only | reference_recipe | known_ingredients) and
+optional single-tap GloboDiet/FoodEx2-style context chips (homemade | restaurant | packaged | unknown) 66. Keep absent
+composition values explicitly unknown rather than imputing zero or rendering false single-integer precision 2. 3.
+Protect history with immutable snapshots and non-destructive instance edits: Follow FitTrack by writing a frozen
+snapshot onto each diary entry so future recipe edits or reference updates never rewrite past logs 20. When a user has
+the energy to add detail, support Cronometer's three-way model: Adjust for today (single-entry override), Explode into
+ingredients (transparent per-item editing), and Retire rather than hard-deleting older custom dishes 45. 4. Disambiguate
+shared dish names at the personal-kitchen level: Because "mung dal" or "paneer gravy" varies sharply across homes,
+regions, and restaurants 38, let users optionally save separate personal variants ( "Dal — home" , "Dal — canteen" )
+rather than collapsing meals onto a single national row. Support local bilingual/transliterated aliases ( dahi / curd ,
+nachni / ragi ) on-device so search tolerates spelling and script differences without network queries 20.
+
+--- PDF page 14 ---
+5. Keep the reference stack offline, legally clean, and user-extensible: Avoid commercial no-cache APIs (Nutritionix,
+FatSecret, Edamam, Spoonacular) and non-commercial academic databases (RecipeDB, CulinaryDB, FKG.in) 5. If Guna ships an
+optional starter reference offline, restrict bundled data to clearly permissive sources— USDA FoodData Central (CC0 1.0)
+24, Anuvaad INDB recipe names/codes/summary tables (CC BY, explicitly labelled as single-recipe approximations) 1, and
+FoodOn (CC BY 4.0) if normalized ingredient terms are needed70. Do not bundle IFCT 2017 without written NIN permission
+9; instead, mirror Regoal's pattern of local, user-supplied CSV/JSON import stored strictly on-device 52. Keep any
+optional Open Food Facts packaged-product data isolated from the user's diary database with ODbL UI attribution 32, and
+represent user-authored home recipes in a portable plain-text/open format ( Cooklang or Schema.org/Recipe JSON-LD) that
+natively accepts unmeasured ingredients (@ghee, @salt) without forcing users to weigh spices 59. Works cited 1.
+Development of an Indian Food Composition Database - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11277795/ 2. Why
+Calorie Counting Apps Disagree on Indian Meals - Voy,
+https://joinvoy.in/blog/nutrition-and-diet-plans/why-calorie-apps-show-different-calo ries-for-indian-meals 3. IFCT 2017
+vs INDB vs USDA: Which Food Data Should ... - NutriCRM,
+https://nutricrm.co/blog/indian-food-composition-data-ifct-indb-usda-dietitians 4. Privacy Policy | Term of Use -
+Healthify, https://www.healthifyme.com/terms-of-use/ 5. Storable Data Documentation | fatsecret Platform API,
+https://platform.fatsecret.com/docs/guides/storable-data 6. Signup - Nutritionix API,
+https://developer.nutritionix.com/signup 7. MacroFactor vs Cronometer Food Search: Filters and Saves - kcalm,
+https://kcalm.app/blog/macrofactor-cronometer-food-search-filters/ 8. Development of a food composition database for
+nutrient analysis of, https://pure.qub.ac.uk/files/700968875/Development_of_a_food_composition_dat
+abase_for_nutrient_analysis_of_dietary_intake_among_older_Indians_2026.pdf 9. Indian Food Composition Tables 2017
+(National Institute of Nutrition), https://www.nin.res.in/ebooks/IFCT2017.pdf 10.
+lindsayjaacks/Indian-Nutrient-Databank-INDB - GitHub, https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-
+11. CulinaryDB - cosylab@iiitd - IIIT-Delhi, https://cosylab.iiitd.edu.in/culinarydb/ 12. RecipeDB: a resource for
+exploring recipes - ResearchGate, https://www.researchgate.net/publication/347066216_RecipeDB_a_resource_for_
+exploring_recipes 13. Claudio Caprioli - IRIS,
+https://www.iris.unict.it/retrieve/cd2b8589-81c2-4ba9-b5cc-fec48e87451a/Phd_Th esis_Claudio_Caprioli.pdf
+
+--- PDF page 15 ---
+14. https://cosylab.iiitd.edu.in/recipedb/ 15. Building FKG.in: a Knowledge Graph for Indian Food - ResearchGate,
+https://www.researchgate.net/publication/383700682_Building_FKGin_a_Knowled ge_Graph_for_Indian_Food 16. Enhancing
+FKG.in: automating Indian food composition analysis, https://arxiv.org/html/2412.05248v3 17. Enhancing FKG.in:
+automating Indian food composition analysis, https://arxiv.org/html/2412.05248v2 18. Building FKG.in: a Knowledge Graph
+for Indian Food - arXiv, https://arxiv.org/html/2409.00830v1 19. akashthawaitcc/sangat-food-db: Open Indian cooked-dish
+... - GitHub, https://github.com/akashthawaitcc/sangat-food-db 20. Nivitus/fitTracker: Personal fat Tracker - GitHub,
+https://github.com/Nivitus/fitTracker 21. Pakora (Mixed Vegetable) (USDA reference) nutrition facts,
+https://foodfantasy.in/foods/pakora-usda/ 22. USDA FoodData Central, https://fdc.nal.usda.gov/ 23. What Is USDA FoodData
+Central? Data Types Explained - OhMyNutri, https://www.ohmynutri.com/blog/what-is-usda-fooddata-central 24. API Guide -
+USDA FoodData Central, https://fdc.nal.usda.gov/api-guide 25. Food Databases — Ice Cream Calculator,
+https://www.icecreamcalc.app/kb/usda-database 26. AI Calorie Counter: 8 Options, Prompts and Accuracy Data - Whizi,
+https://whizi.io/resources/ai-calorie-counter/ 27. Open Food Facts - World, https://world.openfoodfacts.org/ 28. Open
+Food Facts API for AI agents and assistants, https://alexandria.firecrawl.dev/providers/world-openfoodfacts-org 29. Food
+Database — MealStack - Workfile Docs, https://docs.workfile.io/mealstack/food-database 30. Introduction to Open Food
+Facts API documentation, https://openfoodfacts.github.io/openfoodfacts-server/api/ 31. Catch Sprinkler Black Salt – 200
+g - Open Food Facts, https://world.openfoodfacts.org/product/8901192001207/catch-sprinkler-black-salt 32. Open Food
+Facts, https://world.openfoodfacts.org/data 33. GitHub - TraceApps/nutritrace: Self-hosted personal nutrition tracker,
+https://github.com/TraceApps/nutritrace 34. Nutrify India Now (NIN 2.0) - Privacy Policy,
+https://icmrnin.in/privacy-policy 35. ICMR DG releases Nutrify India Now app - NUFFOODS Spectrum,
+https://nuffoodsspectrum.in/news/4/12725/icmr-dg-releases-nutrify-india-now-app. html 36. Indian Food Database: How
+Nutrition App Logging Works - Miracuves, https://miracuves.com/blog/indian-food-database-nutrition-app/ 37. Calorie
+Tracker for Indian Food: What Actually Works in 2026, https://trackbie.com/blog/calorie-tracker-for-indian-food/ 38.
+Best HealthifyMe Alternatives 2027 (India Food Tracking),
+
+--- PDF page 16 ---
+https://nutriscan.app/blog/posts/best-healthifyme-alternatives-2026-2a3027b4d0 39. What is a reliable source for
+calorie/macro information for Indian food?, https://www.reddit.com/r/IndianFood/comments/118qaom/what_is_a_reliable_sour
+ce_for_caloriemacro/ 40. Is there a way to search for exactly what is typed? : r/cronometer,
+https://www.reddit.com/r/cronometer/comments/1xnxwo2/is_there_a_way_to_sear ch_for_exactly_what_is_typed/ 41. Top 5
+Truly Free Calorie Counters (No Hidden Fees), https://calorietrackerbuddy.com/blog/free-calorie-counter/ 42. Cronometer
+vs MyFitnessPal: Honest Coach Comparison (2026), https://www.promealplan.com/en/blog/cronometer-vs-myfitnesspal 43. The
+Best Nutrition Tracker Apps of 2026: Expert Reviewed,
+https://neura.health/insight/the-best-apps-for-tracking-your-nutrition 44. MyFitnessPal review: It does everything but
+exercise for you - ZDNET, https://www.zdnet.com/article/myfitnesspal-review-it-does-everything-but-exercise- for-you/
+45. Mobile - Create a Custom Food - Cronometer Support,
+https://support.cronometer.com/hc/en-us/articles/360019866351-Mobile-Create-a- Custom-Food 46. Adjust Recipe vs Explode
+Recipe : r/cronometer - Reddit, https://www.reddit.com/r/cronometer/comments/1fs4yv3/adjust_recipe_vs_explode _recipe/
+47. fatsecret API: editions, pricing and food diary access - Terra API, https://tryterra.co/integrations/fatsecret 48.
+Edamam vs Spoonacular If You Only Need Nutrition Data - Calorie API,
+https://calorieapi.com/blog/edamam-vs-spoonacular-nutrition-data 49. fatsecret Platform Food and Nutrition API Editions
+and Pricing, https://platform.fatsecret.com/api-editions 50. Free Nutrition API for Developers: Build Apps with
+Nutrola's Food Data, https://nutrola.app/en/blog/free-nutrition-api-for-developers-build-apps-nutrola 51. Nutrition
+Analysis API - Nutrition Data Service - Edamam, https://developer.edamam.com/edamam-nutrition-api 52. GitHub -
+NinaadRao/regoal: Private, local-first fitness tracker for lifts, https://github.com/NinaadRao/regoal 53. FAQ ·
+simonoppowa/OpenNutriTracker Wiki - GitHub, https://github.com/simonoppowa/OpenNutriTracker/wiki/FAQ 54. GitHub -
+maksimowiczm/FoodYou: A free, open-source, and privacy, https://github.com/maksimowiczm/FoodYou 55. waistline/FAQ.md at
+master - GitHub, https://github.com/davidhealey/waistline/blob/master/FAQ.md 56. The Unlikely Chef - Outlook Business,
+https://www.outlookbusiness.com/the-big-story/lead-story/the-unlikely-chef-6405 57. Unveil the Magic of Spices...: 2016
+- Monsoon Spice, http://www.monsoonspice.com/2016/ 58. (PDF) Personalized Recipe and Meal Planning System Using,
+
+--- PDF page 17 ---
+https://www.researchgate.net/publication/399923771_Personalized_Recipe_and_
+Meal_Planning_System_Using_Cosine_Similarity_and_KNN_-_Based_Similarity_ Ranking 59. recipeIngredient - Schema.org
+Property, https://schema.org/recipeIngredient 60. Rouzax/MealieRecipeParser: LLM prompt kit that converts ... - GitHub,
+https://github.com/Rouzax/MealieRecipeParser 61. A simple, type-safe Cooklang parser built with Ohm.js · GitHub,
+https://github.com/briansunter/cooklang-parse 62. Mealie vs Tandoor Recipes: Recipe Managers Comparison (2026),
+https://faun.dev/toolbox/mealie-vs-tandoor-recipes/ 63. Nutritional Epidemiology - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6265811/ 64. Food Recipe Ingredient Substitution Ontology Design Pattern - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8837940/ 65. Harmonising dietary datasets for global surveillance: methods and,
+https://www.cambridge.org/core/services/aop-cambridge-core/content/view/75B34
+341223A68A32458EB8BD31EBC54/S1368980024000211a.pdf/harmonising_diet
+ary_datasets_for_global_surveillance_methods_and_findings_from_the_global_di etary_database.pdf 66. (PDF) RES E AR C H
+Open AccessEvaluation of the international, https://www.researchgate.net/publication/317721408_RES_E_AR_C_H_Open_Ac
+cessEvaluation_of_the_international_standardized24-h_dietary_recall_methodolo
+gyGloboDiet_for_potential_application_inresearch_and_surveillance_within_Africa nsettings 67. Identification of
+Requirements for Computer-Supported Matching of, https://www.mdpi.com/2072-6643/10/4/433 68. Accuracy and
+cost-effectiveness of the INDDEX24 Dietary ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10116183/ 69. Guidelines
+for reporting surveillance data on ... - Researcher.Life,
+https://artefacts-discovery.researcher.life/full_text/DA-2/90/907a7ac7eef23334822
+bd8427614d22e/full_text/375e397a98d71f29e9027f062fa7d9cb.pdf 70. FoodKG Enabled Q&A Application ? - CEUR-WS.org,
+https://ceur-ws.org/Vol-2456/paper71.pdf 71. Development of a Database of LanguaL and FoodEx2 Codes of 50,
+https://www.researchgate.net/publication/379784975_Development_of_a_Databas
+e_of_LanguaL_and_FoodEx2_Codes_of_50_Ready-to-Eat_Products 72. The French dietary survey on the general population
+(INCA3), https://www.researchgate.net/publication/321907688_The_French_dietary_survey _on_the_general_population_INCA3
+73. Automate Mealie Recipe Import and… | The Rundown University,
+https://app.therundown.ai/community/posts/ca33fa2c-d3b8-4628-a409-afecdfaa7b a1 74. Validation of the INDDEX24 mobile
+app v. a pen-and-paper 24-hour, https://pmc.ncbi.nlm.nih.gov/articles/PMC9592947/ 75. Exploding a recipe, how do you do
+this - Cronometer Forums,
+
+--- PDF page 18 ---
+https://forums.cronometer.com/discussion/1039/exploding-a-recipe-how-do-you-do -this 76. Mobile - Edit Diary Entries -
+Cronometer Support, https://support.cronometer.com/hc/en-us/articles/360019003171-Mobile-Edit-Diary -Entries 77.
+Frequency of consumption and nutrient composition of ... - Scite,
+https://scite.ai/reports/frequency-of-consumption-and-nutrient-pz9pKb 78. 01 CUISINES OF ANDHRA PRADESH, TAMIL NADU AND
+KERALA, https://uou.ac.in/sites/default/files/slm/BHM-602AT.pdf?ref=discoverpuri.com 79. (PDF) Development of an Indian
+Food Composition Database, https://www.researchgate.net/publication/381417192_Development_of_an_Indian
+_Food_Composition_Database 80. GUIDANCE NOTE ON - Food Safety and Standards Authority of India,
+https://fssai.gov.in/upload/uploadfiles/files/Guidance_Note_Labelling_23_02_2022 .pdf 81. 14th International Food Data
+Conference - FAO Knowledge Repository, https://openknowledge.fao.org/server/api/core/bitstreams/ec030bba-5c73-4840-af
+e7-dac53ad7acd8/content 82. Menu calorie and allergen labelling: who must comply? - Forkcast,
+https://www.forkcast.in/blog/menu-calorie-allergen-labelling-maharashtra 83. FSSAI Crackdown 2026: Surprise Inspections,
+Menu Labelling, https://menumanager.in/fssai-crackdown-2026-inspections-menu-labelling-rules/ 84. A Statutory Authority
+established under the Food Safety & Standards,
+https://www.fssai.gov.in/upload/advisories/2024/04/66190c9343fe0Letter%20date
+d%2012Apr2024_Display%20of%20Information_FSE_compressed.pdf 85. FSSAI Label Requirements: What Must Appear on a Food
+Pack, https://blog.petpooja.com/finance-compliance/fssai-food-labelling-regulations/ 86. What you must know on the
+Restaurant Menu Labelling Regulations, https://www.foodlabelsolutions.com/info-centre/Menu-Labelling/what-you-must-kno
+w-on-the-restaurant-menu-labelling-regulations-2020/ 87. FSSAI Menu Labelling Rules, Explained: What Makes a ... -
+eresto, https://eresto.in/blog/fssai-menu-labelling 88. Cooked Recipe Weight vs Explode Recipe Energy,
+https://forums.cronometer.com/discussion/4753/cooked-recipe-weight-vs-explode- recipe-energy 89. Offline-first Python
+packaged food label OCR (PaddleOCR ... - GitHub, https://github.com/VaibhavBajpaij/packege_Food_Scanner 90.
+nodef/ifct2017: Detailed nutritional values for 542 key foods in India, https://github.com/ifct2017/ifct2017 91. Website
+for Indian Food Composition tables (IFCT 2017 ... - GitHub, https://github.com/ifct2017/ifct2017.github.io 92. Free,
+open-source nutrition data for 620+ Indian foods - GitHub, https://github.com/prabhubng/indian-nutrition-data 93.
+openCalory/DATA_LICENSES.md at main - NathanP278 - GitHub,
+https://github.com/NathanP278/openCalory/blob/main/DATA_LICENSES.md
+
+--- PDF page 19 ---
+94. IRONLOG/README.md at main - GitHub, https://github.com/VenkateshPanda0/IRONLOG/blob/main/README.md 95. Food and
+Grocery Database API - NLP and Image Recgnition, https://developer.edamam.com/food-database-api 96. OpenNutriTracker is
+a free and open source calorie tracker ... - GitHub, https://github.com/simonoppowa/OpenNutriTracker 97. Best Calorie
+Tracker Apps in 2026, Ranked by Real-Life Usefulness, https://platelens.app/blog/best-calorie-tracker-apps-2026 98. Ragi
+in Hindi, English, Marathi, Kannada, Tamil - COWBERRY,
+https://www.cowberry.com/blogs/ragi-in-english-hindi-and-indian-languages 99. (PDF) FoodOn: a harmonized food ontology
+to increase global food, https://www.researchgate.net/publication/329348621_FoodOn_a_harmonized_foo
+d_ontology_to_increase_global_food_traceability_quality_control_and_data_integr ation 100. ADR 001: Cooklang - Recipe
+Site - Robbie Palmer, https://robbiepalmer.me/projects/recipe-site/adrs/001-cooklang
