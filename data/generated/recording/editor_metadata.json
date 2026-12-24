@@ -3085,7 +3085,7 @@
         }
       ],
       "id": "ac_fan",
-      "interval": false,
+      "interval": true,
       "label": "AC or fan",
       "local_reference_resolution": "none",
       "min_fields": 0,

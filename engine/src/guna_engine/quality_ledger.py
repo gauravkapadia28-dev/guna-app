@@ -57,7 +57,15 @@ FOOD_FADE_HOURS = 24.0
 #: An input counts until this many fade times have passed.
 CUTOFF_FADES = 5
 #: Shortest stretch an ``hours`` amount counts as.
-MIN_HOURS = 0.25
+#: A ``within_30min`` range up to this wide is one approximate moment, not a duration.
+MOMENT = timedelta(minutes=30)
+#: Why an entry's amount is unknown, by amount type. The entry still counts as logged.
+AMOUNT_REASONS = {
+    "hours": "amount_unknown",
+    "minutes_field": "amount_unknown",
+    "portion": "amount_unknown",
+    "hours_awake_after": "bedtime_unknown",
+}
 #: Strength of a doṣa quality given as "slightly ...".
 SLIGHT_STRENGTH = 0.5
 MAX_CONTRIBUTIONS = 10
@@ -97,6 +105,9 @@ class QualityReading:
     missing_rules: list[str]
     #: Ids of the taste exceptions that applied to a counted taste.
     rules_used: list[str]
+    #: Entries that happened but whose amount he didn't give: they add nothing to the
+    #: ledger and are listed here, so the exposure itself is not lost.
+    unquantified: list[dict[str, str]]
 
     def to_json(self) -> dict[str, Any]:
         """A JSON-ready copy."""
@@ -214,9 +225,20 @@ def _matches(when: Mapping[str, Any] | None, payload: Mapping[str, Any]) -> bool
 
 
 def _portion_weight(payload: Mapping[str, Any]) -> float:
-    """``portion`` is required on food; without one the meal is taken as usual."""
-    weights = _tables().portion_weights
-    return weights.get(payload.get("portion", "usual"), weights["usual"])
+    """The weight of a meal's portion. Callers check first that he gave one."""
+    return _tables().portion_weights[payload["portion"]]
+
+
+def _has_duration(entry: Entry) -> bool:
+    """Whether the entry's range says how long it lasted.
+
+    A part of day is when it happened, and a single moment has no length: neither is a
+    duration (ADR-003).
+    """
+    width = entry.occurred_end - entry.occurred_start
+    if entry.precision == "exact":
+        return width > timedelta(0)
+    return entry.precision == "within_30min" and width > MOMENT
 
 
 def _hours_awake_after(entry: Entry, local_time: str) -> float | None:
@@ -242,18 +264,26 @@ def _amount(amount: Mapping[str, Any], entry: Entry) -> float | None:
     if kind == "per_entry":
         return 1.0
     if kind == "hours":
-        if entry.payload.get("use") == "on_and_off":
-            return None  # how long it ran isn't known
-        hours = (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
-        return max(hours, MIN_HOURS)
+        if entry.payload.get("use") == "on_and_off" or not _has_duration(entry):
+            return None
+        return (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
     if kind == "minutes_field":
         minutes = entry.payload.get(amount["field"])
-        return (amount["default_minutes"] if minutes is None else minutes) / 60
+        return None if minutes is None else minutes / 60
     if kind == "portion":
-        return _portion_weight(entry.payload)
+        known = entry.payload.get("portion") in FOOD_PORTIONS
+        return _portion_weight(entry.payload) if known else None
     if kind == "hours_awake_after":
         return _hours_awake_after(entry, amount["local_time"])
     raise ValueError(f"unknown amount type {kind}")
+
+
+def _bedtime_known(view: StoreView, entry: Entry) -> bool:
+    """Whether a sleep with a real start and end lies in the time ``entry`` is about."""
+    return any(
+        _has_duration(other)
+        for other in view.current("sleep", entry.occurred_start, entry.occurred_end)
+    )
 
 
 def _exact(name: str) -> str:
@@ -636,7 +666,7 @@ def quality_reading(
     missing_rules: set[str] = set()
     tz_unreadable = False
     #: Entries that count for nothing here because he left a needed answer out.
-    unquantified: set[tuple[str, str]] = set()
+    unquantified: dict[tuple[str, str], tuple[str, str]] = {}
 
     def add(
         entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float], basis: str
@@ -654,18 +684,25 @@ def quality_reading(
         vector = _vector(spec["profile"])
         for entry in _counted(view, spec["kind"], at, fade):
             if spec["kind"] == "exercise" and entry.payload.get("intensity") is None:
-                unquantified.add(("exercise", "intensity_unknown"))
+                unquantified[entry.entry_id, "exercise"] = ("exercise", "intensity_unknown")
             if spec["kind"] == "food" and (
                 not _is_exact_food(entry) or not _is_valid_food_payload(entry.payload)
             ):
                 continue
             if _matches(spec["when"], entry.payload):
+                kind_of_amount = spec["amount"]["type"]
+                if kind_of_amount == "hours_awake_after" and not _has_duration(entry):
+                    # A night with a real bedtime answers for the ratings and rough notes on it.
+                    if not _bedtime_known(view, entry):
+                        unquantified[entry.entry_id, spec["id"]] = ("sleep", "bedtime_unknown")
+                    continue
                 amount = _amount(spec["amount"], entry)
-                if amount is None and spec["amount"]["type"] == "hours":
-                    unquantified.add((spec["kind"], "amount_unknown"))
+                if amount is None and kind_of_amount == "hours_awake_after":
+                    tz_unreadable = True
                     continue
                 if amount is None:
-                    tz_unreadable = True
+                    reason = AMOUNT_REASONS[kind_of_amount]
+                    unquantified[entry.entry_id, spec["id"]] = (spec["kind"], reason)
                     continue
                 add(entry, spec["id"], amount * _decay(entry, at, fade), vector, basis)
                 if lacking:
@@ -751,7 +788,9 @@ def quality_reading(
     ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
     report = _report(view, at)
     extra = [MissingInput(name, EXCEPTION_REASONS[name], 0.0) for name in sorted(lacked)]
-    extra += [MissingInput(kind, reason, 0.0) for kind, reason in sorted(unquantified)]
+    extra += [
+        MissingInput(kind, reason, 0.0) for kind, reason in sorted(set(unquantified.values()))
+    ]
     confidence = report.confidence
     if tz_unreadable:
         extra.append(MissingInput("sleep", "tz_unreadable", 0.0))
@@ -779,4 +818,8 @@ def quality_reading(
         dict(sorted(missing_properties.items())),
         sorted(missing_rules),
         sorted(rules_used),
+        [
+            {"entry_id": entry_id, "kind": kind, "reason": reason}
+            for (entry_id, _), (kind, reason) in sorted(unquantified.items())
+        ],
     )

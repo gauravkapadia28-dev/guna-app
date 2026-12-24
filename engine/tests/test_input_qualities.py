@@ -58,8 +58,8 @@ def _walk_keys(node: Any) -> set[str]:
     return set()
 
 
-def test_file_loads_and_version_is_one(data: dict[str, Any]) -> None:
-    assert data["version"] == 1
+def test_file_loads_and_version_is_two(data: dict[str, Any]) -> None:
+    assert data["version"] == 2
     assert isinstance(data["source"], str) and data["source"]
 
 

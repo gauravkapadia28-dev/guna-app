@@ -1334,7 +1334,7 @@
         }
       ],
       "id": "ac_fan",
-      "interval": false,
+      "interval": true,
       "manual_default": false,
       "min_fields": 0,
       "plain_name": "AC or fan",

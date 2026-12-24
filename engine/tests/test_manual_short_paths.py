@@ -124,9 +124,7 @@ def test_a_fan_on_and_off_gets_no_invented_hours(store: Store) -> None:
     start = AT - timedelta(hours=5)
     fan = {"device": "fan", "use": "on_and_off"}
     before = quality_reading(store, AT)
-    entry = store.record(
-        "ac_fan", fan, (start, AT - timedelta(hours=1)), "part_of_day", "manual", "UTC"
-    )
+    entry = store.record("ac_fan", fan, (start, AT - timedelta(hours=1)), "exact", "manual", "UTC")
     after = quality_reading(store, AT)
     assert after.ledger == before.ledger
     assert ("ac_fan", "amount_unknown") in {

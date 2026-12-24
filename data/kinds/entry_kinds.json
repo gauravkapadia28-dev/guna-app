@@ -919,6 +919,7 @@
       "label": "AC or fan",
       "drafts_from": [],
       "min_fields": 0,
+      "interval": true,
       "fields": [
         {
           "name": "device",
