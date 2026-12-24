@@ -51,6 +51,7 @@ fun choiceLogicalDate(
         logicalDate(choice.endDate.atTime(it.to), rolloverHour)
     } ?: choice.endDate
     is WhenChoice.Span -> choice.to
+    is WhenChoice.DateOnly -> choice.date
 }
 
 /**

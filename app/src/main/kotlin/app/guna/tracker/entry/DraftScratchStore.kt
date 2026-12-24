@@ -106,6 +106,7 @@ fun encodeWhenChoice(choice: WhenChoice): String? = when (choice) {
         "day_range:${choice.startDate}:${choice.endDate}:" +
             "${choice.arrival?.name ?: ""}:${choice.departure?.name ?: ""}"
     is WhenChoice.Span -> "span:${choice.from}:${choice.to}"
+    is WhenChoice.DateOnly -> "date_only:${choice.date}"
 }
 
 fun decodeWhenChoice(raw: String?): WhenChoice? {
@@ -150,6 +151,8 @@ fun decodeWhenChoice(raw: String?): WhenChoice? {
                     departure,
                 )
             }
+            raw.startsWith("date_only:") ->
+                WhenChoice.DateOnly(LocalDate.parse(raw.removePrefix("date_only:")))
             raw.startsWith("span:") -> {
                 val p = raw.removePrefix("span:").split(':')
                 require(p.size == 2)

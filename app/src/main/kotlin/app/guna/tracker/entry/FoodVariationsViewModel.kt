@@ -149,6 +149,7 @@ class FoodVariationsViewModel(
         val args = buildJsonObject {
             put("kind", FOOD_KIND)
             put("exclude_passive", true)
+            put("include_date_only", true)
         }
         val meals = (engine.call("store.current", args) as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }

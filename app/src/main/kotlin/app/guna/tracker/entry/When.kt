@@ -81,10 +81,40 @@ sealed interface WhenChoice {
     data class Span(val from: LocalDate, val to: LocalDate) : WhenChoice {
         operator fun contains(day: LocalDate): Boolean = day >= from && day <= to
     }
+    /** Meals only (ADR-014 Phase 2): the day is known, the time was not recorded. */
+    data class DateOnly(val date: LocalDate) : WhenChoice
 }
 
-/** The `occurred` object of ADR-001: UTC instants, a precision and the IANA zone. */
-data class Occurred(val start: Instant, val end: Instant, val precision: String, val tz: String) {
+/**
+ * The `occurred` object of ADR-001: UTC instants, a precision and the IANA zone.
+ *
+ * With [localDate] set the time was not recorded (ADR-014 Phase 2): only that date is known, and
+ * [start] and [end] merely enclose it for lookups. They are never shown or read as a time.
+ */
+data class Occurred(
+    val start: Instant,
+    val end: Instant,
+    val precision: String,
+    val tz: String,
+    val localDate: LocalDate? = null,
+    /** The logical-day rollover [localDate] was chosen under; only on a time about to be saved. */
+    val rolloverHour: Int? = null,
+) {
+    val isDateOnly: Boolean get() = localDate != null
+
+    /** The day this belongs to: the chosen date, else the logical day of [start] in [zone]. */
+    fun day(zone: ZoneId, rolloverHour: Int = DEFAULT_ROLLOVER_HOUR): LocalDate =
+        localDate ?: logicalDate(start, zone, rolloverHour)
+
+    /** The `time` object of `diary.save_meal`; only for a date-only time. */
+    fun dateOnlyJson(): JsonObject = buildJsonObject {
+        put("shape", "date_only")
+        put("local_date", localDate.toString())
+        put("basis", if (rolloverHour == null) "civil_day" else "logical_day")
+        rolloverHour?.let { put("rollover_hour", it) }
+        put("tz", tz)
+    }
+
     fun toJson(): JsonObject = buildJsonObject {
         put("start", start.toString())
         put("end", end.toString())
@@ -111,9 +141,14 @@ fun intervalProblem(choice: WhenChoice, zone: ZoneId): String? {
 
 /**
  * Turns [choice], read as local time in [zone], into an [Occurred]; null for Unchanged and
- * for an interval with a time still missing.
+ * for an interval with a time still missing. [rolloverHour] is where a date-only day begins.
  */
-fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
+fun occurred(
+    choice: WhenChoice,
+    zone: ZoneId,
+    now: Instant,
+    rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
+): Occurred? {
     fun instant(at: LocalDateTime) = at.atZone(zone).toInstant()
     return when (choice) {
         WhenChoice.Unchanged -> null
@@ -147,11 +182,24 @@ fun occurred(choice: WhenChoice, zone: ZoneId, now: Instant): Occurred? {
             DAY_SPAN,
             zone.id,
         )
+        is WhenChoice.DateOnly -> Occurred(
+            instant(choice.date.atTime(rolloverHour, 0)),
+            instant(choice.date.plusDays(1).atTime(rolloverHour, 0)),
+            "part_of_day",
+            zone.id,
+            localDate = choice.date,
+            rolloverHour = rolloverHour,
+        )
     }
 }
 
 /** True if [choice] names a moment that hasn't begun yet. */
-fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (choice) {
+fun isInFuture(
+    choice: WhenChoice,
+    zone: ZoneId,
+    now: Instant,
+    rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
+): Boolean = when (choice) {
     WhenChoice.Unchanged, WhenChoice.Now -> false
     is WhenChoice.Exact -> choice.at.atZone(zone).toInstant() > now
     is WhenChoice.Around -> choice.at.atZone(zone).toInstant() > now
@@ -161,6 +209,7 @@ fun isInFuture(choice: WhenChoice, zone: ZoneId, now: Instant): Boolean = when (
     is WhenChoice.DayRange -> choice.ends().first.atZone(zone).toInstant() > now
     // A span's dates have their own rules (spanProblems).
     is WhenChoice.Span -> false
+    is WhenChoice.DateOnly -> choice.date > logicalDate(now, zone, rolloverHour)
 }
 
 /** What to say about a stay that can't be saved, or null. [today] is the local date now. */
@@ -179,7 +228,7 @@ fun dayRangeProblem(choice: WhenChoice, today: LocalDate): String? {
  * or null if [stored] has a different precision or does not match a single known part.
  */
 fun partOfDayFor(stored: Occurred, zone: ZoneId): DayPart? {
-    if (stored.precision != "part_of_day") return null
+    if (stored.precision != "part_of_day" || stored.isDateOnly) return null
     val start = stored.start.atZone(zone)
     val end = stored.end.atZone(zone)
     val startDate = start.toLocalDate()

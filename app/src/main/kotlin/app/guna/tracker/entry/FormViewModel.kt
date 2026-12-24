@@ -109,9 +109,25 @@ data class FormState(
             original.source == "manual" &&
             original.confirmed
 
-    /** Sparse meal editing is allowed only for confirmed manual non-span `food` edits. */
+    /** A new meal at one time or on one day, saved through `diary.save_meal`; not a span. */
+    val isNewMeal: Boolean
+        get() = original == null && kind?.id == FOOD_KIND && choice !is WhenChoice.Span
+
+    /**
+     * What is unknown may be left out of a confirmed manual meal (ADR-014): a new one, or an
+     * edit of one that is not a span.
+     */
     val allowSparseFood: Boolean
-        get() = isConfirmedManualFoodEdit && original?.occurred?.precision != DAY_SPAN
+        get() = isNewMeal || (isConfirmedManualFoodEdit && original?.occurred?.precision != DAY_SPAN)
+
+    /** True for a new meal with nothing filled in: the form saves only what he entered. */
+    val emptyNewMeal: Boolean
+        get() = isNewMeal && check?.payload?.isEmpty() == true
+
+    /** True when "Date only" is offered: for meals, new or being edited. */
+    val offersDateOnly: Boolean
+        get() = kind?.id == FOOD_KIND &&
+            (original == null || (isConfirmedManualFoodEdit && original.occurred.precision != DAY_SPAN))
 
     val check: PayloadCheck?
         get() = kind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
@@ -152,7 +168,7 @@ data class FormState(
         get() = kind?.id == SLEEP_KIND && original != null && !original.confirmed && original.source == "draft"
 
     val canSave: Boolean
-        get() = check?.ok == true && !needsRating && whenError == null && spanErrors.isEmpty() &&
+        get() = check?.ok == true && !emptyNewMeal && !needsRating && whenError == null && spanErrors.isEmpty() &&
             sleepBoutError == null && whenComplete && !saving && !saved && !readOnlyUnsupported
 
     val canConfirmSleepDraft: Boolean
@@ -461,12 +477,14 @@ class FormViewModel(
             val dayRange = if (kindId == STAY_KIND) WhenChoice.DayRange(day, day) else null
             val interval = if (kind.interval && dayRange == null) WhenChoice.Interval(day) else null
             // A day from the calendar has no time yet: he picks one before it can be saved.
-            val onDay = if (date != null && dayRange == null && interval == null) {
+            // A meal needs no time at all, so it keeps just the day he picked.
+            val dateOnly = if (date != null && kindId == FOOD_KIND) WhenChoice.DateOnly(day) else null
+            val onDay = if (date != null && dayRange == null && interval == null && dateOnly == null) {
                 WhenChoice.Part(day, DayPart.MORNING)
             } else {
                 null
             }
-            val initChoice = dayRange ?: interval ?: onDay ?: WhenChoice.Now
+            val initChoice = dayRange ?: interval ?: dateOnly ?: onDay ?: WhenChoice.Now
             val pending = draftStore.loadFormDrafts(draftStorageKey)
                 .filter { it.draftId != activeDraftId }
                 .asReversed()
@@ -478,7 +496,12 @@ class FormViewModel(
                 interval = interval,
                 dayRange = dayRange,
                 span = if (kind.spanMode != null) WhenChoice.Span(day, day) else null,
-                whenError = onDay?.let { "Pick when on $day" },
+                whenError = when {
+                    onDay != null -> "Pick when on $day"
+                    dateOnly != null && isInFuture(dateOnly, zone(), clock(), activeRollover()) ->
+                        "That time is in the future"
+                    else -> null
+                },
                 rolloverHour = loadedRolloverHour ?: rolloverHour(),
                 defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
                 pendingDrafts = pending,
@@ -500,7 +523,7 @@ class FormViewModel(
         val isConfirmedManualFood =
             latest.kind == FOOD_KIND && latest.source == "manual" && latest.confirmed
         // Bind database instance at load time, never at save time (Review C §1).
-        val reviewedInstance = if (isConfirmedManualFood) engineDbId() else null
+        val reviewedInstance = if (isConfirmedManualFood) databaseId(engine) else null
         var initialInput = inputFrom(kind, latest.payload)
         var initialChoice: WhenChoice = WhenChoice.Unchanged
         var initialClearVariations = false
@@ -529,7 +552,7 @@ class FormViewModel(
                     if (restoredPayload != null) {
                         initialInput = inputFrom(kind, restoredPayload)
                         initialClearVariations = existingPending.clearVariations
-                        val pendingOcc = parsePendingOccurred(existingPending)
+                        val pendingOcc = pendingOccurred(existingPending)
                         if (pendingOcc != null) {
                             recoveredPendingOccurred = pendingOcc
                             val pendingZone = runCatching { ZoneId.of(pendingOcc.tz) }
@@ -554,8 +577,10 @@ class FormViewModel(
             input = initialInput,
             choice = initialChoice,
             original = latest,
-            reference = LocalDateTime.ofInstant(latest.occurred.start, effectiveZone)
-                .truncatedTo(ChronoUnit.MINUTES),
+            // Without a recorded time the pickers start from the clock, never from the envelope.
+            reference = latest.occurred.localDate?.atTime(now.toLocalTime())
+                ?: LocalDateTime.ofInstant(latest.occurred.start, effectiveZone)
+                    .truncatedTo(ChronoUnit.MINUTES),
             interval = if (kind.interval && dayRange == null) {
                 storedInterval(latest.occurred, effectiveZone)
             } else {
@@ -717,7 +742,7 @@ class FormViewModel(
                     next.copy(
                         whenError = when {
                             restoredWhen is WhenChoice.DayRange -> dayRangeProblem(restoredWhen, today())
-                            isInFuture(restoredWhen, zone(), clock()) -> "That time is in the future"
+                            isInFuture(restoredWhen, zone(), clock(), activeRollover()) -> "That time is in the future"
                             else -> intervalProblem(restoredWhen, zone())
                         },
                         defaultBackfilled = isBackfilled(
@@ -763,7 +788,7 @@ class FormViewModel(
         val now = clock()
         val problem = when {
             choice is WhenChoice.DayRange -> dayRangeProblem(choice, today)
-            isInFuture(choice, zone(), now) -> "That time is in the future"
+            isInFuture(choice, zone(), now, activeRollover()) -> "That time is in the future"
             else -> intervalProblem(choice, zone())
         }
         val defBackfilled = isBackfilled(choice, zone(), now, loadedRolloverHour ?: rolloverHour())
@@ -799,6 +824,8 @@ class FormViewModel(
             next
         }
     }
+
+    private fun activeRollover(): Int = loadedRolloverHour ?: rolloverHour()
 
     private fun today(): LocalDate = LocalDate.ofInstant(clock(), zone())
 
@@ -853,7 +880,7 @@ class FormViewModel(
         val time = if (recoveredPendingOccurred != null && current.choice != WhenChoice.Unchanged) {
             recoveredPendingOccurred
         } else {
-            occurred(current.choice, activeZone(current), now)
+            occurred(current.choice, activeZone(current), now, activeRollover())
         }
         val backfilled = current.backfilledOverride
             ?: isBackfilled(current.choice, zone(), now, loadedRolloverHour ?: rolloverHour())
@@ -882,6 +909,10 @@ class FormViewModel(
         }
         if (original == null && time == null) {
             mutableState.value = current.copy(whenError = "Pick a valid past time before saving.")
+            return
+        }
+        if (current.isNewMeal) {
+            saveMeal(current, payload, time!!, backfilled)
             return
         }
         mutableState.value = current.copy(saving = true, error = null, conflict = false, engineErrors = emptyMap())
@@ -943,14 +974,10 @@ class FormViewModel(
                                 intent = "edit",
                                 entryId = original.entryId,
                                 expectedVersion = original.version,
-                                occurredStart = time?.start?.toString(),
-                                occurredEnd = time?.end?.toString(),
-                                precision = time?.precision,
-                                tz = time?.tz,
                                 payloadJson = canonicalPayload,
                                 clearVariations = current.explicitClearVariations,
                                 backfilled = false,
-                            )
+                            ).withTime(time)
                             if (!pendingActionStore.save(pending)) {
                                 mutableState.update {
                                     it.copy(
@@ -1029,6 +1056,34 @@ class FormViewModel(
         }
     }
 
+    /** Saves a new meal once, however often the save is tried (see [saveNewMeal]). */
+    private fun saveMeal(current: FormState, payload: JsonObject, time: Occurred, backfilled: Boolean) {
+        // "Now" is fixed at the first try, so trying again never moves the meal.
+        val fixed = if (current.choice == WhenChoice.Now) {
+            current.copy(choice = WhenChoice.Exact(LocalDateTime.ofInstant(time.start, zone())))
+        } else {
+            current
+        }
+        saveNewEntryDraft(fixed)
+        mutableState.value = fixed.copy(saving = true, error = null, conflict = false, engineErrors = emptyMap())
+        viewModelScope.launch {
+            val key = NEW_MEAL_PREFIX + activeDraftId
+            val answer = saveNewMeal(engine, pendingActionStore, key, payload, time, backfilled)
+            if (answer is NewMealResult.Saved) {
+                draftStore.clearFormDraft(draftStorageKey, activeDraftId, expectedRevision = activeDraftRevision)
+                activeDraftRevision = null
+            }
+            mutableState.update {
+                when (answer) {
+                    is NewMealResult.Saved -> it.copy(saving = false, saved = true)
+                    NewMealResult.DatabaseChanged -> it.copy(saving = false, error = MEAL_DB_CHANGED)
+                    is NewMealResult.Failed -> answer.error?.let { error -> failed(it, error) }
+                        ?: it.copy(saving = false, error = answer.message)
+                }
+            }
+        }
+    }
+
     /**
      * Confirms an unconfirmed sleep draft in a single atomic, version-guarded `store.confirm_draft`
      * transaction (never calls `store.edit` first).
@@ -1071,11 +1126,6 @@ class FormViewModel(
         put("backfilled", backfilled)
     }
 
-    private suspend fun engineDbId(): String? =
-        (engine.call("engine.info") as? EngineResult.Ok)
-            ?.let { (it.result as? JsonObject)?.string("db_id") }
-            ?.takeIf { it.isNotBlank() }
-
     private fun pendingEditActionKey(entryId: String, version: Int): String =
         "edit_${entryId}_v${version}"
 
@@ -1086,18 +1136,6 @@ class FormViewModel(
             activeEditSignature = null
             recoveredPendingOccurred = null
         }
-    }
-
-    private fun canonicalJson(element: JsonElement): String = when (element) {
-        is JsonObject -> element.entries
-            .sortedBy { it.key }
-            .joinToString(prefix = "{", postfix = "}", separator = ",") { (k, v) ->
-                "${JsonPrimitive(k)}:${canonicalJson(v)}"
-            }
-        is JsonArray -> element.joinToString(prefix = "[", postfix = "]", separator = ",") {
-            canonicalJson(it)
-        }
-        else -> element.toString()
     }
 
     private fun editSignature(
@@ -1117,18 +1155,11 @@ class FormViewModel(
             put("occurred_end", time.end.toString())
             put("precision", time.precision)
             put("tz", time.tz)
+            time.localDate?.let { put("local_date", it.toString()) }
+            time.rolloverHour?.let { put("rollover_hour", it) }
         }
         if (clearVariations) put("clear_variations", true)
     }.toString()
-
-    private fun parsePendingOccurred(action: PendingDiaryAction): Occurred? {
-        val start = action.occurredStart?.let { runCatching { Instant.parse(it) }.getOrNull() }
-            ?: return null
-        val end = action.occurredEnd?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: start
-        val precision = action.precision ?: return null
-        val tz = action.tz ?: return null
-        return Occurred(start = start, end = end, precision = precision, tz = tz)
-    }
 
     private fun pendingSignature(action: PendingDiaryAction): String? {
         val payloadJson = action.payloadJson ?: return null
@@ -1142,12 +1173,15 @@ class FormViewModel(
             entryId = entryId,
             expectedVersion = expectedVersion,
             payloadJson = canonicalPayload,
-            time = parsePendingOccurred(action),
+            time = pendingOccurred(action),
             clearVariations = action.clearVariations,
         )
     }
 
-    private fun restoreWhenChoice(occ: Occurred, zone: ZoneId): WhenChoice? = when (occ.precision) {
+    private fun restoreWhenChoice(occ: Occurred, zone: ZoneId): WhenChoice? =
+        occ.localDate?.let { WhenChoice.DateOnly(it) } ?: restoreTimedChoice(occ, zone)
+
+    private fun restoreTimedChoice(occ: Occurred, zone: ZoneId): WhenChoice? = when (occ.precision) {
         "exact" -> if (occ.start == occ.end) {
             WhenChoice.Exact(LocalDateTime.ofInstant(occ.start, zone))
         } else {
@@ -1179,7 +1213,7 @@ class FormViewModel(
         put("entry_id", original.entryId)
         put("expected_version", original.version)
         put("payload", payload)
-        if (time != null) put("occurred", time.toJson())
+        if (time != null) putMealTime(time)
         if (clearVariations) put("clear_variations", true)
     }
 
@@ -1230,6 +1264,9 @@ class FormViewModel(
         }
     }
 }
+
+/** Before the draft id, in the pending-action key of a new meal from the form. */
+private const val NEW_MEAL_PREFIX = "form_meal_"
 
 /** The fields the store names when it refuses a span: shown beside the span's controls. */
 val SPAN_FIELDS = setOf(SPAN_KEY, "occurred", "precision")

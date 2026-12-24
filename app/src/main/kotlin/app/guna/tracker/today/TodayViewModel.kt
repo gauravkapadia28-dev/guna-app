@@ -238,6 +238,7 @@ class TodayViewModel(
             put("start", since)
             put("end", now.plus(1, ChronoUnit.DAYS).toString())
             put("exclude_passive", true)
+            put("include_date_only", true)
         }
         val entries = (engine.call("store.current", entriesArgs) as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
@@ -245,17 +246,17 @@ class TodayViewModel(
         val manual = entries.filter { it.source == "manual" }
         // Evening check-in excludes morning sleep restedness, standalone notes, and habits.
         val hasToday = manual.any {
-            it.kind in eveningCheckInKinds && logicalDate(it.occurred.start, tz, rollover) == today
+            it.kind in eveningCheckInKinds && it.occurred.day(tz, rollover) == today
         }
         val window28Start = today.minusDays(27)
         val observed28 = manual
             .filter { it.kind in eveningCheckInKinds }
-            .map { logicalDate(it.occurred.start, tz, rollover) }
+            .map { it.occurred.day(tz, rollover) }
             .filter { !it.isBefore(window28Start) && !it.isAfter(today) }
             .toSet()
             .size
         val habitEntries = manual
-            .filter { it.kind == "measure_log" && logicalDate(it.occurred.start, tz, rollover) == today }
+            .filter { it.kind == "measure_log" && it.occurred.day(tz, rollover) == today }
             .sortedWith(compareBy({ it.occurred.start }, { it.loggedAt }))
             .mapNotNull { e ->
                 val mid = (e.payload["measure_id"] as? JsonPrimitive)?.content ?: return@mapNotNull null
@@ -265,7 +266,7 @@ class TodayViewModel(
         val habitEntryIds = habitEntries.mapValues { it.value.entryId }
         val habitEntryVersions = habitEntries.mapValues { it.value.version }
         val lastDay = manual
-            .map { logicalDate(it.occurred.start, tz, rollover) }
+            .map { it.occurred.day(tz, rollover) }
             .maxOrNull()
         val gap = lastDay?.let { ChronoUnit.DAYS.between(it, today) }?.coerceAtLeast(0L)
 

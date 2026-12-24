@@ -219,6 +219,7 @@ fun FormScreen(
                 dayRange = state.dayRange,
                 span = state.span,
                 rolloverHour = state.rolloverHour,
+                dateOnly = state.offersDateOnly,
                 onChange = model::setWhen,
             )
             if (kind.id == SLEEP_KIND) {
@@ -256,6 +257,13 @@ fun FormScreen(
                         variationLines(state.check?.payload ?: JsonObject(emptyMap())).forEach { line ->
                             Text(line, style = MaterialTheme.typography.bodySmall)
                         }
+                    }
+                    if (state.emptyNewMeal) {
+                        Text(
+                            "Fill in anything you know. The rest can stay blank.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     if (missingNames.isNotEmpty()) {
                         Text(

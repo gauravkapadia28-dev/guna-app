@@ -34,6 +34,9 @@ data class PendingDiaryAction(
     val payloadJson: String? = null,
     val clearVariations: Boolean = false,
     val backfilled: Boolean = false,
+    /** The chosen day of a meal without a time (ADR-014 Phase 2), and its rollover hour. */
+    val localDate: String? = null,
+    val rolloverHour: Int? = null,
 )
 
 interface PendingDiaryActionStore {
@@ -85,6 +88,8 @@ fun encodePendingDiaryAction(action: PendingDiaryAction): String = buildJsonObje
     action.payloadJson?.let { put("payload_json", it) }
     if (action.clearVariations) put("clear_variations", true)
     if (action.backfilled) put("backfilled", true)
+    action.localDate?.let { put("local_date", it) }
+    action.rolloverHour?.let { put("rollover_hour", it) }
 }.toString()
 
 fun decodePendingDiaryAction(raw: String?): PendingDiaryAction? {
@@ -110,6 +115,8 @@ fun decodePendingDiaryAction(raw: String?): PendingDiaryAction? {
             payloadJson = str("payload_json"),
             clearVariations = (o["clear_variations"] as? JsonPrimitive)?.booleanOrNull ?: false,
             backfilled = (o["backfilled"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            localDate = str("local_date"),
+            rolloverHour = (o["rollover_hour"] as? JsonPrimitive)?.intOrNull,
         )
     }.getOrNull()
 }

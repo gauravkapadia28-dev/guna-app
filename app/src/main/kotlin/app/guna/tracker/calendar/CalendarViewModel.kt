@@ -4,10 +4,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.EntryVersion
+import app.guna.tracker.entry.MEAL_DB_CHANGED
+import app.guna.tracker.entry.MemoryPendingDiaryActionStore
+import app.guna.tracker.entry.NewMealResult
+import app.guna.tracker.entry.PendingDiaryActionStore
+import app.guna.tracker.entry.WhenChoice
 import app.guna.tracker.entry.endEarlierArgs
+import app.guna.tracker.entry.isBackfilled
+import app.guna.tracker.entry.isInFuture
 import app.guna.tracker.entry.notThisDayArgs
+import app.guna.tracker.entry.occurred
 import app.guna.tracker.entry.parseEntries
+import app.guna.tracker.entry.saveNewMeal
+import app.guna.tracker.entry.undoNewMeal
+import app.guna.tracker.habits.parseRolloverHour
+import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -28,7 +41,14 @@ data class CalendarState(
     /** The open day sheet, if any. */
     val sheet: DaySheet? = null,
     val sheetError: String? = null,
+    val savingMeal: Boolean = false,
+    /** The meal just saved from the open sheet, while it can be undone. */
+    val savedMeal: NewMealResult.Saved? = null,
+    val mealMessage: String? = null,
 )
+
+/** Before the date, in the pending-action key of a meal saved from a day sheet. */
+private const val DAY_MEAL_PREFIX = "day_meal_"
 
 /**
  * The calendar (ADR-008 §8): what is logged or stated for each day of a month. It only reads,
@@ -38,6 +58,8 @@ class CalendarViewModel(
     private val engine: Engine,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     today: LocalDate = LocalDate.now(),
+    private val clock: () -> Instant = Instant::now,
+    private val pendingActions: PendingDiaryActionStore = MemoryPendingDiaryActionStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(CalendarState(YearMonth.from(today)))
     val state: StateFlow<CalendarState> = mutableState.asStateFlow()
@@ -103,11 +125,101 @@ class CalendarViewModel(
     fun open(date: LocalDate) {
         viewModelScope.launch {
             val (sheet, error) = readDay(date)
-            mutableState.update { it.copy(sheet = sheet, sheetError = error) }
+            mutableState.update {
+                it.copy(sheet = sheet, sheetError = error, savedMeal = null, mealMessage = null)
+            }
         }
     }
 
-    fun closeSheet() = mutableState.update { it.copy(sheet = null, sheetError = null) }
+    fun closeSheet() = mutableState.update {
+        it.copy(sheet = null, sheetError = null, savedMeal = null, mealMessage = null)
+    }
+
+    /**
+     * Saves that he ate on the sheet's day, with no time, dish or portion (ADR-014 Phase 2).
+     * Details can be added to the same meal later.
+     */
+    fun saveMealForDay() {
+        val date = mutableState.value.sheet?.date ?: return
+        if (mutableState.value.savingMeal) return
+        mutableState.update { it.copy(savingMeal = true, sheetError = null, savedMeal = null, mealMessage = null) }
+        viewModelScope.launch {
+            val rollover = (engine.call("settings.get") as? EngineResult.Ok)
+                ?.let { parseRolloverHour(it.result) } ?: DEFAULT_ROLLOVER_HOUR
+            val now = clock()
+            val choice = WhenChoice.DateOnly(date)
+            val time = occurred(choice, zone(), now, rollover)
+            val answer = if (time == null || isInFuture(choice, zone(), now, rollover)) {
+                NewMealResult.Failed("That day is in the future")
+            } else {
+                saveNewMeal(
+                    engine = engine,
+                    store = pendingActions,
+                    actionKey = "$DAY_MEAL_PREFIX$date",
+                    payload = JsonObject(emptyMap()),
+                    time = time,
+                    backfilled = isBackfilled(choice, zone(), now, rollover),
+                )
+            }
+            val saved = answer as? NewMealResult.Saved
+            afterMealChange(
+                date,
+                error = when (answer) {
+                    is NewMealResult.Failed -> answer.message
+                    NewMealResult.DatabaseChanged -> MEAL_DB_CHANGED
+                    is NewMealResult.Saved -> null
+                },
+                message = when {
+                    saved == null -> null
+                    saved.retracted -> "That meal was already removed."
+                    else -> "Meal saved for $date. Time not recorded."
+                },
+                saved = saved?.takeIf { it.untouched },
+            )
+        }
+    }
+
+    /** Removes the meal [saveMealForDay] just saved. */
+    fun undoSavedMeal() {
+        val state = mutableState.value
+        val meal = state.savedMeal ?: return
+        val date = state.sheet?.date ?: return
+        if (state.savingMeal) return
+        mutableState.update { it.copy(savingMeal = true, sheetError = null, mealMessage = null) }
+        viewModelScope.launch {
+            val problem = undoNewMeal(engine, pendingActions, "${DAY_MEAL_PREFIX}undo_${meal.entryId}", meal)
+            afterMealChange(
+                date,
+                error = problem,
+                message = if (problem == null) "Meal removed." else null,
+                saved = if (problem == null) null else meal,
+            )
+        }
+    }
+
+    private suspend fun afterMealChange(
+        date: LocalDate,
+        error: String?,
+        message: String?,
+        saved: NewMealResult.Saved?,
+    ) {
+        val month = mutableState.value.month
+        val read = readMonth(month)
+        val (sheet, sheetError) = readDay(date)
+        mutableState.update { state ->
+            val refreshed = state.withMonth(month, read).copy(savingMeal = false)
+            if (state.sheet?.date != date) {
+                refreshed
+            } else {
+                refreshed.copy(
+                    sheet = sheet ?: state.sheet,
+                    sheetError = error ?: sheetError,
+                    savedMeal = saved,
+                    mealMessage = message,
+                )
+            }
+        }
+    }
 
     private suspend fun readDay(date: LocalDate): Pair<DaySheet?, String?> {
         val args = buildJsonObject {

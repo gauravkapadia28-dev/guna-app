@@ -587,7 +587,12 @@ fun AppScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
-                                    initializer { CalendarViewModel(app.engine) }
+                                    initializer {
+                                        CalendarViewModel(
+                                            app.engine,
+                                            pendingActions = app.pendingDiaryActionStore,
+                                        )
+                                    }
                                 },
                             ),
                             openEntry = { id -> nav.open(Screen.Detail(id)) },

@@ -264,7 +264,10 @@ class HomeViewModel(
             is EngineResult.Err -> return HomeState.Blocked("kinds.list: ${answer.message}")
             is EngineResult.Ok -> parseKinds(answer.result)
         } ?: return HomeState.Blocked("kinds.list gave no catalogue")
-        val noPassive = buildJsonObject { put("exclude_passive", true) }
+        val noPassive = buildJsonObject {
+            put("exclude_passive", true)
+            put("include_date_only", true)
+        }
         val entries = when (val answer = engine.call("store.current", noPassive)) {
             is EngineResult.Err -> null
             is EngineResult.Ok -> parseEntries(answer.result, "entries")
@@ -296,7 +299,7 @@ class HomeViewModel(
         val hasToday = entries.any {
             it.source == "manual" &&
                 it.kind in checkInKinds &&
-                logicalDate(it.occurred.start, zone, rollover) == today
+                it.occurred.day(zone, rollover) == today
         }
         return HomeState.Ready(
             stableTiles(kinds, entries),

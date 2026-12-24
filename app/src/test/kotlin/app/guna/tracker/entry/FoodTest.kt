@@ -62,7 +62,7 @@ class FoodTest {
         FormViewModel(engine, FOOD_KIND, null, zone, clock, levels = levels)
 
     private fun records(engine: EngineFake) =
-        engine.calls.filter { it.first == "store.record" }.map { it.second }
+        engine.calls.filter { it.first == "store.record" || it.first == "diary.save_meal" }.map { it.second }
 
     @Test
     fun aMinimalEntryNeedsOnlyItemsAndPortion() {
@@ -196,7 +196,7 @@ class FoodTest {
     @Test
     fun anUnfinishedOrFutureRowBlocksTheRecap() {
         val model = RecapViewModel(fake(), zone, clock)
-        model.setRow(RecapRow(0, "Dish 1", part = DayPart.EVENING))
+        model.setRow(RecapRow(0, "", part = DayPart.EVENING, portion = "usual"))
         assertFalse(model.state.value.canSave)
 
         model.setRow(RecapRow(0, "Dish 1", part = DayPart.EVENING, portion = "usual"))

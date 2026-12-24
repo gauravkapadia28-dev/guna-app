@@ -86,9 +86,7 @@ data class RareEventOption(val kind: String, val label: String)
 
 val RARE_EVENT_OPTIONS = listOf(
     RareEventOption("substance", "Substance"),
-    RareEventOption("travel", "Travel"),
     RareEventOption("stay", "Stay / change of place"),
-    RareEventOption("illness", "Illness"),
     RareEventOption("medicine_dose", "Medicine dose"),
     RareEventOption("crying", "Crying / release"),
 )
@@ -173,7 +171,7 @@ class PatternsViewModel(
         val tz = zone()
         val dates = cachedEntries
             .filter { it.kind == kind || (kind == "crying" && it.kind == "mind" && it.payload["crying_release"] == JsonPrimitive(true)) }
-            .map { logicalDate(it.occurred.start, tz, rolloverHour) }
+            .map { it.occurred.day(tz, rolloverHour) }
             .distinct()
             .sorted()
         val label = RARE_EVENT_OPTIONS.firstOrNull { it.kind == kind }?.label ?: kind
@@ -206,12 +204,12 @@ class PatternsViewModel(
 private fun num(entry: EntryVersion, key: String): Double? =
     (entry.payload[key] as? JsonPrimitive)?.doubleOrNull
 
-private fun buildTernaryDays(
+internal fun buildTernaryDays(
     entries: List<EntryVersion>,
     zone: ZoneId,
     rolloverHour: Int,
 ): List<TernaryDayPoint> {
-    val byDay = entries.groupBy { logicalDate(it.occurred.start, zone, rolloverHour) }
+    val byDay = entries.groupBy { it.occurred.day(zone, rolloverHour) }
     return byDay.keys.sorted().mapNotNull { day ->
         val dayEntries = byDay[day].orEmpty()
         val mind = dayEntries.filter { it.kind == "mind" }
@@ -227,10 +225,11 @@ private fun buildTernaryDays(
 
         val drivenParts = listOfNotNull(wanting, irritation, racing)
         val heavyParts = listOfNotNull(inertia, fog, slowStart)
-        if (drivenParts.isEmpty() && heavyParts.isEmpty()) return@mapNotNull null
+        // Missing signs are unknown, never zero (ADR-003): without both families no point is drawn.
+        if (drivenParts.isEmpty() || heavyParts.isEmpty()) return@mapNotNull null
 
-        val driven = drivenParts.takeIf { it.isNotEmpty() }?.average() ?: 0.0
-        val heavy = heavyParts.takeIf { it.isNotEmpty() }?.average() ?: 0.0
+        val driven = drivenParts.average()
+        val heavy = heavyParts.average()
         // Inverse load proxy for calm/steady share across the 0..3 sign scale.
         val load = maxOf(driven, heavy).coerceIn(0.0, 3.0)
         val steady = (3.0 - load).coerceAtLeast(0.0)

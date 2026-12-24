@@ -28,12 +28,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 private val SHOWN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
 
 private fun shown(at: Instant): String = SHOWN.format(at.atZone(ZoneId.systemDefault()))
+
+/** What is newest in a backup. A meal without a time shows only its day, never a clock time. */
+internal fun newestText(entry: Instant?, date: LocalDate?): String {
+    val meal = date?.let { "Newest meal without a time: $it." }
+    return listOfNotNull(entry?.let { "Newest entry: ${shown(it)}." }, meal)
+        .joinToString(" ").ifEmpty { "No entries." }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -131,7 +139,7 @@ fun BackupSection(model: BackupViewModel, preferences: BackupPreferences) {
             Text(
                 "It holds ${preview.entries} entries, ${preview.drafts} drafts and " +
                     "${preview.signals} sensed records. " +
-                    (preview.newestEntry?.let { "Newest entry: ${shown(it)}." } ?: "No entries."),
+                    newestText(preview.newestEntry, preview.newestDate),
             )
             Text("Restoring replaces what is in the app now. The current data is backed up first.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

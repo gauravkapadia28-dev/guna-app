@@ -3,6 +3,7 @@ package app.guna.tracker.entry
 import app.guna.tracker.engine.string
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -44,6 +45,7 @@ fun parseEntry(element: JsonElement): EntryVersion? {
             end = instant(occurred.string("end")) ?: return null,
             precision = occurred.string("precision") ?: return null,
             tz = occurred.string("tz") ?: return null,
+            localDate = parseLocalDate(entry.string("local_date")),
         ),
         loggedAt = instant(entry.string("logged_at")) ?: return null,
         retracted = (entry["retracted"] as? JsonPrimitive)?.booleanOrNull ?: false,
@@ -54,6 +56,10 @@ fun parseEntry(element: JsonElement): EntryVersion? {
         draftIncomplete = (entry["draft_incomplete"] as? JsonPrimitive)?.booleanOrNull ?: false,
     )
 }
+
+/** The day of an entry whose time was not recorded, as `YYYY-MM-DD`; null for a timed entry. */
+fun parseLocalDate(text: String?): LocalDate? =
+    text?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
 /** The entries under [key] of a bridge result, or null if there is no such list. */
 fun parseEntries(result: JsonElement, key: String): List<EntryVersion>? {
@@ -71,6 +77,7 @@ private val time: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
  * or exact sleep (revised A2).
  */
 fun describeOccurred(occurred: Occurred, kind: String? = null): String {
+    occurred.localDate?.let { return "${dateOnly.format(it)} · time not recorded" }
     val zone = runCatching { ZoneId.of(occurred.tz) }.getOrDefault(ZoneId.of("UTC"))
     val start = occurred.start.atZone(zone)
     val end = occurred.end.atZone(zone)
