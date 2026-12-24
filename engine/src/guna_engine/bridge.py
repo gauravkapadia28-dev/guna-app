@@ -853,6 +853,25 @@ def _pack_medicines(args: Args) -> Any:
     return {"items": _store().profile_items("medicines")}
 
 
+@op("medicine.save")
+def _medicine_save(args: Args) -> Any:
+    data = _need(args, "medicine", dict, "an object")
+    try:
+        return pack.save_medicine(_store(), data)
+    except PackError as err:
+        raise _bad(err.message, err.path) from None
+
+
+@op("medicine.stop")
+def _medicine_stop(args: Args) -> Any:
+    medicine_id = _need(args, "id", str, "a medicine id")
+    ended = _need(args, "ended", str, "a date (YYYY-MM-DD)")
+    try:
+        return pack.stop_medicine(_store(), medicine_id, ended)
+    except PackError as err:
+        raise _bad(err.message, err.path) from None
+
+
 @op("pack.dishes")
 def _pack_dishes(args: Args) -> Any:
     return {"items": _store().profile_items("dishes")}

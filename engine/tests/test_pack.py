@@ -377,3 +377,106 @@ def test_bridge_pack_import_with_low_doshas(tmp_path: Path) -> None:
             bridge._engine.store.close()
         bridge._engine.store = None
         bridge._engine.path = None
+
+
+# -- medicines edited in the app ---------------------------------------------------
+
+
+def _medicine(**extra: Any) -> dict[str, Any]:
+    """A synthetic medicine record; the names and numbers mean nothing."""
+    record: dict[str, Any] = {"id": "test-a", "name": "Synthetic A", "classes": ["other"]}
+    record.update(extra)
+    return record
+
+
+def _seed(store: Store, record: dict[str, Any]) -> dict[str, Any]:
+    """A medicine already in the profile, as an earlier import or add left it."""
+    store.put_profile_item("medicines", record["id"], record)
+    return record
+
+
+def test_app_add_mints_an_id_and_stores_only_what_was_sent(store: Store) -> None:
+    result = pack.save_medicine(
+        store,
+        {
+            "name": "Synthetic B",
+            "classes": ["supplement"],
+            "doses": [{"amount": 2, "unit": "tablet"}],
+        },
+    )
+    assert result["outcome"] == "added"
+    minted = result["medicine"]["id"]
+    assert minted.startswith("med-") and len(minted) == 16
+    assert result["medicine"] == {
+        "id": minted,
+        "name": "Synthetic B",
+        "classes": ["supplement"],
+        "doses": [{"amount": 2, "unit": "tablet"}],
+    }
+    assert store.profile_items("medicines") == [result["medicine"]]
+
+
+def test_app_edit_keeps_history_and_reports_unchanged(store: Store) -> None:
+    first = _seed(store, _medicine())
+    edited = {**first, "name": "Synthetic A2", "started": "2030-01-05"}
+    assert pack.save_medicine(store, edited)["outcome"] == "updated"
+    assert pack.save_medicine(store, edited)["outcome"] == "unchanged"
+    history = store.profile_history("medicines", "test-a")
+    assert history == [first, edited]
+    assert store.profile_items("medicines") == [edited]
+
+
+def test_app_edit_of_an_unknown_id_is_refused(store: Store) -> None:
+    with pytest.raises(PackError, match="^id: is not a medicine"):
+        pack.save_medicine(store, _medicine(id="test-missing"))
+    assert store.profile_items("medicines") == []
+
+
+def test_app_save_refuses_a_bad_record_before_writing(store: Store) -> None:
+    bad_curve = _medicine(curve={"onset_min": 30, "peak_min": 10, "duration_min": 60})
+    with pytest.raises(PackError, match="^curve: needs"):
+        pack.save_medicine(store, bad_curve)
+    with pytest.raises(PackError, match="^ended: is before started"):
+        pack.save_medicine(store, _medicine(started="2030-02-01", ended="2030-01-01"))
+    with pytest.raises(PackError, match="^classes: needs at least 1"):
+        pack.save_medicine(store, _medicine(classes=[]))
+    with pytest.raises(PackError, match="^dose_extra: is not a known field"):
+        pack.save_medicine(store, _medicine(dose_extra=1))
+    assert counts(store) == (0, 0)
+
+
+def test_stop_sets_ended_and_keeps_the_record(store: Store) -> None:
+    _seed(store, _medicine(started="2030-01-01"))
+    result = pack.stop_medicine(store, "test-a", "2030-03-01")
+    assert result["outcome"] == "updated"
+    assert result["medicine"] == _medicine(started="2030-01-01", ended="2030-03-01")
+    assert len(store.profile_history("medicines", "test-a")) == 2
+
+
+def test_stop_refuses_an_end_before_the_start(store: Store) -> None:
+    _seed(store, _medicine(started="2030-01-01"))
+    with pytest.raises(PackError, match="^ended: is before started"):
+        pack.stop_medicine(store, "test-a", "2029-12-31")
+    with pytest.raises(PackError, match="^id: is not a medicine"):
+        pack.stop_medicine(store, "test-zz", "2030-01-02")
+
+
+def test_a_reimport_of_an_older_file_keeps_the_app_edit(store: Store) -> None:
+    data = example()
+    import_pack(store, data)
+    medicine = data["medicines"][0]
+    pack.save_medicine(store, {**medicine, "name": "Edited in app"})
+    pack.stop_medicine(store, medicine["id"], "2030-03-01")
+    outcome = import_pack(store, data)
+    assert outcome["by_section"]["medicines"]["updated"] == 0
+    latest = store.profile_items("medicines")[0]
+    assert (latest["name"], latest["ended"]) == ("Edited in app", "2030-03-01")
+
+
+def test_a_file_with_a_new_value_still_updates_a_medicine(store: Store) -> None:
+    data = example()
+    import_pack(store, data)
+    data["medicines"][0]["name"] = "Changed in file"
+    outcome = import_pack(store, data)
+    assert outcome["by_section"]["medicines"]["updated"] == 1
+    assert store.profile_items("medicines")[0]["name"] == "Changed in file"

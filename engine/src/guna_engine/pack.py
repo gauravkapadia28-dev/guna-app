@@ -17,6 +17,7 @@ from datetime import UTC, date, datetime, time
 from functools import cache
 from importlib import resources
 from typing import Any
+from uuid import uuid4
 
 from .store import Store, StoreView
 
@@ -176,6 +177,11 @@ def import_pack(store: Store, data: Any) -> dict[str, Any]:
                 continue
             for item in data.get(section, []):
                 previous = store.profile_history(section, item["id"])
+                # An older file must not undo a change he made in the app: a medicine
+                # record matching any earlier version is not written again.
+                if section == "medicines" and item in previous:
+                    by_section[section]["unchanged"] += 1
+                    continue
                 outcome = store.put_profile_item(section, item["id"], item)
                 by_section[section][outcome] += 1
                 if section != "phase_history" or outcome == "unchanged":
@@ -200,3 +206,65 @@ def baseline_low_doshas(view: StoreView) -> list[str]:
         if "doshas" in item:
             return list(item["doshas"])
     return []
+
+
+# -- medicines edited in the app (ADR-001 section 6; same schema and storage as import) --
+
+
+def validate_medicine(data: Any) -> None:
+    """Raise ``PackError`` unless ``data`` is one medicine record the pack schema accepts.
+
+    Beyond the schema: a curve needs ``onset <= peak < duration`` (the exposure reader
+    ignores any other curve), and ``ended`` is not before ``started``.
+    """
+    _check({"$ref": "#/$defs/medicine"}, data, "")
+    curve = data.get("curve")
+    if curve is not None and not (curve["onset_min"] <= curve["peak_min"] < curve["duration_min"]):
+        raise PackError("curve", "needs onset_min <= peak_min < duration_min")
+    if "started" in data and "ended" in data and data["ended"] < data["started"]:
+        raise PackError("ended", "is before started")
+
+
+def _latest_medicine(store: Store, medicine_id: str) -> dict[str, Any] | None:
+    """The latest version of a medicine in the profile, or None when there is none."""
+    return next((m for m in store.profile_items("medicines") if m["id"] == medicine_id), None)
+
+
+def _new_medicine_id(store: Store) -> str:
+    """An id no medicine has yet: ``med-`` and twelve hex digits."""
+    while True:
+        candidate = f"med-{uuid4().hex[:12]}"
+        if _latest_medicine(store, candidate) is None:
+            return candidate
+
+
+def save_medicine(store: Store, data: Mapping[str, Any]) -> dict[str, Any]:
+    """Add a medicine (no ``id`` given: one is minted) or record a new version of one.
+
+    The whole record is checked first and nothing is written unless it passes. Earlier
+    versions stay in the store; the stored record is exactly ``data`` (unknown fields
+    are never added). Returns ``outcome`` (``added``, ``updated`` or ``unchanged``) and
+    the ``medicine`` as stored.
+    """
+    record = dict(data)
+    editing = "id" in record
+    if not editing:
+        record["id"] = _new_medicine_id(store)
+    validate_medicine(record)
+    if editing and _latest_medicine(store, record["id"]) is None:
+        raise PackError("id", "is not a medicine in the profile")
+    with store.transaction():
+        outcome = store.put_profile_item("medicines", record["id"], record)
+    return {"outcome": outcome, "medicine": record}
+
+
+def stop_medicine(store: Store, medicine_id: str, ended: str) -> dict[str, Any]:
+    """Set the last day of a medicine's use. Nothing is deleted; the record is versioned."""
+    latest = _latest_medicine(store, medicine_id)
+    if latest is None:
+        raise PackError("id", "is not a medicine in the profile")
+    record = {**latest, "ended": ended}
+    validate_medicine(record)
+    with store.transaction():
+        outcome = store.put_profile_item("medicines", medicine_id, record)
+    return {"outcome": outcome, "medicine": record}

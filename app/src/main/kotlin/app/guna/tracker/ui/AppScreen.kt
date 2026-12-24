@@ -77,6 +77,8 @@ import app.guna.tracker.hypothesis.HypothesisScreen
 import app.guna.tracker.hypothesis.HypothesisViewModel
 import app.guna.tracker.intake.IntakeSettingsViewModel
 import app.guna.tracker.intake.IntakeViewModel
+import app.guna.tracker.medicines.MedicinesScreen
+import app.guna.tracker.medicines.MedicinesViewModel
 import app.guna.tracker.menu.SuggestionsScreen
 import app.guna.tracker.menu.SuggestionsViewModel
 import app.guna.tracker.menu.WarningsSection
@@ -138,6 +140,7 @@ sealed interface Screen {
     data object DiarySearch : Screen
     data object PhoneSignals : Screen
     data object Settings : Screen
+    data object Medicines : Screen
     data object Claims : Screen
     data object Comparisons : Screen
     data object ComparisonSetup : Screen
@@ -527,6 +530,7 @@ fun AppScreen(
                                     initializer { SettingsViewModel(app.engine) }
                                 },
                             ),
+                            onOpenMedicines = { nav.open(Screen.Medicines) },
                             sources = {
                                 DisplaySettingsSection(
                                     display = display,
@@ -600,6 +604,14 @@ fun AppScreen(
                                 preferences = app.backupPreferences,
                             )
                         }
+                        Screen.Medicines -> MedicinesScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer { MedicinesViewModel(app.engine) }
+                                },
+                            ),
+                        )
                         Screen.Claims -> ClaimsScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,

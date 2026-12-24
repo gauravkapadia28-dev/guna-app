@@ -402,3 +402,43 @@ def test_m02a_bridge_rejects_populated_passive_meals_and_keeps_controls(opened: 
         },
     )
     assert sensor["source"] == "passive"
+
+
+def test_medicine_save_and_stop_round_trip(opened: Path) -> None:
+    added = ok("medicine.save", {"medicine": {"name": "Synthetic C", "classes": ["other"]}})
+    assert added["outcome"] == "added"
+    medicine_id = added["medicine"]["id"]
+    edited = {
+        **added["medicine"],
+        "started": "2030-01-02",
+        "curve": {
+            "onset_min": 10,
+            "peak_min": 60,
+            "duration_min": 240,
+        },
+    }
+    assert ok("medicine.save", {"medicine": edited})["outcome"] == "updated"
+    assert ok("pack.medicines")["items"] == [edited]
+    stopped = ok("medicine.stop", {"id": medicine_id, "ended": "2030-04-01"})
+    assert stopped["outcome"] == "updated"
+    assert stopped["medicine"]["ended"] == "2030-04-01"
+    assert ok("pack.medicines")["items"][0]["ended"] == "2030-04-01"
+
+
+def test_medicine_save_refusals_name_the_field(opened: Path) -> None:
+    bad = call("medicine.save", {"medicine": {"name": "Synthetic D", "classes": []}})
+    assert err(bad) == "invalid_args"
+    assert bad["error"]["detail"] == {"field": "classes"}
+    unknown = call(
+        "medicine.save", {"medicine": {"id": "test-missing", "name": "X", "classes": ["other"]}}
+    )
+    assert err(unknown) == "invalid_args"
+    assert unknown["error"]["detail"] == {"field": "id"}
+    missing = call("medicine.stop", {"id": "test-missing", "ended": "2030-01-01"})
+    assert err(missing) == "invalid_args"
+    not_date = call(
+        "medicine.save", {"medicine": {"name": "X", "classes": ["other"], "ended": "2030-02-30"}}
+    )
+    assert err(not_date) == "invalid_args"
+    assert call("medicine.save", {})["error"]["code"] == "invalid_args"
+    assert ok("pack.medicines") == {"items": []}

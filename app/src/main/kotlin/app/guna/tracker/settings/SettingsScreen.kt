@@ -44,6 +44,7 @@ private val PACK_TYPES = arrayOf("application/json", "application/octet-stream",
 @Composable
 fun SettingsScreen(
     model: SettingsViewModel,
+    onOpenMedicines: () -> Unit = {},
     sources: @Composable () -> Unit = {},
     backup: @Composable () -> Unit = {},
 ) {
@@ -79,6 +80,10 @@ fun SettingsScreen(
         if (noPicker) Text("This phone has no file picker.")
 
         sources()
+
+        Text("Medicines", style = MaterialTheme.typography.titleMedium)
+        Text("Add, change or stop the medicines in your profile.")
+        Button(enabled = !state.busy, onClick = onOpenMedicines) { Text("Manage medicines") }
 
         Text("Personal pack", style = MaterialTheme.typography.titleMedium)
         Text("Reads the file you pick into the app. No copy of the file is kept.")
