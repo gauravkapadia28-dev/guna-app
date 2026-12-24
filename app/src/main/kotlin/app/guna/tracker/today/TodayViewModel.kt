@@ -8,12 +8,16 @@ import app.guna.tracker.engine.string
 import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.EntryVersion
+import app.guna.tracker.entry.MemoryPendingDiaryActionStore
 import app.guna.tracker.entry.MemoryUnsavedDraftStore
+import app.guna.tracker.entry.PendingDiaryAction
+import app.guna.tracker.entry.PendingDiaryActionStore
 import app.guna.tracker.entry.TodayDraft
 import app.guna.tracker.entry.UnsavedDraftStore
 import app.guna.tracker.entry.WhenChoice
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.logicalDate
+import app.guna.tracker.entry.newDiaryActionId
 import app.guna.tracker.entry.occurred
 import app.guna.tracker.entry.parseEntries
 import app.guna.tracker.habits.HabitItem
@@ -31,12 +35,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 
 const val MORNING_AUTO_COLLAPSE_DAYS = 14
 const val MORNING_AUTO_COLLAPSE_MISSES = 10
 const val FRESH_START_GAP_DAYS = 3L
+const val PENDING_ATE_NOW_KEY = "ate_now"
+const val PENDING_UNDO_MEAL_KEY = "undo_meal"
 
 val RACING_OBJECT_OPTIONS = listOf(
     "about_something" to "At something",
@@ -44,11 +52,15 @@ val RACING_OBJECT_OPTIONS = listOf(
     "unsure" to "Unsure",
 )
 
-/** Summary of a watch/HC sleep draft kept hidden until morning rested rating is saved or revealed. */
+/** Summary of an unconfirmed watch/HC sleep draft kept hidden until morning rating is saved or revealed. */
 data class SleepDraftPreview(
     val entryId: String,
+    val version: Int = 1,
     val summary: String,
-    val payload: JsonObject,
+    val sourceOrigin: String? = null,
+    val nap: Boolean? = null,
+    val confirmed: Boolean = false,
+    val payload: JsonObject = JsonObject(emptyMap()),
 )
 
 /** How a saved piece was produced, so Undo performs the right atomic compensating action (de06204 #2). */
@@ -69,6 +81,15 @@ data class SavedPiece(
     val priorVersion: Int? = null,
 )
 
+/** Sparse meal saved from Today's "I ate now" control, enabling Add details / Undo (ADR-014). */
+data class SavedMeal(
+    val entryId: String,
+    val version: Int,
+    val instance: String,
+    val currentVersion: Int = version,
+    val canUndo: Boolean = true,
+)
+
 data class TodayState(
     val loading: Boolean = true,
     val todayLogicalDay: LocalDate = LocalDate.now(),
@@ -84,7 +105,7 @@ data class TodayState(
     val morningQuality: Int? = null,
     val morningSaved: Boolean = false,
     val morningCollapsed: Boolean = false,
-    val morningSleepDraft: SleepDraftPreview? = null,
+    val morningSleepCandidates: List<SleepDraftPreview> = emptyList(),
     val watchSleepRevealed: Boolean = false,
     val lastMorningSaved: SavedPiece? = null,
     // Evening anchor
@@ -114,6 +135,11 @@ data class TodayState(
     // Save progress (per-piece clearing + exact version tracking makes retry/undo safe)
     val savingMorning: Boolean = false,
     val savingCheckIn: Boolean = false,
+    val savingMeal: Boolean = false,
+    val undoingMeal: Boolean = false,
+    val lastSavedMeal: SavedMeal? = null,
+    val hasPendingAteNow: Boolean = false,
+    val pendingAteNowAt: String? = null,
     val busyHabitIds: Set<String> = emptySet(),
     val busyUndoIds: Set<String> = emptySet(),
     val lastSavedPieces: List<SavedPiece> = emptyList(),
@@ -178,6 +204,7 @@ class TodayViewModel(
     private val onMoreSignsChanged: (Boolean) -> Unit = {},
     private val onSavedCallback: () -> Unit = {},
     private val draftStore: UnsavedDraftStore = MemoryUnsavedDraftStore(),
+    private val pendingDiaryActions: PendingDiaryActionStore = MemoryPendingDiaryActionStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
         TodayState(moreSignsExpanded = initialMoreSignsExpanded),
@@ -187,6 +214,9 @@ class TodayViewModel(
     private var morningToggledByUser = false
     private var activeDraftId: String = app.guna.tracker.entry.newDraftId()
     private var activeDraftRevision: Long? = null
+    private var lastLoadedEntries: List<EntryVersion> = emptyList()
+    private var lastLoadedDrafts: List<EntryVersion> = emptyList()
+    private var lastMorningSavedDay: LocalDate? = null
     private val eveningCheckInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs")
 
     fun refresh() {
@@ -239,18 +269,37 @@ class TodayViewModel(
             .maxOrNull()
         val gap = lastDay?.let { ChronoUnit.DAYS.between(it, today) }?.coerceAtLeast(0L)
 
-        // Morning auto-collapse: if morning sleep.quality logged on <=4 of the last 14 days (skipped >=10).
+        // Morning auto-collapse: count confirmed non-nap sleep.quality ratings (manual or confirmed draft).
         val windowStart = today.minusDays((MORNING_AUTO_COLLAPSE_DAYS - 1).toLong())
-        val morningDaysLogged = manual
-            .filter { it.kind == "sleep" && it.payload["quality"] != null }
+        val morningDaysLogged = entries
+            .filter {
+                it.confirmed &&
+                    !it.retracted &&
+                    it.kind == "sleep" &&
+                    !isExplicitNap(it) &&
+                    it.payload["quality"] != null
+            }
             .map { logicalDate(it.occurred.end, tz, rollover) }
             .filter { !it.isBefore(windowStart) && !it.isAfter(today) }
             .toSet()
-        val morningSavedToday = manual.any {
-            it.kind == "sleep" &&
-                it.payload["quality"] != null &&
-                logicalDate(it.occurred.end, tz, rollover) == today
-        }
+        val currentSavedPiece = mutableState.value.lastMorningSaved
+        val morningSavedToday = isMorningSavedForDay(
+            day = today,
+            entries = entries,
+            tz = tz,
+            rollover = rollover,
+            savedPiece = currentSavedPiece,
+            savedPieceDay = lastMorningSavedDay,
+        )
+        val effectiveMorningDay = mutableState.value.draftLogicalDay ?: today
+        val morningSavedForEffectiveDay = isMorningSavedForDay(
+            day = effectiveMorningDay,
+            entries = entries,
+            tz = tz,
+            rollover = rollover,
+            savedPiece = currentSavedPiece,
+            savedPieceDay = lastMorningSavedDay,
+        )
         val morningSkippedTooOften = (MORNING_AUTO_COLLAPSE_DAYS - morningDaysLogged.size) >=
             MORNING_AUTO_COLLAPSE_MISSES
         val autoCollapse = !morningSavedToday && (
@@ -259,15 +308,13 @@ class TodayViewModel(
                 (gap ?: 0L) >= FRESH_START_GAP_DAYS
             )
 
-        // Find overlapping HC sleep draft for today's morning (kept hidden until revealed or rated).
+        // Surface ALL unconfirmed sleep drafts ending on the target logical day (ordered stably).
         val drafts = (engine.call("store.drafts") as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
             .orEmpty()
-        val sleepDraft = drafts
-            .filter { it.kind == "sleep" }
-            .filter { logicalDate(it.occurred.end, tz, rollover) == today }
-            .maxByOrNull { it.occurred.end }
-            ?.let { SleepDraftPreview(it.entryId, describeOccurred(it.occurred), it.payload) }
+        lastLoadedEntries = entries
+        lastLoadedDrafts = drafts
+        val sleepCandidates = sleepCandidatesForDay(drafts, effectiveMorningDay, tz, rollover)
 
         val habitsArgs = buildJsonObject {
             put("include_archived", false)
@@ -281,15 +328,38 @@ class TodayViewModel(
         val pending = draftStore.loadTodayDrafts()
             .filter { it.draftId != activeDraftId }
             .mapNotNull { draft ->
-                // A crash after the watch sleep was confirmed with quality must never
-                // offer that same day's quality again on reopen (B1-1).
-                if (morningSavedToday && (draft.logicalDay == null || draft.logicalDay == today.toString())) {
+                // Strip morningQuality ONLY when it unambiguously matches a saved non-nap
+                // morning rating for draft.logicalDay (or the saved action's own entryId).
+                // Never strip because of an unrelated nap, another day's sleep, or ambiguous scratch.
+                if (
+                    shouldStripMorningQuality(
+                        draft = draft,
+                        entries = entries,
+                        tz = tz,
+                        rollover = rollover,
+                        savedPiece = currentSavedPiece,
+                        savedPieceDay = lastMorningSavedDay,
+                    )
+                ) {
                     draft.copy(morningQuality = null).takeUnless { it.isEmpty }
                 } else {
                     draft
                 }
             }
             .asReversed()
+        val pendingAteNow = pendingDiaryActions.load(PENDING_ATE_NOW_KEY)
+        val matchingPendingAteNow = if (
+            pendingAteNow != null &&
+            pendingAteNow.intent == "ate" &&
+            !pendingAteNow.occurredStart.isNullOrBlank()
+        ) {
+            val dbId = ((engine.call("engine.info") as? EngineResult.Ok)?.result as? JsonObject)
+                ?.string("db_id")
+                ?.takeIf { it.isNotBlank() }
+            if (dbId == null || pendingAteNow.instance == dbId) pendingAteNow else null
+        } else {
+            null
+        }
         mutableState.update {
             it.copy(
                 loading = false,
@@ -300,15 +370,100 @@ class TodayViewModel(
                 observedDays28 = observed28,
                 todayHabitEntryIds = habitEntryIds,
                 todayHabitEntryVersions = habitEntryVersions,
-                morningSaved = morningSavedToday,
+                morningSaved = morningSavedForEffectiveDay,
                 morningCollapsed = if (morningToggledByUser) it.morningCollapsed else autoCollapse,
-                morningSleepDraft = sleepDraft,
+                morningSleepCandidates = sleepCandidates,
                 habits = habits,
                 pendingDrafts = pending,
+                hasPendingAteNow = matchingPendingAteNow != null,
+                pendingAteNowAt = matchingPendingAteNow?.occurredStart,
                 error = null,
             )
         }
     }
+
+    private fun isExplicitNap(entry: EntryVersion): Boolean =
+        (entry.payload["nap"] as? JsonPrimitive)?.booleanOrNull == true
+
+    private fun isMorningRatingForDay(
+        entry: EntryVersion,
+        day: LocalDate,
+        tz: ZoneId,
+        rollover: Int,
+    ): Boolean =
+        entry.confirmed &&
+            !entry.retracted &&
+            entry.kind == "sleep" &&
+            !isExplicitNap(entry) &&
+            entry.payload["quality"] != null &&
+            logicalDate(entry.occurred.end, tz, rollover) == day
+
+    private fun isMorningSavedForDay(
+        day: LocalDate,
+        entries: List<EntryVersion>,
+        tz: ZoneId,
+        rollover: Int,
+        savedPiece: SavedPiece?,
+        savedPieceDay: LocalDate?,
+    ): Boolean {
+        if (savedPiece != null && savedPieceDay == day) {
+            val byId = entries.firstOrNull { it.entryId == savedPiece.entryId }
+            if (byId != null) {
+                return byId.confirmed && !byId.retracted && !isExplicitNap(byId) && byId.payload["quality"] != null
+            }
+            return true
+        }
+        return entries.any { isMorningRatingForDay(it, day, tz, rollover) }
+    }
+
+    private fun shouldStripMorningQuality(
+        draft: TodayDraft,
+        entries: List<EntryVersion>,
+        tz: ZoneId,
+        rollover: Int,
+        savedPiece: SavedPiece?,
+        savedPieceDay: LocalDate?,
+    ): Boolean {
+        val draftQuality = draft.morningQuality ?: return false
+        val draftDay = draft.logicalDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            ?: return false // Ambiguous draft day: preserve for review.
+        if (savedPiece != null && savedPieceDay == draftDay) {
+            val byId = entries.firstOrNull { it.entryId == savedPiece.entryId }
+            if (byId != null && byId.confirmed && !byId.retracted && !isExplicitNap(byId) && byId.payload["quality"] != null) {
+                return true
+            }
+        }
+        val dayMatches = entries.filter { isMorningRatingForDay(it, draftDay, tz, rollover) }
+        if (dayMatches.isEmpty()) return false
+        val matchingQuality = dayMatches.filter {
+            (it.payload["quality"] as? JsonPrimitive)?.intOrNull == draftQuality
+        }
+        if (matchingQuality.any { it.source == "manual" && it.occurred.precision == "part_of_day" }) {
+            return true
+        }
+        return dayMatches.size == 1 && matchingQuality.size == 1
+    }
+
+    private fun sleepCandidatesForDay(
+        drafts: List<EntryVersion>,
+        targetDay: LocalDate,
+        tz: ZoneId,
+        rollover: Int,
+    ): List<SleepDraftPreview> = drafts
+        .filter { it.kind == "sleep" && !it.confirmed && !it.retracted }
+        .filter { logicalDate(it.occurred.end, tz, rollover) == targetDay }
+        .sortedWith(compareBy({ it.occurred.start }, { it.entryId }))
+        .map {
+            SleepDraftPreview(
+                entryId = it.entryId,
+                version = it.version,
+                summary = describeOccurred(it.occurred),
+                sourceOrigin = it.sourceOrigin,
+                nap = (it.payload["nap"] as? JsonPrimitive)?.booleanOrNull,
+                confirmed = it.confirmed,
+                payload = it.payload,
+            )
+        }
 
     private fun currentDraft(state: TodayState): TodayDraft = TodayDraft(
         logicalDay = (state.draftLogicalDay ?: state.todayLogicalDay).toString(),
@@ -381,14 +536,29 @@ class TodayViewModel(
         activeDraftId = draft.draftId
         activeDraftRevision = draft.revision
         val restoredDay = draft.logicalDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        val targetDay = restoredDay ?: current.todayLogicalDay
+        val tz = zone()
+        val rollover = current.rolloverHour
+        val targetMorningSaved = isMorningSavedForDay(
+            day = targetDay,
+            entries = lastLoadedEntries,
+            tz = tz,
+            rollover = rollover,
+            savedPiece = current.lastMorningSaved,
+            savedPieceDay = lastMorningSavedDay,
+        )
+        val targetCandidates = sleepCandidatesForDay(lastLoadedDrafts, targetDay, tz, rollover)
         val remaining = draftStore.loadTodayDrafts()
             .filter { it.draftId != activeDraftId }
             .asReversed()
         mutableState.update {
             it.copy(
                 checkInExpanded = true,
-                draftLogicalDay = restoredDay ?: it.todayLogicalDay,
+                draftLogicalDay = targetDay,
                 morningQuality = draft.morningQuality,
+                morningSaved = targetMorningSaved,
+                morningCollapsed = if (draft.morningQuality != null && !targetMorningSaved) false else it.morningCollapsed,
+                morningSleepCandidates = targetCandidates,
                 phase = draft.phase,
                 mood = draft.mood,
                 energy = draft.energy,
@@ -511,90 +681,341 @@ class TodayViewModel(
     fun toggleNote() = mutableState.update { it.copy(noteExpanded = !it.noteExpanded) }
     fun setNoteText(text: String) = updateAndPersist { it.copy(noteText = text, error = null) }
 
-    // -- morning save (merges into HC draft or writes NIGHT part_of_day sleep) -----
+    // -- quick timed sparse meal ("I ate now", ADR-014 M1/M2/M8) ---------------
+
+    private fun isStaleInstance(err: EngineResult.Err): Boolean =
+        err.code == "conflict" && err.detail?.string("reason") == "stale_instance"
+
+    /** Explicitly discards a pending `"ate_now"` retry so the next tap records a fresh meal. */
+    fun discardPendingAteNow() {
+        val existing = pendingDiaryActions.load(PENDING_ATE_NOW_KEY)
+        if (existing != null) {
+            pendingDiaryActions.clear(PENDING_ATE_NOW_KEY, existing.actionId)
+        }
+        mutableState.update {
+            it.copy(
+                hasPendingAteNow = false,
+                pendingAteNowAt = null,
+                message = if (existing != null) {
+                    "Pending meal retry discarded. Tap I ate now to log a new meal."
+                } else {
+                    it.message
+                },
+                error = null,
+            )
+        }
+    }
+
+    /**
+     * Logs a sparse timed meal (`payload: {}`) via `diary.save_meal`.
+     * Persists the pending action before dispatch so retries after failure reuse the exact same
+     * `action_id` and timestamp. Never retags a pending command after a database restore, and
+     * never touches [TodayDraft] scratch state.
+     */
+    fun ateNow() {
+        if (mutableState.value.savingMeal) return
+        mutableState.update { it.copy(savingMeal = true, error = null, message = null) }
+        viewModelScope.launch {
+            val dbId = when (val info = engine.call("engine.info")) {
+                is EngineResult.Ok -> (info.result as? JsonObject)?.string("db_id")
+                is EngineResult.Err -> {
+                    mutableState.update {
+                        it.copy(
+                            savingMeal = false,
+                            error = "Not saved: ${info.message}",
+                        )
+                    }
+                    return@launch
+                }
+            }
+            if (dbId.isNullOrBlank()) {
+                mutableState.update {
+                    it.copy(
+                        savingMeal = false,
+                        error = "Not saved: missing database instance id.",
+                    )
+                }
+                return@launch
+            }
+            val existing = pendingDiaryActions.load(PENDING_ATE_NOW_KEY)
+            if (existing != null && existing.instance != dbId) {
+                pendingDiaryActions.clear(PENDING_ATE_NOW_KEY, existing.actionId)
+                mutableState.update {
+                    it.copy(
+                        savingMeal = false,
+                        hasPendingAteNow = false,
+                        pendingAteNowAt = null,
+                        error = "Database restored since last tap; tap again to log a new meal.",
+                    )
+                }
+                return@launch
+            }
+            val action = if (
+                existing != null &&
+                existing.instance == dbId &&
+                existing.intent == "ate" &&
+                !existing.occurredStart.isNullOrBlank()
+            ) {
+                existing
+            } else {
+                val nowIso = clock().toString()
+                val candidate = PendingDiaryAction(
+                    actionKey = PENDING_ATE_NOW_KEY,
+                    instance = dbId,
+                    actionId = newDiaryActionId(),
+                    intent = "ate",
+                    occurredStart = nowIso,
+                    occurredEnd = nowIso,
+                    precision = "exact",
+                    tz = zone().id,
+                )
+                if (!pendingDiaryActions.save(candidate)) {
+                    mutableState.update {
+                        it.copy(
+                            savingMeal = false,
+                            error = "Could not save pending action safely. Nothing was sent.",
+                        )
+                    }
+                    return@launch
+                }
+                candidate
+            }
+            val start = action.occurredStart ?: clock().toString()
+            val end = action.occurredEnd ?: start
+            mutableState.update {
+                it.copy(hasPendingAteNow = true, pendingAteNowAt = start)
+            }
+            val args = buildJsonObject {
+                put("instance", action.instance)
+                put("action_id", action.actionId)
+                put("intent", "ate")
+                put(
+                    "occurred",
+                    buildJsonObject {
+                        put("start", start)
+                        put("end", end)
+                        put("precision", action.precision ?: "exact")
+                        put("tz", action.tz ?: zone().id)
+                    },
+                )
+                put("payload", JsonObject(emptyMap()))
+            }
+            when (val answer = engine.call("diary.save_meal", args)) {
+                is EngineResult.Ok -> {
+                    pendingDiaryActions.clear(PENDING_ATE_NOW_KEY, action.actionId)
+                    val obj = answer.result as? JsonObject
+                    val entryId = obj?.string("entry_id")
+                    val originalVersion = (obj?.get("version") as? JsonPrimitive)?.intOrNull ?: 1
+                    val currentVersion = (obj?.get("current_version") as? JsonPrimitive)?.intOrNull
+                        ?: originalVersion
+                    val retracted = (obj?.get("retracted") as? JsonPrimitive)?.booleanOrNull ?: false
+                    @Suppress("UNUSED_VARIABLE")
+                    val replayed = (obj?.get("replayed") as? JsonPrimitive)?.booleanOrNull ?: false
+                    when {
+                        retracted -> {
+                            mutableState.update {
+                                it.copy(
+                                    savingMeal = false,
+                                    lastSavedMeal = null,
+                                    hasPendingAteNow = false,
+                                    pendingAteNowAt = null,
+                                    message = "That earlier meal was already removed.",
+                                    error = null,
+                                )
+                            }
+                        }
+                        currentVersion != originalVersion -> {
+                            val saved = entryId?.let {
+                                SavedMeal(
+                                    entryId = it,
+                                    version = originalVersion,
+                                    instance = action.instance,
+                                    currentVersion = currentVersion,
+                                    canUndo = false,
+                                )
+                            }
+                            mutableState.update {
+                                it.copy(
+                                    savingMeal = false,
+                                    lastSavedMeal = saved,
+                                    hasPendingAteNow = false,
+                                    pendingAteNowAt = null,
+                                    message = "Earlier meal was already updated (v$currentVersion). Open it to review changes.",
+                                    error = null,
+                                )
+                            }
+                            onSavedCallback()
+                        }
+                        else -> {
+                            val saved = entryId?.let {
+                                SavedMeal(
+                                    entryId = it,
+                                    version = originalVersion,
+                                    instance = action.instance,
+                                    currentVersion = currentVersion,
+                                    canUndo = true,
+                                )
+                            }
+                            mutableState.update {
+                                it.copy(
+                                    savingMeal = false,
+                                    lastSavedMeal = saved,
+                                    hasPendingAteNow = false,
+                                    pendingAteNowAt = null,
+                                    message = "Meal saved",
+                                    error = null,
+                                )
+                            }
+                            onSavedCallback()
+                        }
+                    }
+                }
+                is EngineResult.Err -> {
+                    if (isStaleInstance(answer)) {
+                        pendingDiaryActions.clear(PENDING_ATE_NOW_KEY, action.actionId)
+                        mutableState.update {
+                            it.copy(
+                                savingMeal = false,
+                                hasPendingAteNow = false,
+                                pendingAteNowAt = null,
+                                error = "Database restored since last tap; tap again to log a new meal.",
+                            )
+                        }
+                    } else {
+                        // Keep pending action on non-conflict errors so retry reuses action_id + timestamp.
+                        mutableState.update {
+                            it.copy(
+                                savingMeal = false,
+                                hasPendingAteNow = true,
+                                pendingAteNowAt = start,
+                                error = "Not saved: ${answer.message}",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Retracts the most recent meal saved via [ateNow] using `diary.retract_meal`. */
+    fun undoSavedMeal() {
+        val current = mutableState.value
+        val saved = current.lastSavedMeal ?: return
+        if (!saved.canUndo || current.undoingMeal) return
+        mutableState.update { it.copy(undoingMeal = true, error = null, message = null) }
+        viewModelScope.launch {
+            val existing = pendingDiaryActions.load(PENDING_UNDO_MEAL_KEY)
+            val action = if (
+                existing != null &&
+                existing.intent == "retract_meal" &&
+                existing.instance == saved.instance &&
+                existing.entryId == saved.entryId &&
+                existing.expectedVersion == saved.version
+            ) {
+                existing
+            } else {
+                val candidate = PendingDiaryAction(
+                    actionKey = PENDING_UNDO_MEAL_KEY,
+                    instance = saved.instance,
+                    actionId = newDiaryActionId(),
+                    intent = "retract_meal",
+                    entryId = saved.entryId,
+                    expectedVersion = saved.version,
+                )
+                if (!pendingDiaryActions.save(candidate)) {
+                    mutableState.update {
+                        it.copy(
+                            undoingMeal = false,
+                            error = "Could not save pending action safely. Nothing was sent.",
+                        )
+                    }
+                    return@launch
+                }
+                candidate
+            }
+            val args = buildJsonObject {
+                put("instance", action.instance)
+                put("action_id", action.actionId)
+                put("entry_id", saved.entryId)
+                put("expected_version", saved.version)
+            }
+            when (val answer = engine.call("diary.retract_meal", args)) {
+                is EngineResult.Ok -> {
+                    pendingDiaryActions.clear(PENDING_UNDO_MEAL_KEY, action.actionId)
+                    mutableState.update {
+                        it.copy(
+                            undoingMeal = false,
+                            lastSavedMeal = null,
+                            message = "Meal undone",
+                            error = null,
+                        )
+                    }
+                    onSavedCallback()
+                }
+                is EngineResult.Err -> {
+                    if (isStaleInstance(answer)) {
+                        pendingDiaryActions.clear(PENDING_UNDO_MEAL_KEY, action.actionId)
+                        mutableState.update {
+                            it.copy(
+                                undoingMeal = false,
+                                error = "Cannot undo: database changed since this meal was saved.",
+                            )
+                        }
+                    } else if (answer.code == "conflict") {
+                        pendingDiaryActions.clear(PENDING_UNDO_MEAL_KEY, action.actionId)
+                        mutableState.update {
+                            it.copy(
+                                undoingMeal = false,
+                                error = "Cannot undo: this meal changed since it was saved.",
+                            )
+                        }
+                    } else {
+                        mutableState.update {
+                            it.copy(
+                                undoingMeal = false,
+                                error = "Could not undo meal: ${answer.message}",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -- morning save (standalone manual NIGHT part_of_day sleep; never confirms drafts) -----
 
     fun saveMorning() {
         val current = mutableState.value
         val quality = current.morningQuality ?: return
         if (current.savingMorning || current.morningSaved) return
-        val draft = current.morningSleepDraft
-        val manualTime = if (draft == null) {
-            occurred(
-                WhenChoice.Part(current.todayLogicalDay.minusDays(1), DayPart.NIGHT),
-                zone(),
-                clock(),
-            ) ?: run {
-                mutableState.update { it.copy(error = "Could not determine last night's time.") }
-                return
-            }
-        } else {
-            null
+        val targetDay = current.draftLogicalDay ?: current.todayLogicalDay
+        val manualTime = occurred(
+            WhenChoice.Part(targetDay.minusDays(1), DayPart.NIGHT),
+            zone(),
+            clock(),
+        ) ?: run {
+            mutableState.update { it.copy(error = "Could not determine last night's time.") }
+            return
         }
+        val backfilled = targetDay.isBefore(current.todayLogicalDay)
+        val timeLabel = describeOccurred(manualTime)
         mutableState.update { it.copy(savingMorning = true, error = null, message = null) }
         viewModelScope.launch {
-            val timeLabel: String
-            val actionKind: SavedActionKind
-            val priorVersion: Int?
-            val answer = if (draft != null) {
-                timeLabel = draft.summary
-                // Re-read the latest draft version and confirm/edit atomically with expected_version
-                // so a concurrent change between read and write is refused (B1-1, de06204 #2).
-                val latest = (
-                    engine.call(
-                        "store.history",
-                        buildJsonObject { put("entry_id", draft.entryId) },
-                    ) as? EngineResult.Ok
-                    )?.let { parseEntries(it.result, "versions") }?.lastOrNull()
-                if (latest == null || latest.retracted) {
-                    actionKind = SavedActionKind.CREATED
-                    priorVersion = null
-                    EngineResult.Err("conflict", "That sleep draft is no longer available.")
-                } else {
-                    val merged = JsonObject(latest.payload + ("quality" to JsonPrimitive(quality)))
-                    priorVersion = latest.version
-                    if (latest.confirmed) {
-                        actionKind = SavedActionKind.EDITED
-                        engine.call(
-                            "store.edit",
-                            buildJsonObject {
-                                put("entry_id", draft.entryId)
-                                put("expected_version", latest.version)
-                                put("changes", buildJsonObject { put("payload", merged) })
-                            },
-                        )
-                    } else {
-                        actionKind = SavedActionKind.CONFIRMED_DRAFT
-                        engine.call(
-                            "store.confirm_draft",
-                            buildJsonObject {
-                                put("entry_id", draft.entryId)
-                                put("expected_version", latest.version)
-                                put("payload", merged)
-                            },
-                        )
-                    }
-                }
-            } else {
-                // Save subjective rested rating for last night without fabricating bed/wake times.
-                val time = manualTime!!
-                timeLabel = describeOccurred(time)
-                actionKind = SavedActionKind.CREATED
-                priorVersion = null
-                engine.call(
-                    "store.record",
-                    buildJsonObject {
-                        put("kind", "sleep")
-                        put("payload", buildJsonObject { put("quality", quality) })
-                        put("occurred", time.toJson())
-                        put("source", "manual")
-                        put("backfilled", false)
-                    },
-                )
-            }
+            // Save standalone subjective rested rating without confirming or editing any watch draft.
+            val answer = engine.call(
+                "store.record",
+                buildJsonObject {
+                    put("kind", "sleep")
+                    put("payload", buildJsonObject { put("quality", quality) })
+                    put("occurred", manualTime.toJson())
+                    put("source", "manual")
+                    put("backfilled", backfilled)
+                },
+            )
             when (answer) {
                 is EngineResult.Ok -> {
                     val obj = answer.result as? JsonObject
-                    val savedId = obj?.string("entry_id") ?: draft?.entryId
+                    val savedId = obj?.string("entry_id")
                     val savedVer = (obj?.get("version") as? JsonPrimitive)?.content?.toIntOrNull() ?: 1
                     val saved = savedId?.let {
                         SavedPiece(
@@ -603,19 +1024,20 @@ class TodayViewModel(
                             kind = "sleep",
                             summary = "Sleep restedness $quality/5",
                             timeText = timeLabel,
-                            actionKind = actionKind,
-                            priorVersion = priorVersion,
+                            actionKind = SavedActionKind.CREATED,
+                            priorVersion = null,
                         )
                     }
+                    lastMorningSavedDay = targetDay
                     mutableState.update {
                         val next = it.copy(
                             savingMorning = false,
                             morningSaved = true,
                             morningQuality = null,
-                            morningSleepDraft = null,
+                            draftLogicalDay = if (it.hasAnyCheckInInput) it.draftLogicalDay else null,
                             watchSleepRevealed = true,
                             lastMorningSaved = saved,
-                            message = "Morning restedness saved ($quality/5).",
+                            message = "Morning restedness saved ($quality/5). Separate from watch sleep records.",
                         )
                         persistActiveDraft(next)
                         next
@@ -623,12 +1045,10 @@ class TodayViewModel(
                     onSavedCallback()
                 }
                 is EngineResult.Err -> mutableState.update {
-                    val msg = if (answer.code == "conflict") {
-                        "Could not save morning check: that sleep entry changed. Refresh and try again."
-                    } else {
-                        "Could not save morning check: ${answer.message}"
-                    }
-                    it.copy(savingMorning = false, error = msg)
+                    it.copy(
+                        savingMorning = false,
+                        error = "Could not save morning check: ${answer.message}",
+                    )
                 }
             }
         }
@@ -819,6 +1239,9 @@ class TodayViewModel(
             when (res) {
                 is EngineResult.Ok -> {
                     val isMorning = mutableState.value.lastMorningSaved?.entryId == piece.entryId
+                    if (isMorning) {
+                        lastMorningSavedDay = null
+                    }
                     val feedback = when (piece.actionKind) {
                         SavedActionKind.CONFIRMED_DRAFT -> "Undid morning rating. Watch sleep draft restored."
                         SavedActionKind.EDITED -> "Undid morning rating. Previous sleep entry restored."

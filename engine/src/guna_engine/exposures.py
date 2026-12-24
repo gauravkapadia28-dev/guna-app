@@ -18,7 +18,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, UsedInput
 from .habituation import counts_as_done, current_step, habit
-from .quality_ledger import _eaten, _portion_weight
+from .kinds import PayloadError, validate_sparse_food
+from .quality_ledger import (
+    FOOD_PORTIONS,
+    _eaten,
+    _is_exact_food,
+    _is_valid_food_payload,
+    _portion_weight,
+)
 from .spans import SPAN_WEIGHT, span_days
 from .store import Entry, OfferedSet, StoreView
 
@@ -57,14 +64,74 @@ def alcohol_grams(payload: Mapping[str, Any]) -> float | None:
     return volume * abv / 100 * ETHANOL_DENSITY
 
 
+def _is_valid_stomach_payload(payload: Any) -> bool:
+    """Whether a food payload is usable for stomach inference (items and/or valid portion)."""
+    if not isinstance(payload, Mapping):
+        return False
+    has_items = "items" in payload
+    has_portion = "portion" in payload
+    if not has_items and not has_portion:
+        return False
+    if has_items:
+        items = payload["items"]
+        if not isinstance(items, list) or not items:
+            return False
+        if not all(isinstance(item, str) and item.strip() for item in items):
+            return False
+    if has_portion:
+        portion = payload["portion"]
+        if not isinstance(portion, str) or portion not in FOOD_PORTIONS:
+            return False
+    return True
+
+
+def _is_eligible_for_stomach(entry: Any) -> bool:
+    """Check Decision 1 eligibility for inferring eating from a food entry (ADR-014).
+
+    Real ``Entry`` objects must be confirmed, non-retracted, ``time_shape='instant'``,
+    ``precision='exact'``, and non-``passive``. Manual sparse meals (``{}`` or valid
+    items without portion) qualify as eating evidence without supplying a dose.
+    Legacy direct ``SimpleNamespace`` callers only carry ``occurred_start`` and
+    ``payload`` and remain validated with ``_is_valid_stomach_payload``.
+    """
+    if not isinstance(entry, Entry):
+        return _is_valid_stomach_payload(entry.payload)
+    if (
+        entry.kind != "food"
+        or not entry.confirmed
+        or entry.retracted
+        or entry.time_shape != "instant"
+        or entry.precision != "exact"
+        or entry.source == "passive"
+    ):
+        return False
+    if _is_valid_food_payload(entry.payload):
+        return True
+    if entry.source == "manual":
+        if not isinstance(entry.payload, Mapping):
+            return False
+        try:
+            validate_sparse_food(dict(entry.payload))
+        except PayloadError:
+            return False
+        return True
+    return False
+
+
 def stomach_reading(occurred_at: datetime, food: Sequence[Entry]) -> tuple[str | None, bool]:
     """The stomach state read from food in the 3 hours before ``occurred_at``.
 
     Returns ``(value, inferred)``. ``value`` is ``"light"`` or ``"full"`` when the
-    nearest food entry has a portion, ``"fed"`` when it has none (he ate, the degree is
-    unknown), and None when no food is found: unknown, never empty (ADR-003).
+    nearest eligible food entry has a portion, ``"fed"`` when it has none (he ate, the
+    degree is unknown — "Eating recorded · amount unknown"), and None when no eligible
+    food is found: unknown, never empty (ADR-003, ADR-014 Decision 1).
     """
-    window = [e for e in food if occurred_at - STOMACH_WINDOW <= e.occurred_start <= occurred_at]
+    window = [
+        e
+        for e in food
+        if _is_eligible_for_stomach(e)
+        and occurred_at - STOMACH_WINDOW <= e.occurred_start <= occurred_at
+    ]
     if not window:
         return None, False
     nearest = max(window, key=lambda e: e.occurred_start)
@@ -185,9 +252,11 @@ def _food_rows(view: StoreView, meals: Sequence[Entry], zone: ZoneInfo) -> list[
     dishes = view.profile_items("dishes")
     doses: dict[tuple[date, str | None, str | None], float] = {}
     for meal in meals:
+        if not _is_valid_food_payload(meal.payload):
+            continue
         day = _local_day(meal.occurred_start, zone)
         weight = _portion_weight(meal.payload)
-        for name in meal.payload.get("items", ()):
+        for name in meal.payload["items"]:
             eaten = _eaten(name, dishes)
             if not eaten:
                 key: tuple[date, str | None, str | None] = (day, None, name.strip())
@@ -277,7 +346,9 @@ def _span_rows(
                 )
             )
         elif kind == "food":
-            for text in fields.get("items", ()):
+            if not _is_valid_food_payload(fields):
+                continue
+            for text in fields["items"]:
                 eaten = _eaten(text, dishes)
                 if not eaten:
                     rows.append(
@@ -321,11 +392,13 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
     lo, hi = _day_start(first, zone), _day_start(last + timedelta(days=1), zone)
     logs = [e for e in view.current("measure_log", lo, hi) if lo <= e.occurred_start < hi]
     # Food from a little before the range, so a substance at its start can still be read.
-    food = [
+    food_window = [
         e
         for e in view.current("food", lo - STOMACH_WINDOW, hi)
         if lo - STOMACH_WINDOW <= e.occurred_start < hi
     ]
+    food = [e for e in food_window if _is_exact_food(e) and _is_valid_food_payload(e.payload)]
+    stomach_food = [e for e in food_window if _is_eligible_for_stomach(e)]
     meals = [e for e in food if lo <= e.occurred_start < hi]
     substances = [e for e in view.current("substance", lo, hi) if lo <= e.occurred_start < hi]
     sets = [s for s in view.offered_sets() if s.offered_at < hi]
@@ -334,7 +407,7 @@ def exposures(view: StoreView, start: datetime, end: datetime, tz: str = "UTC") 
     rows = (
         _measure_rows(view, logs, sets, zone, tz)
         + _food_rows(view, meals, zone)
-        + _substance_rows(substances, food, zone)
+        + _substance_rows(substances, stomach_food, zone)
         + span_measure_rows
         + span_food_rows
     )

@@ -1,7 +1,10 @@
 package app.guna.tracker.calendar
 
 import app.guna.tracker.engine.string
+import app.guna.tracker.entry.Occurred
+import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
+import java.time.Instant
 import java.time.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -32,6 +35,22 @@ data class CalendarStay(
 )
 
 /**
+ * An entry that started on an earlier logical day and has positive elapsed overlap into this day.
+ * Kept separate from [CalendarDay.entries] so overnight entries are never double-counted.
+ */
+data class DayContinuation(
+    val entryId: String,
+    val kind: String,
+    val source: String,
+    /** Null when the engine didn't say or value was not a JSON boolean; never assumed confirmed. */
+    val confirmed: Boolean?,
+    /** Logical start date in ISO-8601 (`YYYY-MM-DD`), or null when absent or invalid. */
+    val continuedFrom: String?,
+    val occurred: Occurred? = null,
+    val precision: String? = null,
+)
+
+/**
  * One day of `calendar.month`. [entries] counts single entries by kind and provenance;
  * [logged] is false when nothing is known for the day, which is never shown as "none" or 0.
  */
@@ -45,6 +64,7 @@ data class CalendarDay(
     val spans: List<CalendarSpan>,
     val stays: List<CalendarStay>,
     val logged: Boolean,
+    val continuations: List<DayContinuation> = emptyList(),
 )
 
 /** One entry in the day sheet. */
@@ -55,6 +75,7 @@ data class DayEntry(
     /** Null when the engine didn't say; never assumed confirmed. */
     val confirmed: Boolean?,
     val precision: String?,
+    val occurred: Occurred? = null,
 )
 
 /** What `calendar.day` says about one day. */
@@ -64,14 +85,19 @@ data class DaySheet(
     val drafts: Int?,
     val spans: List<CalendarSpan>,
     val stays: List<CalendarStay>,
+    val continuations: List<DayContinuation> = emptyList(),
 )
 
-private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
+private fun JsonObject.int(key: String): Int? =
+    (this[key] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+
+private fun JsonObject.bool(key: String): Boolean? =
+    (this[key] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
 
 private fun JsonObject.date(key: String): LocalDate? =
     string(key)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
-private fun JsonObject.flag(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull ?: false
+private fun JsonObject.flag(key: String): Boolean = bool(key) ?: false
 
 private fun JsonObject.objects(key: String): List<JsonObject> =
     (this[key] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
@@ -79,8 +105,35 @@ private fun JsonObject.objects(key: String): List<JsonObject> =
 /** A count, or the length of a list, under [key]; null when absent (unknown, never 0). */
 private fun JsonObject.count(key: String): Int? = when (val value = this[key]) {
     is JsonArray -> value.size
-    is JsonPrimitive -> value.intOrNull
+    is JsonPrimitive -> value.takeUnless { it.isString }?.intOrNull
     else -> null
+}
+
+private fun parseOccurred(obj: JsonObject, fallbackPrecision: String?): Occurred? {
+    val start = obj.string("start")?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
+    val end = obj.string("end")?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return null
+    val precision = obj.string("precision") ?: fallbackPrecision ?: return null
+    val tz = obj.string("tz") ?: return null
+    return Occurred(start = start, end = end, precision = precision, tz = tz)
+}
+
+private fun parseContinuation(item: JsonObject): DayContinuation? {
+    val entryId = item.string("entry_id")?.takeIf { it.isNotBlank() } ?: return null
+    val kind = item.string("kind")?.takeIf { it.isNotBlank() } ?: return null
+    val precision = item.string("precision")?.takeIf { it.isNotBlank() }
+    val continuedFrom = item.string("continued_from")
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() && runCatching { LocalDate.parse(it) }.isSuccess }
+    val occurred = (item["occurred"] as? JsonObject)?.let { parseOccurred(it, precision) }
+    return DayContinuation(
+        entryId = entryId,
+        kind = kind,
+        source = item.string("source")?.takeIf { it.isNotBlank() } ?: "manual",
+        confirmed = item.bool("confirmed"),
+        continuedFrom = continuedFrom,
+        occurred = occurred,
+        precision = precision,
+    )
 }
 
 private fun parseSpan(span: JsonObject): CalendarSpan? {
@@ -116,7 +169,9 @@ private fun parseStay(stay: JsonObject): CalendarStay? {
 private fun parseDay(day: JsonObject): CalendarDay? {
     val entries = (day["entries"] as? JsonObject).orEmpty().mapNotNull { (kind, counts) ->
         val byProvenance = (counts as? JsonObject).orEmpty()
-            .mapNotNull { (provenance, n) -> (n as? JsonPrimitive)?.intOrNull?.let { provenance to it } }
+            .mapNotNull { (provenance, n) ->
+                (n as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull?.let { provenance to it }
+            }
             .filter { it.second > 0 }
             .toMap()
         if (byProvenance.isEmpty()) null else kind to byProvenance
@@ -129,6 +184,7 @@ private fun parseDay(day: JsonObject): CalendarDay? {
         spans = day.objects("spans").mapNotNull { parseSpan(it) },
         stays = day.objects("stays").mapNotNull { parseStay(it) },
         logged = day.string("state") == "logged",
+        continuations = day.objects("continuations").mapNotNull { parseContinuation(it) },
     )
 }
 
@@ -146,29 +202,54 @@ fun parseDaySheet(result: JsonElement, date: LocalDate): DaySheet? {
         date = date,
         entries = entries.mapNotNull { element ->
             val entry = element as? JsonObject ?: return@mapNotNull null
+            val precision = entry.string("precision")
             DayEntry(
                 entryId = entry.string("entry_id") ?: return@mapNotNull null,
                 kind = entry.string("kind") ?: return@mapNotNull null,
                 source = entry.string("source") ?: "manual",
-                confirmed = (entry["confirmed"] as? JsonPrimitive)?.booleanOrNull,
-                precision = entry.string("precision"),
+                confirmed = entry.bool("confirmed"),
+                precision = precision,
+                occurred = (entry["occurred"] as? JsonObject)?.let { parseOccurred(it, precision) },
             )
         },
         drafts = day.count("drafts"),
         spans = day.objects("spans").mapNotNull { parseSpan(it) },
         stays = day.objects("stays").mapNotNull { parseStay(it) },
+        continuations = day.objects("continuations").mapNotNull { parseContinuation(it) },
     )
 }
 
+private fun provenanceLabel(source: String, confirmed: Boolean?): String = when {
+    confirmed == null -> "$source, confirmation unknown"
+    confirmed == false -> "draft, not confirmed"
+    source == "manual" -> "you"
+    source == "draft" -> "confirmed from Health Connect"
+    source == "import" -> "imported"
+    source == "passive" -> "phone"
+    else -> source
+}
+
 /** Where an entry came from, in his words. */
-fun provenance(entry: DayEntry): String = when {
-    entry.confirmed == null -> "${entry.source}, confirmation unknown"
-    entry.confirmed == false -> "draft, not confirmed"
-    entry.source == "manual" -> "you"
-    entry.source == "draft" -> "confirmed from Health Connect"
-    entry.source == "import" -> "imported"
-    entry.source == "passive" -> "phone"
-    else -> entry.source
+fun provenance(entry: DayEntry): String = provenanceLabel(entry.source, entry.confirmed)
+
+/** Where a continued entry came from, in his words. */
+fun provenance(continuation: DayContinuation): String =
+    provenanceLabel(continuation.source, continuation.confirmed)
+
+/** Accessible description for a continued entry. */
+fun continuationDescription(continuation: DayContinuation): String = buildString {
+    append(humanise(continuation.kind))
+    append(" continued")
+    continuation.continuedFrom?.let { append(" from $it") }
+}
+
+/** Day-sheet title line for a continued entry. */
+fun continuationLabel(continuation: DayContinuation): String = buildString {
+    append(humanise(continuation.kind))
+    append(" · ")
+    append(provenance(continuation))
+    append(" · ")
+    append(continuation.continuedFrom?.let { "Continued from $it" } ?: "Continued from earlier day")
 }
 
 /** The most marks a day cell shows before "+n". */
@@ -182,6 +263,13 @@ fun cellMarks(day: CalendarDay): List<String> {
     val kinds = day.entries.keys.sorted().map { humanise(it) }
     return if (kinds.size <= MAX_MARKS) kinds else kinds.take(MAX_MARKS) + "+${kinds.size - MAX_MARKS}"
 }
+
+/**
+ * Subtle continuation markers for a day cell, kept separate from [cellMarks] so overnight
+ * entries are never counted as new occurrences on the continued day.
+ */
+fun continuationMarks(day: CalendarDay): List<String> =
+    day.continuations.map { humanise(it.kind) }.distinct().map { "↳ $it" }
 
 /** The label of a bar on [day]: the kind on its first day (or the first of the month), else null. */
 fun barLabel(first: LocalDate, label: String, day: LocalDate): String? =
@@ -197,6 +285,10 @@ fun cellBars(day: CalendarDay): List<Bar> =
 /** Every line of text a day's sheet shows. Nothing counts missing days (hard rule 3). */
 fun sheetLines(sheet: DaySheet): List<String> = buildList {
     sheet.entries.forEach { add("${humanise(it.kind)} · ${provenance(it)}") }
+    sheet.continuations.forEach { cont ->
+        val range = cont.occurred?.let { " (${describeOccurred(it, cont.kind)})" }.orEmpty()
+        add("${continuationLabel(cont)}$range")
+    }
     sheet.drafts?.takeIf { it > 0 }?.let { add("Drafts to confirm: $it") }
     sheet.spans.forEach { span ->
         val note = if (span.excepted) " (not this day)" else ""

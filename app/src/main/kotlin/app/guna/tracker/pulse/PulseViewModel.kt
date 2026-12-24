@@ -40,12 +40,25 @@ data class BaselinePoint(
     val baselineN: Int,
 )
 
+data class OtherSleepReport(
+    val entryId: String,
+    val start: String,
+    val end: String,
+    val precision: String,
+    val tz: String,
+    val quality: Double?,
+    val awakenings: Int?,
+    val nap: Boolean?,
+)
+
 data class FeltDayPoint(
     val date: String,
     val sleepQuality: Double?,
     val awakenings: Double?,
     val mood: Double?,
     val energy: Double?,
+    val sleepEntryId: String? = null,
+    val otherSleepReports: List<OtherSleepReport> = emptyList(),
 )
 
 data class PulseData(
@@ -88,6 +101,22 @@ private fun parsePoints(element: JsonElement?): List<BaselinePoint> =
         )
     }.orEmpty()
 
+private fun parseOtherSleepReports(element: JsonElement?): List<OtherSleepReport> =
+    (element as? JsonArray)?.mapNotNull { el ->
+        val obj = el as? JsonObject ?: return@mapNotNull null
+        val entryId = obj.string("entry_id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        OtherSleepReport(
+            entryId = entryId,
+            start = obj.string("start").orEmpty(),
+            end = obj.string("end").orEmpty(),
+            precision = obj.string("precision").orEmpty(),
+            tz = obj.string("tz").orEmpty(),
+            quality = (obj["quality"] as? JsonPrimitive)?.takeUnless { it.isString }?.doubleOrNull,
+            awakenings = (obj["awakenings"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull,
+            nap = (obj["nap"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull,
+        )
+    }.orEmpty()
+
 fun parsePulseData(result: JsonElement): PulseData? {
     val obj = result as? JsonObject ?: return null
     val series = obj["series"] as? JsonObject ?: return null
@@ -104,6 +133,8 @@ fun parsePulseData(result: JsonElement): PulseData? {
             awakenings = (f["awakenings"] as? JsonPrimitive)?.doubleOrNull,
             mood = (f["mood"] as? JsonPrimitive)?.doubleOrNull,
             energy = (f["energy"] as? JsonPrimitive)?.doubleOrNull,
+            sleepEntryId = f.string("sleep_entry_id")?.takeIf { it.isNotBlank() },
+            otherSleepReports = parseOtherSleepReports(f["other_sleep_reports"]),
         )
     }.orEmpty()
     return PulseData(

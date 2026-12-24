@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from .quality_ledger import _is_valid_food_payload
 from .store import Entry
 
 RECENT_ITEMS_LIMIT = 50
@@ -45,15 +46,18 @@ def recent_meals(
     last: dict[tuple[tuple[str, ...], str], float] = {}
     display: dict[tuple[tuple[str, ...], str], tuple[list[str], str]] = {}
     for entry in entries:
-        if entry.kind != "food" or not entry.confirmed or entry.retracted:
+        if (
+            entry.kind != "food"
+            or not entry.confirmed
+            or entry.retracted
+            or entry.source == "passive"
+            or entry.time_shape != "instant"
+            or entry.precision == "day_span"
+            or not _is_valid_food_payload(entry.payload)
+        ):
             continue
-        raw_items = entry.payload.get("items")
-        portion = entry.payload.get("portion")
-        if not isinstance(raw_items, list) or not isinstance(portion, str) or not portion:
-            continue
-        cleaned = [i.strip() for i in raw_items if isinstance(i, str) and i.strip()]
-        if not cleaned:
-            continue
+        cleaned = [i.strip() for i in entry.payload["items"]]
+        portion = entry.payload["portion"]
         key = (tuple(i.casefold() for i in cleaned), portion)
         counts[key] = counts.get(key, 0) + 1
         moment = entry.occurred_start.timestamp()

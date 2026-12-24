@@ -4,6 +4,7 @@ import app.guna.tracker.engine.string
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -64,11 +65,16 @@ private val dateTime: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-d
 private val dateOnly: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 private val time: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-/** When it happened, in local time of the entry's own zone, showing the precision. */
-fun describeOccurred(occurred: Occurred): String {
+/**
+ * When it happened, in local time of the entry's own zone, showing the precision.
+ * For [SLEEP_KIND], approximate times stay qualified so bounds are never read as continuous
+ * or exact sleep (revised A2).
+ */
+fun describeOccurred(occurred: Occurred, kind: String? = null): String {
     val zone = runCatching { ZoneId.of(occurred.tz) }.getOrDefault(ZoneId.of("UTC"))
     val start = occurred.start.atZone(zone)
     val end = occurred.end.atZone(zone)
+    if (kind == SLEEP_KIND) return describeSleepOccurred(occurred, zone, start, end)
     return when (occurred.precision) {
         // Longer than the window of a single time: a from–to with approximate ends.
         "within_30min" -> if (Duration.between(occurred.start, occurred.end) > Duration.ofMinutes(30)) {
@@ -87,6 +93,48 @@ fun describeOccurred(occurred: Occurred): String {
         } else {
             val until = if (end.toLocalDate() == start.toLocalDate()) time else dateTime
             "${dateTime.format(start)} to ${until.format(end)}"
+        }
+    }
+}
+
+private fun describeSleepOccurred(
+    occurred: Occurred,
+    zone: ZoneId,
+    start: ZonedDateTime,
+    end: ZonedDateTime,
+): String {
+    val until = if (end.toLocalDate() == start.toLocalDate()) time else dateTime
+    return when (occurred.precision) {
+        "exact" -> if (occurred.end == occurred.start) {
+            dateTime.format(start)
+        } else {
+            "${dateTime.format(start)} to ${until.format(end)}"
+        }
+        "within_30min" -> if (Duration.between(occurred.start, occurred.end) > Duration.ofMinutes(30)) {
+            // Revised A2: v13 carries no writer-intent flag, so never add an elapsed estimate.
+            "around ${dateTime.format(start)} to ${until.format(end)} (approximate)"
+        } else {
+            val middle = occurred.start.plusMillis(Duration.between(occurred.start, occurred.end).toMillis() / 2)
+            "around ${dateTime.format(middle.atZone(zone))}"
+        }
+        "part_of_day" -> {
+            val part = partOfDayFor(occurred, zone)
+            if (part != null) {
+                "${dateOnly.format(start)} · ${humanise(part.name.lowercase())} (approximate time)"
+            } else {
+                val dates = if (end.toLocalDate() == start.toLocalDate()) {
+                    dateOnly.format(start)
+                } else {
+                    "${dateOnly.format(start)} to ${dateOnly.format(end)}"
+                }
+                "$dates · approximate window"
+            }
+        }
+        DAY_SPAN -> "${dateOnly.format(start)} to ${dateOnly.format(occurred.end.minusSeconds(1).atZone(zone))}"
+        else -> if (occurred.end == occurred.start) {
+            "${dateTime.format(start)} (${occurred.precision})"
+        } else {
+            "${dateTime.format(start)} to ${until.format(end)} (${occurred.precision})"
         }
     }
 }

@@ -10,6 +10,8 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import secrets
 import sqlite3
@@ -37,12 +39,13 @@ from ..kinds import (
     validate,
     validate_incomplete,
     validate_span,
+    validate_sparse_food,
 )
 from .analysis import TIMESTAMP_COLUMNS, AnalysisReads, AnalysisWrites
-from .common import ConflictError, NotFoundError
+from .common import ConflictError, DiaryConflictError, NotFoundError
 from .common import fmt as _fmt
 from .common import parse as _parse
-from .schema import migrate
+from .schema import DIARY_ACTION_PREFIX, DIARY_ACTION_SECRET_KEY, migrate
 
 PRECISIONS = ("exact", "within_30min", "part_of_day", "day_span")
 #: The longest day span, in local days (ADR-008 §1).
@@ -88,6 +91,10 @@ class Entry:
     draft_incomplete: bool = False
     #: Why a retracted version was retracted ('user' or 'external'); None on legacy/live rows.
     retract_reason: str | None = None
+    #: Time shape tag ('instant', 'date_only', 'unknown_time'); v14 uses 'instant' only.
+    time_shape: str = "instant"
+    #: Optional JSON metadata for non-instant shapes (NULL in v14).
+    time_meta: str | None = None
 
 
 def _range(
@@ -158,10 +165,14 @@ def check_intervals(kind: str, payload: dict[str, Any], start: datetime, end: da
     own range, so it runs on record and on every edit, including one that only moves the time.
     """
     for name in interval_fields(kind):
-        for item in payload.get(name) or []:
+        for idx, item in enumerate(payload.get(name) or []):
             bout_start, bout_end = parse_utc(item["start"]), parse_utc(item["end"])
             if bout_start is None or bout_end is None or bout_start < start or bout_end > end:
-                raise PayloadError(name, f"every {name} item lies inside the entry's time")
+                raise PayloadError(
+                    name,
+                    f"every {name} item lies inside the entry's time"
+                    f" ({name}[{idx}] {item.get('start')}..{item.get('end')} is outside)",
+                )
 
 
 def check_dates(kind: str, payload: dict[str, Any], start: datetime, tz: str) -> None:
@@ -247,7 +258,8 @@ def _check_tz(tz: str) -> str:
 _COLUMNS = (
     "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
     "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
-    "source_modified_at, source_origin, draft_incomplete, retract_reason"
+    "source_modified_at, source_origin, draft_incomplete, retract_reason, "
+    "time_shape, time_meta"
 )
 
 
@@ -272,6 +284,8 @@ def _entry(row: sqlite3.Row | tuple[Any, ...]) -> Entry:
         source_origin=row[16],
         draft_incomplete=bool(row[17]),
         retract_reason=row[18],
+        time_shape=row[19],
+        time_meta=row[20],
     )
 
 
@@ -318,6 +332,7 @@ class StoreView(AnalysisReads):
         cut = "" if self._cutoff is None else " AND logged_at <= :cut"
         sql = (
             f"SELECT {_COLUMNS} FROM entry_versions v WHERE retracted = 0 AND confirmed = 1"
+            " AND time_shape = 'instant'"
             " AND version = (SELECT MAX(version) FROM entry_versions"
             f" WHERE entry_id = v.entry_id{cut})"
         )
@@ -343,6 +358,7 @@ class StoreView(AnalysisReads):
         cut = "" if self._cutoff is None else " AND logged_at <= :cut"
         sql = (
             f"SELECT {_COLUMNS} FROM entry_versions v WHERE retracted = 0 AND confirmed = 0"
+            " AND time_shape = 'instant'"
             " AND version = (SELECT MAX(version) FROM entry_versions"
             f" WHERE entry_id = v.entry_id{cut}) ORDER BY occurred_start, entry_id"
         )
@@ -358,6 +374,7 @@ class StoreView(AnalysisReads):
         cut = "" if self._cutoff is None else " AND logged_at <= :cut"
         sql = (
             f"SELECT {_COLUMNS} FROM entry_versions v WHERE external_ref = :ref"
+            " AND time_shape = 'instant'"
             " AND version = (SELECT MAX(version) FROM entry_versions"
             f" WHERE entry_id = v.entry_id{cut}) AND retracted = 0"
         )
@@ -469,6 +486,374 @@ class Store(AnalysisWrites, StoreView):
             ),
         )
 
+    def diary_action(self, action_id: str) -> tuple[str, dict[str, Any]] | None:
+        """Return ``(fingerprint, ack)`` for a ``diary_action:`` receipt in ``local_state``."""
+        row = self._conn.execute(
+            "SELECT value FROM local_state WHERE key = ?",
+            (f"{DIARY_ACTION_PREFIX}{action_id}",),
+        ).fetchone()
+        if row is None:
+            return None
+        parsed = json.loads(row[0])
+        return parsed["fingerprint"], parsed["ack"]
+
+    def put_diary_action(self, action_id: str, fingerprint: str, ack: dict[str, Any]) -> None:
+        """Insert one immutable ``diary_action:`` receipt inside ``local_state``."""
+        self._conn.execute(
+            "INSERT INTO local_state (key, value) VALUES (?, ?)",
+            (
+                f"{DIARY_ACTION_PREFIX}{action_id}",
+                json.dumps(
+                    {"fingerprint": fingerprint, "ack": ack},
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ),
+            ),
+        )
+
+    def _diary_fingerprint(self, canonical: str) -> str:
+        secret = self.local_secret(DIARY_ACTION_SECRET_KEY)
+        return hmac.new(
+            secret.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+
+    def _replay_diary_action(self, action_id: str, fingerprint: str) -> dict[str, Any] | None:
+        receipt = self.diary_action(action_id)
+        if receipt is None:
+            return None
+        stored_fingerprint, ack = receipt
+        if not hmac.compare_digest(stored_fingerprint, fingerprint):
+            raise DiaryConflictError(
+                "action_id was already used for a different diary action",
+                {"reason": "action_id_reused"},
+            )
+        # Tombstone-safe replay: use _latest (not _live) so retracted entries still replay.
+        latest = self._latest(ack["entry_id"])
+        return {
+            "action_id": action_id,
+            "entry_id": ack["entry_id"],
+            "version": ack["version"],
+            "current_version": latest.version if latest is not None else ack["version"],
+            "time_shape": ack["time_shape"],
+            "retracted": bool(latest.retracted)
+            if latest is not None
+            else bool(ack.get("retracted")),
+            "replayed": True,
+        }
+
+    def _check_diary_envelope(self, instance: Any, action_id: Any) -> tuple[str, str]:
+        if not isinstance(instance, str) or not instance.strip():
+            raise ValueError("instance is required")
+        if not isinstance(action_id, str) or not action_id.strip() or len(action_id) > 100:
+            raise ValueError("action_id must be a short non-empty text")
+        return instance, action_id
+
+    def save_manual_meal(
+        self,
+        *,
+        instance: str,
+        action_id: str,
+        intent: str,
+        payload: dict[str, Any],
+        entry_id: str | None = None,
+        expected_version: int | None = None,
+        occurred: Occurred | None = None,
+        precision: str | None = None,
+        tz: str | None = None,
+        time_shape: str = "instant",
+        time_meta: str | None = None,
+        clear_variations: bool = False,
+        backfilled: bool = False,
+    ) -> dict[str, Any]:
+        """Idempotently save or edit a deliberate manual timed sparse ``food`` entry (ADR-014).
+
+        Phase 1 (v14) accepts ``time_shape='instant'`` with ``time_meta=None`` only;
+        ``date_only`` and ``unknown_time`` are rejected. ``instance`` must match ``self.db_id``
+        before receipt lookup so post-restore stale commands fail with ``stale_instance``.
+        """
+        instance, action_id = self._check_diary_envelope(instance, action_id)
+        if intent not in ("ate", "edit"):
+            raise ValueError("intent must be 'ate' or 'edit'")
+        if not isinstance(payload, dict):
+            raise PayloadError("payload", "payload must be an object")
+        if (
+            clear_variations not in (True, False)
+            or isinstance(clear_variations, int)
+            and not isinstance(clear_variations, bool)
+        ):
+            raise ValueError("clear_variations must be a boolean")
+        if (
+            backfilled not in (True, False)
+            or isinstance(backfilled, int)
+            and not isinstance(backfilled, bool)
+        ):
+            raise ValueError("backfilled must be a boolean")
+        if time_shape != "instant" or time_meta is not None:
+            raise PayloadError(
+                "time_shape",
+                f"time_shape {time_shape!r} is not supported in schema v14 (instant only)",
+            )
+        if intent == "ate":
+            if entry_id is not None or expected_version is not None:
+                raise ValueError("entry_id and expected_version are not used with intent='ate'")
+            if occurred is None or precision is None or tz is None:
+                raise ValueError("occurred, precision, and tz are required with intent='ate'")
+            if precision == "day_span":
+                raise ValueError("day_span is not supported on diary.save_meal")
+            req_start, req_end = _range(occurred, precision, interval=False)
+            req_tz = _check_tz(tz)
+            canonical_occurred: dict[str, Any] | None = {
+                "start": _fmt(req_start),
+                "end": _fmt(req_end),
+                "precision": precision,
+                "tz": req_tz,
+            }
+        else:
+            if not isinstance(entry_id, str) or not entry_id.strip():
+                raise ValueError("entry_id is required with intent='edit'")
+            if (
+                isinstance(expected_version, bool)
+                or not isinstance(expected_version, int)
+                or expected_version < 1
+            ):
+                raise ValueError("expected_version must be a positive integer with intent='edit'")
+            if precision == "day_span":
+                raise ValueError("day_span is not supported on diary.save_meal")
+            canonical_occurred = None
+            if occurred is not None or precision is not None or tz is not None:
+                canonical_occurred = {
+                    "occurred": None
+                    if occurred is None
+                    else (
+                        [_fmt(occurred[0]), _fmt(occurred[1])]
+                        if isinstance(occurred, tuple)
+                        else _fmt(occurred)
+                    ),
+                    "precision": precision,
+                    "tz": tz,
+                }
+        canonical = json.dumps(
+            {
+                "op": "diary.save_meal",
+                "intent": intent,
+                "entry_id": entry_id,
+                "expected_version": expected_version,
+                "occurred": canonical_occurred,
+                "time_shape": time_shape,
+                "payload": payload,
+                "clear_variations": clear_variations,
+                "backfilled": backfilled,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+        def _do() -> dict[str, Any]:
+            if instance != self.db_id:
+                raise DiaryConflictError(
+                    "database instance changed since this action started; review again",
+                    {"reason": "stale_instance"},
+                )
+            fingerprint = self._diary_fingerprint(canonical)
+            replayed = self._replay_diary_action(action_id, fingerprint)
+            if replayed is not None:
+                return replayed
+            if intent == "ate":
+                assert occurred is not None and precision is not None and tz is not None
+                start, end = _range(occurred, precision, interval=False)
+                valid_tz = _check_tz(tz)
+                validate_sparse_food(payload)
+                logged_at = self._now()
+                check_span("food", payload, precision, start, end, valid_tz, logged_at)
+                check_intervals("food", payload, start, end)
+                check_dates("food", payload, start, valid_tz)
+                entry = Entry(
+                    entry_id=uuid.uuid4().hex,
+                    version=1,
+                    kind="food",
+                    payload=dict(payload),
+                    occurred_start=start,
+                    occurred_end=end,
+                    precision=precision,
+                    tz=valid_tz,
+                    logged_at=logged_at,
+                    supersedes=None,
+                    retracted=False,
+                    source="manual",
+                    confirmed=True,
+                    backfilled=backfilled,
+                    external_ref=None,
+                    time_shape="instant",
+                    time_meta=None,
+                )
+                self._append(entry)
+                ack = {
+                    "entry_id": entry.entry_id,
+                    "version": 1,
+                    "op": "create",
+                    "time_shape": "instant",
+                    "retracted": False,
+                }
+            else:
+                assert entry_id is not None and expected_version is not None
+                prev = self._live(entry_id)
+                if prev.kind != "food" or prev.source != "manual" or not prev.confirmed:
+                    raise ConflictError(f"entry {entry_id} is not a confirmed manual food entry")
+                if prev.time_shape != "instant" or prev.time_meta is not None:
+                    raise ValueError(
+                        f"time_shape {prev.time_shape!r} is not supported in schema v14"
+                    )
+                if prev.version != expected_version:
+                    raise DiaryConflictError(
+                        f"entry {entry_id} is at version {prev.version}, expected {expected_version}",
+                        {
+                            "entry_id": entry_id,
+                            "expected_version": expected_version,
+                            "actual_version": prev.version,
+                        },
+                    )
+                new_precision = prev.precision if precision is None else precision
+                if new_precision == "day_span":
+                    raise ValueError("day_span is not supported on diary.save_meal")
+                if occurred is not None:
+                    start, end = _range(occurred, new_precision, False, False)
+                elif precision is not None:
+                    start, end = _range(
+                        (prev.occurred_start, prev.occurred_end), new_precision, False, False
+                    )
+                else:
+                    start, end = prev.occurred_start, prev.occurred_end
+                new_tz = prev.tz if tz is None else _check_tz(tz)
+                check_food_edit(prev.payload, payload, allow_clear_variations=clear_variations)
+                validate_sparse_food(payload)
+                logged_at = self._now()
+                check_span("food", payload, new_precision, start, end, new_tz, logged_at)
+                check_intervals("food", payload, start, end)
+                check_dates("food", payload, start, new_tz)
+                entry = replace(
+                    prev,
+                    version=prev.version + 1,
+                    supersedes=prev.version,
+                    payload=dict(payload),
+                    occurred_start=start,
+                    occurred_end=end,
+                    precision=new_precision,
+                    tz=new_tz,
+                    logged_at=logged_at,
+                    source_modified_at=None,
+                    retract_reason=None,
+                )
+                self._append(entry)
+                ack = {
+                    "entry_id": entry.entry_id,
+                    "version": entry.version,
+                    "op": "edit",
+                    "time_shape": "instant",
+                    "retracted": False,
+                }
+            self.put_diary_action(action_id, fingerprint, ack)
+            return {
+                "action_id": action_id,
+                "entry_id": ack["entry_id"],
+                "version": ack["version"],
+                "current_version": ack["version"],
+                "time_shape": ack["time_shape"],
+                "retracted": False,
+                "replayed": False,
+            }
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
+
+    def retract_meal(
+        self,
+        *,
+        instance: str,
+        action_id: str,
+        entry_id: str,
+        expected_version: int,
+    ) -> dict[str, Any]:
+        """Idempotently retract a confirmed manual timed ``food`` entry (ADR-014 §2)."""
+        instance, action_id = self._check_diary_envelope(instance, action_id)
+        if not isinstance(entry_id, str) or not entry_id.strip():
+            raise ValueError("entry_id is required")
+        if (
+            isinstance(expected_version, bool)
+            or not isinstance(expected_version, int)
+            or expected_version < 1
+        ):
+            raise ValueError("expected_version must be a positive integer")
+        canonical = json.dumps(
+            {
+                "op": "diary.retract_meal",
+                "entry_id": entry_id,
+                "expected_version": expected_version,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+        def _do() -> dict[str, Any]:
+            if instance != self.db_id:
+                raise DiaryConflictError(
+                    "database instance changed since this action started; review again",
+                    {"reason": "stale_instance"},
+                )
+            fingerprint = self._diary_fingerprint(canonical)
+            replayed = self._replay_diary_action(action_id, fingerprint)
+            if replayed is not None:
+                return replayed
+            prev = self._live(entry_id)
+            if prev.kind != "food" or prev.source != "manual" or not prev.confirmed:
+                raise ConflictError(f"entry {entry_id} is not a confirmed manual food entry")
+            if prev.time_shape != "instant" or prev.time_meta is not None:
+                raise ValueError(f"time_shape {prev.time_shape!r} is not supported in schema v14")
+            if prev.version != expected_version:
+                raise DiaryConflictError(
+                    f"entry {entry_id} is at version {prev.version}, expected {expected_version}",
+                    {
+                        "entry_id": entry_id,
+                        "expected_version": expected_version,
+                        "actual_version": prev.version,
+                    },
+                )
+            entry = self._append(
+                replace(
+                    prev,
+                    version=prev.version + 1,
+                    supersedes=prev.version,
+                    retracted=True,
+                    logged_at=self._now(),
+                    source_modified_at=None,
+                    retract_reason="user",
+                )
+            )
+            ack = {
+                "entry_id": entry.entry_id,
+                "version": entry.version,
+                "op": "retract",
+                "time_shape": entry.time_shape,
+                "retracted": True,
+            }
+            self.put_diary_action(action_id, fingerprint, ack)
+            return {
+                "action_id": action_id,
+                "entry_id": ack["entry_id"],
+                "version": ack["version"],
+                "current_version": ack["version"],
+                "time_shape": ack["time_shape"],
+                "retracted": True,
+                "replayed": False,
+            }
+
+        if self._conn.in_transaction:
+            return _do()
+        with self.transaction():
+            return _do()
+
     def close(self) -> None:
         self._conn.close()
 
@@ -486,6 +871,43 @@ class Store(AnalysisWrites, StoreView):
 
     # -- writes -------------------------------------------------------------
 
+    def _check_entry_ref(
+        self,
+        kind: str,
+        field: str,
+        ref_id: Any,
+        *,
+        allow_span_meal_ref: bool = False,
+        allow_retracted_meal_ref: bool = False,
+    ) -> None:
+        target = self._latest(ref_id) if isinstance(ref_id, str) else None
+        if target is None:
+            raise PayloadError(field, f"{field} names no existing entry")
+        ref_kinds = (field_spec(kind, field) or {}).get("ref_kinds")
+        if ref_kinds is not None and target.kind not in ref_kinds:
+            raise PayloadError(field, f"{field} must name an entry of kind {ref_kinds}")
+        if (
+            ref_kinds is not None
+            and target.retracted
+            and not (kind == "food_after" and field == "meal" and allow_retracted_meal_ref)
+        ):
+            raise PayloadError(field, f"{field} names a retracted entry")
+        if ref_kinds is not None and not target.confirmed:
+            raise PayloadError(field, f"{field} names an unconfirmed draft")
+        if kind == "food_after" and field == "meal":
+            if target.precision == "day_span" and not allow_span_meal_ref:
+                raise PayloadError(
+                    field, f"{field} must name a single meal occurrence, not a day_span"
+                )
+            if target.source == "passive":
+                raise PayloadError(field, f"{field} names a legacy passive food entry")
+            try:
+                validate("food", target.payload)
+            except PayloadError as err:
+                raise PayloadError(
+                    field, f"{field} names an invalid food entry: {err.message}"
+                ) from err
+
     def _check_payload(
         self,
         kind: str,
@@ -494,8 +916,11 @@ class Store(AnalysisWrites, StoreView):
         *,
         incomplete: bool = False,
         allow_span_meal_ref: bool = False,
+        allow_retracted_meal_ref: bool = False,
     ) -> None:
         """Refuse a payload that doesn't match its kind. Passive signals are exempt."""
+        if kind in ("food", "food_after") and source == "passive":
+            raise PayloadError("source", f"{kind} cannot be recorded with source passive")
         if source == "passive" or kind in PASSIVE_KINDS:
             return
         if incomplete:
@@ -503,25 +928,13 @@ class Store(AnalysisWrites, StoreView):
         else:
             validate(kind, payload)
         for field, entry_id in entry_refs(kind, payload):
-            target = self._latest(entry_id)
-            if target is None:
-                raise PayloadError(field, f"{field} names no existing entry")
-            ref_kinds = (field_spec(kind, field) or {}).get("ref_kinds")
-            if ref_kinds is not None and target.kind not in ref_kinds:
-                raise PayloadError(field, f"{field} must name an entry of kind {ref_kinds}")
-            if ref_kinds is not None and target.retracted:
-                raise PayloadError(field, f"{field} names a retracted entry")
-            if ref_kinds is not None and not target.confirmed:
-                raise PayloadError(field, f"{field} names an unconfirmed draft")
-            if (
-                kind == "food_after"
-                and field == "meal"
-                and target.precision == "day_span"
-                and not allow_span_meal_ref
-            ):
-                raise PayloadError(
-                    field, f"{field} must name a single meal occurrence, not a day_span"
-                )
+            self._check_entry_ref(
+                kind,
+                field,
+                entry_id,
+                allow_span_meal_ref=allow_span_meal_ref,
+                allow_retracted_meal_ref=allow_retracted_meal_ref,
+            )
 
     def _now(self) -> datetime:
         """The clock's time, but always later than the last time the store stamped.
@@ -548,7 +961,7 @@ class Store(AnalysisWrites, StoreView):
     def _append(self, entry: Entry) -> Entry:
         self._conn.execute(
             f"INSERT INTO entry_versions ({_COLUMNS})"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 entry.entry_id,
                 entry.version,
@@ -569,6 +982,8 @@ class Store(AnalysisWrites, StoreView):
                 entry.source_origin,
                 int(entry.draft_incomplete),
                 entry.retract_reason,
+                entry.time_shape,
+                entry.time_meta,
             ),
         )
         return entry
@@ -642,6 +1057,8 @@ class Store(AnalysisWrites, StoreView):
 
         def _do() -> Entry:
             prev = self._live(entry_id)
+            if prev.time_shape != "instant" or prev.time_meta is not None:
+                raise ValueError(f"time_shape {prev.time_shape!r} is not supported in schema v14")
             if expected_version is not None and prev.version != expected_version:
                 raise ConflictError(
                     f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
@@ -664,7 +1081,7 @@ class Store(AnalysisWrites, StoreView):
             if prev.kind == "food":
                 check_food_edit(prev.payload, payload, allow_clear_variations=clear_variations)
             still_incomplete = prev.draft_incomplete and not prev.confirmed
-            keep_legacy_span_ref = prev.kind == "food_after" and payload.get(
+            keep_legacy_meal_ref = prev.kind == "food_after" and payload.get(
                 "meal"
             ) == prev.payload.get("meal")
             self._check_payload(
@@ -672,7 +1089,8 @@ class Store(AnalysisWrites, StoreView):
                 payload,
                 prev.source,
                 incomplete=still_incomplete,
-                allow_span_meal_ref=keep_legacy_span_ref,
+                allow_span_meal_ref=keep_legacy_meal_ref,
+                allow_retracted_meal_ref=keep_legacy_meal_ref,
             )
             draft_incomplete = prev.draft_incomplete
             if still_incomplete and "payload" in changes:
@@ -722,6 +1140,8 @@ class Store(AnalysisWrites, StoreView):
     ) -> Entry:
         def _do() -> Entry:
             prev = self._live(entry_id)
+            if prev.time_shape != "instant" or prev.time_meta is not None:
+                raise ValueError(f"time_shape {prev.time_shape!r} is not supported in schema v14")
             if expected_version is not None and prev.version != expected_version:
                 raise ConflictError(
                     f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
@@ -761,14 +1181,20 @@ class Store(AnalysisWrites, StoreView):
         entry_id: str,
         payload: dict[str, Any] | None = None,
         expected_version: int | None = None,
+        *,
+        occurred: Occurred | None = None,
+        precision: str | None = None,
+        tz: str | None = None,
     ) -> Entry:
         """Write a confirmed version of an unconfirmed draft (G-MIG-1).
 
         A draft marked incomplete must supply its missing details in this call, so a legacy
-        placeholder never becomes confirmed history by accident. The resulting payload is
-        always validated strictly before the confirmed version is appended. When
-        ``expected_version`` is given, the check and write run atomically inside one
-        ``BEGIN IMMEDIATE`` transaction (unless already in a transaction).
+        placeholder never becomes confirmed history by accident. Optional ``occurred``,
+        ``precision`` and ``tz`` update the entry's time in the same transaction; omitted
+        parts reuse the previous version's values. The resulting entry is always validated
+        strictly before the confirmed version is appended. When ``expected_version`` is
+        given, the check and write run atomically inside one ``BEGIN IMMEDIATE`` transaction
+        (unless already in a transaction).
         """
         if expected_version is not None and (
             isinstance(expected_version, bool) or not isinstance(expected_version, int)
@@ -777,6 +1203,8 @@ class Store(AnalysisWrites, StoreView):
 
         def _do() -> Entry:
             prev = self._live(entry_id)
+            if prev.time_shape != "instant" or prev.time_meta is not None:
+                raise ValueError(f"time_shape {prev.time_shape!r} is not supported in schema v14")
             if expected_version is not None and prev.version != expected_version:
                 raise ConflictError(
                     f"entry {entry_id} is at version {prev.version}, expected {expected_version}"
@@ -788,22 +1216,26 @@ class Store(AnalysisWrites, StoreView):
                     "payload",
                     f"{prev.kind} draft needs its missing details chosen before confirming",
                 )
+            new_precision = prev.precision if precision is None else precision
+            measured = prev.source in ("passive", "draft")
+            interval = is_interval(prev.kind)
+            if occurred is not None:
+                start, end = _range(occurred, new_precision, measured, interval)
+            elif precision is not None:
+                start, end = _range(
+                    (prev.occurred_start, prev.occurred_end), new_precision, measured, interval
+                )
+            else:
+                start, end = prev.occurred_start, prev.occurred_end
+            new_tz = prev.tz if tz is None else _check_tz(tz)
             chosen = prev.payload if payload is None else payload
             if prev.kind == "food":
                 check_food_edit(prev.payload, chosen)
             self._check_payload(prev.kind, chosen, prev.source)
             logged_at = self._now()
-            check_span(
-                prev.kind,
-                chosen,
-                prev.precision,
-                prev.occurred_start,
-                prev.occurred_end,
-                prev.tz,
-                logged_at,
-            )
-            check_intervals(prev.kind, chosen, prev.occurred_start, prev.occurred_end)
-            check_dates(prev.kind, chosen, prev.occurred_start, prev.tz)
+            check_span(prev.kind, chosen, new_precision, start, end, new_tz, logged_at)
+            check_intervals(prev.kind, chosen, start, end)
+            check_dates(prev.kind, chosen, start, new_tz)
             return self._append(
                 replace(
                     prev,
@@ -811,6 +1243,10 @@ class Store(AnalysisWrites, StoreView):
                     supersedes=prev.version,
                     confirmed=True,
                     payload=dict(chosen),
+                    occurred_start=start,
+                    occurred_end=end,
+                    precision=new_precision,
+                    tz=new_tz,
                     draft_incomplete=False,
                     logged_at=logged_at,
                     source_modified_at=None,
@@ -854,6 +1290,16 @@ class Store(AnalysisWrites, StoreView):
                 raise ConflictError(f"version {to_version} of {entry_id} is retracted")
             if target.kind != prev.kind:
                 raise ConflictError(f"version {to_version} kind does not match latest version")
+            if (
+                prev.time_shape != "instant"
+                or target.time_shape != "instant"
+                or target.time_meta is not None
+            ):
+                raise ValueError(f"time_shape {target.time_shape!r} is not supported in schema v14")
+            for field, ref_id in entry_refs(target.kind, target.payload):
+                if ref_id == prev.payload.get(field):
+                    continue
+                self._check_entry_ref(target.kind, field, ref_id)
             return self._append(
                 replace(
                     target,
@@ -1027,16 +1473,40 @@ class Store(AnalysisWrites, StoreView):
         }
         return {draft_id: entries for draft_id, entries in found.items() if entries}
 
-    def merge_draft(self, draft_id: str, entry_id: str) -> Entry:
+    def merge_draft(
+        self,
+        draft_id: str,
+        entry_id: str,
+        expected_draft_version: int | None = None,
+        expected_entry_version: int | None = None,
+    ) -> Entry:
         """Give his entry the payload fields it lacks from a draft, then dismiss the draft.
 
         His values and time are never overwritten. Returns the entry's latest version.
+        When ``expected_draft_version`` or ``expected_entry_version`` is given, the checks
+        and writes run atomically inside one ``BEGIN IMMEDIATE`` transaction.
         """
+        for name, value in (
+            ("expected_draft_version", expected_draft_version),
+            ("expected_entry_version", expected_entry_version),
+        ):
+            if value is not None and (isinstance(value, bool) or not isinstance(value, int)):
+                raise ValueError(f"{name} must be an integer")
         with self.transaction():
             draft = self._live(draft_id)
+            if expected_draft_version is not None and draft.version != expected_draft_version:
+                raise ConflictError(
+                    f"entry {draft_id} is at version {draft.version}, "
+                    f"expected {expected_draft_version}"
+                )
             if draft.source != "draft" or draft.confirmed:
                 raise ConflictError(f"entry {draft_id} is not an unconfirmed draft")
             target = self._live(entry_id)
+            if expected_entry_version is not None and target.version != expected_entry_version:
+                raise ConflictError(
+                    f"entry {entry_id} is at version {target.version}, "
+                    f"expected {expected_entry_version}"
+                )
             if not target.confirmed or target.kind != draft.kind:
                 raise ConflictError(f"entry {entry_id} cannot take this draft")
             # Never copy placeholder effort from an incomplete exercise draft (E1/E2-1).
@@ -1050,8 +1520,8 @@ class Store(AnalysisWrites, StoreView):
             # Strict validation of the result, even when the draft adds nothing.
             self._check_payload(draft.kind, merged, target.source)
             if extra:
-                target = self.edit(entry_id, {"payload": merged})
-            self.retract(draft_id)
+                target = self.edit(entry_id, {"payload": merged}, expected_version=target.version)
+            self.retract(draft_id, expected_version=draft.version)
         return target
 
     # -- profile items (ADR-001 §6) --------------------------------------------

@@ -357,7 +357,7 @@ def kind_evidence(
         t.dosha: dict(history(view, t, now, span).days) if span > 0 else {} for t in SIGN_TARGETS
     }
     level = sign_level(outcomes)  # type: ignore[arg-type]
-    effects = pairs._meal_outcomes(view)
+    effects = pairs._meal_outcomes(view, now)
     found: dict[str, dict[str, Any]] = {}
     for cid, since in registered.items():
         kind, parts = claims.parse_claim_id(cid)

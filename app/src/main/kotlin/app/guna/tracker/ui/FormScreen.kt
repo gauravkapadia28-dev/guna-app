@@ -15,10 +15,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,6 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -38,13 +43,26 @@ import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
+import app.guna.tracker.entry.SLEEP_KIND
 import app.guna.tracker.entry.SPAN_CONFIDENCE
 import app.guna.tracker.entry.SPAN_KEY
 import app.guna.tracker.entry.SPAN_TYPICAL
-import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.describeOccurred
+import app.guna.tracker.entry.explicitAwakeningsOrNull
+import app.guna.tracker.entry.formatBoutTime
+import app.guna.tracker.entry.formatSleepSummaryLines
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.occurred
+import app.guna.tracker.entry.parseBoutTime
+import app.guna.tracker.entry.sleepDurationSummary
+import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.variationLines
+import app.guna.tracker.entry.wakeBoutsCountDisagreement
+import app.guna.tracker.entry.wakeBoutsOrNull
+import app.guna.tracker.sleep.Bout
+import app.guna.tracker.sleep.fromName
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -165,6 +183,28 @@ fun FormScreen(
                 ExposurePicker(model, state)
                 return@Column
             }
+            if (state.conflict) {
+                Surface(
+                    tonalElevation = 2.dp,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            state.error ?: "This sleep changed since you opened it. Your edits are kept below.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        TextButton(onClick = model::reviewUpdatedRecord) {
+                            Text("Review updated record")
+                        }
+                    }
+                }
+            }
+            if (kind.id == SLEEP_KIND) {
+                SleepWatchComparison(state)
+            }
             KindFields(model, state, kind)
             // An effect check says what it still needs itself: Mind or Body.
             if (state.check?.tooFew == true && kind.id != EFFECT_CHECK_KIND) {
@@ -173,7 +213,7 @@ fun FormScreen(
             WhenControl(
                 choice = state.choice,
                 reference = state.reference,
-                unchanged = state.original?.let { describeOccurred(it.occurred) },
+                unchanged = state.original?.let { describeOccurred(it.occurred, it.kind) },
                 error = state.whenError,
                 interval = state.interval,
                 dayRange = state.dayRange,
@@ -181,6 +221,9 @@ fun FormScreen(
                 rolloverHour = state.rolloverHour,
                 onChange = model::setWhen,
             )
+            if (kind.id == SLEEP_KIND) {
+                SleepDurationPreview(state)
+            }
             listOf("occurred", "precision").firstNotNullOfOrNull { state.engineErrors[it] }
                 ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.original == null && state.defaultBackfilled) {
@@ -199,7 +242,9 @@ fun FormScreen(
                 }
             }
             if (state.spanned != null) SpanFields(model, state)
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (!state.conflict) {
+                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
         }
         if (!state.picksExposure) {
             Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
@@ -219,7 +264,7 @@ fun FormScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        state.whenError?.let { msg ->
+                        (state.sleepBoutError ?: state.whenError)?.let { msg ->
                             Text(
                                 msg,
                                 style = MaterialTheme.typography.bodySmall,
@@ -227,12 +272,39 @@ fun FormScreen(
                             )
                         }
                     }
-                    Button(
-                        onClick = model::save,
-                        enabled = state.canSave,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    ) {
-                        Text(if (state.saving) "Saving..." else "Save")
+                    if (state.isUnconfirmedSleepDraft) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = model::save,
+                                enabled = state.canSave,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Text(if (state.saving) "Saving..." else "Save draft changes")
+                            }
+                            Button(
+                                onClick = model::confirmSleepDraft,
+                                enabled = state.canConfirmSleepDraft,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Text(if (state.saving) "Saving..." else "Confirm sleep")
+                            }
+                        }
+                    } else {
+                        Button(
+                            onClick = model::save,
+                            enabled = state.canSave,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            val label = when {
+                                state.saving -> "Saving..."
+                                kind.id == SLEEP_KIND && state.original != null -> "Save changes"
+                                else -> "Save"
+                            }
+                            Text(label)
+                        }
                     }
                 }
             }
@@ -422,8 +494,262 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                     }
                 }
             }
+            kind == SLEEP_KIND && name == "wake_bouts" -> SleepWakeBoutsEditor(model, state)
             else -> Text("Not editable here")
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+@Composable
+private fun SleepWatchComparison(state: FormState) {
+    val watch = state.retainedWatchVersion ?: return
+    val watchLines = formatSleepSummaryLines(sleepDurationSummary(watch.occurred, watch.payload))
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Watch record (retained)", style = MaterialTheme.typography.titleSmall)
+            Text(describeOccurred(watch.occurred, SLEEP_KIND), style = MaterialTheme.typography.bodySmall)
+            watchLines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (state.original?.confirmed == false) {
+                Text(
+                    "Not confirmed yet. Saving draft changes keeps this as a draft.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SleepDurationPreview(state: FormState) {
+    val activeZone = runCatching { ZoneId.of(state.zoneId) }.getOrDefault(ZoneId.systemDefault())
+    val previewOccurred = occurred(state.choice, activeZone, Instant.now()) ?: state.original?.occurred
+        ?: return
+    val payload = state.check?.payload ?: JsonObject(emptyMap())
+    val lines = formatSleepSummaryLines(sleepDurationSummary(previewOccurred, payload))
+    if (lines.isEmpty()) return
+    Surface(
+        tonalElevation = 1.dp,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Sleep duration preview", style = MaterialTheme.typography.titleSmall)
+            lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(
+                "In-bed awake periods are separate from estimated sleep.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SleepWakeBoutsEditor(model: FormViewModel, state: FormState) {
+    val activeZone = runCatching { ZoneId.of(state.zoneId) }.getOrDefault(ZoneId.systemDefault())
+    val range = occurred(state.choice, activeZone, Instant.now()) ?: state.original?.occurred
+    val bouts = wakeBoutsOrNull(state.input)
+    val explicitCount = explicitAwakeningsOrNull(state.input)
+    var newStart by remember { mutableStateOf("") }
+    var newEnd by remember { mutableStateOf("") }
+    var inputError by remember { mutableStateOf<String?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            "In-bed awake periods are tracked separately from asleep time.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        when {
+            bouts == null -> Text(
+                "Awake periods: unknown (not recorded)",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            bouts.isEmpty() -> Text(
+                "Awake periods: none confirmed",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            else -> bouts.forEachIndexed { index, bout ->
+                WakeBoutRow(
+                    index = index,
+                    bout = bout,
+                    sleepStart = range?.start ?: bout.start,
+                    sleepEnd = range?.end ?: bout.end,
+                    zone = activeZone,
+                    onUpdate = { start, end -> model.updateWakeBout(index, start, end) },
+                    onRemove = { model.removeWakeBout(index) },
+                )
+            }
+        }
+        wakeBoutsCountDisagreement(explicitCount, bouts)?.let { note ->
+            Text(
+                note,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        state.sleepBoutError?.let { blocker ->
+            Text(
+                blocker,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        if (range != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = newStart,
+                    onValueChange = {
+                        newStart = it
+                        inputError = null
+                    },
+                    label = { Text("Awake start") },
+                    placeholder = { Text("02:00") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = newEnd,
+                    onValueChange = {
+                        newEnd = it
+                        inputError = null
+                    },
+                    label = { Text("Awake end") },
+                    placeholder = { Text("02:45") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    onClick = {
+                        val parsedStart = parseBoutTime(newStart, range.start, range.end, activeZone)
+                        val parsedEnd = parseBoutTime(newEnd, range.start, range.end, activeZone)
+                        when {
+                            parsedStart == null || parsedEnd == null ->
+                                inputError = "Enter times as HH:mm (or yyyy-MM-dd HH:mm)"
+                            !parsedEnd.isAfter(parsedStart) ->
+                                inputError = "Awake end must be after start"
+                            else -> {
+                                model.addWakeBout(parsedStart, parsedEnd)
+                                newStart = ""
+                                newEnd = ""
+                                inputError = null
+                            }
+                        }
+                    },
+                ) {
+                    Text("Add")
+                }
+            }
+            inputError?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+        } else {
+            Text(
+                "Pick the sleep start and end times above before adding awake periods.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = model::setWakeBoutsEmptyConfirmed) {
+                Text("Confirm no awake periods")
+            }
+            if (bouts != null) {
+                TextButton(onClick = model::clearWakeBoutsToUnknown) {
+                    Text("Clear to unknown")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WakeBoutRow(
+    index: Int,
+    bout: Bout,
+    sleepStart: Instant,
+    sleepEnd: Instant,
+    zone: ZoneId,
+    onUpdate: (Instant, Instant) -> Unit,
+    onRemove: () -> Unit,
+) {
+    var startText by remember(index, bout.start) {
+        mutableStateOf(formatBoutTime(bout.start, sleepStart, sleepEnd, zone))
+    }
+    var endText by remember(index, bout.end) {
+        mutableStateOf(formatBoutTime(bout.end, sleepStart, sleepEnd, zone))
+    }
+    var rowError by remember(index, bout.start, bout.end) { mutableStateOf<String?>(null) }
+    val unchanged = startText.trim() == formatBoutTime(bout.start, sleepStart, sleepEnd, zone) &&
+        endText.trim() == formatBoutTime(bout.end, sleepStart, sleepEnd, zone)
+
+    Surface(
+        tonalElevation = 1.dp,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                "Awake period (${fromName(bout.from)})",
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = startText,
+                    onValueChange = {
+                        startText = it
+                        rowError = null
+                    },
+                    label = { Text("Start") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = endText,
+                    onValueChange = {
+                        endText = it
+                        rowError = null
+                    },
+                    label = { Text("End") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            rowError?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    enabled = !unchanged,
+                    onClick = {
+                        val parsedStart = parseBoutTime(startText, sleepStart, sleepEnd, zone)
+                        val parsedEnd = parseBoutTime(endText, sleepStart, sleepEnd, zone)
+                        when {
+                            parsedStart == null || parsedEnd == null ->
+                                rowError = "Enter times as HH:mm (or yyyy-MM-dd HH:mm)"
+                            !parsedEnd.isAfter(parsedStart) ->
+                                rowError = "End must be after start"
+                            else -> onUpdate(parsedStart, parsedEnd)
+                        }
+                    },
+                ) {
+                    Text("Update")
+                }
+                TextButton(onClick = onRemove) {
+                    Text("Remove")
+                }
+            }
+        }
     }
 }

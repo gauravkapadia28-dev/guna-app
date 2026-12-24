@@ -15,6 +15,7 @@ from typing import Any
 
 from .coverage import InputReport, MissingInput, UsedInput
 from .kinds import parse_utc
+from .sleep_time import has_precise_sleep_interval
 from .store.store import Entry, StoreView
 
 HEART_RATE_KIND = "heart_rate"
@@ -128,15 +129,27 @@ def _report(
 def hr_tags(view: StoreView, start: datetime, end: datetime) -> HrTags:
     """Tag every ``heart_rate`` bucket in ``[start, end)`` by sleep (ADR-009 §5).
 
-    A bucket wholly inside a confirmed sleep is ``awake_in_sleep`` when it overlaps one of
-    that sleep's ``wake_bouts``, else ``asleep``. A bucket that straddles a sleep's start or
-    end is untagged. Outside every confirmed sleep a bucket is ``awake`` when it overlaps a
-    ``screen_session`` or contains an ``unlock``, else untagged. Unconfirmed sleep drafts
-    count for nothing (hard rule 3).
+    A bucket wholly inside a confirmed, exact-interval sleep overlapping ``[start, end)``
+    is ``awake_in_sleep`` when it overlaps one of that sleep's ``wake_bouts``, else
+    ``asleep``. A bucket that straddles a sleep's start or end is untagged. Outside every
+    eligible sleep a bucket is ``awake`` when it overlaps a ``screen_session`` or contains
+    an ``unlock``, else untagged. Unconfirmed sleep drafts, non-exact or zero-length sleep
+    entries, and boundary-only sleeps (ending at ``start`` or starting at ``end``) count
+    for nothing in both tags and ``input_report``. Exact naps remain eligible.
     """
     start, end = start.astimezone(UTC), end.astimezone(UTC)
     buckets = view.current(HEART_RATE_KIND, start, end)
-    sleeps = view.current(SLEEP_KIND, start, end)
+    sleeps = [
+        e
+        for e in view.current(SLEEP_KIND, start, end)
+        if has_precise_sleep_interval(e)
+        and _overlaps(
+            e.occurred_start.astimezone(UTC),
+            e.occurred_end.astimezone(UTC),
+            start,
+            end,
+        )
+    ]
     screens = view.current(SCREEN_KIND, start, end)
     unlocks = view.current(UNLOCK_KIND, start, end)
     tags = [

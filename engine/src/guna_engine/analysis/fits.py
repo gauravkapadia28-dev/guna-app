@@ -51,6 +51,8 @@ from ..items import CLASS_DEFAULT_HOURS, EATEN, fade_of
 from ..quality_ledger import (
     ACTION_BETA,
     ACTION_WEIGHT_KEYS,
+    _is_exact_food,
+    _is_valid_food_payload,
     catalogue_items,
     eaten_food_ids,
     main_fade_class,
@@ -210,9 +212,9 @@ def _uses(view: StoreView, origin: datetime) -> Counter[str]:
     dishes = view.profile_items("dishes")
     counts: Counter[str] = Counter()
     for entry in view.current("food", None, origin):
-        if entry.precision == "day_span":
+        if not _is_exact_food(entry) or not _is_valid_food_payload(entry.payload):
             continue
-        for text in entry.payload.get("items") or []:
+        for text in entry.payload["items"]:
             counts.update(set(eaten_food_ids(text.strip(), dishes)))
     return counts
 

@@ -22,7 +22,7 @@ from . import __version__, habituation
 from .agni import AgniReading, agni_estimate
 from .coverage import InputReport, MissingInput, UsedInput
 from .items import Item, load_items
-from .quality_ledger import _find
+from .quality_ledger import _find, _is_exact_food, _is_valid_food_payload
 from .rules import MealItem, Rule, RuleSet, evaluate_pair, load_rules
 from .store import Entry, Store, StoreView
 from .store.common import fmt
@@ -80,7 +80,7 @@ def group_sittings(
     the one before it, so a long, unbroken meal stays one sitting (our reading).
     """
     ordered = sorted(
-        (e for e in entries if e.kind == "food"),
+        (e for e in entries if _is_exact_food(e) and _is_valid_food_payload(e.payload)),
         key=lambda e: (_midpoint(e), e.occurred_start, e.entry_id),
     )
     sittings = [[ordered[0]]] if ordered else []

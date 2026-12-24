@@ -333,3 +333,178 @@ def test_span_without_days_off_reports_span_p_on_unknown(store, clock):
         m.signal == "measure_log" and m.reason == "span_p_on_unknown"
         for m in result.input_report.missing
     )
+
+
+# --- Malformed legacy food history (Review B) ---------------------------------------------
+
+
+def _seed_legacy_food(store, entry_id, payload, at=T0 + 2 * HOUR):
+    import json
+
+    from guna_engine.store.common import fmt
+
+    when = fmt(at)
+    store._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            "food",
+            json.dumps(payload, separators=(",", ":")),
+            when,
+            when,
+            "exact",
+            "UTC",
+            when,
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"items": [None], "portion": "bogus"},
+        {},
+        {"items": "not-a-list", "portion": 123},
+        {"items": [], "portion": "large"},
+        {"items": ["   "], "portion": "large"},
+        {"items": ["rice"], "portion": "bogus"},
+        {"items": ["rice"], "portion": None},
+    ],
+)
+def test_malformed_legacy_food_is_skipped_by_exposures_and_stomach(store, payload):
+    bad_food = [SimpleNamespace(occurred_start=T0 + HOUR, payload=payload)]
+    assert stomach_reading(T0 + 2 * HOUR, bad_food) == (None, False)
+
+    _seed_legacy_food(store, "legacy-bad", payload, at=T0 + HOUR)
+    substance(store, "caffeine", at=T0 + 2 * HOUR)
+    result = exposures(store, T0, END)
+    assert [r for r in result.rows if r.kind == "food"] == []
+    (sub,) = [r for r in result.rows if r.kind == "substance"]
+    assert sub.stomach is None
+    assert sub.stomach_inferred is False
+    assert all(u.signal != "food" for u in result.input_report.used)
+    assert any(m.signal == "food" and m.reason == "not_logged" for m in result.input_report.missing)
+
+
+@pytest.mark.parametrize(
+    ("portion", "expected"),
+    [("small", "light"), ("usual", "full"), ("large", "full"), ("overfull", "full")],
+)
+def test_malformed_legacy_food_mixed_with_valid_manual_food(store, portion, expected):
+    eat(store, "shali_rice", portion=portion, at=T0 + HOUR)
+    # Newer malformed passive rows must not override the valid meal or pollute food exposures.
+    _seed_legacy_food(
+        store, "legacy-1", {"items": [None], "portion": "bogus"}, at=T0 + 90 * timedelta(minutes=1)
+    )
+    _seed_legacy_food(store, "legacy-2", {}, at=T0 + 95 * timedelta(minutes=1))
+    _seed_legacy_food(
+        store,
+        "legacy-3",
+        {"items": "not-a-list", "portion": 123},
+        at=T0 + 100 * timedelta(minutes=1),
+    )
+    substance(store, "caffeine", at=T0 + 2 * HOUR)
+    found = rows(store)
+    food_rows = [r for r in found if r.kind == "food"]
+    assert len(food_rows) == 1
+    assert food_rows[0].item_id == "shali_rice"
+    (sub,) = [r for r in found if r.kind == "substance"]
+    assert sub.stomach == expected
+    assert sub.stomach_inferred is True
+
+
+def test_legacy_food_missing_portion_emits_no_dose_but_direct_stomach_stays_fed(store):
+    # Direct stomach_reading keeps evidence of eating separate from dose eligibility.
+    fed_food = [SimpleNamespace(occurred_start=T0 + HOUR, payload={"items": ["shali_rice"]})]
+    assert stomach_reading(T0 + 2 * HOUR, fed_food) == (FED, True)
+
+    _seed_legacy_food(store, "legacy-omitted", {"items": ["shali_rice"]}, at=T0 + HOUR)
+    _seed_legacy_food(
+        store, "legacy-null", {"items": ["shali_rice"], "portion": None}, at=T0 + HOUR
+    )
+    result = exposures(store, T0, END)
+    assert [r for r in result.rows if r.kind == "food"] == []
+    assert all(u.signal != "food" for u in result.input_report.used)
+    assert any(m.signal == "food" and m.reason == "not_logged" for m in result.input_report.missing)
+
+    eat(store, "shali_rice", portion="usual", at=T0 + 3 * HOUR)
+    food_rows = [r for r in rows(store) if r.kind == "food"]
+    assert len(food_rows) == 1
+    assert food_rows[0].item_id == "shali_rice"
+    assert food_rows[0].dose == pytest.approx(eat_weight(store, "usual"))
+
+
+# --- Meal precision rules before exposures/stomach (Review C §3) --------------------------
+
+
+def test_imprecise_food_entries_emit_no_exposure_and_no_stomach(store):
+    noon = datetime(2030, 3, 1, 12, 0, tzinfo=UTC)
+    pod = store.record(
+        "food",
+        {"items": ["shali_rice"], "portion": "usual"},
+        (noon - 3 * HOUR, noon + HOUR),
+        "part_of_day",
+        "manual",
+        "UTC",
+    )
+    w30 = store.record(
+        "food",
+        {"items": ["barley"], "portion": "large"},
+        (noon - timedelta(minutes=30), noon),
+        "within_30min",
+        "manual",
+        "UTC",
+    )
+    assert stomach_reading(noon, [pod, w30]) == (None, False)
+    substance(store, "caffeine", at=noon)
+
+    result = exposures(store, T0, END)
+    assert [r for r in result.rows if r.kind == "food"] == []
+    (sub,) = [r for r in result.rows if r.kind == "substance"]
+    assert sub.stomach is None
+    assert sub.stomach_inferred is False
+    assert all(u.signal != "food" for u in result.input_report.used)
+
+    # Exact control emits both a food exposure row and inferred stomach.
+    exact_meal = eat(store, "wheat", portion="small", at=noon - HOUR)
+    assert stomach_reading(noon, [pod, w30, exact_meal]) == ("light", True)
+    result2 = exposures(store, T0, END)
+    food_rows = [r for r in result2.rows if r.kind == "food"]
+    assert len(food_rows) == 1
+    assert food_rows[0].item_id == "wheat"
+    assert food_rows[0].dose == pytest.approx(eat_weight(store, "small"))
+    (sub2,) = [r for r in result2.rows if r.kind == "substance"]
+    assert sub2.stomach == "light"
+    assert sub2.stomach_inferred is True
+
+
+def test_typical_food_day_span_remains_unaffected(store, clock):
+    clock[0] = S0 + 10 * DAY
+    store.record(
+        "food",
+        {"items": ["shali_rice"], "portion": "usual", "span": {"mode": "typical", "days_off": 2}},
+        (S0, S0 + 7 * DAY),
+        "day_span",
+        "manual",
+        "UTC",
+    )
+    result = exposures(store, S0, S0 + 7 * DAY)
+    span_rows = [r for r in result.rows if r.kind == "food" and r.from_span]
+    assert len(span_rows) == 7
+    assert all(r.item_id == "shali_rice" and r.weight == 0.5 for r in span_rows)
+    assert all(r.dose == pytest.approx(5 / 7) for r in span_rows)

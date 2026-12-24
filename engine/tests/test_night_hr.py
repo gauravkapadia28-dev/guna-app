@@ -251,3 +251,192 @@ def test_bridge_op(tmp_path):
         if bridge._engine.store is not None:
             bridge._engine.store.close()
         bridge._engine.store, bridge._engine.path = previous
+
+
+# -- H03c: exact positive intervals, explicit nap exclusion, A6 bridge alignment --
+
+H03C_NOW = datetime(2026, 3, 8, 18, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    ("case_id", "occurred", "precision", "payload"),
+    [
+        (
+            "S1",
+            (
+                datetime(2026, 3, 8, 12, 45, tzinfo=UTC),
+                datetime(2026, 3, 8, 13, 15, tzinfo=UTC),
+            ),
+            "within_30min",
+            {"quality": 1},
+        ),
+        (
+            "S3",
+            (
+                datetime(2026, 3, 7, 23, 0, tzinfo=UTC),
+                datetime(2026, 3, 8, 7, 0, tzinfo=UTC),
+            ),
+            "within_30min",
+            {"quality": 4},
+        ),
+        (
+            "S4",
+            (
+                datetime(2026, 3, 7, 21, 0, tzinfo=UTC),
+                datetime(2026, 3, 8, 5, 0, tzinfo=UTC),
+            ),
+            "part_of_day",
+            {"quality": 2},
+        ),
+        (
+            "S8",
+            datetime(2026, 3, 8, 13, 0, tzinfo=UTC),
+            "exact",
+            {"quality": 5},
+        ),
+        (
+            "S11",
+            (
+                datetime(2026, 3, 8, 13, 0, tzinfo=UTC),
+                datetime(2026, 3, 8, 14, 0, tzinfo=UTC),
+            ),
+            "exact",
+            {"quality": 3, "nap": True},
+        ),
+    ],
+)
+def test_ineligible_or_explicit_nap_yields_no_candidates(
+    store, case_id, occurred, precision, payload
+):
+    store.record("sleep", payload, occurred, precision, "manual", "UTC")
+    start = occurred[0] if isinstance(occurred, tuple) else occurred
+    hr(store, start, [60] * 4, ref=f"hc:{case_id}")
+    reading = night_heart_rate(store, H03C_NOW, tz="UTC", rollover_hour=3)
+    assert reading.nights == [], f"{case_id} should yield no nights"
+    assert reading.nights_known == 0
+    assert "sleep" not in {u.signal for u in reading.input_report.used}
+
+
+def test_eligible_short_exact_sleep_s2_yields_candidate_without_hr(store):
+    store.record(
+        "sleep",
+        {"quality": 3},
+        (
+            datetime(2026, 3, 8, 13, 0, tzinfo=UTC),
+            datetime(2026, 3, 8, 13, 30, tzinfo=UTC),
+        ),
+        "exact",
+        "manual",
+        "UTC",
+    )
+    reading = night_heart_rate(store, H03C_NOW, tz="UTC", rollover_hour=3)
+    assert len(reading.nights) == 1
+    night = reading.nights[0]
+    assert night.date == "2026-03-08"
+    assert night.bpm_low is None and night.bpm_mean is None
+    assert night.mean_basis is None
+    assert night.covered == 0.0
+    assert reading.nights_known == 0
+    assert "sleep" in {u.signal for u in reading.input_report.used}
+
+
+@pytest.mark.parametrize(
+    ("label", "distractor_start", "distractor_end", "distractor_precision", "distractor_payload"),
+    [
+        (
+            "longer_broad_window",
+            datetime(2026, 3, 7, 22, 0, tzinfo=UTC),
+            datetime(2026, 3, 8, 8, 0, tzinfo=UTC),
+            "within_30min",
+            {"quality": 4},
+        ),
+        (
+            "longer_explicit_nap",
+            datetime(2026, 3, 7, 22, 0, tzinfo=UTC),
+            datetime(2026, 3, 8, 7, 0, tzinfo=UTC),
+            "exact",
+            {"quality": 2, "nap": True},
+        ),
+    ],
+)
+def test_longer_broad_or_explicit_nap_does_not_suppress_real_exact_night(
+    store, label, distractor_start, distractor_end, distractor_precision, distractor_payload
+):
+    night_start = datetime(2026, 3, 7, 23, 0, tzinfo=UTC)
+    night_end = datetime(2026, 3, 8, 5, 0, tzinfo=UTC)  # 6h = 24 buckets
+    store.record(
+        "sleep",
+        distractor_payload,
+        (distractor_start, distractor_end),
+        distractor_precision,
+        "manual",
+        "UTC",
+    )
+    store.record("sleep", {}, (night_start, night_end), "exact", "manual", "UTC")
+    # Put 24 buckets inside the real 6h night at 58 bpm, plus 4 earlier buckets at 42 bpm
+    # that fall inside the distractor only.
+    hr(store, distractor_start, [42] * 4, ref=f"hc:{label}:d")
+    hr(store, night_start, [58] * 24, ref=f"hc:{label}:n")
+    reading = night_heart_rate(store, H03C_NOW, tz="UTC", rollover_hour=3)
+    assert len(reading.nights) == 1
+    night = reading.nights[0]
+    assert night.date == "2026-03-08"
+    assert night.bpm_low == 58
+    assert night.bpm_mean == pytest.approx(58.0)
+    assert night.covered == 1.0
+
+
+@pytest.mark.parametrize(
+    ("rollover_hour", "end_iso", "expected_date"),
+    [
+        (3, "2026-03-08T02:59:00Z", "2026-03-07"),
+        (3, "2026-03-08T03:00:00Z", "2026-03-08"),
+        (0, "2026-03-08T02:59:00Z", "2026-03-08"),
+    ],
+)
+def test_bridge_state_night_hr_matches_baselines_rollover(
+    tmp_path, rollover_hour, end_iso, expected_date
+):
+    def call(op, args):
+        return json.loads(handle(json.dumps({"v": 1, "id": "r", "op": op, "args": args})))
+
+    previous = bridge._engine.store, bridge._engine.path
+    bridge._engine.store, bridge._engine.path = None, None
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "a6.db")})["ok"]
+        assert call("settings.set", {"rollover_hour": rollover_hour})["ok"]
+        rec = call(
+            "store.record",
+            {
+                "kind": "sleep",
+                "payload": {},
+                "occurred": {
+                    "start": "2026-03-07T20:00:00Z",
+                    "end": end_iso,
+                    "precision": "exact",
+                    "tz": "UTC",
+                },
+                "source": "manual",
+            },
+        )
+        assert rec["ok"], rec
+        now = "2026-03-08T18:00:00Z"
+        nhr = call("state.night_hr", {"now": now, "tz": "UTC"})
+        assert nhr["ok"], nhr
+        assert [n["date"] for n in nhr["result"]["nights"]] == [expected_date]
+
+        base = call("baselines.series", {"now": now, "tz": "UTC", "span_days": 7})
+        assert base["ok"], base
+        pulse_dates = [
+            p["date"] for p in base["result"]["series"]["sleep_hours"] if p["value"] is not None
+        ]
+        assert pulse_dates == [expected_date]
+
+        bad_tz = call("state.night_hr", {"now": now, "tz": "Mars/Olympus"})
+        assert not bad_tz["ok"]
+        assert bad_tz["error"]["code"] == "invalid_args"
+        assert bad_tz["error"]["detail"]["field"] == "tz"
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store, bridge._engine.path = previous

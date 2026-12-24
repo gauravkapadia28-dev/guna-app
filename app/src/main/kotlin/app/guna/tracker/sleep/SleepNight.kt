@@ -23,6 +23,13 @@ const val MAX_WAKE_BOUTS = 40
 /** The phone's own source name in a bout's `from`. */
 const val FROM_PHONE = "phone"
 
+/** Shown when a sleep's bounds are not an exact positive interval (ADR-009, PRD §3.2). */
+const val INTERVAL_UNKNOWN_TEXT = "Sleep times unknown. Your report is saved."
+
+/** Shown when the sleep record changed between display and using wake times. */
+const val STALE_SLEEP_TEXT =
+    "This sleep record changed. Review the updated record before using these wake times."
+
 /**
  * One stretch awake inside a sleep; [from] is `phone`, `health_connect` or `manual`, or null
  * when the engine gave none (the phone's own bouts): unknown, not assumed (ADR-003).
@@ -44,6 +51,8 @@ data class SleepSource(
     val awakenings: Int?,
     val bouts: List<Bout>,
     val confirmed: Boolean,
+    /** The displayed entry version from `sleep.night`, or null if absent (legacy response). */
+    val version: Int? = null,
 )
 
 /** What the phone's signals say about the night (ADR-009 section 2). */
@@ -73,13 +82,24 @@ data class SleepNight(
     val phone: PhoneNight,
     val healthConnect: SleepSource?,
     val agreement: List<Agreement>,
-)
+    /** False when the engine marks the interval ineligible or when omitted/malformed (read-only). */
+    val intervalAvailable: Boolean = false,
+) {
+    /** True only when the interval is eligible, the displayed version is known, and phone bouts exist. */
+    val canUseWakeTimes: Boolean
+        get() = intervalAvailable && entry.version != null && phone.hasBouts
+}
 
 private fun instantOf(text: String?): Instant? = text?.let { runCatching { Instant.parse(it) }.getOrNull() }
 
-private fun intOf(element: JsonElement?): Int? = (element as? JsonPrimitive)?.intOrNull
+private fun intOf(element: JsonElement?): Int? =
+    (element as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
 
-private fun doubleOf(element: JsonElement?): Double? = (element as? JsonPrimitive)?.doubleOrNull
+private fun doubleOf(element: JsonElement?): Double? =
+    (element as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+
+private fun boolOf(element: JsonElement?): Boolean? =
+    (element as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
 
 /** The bouts of a `wake_bouts` list; a bout that can't be read is left out. */
 fun parseBouts(element: JsonElement?): List<Bout> =
@@ -98,7 +118,8 @@ private fun parseSource(element: JsonElement?): SleepSource? {
         end = instantOf(source.string("end")) ?: return null,
         awakenings = intOf(source["awakenings"]),
         bouts = parseBouts(source["wake_bouts"]),
-        confirmed = (source["confirmed"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        confirmed = boolOf(source["confirmed"]) ?: false,
+        version = intOf(source["version"]),
     )
 }
 
@@ -123,7 +144,7 @@ private fun parseAgreement(element: JsonElement): Agreement? {
         counts = (item["counts"] as? JsonArray).orEmpty().map { intOf(it) },
         wakeMinutes = (item["wake_minutes"] as? JsonArray).orEmpty().map { doubleOf(it) },
         overlapShare = doubleOf(item["overlap_share"]),
-        disagree = (item["disagree"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        disagree = boolOf(item["disagree"]) ?: false,
     )
 }
 
@@ -135,6 +156,7 @@ fun parseSleepNight(result: JsonElement): SleepNight? {
         phone = parsePhone(answer["phone"]) ?: return null,
         healthConnect = parseSource(answer["health_connect"]),
         agreement = (answer["agreement"] as? JsonArray).orEmpty().mapNotNull { parseAgreement(it) },
+        intervalAvailable = boolOf(answer["interval_available"]) ?: false,
     )
 }
 
@@ -163,6 +185,7 @@ fun disagreeNote(agreement: Agreement): String? {
 fun phoneReasonText(phone: PhoneNight): String? {
     if (phone.hasBouts) return null
     return when (phone.reason) {
+        "interval_unknown" -> INTERVAL_UNKNOWN_TEXT
         "no_events" -> "No phone data: the phone was watched all night and showed no use. " +
             "That does not show you slept."
         "app_not_running" -> "No phone data: the app was not running during this sleep."
@@ -226,20 +249,43 @@ fun boutsProblem(bouts: List<Bout>): String? {
     return null
 }
 
+private fun mergedPayload(payload: JsonObject, bouts: List<Bout>): JsonObject {
+    val list = JsonArray(bouts.sortedBy { it.start }.map { it.copy(from = FROM_PHONE).toJson() })
+    return JsonObject(payload + (WAKE_BOUTS_KEY to list))
+}
+
 /**
  * The `store.edit` arguments that write [bouts] as the sleep's wake bouts, each from the
- * phone (ADR-009 section 3). [payload] is the latest version's payload, so its other fields
- * are kept. The bouts are sorted by start.
+ * phone (ADR-009 section 3), guarded by [expectedVersion]. [payload] is the reviewed
+ * version's payload, so its other fields are kept. The bouts are sorted by start.
  */
-fun useWakeTimesArgs(entryId: String, payload: JsonObject, bouts: List<Bout>): JsonObject {
-    val list = JsonArray(bouts.sortedBy { it.start }.map { it.copy(from = FROM_PHONE).toJson() })
-    return buildJsonObject {
-        put("entry_id", entryId)
-        put(
-            "changes",
-            buildJsonObject {
-                put("payload", JsonObject(payload + (WAKE_BOUTS_KEY to list)))
-            },
-        )
-    }
+fun useWakeTimesArgs(
+    entryId: String,
+    expectedVersion: Int,
+    payload: JsonObject,
+    bouts: List<Bout>,
+): JsonObject = buildJsonObject {
+    put("entry_id", entryId)
+    put("expected_version", expectedVersion)
+    put(
+        "changes",
+        buildJsonObject {
+            put("payload", mergedPayload(payload, bouts))
+        },
+    )
+}
+
+/**
+ * The `store.confirm_draft` arguments that confirm a draft sleep and write [bouts] in a single
+ * version-guarded call (ADR-009 section 3), preserving [payload]'s other fields.
+ */
+fun confirmWakeTimesArgs(
+    entryId: String,
+    expectedVersion: Int,
+    payload: JsonObject,
+    bouts: List<Bout>,
+): JsonObject = buildJsonObject {
+    put("entry_id", entryId)
+    put("expected_version", expectedVersion)
+    put("payload", mergedPayload(payload, bouts))
 }

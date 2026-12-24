@@ -25,6 +25,7 @@ from .coverage import InputReport, MissingInput, UsedInput
 from .hr_tags import ASLEEP, HrTags, hr_tags
 from .kinds import parse_utc
 from .logical_day import logical_day
+from .sleep_time import has_precise_sleep_interval
 from .store.store import Entry, StoreView
 
 SLEEP_KIND = "sleep"
@@ -286,7 +287,13 @@ def night_heart_rate(
     )
     window = [today - timedelta(days=days - 1 - n) for n in range(days)]
     start = _midnight(window[0], zone)
-    sleeps = [e for e in view.current(SLEEP_KIND, start - _DAY, now) if e.occurred_start < now]
+    sleeps = [
+        e
+        for e in view.current(SLEEP_KIND, start - _DAY, now)
+        if e.occurred_start < now
+        and has_precise_sleep_interval(e)
+        and e.payload.get("nap") is not True
+    ]
     mains = _main_sleeps(sleeps, zone, set(window), rollover_hour=rollover_hour)
     buckets = list(view.current(HEART_RATE_KIND, start - _DAY, now))
     asleep = _asleep_buckets(buckets, hr_tags(view, start - _DAY, now))

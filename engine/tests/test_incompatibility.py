@@ -132,8 +132,36 @@ def test_overlapping_part_of_day_entries_have_no_order(store):
     for start, tag in ((0, "radish"), (30, "milk")):
         span = (T0 + timedelta(minutes=start), T0 + timedelta(minutes=start + 120))
         eat(store, 0, ["Dish 1"], "part_of_day", span, ingredient_tags=[tag])
-    pair = row(only(store), "pairs", "pair_milk_after_radish_garlic_drumstick_basil")
-    assert (pair["verdict"], pair["missing"]) == ("unknown", ["meal_sequence"])
+    # Imprecise part_of_day ranges form no sitting, while staying in the diary.
+    assert check_sittings(store) == []
+    assert group_sittings(store.current("food")) == []
+    assert len(store.current("food")) == 2
+
+
+def test_within_30min_and_part_of_day_food_excluded_from_sittings(store):
+    first_at = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+    second_at = datetime(2030, 3, 4, 13, 20, tzinfo=UTC)
+
+    e1 = eat(store, 0, ["Honey"], occurred=first_at, temperature="room", processing=["raw"])
+    e2 = eat(store, 0, ["Cow's milk"], occurred=second_at, temperature="room", processing=["raw"])
+    pod = eat(
+        store,
+        0,
+        ["Dish 1"],
+        "part_of_day",
+        occurred=(first_at - timedelta(hours=3), first_at + timedelta(hours=1)),
+    )
+    w30 = eat(
+        store,
+        0,
+        ["Dish 2"],
+        "within_30min",
+        occurred=(first_at + timedelta(minutes=25), first_at + timedelta(minutes=55)),
+    )
+    sittings = group_sittings(store.current("food"))
+    assert [[e.entry_id for e in s] for s in sittings] == [[e1.entry_id], [e2.entry_id]]
+    assert len(check_sittings(store)) == 2
+    assert {e.entry_id for e in store.current("food")} >= {pod.entry_id, w30.entry_id}
 
 
 def test_kinds_read_from_the_entry(store):
@@ -428,3 +456,90 @@ def test_strong_digestion_attenuator_reads_the_flag():
     sitting = [SimpleNamespace(payload={"portion": "usual"})]
     for strong, label in ((True, "present"), (False, "absent"), (None, "unknown")):
         assert "strong_digestion" in _attenuators(sitting, None, strong)[label]
+
+
+# --- Malformed legacy food history (Review B) ---------------------------------------------
+
+
+def _seed_legacy_food(store, entry_id, payload, occurred):
+    import json
+
+    from guna_engine.store.common import fmt
+
+    when = fmt(occurred)
+    store._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            "food",
+            json.dumps(payload, separators=(",", ":")),
+            when,
+            when,
+            "exact",
+            "UTC",
+            when,
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"items": 123, "portion": "usual"},
+        {"items": [None], "portion": "bogus"},
+        {"items": ["milk"]},
+        {"items": ["milk"], "portion": "bogus"},
+        {"items": ["milk"], "portion": None},
+        {},
+        {"items": [], "portion": "usual"},
+        {"items": "milk", "portion": "usual"},
+        {"items": ["   "], "portion": "usual"},
+        {"items": ["milk", 42], "portion": "usual"},
+    ],
+)
+def test_malformed_legacy_food_forms_no_sitting(store, payload):
+    _seed_legacy_food(store, "legacy-bad", payload, T0)
+    assert group_sittings(store.current("food")) == []
+    assert check_sittings(store) == []
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"items": 123, "portion": "usual"},
+        {"items": [None], "portion": "bogus"},
+        {"items": ["milk"]},
+        {"items": ["milk"], "portion": "bogus"},
+    ],
+)
+def test_invalid_legacy_row_does_not_bridge_valid_sittings(store, payload):
+    first_at = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+    mid_at = datetime(2030, 3, 4, 12, 40, tzinfo=UTC)
+    second_at = datetime(2030, 3, 4, 13, 20, tzinfo=UTC)
+
+    eat(store, 0, ["Honey"], occurred=first_at, temperature="room", processing=["raw"])
+    eat(store, 0, ["Cow's milk"], occurred=second_at, temperature="room", processing=["raw"])
+    expected_sittings = [[e.entry_id for e in s] for s in group_sittings(store.current("food"))]
+    expected_checks = check_sittings(store)
+    assert len(expected_sittings) == 2
+
+    _seed_legacy_food(store, "legacy-bridge", payload, mid_at)
+    actual_sittings = [[e.entry_id for e in s] for s in group_sittings(store.current("food"))]
+    actual_checks = check_sittings(store)
+    assert actual_sittings == expected_sittings
+    assert actual_checks == expected_checks

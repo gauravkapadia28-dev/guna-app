@@ -333,9 +333,9 @@ def test_legacy_v12_retracted_rows_default_to_preserving_user_intent(tmp_path: P
     finally:
         conn.close()
 
-    assert SCHEMA_VERSION == 13
+    assert SCHEMA_VERSION == 14
     with Store(str(path)) as store:
-        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 13
+        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         latest = store.history("legacy-steps")[-1]
         assert latest.retracted is True and latest.retract_reason is None
         status, row = store.record_passive(
@@ -363,10 +363,10 @@ def test_legacy_v12_retracted_rows_default_to_preserving_user_intent(tmp_path: P
             origin="example",
         )
         store.retract_external("hc:steps:r2")
-        assert backup.snapshot(str(snap), store=store)["schema_version"] == 13
+        assert backup.snapshot(str(snap), store=store)["schema_version"] == SCHEMA_VERSION
     with Store(str(restored)) as dest:
         info = backup.restore(dest, str(snap))
-        assert info["schema_version"] == 13
+        assert info["schema_version"] == SCHEMA_VERSION
         assert dest.history("legacy-steps")[-1].retract_reason is None
         r2_entry = dest.live_by_external_ref("hc:steps:r2")
         assert r2_entry is None

@@ -75,6 +75,8 @@ See PRD M1–M9 for process death, retries and stale edits. Start with [Food.kt]
 
 **Sleep detail.** Order “What I reported”, “Received records”, “Phone activity” and “How these compare”. Show the retained information only. Distinguish no access, source unavailable, no records, uncertain times and no observed phone events. Keep unknown awakenings distinct from reported zero. Proposed phone bouts have no effect before explicit use. In Pulse separate the main interval from nap and independent reports, each opening its own ID. Never reveal a paused chart through a new row or a detail link.
 
+**Proposed review screen.** After Reveal, offer “Review last night’s sleep”. Compare watch and corrected times, show conflicts with existing wake periods and preview the change before saving. Keep unsaved edits on conflict and offer Undo after success. See the [watch correction plan](recording-watch-corrections.md).
+
 ## UX5 · Practices, activity and other experiences
 
 Keep **Practices** as the everyday label on Today and in More. Preserve the Habits route and recognize “habit” in search. Make **Add practice** visible with zero or many practices. A person can log one action without first creating a goal. Offer an optional schedule, cue, first step and fallback only in setup. Display friendly action names. Keep raw measure identifiers in implementation details. Never widen the eligible catalogue.
@@ -115,9 +117,11 @@ Keep **Practices** as the everyday label on Today and in More. Preserve the Habi
 
 ## UX8 · Evidence required for UI completion
 
+During implementation use automated checks and synthetic fixtures. Simulate two weeks away with a fixed clock. Defer personal walkthroughs and feedback to one optional review after feature completion. Keep outstanding hardware checks on the release checklist without blocking unrelated implementation.
+
 Retain [Theme.kt](../app/src/main/kotlin/app/guna/tracker/ui/Theme.kt) Material typography and earth-tone light, dark and pure-black themes. Prefer a single scrolling content area, 16 dp page insets, 8 dp spacing between related controls and at least 48 dp action targets. Let long labels wrap or stack. Never ellipsize a critical distinction. Avoid relying on color, gesture, sound or time-limited text alone. Respect reduced motion and haptics settings.
 
 1. Render 360 dp light and dark, a narrower 320 dp stress case, enlarged text up to 2× and a long mixed-script label. Verify wrapping, the final picker option, no overlap with navigation or keyboard, and action reachability. Check existing `RecordingUiBaselineTest` and targeted ViewModel tests. A render alone cannot certify a physical keyboard or TalkBack.
 2. On a phone, use one hand, TalkBack and a real keyboard. Check traversal, selected and unset announcements, descriptive serving actions, error focus, accessible Undo and persistent recovery after restart. Record deliberate taps and forced answers separately. Target one named save after opening Food and zero forced detail answers. Compare existing shortcut timings against the [habit spec](habit-tracking-spec.md). Never cut review steps for sensitive actions to meet a tap target.
 3. Use a unique synthetic private phrase. Check Today, All, Recent, Calendar, search, cross-links, widget, notification history, watch, task preview, copied diagnostics and backup recovery. Test stale controls after changing visibility, revoking permission and restoring a backup. Record only pass/fail and the surface. A leak blocks that surface.
-4. Run three walkthroughs — smallest possible save, rich correction after restart, return after two weeks away. Record confusion, abandoned steps and the route back to the entry. No background telemetry. Repeat the minimum journey with all optional sources disabled. Mark untested hardware cases pending.
+4. At the optional final review, run three walkthroughs — smallest possible save, rich correction after restart, return after two weeks away. Record confusion, abandoned steps and the route back to the entry. No background telemetry. Repeat the minimum journey with all optional sources disabled. Mark untested hardware cases pending.

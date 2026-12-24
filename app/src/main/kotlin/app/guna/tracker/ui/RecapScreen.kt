@@ -34,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.RecapRow
 import app.guna.tracker.entry.RecapViewModel
+import app.guna.tracker.entry.hasAmbiguousFoodSeparator
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.parseFoodItems
 import java.time.LocalTime
 
 /** A past day's meals, one card each, with sticky Save all above the keyboard (A2/A3-1). */
@@ -93,12 +95,35 @@ private fun Meal(
     var pickTime by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val ambiguous = hasAmbiguousFoodSeparator(row.items)
+            val parsedItems = parseFoodItems(row.items, keepAsOne = row.keepAsOne)
             OutlinedTextField(
                 value = row.items,
                 onValueChange = { change(row.copy(items = it)) },
                 modifier = Modifier.fillMaxWidth(),
+                maxLines = 4,
                 label = { Text("Items, separated by commas") },
             )
+            if (ambiguous && parsedItems.isNotEmpty()) {
+                val previewLabel = if (parsedItems.size > 1) {
+                    "Will save ${parsedItems.size} items: ${parsedItems.joinToString(" · ")}"
+                } else {
+                    "Will save 1 item: ${parsedItems.single()}"
+                }
+                Text(
+                    previewLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = row.keepAsOne,
+                        onClick = { change(row.copy(keepAsOne = !row.keepAsOne)) },
+                        label = { Text(if (row.keepAsOne) "Split items" else "Keep as one") },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    )
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayPart.entries.forEach { part ->
                     FilterChip(

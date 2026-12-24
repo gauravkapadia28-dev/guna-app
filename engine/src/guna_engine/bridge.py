@@ -26,6 +26,7 @@ from . import (
     calendar_view,
     comparisons,
     comparisons_analysis,
+    diary_search,
     export,
     food,
     food_variations,
@@ -47,6 +48,7 @@ from . import (
     settings,
     similar,
     sleep_bouts,
+    sleep_time,
     state_now,
 )
 from .analysis import changepoint, claims, rotation, runner
@@ -58,6 +60,7 @@ from .store import (
     SCHEMA_VERSION,
     Comparison,
     ConflictError,
+    DiaryConflictError,
     Entry,
     Heartbeat,
     NotFoundError,
@@ -196,6 +199,8 @@ def entry_json(entry: Entry) -> dict[str, Any]:
         "external_ref": entry.external_ref,
         "source_origin": entry.source_origin,
         "draft_incomplete": entry.draft_incomplete,
+        "time_shape": entry.time_shape,
+        "time_meta": entry.time_meta,
     }
 
 
@@ -324,7 +329,25 @@ def _confirm(args: Args) -> Any:
     entry_id = _need(args, "entry_id", str, "a string")
     payload = _opt(args, "payload", dict, "an object")
     expected_version = _opt(args, "expected_version", int, "an integer")
-    return entry_json(_store().confirm_draft(entry_id, payload, expected_version=expected_version))
+    occurred: tuple[datetime, datetime] | None = None
+    precision: str | None = None
+    tz: str | None = None
+    if args.get("occurred") is not None:
+        occurred, precision, tz = _occurred(args["occurred"], "occurred")
+    if args.get("precision") is not None:
+        precision = _need(args, "precision", str, "a string")
+    if args.get("tz") is not None:
+        tz = _need(args, "tz", str, "a string")
+    return entry_json(
+        _store().confirm_draft(
+            entry_id,
+            payload,
+            expected_version=expected_version,
+            occurred=occurred,
+            precision=precision,
+            tz=tz,
+        )
+    )
 
 
 @op("store.restore_version")
@@ -411,10 +434,167 @@ def _draft_duplicates(args: Args) -> Any:
 
 @op("store.merge_draft")
 def _merge_draft(args: Args) -> Any:
+    draft_id = _need(args, "draft_id", str, "a string")
+    entry_id = _need(args, "entry_id", str, "a string")
+    expected_draft_version = _opt(args, "expected_draft_version", int, "an integer")
+    expected_entry_version = _opt(args, "expected_entry_version", int, "an integer")
+    if expected_draft_version is not None and expected_draft_version < 1:
+        raise _bad("expected_draft_version must be >= 1", "expected_draft_version")
+    if expected_entry_version is not None and expected_entry_version < 1:
+        raise _bad("expected_entry_version must be >= 1", "expected_entry_version")
     return entry_json(
         _store().merge_draft(
-            _need(args, "draft_id", str, "a string"), _need(args, "entry_id", str, "a string")
+            draft_id,
+            entry_id,
+            expected_draft_version=expected_draft_version,
+            expected_entry_version=expected_entry_version,
         )
+    )
+
+
+# -- diary ops (ADR-014 Option 2, Phase 1) --------------------------------------
+
+
+@op("diary.save_meal")
+def _diary_save_meal(args: Args) -> Any:
+    instance = _need(args, "instance", str, "a string")
+    action_id = _need(args, "action_id", str, "a string")
+    intent = _need(args, "intent", str, "a string")
+    payload = _need(args, "payload", dict, "an object")
+    entry_id = _opt(args, "entry_id", str, "a string")
+    expected_version = _opt(args, "expected_version", int, "an integer")
+    clear_variations = _opt(args, "clear_variations", bool, "a boolean") or False
+    backfilled = _opt(args, "backfilled", bool, "a boolean") or False
+    raw_time = args.get("time")
+    time_shape = "instant"
+    time_meta: str | None = None
+    if raw_time is not None:
+        if not isinstance(raw_time, dict):
+            raise _bad("time must be an object", "time")
+        shape = raw_time.get("shape")
+        if not isinstance(shape, str):
+            raise _bad("time.shape must be a string", "time.shape")
+        time_shape = shape
+        if shape != "instant":
+            # Pass through so Store raises PayloadError('time_shape', ...).
+            return _store().save_manual_meal(
+                instance=instance,
+                action_id=action_id,
+                intent=intent,
+                payload=payload,
+                entry_id=entry_id,
+                expected_version=expected_version,
+                time_shape=time_shape,
+                clear_variations=clear_variations,
+                backfilled=backfilled,
+            )
+    occurred: tuple[datetime, datetime] | None = None
+    precision: str | None = None
+    tz: str | None = None
+    if args.get("occurred") is not None:
+        occurred, precision, tz = _occurred(args["occurred"], "occurred")
+    if args.get("precision") is not None:
+        precision = _need(args, "precision", str, "a string")
+    if args.get("tz") is not None:
+        tz = _need(args, "tz", str, "a string")
+    return _store().save_manual_meal(
+        instance=instance,
+        action_id=action_id,
+        intent=intent,
+        payload=payload,
+        entry_id=entry_id,
+        expected_version=expected_version,
+        occurred=occurred,
+        precision=precision,
+        tz=tz,
+        time_shape=time_shape,
+        time_meta=time_meta,
+        clear_variations=clear_variations,
+        backfilled=backfilled,
+    )
+
+
+@op("diary.retract_meal")
+def _diary_retract_meal(args: Args) -> Any:
+    instance = _need(args, "instance", str, "a string")
+    action_id = _need(args, "action_id", str, "a string")
+    entry_id = _need(args, "entry_id", str, "a string")
+    expected_version = _need(args, "expected_version", int, "an integer")
+    return _store().retract_meal(
+        instance=instance,
+        action_id=action_id,
+        entry_id=entry_id,
+        expected_version=expected_version,
+    )
+
+
+def _opt_str_list(args: Args, key: str) -> list[str] | None:
+    values = _opt(args, key, list, "a list of strings")
+    if values is None:
+        return None
+    if not all(isinstance(v, str) for v in values):
+        raise _bad(f"{key} must be a list of strings", key)
+    return values
+
+
+@op("diary.search")
+def _diary_search(args: Args) -> Any:
+    query = _opt(args, "query", str, "a string")
+    query = "" if query is None else query
+    kinds = _opt_str_list(args, "kinds")
+    exclude_kinds = _opt_str_list(args, "exclude_kinds")
+    start_raw = args.get("start")
+    end_raw = args.get("end")
+    start = None if start_raw is None else _instant(start_raw, "start")
+    end = None if end_raw is None else _instant(end_raw, "end")
+    half_open = _opt(args, "half_open", bool, "a boolean") or False
+    day_raw = args.get("day")
+    day: date | None = None
+    if day_raw is not None:
+        if not isinstance(day_raw, str) or len(day_raw) != 10:
+            raise _bad("day must be a YYYY-MM-DD date", "day")
+        try:
+            day = date.fromisoformat(day_raw)
+        except ValueError:
+            raise _bad("day must be a YYYY-MM-DD date", "day") from None
+        if start is not None or end is not None:
+            raise _bad("cannot combine day with start or end", "day")
+    rollover_raw = _opt(args, "rollover_hour", int, "a whole number from 0 to 5")
+    rollover_hour = diary_search.DEFAULT_ROLLOVER_HOUR if rollover_raw is None else rollover_raw
+    if not 0 <= rollover_hour <= 5:
+        raise _bad("rollover_hour must be a whole number from 0 to 5", "rollover_hour")
+    include_drafts = _opt(args, "include_drafts", bool, "a boolean") or False
+    include_passive = _opt(args, "include_passive", bool, "a boolean") or False
+    include_retracted = _opt(args, "include_retracted", bool, "a boolean") or False
+    private_mode = _opt(args, "private_mode", bool, "a boolean") or False
+    sort = _opt(args, "sort", str, "a string") or "occurred"
+    if sort not in ("occurred", "logged_at", "recently_changed"):
+        raise _bad("sort must be 'occurred', 'logged_at', or 'recently_changed'", "sort")
+    limit = _opt(args, "limit", int, "a whole number")
+    limit = diary_search.DEFAULT_LIMIT if limit is None else limit
+    if not diary_search.MIN_LIMIT <= limit <= diary_search.MAX_LIMIT:
+        raise _bad(
+            f"limit must be a whole number from {diary_search.MIN_LIMIT} to {diary_search.MAX_LIMIT}",
+            "limit",
+        )
+    tz = _opt_zone(args)
+    return diary_search.search(
+        _store(),
+        query,
+        kinds=kinds,
+        start=start,
+        end=end,
+        half_open=half_open,
+        day=day,
+        rollover_hour=rollover_hour,
+        include_drafts=include_drafts,
+        include_passive=include_passive,
+        include_retracted=include_retracted,
+        private_mode=private_mode,
+        exclude_kinds=exclude_kinds,
+        sort=sort,
+        limit=limit,
+        tz=tz,
     )
 
 
@@ -1036,7 +1216,15 @@ def _state_night_hr(args: Args) -> Any:
         raise _bad(
             f"days is a whole number from {night_hr.MIN_DAYS} to {night_hr.MAX_DAYS}", "days"
         )
-    return night_hr.night_heart_rate(_store(), _now_arg(args), days).to_json()
+    tz = _opt_zone(args)
+    store = _store()
+    return night_hr.night_heart_rate(
+        store,
+        _now_arg(args),
+        days,
+        tz=tz,
+        rollover_hour=settings.rollover_hour(store),
+    ).to_json()
 
 
 @op("sleep.night")
@@ -1052,10 +1240,14 @@ def _sleep_night(args: Args) -> Any:
         raise _bad("margin_minutes is a whole number from 0 to 10", "margin_minutes")
     store = _store()
     history = store.history(entry_id)  # NotFoundError -> not_found
-    if history[-1].kind != "sleep":
+    entry = history[-1]
+    if entry.kind != "sleep" or entry.retracted:
         raise NotFoundError(entry_id)
-    pad = timedelta(hours=1)
-    beats = store.heartbeats(history[-1].occurred_start - pad, history[-1].occurred_end)
+    if sleep_time.has_precise_sleep_interval(entry):
+        pad = timedelta(hours=1)
+        beats = store.heartbeats(entry.occurred_start - pad, entry.occurred_end)
+    else:
+        beats = []
     return sleep_bouts.sleep_night(store, entry_id, beats, merge, margin)
 
 
@@ -1203,6 +1395,8 @@ def _dispatch(request: Any) -> dict[str, Any]:
         return _fail(rid, err.code, err.message, err.detail)
     except NotFoundError as err:
         return _fail(rid, "not_found", f"not found: {err}")
+    except DiaryConflictError as err:
+        return _fail(rid, "conflict", str(err), err.detail)
     except ConflictError as err:
         return _fail(rid, "conflict", str(err))
     except SpanError as err:

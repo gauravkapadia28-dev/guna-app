@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
+import app.guna.tracker.sleep.Bout
+import app.guna.tracker.sleep.WAKE_BOUTS_KEY
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -16,6 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -79,13 +84,37 @@ data class FormState(
     val recentMeals: List<RecentMeal> = emptyList(),
     /** Human-readable description of the linked meal on a [FOOD_AFTER_KIND] form. */
     val mealLabel: String? = null,
+    /** What was rated, by exposure entry id, for an [EFFECT_CHECK_KIND] entry. */
+    val exposureNames: Map<String, String> = emptyMap(),
     /** The exposures of the last 24 hours, newest first; only loaded for a new effect check. */
     val exposures: List<ExposureChoice> = emptyList(),
     /** What the exposure being rated is, in words; null while it is unknown or not yet chosen. */
     val exposureName: String? = null,
     val exposuresError: String? = null,
+    /** Earliest unconfirmed draft/watch version kept in history for comparison when editing sleep. */
+    val retainedWatchVersion: EntryVersion? = null,
+    /** Blocking sleep wake-bout error (excluded by shortening, overlap, or invalid span). */
+    val sleepBoutError: String? = null,
+    /** True when a sleep edit/confirm/retract hit a stale-version conflict; user input is kept. */
+    val conflict: Boolean = false,
+    /** Database instance (`db_id`) bound when opening a confirmed manual food edit (Review C §1). */
+    val reviewedInstance: String? = null,
+    /** Active zone id for live sleep previews and wake-bout editing. */
+    val zoneId: String = ZoneId.systemDefault().id,
 ) {
-    val check: PayloadCheck? get() = kind?.let { checkPayload(it, input) }
+    /** True when editing an existing confirmed manual `food` entry (routed via `diary.save_meal`). */
+    val isConfirmedManualFoodEdit: Boolean
+        get() = original != null &&
+            original.kind == FOOD_KIND &&
+            original.source == "manual" &&
+            original.confirmed
+
+    /** Sparse meal editing is allowed only for confirmed manual non-span `food` edits. */
+    val allowSparseFood: Boolean
+        get() = isConfirmedManualFoodEdit && original?.occurred?.precision != DAY_SPAN
+
+    val check: PayloadCheck?
+        get() = kind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
 
     /**
      * The days the entry is saved over, or null if it is not a span: the chosen span, or the
@@ -117,9 +146,18 @@ data class FormState(
     /** A stored meal using a newer variations format stays read-only, including on edit (A1-1). */
     val readOnlyUnsupported: Boolean
         get() = kind?.id == FOOD_KIND && original != null && hasUnsupportedVariations(input)
+
+    /** True when editing an existing unconfirmed draft sleep (shows separate Save draft & Confirm). */
+    val isUnconfirmedSleepDraft: Boolean
+        get() = kind?.id == SLEEP_KIND && original != null && !original.confirmed && original.source == "draft"
+
     val canSave: Boolean
         get() = check?.ok == true && !needsRating && whenError == null && spanErrors.isEmpty() &&
-            whenComplete && !saving && !saved && !readOnlyUnsupported
+            sleepBoutError == null && whenComplete && !saving && !saved && !readOnlyUnsupported
+
+    val canConfirmSleepDraft: Boolean
+        get() = isUnconfirmedSleepDraft && check?.ok == true && whenError == null &&
+            sleepBoutError == null && whenComplete && !saving && !saved
 }
 
 /**
@@ -139,6 +177,7 @@ class FormViewModel(
     /** Logical day rollover hour (0..5); entries for an earlier logical day carry `backfilled = true`. */
     private val rolloverHour: () -> Int = { DEFAULT_ROLLOVER_HOUR },
     private val draftStore: UnsavedDraftStore = MemoryUnsavedDraftStore(),
+    private val pendingActionStore: PendingDiaryActionStore = MemoryPendingDiaryActionStore(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
@@ -148,6 +187,10 @@ class FormViewModel(
     private val draftStorageKey: String = formDraftKey(kindId, date?.toString(), presetKey)
     private var activeDraftId: String = newDraftId()
     private var activeDraftRevision: Long? = null
+    private var activeEditActionKey: String? = null
+    private var activeEditActionId: String? = null
+    private var activeEditSignature: String? = null
+    private var recoveredPendingOccurred: Occurred? = null
 
     private fun buildActiveDraft(state: FormState): FormDraft = FormDraft(
         kindId = kindId,
@@ -240,6 +283,16 @@ class FormViewModel(
     /** Adds an item to a food meal; its key is assigned only when variations are used. */
     fun addFoodItem(name: String) {
         change("items") { addFoodItem(it, name) }
+    }
+
+    /** Parses pasted/typed food text with the shared parser and consumes pending text once. */
+    fun addFoodItems(raw: String, keepAsOne: Boolean = false) {
+        change("items") { addFoodItems(it, raw, keepAsOne = keepAsOne) }
+    }
+
+    /** Moves a dish serving from [fromIndex] to [toIndex], preserving each serving's `item_key`. */
+    fun moveFoodItem(fromIndex: Int, toIndex: Int) {
+        change("items") { moveFoodItem(it, fromIndex, toIndex) }
     }
 
     /** Duplicates a dish serving with a fresh key and blank observation (A2/A3-1). */
@@ -429,27 +482,82 @@ class FormViewModel(
                 rolloverHour = loadedRolloverHour ?: rolloverHour(),
                 defaultBackfilled = isBackfilled(initChoice, zone(), clock(), loadedRolloverHour ?: rolloverHour()),
                 pendingDrafts = pending,
+                zoneId = zone().id,
             )
         }
 
         val args = buildJsonObject { put("entry_id", entryId) }
-        val latest = when (val answer = engine.call("store.history", args)) {
+        val versions = when (val answer = engine.call("store.history", args)) {
             is EngineResult.Err -> return FormState(loadError = answer.message)
-            is EngineResult.Ok -> parseEntries(answer.result, "versions")?.lastOrNull()
-        } ?: return FormState(loadError = "The entry could not be read")
+            is EngineResult.Ok -> parseEntries(answer.result, "versions")
+        }
+        if (versions.isNullOrEmpty()) return FormState(loadError = "The entry could not be read")
+        val latest = versions.last()
         val dayRange = if (kindId == STAY_KIND) dayRangeOf(latest.occurred, zone()) else null
         val isSpan = latest.occurred.precision == DAY_SPAN
         val storedSpan = latest.payload[SPAN_KEY] as? JsonObject
         val today = LocalDate.ofInstant(clock(), zone())
-        return FormState(
+        val isConfirmedManualFood =
+            latest.kind == FOOD_KIND && latest.source == "manual" && latest.confirmed
+        // Bind database instance at load time, never at save time (Review C §1).
+        val reviewedInstance = if (isConfirmedManualFood) engineDbId() else null
+        var initialInput = inputFrom(kind, latest.payload)
+        var initialChoice: WhenChoice = WhenChoice.Unchanged
+        var initialClearVariations = false
+        var initialConflict = false
+        var initialError: String? = null
+        activeEditActionKey = null
+        activeEditActionId = null
+        activeEditSignature = null
+        recoveredPendingOccurred = null
+        val effectiveZone = if (kind.id == SLEEP_KIND) {
+            runCatching { ZoneId.of(latest.occurred.tz) }.getOrDefault(zone())
+        } else {
+            zone()
+        }
+        if (isConfirmedManualFood) {
+            val pendingKey = pendingEditActionKey(latest.entryId, latest.version)
+            val existingPending = pendingActionStore.load(pendingKey)
+            if (existingPending != null) {
+                if (reviewedInstance != null && existingPending.instance != reviewedInstance) {
+                    initialConflict = true
+                    initialError = "The database changed since you opened this meal. Your edits are kept below."
+                } else if (reviewedInstance != null && existingPending.instance == reviewedInstance) {
+                    val restoredPayload = existingPending.payloadJson?.let { raw ->
+                        runCatching { Json.parseToJsonElement(raw) as? JsonObject }.getOrNull()
+                    }
+                    if (restoredPayload != null) {
+                        initialInput = inputFrom(kind, restoredPayload)
+                        initialClearVariations = existingPending.clearVariations
+                        val pendingOcc = parsePendingOccurred(existingPending)
+                        if (pendingOcc != null) {
+                            recoveredPendingOccurred = pendingOcc
+                            val pendingZone = runCatching { ZoneId.of(pendingOcc.tz) }
+                                .getOrDefault(effectiveZone)
+                            restoreWhenChoice(pendingOcc, pendingZone)?.let { initialChoice = it }
+                        }
+                        activeEditActionKey = pendingKey
+                        activeEditActionId = existingPending.actionId
+                        activeEditSignature = pendingSignature(existingPending)
+                    }
+                }
+            }
+        }
+        val retainedWatch = if (kind.id == SLEEP_KIND && latest.source == "draft") {
+            versions.firstOrNull { it.source == "draft" && it.version < latest.version }
+                ?: versions.firstOrNull { it.source == "draft" }
+        } else {
+            null
+        }
+        val loadedState = FormState(
             kind = kind,
-            input = inputFrom(kind, latest.payload),
-            choice = WhenChoice.Unchanged,
+            input = initialInput,
+            choice = initialChoice,
             original = latest,
-            reference = LocalDateTime.ofInstant(latest.occurred.start, zone())
+            reference = LocalDateTime.ofInstant(latest.occurred.start, effectiveZone)
                 .truncatedTo(ChronoUnit.MINUTES),
             interval = if (kind.interval && dayRange == null) {
-                storedInterval(latest.occurred)
+                storedInterval(latest.occurred, effectiveZone)
             } else {
                 null
             },
@@ -461,14 +569,21 @@ class FormViewModel(
             },
             spanInput = if (isSpan) spanInputOf(storedSpan) else SpanInput(),
             exceptDays = if (isSpan) exceptDaysOf(storedSpan) else emptyList(),
+            explicitClearVariations = initialClearVariations,
+            conflict = initialConflict,
+            error = initialError,
             rolloverHour = loadedRolloverHour ?: rolloverHour(),
+            retainedWatchVersion = retainedWatch,
+            reviewedInstance = reviewedInstance,
+            zoneId = effectiveZone.id,
         )
+        return sleepChecked(loadedState)
     }
 
     /** The stored time as a from–to; the times stay empty unless it is under a day long. */
-    private fun storedInterval(stored: Occurred): WhenChoice.Interval {
+    private fun storedInterval(stored: Occurred, activeZone: ZoneId = zone()): WhenChoice.Interval {
         fun local(at: Instant) =
-            LocalDateTime.ofInstant(at, zone()).truncatedTo(ChronoUnit.MINUTES)
+            LocalDateTime.ofInstant(at, activeZone).truncatedTo(ChronoUnit.MINUTES)
         val end = local(stored.end)
         val length = Duration.between(stored.start, stored.end)
         val isInterval = length < Duration.ofDays(1) && when (stored.precision) {
@@ -492,13 +607,72 @@ class FormViewModel(
     fun change(field: String, input: (FormInput) -> FormInput) {
         mutableState.update { current ->
             val nextInput = input(current.input)
-            val next = current.copy(
-                input = nextInput,
-                engineErrors = current.engineErrors - field,
-                error = null,
+            val next = sleepChecked(
+                current.copy(
+                    input = nextInput,
+                    engineErrors = current.engineErrors - field,
+                    error = null,
+                ),
             )
             saveNewEntryDraft(next)
             next
+        }
+    }
+
+    /** Adds a user-entered awake period (`from = "manual"`), keeping list sorted. */
+    fun addWakeBout(start: Instant, end: Instant) {
+        change(WAKE_BOUTS_KEY) { input ->
+            val current = wakeBoutsOrNull(input).orEmpty()
+            withWakeBouts(input, current + Bout(start, end, "manual"))
+        }
+    }
+
+    /** Replaces the awake period at [index] with new times (`from = "manual"`). */
+    fun updateWakeBout(index: Int, start: Instant, end: Instant) {
+        change(WAKE_BOUTS_KEY) { input ->
+            val current = wakeBoutsOrNull(input).orEmpty()
+            if (index !in current.indices) return@change input
+            val updated = current.toMutableList().apply {
+                this[index] = Bout(start, end, "manual")
+            }
+            withWakeBouts(input, updated)
+        }
+    }
+
+    /** Removes the awake period at [index]; removing the last one keeps `[]` (confirmed empty). */
+    fun removeWakeBout(index: Int) {
+        change(WAKE_BOUTS_KEY) { input ->
+            val current = wakeBoutsOrNull(input) ?: return@change input
+            if (index !in current.indices) return@change input
+            withWakeBouts(input, current.filterIndexed { i, _ -> i != index })
+        }
+    }
+
+    /** Explicitly records confirmed empty awake periods (`wake_bouts: []`). */
+    fun setWakeBoutsEmptyConfirmed() {
+        change(WAKE_BOUTS_KEY) { input -> withWakeBouts(input, emptyList()) }
+    }
+
+    /** Clears `wake_bouts` back to unknown (omitted from payload). */
+    fun clearWakeBoutsToUnknown() {
+        change(WAKE_BOUTS_KEY) { input -> withWakeBouts(input, null) }
+    }
+
+    /** Reloads the entry after a conflict, replacing the stale copy with the latest version. */
+    fun reviewUpdatedRecord() {
+        val current = mutableState.value
+        if (entryId == null) return
+        val keyToClear = activeEditActionKey ?: current.original?.takeIf {
+            current.isConfirmedManualFoodEdit
+        }?.let { pendingEditActionKey(it.entryId, it.version) }
+        keyToClear?.let { pendingActionStore.clear(it, activeEditActionId) }
+        activeEditActionKey = null
+        activeEditActionId = null
+        activeEditSignature = null
+        recoveredPendingOccurred = null
+        viewModelScope.launch {
+            val loaded = load()
+            mutableState.value = loaded.copy(conflict = false, error = null)
         }
     }
 
@@ -584,6 +758,7 @@ class FormViewModel(
     }
 
     fun setWhen(choice: WhenChoice) {
+        recoveredPendingOccurred = null
         val today = today()
         val now = clock()
         val problem = when {
@@ -593,14 +768,16 @@ class FormViewModel(
         }
         val defBackfilled = isBackfilled(choice, zone(), now, loadedRolloverHour ?: rolloverHour())
         mutableState.update { current ->
-            val next = spanChecked(
-                current.copy(
-                    choice = choice,
-                    whenError = problem,
-                    defaultBackfilled = defBackfilled,
-                    backfilledOverride = if (defBackfilled) current.backfilledOverride else null,
-                    engineErrors = current.engineErrors - SPAN_FIELDS,
-                    error = null,
+            val next = sleepChecked(
+                spanChecked(
+                    current.copy(
+                        choice = choice,
+                        whenError = problem,
+                        defaultBackfilled = defBackfilled,
+                        backfilledOverride = if (defBackfilled) current.backfilledOverride else null,
+                        engineErrors = current.engineErrors - SPAN_FIELDS,
+                        error = null,
+                    ),
                 ),
             )
             saveNewEntryDraft(next)
@@ -633,6 +810,26 @@ class FormViewModel(
         return state.copy(whenError = problems["dates"], spanErrors = problems - "dates")
     }
 
+    /** Active zone for a sleep edit (keeps the entry's own tz), else the device zone. */
+    private fun activeZone(state: FormState): ZoneId =
+        if (state.kind?.id == SLEEP_KIND) {
+            runCatching { ZoneId.of(state.zoneId) }.getOrDefault(zone())
+        } else {
+            zone()
+        }
+
+    /** Validates sleep `wake_bouts` against the candidate interval without silently trimming. */
+    private fun sleepChecked(state: FormState): FormState {
+        if (state.kind?.id != SLEEP_KIND) return state.copy(sleepBoutError = null)
+        val bouts = wakeBoutsOrNull(state.input) ?: return state.copy(sleepBoutError = null)
+        val activeZone = activeZone(state)
+        val range = occurred(state.choice, activeZone, clock()) ?: state.original?.occurred
+            ?: return state.copy(sleepBoutError = null)
+        return state.copy(
+            sleepBoutError = sleepBoutsValidationError(range.start, range.end, bouts, activeZone),
+        )
+    }
+
     /** The payload to save: the fields, plus the `span` object when saved over days. */
     private fun payloadOf(state: FormState, fields: JsonObject): JsonObject {
         val kind = state.kind ?: return fields
@@ -643,31 +840,148 @@ class FormViewModel(
     }
 
     fun save() {
-        val current = mutableState.value
+        val checked = sleepChecked(mutableState.value)
+        if (checked.sleepBoutError != null) {
+            mutableState.value = checked.copy(error = "Cannot save yet: ${checked.sleepBoutError}")
+            return
+        }
+        val current = checked
         val check = current.check ?: return
         if (!current.canSave) return
         val original = current.original
         val now = clock()
-        val time = occurred(current.choice, zone(), now)
+        val time = if (recoveredPendingOccurred != null && current.choice != WhenChoice.Unchanged) {
+            recoveredPendingOccurred
+        } else {
+            occurred(current.choice, activeZone(current), now)
+        }
         val backfilled = current.backfilledOverride
             ?: isBackfilled(current.choice, zone(), now, loadedRolloverHour ?: rolloverHour())
         val payload = payloadOf(current, check.payload)
         if (original != null && time == null && payload == original.payload) {
-            mutableState.value = current.copy(saved = true)
+            if (original.kind == SLEEP_KIND) {
+                // Verify the record has not changed in the background before silently closing.
+                mutableState.value = current.copy(saving = true, error = null)
+                viewModelScope.launch {
+                    val args = buildJsonObject { put("entry_id", original.entryId) }
+                    val latest = (engine.call("store.history", args) as? EngineResult.Ok)
+                        ?.let { parseEntries(it.result, "versions")?.lastOrNull() }
+                    mutableState.value = when {
+                        latest != null && latest.version != original.version -> current.copy(
+                            saving = false,
+                            conflict = true,
+                            error = "This sleep changed since you opened it. Your edits are kept below.",
+                        )
+                        else -> current.copy(saving = false, saved = true)
+                    }
+                }
+            } else {
+                mutableState.value = current.copy(saved = true)
+            }
             return
         }
         if (original == null && time == null) {
             mutableState.value = current.copy(whenError = "Pick a valid past time before saving.")
             return
         }
-        mutableState.value = current.copy(saving = true, error = null, engineErrors = emptyMap())
+        mutableState.value = current.copy(saving = true, error = null, conflict = false, engineErrors = emptyMap())
         viewModelScope.launch {
-            val answer = if (original == null) {
-                engine.call("store.record", recordArgs(payload, time!!, backfilled))
-            } else {
-                engine.call(
+            val isConfirmedManualFood = current.isConfirmedManualFoodEdit
+            val boundInstance = current.reviewedInstance
+            var dispatchedAction: Pair<String, String>? = null
+            val answer = when {
+                original == null -> engine.call("store.record", recordArgs(payload, time!!, backfilled))
+                isConfirmedManualFood -> {
+                    // Fail safely when load-time database instance binding is missing; never fall back to store.edit.
+                    if (boundInstance.isNullOrBlank()) {
+                        mutableState.update {
+                            it.copy(
+                                saving = false,
+                                error = "Not saved: could not verify database instance.",
+                            )
+                        }
+                        return@launch
+                    }
+                    val actionKey = pendingEditActionKey(original.entryId, original.version)
+                    val existingPending = pendingActionStore.load(actionKey)
+                    if (existingPending != null && existingPending.instance != boundInstance) {
+                        mutableState.update {
+                            it.copy(
+                                saving = false,
+                                conflict = true,
+                                error = "The database changed since you opened this meal. Your edits are kept below.",
+                            )
+                        }
+                        return@launch
+                    }
+                    val canonicalPayload = canonicalJson(payload)
+                    val signature = editSignature(
+                        instance = boundInstance,
+                        entryId = original.entryId,
+                        expectedVersion = original.version,
+                        payloadJson = canonicalPayload,
+                        time = time,
+                        clearVariations = current.explicitClearVariations,
+                    )
+                    val actionId = when {
+                        activeEditActionKey == actionKey &&
+                            activeEditSignature == signature &&
+                            activeEditActionId != null -> activeEditActionId!!
+                        existingPending != null &&
+                            existingPending.instance == boundInstance &&
+                            pendingSignature(existingPending) == signature -> existingPending.actionId.also {
+                            activeEditActionKey = actionKey
+                            activeEditActionId = it
+                            activeEditSignature = signature
+                        }
+                        else -> {
+                            val minted = newDiaryActionId()
+                            val pending = PendingDiaryAction(
+                                actionKey = actionKey,
+                                instance = boundInstance,
+                                actionId = minted,
+                                intent = "edit",
+                                entryId = original.entryId,
+                                expectedVersion = original.version,
+                                occurredStart = time?.start?.toString(),
+                                occurredEnd = time?.end?.toString(),
+                                precision = time?.precision,
+                                tz = time?.tz,
+                                payloadJson = canonicalPayload,
+                                clearVariations = current.explicitClearVariations,
+                                backfilled = false,
+                            )
+                            if (!pendingActionStore.save(pending)) {
+                                mutableState.update {
+                                    it.copy(
+                                        saving = false,
+                                        error = "Could not save pending action safely. Nothing was sent.",
+                                    )
+                                }
+                                return@launch
+                            }
+                            activeEditActionKey = actionKey
+                            activeEditActionId = minted
+                            activeEditSignature = signature
+                            minted
+                        }
+                    }
+                    dispatchedAction = actionKey to actionId
+                    engine.call(
+                        "diary.save_meal",
+                        saveMealEditArgs(
+                            instance = boundInstance,
+                            actionId = actionId,
+                            original = original,
+                            payload = payload,
+                            time = time,
+                            clearVariations = current.explicitClearVariations,
+                        ),
+                    )
+                }
+                else -> engine.call(
                     "store.edit",
-                    editArgs(original.entryId, payload, time, current.explicitClearVariations),
+                    editArgs(original, payload, time, current.explicitClearVariations),
                 )
             }
             mutableState.update {
@@ -681,8 +995,68 @@ class FormViewModel(
                             )
                             activeDraftRevision = null
                         }
+                        dispatchedAction?.let { (key, id) ->
+                            pendingActionStore.clear(key, id)
+                            clearActiveEditTracking(key, id)
+                        }
                         it.copy(saving = false, saved = true)
                     }
+                    is EngineResult.Err -> {
+                        val isStaleInstance =
+                            answer.code == "conflict" && answer.detail?.string("reason") == "stale_instance"
+                        if (isStaleInstance) {
+                            dispatchedAction?.let { (key, id) ->
+                                pendingActionStore.clear(key, id)
+                                clearActiveEditTracking(key, id)
+                            }
+                            it.copy(
+                                saving = false,
+                                conflict = true,
+                                error = "The database changed since you opened this meal. Your edits are kept below.",
+                            )
+                        } else {
+                            if (answer.code == "conflict" && answer.detail?.string("reason") != "action_id_reused") {
+                                dispatchedAction?.let { (key, id) ->
+                                    pendingActionStore.clear(key, id)
+                                    clearActiveEditTracking(key, id)
+                                }
+                            }
+                            failed(it, answer)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Confirms an unconfirmed sleep draft in a single atomic, version-guarded `store.confirm_draft`
+     * transaction (never calls `store.edit` first).
+     */
+    fun confirmSleepDraft() {
+        val checked = sleepChecked(mutableState.value)
+        if (!checked.isUnconfirmedSleepDraft) return
+        if (checked.sleepBoutError != null) {
+            mutableState.value = checked.copy(error = "Cannot save yet: ${checked.sleepBoutError}")
+            return
+        }
+        val check = checked.check ?: return
+        if (!checked.canConfirmSleepDraft) return
+        val original = checked.original ?: return
+        val time = occurred(checked.choice, activeZone(checked), clock())
+        val payload = payloadOf(checked, check.payload)
+        val args = buildJsonObject {
+            put("entry_id", original.entryId)
+            put("expected_version", original.version)
+            put("payload", payload)
+            if (time != null) put("occurred", time.toJson())
+        }
+        mutableState.value = checked.copy(saving = true, error = null, conflict = false, engineErrors = emptyMap())
+        viewModelScope.launch {
+            val answer = engine.call("store.confirm_draft", args)
+            mutableState.update {
+                when (answer) {
+                    is EngineResult.Ok -> it.copy(saving = false, saved = true)
                     is EngineResult.Err -> failed(it, answer)
                 }
             }
@@ -697,13 +1071,126 @@ class FormViewModel(
         put("backfilled", backfilled)
     }
 
-    private fun editArgs(
-        id: String,
+    private suspend fun engineDbId(): String? =
+        (engine.call("engine.info") as? EngineResult.Ok)
+            ?.let { (it.result as? JsonObject)?.string("db_id") }
+            ?.takeIf { it.isNotBlank() }
+
+    private fun pendingEditActionKey(entryId: String, version: Int): String =
+        "edit_${entryId}_v${version}"
+
+    private fun clearActiveEditTracking(key: String, id: String) {
+        if (activeEditActionKey == key && activeEditActionId == id) {
+            activeEditActionKey = null
+            activeEditActionId = null
+            activeEditSignature = null
+            recoveredPendingOccurred = null
+        }
+    }
+
+    private fun canonicalJson(element: JsonElement): String = when (element) {
+        is JsonObject -> element.entries
+            .sortedBy { it.key }
+            .joinToString(prefix = "{", postfix = "}", separator = ",") { (k, v) ->
+                "${JsonPrimitive(k)}:${canonicalJson(v)}"
+            }
+        is JsonArray -> element.joinToString(prefix = "[", postfix = "]", separator = ",") {
+            canonicalJson(it)
+        }
+        else -> element.toString()
+    }
+
+    private fun editSignature(
+        instance: String,
+        entryId: String,
+        expectedVersion: Int,
+        payloadJson: String,
+        time: Occurred?,
+        clearVariations: Boolean,
+    ): String = buildJsonObject {
+        put("instance", instance)
+        put("entry_id", entryId)
+        put("expected_version", expectedVersion)
+        put("payload_json", payloadJson)
+        if (time != null) {
+            put("occurred_start", time.start.toString())
+            put("occurred_end", time.end.toString())
+            put("precision", time.precision)
+            put("tz", time.tz)
+        }
+        if (clearVariations) put("clear_variations", true)
+    }.toString()
+
+    private fun parsePendingOccurred(action: PendingDiaryAction): Occurred? {
+        val start = action.occurredStart?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: return null
+        val end = action.occurredEnd?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: start
+        val precision = action.precision ?: return null
+        val tz = action.tz ?: return null
+        return Occurred(start = start, end = end, precision = precision, tz = tz)
+    }
+
+    private fun pendingSignature(action: PendingDiaryAction): String? {
+        val payloadJson = action.payloadJson ?: return null
+        val entryId = action.entryId ?: return null
+        val expectedVersion = action.expectedVersion ?: return null
+        val canonicalPayload = runCatching {
+            canonicalJson(Json.parseToJsonElement(payloadJson))
+        }.getOrElse { payloadJson }
+        return editSignature(
+            instance = action.instance,
+            entryId = entryId,
+            expectedVersion = expectedVersion,
+            payloadJson = canonicalPayload,
+            time = parsePendingOccurred(action),
+            clearVariations = action.clearVariations,
+        )
+    }
+
+    private fun restoreWhenChoice(occ: Occurred, zone: ZoneId): WhenChoice? = when (occ.precision) {
+        "exact" -> if (occ.start == occ.end) {
+            WhenChoice.Exact(LocalDateTime.ofInstant(occ.start, zone))
+        } else {
+            null
+        }
+        "within_30min" -> if (Duration.between(occ.start, occ.end) == Duration.ofMinutes(30)) {
+            val mid = occ.start.plusMillis(Duration.between(occ.start, occ.end).toMillis() / 2)
+            WhenChoice.Around(LocalDateTime.ofInstant(mid, zone))
+        } else {
+            null
+        }
+        "part_of_day" -> partOfDayFor(occ, zone)?.let {
+            WhenChoice.Part(occ.start.atZone(zone).toLocalDate(), it)
+        }
+        else -> null
+    }
+
+    private fun saveMealEditArgs(
+        instance: String,
+        actionId: String,
+        original: EntryVersion,
         payload: JsonObject,
         time: Occurred?,
         clearVariations: Boolean,
     ) = buildJsonObject {
-        put("entry_id", id)
+        put("instance", instance)
+        put("action_id", actionId)
+        put("intent", "edit")
+        put("entry_id", original.entryId)
+        put("expected_version", original.version)
+        put("payload", payload)
+        if (time != null) put("occurred", time.toJson())
+        if (clearVariations) put("clear_variations", true)
+    }
+
+    private fun editArgs(
+        original: EntryVersion,
+        payload: JsonObject,
+        time: Occurred?,
+        clearVariations: Boolean,
+    ) = buildJsonObject {
+        put("entry_id", original.entryId)
+        put("expected_version", original.version)
         put(
             "changes",
             buildJsonObject {
@@ -715,6 +1202,22 @@ class FormViewModel(
     }
 
     private fun failed(state: FormState, error: EngineResult.Err): FormState {
+        if (error.code == "conflict") {
+            if (state.original?.kind == SLEEP_KIND) {
+                return state.copy(
+                    saving = false,
+                    conflict = true,
+                    error = "This sleep changed since you opened it. Your edits are kept below.",
+                )
+            }
+            if (state.original?.kind == FOOD_KIND) {
+                return state.copy(
+                    saving = false,
+                    conflict = true,
+                    error = "This meal changed since you opened it. Your edits are kept below.",
+                )
+            }
+        }
         val field = error.detail?.string("field")
         val onField = error.code == "invalid_payload" &&
             state.kind?.fields.orEmpty().any { it.name == field }

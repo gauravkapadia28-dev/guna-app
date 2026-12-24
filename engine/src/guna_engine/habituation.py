@@ -183,7 +183,13 @@ def taste_habit(
     days. Foods outside the catalogue have unknown taste, so the range is a lower bound.
     """
     catalogue = {i.id: i for i in (items or load_items("items_ca_su_27"))}
-    meals = _window(view, "food", now, window_days)
+    meals = [
+        m
+        for m in _window(view, "food", now, window_days)
+        if isinstance(m.payload.get("items"), list)
+        and m.payload["items"]
+        and all(isinstance(x, str) and x.strip() for x in m.payload["items"])
+    ]
     dishes = view.profile_items("dishes")
     days: dict[str, set[date]] = {}
     unknown = 0

@@ -39,6 +39,7 @@ class EffectCheckTest {
             "store.drafts" to Fixtures.entries("entries"),
             "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
             "store.current" to Fixtures.entries("entries"),
+            "engine.info" to Fixtures.ok("""{"db_id":"db-1"}"""),
             *answers,
         ),
     )

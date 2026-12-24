@@ -120,6 +120,8 @@ Before any real lock-screen write, use synthetic private labels and notes to ins
 
 ## G. Release checks and later decisions
 
+Finish planned implementation first. Use synthetic scenarios during development. Reserve personal walkthroughs for an optional consolidated review once the app is feature-complete.
+
 * **On the least willing day** measure the deliberate actions and forced answers required to save one true thing. Count abandonments and misunderstandings in a short, private walkthrough. No background usage telemetry, reminders or streaks.
 * **On the detailed day** verify the distinguishing detail survives navigation, process death, a later edit, template reuse, upgrade and restore. The event is findable in the words used to record it.
 * **On return after a gap** verify there is no required clearing of an inbox, no fake absence and no automatic resurfacing of sensitive material. Optional help explains what was saved, its source, why a detail is missing and what retraction retains.

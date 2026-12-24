@@ -87,6 +87,8 @@ import app.guna.tracker.settings.SourcePreferenceViewModel
 import app.guna.tracker.similar.SimilarScreen
 import app.guna.tracker.similar.SimilarViewModel
 import app.guna.tracker.sleep.SleepNightSection
+import app.guna.tracker.search.DiarySearchScreen
+import app.guna.tracker.search.DiarySearchViewModel
 import app.guna.tracker.sleep.SleepNightViewModel
 import app.guna.tracker.sleep.WakeBoutSection
 import app.guna.tracker.sleep.WakeBoutSettingsViewModel
@@ -108,6 +110,7 @@ sealed interface Screen {
     data object HealthConnectCheck : Screen
     data object HealthPermissions : Screen
     data object Drafts : Screen
+    data object DiarySearch : Screen
     data object PhoneSignals : Screen
     data object Settings : Screen
     data object Claims : Screen
@@ -286,6 +289,7 @@ fun AppScreen(
                                                 scope.launch { GunaWidget.syncFromEngine(app, app.engine) }
                                             },
                                             draftStore = app.unsavedDraftStore,
+                                            pendingDiaryActions = app.pendingDiaryActionStore,
                                         )
                                     }
                                 },
@@ -304,6 +308,7 @@ fun AppScreen(
                                         onOpenRecap = { nav.open(Screen.Recap) },
                                         onEditEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
                                         onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
+                                        onOpenEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
                                     )
                                 },
                                 warnings = {
@@ -346,6 +351,7 @@ fun AppScreen(
                                 },
                             ),
                             display = display,
+                            onOpenEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
                         )
                         Screen.Patterns -> PatternsScreen(
                             model = viewModel(
@@ -568,6 +574,7 @@ fun AppScreen(
                                             levels = PreferenceLevelStore(app),
                                             date = screen.date,
                                             draftStore = app.unsavedDraftStore,
+                                            pendingActionStore = app.pendingDiaryActionStore,
                                         )
                                     }
                                 },
@@ -621,7 +628,12 @@ fun AppScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
-                                    initializer { RecapViewModel(app.engine) }
+                                    initializer {
+                                        RecapViewModel(
+                                            app.engine,
+                                            pendingActionStore = app.pendingDiaryActionStore,
+                                        )
+                                    }
                                 },
                             ),
                             done = { nav.close(top) },
@@ -688,11 +700,32 @@ fun AppScreen(
                             ),
                             close = { nav.close(top) },
                         )
+                        Screen.DiarySearch -> DiarySearchScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        DiarySearchViewModel(
+                                            engine = app.engine,
+                                            ready = { app.startup.await() is StartupState.Ready },
+                                        )
+                                    }
+                                },
+                            ),
+                            onOpenEntry = { entryId -> nav.open(Screen.Detail(entryId)) },
+                            onBack = { nav.close(top) },
+                        )
                         is Screen.Detail -> DetailScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
-                                    initializer { DetailViewModel(app.engine, screen.entryId) }
+                                    initializer {
+                                        DetailViewModel(
+                                            app.engine,
+                                            screen.entryId,
+                                            pendingDiaryActions = app.pendingDiaryActionStore,
+                                        )
+                                    }
                                 },
                             ),
                             edit = { kind -> nav.open(Screen.Form(kind, screen.entryId)) },

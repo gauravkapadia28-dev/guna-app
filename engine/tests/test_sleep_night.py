@@ -74,8 +74,10 @@ def test_three_sources_side_by_side(store):
         [bout(at(3), at(3, 8), "health_connect"), bout(at(5), at(5, 5), "health_connect")],
     )
     r = night(store, e)
+    assert r["interval_available"] is True
     assert r["entry"] == {
         "entry_id": e.entry_id,
+        "version": e.version,
         "start": z(START),
         "end": z(END),
         "awakenings": 1,
@@ -219,7 +221,16 @@ def test_bridge_op(opened):
     resp = call("sleep.night", {"entry_id": e.entry_id, "merge_minutes": 10})
     assert resp["ok"], resp
     result = resp["result"]
-    assert set(result) == {"entry", "phone", "health_connect", "agreement", "input_report"}
+    assert set(result) == {
+        "entry",
+        "interval_available",
+        "phone",
+        "health_connect",
+        "agreement",
+        "input_report",
+    }
+    assert result["interval_available"] is True
+    assert result["entry"]["version"] == e.version
     assert result["health_connect"] is None and result["phone"]["status"] == "no_phone_data"
 
 
@@ -244,3 +255,224 @@ def test_bridge_not_found(opened):
     assert call("sleep.night", {"entry_id": "nope"})["error"]["code"] == "not_found"
     m = opened.record("steps", {"count": 3}, at(8), "exact", "manual", "Etc/UTC")
     assert call("sleep.night", {"entry_id": m.entry_id})["error"]["code"] == "not_found"
+
+
+# -- H04a: missing-interval short-circuit and displayed version --------------------------
+
+DAY = datetime(2026, 3, 8, tzinfo=UTC)
+
+
+def _day_at(hours: float) -> datetime:
+    return DAY + timedelta(hours=hours)
+
+
+def _sleep_case(store: Store, case_id: str):
+    specs = {
+        "S1": ({"quality": 1}, _day_at(13), "within_30min"),
+        "S2": ({"quality": 3}, (_day_at(13), _day_at(13.5)), "exact"),
+        "S3": ({"quality": 4}, (_day_at(-1), _day_at(7)), "within_30min"),
+        "S4": ({"quality": 2}, (_day_at(-3), _day_at(5)), "part_of_day"),
+        "S8": ({"quality": 5}, _day_at(13), "exact"),
+        "S9": ({"quality": 4}, (_day_at(-1), _day_at(7)), "exact"),
+    }
+    payload, occurred, precision = specs[case_id]
+    return store.record("sleep", payload, occurred, precision, "manual", "UTC")
+
+
+class _FailQueryView:
+    """View double that only allows ``history`` and fails on any signal or HC query."""
+
+    def __init__(self, store: Store) -> None:
+        self._store = store
+
+    def history(self, entry_id: str):
+        return self._store.history(entry_id)
+
+    def current(self, kind: str, start=None, end=None, **kw):
+        raise AssertionError(f"unexpected current({kind!r}, ...) query")
+
+    def drafts(self):
+        raise AssertionError("unexpected drafts() query")
+
+
+def _assert_unavailable(result: dict, e) -> None:
+    assert result["interval_available"] is False
+    assert result["entry"] == {
+        "entry_id": e.entry_id,
+        "version": e.version,
+        "start": z(e.occurred_start),
+        "end": z(e.occurred_end),
+        "awakenings": None,
+        "wake_bouts": [],
+        "confirmed": e.confirmed,
+        "source": e.source,
+    }
+    assert result["phone"] == {
+        "status": "no_phone_data",
+        "reason": "interval_unknown",
+        "bouts": [],
+        "awakenings": None,
+        "unknown_minutes": None,
+    }
+    assert result["health_connect"] is None
+    assert result["agreement"] == []
+    assert result["input_report"] == {
+        "used": [{"signal": "sleep", "sources": [e.source], "coverage": 0.0}],
+        "missing": [
+            {"signal": "sleep_interval", "reason": "interval_unknown", "unknown_hours": 0.0}
+        ],
+        "confidence": 0.0,
+        "basis": "data",
+    }
+
+
+@pytest.mark.parametrize("case_id", ["S1", "S3", "S4", "S8"])
+def test_ineligible_sleep_short_circuits_directly(store, case_id):
+    e = _sleep_case(store, case_id)
+    guard = _FailQueryView(store)
+    r = sleep_night(guard, e.entry_id, [])
+    _assert_unavailable(r, e)
+    with pytest.raises(ValueError, match="merge_minutes"):
+        sleep_night(guard, e.entry_id, [], merge_minutes=0)
+    with pytest.raises(ValueError, match="margin_minutes"):
+        sleep_night(guard, e.entry_id, [], margin_minutes=11)
+    json.dumps(r)
+
+
+@pytest.mark.parametrize("case_id", ["S1", "S3", "S4", "S8"])
+def test_ineligible_sleep_short_circuits_bridge(opened, monkeypatch, case_id):
+    e = _sleep_case(opened, case_id)
+
+    def _fail_heartbeats(start, end):
+        raise AssertionError("unexpected heartbeats() query")
+
+    def _fail_current(kind, start=None, end=None, **kw):
+        raise AssertionError(f"unexpected current({kind!r}, ...) query")
+
+    def _fail_drafts():
+        raise AssertionError("unexpected drafts() query")
+
+    monkeypatch.setattr(opened, "heartbeats", _fail_heartbeats)
+    monkeypatch.setattr(opened, "current", _fail_current)
+    monkeypatch.setattr(opened, "drafts", _fail_drafts)
+
+    resp = call("sleep.night", {"entry_id": e.entry_id})
+    assert resp["ok"], resp
+    _assert_unavailable(resp["result"], e)
+
+
+def test_ineligible_sleep_reports_latest_displayed_version(store):
+    e = _sleep_case(store, "S4")
+    edited = store.edit(e.entry_id, {"payload": {"quality": 3}}, expected_version=e.version)
+    assert edited.version == 2
+    r = sleep_night(_FailQueryView(store), e.entry_id, [])
+    _assert_unavailable(r, edited)
+
+
+def test_s4_with_hc_draft_and_unlock_yields_no_comparison(opened, monkeypatch):
+    s4 = _sleep_case(opened, "S4")
+    opened.record_passive(
+        "sleep",
+        {"wake_bouts": [bout(_day_at(0), _day_at(0.25), "health_connect")]},
+        (_day_at(-2), _day_at(4)),
+        "hc:sleep:s4",
+        NOW,
+        "UTC",
+        source="draft",
+    )
+    opened.record_passive("unlock", {}, _day_at(1), "u-s4", _day_at(1), "UTC")
+    opened.heartbeat("collector", _day_at(0), {"screen_session": "ok"})
+
+    direct = sleep_night(_FailQueryView(opened), s4.entry_id, [])
+    _assert_unavailable(direct, s4)
+
+    def _fail_heartbeats(start, end):
+        raise AssertionError("unexpected heartbeats() query")
+
+    def _fail_current(kind, start=None, end=None, **kw):
+        raise AssertionError(f"unexpected current({kind!r}, ...) query")
+
+    def _fail_drafts():
+        raise AssertionError("unexpected drafts() query")
+
+    monkeypatch.setattr(opened, "heartbeats", _fail_heartbeats)
+    monkeypatch.setattr(opened, "current", _fail_current)
+    monkeypatch.setattr(opened, "drafts", _fail_drafts)
+
+    resp = call("sleep.night", {"entry_id": s4.entry_id})
+    assert resp["ok"], resp
+    _assert_unavailable(resp["result"], s4)
+
+
+def test_eligible_s2_and_s9_preserve_interval_available_and_version(store):
+    s2 = _sleep_case(store, "S2")
+    s2_zero = store.edit(
+        s2.entry_id, {"payload": {"quality": 3, "awakenings": 0}}, expected_version=s2.version
+    )
+    r2 = sleep_night(store, s2.entry_id, [])
+    assert r2["interval_available"] is True
+    assert r2["entry"]["version"] == s2_zero.version
+    assert r2["entry"]["awakenings"] == 0
+
+    s9 = _sleep_case(store, "S9")
+    s9_empty = store.edit(
+        s9.entry_id, {"payload": {"quality": 4, "wake_bouts": []}}, expected_version=s9.version
+    )
+    r9 = sleep_night(store, s9.entry_id, [])
+    assert r9["interval_available"] is True
+    assert r9["entry"]["version"] == s9_empty.version
+    assert r9["entry"]["awakenings"] == 0
+    assert r9["entry"]["wake_bouts"] == []
+
+
+def test_eligible_sleep_ignores_imprecise_other_hc_record(store):
+    exact_night = _sleep_case(store, "S9")
+    store.record(
+        "sleep",
+        {"wake_bouts": [bout(_day_at(1), _day_at(1.25), "health_connect")]},
+        (_day_at(-1), _day_at(7)),
+        "within_30min",
+        "draft",
+        "UTC",
+        external_ref="hc:sleep:approx-draft",
+    )
+    store.record(
+        "sleep",
+        {"quality": 3},
+        (_day_at(-1), _day_at(7)),
+        "within_30min",
+        "import",
+        "UTC",
+        external_ref="hc:sleep:approx-confirmed",
+    )
+
+    r_none = sleep_night(store, exact_night.entry_id, [])
+    assert r_none["interval_available"] is True
+    assert r_none["health_connect"] is None
+    assert [m["signal"] for m in r_none["input_report"]["missing"]].count(
+        "health_connect_sleep"
+    ) == 1
+
+    exact_hc = store.record_passive(
+        "sleep",
+        {"wake_bouts": [bout(_day_at(1), _day_at(1.25), "health_connect")]},
+        (_day_at(0), _day_at(2)),
+        "hc:sleep:exact-short",
+        NOW,
+        "UTC",
+        source="draft",
+    )[1]
+    r_exact = sleep_night(store, exact_night.entry_id, [])
+    assert r_exact["health_connect"]["entry_id"] == exact_hc.entry_id
+
+
+def test_bridge_retracted_sleep_skips_heartbeats_and_returns_not_found(opened, monkeypatch):
+    e = _sleep_case(opened, "S9")
+    opened.retract(e.entry_id, expected_version=e.version)
+
+    def _fail_heartbeats(start, end):
+        raise AssertionError("unexpected heartbeats() query")
+
+    monkeypatch.setattr(opened, "heartbeats", _fail_heartbeats)
+    resp = call("sleep.night", {"entry_id": e.entry_id})
+    assert not resp["ok"] and resp["error"]["code"] == "not_found"

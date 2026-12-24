@@ -29,10 +29,12 @@ import app.guna.tracker.entry.DetailViewModel
 import app.guna.tracker.entry.EntryVersion
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FOOD_KIND
+import app.guna.tracker.entry.SLEEP_KIND
 import app.guna.tracker.entry.describeLogged
 import app.guna.tracker.entry.firstFoodItem
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
+import app.guna.tracker.entry.sparseFoodLabel
 import app.guna.tracker.entry.spanOf
 import app.guna.tracker.similar.SIMILAR_TITLE
 import app.guna.tracker.similar.hasSimilarView
@@ -102,11 +104,13 @@ private fun Details(
         Version(state.current, state.medicineNames, state.mealNames, state.exposureNames)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         state.mealProblem?.let { problem ->
-            if (state.current.kind == FOOD_AFTER_KIND && !state.current.retracted) {
+            if (state.current.kind == FOOD_AFTER_KIND) {
                 Text(problem, color = MaterialTheme.colorScheme.error)
-                state.mealChoices.forEach { choice ->
-                    TextButton(onClick = { pendingRelink = choice.entryId to choice.description }) {
-                        Text("Relink to ${choice.description}")
+                if (!state.current.retracted) {
+                    state.mealChoices.forEach { choice ->
+                        TextButton(onClick = { pendingRelink = choice.entryId to choice.description }) {
+                            Text("Relink to ${choice.description}")
+                        }
                     }
                 }
             }
@@ -123,7 +127,9 @@ private fun Details(
         }
         if (!state.current.retracted) {
             if (state.current.kind == FOOD_KIND) {
-                Button(onClick = howDidItSit) { Text("How did it sit?") }
+                if (state.canHowDidItSit) {
+                    Button(onClick = howDidItSit) { Text("How did it sit?") }
+                }
                 OutlinedButton(onClick = { compareVariations(firstFoodItem(state.current)) }) {
                     Text("Similar meals & spice")
                 }
@@ -213,7 +219,10 @@ private fun Version(
 ) {
     Column {
         describePayload(version.payload, medicineNames, mealNames, exposureNames).forEach { Text(it) }
-        Text("Happened: ${describeOccurred(version.occurred)}")
+        sparseFoodLabel(version)?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("Happened: ${describeOccurred(version.occurred, version.kind)}")
         Text("Logged: ${describeLogged(version.loggedAt, ZoneId.systemDefault())}")
         if (version.backfilled) {
             Text(
@@ -230,8 +239,6 @@ private class SpanActions(
     val endEarlier: (LocalDate) -> Unit,
     val notThisDay: (LocalDate) -> Unit,
 )
-
-private const val SLEEP_KIND = "sleep"
 
 private fun spanLastDay(state: DetailState.Ready): LocalDate =
     spanOf(state.current.occurred).to

@@ -207,4 +207,73 @@ class FormTest {
         assertEquals(empty, checkPayload(sleep, inputFrom(sleep, empty)).payload)
         assertEquals(json("{}"), checkPayload(sleep, FormInput()).payload)
     }
+
+    @Test
+    fun emptyGenericFoodFormCannotBeSaved() {
+        val check = checkPayload(kind("food"), FormInput())
+        assertFalse(check.ok)
+        assertEquals(setOf("items", "portion"), check.missing)
+        assertFalse(check.tooFew)
+    }
+
+    @Test
+    fun sparseManualFoodEditAllowsEmptyOrItemsOnlyWithoutInventingPortion() {
+        val food = kind("food")
+        val empty = checkPayload(food, FormInput(), allowSparseFood = true)
+        assertTrue(empty.ok)
+        assertEquals(json("{}"), empty.payload)
+        assertTrue(empty.missing.isEmpty())
+        assertFalse(empty.tooFew)
+
+        val itemsOnly = checkPayload(
+            food,
+            FormInput().withText("items", "Dal"),
+            allowSparseFood = true,
+        )
+        assertTrue(itemsOnly.ok)
+        assertEquals(json("""{"items":["Dal"]}"""), itemsOnly.payload)
+        assertTrue(itemsOnly.missing.isEmpty())
+        assertFalse(itemsOnly.tooFew)
+
+        // Strict validation still applies when allowSparseFood is false (new generic form).
+        val strictItemsOnly = checkPayload(
+            food,
+            FormInput().withText("items", "Dal"),
+            allowSparseFood = false,
+        )
+        assertFalse(strictItemsOnly.ok)
+        assertEquals(setOf("portion"), strictItemsOnly.missing)
+
+        // Numeric range validation stays strict even when allowSparseFood is true.
+        val foodWithNumber = food.copy(
+            fields = food.fields + FieldSpec("grams", FieldType.NUMBER, required = false, min = 0.0, max = 500.0),
+        )
+        val badNumber = checkPayload(
+            foodWithNumber,
+            FormInput().withText("grams", "not-a-number"),
+            allowSparseFood = true,
+        )
+        assertFalse(badNumber.ok)
+        assertTrue("grams" in badNumber.invalid)
+    }
+
+    @Test
+    fun pendingFoodTextUsesSharedParserAndKeepsExistingKeys() {
+        var input = FormInput()
+            .withValue("items", json("""{"l":["Rice"]}""")["l"])
+            .withValue("portion", JsonPrimitive("usual"))
+        input = setFoodVariation(input, "K1", FoodVariation("K1", comparison = VARIATION_MORE))
+        input = input.withText("items", "A, B\nB")
+
+        val check = checkPayload(kind("food"), input)
+        assertTrue(check.ok)
+        assertEquals(
+            json("""{"l":["Rice","A","B","B"]}""")["l"],
+            check.payload["items"],
+        )
+        assertEquals(
+            json("""{"k":["K1","K2","K3","K4"]}""")["k"],
+            check.payload["item_keys"],
+        )
+    }
 }

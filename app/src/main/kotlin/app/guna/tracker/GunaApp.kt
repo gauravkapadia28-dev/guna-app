@@ -7,6 +7,8 @@ import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
 import app.guna.tracker.backup.scheduleBackup
 import app.guna.tracker.debug.CrashLog
+import app.guna.tracker.entry.PendingDiaryActionStore
+import app.guna.tracker.entry.PrefsPendingDiaryActionStore
 import app.guna.tracker.entry.PrefsUnsavedDraftStore
 import app.guna.tracker.entry.UnsavedDraftStore
 import app.guna.tracker.ui.DisplayPreferences
@@ -73,6 +75,11 @@ open class GunaApp : Application() {
 
     /** Device-local unsaved editor drafts, excluded from backup/export/DB (`W1-6`). */
     val unsavedDraftStore: UnsavedDraftStore by lazy { PrefsUnsavedDraftStore(this) }
+
+    /** Device-local pending diary action receipts/IDs, excluded from backup/export/DB (ADR-014 §2). */
+    val pendingDiaryActionStore: PendingDiaryActionStore by lazy {
+        PrefsPendingDiaryActionStore(this)
+    }
 
     private val phoneCollector: PhoneCollector by lazy {
         PhoneCollector(AndroidPhoneSource(this), engine, PreferenceWatermark(this))

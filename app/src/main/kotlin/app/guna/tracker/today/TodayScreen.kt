@@ -58,6 +58,7 @@ fun TodaySection(
     onOpenRecap: () -> Unit = {},
     onEditEntry: (String) -> Unit = {},
     onOpenGuide: (String) -> Unit = {},
+    onOpenEntry: (String) -> Unit = {},
 ) {
     val state by model.state.collectAsState()
     val haptic = LocalHapticFeedback.current
@@ -99,6 +100,87 @@ fun TodaySection(
                         modifier = Modifier.heightIn(min = 48.dp),
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) { Text("Recap") }
+                }
+            }
+        }
+
+        // Quick timed sparse meal ("I ate now", ADR-014 M1/M2).
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Quick meal",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        onClick = {
+                            tap()
+                            model.ateNow()
+                        },
+                        enabled = !state.savingMeal,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(if (state.savingMeal) "Saving..." else "I ate now")
+                    }
+                }
+                if (state.hasPendingAteNow) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            state.pendingAteNowAt?.let { "Unfinished meal tap ($it)" }
+                                ?: "Unfinished meal tap ready to retry",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            onClick = { model.discardPendingAteNow() },
+                            enabled = !state.savingMeal,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) { Text("Discard") }
+                    }
+                }
+                state.lastSavedMeal?.let { savedMeal ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (savedMeal.canUndo) "Meal saved" else "Meal updated (v${savedMeal.currentVersion})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            onClick = { onOpenEntry(savedMeal.entryId) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp),
+                        ) { Text("Add details") }
+                        if (savedMeal.canUndo) {
+                            TextButton(
+                                onClick = {
+                                    tap()
+                                    model.undoSavedMeal()
+                                },
+                                enabled = !state.undoingMeal,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) { Text("Undo") }
+                        }
+                    }
                 }
             }
         }
@@ -171,14 +253,17 @@ fun TodaySection(
                             )
                         }
                     }
-                    val draft = state.morningSleepDraft
-                    if (draft != null) {
+                    val candidates = state.morningSleepCandidates
+                    if (candidates.isNotEmpty()) {
                         if (state.watchSleepRevealed || state.morningSaved) {
-                            Text(
-                                "Watch sleep record: ${draft.summary}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                candidates.forEach { candidate ->
+                                    SleepDraftCandidateRow(
+                                        candidate = candidate,
+                                        onOpen = { onEditEntry(candidate.entryId) },
+                                    )
+                                }
+                            }
                         } else {
                             TextButton(
                                 onClick = model::revealWatchSleep,
@@ -516,6 +601,49 @@ fun TodaySection(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SleepDraftCandidateRow(
+    candidate: SleepDraftPreview,
+    onOpen: () -> Unit,
+) {
+    val originLabel = if (candidate.sourceOrigin.isNullOrBlank()) {
+        "Received from Health Connect"
+    } else {
+        "Received from ${candidate.sourceOrigin}"
+    }
+    val statusLabel = if (candidate.confirmed) "Confirmed" else "Not confirmed"
+    val details = buildList {
+        add(originLabel)
+        add(candidate.summary)
+        if (candidate.nap == true) add("Marked nap")
+        add(statusLabel)
+    }.joinToString(" · ")
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        tonalElevation = 1.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = onOpen,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text("Review last night's sleep")
             }
         }
     }

@@ -29,6 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.FoodLevel
@@ -41,8 +43,10 @@ import app.guna.tracker.entry.VARIATION_COMPARISON_OPTIONS
 import app.guna.tracker.entry.foodFields
 import app.guna.tracker.entry.foodItemKeys
 import app.guna.tracker.entry.foodVariationFor
+import app.guna.tracker.entry.hasAmbiguousFoodSeparator
 import app.guna.tracker.entry.hasUnsupportedVariations
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.parseFoodItems
 import app.guna.tracker.entry.suggestions
 
 /**
@@ -158,6 +162,26 @@ private fun FoodItemsList(model: FormViewModel, state: FormState) {
                             onPick = { variation -> model.setFoodVariation(key, variation) },
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (index > 0) {
+                                TextButton(
+                                    onClick = { model.moveFoodItem(index, index - 1) },
+                                    modifier = Modifier.heightIn(min = 48.dp).semantics {
+                                        contentDescription = "Move $item$occurrence up"
+                                    },
+                                ) {
+                                    Text("Move up")
+                                }
+                            }
+                            if (index < items.lastIndex) {
+                                TextButton(
+                                    onClick = { model.moveFoodItem(index, index + 1) },
+                                    modifier = Modifier.heightIn(min = 48.dp).semantics {
+                                        contentDescription = "Move $item$occurrence down"
+                                    },
+                                ) {
+                                    Text("Move down")
+                                }
+                            }
                             TextButton(
                                 onClick = { model.duplicateFoodItem(index) },
                                 modifier = Modifier.heightIn(min = 48.dp),
@@ -203,24 +227,48 @@ private fun FoodAddAndWholeMeal(model: FormViewModel, state: FormState) {
 
     if (!unsupported) {
         val draft = input.texts["items"].orEmpty()
+        val ambiguous = hasAmbiguousFoodSeparator(draft)
+        val previewItems = if (ambiguous) parseFoodItems(draft, keepAsOne = false) else emptyList()
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { text -> model.change("items") { it.withText("items", text) } },
                     modifier = Modifier.weight(1f),
-                    singleLine = true,
+                    maxLines = 4,
                     isError = error != null,
                     label = { Text("Add an item") },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { model.addFoodItem(draft) }),
+                    keyboardActions = KeyboardActions(onDone = { model.addFoodItems(draft) }),
                 )
                 TextButton(
                     enabled = draft.isNotBlank(),
-                    onClick = { model.addFoodItem(draft) },
+                    onClick = { model.addFoodItems(draft) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("Add")
+                    Text(if (previewItems.size > 1) "Add ${previewItems.size}" else "Add")
+                }
+            }
+            if (ambiguous && previewItems.isNotEmpty()) {
+                val previewLabel = if (previewItems.size > 1) {
+                    "Will add ${previewItems.size} items: ${previewItems.joinToString(" · ")}"
+                } else {
+                    "Will add: ${previewItems.single()}"
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        previewLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(
+                            onClick = { model.addFoodItems(draft, keepAsOne = true) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text("Keep as one")
+                        }
+                    }
                 }
             }
             val mealScopeVar = foodVariationFor(input, null)

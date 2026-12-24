@@ -283,6 +283,30 @@ def validate_incomplete(kind: str, payload: dict[str, Any]) -> None:
         check_food_variations(payload)
 
 
+def validate_sparse_food(payload: dict[str, Any]) -> None:
+    """Validate a deliberate manual sparse ``food`` payload (ADR-014 Option 2, Phase 1).
+
+    Allows ``items``, ``portion``, and ``min_fields`` to be omitted (so ``{}`` is valid)
+    while still rejecting unknown fields, invalid enums/values, and inconsistent
+    ``item_keys``/``variations``. Called **only** by ``Store.save_manual_meal``; generic
+    ``validate`` stays strict for ``store.record``, ``confirm_draft``, ``merge_draft``,
+    and ``intake_commit``.
+    """
+    spec = _catalogue().get("food")
+    if spec is None:
+        raise PayloadError("kind", "unknown kind 'food'")
+    if not isinstance(payload, dict):
+        raise PayloadError("payload", "payload must be an object")
+    fields = {field["name"]: field for field in spec["fields"]}
+    for name in payload:
+        if name not in fields:
+            raise PayloadError(str(name), f"food has no field {name!r}")
+    for name, field in fields.items():
+        if name in payload:
+            _check_field(field, payload[name])
+    check_food_variations(payload)
+
+
 def check_food_variations(payload: Mapping[str, Any]) -> None:
     """Validate meal item keys and observation links on a food payload (G-MIG-3).
 

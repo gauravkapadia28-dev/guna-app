@@ -9,14 +9,16 @@ It is a description, not a claim about what regularity does for him. Sources: Ph
 ## Input
 
 Confirmed, non-retracted `sleep` entries of any source (manual, passive, confirmed drafts;
-naps included) with `exact` or `within_30min` precision. A part-of-day sleep cannot be placed
-on a 5-minute grid and is left out. The local zone is the zone of his latest sleep entry
-(UTC if none).
+naps included) with `exact` precision and positive duration (`has_precise_sleep_interval`).
+Approximate (`within_30min`), `part_of_day`, and zero-length entries cannot be placed on a
+5-minute grid and are left out before known days, pairs, spreads, and input reporting. The
+local zone is the zone of his latest sleep entry (UTC if none).
 
 ## Known days
 
-A local day is **known** only if a sleep entry started within it, ended within it or ran
-through it. Epochs of unknown days are unknown, never awake (ADR-003). Within known days, an
+A local civil day is **known** only if an eligible sleep interval `[start, end)` overlaps it
+(the end is exclusive, so a sleep ending at midnight does not touch the new day). Epochs of
+unknown days are unknown, never awake (ADR-003). Within known days, an
 epoch is awake only if it lies between two logged sleeps at most 24 h apart (`MAX_WAKE_H`); the
 waking hours before the first logged sleep, after the last one, or beside an unlogged night are
 unknown. This keeps the score of a regular schedule unchanged across a gap in logging. Epochs
@@ -34,7 +36,8 @@ known (`pairs_n`), else `null`.
 
 ## Timing spread
 
-Per known day, the main sleep is the longest sleep ending that day. Wake time, bedtime and
+Per known day, the main sleep is the longest eligible non-nap sleep ending that day (entries
+with `nap=True` are excluded; a missing `nap` flag stays eligible). Wake time, bedtime and
 mid-sleep are taken as minutes after 12:00 local, so a night does not wrap at midnight, and
 the population standard deviation is reported in minutes. Each needs 5 main sleeps, else
 `null`.
@@ -42,6 +45,7 @@ the population standard deviation is reported in minutes. Each needs 5 main slee
 ## Output and input report
 
 `{days, days_known, pairs_n, sri, wake_sd_min, bed_sd_min, mid_sd_min, text, input_report}`.
-`sleep` is used when any entry touches the window; missing (`not_logged`, 24 h per unknown day)
-unless every day is known. `confidence` is `days_known / days`; `basis` is `data` or `prior`.
-`text` is one plain sentence and names what is missing when a value is `null`.
+`sleep` is used when any eligible entry's half-open `[start, end)` overlaps the window; missing
+(`not_logged`, 24 h per unknown day) unless every day is known. `confidence` is `days_known / days`;
+`basis` is `data` or `prior`. `text` is one plain sentence and names what is missing when a value
+is `null`.

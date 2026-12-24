@@ -126,12 +126,23 @@ def _copy(source: sqlite3.Connection, path: str, *, sanitize: bool = False) -> N
         raise
 
 
+def _check_source_version(conn: sqlite3.Connection) -> None:
+    """Refuse a source database written by a newer engine before touching the destination."""
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version > SCHEMA_VERSION:
+        raise SchemaTooNewError(
+            f"the database has schema {version}, newer than this engine ({SCHEMA_VERSION}); "
+            "update the app first"
+        )
+
+
 def snapshot(path: str, store: Store | None = None, source: str | None = None) -> dict[str, Any]:
     """Write a consistent copy of a database to ``path``, replacing any file there.
 
     Give the open ``store``, or ``source``, the path of a database that is not open.
     ``source`` is copied as it is, without migrating it, so a copy can be taken
-    before an update changes the schema.
+    before an update changes the schema. A source newer than ``SCHEMA_VERSION`` is
+    refused with ``SchemaTooNewError`` before ``path`` is created or replaced.
     """
     if (store is None) == (source is None):
         raise ValueError("give either the open store or a source path")
@@ -139,11 +150,13 @@ def snapshot(path: str, store: Store | None = None, source: str | None = None) -
     if _same_file(path, live):
         raise ValueError("a snapshot cannot replace the database it copies")
     if store is not None:
+        _check_source_version(store.connection)
         _copy(store.connection, path, sanitize=True)
     else:
         if not os.path.isfile(source):
             raise ValueError("there is no database to copy")
         with _connect(source) as conn:
+            _check_source_version(conn)
             _copy(conn, path, sanitize=True)
     with _connect(path) as conn:
         version = conn.execute("PRAGMA user_version").fetchone()[0]

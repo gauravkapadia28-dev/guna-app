@@ -147,3 +147,142 @@ def test_real_wake_between_close_sleeps_counts(store):
     nights(store, lambda n: (27, 7) if n == -5 else (23, 7))
     r = regularity(store, NOW)
     assert r.sri is not None and 80 < r.sri < 100
+
+
+# --- H03a regression tests (evidence day 2026-03-08, now 18:00 UTC) ---
+
+EVIDENCE_DAY0 = datetime(2026, 3, 8, tzinfo=UTC)
+EVIDENCE_NOW = datetime(2026, 3, 8, 18, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize(
+    ("case_id", "start_h", "end_h", "precision", "payload"),
+    [
+        ("S1", 12.75, 13.25, "within_30min", {"quality": 1}),
+        ("S3", -1.0, 7.0, "within_30min", {"quality": 4}),
+        ("S4", -3.0, 5.0, "part_of_day", {"quality": 2}),
+        ("S8", 13.0, 13.0, "exact", {"quality": 5}),
+    ],
+)
+def test_ineligible_sleep_alone_gives_no_known_days_or_coverage(
+    store, case_id, start_h, end_h, precision, payload
+):
+    start = EVIDENCE_DAY0 + timedelta(hours=start_h)
+    end = EVIDENCE_DAY0 + timedelta(hours=end_h)
+    store.record("sleep", payload, (start, end), precision, "manual", "UTC")
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 0, case_id
+    assert r.pairs_n == 0, case_id
+    assert r.sri is None, case_id
+    assert not any(u.signal == "sleep" for u in r.input_report.used), case_id
+
+
+def test_s2_exact_30min_remains_valid(store):
+    start = EVIDENCE_DAY0 + timedelta(hours=13)
+    end = EVIDENCE_DAY0 + timedelta(hours=13, minutes=30)
+    store.record("sleep", {"quality": 3}, (start, end), "exact", "manual", "UTC")
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 1
+    assert any(u.signal == "sleep" for u in r.input_report.used)
+
+
+def test_repeated_s1_over_seven_days_gives_no_score(store):
+    for d in range(7):
+        day = EVIDENCE_DAY0 - timedelta(days=d)
+        store.record(
+            "sleep",
+            {"quality": 1},
+            (day + timedelta(hours=12, minutes=45), day + timedelta(hours=13, minutes=15)),
+            "within_30min",
+            "manual",
+            "UTC",
+        )
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 0
+    assert r.pairs_n == 0
+    assert r.sri is None
+    assert (r.wake_sd_min, r.bed_sd_min, r.mid_sd_min) == (None, None, None)
+    assert not any(u.signal == "sleep" for u in r.input_report.used)
+
+
+def test_s11_nap_only_keeps_grid_day_and_excludes_spreads(store):
+    start = EVIDENCE_DAY0 + timedelta(hours=13)
+    end = EVIDENCE_DAY0 + timedelta(hours=14)
+    store.record("sleep", {"quality": 3, "nap": True}, (start, end), "exact", "manual", "UTC")
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 1
+    assert (r.wake_sd_min, r.bed_sd_min, r.mid_sd_min) == (None, None, None)
+    assert any(u.signal == "sleep" for u in r.input_report.used)
+
+
+def test_seven_nap_only_days_keep_sri_and_exclude_main_spreads(store):
+    for d in range(7):
+        day = EVIDENCE_DAY0 - timedelta(days=d)
+        store.record(
+            "sleep",
+            {"quality": 3, "nap": True},
+            (day + timedelta(hours=13), day + timedelta(hours=14)),
+            "exact",
+            "manual",
+            "UTC",
+        )
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 7
+    assert r.pairs_n == 6
+    assert r.sri is not None
+    assert (r.wake_sd_min, r.bed_sd_min, r.mid_sd_min) == (None, None, None)
+
+
+def test_longer_explicit_nap_does_not_replace_main_sleep_in_spreads(store):
+    for d in range(7):
+        day = EVIDENCE_DAY0 - timedelta(days=d)
+        # Constant 6h main sleep (no nap flag).
+        store.record(
+            "sleep",
+            {},
+            (day - timedelta(hours=1), day + timedelta(hours=5)),
+            "exact",
+            "manual",
+            "UTC",
+        )
+        # Longer 9h explicit nap with varying start/end.
+        shift = 0 if d % 2 == 0 else 2
+        store.record(
+            "sleep",
+            {"nap": True},
+            (day + timedelta(hours=7 + shift), day + timedelta(hours=16 + shift)),
+            "exact",
+            "manual",
+            "UTC",
+        )
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.wake_sd_min == pytest.approx(0.0)
+    assert r.bed_sd_min == pytest.approx(0.0)
+    assert r.mid_sd_min == pytest.approx(0.0)
+
+
+def test_sleep_ending_at_midnight_counts_one_day_and_zero_pairs(store):
+    start = EVIDENCE_DAY0 - timedelta(hours=1)
+    end = EVIDENCE_DAY0
+    store.record("sleep", {}, (start, end), "exact", "manual", "UTC")
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 1
+    assert r.pairs_n == 0
+
+
+def test_sleep_ending_at_window_start_midnight_is_not_used(store):
+    # days=14 ending 2026-03-08 has window 2026-02-24..2026-03-08.
+    window_start = EVIDENCE_DAY0 - timedelta(days=13)
+    store.record(
+        "sleep",
+        {},
+        (window_start - timedelta(hours=1), window_start),
+        "exact",
+        "manual",
+        "UTC",
+    )
+    r = regularity(store, EVIDENCE_NOW)
+    assert r.days_known == 0
+    assert r.pairs_n == 0
+    assert not any(u.signal == "sleep" for u in r.input_report.used)
+    assert r.input_report.basis == "prior"

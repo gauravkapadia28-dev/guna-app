@@ -31,7 +31,7 @@ from ..coverage import InputReport, MissingInput, UsedInput
 from ..exposures import MEASURE, SET_WINDOW, exposures
 from ..incompatibility import DERIVED_TAGS, _names, _plate, check_sittings
 from ..items import load_items
-from ..quality_ledger import _eaten
+from ..quality_ledger import _eaten, _is_exact_food
 from ..rules import Rule, load_rules
 from ..store import Store, StoreView
 from .claims import (
@@ -180,10 +180,14 @@ def _phases(view: StoreView, now: datetime) -> list[tuple[datetime, float]]:
     ]
 
 
-def _meal_outcomes(view: StoreView) -> dict[str, list[str]]:
-    """The readable after-meal effects of each food entry id."""
+def _meal_outcomes(view: StoreView, now: datetime) -> dict[str, list[str]]:
+    """The readable after-meal effects of each live valid food entry id up to ``now``."""
+    valid_meals = {e.entry_id for e in view.current("food", None, now) if _is_exact_food(e)}
     found: dict[str, list[str]] = {}
-    for rating in view.current("food_after"):
+    for rating in view.current("food_after", None, now):
+        meal_id = rating.payload.get("meal")
+        if not isinstance(meal_id, str) or meal_id not in valid_meals:
+            continue
         effects = rating.payload.get("effects")
         if not isinstance(effects, list):
             continue
@@ -191,7 +195,7 @@ def _meal_outcomes(view: StoreView) -> dict[str, list[str]]:
             meal_heavy(effects)
         except ValueError:
             continue
-        found.setdefault(str(rating.payload.get("meal")), []).extend(effects)
+        found.setdefault(meal_id, []).extend(effects)
     return found
 
 
@@ -220,8 +224,8 @@ def _sittings(view: StoreView, now: datetime) -> list[_Sitting]:
         for r in load_items("items_ca_su_27")
     ]
     dishes = view.profile_items("dishes")
-    meals = {e.entry_id: e for e in view.current("food", None, now)}
-    effects = _meal_outcomes(view)
+    meals = {e.entry_id: e for e in view.current("food", None, now) if _is_exact_food(e)}
+    effects = _meal_outcomes(view, now)
     phases = _phases(view, now)
     sets = view.offered_sets()
     found = []

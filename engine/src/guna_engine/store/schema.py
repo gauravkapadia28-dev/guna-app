@@ -440,12 +440,63 @@ ALTER TABLE entry_versions ADD COLUMN retract_reason TEXT
     CHECK (retract_reason IS NULL OR retract_reason IN ('user', 'external'));
 """
 
+# ADR-014 Option 2, Phase 1 (v14): additive time_shape/time_meta columns (default 'instant',
+# so no existing row changes meaning) and exact-prefix insert-only receipt guards inside the
+# already-excluded local_state table. In v14 only 'instant' (with time_meta NULL) is writable
+# or returned by live reads; 'date_only' (v15) and 'unknown_time' (v16) stay gated.
+_V14 = """
+ALTER TABLE entry_versions ADD COLUMN time_shape TEXT NOT NULL DEFAULT 'instant'
+    CHECK (time_shape IN ('instant', 'date_only', 'unknown_time'));
+ALTER TABLE entry_versions ADD COLUMN time_meta TEXT;
+CREATE TRIGGER local_state_diary_action_no_replace
+BEFORE INSERT ON local_state
+WHEN substr(NEW.key, 1, 13) = 'diary_action:'
+  AND EXISTS (SELECT 1 FROM local_state WHERE key = NEW.key)
+BEGIN
+  SELECT RAISE(ABORT, 'diary_action receipts are insert-only');
+END;
+CREATE TRIGGER local_state_diary_action_no_update
+BEFORE UPDATE ON local_state
+WHEN substr(OLD.key, 1, 13) = 'diary_action:'
+  OR substr(NEW.key, 1, 13) = 'diary_action:'
+BEGIN
+  SELECT RAISE(ABORT, 'diary_action receipts are immutable');
+END;
+CREATE TRIGGER local_state_diary_action_no_delete
+BEFORE DELETE ON local_state
+WHEN substr(OLD.key, 1, 13) = 'diary_action:'
+BEGIN
+  SELECT RAISE(ABORT, 'diary_action receipts cannot be deleted');
+END;
+"""
+
 #: Tables holding device-local operational state, excluded from exports and backup copies.
 LOCAL_ONLY_TABLES: frozenset[str] = frozenset({"intake_actions", "local_state"})
 #: Legacy profile_items section that held intake idempotency receipts before schema v12.
 LEGACY_RECEIPT_SECTION = "intake_actions"
+#: Allowed time-shape tags on ``entry_versions`` (ADR-014).
+TIME_SHAPES: tuple[str, ...] = ("instant", "date_only", "unknown_time")
+#: Reserved key prefix in ``local_state`` for insert-only diary action receipts (ADR-014 §2).
+DIARY_ACTION_PREFIX = "diary_action:"
+#: Distinct HMAC-SHA256 secret key in ``local_state`` for diary action fingerprints.
+DIARY_ACTION_SECRET_KEY = "diary_action_secret"
 
-MIGRATIONS: tuple[str, ...] = (_V1, _V2, _V3, _V4, _V5, _V6, _V7, _V8, _V9, _V10, _V11, _V12, _V13)
+MIGRATIONS: tuple[str, ...] = (
+    _V1,
+    _V2,
+    _V3,
+    _V4,
+    _V5,
+    _V6,
+    _V7,
+    _V8,
+    _V9,
+    _V10,
+    _V11,
+    _V12,
+    _V13,
+    _V14,
+)
 
 SCHEMA_VERSION = len(MIGRATIONS)
 

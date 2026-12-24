@@ -29,6 +29,7 @@ from .coverage import (
     entry_count,
 )
 from .kinds import parse_utc
+from .sleep_time import has_precise_sleep_interval
 from .store.store import Entry, Heartbeat, NotFoundError, StoreView
 
 SIGNAL = "screen_session"
@@ -124,6 +125,13 @@ def _collector_ran(
     return bool(reports) and all(r == "ok" for r in reports)
 
 
+def _validate_window(merge_minutes: int, margin_minutes: int) -> None:
+    if not 1 <= merge_minutes <= 30:
+        raise ValueError("merge_minutes must be from 1 to 30")
+    if not 0 <= margin_minutes <= 10:
+        raise ValueError("margin_minutes must be from 0 to 10")
+
+
 def phone_bouts(
     view: StoreView,
     start: datetime,
@@ -137,10 +145,7 @@ def phone_bouts(
     Phone activity proves awake, never asleep: with no signals the result is
     ``no_phone_data`` and ``awakenings`` is None, never 0 (ADR-009 §2).
     """
-    if not 1 <= merge_minutes <= 30:
-        raise ValueError("merge_minutes must be from 1 to 30")
-    if not 0 <= margin_minutes <= 10:
-        raise ValueError("margin_minutes must be from 0 to 10")
+    _validate_window(merge_minutes, margin_minutes)
     start, end = start.astimezone(UTC), end.astimezone(UTC)
     bouts = _merge(
         _signals(view, start, end),
@@ -236,6 +241,8 @@ def _hc_record(view: StoreView, entry: Entry) -> Entry | None:
             continue
         if not (other.external_ref or "").startswith(HC_PREFIX):
             continue
+        if not has_precise_sleep_interval(other):
+            continue
         minutes = (min(end, other.occurred_end) - max(start, other.occurred_start)) / timedelta(
             minutes=1
         )
@@ -256,9 +263,41 @@ def sleep_night(
     Raises ``NotFoundError`` when ``entry_id`` is unknown, retracted or not a sleep. The
     sources are never merged or averaged; ``agreement`` only compares each pair that has bouts.
     """
+    _validate_window(merge_minutes, margin_minutes)
     entry = view.history(entry_id)[-1]
     if entry.kind != "sleep" or entry.retracted:
         raise NotFoundError(entry_id)
+    entry_json = {
+        "entry_id": entry.entry_id,
+        "version": entry.version,
+        "start": _z(entry.occurred_start),
+        "end": _z(entry.occurred_end),
+        "awakenings": sleep_awakenings(entry),
+        "wake_bouts": _bouts_json(entry),
+        "confirmed": entry.confirmed,
+        "source": entry.source,
+    }
+    if not has_precise_sleep_interval(entry):
+        report = InputReport(
+            used=[UsedInput("sleep", [entry.source], 0.0)],
+            missing=[MissingInput("sleep_interval", "interval_unknown", 0.0)],
+            confidence=0.0,
+            basis="data",
+        )
+        return {
+            "entry": entry_json,
+            "interval_available": False,
+            "phone": {
+                "status": "no_phone_data",
+                "reason": "interval_unknown",
+                "bouts": [],
+                "awakenings": None,
+                "unknown_minutes": None,
+            },
+            "health_connect": None,
+            "agreement": [],
+            "input_report": report.to_json(),
+        }
     phone = phone_bouts(
         view, entry.occurred_start, entry.occurred_end, heartbeats, merge_minutes, margin_minutes
     )
@@ -275,15 +314,8 @@ def sleep_night(
         used.append(UsedInput("health_connect_sleep", ["health_connect"], 1.0))
     report = InputReport(used, missing, phone.input_report.confidence, "data")
     return {
-        "entry": {
-            "entry_id": entry.entry_id,
-            "start": _z(entry.occurred_start),
-            "end": _z(entry.occurred_end),
-            "awakenings": sleep_awakenings(entry),
-            "wake_bouts": _bouts_json(entry),
-            "confirmed": entry.confirmed,
-            "source": entry.source,
-        },
+        "entry": entry_json,
+        "interval_available": True,
         "phone": phone_json,
         "health_connect": None
         if hc is None

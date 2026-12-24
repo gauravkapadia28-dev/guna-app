@@ -434,3 +434,68 @@ def test_analysis_modules_do_not_import_numpy():
     )
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"
+
+
+# -- H03d characterization: docs/recording-evidence.md sleep cases (S1-S12) ------------
+
+_EVIDENCE_DAY = datetime(2026, 3, 8, tzinfo=UTC)
+_EVIDENCE_NOW = _EVIDENCE_DAY + 18 * H
+_AROUND = (13, "within_30min", {"quality": 1})
+_EXACT = ((-1, 7), "exact", {"quality": 4})
+
+
+def _evidence_at(hour: float) -> datetime:
+    return _EVIDENCE_DAY + timedelta(hours=hour)
+
+
+def _record_evidence_case(store: Store, rows: list[tuple]) -> list:
+    for when, precision, payload in rows:
+        bounds = tuple(map(_evidence_at, when)) if isinstance(when, tuple) else _evidence_at(when)
+        store.record("sleep", payload, bounds, precision, "manual", "UTC")
+    return store.current("sleep")
+
+
+_SLEEP_EVIDENCE_CASES = [
+    ("S1", [_AROUND], None, 1.0),
+    ("S2", [((13, 13.5), "exact", {"quality": 3})], 0.5, 3.0),
+    ("S3", [((-1, 7), "within_30min", {"quality": 4})], None, 4.0),
+    ("S4", [((-3, 5), "part_of_day", {"quality": 2})], None, 2.0),
+    ("S5", [_EXACT, _AROUND], 8.0, 2.5),
+    ("S6", [_EXACT, ((13, 14), "exact", {"quality": 1, "nap": True})], 8.0, 4.0),
+    # S7: sums 1.0 h + 7.0 h (diverges from two_lows._night, which picks longest 7.0 h).
+    ("S7", [((3, 4), "exact", {"quality": 1, "awakenings": 2}), ((5, 12), "exact", {})], 8.0, 1.0),
+    ("S8", [(13, "exact", {"quality": 5})], None, 5.0),
+    ("S9", [_EXACT], 8.0, 4.0),
+    ("S10", [((-1, 7), "exact", {}), _AROUND], 8.0, 1.0),
+    ("S11", [((13, 14), "exact", {"quality": 3, "nap": True})], None, None),
+    ("S12", [((13, 14), "exact", {"wake_bouts": []})], 1.0, None),
+]
+
+
+@pytest.mark.parametrize(
+    ("case_id", "rows", "expected_hours", "expected_quality"),
+    _SLEEP_EVIDENCE_CASES,
+    ids=[case[0] for case in _SLEEP_EVIDENCE_CASES],
+)
+def test_sleep_targets_characterize_evidence_cases(
+    case_id: str,
+    rows: list[tuple],
+    expected_hours: float | None,
+    expected_quality: float | None,
+) -> None:
+    """Characterizes ``forecastHours`` and rating-only ``sleep_quality.night`` on S1-S12."""
+    s = Store(":memory:", clock=lambda: _EVIDENCE_NOW)
+    try:
+        sleeps = _record_evidence_case(s, rows)
+        hours = value_in(SLEEP_H, sleeps, _evidence_at(-4), _EVIDENCE_NOW)
+        quality = value_in(SLEEP_Q, sleeps, _evidence_at(-4), _EVIDENCE_NOW)
+        if expected_hours is None:
+            assert hours is None, case_id
+        else:
+            assert hours == expected_hours, case_id
+        if expected_quality is None:
+            assert quality is None, case_id
+        else:
+            assert quality == expected_quality, case_id
+    finally:
+        s.close()

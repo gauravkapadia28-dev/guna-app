@@ -124,4 +124,4 @@ All five repair groups from [recording-final-review-de06204.md](recording-final-
 - One-handed thumb accuracy comparison (discrete scale vs large buttons), cold/warm tap timings (phase/restedness 2, mood+energy 3, phase+both 4, practice 1, repeated meal 3, single-item food 4, repeated exercise 3, note 2+typing), TalkBack, dark mode, reduced motion, keyboard insets.
 - Paired Watch8 → Samsung Health → Health Connect delayed sync, late stages, duplicate origins, deleted workout, revocation, reboot, midnight rollover, repeat import, 7-day coverage review.
 - Glance widget cold/warm launch, lockscreen privacy, discreet mode toggle.
-- Two-week recording trial before expanding dashboards.
+- Owner deferred personal trials until the planned app is complete. Dashboard work can proceed without a trial.

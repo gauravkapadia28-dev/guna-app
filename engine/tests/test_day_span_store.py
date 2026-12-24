@@ -249,7 +249,7 @@ def test_v9_rows_migrate_to_the_current_version_unchanged(tmp_path: Path):
     store = Store(path, clock=lambda: NOW)
     try:
         conn = store.connection
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 13
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 14
         assert (
             conn.execute(f"SELECT {legacy_columns} FROM entry_versions ORDER BY row_id").fetchall()
             == before

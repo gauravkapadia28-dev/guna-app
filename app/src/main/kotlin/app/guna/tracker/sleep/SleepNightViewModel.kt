@@ -62,12 +62,17 @@ class SleepNightViewModel(
     }
 
     /**
-     * "Use these wake times": writes the proposed bouts as a new version of the sleep. A draft
-     * sleep is confirmed first, in the same action (ADR-009 section 3).
+     * "Use these wake times": writes the proposed bouts as a single version-guarded edit (for a
+     * confirmed sleep) or version-guarded `confirm_draft` with merged payload (for a draft sleep)
+     * (ADR-009 section 3). No-op when unavailable or when the displayed version is missing.
      */
     fun useWakeTimes() {
         val ready = mutableState.value as? SleepNightState.Ready ?: return
         if (ready.busy) return
+        val displayedVersion = ready.night.entry.version
+        if (!ready.night.intervalAvailable || displayedVersion == null || !ready.night.phone.hasBouts) {
+            return
+        }
         if (ready.proposed.isEmpty()) {
             mutableState.value = ready.copy(message = "There are no wake times to use")
             return
@@ -78,42 +83,57 @@ class SleepNightViewModel(
         }
         mutableState.value = ready.copy(busy = true, message = null)
         viewModelScope.launch {
-            var confirmedNow = false
-            if (!ready.night.entry.confirmed) {
-                val answer = engine.call("store.confirm_draft", idArgs)
-                if (answer is EngineResult.Err) {
-                    mutableState.value = ready.copy(busy = false, message = "Not saved: ${answer.message}")
-                    return@launch
-                }
-                confirmedNow = true
-            }
             val history = engine.call("store.history", idArgs)
-            val latest = (history as? EngineResult.Ok)?.let { parseEntries(it.result, "versions") }?.lastOrNull()
-            if (latest == null) {
+            val versions = (history as? EngineResult.Ok)?.let { parseEntries(it.result, "versions") }
+            if (versions == null) {
                 val why = (history as? EngineResult.Err)?.message ?: "The sleep could not be read"
-                finish(ready, confirmedNow, "Not saved: $why")
+                mutableState.value = ready.copy(busy = false, message = "Not saved: $why")
                 return@launch
             }
-            val answer = engine.call("store.edit", useWakeTimesArgs(entryId, latest.payload, ready.proposed))
-            if (answer is EngineResult.Err) {
-                finish(ready, confirmedNow, "Not saved: ${answer.message}")
+            val latest = versions.lastOrNull()
+            if (latest == null) {
+                mutableState.value = ready.copy(busy = false, message = "Not saved: The sleep could not be read")
+                return@launch
+            }
+            if (
+                latest.version != displayedVersion ||
+                latest.retracted ||
+                latest.confirmed != ready.night.entry.confirmed
+            ) {
+                mutableState.value = load(saves = ready.saves, message = STALE_SLEEP_TEXT)
+                return@launch
+            }
+            val write = if (!ready.night.entry.confirmed) {
+                engine.call(
+                    "store.confirm_draft",
+                    confirmWakeTimesArgs(entryId, displayedVersion, latest.payload, ready.proposed),
+                )
             } else {
-                mutableState.value = load(saves = ready.saves + 1, message = "Wake times saved")
+                engine.call(
+                    "store.edit",
+                    useWakeTimesArgs(entryId, displayedVersion, latest.payload, ready.proposed),
+                )
+            }
+            when (write) {
+                is EngineResult.Err -> {
+                    if (write.code == "conflict") {
+                        mutableState.value = load(saves = ready.saves, message = STALE_SLEEP_TEXT)
+                    } else {
+                        mutableState.value = ready.copy(busy = false, message = "Not saved: ${write.message}")
+                    }
+                }
+                is EngineResult.Ok -> {
+                    mutableState.value = load(saves = ready.saves + 1, message = "Wake times saved")
+                }
             }
         }
-    }
-
-    private suspend fun finish(ready: SleepNightState.Ready, confirmedNow: Boolean, message: String) {
-        // A draft already confirmed stays confirmed, so show the sleep as it is now.
-        val shown = if (confirmedNow) "The sleep was confirmed, but the wake times were not saved. $message" else message
-        mutableState.value = load(saves = ready.saves + if (confirmedNow) 1 else 0, message = shown)
     }
 
     private fun saves(): Int = (mutableState.value as? SleepNightState.Ready)?.saves ?: 0
 
     private fun changeProposed(change: (List<Bout>, SleepSource) -> List<Bout>) {
         val ready = mutableState.value as? SleepNightState.Ready ?: return
-        if (ready.busy) return
+        if (ready.busy || !ready.night.canUseWakeTimes) return
         val changed = change(ready.proposed, ready.night.entry)
         mutableState.value = ready.copy(proposed = changed, message = boutsProblem(changed))
     }
@@ -146,7 +166,7 @@ class SleepNightViewModel(
                 } else {
                     SleepNightState.Ready(
                         night = night,
-                        proposed = if (night.phone.hasBouts) night.phone.bouts else emptyList(),
+                        proposed = if (night.canUseWakeTimes) night.phone.bouts else emptyList(),
                         message = message,
                         saves = saves,
                     )

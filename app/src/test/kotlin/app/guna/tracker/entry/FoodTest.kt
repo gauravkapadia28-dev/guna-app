@@ -46,6 +46,10 @@ class FoodTest {
             "food.recent_items" to Fixtures.ok("""{"items":["Item one","item two"]}"""),
             "food.recent_meals" to Fixtures.ok("""{"meals":[]}"""),
             "store.current" to Fixtures.entries("entries"),
+            "engine.info" to Fixtures.ok("""{"engine":"0.1.0","db_id":"db-test"}"""),
+            "diary.save_meal" to Fixtures.ok(
+                """{"action_id":"ok","entry_id":"m1","version":2,"current_version":2,"time_shape":"instant","replayed":false}""",
+            ),
             "pack.dishes" to Fixtures.ok(
                 """{"items":[{"id":"d1","name":"Dish 1"},{"id":"d2","name":"item one"}]}""",
             ),
@@ -168,8 +172,9 @@ class FoodTest {
         model.addRow()
         model.save()
 
-        val (lunch, snack) = records(engine)
-        assertEquals(2, records(engine).size)
+        val saves = engine.calls.filter { it.first == "diary.save_meal" }.map { it.second }
+        assertEquals(2, saves.size)
+        val (lunch, snack) = saves
         assertEquals(json("""{"items":["Dish 1","item two"],"portion":"usual"}"""), lunch["payload"])
         assertEquals(
             json(
@@ -204,7 +209,7 @@ class FoodTest {
 
     @Test
     fun aRefusedRowStaysInTheRecap() {
-        val engine = fake("store.record" to Fixtures.error("internal", "disk full"))
+        val engine = fake("diary.save_meal" to Fixtures.error("internal", "disk full"))
         val model = RecapViewModel(engine, zone, clock)
         model.setRow(RecapRow(0, "Dish 1", part = DayPart.MORNING, portion = "usual"))
         model.save()
@@ -341,12 +346,17 @@ class FoodTest {
 
         model.setFoodVariation("K2", FoodVariation("K2", comparison = VARIATION_LESS))
         model.save()
-        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
-        val saved = changes["payload"] as JsonObject
+        val call = engine.calls.first { it.first == "diary.save_meal" }.second
+        assertEquals(JsonPrimitive("db-test"), call["instance"])
+        assertEquals(JsonPrimitive("edit"), call["intent"])
+        assertEquals(JsonPrimitive("m1"), call["entry_id"])
+        assertEquals(JsonPrimitive(1), call["expected_version"])
+        val saved = call["payload"] as JsonObject
         val observations = (saved["variations"] as JsonObject)["observations"] as JsonArray
         assertEquals(1, observations.size)
         assertTrue(observations.toString().contains("\"comparison\":\"less\""))
         assertEquals(json("""{"k":["K1","K2"]}""")["k"], saved["item_keys"])
+        assertTrue(engine.calls.none { it.first == "store.edit" })
     }
 
     @Test
@@ -450,8 +460,8 @@ class FoodTest {
         model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
         model.save()
 
-        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
-        val saved = changes["payload"] as JsonObject
+        val call = engine.calls.first { it.first == "diary.save_meal" }.second
+        val saved = call["payload"] as JsonObject
         assertEquals(json("""{"k":["K1","K2"]}""")["k"], saved["item_keys"])
         assertEquals(json("""{"k":{"version":1,"observations":[""" +
             """{"item_key":"K2","dimension":"pungency","comparison":"more","scope":"item"}]}}""")["k"], saved["variations"])
@@ -501,8 +511,8 @@ class FoodTest {
         val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
         model.setFoodVariation("K1", null)
         model.save()
-        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
-        assertEquals(JsonPrimitive(true), changes["clear_variations"])
+        val call = engine.calls.first { it.first == "diary.save_meal" }.second
+        assertEquals(JsonPrimitive(true), call["clear_variations"])
     }
 
     @Test
@@ -518,9 +528,9 @@ class FoodTest {
         val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
         model.removeFoodItem(0)
         model.save()
-        val changes = engine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
-        assertEquals(JsonPrimitive(true), changes["clear_variations"])
-        val saved = changes["payload"] as JsonObject
+        val call = engine.calls.first { it.first == "diary.save_meal" }.second
+        assertEquals(JsonPrimitive(true), call["clear_variations"])
+        val saved = call["payload"] as JsonObject
         assertEquals(listOf("Stew"), (saved["items"] as JsonArray).map { (it as JsonPrimitive).content })
         assertEquals(listOf("K2"), (saved["item_keys"] as JsonArray).map { (it as JsonPrimitive).content })
         assertEquals(1, ((saved["variations"] as JsonObject)["observations"] as JsonArray).size)
@@ -536,9 +546,9 @@ class FoodTest {
         val relabel = FormViewModel(relabelEngine, FOOD_KIND, "m1", zone, clock)
         relabel.setFoodVariation("K2", FoodVariation("K2", comparison = VARIATION_LESS))
         relabel.save()
-        val relabelChanges = relabelEngine.calls.first { it.first == "store.edit" }.second["changes"] as JsonObject
-        assertNull(relabelChanges["clear_variations"])
-        val observations = ((relabelChanges["payload"] as JsonObject)["variations"] as JsonObject)["observations"] as JsonArray
+        val relabelCall = relabelEngine.calls.first { it.first == "diary.save_meal" }.second
+        assertNull(relabelCall["clear_variations"])
+        val observations = ((relabelCall["payload"] as JsonObject)["variations"] as JsonObject)["observations"] as JsonArray
         assertTrue(observations.toString().contains("\"comparison\":\"less\""))
     }
 
@@ -555,7 +565,7 @@ class FoodTest {
         model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
         assertFalse(model.state.value.canSave)
         model.save()
-        assertTrue(engine.calls.none { it.first == "store.edit" })
+        assertTrue(engine.calls.none { it.first == "store.edit" || it.first == "diary.save_meal" })
         assertEquals(json(v2)["variations"], model.state.value.input.values["variations"])
     }
 
@@ -586,7 +596,7 @@ class FoodTest {
         assertEquals(setOf(0, 1), model.state.value.duplicates)
         assertTrue(model.state.value.canSave)
         model.save()
-        val payloads = records(engine).map { it["payload"] }
+        val payloads = engine.calls.filter { it.first == "diary.save_meal" }.map { it.second["payload"] }
         assertEquals(2, payloads.size)
         assertEquals(json("""{"items":["Dal"],"portion":"usual"}"""), payloads[0])
         assertEquals(json("""{"items":["Dal"],"portion":"usual"}"""), payloads[1])
@@ -715,5 +725,399 @@ class FoodTest {
         assertEquals(listOf("Meal A"), third.state.value.input.list("items"))
         assertEquals(listOf("Meal C"), third.state.value.pendingDraft?.toFormInput()?.list("items"))
         assertTrue(third.state.value.draftMessage.orEmpty().contains("another draft"))
+    }
+
+    @Test
+    fun sharedParserPreservesUnicodeCasePunctuationOrderAndDuplicates() {
+        assertEquals(listOf("A", "B", "B"), parseFoodItems("A, B\nB"))
+        assertEquals(listOf("A", "B", "B"), parseFoodItems("  A , , B\r\n B \n  "))
+        assertEquals(
+            listOf("Crème brûlée (w/ chai-spice)", "Grandma's Soup", "दाळ"),
+            parseFoodItems(" Crème brûlée (w/ chai-spice), Grandma's Soup\n दाळ "),
+        )
+        assertEquals(listOf("Rice, dal\nwith ghee"), parseFoodItems("  Rice, dal\nwith ghee  ", keepAsOne = true))
+        assertEquals(emptyList<String>(), parseFoodItems("   ", keepAsOne = true))
+        assertEquals(emptyList<String>(), parseFoodItems(" , \n , "))
+
+        assertTrue(hasAmbiguousFoodSeparator("A, B"))
+        assertTrue(hasAmbiguousFoodSeparator("A\nB"))
+        assertTrue(hasAmbiguousFoodSeparator("A\r\nB"))
+        assertFalse(hasAmbiguousFoodSeparator("Rice & Dal"))
+        assertFalse(hasAmbiguousFoodSeparator("   "))
+    }
+
+    @Test
+    fun duplicateServingsKeepTheirOwnKeysAcrossReorderRemoveUndoAndEdit() {
+        val model = form(fake())
+        model.addFoodItem("B")
+        model.addFoodItem("B")
+        model.setFoodVariation("K2", FoodVariation("K2", comparison = VARIATION_MORE))
+
+        // Reorder: second serving (K2, more) moves to index 0, keeping K2 attached to it.
+        model.moveFoodItem(1, 0)
+        assertEquals(listOf("B", "B"), model.state.value.input.list("items"))
+        assertEquals(listOf("K2", "K1"), foodItemKeys(model.state.value.input))
+        assertEquals(VARIATION_MORE, foodVariationFor(model.state.value.input, "K2")?.comparison)
+        assertNull(foodVariationFor(model.state.value.input, "K1"))
+
+        // Remove the unlabelled serving (index 1 = K1); K2 keeps its observation.
+        model.removeFoodItem(1)
+        assertEquals(listOf("B"), model.state.value.input.list("items"))
+        assertEquals(listOf("K2"), foodItemKeys(model.state.value.input))
+        assertEquals(VARIATION_MORE, foodVariationFor(model.state.value.input, "K2")?.comparison)
+
+        // Undo reinserts a fresh serving with a new key without touching K2's observation.
+        model.undoRemoveFoodItem()
+        assertEquals(listOf("B", "B"), model.state.value.input.list("items"))
+        val keysAfterUndo = foodItemKeys(model.state.value.input)
+        assertEquals("K2", keysAfterUndo[0])
+        assertTrue(keysAfterUndo[1] != "K2")
+        assertEquals(VARIATION_MORE, foodVariationFor(model.state.value.input, "K2")?.comparison)
+        assertNull(foodVariationFor(model.state.value.input, keysAfterUndo[1]))
+
+        // Remove K2 explicitly: observation is cleared and undo never resurrects it.
+        model.removeFoodItem(0)
+        assertTrue(foodVariations(model.state.value.input).isEmpty())
+        assertEquals(listOf(keysAfterUndo[1]), foodItemKeys(model.state.value.input))
+        model.undoRemoveFoodItem()
+        assertTrue(foodVariations(model.state.value.input).isEmpty())
+    }
+
+    @Test
+    fun addFoodItemsConsumesPendingTextExactlyOnceAndRespectsKeepAsOne() {
+        val split = form(fake())
+        split.change("items") { it.withText("items", "A, B\nB") }
+        split.addFoodItems("A, B\nB", keepAsOne = false)
+        assertEquals(listOf("A", "B", "B"), split.state.value.input.list("items"))
+        assertEquals("", split.state.value.input.texts["items"])
+        // Repeated IME Done / Add with empty pending text is a no-op.
+        split.addFoodItems(split.state.value.input.texts["items"].orEmpty())
+        assertEquals(listOf("A", "B", "B"), split.state.value.input.list("items"))
+
+        val single = form(fake())
+        single.change("items") { it.withText("items", "Rice, dal") }
+        single.addFoodItems("Rice, dal", keepAsOne = true)
+        assertEquals(listOf("Rice, dal"), single.state.value.input.list("items"))
+        assertEquals("", single.state.value.input.texts["items"])
+    }
+
+    @Test
+    fun repeatMealDropsVariationsKeysTimeAndLinks() {
+        val model = form(fake())
+        model.addFoodItem("Old")
+        model.setFoodVariation("K1", FoodVariation("K1", comparison = VARIATION_MORE))
+        model.change("hunger_before") { it.withValue("hunger_before", JsonPrimitive(2)) }
+        model.change("liking") { it.withValue("liking", JsonPrimitive(1)) }
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 2), DayPart.EVENING))
+
+        model.applyMeal(RecentMeal(listOf("Idli", "Sambar"), "small", 5))
+        val state = model.state.value
+        assertEquals(listOf("Idli", "Sambar"), state.input.list("items"))
+        assertEquals(JsonPrimitive("small"), state.input.values["portion"])
+        assertTrue(foodItemKeys(state.input).isEmpty())
+        assertTrue(foodVariations(state.input).isEmpty())
+        assertNull(state.input.values["hunger_before"])
+        assertNull(state.input.values["liking"])
+        assertNull(state.input.values["meal"])
+        assertEquals(WhenChoice.Part(LocalDate.of(2026, 1, 2), DayPart.EVENING), state.choice)
+    }
+
+    @Test
+    fun manualFoodEditRoutesThroughDiarySaveMealWithExpectedVersionAndStableActionId() {
+        val calls = mutableListOf<Pair<String, JsonObject>>()
+        var failNext = true
+        val payload = """{"items":["Rice","Stew"],"portion":"usual","item_keys":["K1","K2"],""" +
+            """"variations":{"version":1,"observations":[""" +
+            """{"item_key":"K2","dimension":"pungency","comparison":"more","scope":"item"}]}}"""
+        val dynamic = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult {
+                calls += op to args
+                return parseResponse(
+                    when (op) {
+                        "kinds.list" -> Fixtures.kinds
+                        "settings.get" -> Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}""")
+                        "engine.info" -> Fixtures.ok("""{"engine":"0.1.0","db_id":"db-1"}""")
+                        "food.recent_items" -> Fixtures.ok("""{"items":[]}""")
+                        "food.recent_meals" -> Fixtures.ok("""{"meals":[]}""")
+                        "pack.dishes" -> Fixtures.ok("""{"items":[]}""")
+                        "store.history" -> Fixtures.entries(
+                            "versions",
+                            Fixtures.entry(id = "m1", version = 3, kind = "food", payload = payload),
+                        )
+                        "diary.save_meal" -> if (failNext) {
+                            failNext = false
+                            Fixtures.error("internal", "temporary failure")
+                        } else {
+                            Fixtures.ok("""{"action_id":"ok","entry_id":"m1","version":4,"current_version":4,"time_shape":"instant","replayed":false}""")
+                        }
+                        else -> Fixtures.error("unknown_op", op)
+                    },
+                )
+            }
+        }
+        val pending = MemoryPendingDiaryActionStore()
+        val model = FormViewModel(dynamic, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        model.setFoodVariation("K2", null)
+        model.save()
+
+        val firstCall = calls.filter { it.first == "diary.save_meal" }.single().second
+        val firstActionId = (firstCall["action_id"] as JsonPrimitive).content
+        assertEquals(JsonPrimitive("db-1"), firstCall["instance"])
+        assertEquals(JsonPrimitive("edit"), firstCall["intent"])
+        assertEquals(JsonPrimitive("m1"), firstCall["entry_id"])
+        assertEquals(JsonPrimitive(3), firstCall["expected_version"])
+        assertEquals(JsonPrimitive(true), firstCall["clear_variations"])
+        assertTrue(calls.none { it.first == "store.edit" })
+        assertFalse(model.state.value.saved)
+        val persisted = pending.load("edit_m1_v3")
+        assertNotNull(persisted)
+        assertEquals(firstActionId, persisted?.actionId)
+        assertEquals("db-1", persisted?.instance)
+        assertEquals(true, persisted?.clearVariations)
+        assertNotNull(persisted?.payloadJson)
+
+        // Retrying the same unchanged edit reuses the exact same action_id.
+        model.save()
+        val secondCall = calls.filter { it.first == "diary.save_meal" }.last().second
+        assertEquals(firstActionId, (secondCall["action_id"] as JsonPrimitive).content)
+        assertTrue(model.state.value.saved)
+        assertNull(pending.load("edit_m1_v3"))
+    }
+
+    @Test
+    fun staleConflictOnManualFoodEditKeepsUserInput() {
+        val engine = fake(
+            "engine.info" to Fixtures.ok("""{"engine":"0.1.0","db_id":"db-1"}"""),
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", version = 2, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+            ),
+            "diary.save_meal" to Fixtures.error("conflict", "entry m1 is at version 3, expected 2"),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
+        model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        model.save()
+
+        assertTrue(model.state.value.conflict)
+        assertFalse(model.state.value.saved)
+        assertEquals("This meal changed since you opened it. Your edits are kept below.", model.state.value.error)
+        assertEquals(JsonPrimitive("large"), model.state.value.input.values["portion"])
+    }
+
+    @Test
+    fun missingDbIdFailsSafelyWithoutFallingBackToStoreEdit() {
+        val engine = fake(
+            "engine.info" to Fixtures.ok("{}"),
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", version = 5, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+            ),
+            "store.edit" to Fixtures.ok(Fixtures.entry(id = "m1", kind = "food", version = 6)),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
+        assertNull(model.state.value.reviewedInstance)
+        model.change("portion") { it.withValue("portion", JsonPrimitive("usual")) }
+        model.save()
+
+        assertFalse(model.state.value.saved)
+        assertEquals("Not saved: could not verify database instance.", model.state.value.error)
+        assertTrue(engine.calls.none { it.first == "store.edit" })
+        assertTrue(engine.calls.none { it.first == "diary.save_meal" })
+    }
+
+    @Test
+    fun reviewedInstanceIsBoundAtLoadTimeAndNotSwappedAtSaveTime() {
+        var currentDbId = "db-1"
+        val calls = mutableListOf<Pair<String, JsonObject>>()
+        val dynamic = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult {
+                calls += op to args
+                return parseResponse(
+                    when (op) {
+                        "kinds.list" -> Fixtures.kinds
+                        "settings.get" -> Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}""")
+                        "engine.info" -> Fixtures.ok("""{"engine":"0.1.0","db_id":"$currentDbId"}""")
+                        "food.recent_items" -> Fixtures.ok("""{"items":[]}""")
+                        "food.recent_meals" -> Fixtures.ok("""{"meals":[]}""")
+                        "pack.dishes" -> Fixtures.ok("""{"items":[]}""")
+                        "store.history" -> Fixtures.entries(
+                            "versions",
+                            Fixtures.entry(id = "m1", version = 2, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+                        )
+                        "diary.save_meal" -> Fixtures.ok("""{"action_id":"ok","entry_id":"m1","version":3,"current_version":3,"time_shape":"instant","replayed":false}""")
+                        else -> Fixtures.error("unknown_op", op)
+                    },
+                )
+            }
+        }
+        val pending = MemoryPendingDiaryActionStore()
+        val model = FormViewModel(dynamic, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        assertEquals("db-1", model.state.value.reviewedInstance)
+
+        // Simulate database restore AFTER load and BEFORE save.
+        currentDbId = "db-2"
+        model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        model.save()
+
+        val saveCall = calls.single { it.first == "diary.save_meal" }.second
+        assertEquals(JsonPrimitive("db-1"), saveCall["instance"])
+        assertTrue(calls.none { it.first == "store.edit" })
+    }
+
+    @Test
+    fun pendingManualFoodEditRecoversInNewFormViewModelAndMintsFreshIdWhenChanged() {
+        val calls = mutableListOf<Pair<String, JsonObject>>()
+        var failNext = true
+        val dynamic = object : Engine {
+            override suspend fun call(op: String, args: JsonObject): EngineResult {
+                calls += op to args
+                return parseResponse(
+                    when (op) {
+                        "kinds.list" -> Fixtures.kinds
+                        "settings.get" -> Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}""")
+                        "engine.info" -> Fixtures.ok("""{"engine":"0.1.0","db_id":"db-1"}""")
+                        "food.recent_items" -> Fixtures.ok("""{"items":[]}""")
+                        "food.recent_meals" -> Fixtures.ok("""{"meals":[]}""")
+                        "pack.dishes" -> Fixtures.ok("""{"items":[]}""")
+                        "store.history" -> Fixtures.entries(
+                            "versions",
+                            Fixtures.entry(id = "m1", version = 3, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+                        )
+                        "diary.save_meal" -> if (failNext) {
+                            failNext = false
+                            Fixtures.error("internal", "network drop")
+                        } else {
+                            Fixtures.ok("""{"action_id":"ok","entry_id":"m1","version":4,"current_version":4,"time_shape":"instant","replayed":false}""")
+                        }
+                        else -> Fixtures.error("unknown_op", op)
+                    },
+                )
+            }
+        }
+        val pending = MemoryPendingDiaryActionStore()
+        val first = FormViewModel(dynamic, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        first.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        first.save()
+
+        val firstActionId = (calls.last { it.first == "diary.save_meal" }.second["action_id"] as JsonPrimitive).content
+        assertNotNull(pending.load("edit_m1_v3"))
+
+        // Reopen in a brand-new FormViewModel: exact pending command is recovered and reuses action_id.
+        val recovered = FormViewModel(dynamic, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        assertEquals(JsonPrimitive("large"), recovered.state.value.input.values["portion"])
+        recovered.save()
+        val recoveredActionId = (calls.last { it.first == "diary.save_meal" }.second["action_id"] as JsonPrimitive).content
+        assertEquals(firstActionId, recoveredActionId)
+        assertNull(pending.load("edit_m1_v3"))
+
+        // Second scenario: user changes payload after failure -> mints a fresh action_id.
+        failNext = true
+        val third = FormViewModel(dynamic, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        third.change("portion") { it.withValue("portion", JsonPrimitive("usual")) }
+        third.save()
+        val oldId = (calls.last { it.first == "diary.save_meal" }.second["action_id"] as JsonPrimitive).content
+        third.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        third.save()
+        val newId = (calls.last { it.first == "diary.save_meal" }.second["action_id"] as JsonPrimitive).content
+        assertTrue(newId != oldId)
+    }
+
+    @Test
+    fun pendingActionSaveFailureAbortsDiarySaveMealDispatch() {
+        val failingPending = MemoryPendingDiaryActionStore(failSaves = true)
+        val engine = fake(
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", version = 2, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+            ),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock, pendingActionStore = failingPending)
+        model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        model.save()
+
+        assertFalse(model.state.value.saved)
+        assertEquals("Could not save pending action safely. Nothing was sent.", model.state.value.error)
+        assertTrue(engine.calls.none { it.first == "diary.save_meal" })
+        assertTrue(engine.calls.none { it.first == "store.edit" })
+    }
+
+    @Test
+    fun sparseManualFoodEditAllowsAddingItemWithoutInventingPortionAndKeepsEntryId() {
+        val engine = fake(
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m-quick", version = 1, kind = "food", payload = "{}"),
+            ),
+            "diary.save_meal" to Fixtures.ok(
+                """{"action_id":"ok","entry_id":"m-quick","version":2,"current_version":2,"time_shape":"instant","replayed":false}""",
+            ),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m-quick", zone, clock)
+        assertTrue(model.state.value.allowSparseFood)
+        assertTrue(model.state.value.canSave)
+
+        model.addFoodItem("Dal")
+        assertTrue(model.state.value.canSave)
+        model.save()
+
+        val call = engine.calls.single { it.first == "diary.save_meal" }.second
+        assertEquals(JsonPrimitive("m-quick"), call["entry_id"])
+        assertEquals(JsonPrimitive(1), call["expected_version"])
+        assertEquals(json("""{"items":["Dal"]}"""), call["payload"])
+        assertNull((call["payload"] as JsonObject)["portion"])
+        assertTrue(model.state.value.saved)
+    }
+
+    @Test
+    fun staleInstanceErrorOnManualFoodEditClearsPendingAndKeepsEdits() {
+        val staleErr =
+            """{"v":1,"id":"1","ok":false,"error":{"code":"conflict","message":"stale db","detail":{"reason":"stale_instance"}}}"""
+        val pending = MemoryPendingDiaryActionStore()
+        val engine = fake(
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", version = 2, kind = "food", payload = """{"items":["Rice"],"portion":"small"}"""),
+            ),
+            "diary.save_meal" to staleErr,
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock, pendingActionStore = pending)
+        model.change("portion") { it.withValue("portion", JsonPrimitive("large")) }
+        model.save()
+
+        assertTrue(model.state.value.conflict)
+        assertFalse(model.state.value.saved)
+        assertEquals(
+            "The database changed since you opened this meal. Your edits are kept below.",
+            model.state.value.error,
+        )
+        assertEquals(JsonPrimitive("large"), model.state.value.input.values["portion"])
+        assertNull(pending.load("edit_m1_v2"))
+    }
+
+    @Test
+    fun duplicateServingsReorderRemoveUndoAndEditSavesAlignedKeysThroughDiarySaveMeal() {
+        val payload = """{"items":["B","B"],"portion":"usual","item_keys":["K1","K2"],""" +
+            """"variations":{"version":1,"observations":[""" +
+            """{"item_key":"K2","dimension":"pungency","comparison":"more","scope":"item"}]}}"""
+        val engine = fake(
+            "store.history" to Fixtures.entries(
+                "versions",
+                Fixtures.entry(id = "m1", version = 1, kind = "food", payload = payload),
+            ),
+        )
+        val model = FormViewModel(engine, FOOD_KIND, "m1", zone, clock)
+        model.moveFoodItem(1, 0)
+        model.removeFoodItem(1)
+        model.undoRemoveFoodItem()
+        model.setFoodVariation("K2", FoodVariation("K2", comparison = VARIATION_LESS))
+        model.save()
+
+        val call = engine.calls.single { it.first == "diary.save_meal" }.second
+        val saved = call["payload"] as JsonObject
+        val savedKeys = (saved["item_keys"] as JsonArray).map { (it as JsonPrimitive).content }
+        assertEquals("K2", savedKeys[0])
+        val obs = ((saved["variations"] as JsonObject)["observations"] as JsonArray).single() as JsonObject
+        assertEquals(JsonPrimitive("K2"), obs["item_key"])
+        assertEquals(JsonPrimitive(VARIATION_LESS), obs["comparison"])
     }
 }

@@ -27,6 +27,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .coverage import InputReport, MissingInput, UsedInput
+from .sleep_time import has_precise_sleep_interval
 from .store.store import Entry, StoreView
 
 SLEEP_KIND = "sleep"
@@ -39,8 +40,6 @@ EPOCH_MIN = 5
 #: Known consecutive-day pairs, and main sleeps, needed before a value is given.
 MIN_PAIRS = 5
 MIN_MAIN_SLEEPS = 5
-#: Precisions that place a sleep on the 5-minute grid. A part-of-day sleep does not.
-PLACED_PRECISIONS = ("exact", "within_30min")
 #: Longest stretch between two logged sleeps that is read as awake. A longer stretch,
 #: or the time before the first or after the last logged sleep, is unknown (ADR-003).
 MAX_WAKE_H = 24
@@ -91,24 +90,22 @@ def _midnight(day: date, zone: tzinfo) -> datetime:
     return datetime(day.year, day.month, day.day, tzinfo=zone).astimezone(UTC)
 
 
-def _placed(entries: list[Entry]) -> list[Entry]:
-    return [
-        e for e in entries if e.precision in PLACED_PRECISIONS and e.occurred_end > e.occurred_start
-    ]
+def _entry_days(entry: Entry, zone: tzinfo) -> tuple[date, date]:
+    """Local ``(first, last)`` dates overlapped by half-open ``[start, end)``."""
+    first = entry.occurred_start.astimezone(zone).date()
+    # The end is exclusive: a sleep that ends at midnight does not touch the new day.
+    last = (entry.occurred_end - timedelta(microseconds=1)).astimezone(zone).date()
+    return first, last
 
 
 def _known_days(sleeps: list[Entry], zone: tzinfo, window: list[date]) -> set[date]:
-    """Days with a sleep that started, ended or ran through them (ADR-003)."""
+    """Days overlapped by a sleep interval ``[start, end)`` (ADR-003)."""
     inside = set(window)
     known: set[date] = set()
     for e in sleeps:
-        first = e.occurred_start.astimezone(zone).date()
-        # The end is exclusive: a sleep that ends at midnight does not touch the new day.
-        last = (e.occurred_end - timedelta(microseconds=1)).astimezone(zone).date()
-        ended = e.occurred_end.astimezone(zone).date()
+        first, last = _entry_days(e, zone)
         for offset in range((last - first).days + 1):
             known.add(first + timedelta(days=offset))
-        known.add(ended)
     return known & inside
 
 
@@ -181,6 +178,8 @@ def _spreads(
     inside = set(window)
     longest: dict[date, Entry] = {}
     for e in sleeps:
+        if e.payload.get("nap") is True:
+            continue
         day = e.occurred_end.astimezone(zone).date()
         if day not in inside:
             continue
@@ -232,8 +231,9 @@ def regularity(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -> Regu
 
     Epochs of days with no sleep entry are unknown, not awake (ADR-003), as are waking
     hours not bracketed by two logged sleeps at most ``MAX_WAKE_H`` apart and epochs after
-    ``now``. The SRI counts only epoch pairs where both epochs are known. Sleeps with a part-of-day precision cannot be placed on the grid
-    and are left out.
+    ``now``. The SRI counts only epoch pairs where both epochs are known. Only sleeps with
+    exact, positive bounds are placed on the grid or counted; explicit naps stay on the
+    grid but are left out of main-sleep timing spreads.
     """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
@@ -244,9 +244,11 @@ def regularity(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -> Regu
     today = now.astimezone(zone).date()
     window = [today - timedelta(days=days - 1 - n) for n in range(days)]
     start = _midnight(window[0], zone)
-    sleeps = _placed(
-        [e for e in view.current(SLEEP_KIND, start - _DAY, now) if e.occurred_start < now]
-    )
+    sleeps = [
+        e
+        for e in view.current(SLEEP_KIND, start - _DAY, now)
+        if e.occurred_start < now and has_precise_sleep_interval(e)
+    ]
     known = _known_days(sleeps, zone, window)
     sri, pairs = _sri(sleeps, zone, window, known, now)
     mains, wake, bed, mid = _spreads(sleeps, zone, window)
@@ -265,5 +267,5 @@ def regularity(view: StoreView, now: datetime, days: int = DEFAULT_DAYS) -> Regu
 
 
 def _touches(entry: Entry, zone: tzinfo, window: set[date]) -> bool:
-    first = entry.occurred_start.astimezone(zone).date()
-    return first in window or entry.occurred_end.astimezone(zone).date() in window
+    first, last = _entry_days(entry, zone)
+    return any(first <= day <= last for day in window)

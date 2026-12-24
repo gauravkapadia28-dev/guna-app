@@ -15,18 +15,28 @@ from .analysis import (
     Registration,
     SittingResult,
 )
-from .common import ConflictError, NotFoundError, StoreError
-from .schema import SCHEMA_VERSION, SchemaTooNewError
+from .common import ConflictError, DiaryConflictError, NotFoundError, StoreError
+from .schema import (
+    DIARY_ACTION_PREFIX,
+    DIARY_ACTION_SECRET_KEY,
+    SCHEMA_VERSION,
+    TIME_SHAPES,
+    SchemaTooNewError,
+)
 from .store import Entry, Heartbeat, SpanError, Store, StoreView
 
 __all__ = [
+    "DIARY_ACTION_PREFIX",
+    "DIARY_ACTION_SECRET_KEY",
     "SCHEMA_VERSION",
+    "TIME_SHAPES",
     "AnalysisRun",
     "Claim",
     "Comparison",
     "ComparisonUnit",
     "ComparisonUnitIn",
     "ConflictError",
+    "DiaryConflictError",
     "Entry",
     "Forecast",
     "ForecastScore",

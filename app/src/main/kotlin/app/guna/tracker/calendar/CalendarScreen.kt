@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.ui.PickDate
 import java.time.DayOfWeek
@@ -145,6 +146,15 @@ private fun DayCell(day: CalendarDay, open: (LocalDate) -> Unit) {
         cellMarks(day).forEach {
             Text(it, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        day.continuations.groupBy { humanise(it.kind) }.forEach { (label, items) ->
+            val description = items.joinToString("; ") { continuationDescription(it) }
+            Text(
+                "↳ $label",
+                modifier = Modifier.semantics { contentDescription = description },
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if ((day.drafts ?: 0) > 0) {
             Box(
                 Modifier.size(8.dp)
@@ -176,6 +186,26 @@ private fun DaySheetView(
                     Text("${humanise(entry.kind)} · ${provenance(entry)}", Modifier.padding(12.dp))
                 }
             }
+            sheet.continuations.forEach { cont ->
+                Card(
+                    onClick = { openEntry(cont.entryId) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Column(
+                        Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(continuationLabel(cont))
+                        cont.occurred?.let { occurred ->
+                            Text(
+                                describeOccurred(occurred, cont.kind),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
             sheet.drafts?.takeIf { it > 0 }?.let { Text("Drafts to confirm: $it") }
             sheet.spans.forEach { span ->
                 Card(Modifier.fillMaxWidth()) {
@@ -203,7 +233,12 @@ private fun DaySheetView(
                     Text("Stay$land: ${stay.first} to ${stay.last}", Modifier.padding(12.dp))
                 }
             }
-            if (sheet.entries.isEmpty() && sheet.spans.isEmpty() && sheet.stays.isEmpty()) {
+            if (
+                sheet.entries.isEmpty() &&
+                sheet.continuations.isEmpty() &&
+                sheet.spans.isEmpty() &&
+                sheet.stays.isEmpty()
+            ) {
                 Text("Nothing logged for this day")
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

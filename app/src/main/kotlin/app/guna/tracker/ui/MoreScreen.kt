@@ -46,6 +46,7 @@ fun MoreScreen(open: (Screen) -> Unit, backupError: String? = null) {
                 "Recap meals" to Screen.Recap,
                 (if (isSunday) "Weekly review (ready)" else "Weekly review") to Screen.WeeklyReview,
                 "Calendar" to Screen.Calendar,
+                "Search diary" to Screen.DiarySearch,
                 "Drafts" to Screen.Drafts,
                 "Suggestions" to Screen.Suggestions,
                 "Similar meals & spice" to Screen.FoodVariations(),

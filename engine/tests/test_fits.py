@@ -467,3 +467,164 @@ def _fade_fit_with_span(store: Store) -> None:
         item["signal"] == "exposures" and item["reason"] == "span_no_time"
         for item in beta.input_report["missing"]
     )
+
+
+# --- Malformed legacy food history (Review B) ---------------------------------------------
+
+
+def _seed_legacy_food(
+    store: Store, entry_id: str, payload: dict[str, object], day: int = 1
+) -> None:
+    import json
+
+    from guna_engine.store.common import fmt
+
+    when = fmt(D0 + day * DAY + 12 * H)
+    store._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            "food",
+            json.dumps(payload, separators=(",", ":")),
+            when,
+            when,
+            "exact",
+            "UTC",
+            when,
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+
+
+def test_malformed_legacy_food_null_item_and_bogus_portion_is_skipped(store: Store) -> None:
+    _seed_legacy_food(store, "legacy-null-bogus", {"items": [None], "portion": "bogus"})
+    assert fits._uses(store, origin(5)) == {}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"items": "not-a-list", "portion": 123},
+        {"items": [], "portion": "usual"},
+        {"items": ["   "], "portion": "usual"},
+        {"items": ["shali_rice", 42], "portion": "usual"},
+        {"items": ["shali_rice"], "portion": "bogus"},
+        {"items": ["shali_rice"], "portion": None},
+        {"items": ["shali_rice"]},
+    ],
+)
+def test_malformed_legacy_food_variants_are_skipped(
+    store: Store, payload: dict[str, object]
+) -> None:
+    _seed_legacy_food(store, "legacy-bad", payload)
+    assert fits._uses(store, origin(5)) == {}
+
+
+def test_legacy_food_missing_portion_vs_null_and_valid_30th_meal(store: Store) -> None:
+    for day in range(fits.MIN_ITEM_USES - 1):
+        eat(store, day, "shali_rice", ("small", "usual", "large")[day % 3])
+    _seed_legacy_food(store, "legacy-omitted", {"items": ["shali_rice"]}, day=30)
+
+    uses = fits._uses(store, origin(40))
+    assert uses["shali_rice"] == fits.MIN_ITEM_USES - 1
+    assert all(p.key != "tau.shali_rice" for p in fits.parameters(uses))
+
+    with closing(Store(":memory:")) as with_null:
+        for day in range(fits.MIN_ITEM_USES - 1):
+            eat(with_null, day, "shali_rice", ("small", "usual", "large")[day % 3])
+        _seed_legacy_food(
+            with_null, "legacy-null", {"items": ["shali_rice"], "portion": None}, day=30
+        )
+        null_uses = fits._uses(with_null, origin(40))
+        assert null_uses["shali_rice"] == fits.MIN_ITEM_USES - 1
+        assert all(p.key != "tau.shali_rice" for p in fits.parameters(null_uses))
+
+    with closing(Store(":memory:")) as with_valid:
+        for day in range(fits.MIN_ITEM_USES - 1):
+            eat(with_valid, day, "shali_rice", ("small", "usual", "large")[day % 3])
+        eat(with_valid, 30, "shali_rice", "usual")
+        valid_uses = fits._uses(with_valid, origin(40))
+        assert valid_uses["shali_rice"] == fits.MIN_ITEM_USES
+        assert any(p.key == "tau.shali_rice" for p in fits.parameters(valid_uses))
+
+
+def test_malformed_legacy_food_mixed_with_valid_manual_meals(store: Store) -> None:
+    for day in range(fits.MIN_ITEM_USES - 1):
+        eat(store, day, "shali_rice", ("small", "usual", "large")[day % 3])
+    _seed_legacy_food(store, "legacy-1", {"items": [None], "portion": "bogus"}, day=30)
+    _seed_legacy_food(store, "legacy-2", {}, day=31)
+    _seed_legacy_food(store, "legacy-3", {"items": "not-a-list", "portion": 123}, day=32)
+    _seed_legacy_food(store, "legacy-4", {"items": ["shali_rice"], "portion": "bogus"}, day=33)
+
+    uses = fits._uses(store, origin(40))
+    assert uses["shali_rice"] == fits.MIN_ITEM_USES - 1
+    assert all(p.key != "tau.shali_rice" for p in fits.parameters(uses))
+
+
+# --- Meal precision rules before counting (Review C §3) -----------------------------------
+
+
+def test_imprecise_food_entries_do_not_count_toward_item_uses(store: Store) -> None:
+    noon = D0 + 35 * DAY + 12 * H
+    with closing(Store(":memory:", clock=lambda: noon)) as timed:
+        for day in range(fits.MIN_ITEM_USES - 1):
+            eat(timed, day, "shali_rice", ("small", "usual", "large")[day % 3])
+        # Reproduced defect: 1 portioned part_of_day spanning 09:00-13:00 must not yield 30.
+        timed.record(
+            "food",
+            {"items": ["shali_rice"], "portion": "usual"},
+            (noon - 3 * H, noon + H),
+            "part_of_day",
+            "manual",
+            "UTC",
+        )
+        # within_30min portioned food must also not count toward tau.<item> uses.
+        timed.record(
+            "food",
+            {"items": ["shali_rice"], "portion": "usual"},
+            (noon - 30 * timedelta(minutes=1), noon),
+            "within_30min",
+            "manual",
+            "UTC",
+        )
+        uses = fits._uses(timed, origin(40))
+        assert uses["shali_rice"] == 29
+        assert all(p.key != "tau.shali_rice" for p in fits.parameters(uses))
+
+        # Historical as_of cutoff before the 30th exact meal stays ineligible.
+        from guna_engine.store.common import parse
+
+        cutoff = parse(
+            timed.connection.execute("SELECT MAX(logged_at) FROM entry_versions").fetchone()[0]
+        )
+        timed.record(
+            "food",
+            {"items": ["shali_rice"], "portion": "usual"},
+            D0 + 36 * DAY + 12 * H,
+            "exact",
+            "manual",
+            "UTC",
+        )
+        before_uses = fits._uses(timed.as_of(cutoff), origin(40))
+        assert before_uses["shali_rice"] == 29
+        assert all(p.key != "tau.shali_rice" for p in fits.parameters(before_uses))
+
+        # After adding the 30th exact portioned meal, tau.shali_rice becomes eligible.
+        after_uses = fits._uses(timed, origin(40))
+        assert after_uses["shali_rice"] == 30
+        assert any(p.key == "tau.shali_rice" for p in fits.parameters(after_uses))

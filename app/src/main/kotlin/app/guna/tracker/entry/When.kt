@@ -14,6 +14,9 @@ import kotlinx.serialization.json.put
 /** The kind whose when-control is a range of days (ADR-008 §7). */
 const val STAY_KIND = "stay"
 
+/** The sleep entry kind, whose approximate time labels stay qualified (revised A2). */
+const val SLEEP_KIND = "sleep"
+
 /** Local hours of each part of a day; a part that ends before it starts runs into the next day. */
 enum class DayPart(val from: LocalTime, val to: LocalTime) {
     MORNING(LocalTime.of(5, 0), LocalTime.of(12, 0)),
@@ -169,6 +172,24 @@ fun dayRangeProblem(choice: WhenChoice, today: LocalDate): String? {
     val (start, end) = range.ends()
     if (!end.isAfter(start)) return "The end must be after the start"
     return null
+}
+
+/**
+ * The [DayPart] whose local boundaries match [stored] exactly when `precision == "part_of_day"`,
+ * or null if [stored] has a different precision or does not match a single known part.
+ */
+fun partOfDayFor(stored: Occurred, zone: ZoneId): DayPart? {
+    if (stored.precision != "part_of_day") return null
+    val start = stored.start.atZone(zone)
+    val end = stored.end.atZone(zone)
+    val startDate = start.toLocalDate()
+    val endDate = end.toLocalDate()
+    val startTime = start.toLocalTime()
+    val endTime = end.toLocalTime()
+    return DayPart.entries.firstOrNull { part ->
+        val expectedEndDate = if (part.to < part.from) startDate.plusDays(1) else startDate
+        startTime == part.from && endTime == part.to && endDate == expectedEndDate
+    }
 }
 
 /**

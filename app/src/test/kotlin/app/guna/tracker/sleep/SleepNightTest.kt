@@ -1,6 +1,9 @@
 package app.guna.tracker.sleep
 
+import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineFake
+import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.engine.parseResponse
 import app.guna.tracker.entry.Fixtures
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -36,33 +39,67 @@ class SleepNightTest {
 
     private fun night(
         confirmed: Boolean = true,
+        version: String? = "1",
+        intervalAvailable: String? = "true",
         phone: String = """{"status":"bouts","reason":null,
             "bouts":[{"start":"2026-01-03T03:12:00Z","end":"2026-01-03T03:18:00Z","from":"phone"},
                      {"start":"2026-01-03T05:00:00Z","end":"2026-01-03T05:04:00Z","from":"phone"}],
             "awakenings":2,"unknown_minutes":0}""",
         healthConnect: String = "null",
         agreement: String = "[]",
-    ) = Fixtures.ok(
-        """{"entry":{"entry_id":"s1","start":"$start","end":"$end","awakenings":1,
-            "wake_bouts":[],"confirmed":$confirmed,"source":"manual"},
-            "phone":$phone,"health_connect":$healthConnect,"agreement":$agreement,"input_report":{}}""",
-    )
+    ): String {
+        val versionField = version?.let { """"version":$it,""" } ?: ""
+        val intervalField = intervalAvailable?.let { """"interval_available":$it,""" } ?: ""
+        return Fixtures.ok(
+            """{"entry":{"entry_id":"s1",$versionField"start":"$start","end":"$end","awakenings":1,
+                "wake_bouts":[],"confirmed":$confirmed,"source":"manual"},
+                $intervalField"phone":$phone,"health_connect":$healthConnect,"agreement":$agreement,"input_report":{}}""",
+        )
+    }
 
-    private val history = Fixtures.entries(
+    private fun history(
+        version: Int = 1,
+        confirmed: Boolean = true,
+        payload: String = """{"awakenings":1,"quality":3}""",
+        retracted: Boolean = false,
+        source: String = if (confirmed) "manual" else "draft",
+    ) = Fixtures.entries(
         "versions",
-        Fixtures.entry(id = "s1", kind = "sleep", payload = """{"awakenings":1,"quality":3}"""),
-    )
-
-    private fun fake(nightAnswer: String) = EngineFake(
-        mapOf(
-            "sleep.night" to nightAnswer,
-            "store.history" to history,
-            "store.confirm_draft" to Fixtures.ok("""{"entry_id":"s1"}"""),
-            "store.edit" to Fixtures.ok("""{"entry_id":"s1"}"""),
+        Fixtures.entry(
+            id = "s1",
+            version = version,
+            kind = "sleep",
+            payload = payload,
+            confirmed = confirmed,
+            retracted = retracted,
+            source = source,
         ),
     )
 
-    private fun model(engine: EngineFake, settings: WakeBoutSettings = InMemoryWakeBoutSettings()) =
+    private fun fake(
+        nightAnswer: String,
+        historyAnswer: String = history(),
+        confirmAnswer: String = Fixtures.ok("""{"entry_id":"s1"}"""),
+        editAnswer: String = Fixtures.ok("""{"entry_id":"s1"}"""),
+    ) = EngineFake(
+        mapOf(
+            "sleep.night" to nightAnswer,
+            "store.history" to historyAnswer,
+            "store.confirm_draft" to confirmAnswer,
+            "store.edit" to editAnswer,
+        ),
+    )
+
+    private class RecordingEngine(private val handler: (String, JsonObject) -> String) : Engine {
+        val calls = mutableListOf<Pair<String, JsonObject>>()
+
+        override suspend fun call(op: String, args: JsonObject): EngineResult {
+            calls += op to args
+            return parseResponse(handler(op, args))
+        }
+    }
+
+    private fun model(engine: Engine, settings: WakeBoutSettings = InMemoryWakeBoutSettings()) =
         SleepNightViewModel(engine, "s1", settings)
 
     private fun ready(model: SleepNightViewModel) = model.state.value as SleepNightState.Ready
@@ -72,17 +109,82 @@ class SleepNightTest {
         val hc = """{"entry_id":"h1","start":"$start","end":"$end","awakenings":3,
             "wake_bouts":[{"start":"2026-01-03T01:00:00Z","end":"2026-01-03T01:10:00Z","from":"health_connect"}],
             "confirmed":false}"""
-        val parsed = parseSleepNight(json(night(healthConnect = hc))["result"]!!)!!
+        val parsed = parseSleepNight(json(night(version = "2", healthConnect = hc))["result"]!!)!!
         assertEquals("s1", parsed.entry.entryId)
+        assertEquals(2, parsed.entry.version)
         assertEquals(1, parsed.entry.awakenings)
         assertTrue(parsed.entry.confirmed)
+        assertTrue(parsed.intervalAvailable)
+        assertTrue(parsed.canUseWakeTimes)
         assertEquals(2, parsed.phone.bouts.size)
         assertEquals(at("2026-01-03T03:12:00Z"), parsed.phone.bouts[0].start)
         assertTrue(parsed.phone.hasBouts)
         assertEquals("h1", parsed.healthConnect!!.entryId)
+        assertNull(parsed.healthConnect!!.version)
         assertEquals(3, parsed.healthConnect!!.awakenings)
         assertEquals("health_connect", parsed.healthConnect!!.bouts.single().from)
         assertFalse(parsed.healthConnect!!.confirmed)
+    }
+
+    @Test
+    fun parsesUnavailableIntervalUnknownWithoutCoercingNullMinutes() {
+        val phone = """{"status":"no_phone_data","reason":"interval_unknown","bouts":[],
+            "awakenings":null,"unknown_minutes":null}"""
+        val parsed = parseSleepNight(
+            json(night(version = "2", intervalAvailable = "false", phone = phone))["result"]!!,
+        )!!
+        assertFalse(parsed.intervalAvailable)
+        assertFalse(parsed.canUseWakeTimes)
+        assertEquals(2, parsed.entry.version)
+        assertEquals("no_phone_data", parsed.phone.status)
+        assertEquals("interval_unknown", parsed.phone.reason)
+        assertNull(parsed.phone.awakenings)
+        assertNull(parsed.phone.unknownMinutes)
+        assertNull(parsed.healthConnect)
+        assertTrue(parsed.agreement.isEmpty())
+        val text = phoneReasonText(parsed.phone)!!
+        assertEquals(INTERVAL_UNKNOWN_TEXT, text)
+        assertFalse(text.contains("No phone data", ignoreCase = true))
+        assertFalse(text.contains("permission", ignoreCase = true))
+        assertFalse(text.contains("watched all night", ignoreCase = true))
+    }
+
+    @Test
+    fun legacyOrMalformedResponsesDefaultToReadOnlyAndNoOp() {
+        val missingInterval = parseSleepNight(json(night(intervalAvailable = null))["result"]!!)!!
+        assertFalse(missingInterval.intervalAvailable)
+        assertFalse(missingInterval.canUseWakeTimes)
+
+        val stringInterval = parseSleepNight(json(night(intervalAvailable = "\"true\""))["result"]!!)!!
+        assertFalse(stringInterval.intervalAvailable)
+        assertFalse(stringInterval.canUseWakeTimes)
+
+        val missingVersion = parseSleepNight(json(night(version = null))["result"]!!)!!
+        assertTrue(missingVersion.intervalAvailable)
+        assertNull(missingVersion.entry.version)
+        assertFalse(missingVersion.canUseWakeTimes)
+
+        val stringVersion = parseSleepNight(json(night(version = "\"2\""))["result"]!!)!!
+        assertNull(stringVersion.entry.version)
+        assertFalse(stringVersion.canUseWakeTimes)
+
+        for (answer in listOf(
+            night(intervalAvailable = null),
+            night(version = null),
+            night(intervalAvailable = "false"),
+        )) {
+            val engine = fake(answer)
+            val model = model(engine)
+            model.refresh()
+            assertFalse(ready(model).night.canUseWakeTimes)
+            assertTrue(ready(model).proposed.isEmpty())
+            val callsBeforeTap = engine.calls.size
+            model.useWakeTimes()
+            assertEquals(callsBeforeTap, engine.calls.size)
+            assertTrue(engine.calls.none { it.first == "store.history" })
+            assertTrue(engine.calls.none { it.first == "store.confirm_draft" })
+            assertTrue(engine.calls.none { it.first == "store.edit" })
+        }
     }
 
     @Test
@@ -138,21 +240,143 @@ class SleepNightTest {
     }
 
     @Test
-    fun useWakeTimesBuildsTheExactEditAndKeepsOtherFields() {
-        val engine = fake(night())
+    fun useWakeTimesBuildsVersionGuardedEditAndPreservesUntouchedFields() {
+        val engine = fake(
+            night(confirmed = true, version = "2"),
+            historyAnswer = history(
+                version = 2,
+                confirmed = true,
+                payload = """{"awakenings":1,"quality":3,"nap":false,"sleep_aid":"none"}""",
+            ),
+        )
         val model = model(engine)
         model.refresh()
         model.useWakeTimes()
-        val edit = engine.calls.last { it.first == "store.edit" }.second
+        val edit = engine.calls.single { it.first == "store.edit" }.second
         val expected = json(
-            """{"entry_id":"s1","changes":{"payload":{"awakenings":1,"quality":3,"wake_bouts":[
+            """{"entry_id":"s1","expected_version":2,"changes":{"payload":{
+                "awakenings":1,"quality":3,"nap":false,"sleep_aid":"none","wake_bouts":[
                 {"start":"2026-01-03T03:12:00Z","end":"2026-01-03T03:18:00Z","from":"phone"},
                 {"start":"2026-01-03T05:00:00Z","end":"2026-01-03T05:04:00Z","from":"phone"}]}}}""",
         )
         assertEquals(expected, edit)
-        // His sleep was confirmed already, so there is nothing to confirm.
         assertTrue(engine.calls.none { it.first == "store.confirm_draft" })
         assertEquals(1, ready(model).saves)
+        assertEquals("Wake times saved", ready(model).message)
+    }
+
+    @Test
+    fun unconfirmedExactDraftUsesSingleVersionGuardedConfirmDraftWithMergedPayload() {
+        val s2Phone = """{"status":"bouts","reason":null,
+            "bouts":[{"start":"2026-01-03T13:10:00Z","end":"2026-01-03T13:15:00Z","from":"phone"}],
+            "awakenings":1,"unknown_minutes":0}"""
+        val engine = fake(
+            night(confirmed = false, version = "3", phone = s2Phone),
+            historyAnswer = history(
+                version = 3,
+                confirmed = false,
+                payload = """{"quality":4,"nap":false,"sleep_aid":"tea"}""",
+            ),
+        )
+        val model = model(engine)
+        model.refresh()
+        model.useWakeTimes()
+        val confirms = engine.calls.filter { it.first == "store.confirm_draft" }
+        assertEquals(1, confirms.size)
+        assertTrue(engine.calls.none { it.first == "store.edit" })
+        val expected = json(
+            """{"entry_id":"s1","expected_version":3,"payload":{
+                "quality":4,"nap":false,"sleep_aid":"tea","wake_bouts":[
+                {"start":"2026-01-03T13:10:00Z","end":"2026-01-03T13:15:00Z","from":"phone"}]}}""",
+        )
+        assertEquals(expected, confirms.single().second)
+        assertEquals(1, ready(model).saves)
+        assertEquals("Wake times saved", ready(model).message)
+    }
+
+    @Test
+    fun replacedDraftBetweenDisplayAndTapAbortsWithoutWriting() {
+        var sleepNightCalls = 0
+        val engine = RecordingEngine { op, _ ->
+            when (op) {
+                "sleep.night" -> {
+                    sleepNightCalls += 1
+                    if (sleepNightCalls == 1) {
+                        night(confirmed = false, version = "1")
+                    } else {
+                        night(
+                            confirmed = false,
+                            version = "2",
+                            intervalAvailable = "false",
+                            phone = """{"status":"no_phone_data","reason":"interval_unknown","bouts":[],
+                                "awakenings":null,"unknown_minutes":null}""",
+                        )
+                    }
+                }
+                "store.history" -> history(version = 2, confirmed = false, payload = """{"quality":4}""")
+                else -> error("unexpected write op: $op")
+            }
+        }
+        val model = model(engine)
+        model.refresh()
+        model.useWakeTimes()
+        assertTrue(engine.calls.none { it.first == "store.confirm_draft" })
+        assertTrue(engine.calls.none { it.first == "store.edit" })
+        assertEquals(2, sleepNightCalls)
+        assertEquals(STALE_SLEEP_TEXT, ready(model).message)
+        assertEquals(0, ready(model).saves)
+        assertFalse(ready(model).night.intervalAvailable)
+        assertFalse(ready(model).night.canUseWakeTimes)
+    }
+
+    @Test
+    fun conflictFromWriteRefreshesWithoutSavingOrConfirming() {
+        val engine = fake(
+            night(confirmed = false, version = "1"),
+            historyAnswer = history(version = 1, confirmed = false),
+            confirmAnswer = Fixtures.error("conflict", "entry s1 is at version 2, expected 1"),
+        )
+        val model = model(engine)
+        model.refresh()
+        model.useWakeTimes()
+        assertEquals(1, engine.calls.count { it.first == "store.confirm_draft" })
+        assertTrue(engine.calls.none { it.first == "store.edit" })
+        assertEquals(2, engine.calls.count { it.first == "sleep.night" })
+        assertEquals(STALE_SLEEP_TEXT, ready(model).message)
+        assertEquals(0, ready(model).saves)
+    }
+
+    @Test
+    fun failedConfirmDraftOrEditShowsErrorWithNoPartialConfirmation() {
+        val draftEngine = fake(
+            night(confirmed = false, version = "1"),
+            historyAnswer = history(version = 1, confirmed = false),
+            confirmAnswer = Fixtures.error("invalid_args", "wake_bouts outside sleep"),
+        )
+        val draftModel = model(draftEngine)
+        draftModel.refresh()
+        draftModel.useWakeTimes()
+        assertEquals(1, draftEngine.calls.count { it.first == "store.confirm_draft" })
+        assertTrue(draftEngine.calls.none { it.first == "store.edit" })
+        assertEquals("Not saved: wake_bouts outside sleep", ready(draftModel).message)
+        assertEquals(0, ready(draftModel).saves)
+        assertFalse(ready(draftModel).busy)
+        assertEquals(2, ready(draftModel).proposed.size)
+
+        val editEngine = fake(
+            night(confirmed = true, version = "2"),
+            historyAnswer = history(version = 2, confirmed = true),
+            editAnswer = Fixtures.error("invalid_args", "wake_bouts overlap"),
+        )
+        val editModel = model(editEngine)
+        editModel.refresh()
+        editModel.useWakeTimes()
+        assertEquals(1, editEngine.calls.count { it.first == "store.edit" })
+        assertTrue(editEngine.calls.none { it.first == "store.confirm_draft" })
+        assertEquals("Not saved: wake_bouts overlap", ready(editModel).message)
+        assertEquals(0, ready(editModel).saves)
+        assertFalse(ready(editModel).busy)
+        assertEquals(2, ready(editModel).proposed.size)
     }
 
     @Test
@@ -202,19 +426,6 @@ class SleepNightTest {
         assertEquals("Wake times can't overlap", ready(model).message)
         model.useWakeTimes()
         assertTrue(engine.calls.none { it.first == "store.edit" })
-    }
-
-    @Test
-    fun aDraftSleepIsConfirmedBeforeTheEdit() {
-        val engine = fake(night(confirmed = false))
-        val model = model(engine)
-        model.refresh()
-        model.useWakeTimes()
-        val ops = engine.calls.map { it.first }
-        assertTrue(ops.contains("store.confirm_draft"))
-        assertTrue(ops.contains("store.edit"))
-        assertTrue(ops.indexOf("store.confirm_draft") < ops.indexOf("store.edit"))
-        assertEquals(json("""{"entry_id":"s1"}"""), engine.calls.first { it.first == "store.confirm_draft" }.second)
     }
 
     @Test

@@ -18,6 +18,8 @@ from zoneinfo import ZoneInfo
 from .coverage import InputReport, MissingInput, UsedInput
 from .logical_day import DEFAULT_ROLLOVER_HOUR, logical_day
 from .night_hr import night_heart_rate
+from .sleep_bouts import sleep_awakenings
+from .sleep_time import has_precise_sleep_interval
 from .store import Store, StoreView
 
 FLAG_SECTION = "biometric_flags"
@@ -129,37 +131,125 @@ def _daily_passive_means(
     return {d: statistics.fmean(vals) for d, vals in buckets.items()}, sources
 
 
+def _utc_iso(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _sleep_quality(entry: Any) -> float | None:
+    q = entry.payload.get("quality")
+    if isinstance(q, (int, float)) and not isinstance(q, bool):
+        return float(q)
+    return None
+
+
+def _sleep_wakes(entry: Any) -> int | None:
+    awk_raw = entry.payload.get("awakenings")
+    if awk_raw is not None and (isinstance(awk_raw, bool) or not isinstance(awk_raw, int)):
+        return None
+    return sleep_awakenings(entry)
+
+
+def _sleep_report_summary(entry: Any) -> dict[str, Any]:
+    nap_raw = entry.payload.get("nap")
+    return {
+        "entry_id": entry.entry_id,
+        "start": _utc_iso(entry.occurred_start),
+        "end": _utc_iso(entry.occurred_end),
+        "precision": entry.precision,
+        "tz": entry.tz,
+        "quality": _sleep_quality(entry),
+        "awakenings": _sleep_wakes(entry),
+        "nap": nap_raw if isinstance(nap_raw, bool) else None,
+    }
+
+
 def _sleep_durations_and_quality(
     view: StoreView,
     first: date,
     now: datetime,
     tz: str,
     rollover_hour: int,
-) -> tuple[dict[date, float], dict[date, float], dict[date, int], set[str]]:
+    shown_dates: set[date] | None = None,
+) -> tuple[
+    dict[date, float],
+    dict[date, str],
+    dict[date, float],
+    dict[date, int],
+    dict[date, list[dict[str, Any]]],
+    set[str],
+    set[date],
+    set[date],
+]:
     start = datetime(first.year, first.month, first.day, tzinfo=ZoneInfo(tz)).astimezone(
         UTC
     ) - timedelta(days=2)
-    by_day_longest: dict[date, tuple[float, Any]] = {}
-    quality: dict[date, float] = {}
-    awakenings: dict[date, int] = {}
-    sources: set[str] = set()
+    by_day_entries: dict[date, list[Any]] = {}
     for e in view.current("sleep", start, now):
         d = logical_day(e.occurred_end, tz, rollover_hour)
         if d < first:
             continue
-        sources.add(e.source)
-        q = e.payload.get("quality")
-        if isinstance(q, (int, float)) and not isinstance(q, bool):
-            quality[d] = float(q)
-        if e.precision in ("exact", "within_30min") and e.occurred_end > e.occurred_start:
-            hours = (e.occurred_end - e.occurred_start).total_seconds() / 3600.0
-            best = by_day_longest.get(d)
-            if best is None or hours > best[0]:
-                by_day_longest[d] = (hours, e)
-                awk = e.payload.get("awakenings")
-                if isinstance(awk, int) and not isinstance(awk, bool):
-                    awakenings[d] = awk
-    return {d: pair[0] for d, pair in by_day_longest.items()}, quality, awakenings, sources
+        by_day_entries.setdefault(d, []).append(e)
+
+    durations: dict[date, float] = {}
+    entry_ids: dict[date, str] = {}
+    quality: dict[date, float] = {}
+    awakenings: dict[date, int] = {}
+    other_reports: dict[date, list[dict[str, Any]]] = {}
+    sources: set[str] = set()
+    interval_unknown_days: set[date] = set()
+    nap_only_days: set[date] = set()
+
+    for d, entries in by_day_entries.items():
+        winner = None
+        best_hours = -1.0
+        for e in entries:
+            if has_precise_sleep_interval(e) and e.payload.get("nap") is not True:
+                hours = (e.occurred_end - e.occurred_start).total_seconds() / 3600.0
+                if winner is None or hours > best_hours:
+                    winner = e
+                    best_hours = hours
+        if winner is not None:
+            durations[d] = best_hours
+            entry_ids[d] = winner.entry_id
+            q = _sleep_quality(winner)
+            if q is not None:
+                quality[d] = q
+            awk = _sleep_wakes(winner)
+            if awk is not None:
+                awakenings[d] = awk
+            if shown_dates is None or d in shown_dates:
+                sources.add(winner.source)
+
+        others = []
+        for e in entries:
+            if winner is not None and e.entry_id == winner.entry_id:
+                continue
+            if (
+                _sleep_quality(e) is not None
+                or _sleep_wakes(e) is not None
+                or e.precision == "within_30min"
+                or e.payload.get("nap") is True
+            ):
+                others.append(e)
+        if others:
+            others.sort(key=lambda e: (e.occurred_start.astimezone(UTC), e.entry_id))
+            other_reports[d] = [_sleep_report_summary(e) for e in others]
+            if winner is None:
+                if any(not has_precise_sleep_interval(e) for e in others):
+                    interval_unknown_days.add(d)
+                else:
+                    nap_only_days.add(d)
+
+    return (
+        durations,
+        entry_ids,
+        quality,
+        awakenings,
+        other_reports,
+        sources,
+        interval_unknown_days,
+        nap_only_days,
+    )
 
 
 def baselines_series(
@@ -183,9 +273,16 @@ def baselines_series(
     history_start = shown_dates[0] - timedelta(days=max(window_days, SKIN_TEMP_BASELINE_DAYS))
     flags = list_biometric_flags(view)
 
-    sleep_h, sleep_q, sleep_awk, sleep_sources = _sleep_durations_and_quality(
-        view, history_start, now, tz, rollover_hour
-    )
+    (
+        sleep_h,
+        sleep_ids,
+        sleep_q,
+        sleep_awk,
+        other_sleep_reports,
+        sleep_sources,
+        interval_unknown_days,
+        nap_only_days,
+    ) = _sleep_durations_and_quality(view, history_start, now, tz, rollover_hour, set(shown_dates))
     hr_reading = night_heart_rate(
         view,
         now,
@@ -238,8 +335,19 @@ def baselines_series(
         if known_shown:
             used.append(UsedInput(name, sorted(src), known_shown / span_days))
         if known_shown < span_days:
-            reason = "not_logged" if name in ("sleep", "mood_moment") else "no_data"
-            missing.append(MissingInput(name, reason, 24.0 * (span_days - known_shown)))
+            if name == "sleep":
+                unk_interval = sum(1 for d in shown_dates if d in interval_unknown_days)
+                nap_only = sum(1 for d in shown_dates if d in nap_only_days)
+                unlogged = span_days - known_shown - unk_interval - nap_only
+                if unlogged > 0:
+                    missing.append(MissingInput("sleep", "not_logged", 24.0 * unlogged))
+                if unk_interval > 0:
+                    missing.append(MissingInput("sleep_interval", "interval_unknown", 0.0))
+                if nap_only > 0:
+                    missing.append(MissingInput("sleep_main", "nap_only", 0.0))
+            else:
+                reason = "not_logged" if name == "mood_moment" else "no_data"
+                missing.append(MissingInput(name, reason, 24.0 * (span_days - known_shown)))
 
     total_known = sum(u.coverage for u in used) / 6.0 if used else 0.0
     report = InputReport(used, missing, min(total_known, 1.0), "data" if used else "prior")
@@ -258,8 +366,10 @@ def baselines_series(
         "felt": [
             {
                 "date": d.isoformat(),
+                "sleep_entry_id": sleep_ids.get(d),
                 "sleep_quality": sleep_q.get(d),
                 "awakenings": sleep_awk.get(d),
+                "other_sleep_reports": other_sleep_reports.get(d, []),
                 "mood": mood_raw.get(d),
                 "energy": energy_raw.get(d),
             }

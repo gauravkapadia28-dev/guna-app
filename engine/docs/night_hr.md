@@ -9,15 +9,23 @@ resting-heart-rate proxy. The rule is ours, not classical; nothing consumes it y
 
 ## Input
 
-- Confirmed, non-retracted `sleep` entries of any source (manual, passive, confirmed drafts).
+- Confirmed, non-retracted `sleep` entries of any source (manual, passive, confirmed drafts)
+  with exact, positive UTC intervals (`has_precise_sleep_interval`) and without `nap: true`.
+  Approximate windows, `part_of_day` rows, zero-length points, and explicit naps are excluded
+  before main-sleep selection and coverage reporting; a missing `nap` flag stays unspecified
+  and eligible.
 - `heart_rate` passive rows whose payload holds `bpm_min`, `bpm_avg` and `bpm_max`, each
   covering 15 minutes.
 
-The local zone is the zone of his latest sleep entry (UTC if none).
+When `tz` is supplied (as on bridge op `state.night_hr`, which defaults `tz` to `"UTC"` and
+passes the store's configured `rollover_hour`), local days follow that zone and rollover,
+matching `baselines.series`. Direct calls omitting `tz` use the zone of the latest sleep
+entry (UTC if none).
 
 ## Nights
 
-Per local day, the main sleep is the longest sleep ending that day; a nap is ignored. The
+Per local day, the main sleep is the longest eligible (exact, positive-length, non-nap) sleep
+ending that day; explicit naps (`nap: true`) and imprecise entries cannot suppress it. The
 heart-rate buckets for a night are those `hr_tags` tagged `asleep` inside that main sleep
 ([ADR-009 §5](../../docs/adr/009-wake-bouts-and-sleep-sources.md)): a bucket that overlaps a
 confirmed `wake_bouts` item is `awake_in_sleep` and is left out, and a bucket that only

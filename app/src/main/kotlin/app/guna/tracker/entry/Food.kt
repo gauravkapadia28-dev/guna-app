@@ -269,6 +269,36 @@ private fun withVariationsJson(input: FormInput, variations: List<FoodVariation>
 
 private fun generateKeys(count: Int): List<String> = (1..count).map { "K$it" }
 
+private val FOOD_ITEM_SPLIT = Regex("[,\\r\\n]+")
+
+/**
+ * True when trimmed [raw] contains a comma or newline that could mean either multiple items
+ * or punctuation inside a single dish name.
+ */
+fun hasAmbiguousFoodSeparator(raw: String): Boolean {
+    val trimmed = raw.trim()
+    return trimmed.contains(',') || trimmed.contains('\n') || trimmed.contains('\r')
+}
+
+/**
+ * Shared ordered food-item parser for Form and Recap.
+ *
+ * - When [keepAsOne] is true, returns `[raw.trim()]` (if non-blank), preserving commas/newlines
+ *   inside a single dish name.
+ * - When [keepAsOne] is false, splits on `,`, `\r\n`, `\n`, and `\r`, trims outer whitespace
+ *   only, drops empty segments, and preserves Unicode, case, internal punctuation, order, and
+ *   duplicate servings (`"A, B\nB"` -> `["A", "B", "B"]`).
+ */
+fun parseFoodItems(raw: String, keepAsOne: Boolean = false): List<String> {
+    if (keepAsOne) {
+        val trimmed = raw.trim()
+        return if (trimmed.isEmpty()) emptyList() else listOf(trimmed)
+    }
+    return raw.split(FOOD_ITEM_SPLIT)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+}
+
 /** Appends [name] to the meal's items, giving it a fresh key when keys are already in use. */
 fun addFoodItem(input: FormInput, name: String): FormInput {
     val trimmed = name.trim()
@@ -283,6 +313,37 @@ fun addFoodItem(input: FormInput, name: String): FormInput {
     val next = input.withValue("items", JsonArray(items.map { JsonPrimitive(it) }))
         .withText("items", "")
     return if (keys.isEmpty()) next else inputWithKeys(next, keys)
+}
+
+/**
+ * Parses [raw] using [parseFoodItems] and appends each item once, clearing pending `"items"`
+ * text so IME Done or Add never appends twice.
+ */
+fun addFoodItems(input: FormInput, raw: String, keepAsOne: Boolean = false): FormInput {
+    val parsed = parseFoodItems(raw, keepAsOne = keepAsOne)
+    if (parsed.isEmpty()) return input.withText("items", "")
+    var next = input
+    for (item in parsed) {
+        next = addFoodItem(next, item)
+    }
+    return next.withText("items", "")
+}
+
+/**
+ * Moves the item at [fromIndex] to [toIndex], keeping each serving's own `item_key` and
+ * observation attached even when item names repeat (`["B", "B"]`).
+ */
+fun moveFoodItem(input: FormInput, fromIndex: Int, toIndex: Int): FormInput {
+    val items = input.list("items")
+    if (fromIndex !in items.indices || toIndex !in items.indices || fromIndex == toIndex) {
+        return input
+    }
+    val nextItems = items.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+    val next = input.withValue("items", JsonArray(nextItems.map { JsonPrimitive(it) }))
+    val oldKeys = foodItemKeys(input)
+    if (!keysAligned(oldKeys, items.size)) return next
+    val nextKeys = oldKeys.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+    return inputWithKeys(next, nextKeys)
 }
 
 /** Duplicates the item at [index] with a fresh key and blank observation (A2/A3-1). */
@@ -387,8 +448,17 @@ fun foodManagedPayload(
     val committedItems = input.list("items")
     val keys = when {
         keysAligned(storedKeys, committedItems.size) && storedKeys.size == finalItems.size -> storedKeys
-        keysAligned(storedKeys, committedItems.size) && pendingText && finalItems.size == committedItems.size + 1 ->
-            storedKeys + nextItemKey(storedKeys)
+        keysAligned(storedKeys, committedItems.size) && pendingText && finalItems.size > committedItems.size -> {
+            val extra = finalItems.size - committedItems.size
+            var used = storedKeys
+            val added = mutableListOf<String>()
+            repeat(extra) {
+                val key = nextItemKey(used)
+                added += key
+                used = used + key
+            }
+            storedKeys + added
+        }
         else -> generateKeys(finalItems.size)
     }
     val result = mutableMapOf<String, kotlinx.serialization.json.JsonElement>(

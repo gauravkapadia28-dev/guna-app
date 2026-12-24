@@ -43,12 +43,12 @@ def _local_date(moment: datetime, zone: ZoneInfo, rollover_hour: int = 0) -> dat
     return logical_day(moment, zone.key, rollover_hour)
 
 
-def _last_day(entry: Entry, zone: ZoneInfo) -> date:
-    """The local day an entry ends on; one ending at midnight ends the day before."""
-    end = entry.occurred_end.astimezone(zone)
-    if end > entry.occurred_start.astimezone(zone) and end.time() == time(0):
-        end -= timedelta(seconds=1)
-    return end.date()
+def _last_day(entry: Entry, zone: ZoneInfo, rollover_hour: int = 0) -> date:
+    """The logical day an entry ends on; one ending at the rollover ends the day before."""
+    end = entry.occurred_end
+    if end > entry.occurred_start:
+        end -= timedelta(microseconds=1)
+    return _local_date(end, zone, rollover_hour)
 
 
 def _span_days(entry: Entry) -> tuple[date, date]:
@@ -70,7 +70,13 @@ def provenance(entry: Entry, catalogue: dict[str, Any]) -> str:
     return "passive"
 
 
-def _read(store: StoreView, first: date, last: date, zone: ZoneInfo) -> _Reads:
+def _read(
+    store: StoreView,
+    first: date,
+    last: date,
+    zone: ZoneInfo,
+    rollover_hour: int = 0,
+) -> _Reads:
     # A day of slack each side: entries are placed by their local day below.
     start = datetime.combine(first - timedelta(days=1), time(0), UTC)
     end = datetime.combine(last + timedelta(days=2), time(0), UTC)
@@ -78,7 +84,11 @@ def _read(store: StoreView, first: date, last: date, zone: ZoneInfo) -> _Reads:
     return _Reads(
         singles=[e for e in current if e.precision != DAY_SPAN],
         spans=[e for e in current if e.precision == DAY_SPAN],
-        drafts=[d for d in store.drafts() if first <= _local_date(d.occurred_start, zone) <= last],
+        drafts=[
+            d
+            for d in store.drafts()
+            if first <= _local_date(d.occurred_start, zone, rollover_hour) <= last
+        ],
     )
 
 
@@ -103,13 +113,15 @@ def _spans_on(day: date, reads: _Reads, starts: dict[date, set[str]]) -> list[di
     return out
 
 
-def _stays_on(day: date, reads: _Reads, zone: ZoneInfo) -> list[dict[str, Any]]:
+def _stays_on(
+    day: date, reads: _Reads, zone: ZoneInfo, rollover_hour: int = 0
+) -> list[dict[str, Any]]:
     out = []
     for entry in reads.singles:
         if entry.kind != STAY_KIND:
             continue
-        first = _local_date(entry.occurred_start, zone)
-        last = _last_day(entry, zone)
+        first = _local_date(entry.occurred_start, zone, rollover_hour)
+        last = _last_day(entry, zone, rollover_hour)
         if first <= day <= last:
             out.append(
                 {
@@ -127,6 +139,42 @@ def _is_single(entry: Entry) -> bool:
     return entry.kind != STAY_KIND and entry.kind not in PASSIVE_KINDS
 
 
+def _can_continue(entry: Entry) -> bool:
+    """True only for confirmed non-stay, non-passive exact positive intervals."""
+    return (
+        _is_single(entry)
+        and entry.precision == "exact"
+        and entry.occurred_end > entry.occurred_start
+    )
+
+
+def _continuations_by_day(
+    entries: list[Entry],
+    first: date,
+    last: date,
+    zone: ZoneInfo,
+    rollover_hour: int = 0,
+) -> dict[date, list[tuple[Entry, date]]]:
+    """Map days in ``[first, last]`` to exact intervals continuing from an earlier day."""
+    by_day: dict[date, list[tuple[Entry, date]]] = {}
+    for entry in entries:
+        if not _can_continue(entry):
+            continue
+        start_day = _local_date(entry.occurred_start, zone, rollover_hour)
+        last_day = _last_day(entry, zone, rollover_hour)
+        span_start = max(start_day + timedelta(days=1), first)
+        span_end = min(last_day, last)
+        if span_start > span_end:
+            continue
+        day = span_start
+        while day <= span_end:
+            by_day.setdefault(day, []).append((entry, start_day))
+            day += timedelta(days=1)
+    for items in by_day.values():
+        items.sort(key=lambda pair: (pair[0].occurred_start, pair[0].entry_id))
+    return by_day
+
+
 def _by_day(
     entries: list[Entry], zone: ZoneInfo, rollover_hour: int = 0
 ) -> dict[date, list[Entry]]:
@@ -141,8 +189,10 @@ def _day_item(
     reads: _Reads,
     zone: ZoneInfo,
     singles: dict[date, list[Entry]],
+    continuations: dict[date, list[tuple[Entry, date]]],
     drafts: dict[date, list[Entry]],
     catalogue: dict[str, Any],
+    rollover_hour: int = 0,
 ) -> dict[str, Any]:
     starting = singles.get(day, [])
     entries: dict[str, dict[str, int]] = {}
@@ -155,11 +205,14 @@ def _day_item(
             counts[provenance(entry, catalogue)] += 1
     starts = {day: {e.kind for e in starting if _is_single(e)}}
     spans = _spans_on(day, reads, starts)
-    stays = _stays_on(day, reads, zone)
+    stays = _stays_on(day, reads, zone, rollover_hour)
     logged = bool(entries) or bool(stays) or any(not s["excepted"] for s in spans)
     return {
         "date": day.isoformat(),
         "entries": entries,
+        "continuations": [
+            _continuation_item(e, start_day) for e, start_day in continuations.get(day, [])
+        ],
         "passive_signals": passive_signals,
         "drafts": len(drafts.get(day, [])),
         "spans": spans,
@@ -191,12 +244,22 @@ def month(
     zone = ZoneInfo(tz)
     first = date(year, month_number, 1)
     last = date(year, month_number, monthrange(year, month_number)[1])
-    reads = _read(store, first, last, zone)
+    reads = _read(store, first, last, zone, rollover_hour)
     singles = _by_day(reads.singles, zone, rollover_hour)
+    continuations = _continuations_by_day(reads.singles, first, last, zone, rollover_hour)
     drafts = _by_day(reads.drafts, zone, rollover_hour)
     catalogue = _catalogue()
     days = [
-        _day_item(first + timedelta(days=i), reads, zone, singles, drafts, catalogue)
+        _day_item(
+            first + timedelta(days=i),
+            reads,
+            zone,
+            singles,
+            continuations,
+            drafts,
+            catalogue,
+            rollover_hour,
+        )
         for i in range((last - first).days + 1)
     ]
     return {"days": days, "input_report": _report(days)}
@@ -211,26 +274,35 @@ def _entry_item(entry: Entry) -> dict[str, Any]:
         "occurred": {
             "start": entry.occurred_start.isoformat().replace("+00:00", "Z"),
             "end": entry.occurred_end.isoformat().replace("+00:00", "Z"),
+            "tz": entry.tz,
         },
         "precision": entry.precision,
     }
 
 
+def _continuation_item(entry: Entry, continued_from: date) -> dict[str, Any]:
+    item = _entry_item(entry)
+    item["continued_from"] = continued_from.isoformat()
+    return item
+
+
 def day_view(store: StoreView, day: date, tz: str, rollover_hour: int = 0) -> dict[str, Any]:
     """``calendar.day``: the entries, drafts, spans and stays of one local day (#323)."""
     zone = ZoneInfo(tz)
-    reads = _read(store, day, day, zone)
+    reads = _read(store, day, day, zone, rollover_hour)
     by_day = _by_day(reads.singles, zone, rollover_hour)
+    continuations = _continuations_by_day(reads.singles, day, day, zone, rollover_hour)
     starting = by_day.get(day, [])
     singles = [e for e in starting if _is_single(e)]
     starts = {day: {e.kind for e in singles}}
     spans = _spans_on(day, reads, starts)
-    stays = _stays_on(day, reads, zone)
+    stays = _stays_on(day, reads, zone, rollover_hour)
     passive = sum(1 for e in starting if e.kind in PASSIVE_KINDS)
-    item = _day_item(day, reads, zone, by_day, {}, _catalogue())
+    item = _day_item(day, reads, zone, by_day, continuations, {}, _catalogue(), rollover_hour)
     return {
         "date": day.isoformat(),
         "entries": [_entry_item(e) for e in singles],
+        "continuations": item["continuations"],
         "drafts": [_entry_item(d) for d in reads.drafts],
         "passive_signals": passive,
         "spans": spans,
