@@ -17,7 +17,9 @@
 
 ### Verification on this branch
 
-- RESULTS
+- Engine: all 4,768 tests, run in four parts. 4,767 passed; the one failure was a Guide example being edited during the run, and that file passes on the final code. Ruff check and format are clean on the source.
+- Android: 599 JVM tests in a harness without the Android SDK. All passed except the two export and backup fixture tests, which can't run there and pass in CI. Robolectric, Health Connect and widget code is checked only by CI.
+- CI was green at `1a8e692`. Check the later pushes on the PR.
 
 ### Where to find things
 
