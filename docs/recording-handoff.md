@@ -20,7 +20,7 @@
 
 - Engine: all 4,768 tests, run in four parts. 4,767 passed; the one failure was a Guide example being edited during the run, and that file passes on the final code. Ruff check and format are clean on the source.
 - Android: 599 JVM tests in a harness without the Android SDK. All passed except the two export and backup fixture tests, which can't run there and pass in CI. Robolectric, Health Connect and widget code is checked only by CI.
-- CI was green at `1a8e692`. Check the later pushes on the PR.
+- CI: green at `87db392`. Two other runs failed because Maven Central refused Robolectric's Android image (HTTP 429) while the tests ran. Gradle now fetches it before the tests, with retries, and the tests run offline.
 
 ### Where to find things
 

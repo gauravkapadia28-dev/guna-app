@@ -72,6 +72,11 @@ jobs:
       - name: Build and test app
         run: |
           set -o pipefail
+          # Maven Central sometimes answers 429 (too many requests) for this 100 MB file.
+          for wait in 20 40 80 160 0; do
+            gradle --no-daemon -q :app:copyRobolectricImage 2>&1 | tee ci.log && break
+            sleep "$wait"
+          done
           gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest 2>&1 | tee ci.log
       - name: Check signing key and permissions
         run: |
