@@ -61,6 +61,7 @@ import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
 import app.guna.tracker.entry.RecapViewModel
+import app.guna.tracker.entry.STAY_KIND
 import app.guna.tracker.entry.aboutExposure
 import app.guna.tracker.entry.aboutMeal
 import app.guna.tracker.guide.GuideViewModel
@@ -87,6 +88,13 @@ import app.guna.tracker.practice.PracticeLinksSection
 import app.guna.tracker.practice.PracticeLinksViewModel
 import app.guna.tracker.pulse.PulseScreen
 import app.guna.tracker.pulse.PulseViewModel
+import app.guna.tracker.quick.QuickAction
+import app.guna.tracker.quick.QuickMarksScreen
+import app.guna.tracker.quick.QuickMarksViewModel
+import app.guna.tracker.quick.QuickNotification
+import app.guna.tracker.quick.QuickSettingsSection
+import app.guna.tracker.quick.markDate
+import app.guna.tracker.quick.markZone
 import app.guna.tracker.review.WeeklyReviewScreen
 import app.guna.tracker.review.WeeklyReviewViewModel
 import app.guna.tracker.search.DiarySearchScreen
@@ -110,6 +118,7 @@ import app.guna.tracker.today.TodaySection
 import app.guna.tracker.today.TodayViewModel
 import app.guna.tracker.widget.GunaWidget
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 sealed interface Screen {
@@ -142,13 +151,17 @@ sealed interface Screen {
         val date: LocalDate? = null,
         /** Optional prefilled form input when opening a proposal in the ordinary editor. */
         val preset: FormInput? = null,
+        /** The kept time this new entry starts at; resolved once it is saved. */
+        val mark: String? = null,
     ) : Screen
     data object Calendar : Screen
 
     /** The calendar with [date] open. */
     data class CalendarDay(val date: LocalDate) : Screen
     /** Picks the kind of a new entry for [date], from the calendar's day sheet. */
-    data class AddForDay(val date: LocalDate) : Screen
+    data class AddForDay(val date: LocalDate, val mark: String? = null) : Screen
+    /** Times kept from the quick-recording notification. */
+    data object QuickMarks : Screen
     /** The searchable picker for a new entry today (Home's Record something and All). */
     data object RecordPicker : Screen
     data object HunchForm : Screen
@@ -247,12 +260,17 @@ private fun SavedForRow(day: LocalDate, openDay: () -> Unit, dismiss: () -> Unit
 }
 
 /** The screen a picked kind opens: the hunch form, or the ordinary editor on [date]. */
-private fun pickedScreen(kind: String, date: LocalDate?): Screen =
-    if (kind == "hunch") Screen.HunchForm else Screen.Form(kind, date = date)
+private fun pickedScreen(kind: String, date: LocalDate?, mark: String? = null): Screen =
+    if (kind == "hunch") {
+        Screen.HunchForm
+    } else {
+        // A stay is whole days, with no exact time to start from, so it keeps the mark.
+        Screen.Form(kind, date = date, mark = mark.takeIf { kind != STAY_KIND })
+    }
 
 /** A note holding the words the person typed in the picker; nothing is saved until Save. */
-private fun keptWordsScreen(words: String, date: LocalDate?): Screen =
-    Screen.Form("note", date = date, preset = FormInput(texts = mapOf("text" to words)))
+private fun keptWordsScreen(words: String, date: LocalDate?, mark: String? = null): Screen =
+    Screen.Form("note", date = date, preset = FormInput(texts = mapOf("text" to words)), mark = mark)
 
 @Composable
 fun AppScreen(
@@ -261,6 +279,8 @@ fun AppScreen(
     openKind: String? = null,
     onTodayOpened: () -> Unit = {},
     onKindOpened: () -> Unit = {},
+    openQuickMarks: Boolean = false,
+    onQuickMarksOpened: () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as GunaApp
     val nav: NavViewModel = viewModel()
@@ -286,6 +306,13 @@ fun AppScreen(
             nav.selectTab(Screen.Home)
             nav.open(Screen.Form(openKind))
             onKindOpened()
+        }
+    }
+    LaunchedEffect(openQuickMarks) {
+        if (openQuickMarks) {
+            // On top of whatever is open, so an unsaved form stays.
+            if (nav.stack.last().screen != Screen.QuickMarks) nav.open(Screen.QuickMarks)
+            onQuickMarksOpened()
         }
     }
     val top = nav.stack.last()
@@ -346,9 +373,11 @@ fun AppScreen(
                                 },
                             )
                             LaunchedEffect(Unit) { todayModel.refresh() }
+                            val quick by app.quickMarks.state.collectAsState()
                             HomeScreen(
                                 model = homeModel,
                                 open = nav::open,
+                                keptTimes = quick.marks.any { !it.trial },
                                 today = {
                                     TodaySection(
                                         model = todayModel,
@@ -543,6 +572,16 @@ fun AppScreen(
                                         },
                                     ),
                                 )
+                                QuickSettingsSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer {
+                                                QuickMarksViewModel(app.quickMarks, QuickNotification(app))
+                                            }
+                                        },
+                                    ),
+                                )
                                 GuideLinksSection(openGuide = { pageId -> nav.open(Screen.Guide(pageId)) })
                             },
                         ) {
@@ -619,11 +658,24 @@ fun AppScreen(
                             edit = { kind, entryId -> nav.open(Screen.Form(kind, entryId)) },
                             onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                         )
+                        Screen.QuickMarks -> QuickMarksScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        QuickMarksViewModel(app.quickMarks, QuickNotification(app))
+                                    }
+                                },
+                            ),
+                            sayWhat = { mark -> nav.open(Screen.AddForDay(markDate(mark), mark.id)) },
+                        )
                         is Screen.Form -> FormScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
                                     initializer {
+                                        val mark = app.quickMarks.state.value.marks
+                                            .firstOrNull { it.id == screen.mark && !it.trial }
                                         FormViewModel(
                                             app.engine,
                                             screen.kind,
@@ -636,11 +688,17 @@ fun AppScreen(
                                             date = screen.date,
                                             draftStore = app.unsavedDraftStore,
                                             pendingActionStore = app.pendingDiaryActionStore,
+                                            zone = mark?.let { { markZone(it) } } ?: ZoneId::systemDefault,
+                                            markedAt = mark?.at,
+                                            markId = mark?.id,
                                         )
                                     }
                                 },
                             ),
-                            done = { savedFor -> nav.closeSaved(top, savedFor) },
+                            done = { savedFor ->
+                                screen.mark?.let { app.quickMarks.apply(QuickAction.Resolve(it)) }
+                                nav.closeSaved(top, savedFor)
+                            },
                             recap = { nav.replace(top, Screen.Recap) },
                             onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                         )
@@ -669,8 +727,10 @@ fun AppScreen(
                                 },
                             ),
                             date = screen.date,
-                            open = { kind -> nav.replace(top, pickedScreen(kind, screen.date)) },
-                            keepWords = { words -> nav.replace(top, keptWordsScreen(words, screen.date)) },
+                            open = { kind -> nav.replace(top, pickedScreen(kind, screen.date, screen.mark)) },
+                            keepWords = { words ->
+                                nav.replace(top, keptWordsScreen(words, screen.date, screen.mark))
+                            },
                         )
                         Screen.RecordPicker -> RecordPickerScreen(
                             model = viewModel(
