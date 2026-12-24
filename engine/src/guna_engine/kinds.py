@@ -24,6 +24,18 @@ BOUT_SOURCES = ("phone", "health_connect", "manual")
 #: The default most items of an ``interval_list`` field.
 MAX_INTERVALS = 40
 _INTERVAL_KEYS = frozenset({"start", "end", "from"})
+#: The default most items of a ``set_list`` field.
+MAX_SETS = 100
+MAX_EXERCISE_NAME = 80
+LOAD_UNITS = ("kg", "lb")
+#: Numeric keys of one set: ``(integer only, lowest, highest)``.
+_SET_NUMBERS: dict[str, tuple[bool, int, int]] = {
+    "reps": (True, 0, 1000),
+    "load": (False, 0, 1000),
+    "seconds": (True, 1, 7200),
+    "rest_seconds": (True, 0, 7200),
+}
+_SET_KEYS = frozenset({"exercise", "load_unit", *_SET_NUMBERS})
 
 #: Meal-local item keys for per-occurrence food observations (G-MIG-3).
 ITEM_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
@@ -128,6 +140,50 @@ def _check_variations(spec: Mapping[str, Any], value: Any) -> None:
             raise PayloadError(name, f"{label}.item_key goes with item scope only")
 
 
+def _check_sets(name: str, value: Any, max_items: int) -> None:
+    """A ``set_list``: what was done, set by set, in the order done.
+
+    Every key is optional, but a set says something was done, so ``rest_seconds`` alone is
+    refused. Zero ``reps`` is an attempt that failed. Nothing is derived from the sets.
+    """
+    if not isinstance(value, list) or not value:
+        raise PayloadError(name, f"{name} must be a non-empty list of sets")
+    if len(value) > max_items:
+        raise PayloadError(name, f"{name} holds at most {max_items} sets")
+    for idx, item in enumerate(value):
+        label = f"{name}[{idx}]"
+        if not isinstance(item, dict) or not item:
+            raise PayloadError(name, f"{label} must be a non-empty object")
+        extra = set(item) - _SET_KEYS
+        if extra:
+            raise PayloadError(name, f"{label} has no key {min(map(str, extra))!r}")
+        if "exercise" in item:
+            text = item["exercise"]
+            if not (_is_text(text) and len(text) <= MAX_EXERCISE_NAME):
+                raise PayloadError(
+                    name, f"{label}.exercise must be 1-{MAX_EXERCISE_NAME} characters of text"
+                )
+        for key, (whole, low, high) in _SET_NUMBERS.items():
+            if key not in item:
+                continue
+            number = item[key]
+            types = int if whole else (int, float)
+            # The range check is written this way round so that NaN is refused too.
+            if (
+                isinstance(number, bool)
+                or not isinstance(number, types)
+                or not low <= number <= high
+            ):
+                kind = "an integer" if whole else "a number"
+                raise PayloadError(name, f"{label}.{key} must be {kind} from {low} to {high}")
+        if "load_unit" in item and item["load_unit"] not in LOAD_UNITS:
+            raise PayloadError(name, f"{label}.load_unit must be one of {list(LOAD_UNITS)}")
+        if ("load" in item) != ("load_unit" in item):
+            raise PayloadError(name, f"{label} needs load and load_unit together")
+        if set(item) == {"rest_seconds"}:
+            raise PayloadError(name, f"{label} has a rest but nothing done")
+
+
 def _check_field(spec: Mapping[str, Any], value: Any) -> None:
     name, kind = spec["name"], spec["type"]
     if kind in ("int", "number"):
@@ -164,6 +220,8 @@ def _check_field(spec: Mapping[str, Any], value: Any) -> None:
             raise PayloadError(name, f"{name} must be a non-empty list of text")
     elif kind == "interval_list":
         _check_intervals(name, value, spec.get("max_items", MAX_INTERVALS))
+    elif kind == "set_list":
+        _check_sets(name, value, spec.get("max_items", MAX_SETS))
     elif kind == "variations":
         _check_variations(spec, value)
     else:
@@ -203,6 +261,14 @@ def _check_intervals(name: str, value: Any, max_items: int) -> None:
         if previous_end is not None and start < previous_end:
             raise PayloadError(name, f"{name} must be sorted by start and must not overlap")
         previous_end = end
+
+
+def set_fields(kind: str) -> list[str]:
+    """Names of ``kind``'s ``set_list`` fields, which belong to one session, not a span."""
+    spec = _catalogue().get(kind)
+    if spec is None:
+        return []
+    return [f["name"] for f in spec["fields"] if f["type"] == "set_list"]
 
 
 def interval_fields(kind: str) -> list[str]:
@@ -262,8 +328,28 @@ def validate(kind: str, payload: dict[str, Any], *, manual: bool = False) -> Non
         check_food_variations(payload)
     if kind == "bowel":
         _check_bowel(payload)
+    if kind == "substance":
+        _check_strength(payload)
     if kind == "sleep" and "session" in payload and "quality" not in payload:
         raise PayloadError("quality", "only a restedness rating can name the sleep it is about")
+
+
+def _check_strength(payload: Mapping[str, Any]) -> None:
+    """A substance's known strength needs its unit, and alcohol uses ``abv_percent`` instead.
+
+    Strength is only what the label says: no calculation reads it.
+    """
+    has_strength, has_unit = "strength" in payload, "strength_unit" in payload
+    if has_strength and not has_unit:
+        raise PayloadError("strength_unit", "strength needs its unit")
+    if has_unit and not has_strength:
+        raise PayloadError("strength", "strength_unit needs a strength")
+    if not has_strength:
+        return
+    if payload.get("substance") == "alcohol":
+        raise PayloadError("strength", "for alcohol, give the strength as abv_percent")
+    if payload["strength_unit"] == "percent" and payload["strength"] > 100:
+        raise PayloadError("strength", "a strength in percent is at most 100")
 
 
 def _check_bowel(payload: Mapping[str, Any]) -> None:
@@ -297,6 +383,8 @@ def validate_incomplete(kind: str, payload: dict[str, Any]) -> None:
             _check_field(field, payload[name])
     if kind == "food":
         check_food_variations(payload)
+    if kind == "substance":
+        _check_strength(payload)
 
 
 def validate_sparse_food(payload: dict[str, Any]) -> None:

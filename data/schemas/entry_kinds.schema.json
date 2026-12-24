@@ -44,7 +44,7 @@
               "required": ["name", "type", "required"],
               "properties": {
                 "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-                "type": {"enum": ["int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref", "interval_list", "date", "variations"]},
+                "type": {"enum": ["int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref", "interval_list", "date", "variations", "set_list"]},
                 "required": {"type": "boolean"},
                 "min": {"type": "number"},
                 "max": {"type": "number"},
@@ -72,6 +72,10 @@
                 {
                   "if": {"properties": {"type": {"enum": ["variations"]}}, "required": ["type"]},
                   "then": {"required": ["dimensions", "comparisons", "absolutes", "scopes", "max_items"]}
+                },
+                {
+                  "if": {"properties": {"type": {"enum": ["set_list"]}}, "required": ["type"]},
+                  "then": {"required": ["max_items"]}
                 }
               ]
             }

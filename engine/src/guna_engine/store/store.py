@@ -35,6 +35,7 @@ from ..kinds import (
     is_interval,
     parse_date,
     parse_utc,
+    set_fields,
     span_modes,
     validate,
     validate_incomplete,
@@ -272,6 +273,9 @@ def check_span(
         raise SpanError("precision", f"{kind} takes no day spans")
     if SPAN_KEY not in payload:
         raise SpanError("span", "a day_span entry needs a span")
+    for name in set_fields(kind):
+        if name in payload:
+            raise SpanError(name, f"{name} are one session, not a span of days")
     first, last, zone = _span_days(start, end, tz)
     try:
         validate_span(kind, payload[SPAN_KEY], first, last)

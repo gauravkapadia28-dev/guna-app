@@ -146,7 +146,7 @@ fun recentDetail(
     if (kind == null) return time
     val shown = kind.fields.map { it.name }
         .filter {
-            it != "meal" && it != "exposure" && (it != "medicine_id" || medicineNames.isNotEmpty())
+            it != SETS_FIELD && it != "meal" && it != "exposure" && (it != "medicine_id" || medicineNames.isNotEmpty())
         }
         .mapNotNull { name -> entry.payload[name]?.let { name to it } }
         .take(RECENT_VALUES)

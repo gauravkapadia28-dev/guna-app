@@ -975,6 +975,20 @@
           "type": "int",
           "unit": "minutes"
         },
+        "sets": {
+          "aliases": [
+            "reps",
+            "rests",
+            "load"
+          ],
+          "dependencies": [],
+          "plain_language": "Sets",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "set_list",
+          "unit": "sets"
+        },
         "type": {
           "aliases": [
             "workout",
@@ -3151,6 +3165,36 @@
               "test": "engine/tests/test_similar.py"
             }
           ],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        "strength": {
+          "aliases": [
+            "strength"
+          ],
+          "dependencies": [],
+          "plain_language": "Strength",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        "strength_unit": {
+          "aliases": [
+            "strength unit"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "percent",
+            "mg_each",
+            "mg_per_ml",
+            "mg_per_g"
+          ],
+          "plain_language": "Strength unit",
+          "reader_class": "history_only",
+          "readers": [],
           "required": false,
           "type": "enum",
           "unit": "enum"

@@ -215,6 +215,13 @@
           "required": false,
           "type": "enum",
           "unit": "enum"
+        },
+        {
+          "name": "sets",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "set_list",
+          "unit": "sets"
         }
       ],
       "id": "exercise",
@@ -609,6 +616,20 @@
           "required": false,
           "type": "number",
           "unit": "ratio"
+        },
+        {
+          "name": "strength",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "number",
+          "unit": "number"
+        },
+        {
+          "name": "strength_unit",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       ],
       "id": "substance",

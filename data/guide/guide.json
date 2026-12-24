@@ -178,6 +178,24 @@
       "screenshots": []
     },
     {
+      "id": "keep_a_time_from_the_lock_screen",
+      "title": "Keep a time from the lock screen",
+      "intents": ["record", "privacy"],
+      "destination": "Settings",
+      "destination_label": "Settings → Quick recording",
+      "tap_path": ["Turn on Show the notification", "Tap Mark on the notification when something happens", "Later, open Kept times and tap Say what it was"],
+      "minimum_answers": "None. A mark is only a time.",
+      "example": {"kind": "note", "payload": {"text": "Example"}},
+      "gets_saved": "The time of the tap. It becomes an entry only when you say what it was and save.",
+      "stays_unknown": "What happened, until you say so. Kept times count for nothing in any reading.",
+      "how_to_repair": "Tap Undo on the notification, or Discard in Kept times.",
+      "retention": "Kept times stay until you use or discard them. They are not in backups or exports.",
+      "privacy_notes": "The notification never shows a time, a count or anything you recorded. Marking needs the phone unlocked unless you allow it while locked.",
+      "related_fields": ["note.text"],
+      "related_permissions": [],
+      "screenshots": []
+    },
+    {
       "id": "understand_what_affects_analysis",
       "title": "What affects analysis",
       "intents": ["analysis"],

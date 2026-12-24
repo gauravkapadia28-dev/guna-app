@@ -1,13 +1,13 @@
 # Start here · Guna recording
 
-Branch `claude/project-thread-jkahg9`, [PR 430](https://github.com/gauravkapadia28-dev/guna-app/pull/430), based on `main` at `2f48a04`. Decisions and when to look at the deferred ones again: [recording-decisions.md](recording-decisions.md). No v16 approval.
+Branch `claude/project-thread-jkahg9`, [PR 430](https://github.com/gauravkapadia28-dev/guna-app/pull/430), merged into `main` on 24 December 2026. Quick recording, workout sets and substance strength are on a second branch of the same name. Decisions and when to look at the deferred ones again: [recording-decisions.md](recording-decisions.md). No v16 approval.
 
 | Status | State |
 |---|---|
 | **Implementation** | Complete for the approved scope, on schema v15. Checked by automated tests with synthetic data. |
 | **Device readiness** | **Not verified.** None of the device checks below has been run. The app is not called complete until they pass. |
 
-**Next:** review and merge PR 430, then the device checks. Lock-screen recording comes after those.
+**Next:** review and merge the second branch, then the device checks and the lock-screen trial.
 
 ## Device readiness
 
@@ -23,6 +23,7 @@ Each line needs a real phone, and the result written here with the date and buil
 | Widget | It shows today, records one tap once, and opens the app at the right place. | Not run |
 | Encrypted backup and restore | A backup made on the phone restores there with the right passphrase and is refused with a wrong one. Every entry and its history is back. | Not run |
 | Personal database, v14 to v15 | On a copy first, with a backup taken before: the upgrade finishes, and counts, history and frozen offers match. | Not run |
+| Quick recording | The [trial with test marks](lock-screen-trial.md) passes on the phone. | Not run |
 
 ## Latest checkpoint
 
@@ -31,14 +32,15 @@ Each line needs a real phone, and the result written here with the date and buil
 | Baseline | `main` at `2f48a04` (PR 429 merged, CI green), schema 14 |
 | Complete before | H, D1a, D2a, C1, C2, M02 to M05, Review C and its two Android follow-ups |
 | Implemented on this branch | **v15 date-only meals** (ADR-014 Phase 2): migration, rollback, restore, form, Recap, Calendar, search, undo and recovery. **E1 to E6 short paths**: catalogue `manual` rules, new optional fields, readers that report what is missing. **E7** needed no code: notes, hunches and frozen forecasts already work. **D1b and D2b** ([ADR-015](adr/015-sleep-links-splits-and-joins.md)): `sleep.link_rating`, `unlink_rating`, `split`, `join`, `undo`, and their detail-screen actions. **F**: record picker, launcher shortcuts, Today so far, "Saved for [date]" with Open day, new Guide pages. **Decisions 3, 4 and 6**: no default amounts (ADR-003 §8), a walk as a practice ([ADR-016](adr/016-a-walk-as-a-practice.md)), no eating-out conflict. |
-| Not built, optional detail | The further optional fields in the UX plan for E1 to E5: where it was felt and urge history, focus and functioning, workout segments, sets and rests, ventilation, and a substance's strength, route and purpose. A note holds them today. |
-| Deferred by decision | v16 (unknown day, uncertain links), watch revisions after a correction, lock-screen recording |
+| Second branch, after PR 430 | **Quick recording** ([ADR-017](adr/017-quick-recording-notification.md)): one opt-in notification that keeps a time, and Kept times. **Workout sets** (`exercise.sets`) and **substance strength** (`strength`, `strength_unit`): optional, read by no calculation. |
+| Not built, optional detail | The further optional fields in the UX plan for E1 to E5: where it was felt and urge history, focus and functioning, workout segments, ventilation, and a substance's route and purpose. A note holds them today. |
+| Deferred by decision | v16 (unknown day, uncertain links), watch revisions after a correction, more than keeping a time from the lock screen |
 
 ### Verification on this branch
 
-- Engine: all 4,797 tests, run in four parts. 4,796 passed; the one failure guarded the AI intake schema, which now stays as it was, and that file passes on the final code. Ruff check and format are clean.
-- Android: 606 JVM tests in a harness without the Android SDK. All passed except the two export and backup fixture tests, which can't run there and pass in CI. Robolectric, Health Connect and widget code is checked only by CI.
-- CI: see PR 430 for the head commit. Robolectric's Android images are now fetched by Gradle before the tests, with retries, because Maven Central sometimes refuses the download (HTTP 429).
+- Engine: all 4,845 tests passed, run in four parts. Ruff check and format are clean.
+- Android: 651 JVM tests in a harness without the Android SDK. All passed except the two export and backup fixture tests, which can't run there and pass in CI.
+- Not tested: how the notification looks and behaves on a phone, on the lock screen or beside a watch. That is what the trial is for.
 
 ### Where to find things
 
@@ -48,6 +50,8 @@ Each line needs a real phone, and the result written here with the date and buil
 | Short paths | `kinds.py` (`validate(manual=True)`), `data/kinds/entry_kinds.json` (`manual`) | `entry/Catalogue.kt` (`forManual`), `ui/KindFields.kt` |
 | Sleep links | `sleep_sessions.py` | `sleep/SleepActions.kt`, `sleep/SleepActionsSection.kt` |
 | Practice links | `measure_log.exercise_entry`, no reader follows it | `practice/PracticeLinks.kt`, `practice/PracticeLinksSection.kt` |
+| Quick recording | none | `quick/` |
+| Workout sets, strength | `kinds.py` (`_check_sets`, `_check_strength`) | `entry/WorkoutSets.kt`, `ui/WorkoutSetsField.kt`, `entry/Form.kt` |
 | Record picker | none | `entry/RecordRoutes.kt`, `ui/RecordPicker.kt` |
 | Guide | `guide.py`, `data/guide/guide.json` | `guide/` |
 

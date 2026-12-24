@@ -54,11 +54,13 @@ import app.guna.tracker.entry.formatSleepSummaryLines
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.occurred
 import app.guna.tracker.entry.parseBoutTime
+import app.guna.tracker.entry.setRows
 import app.guna.tracker.entry.sleepDurationSummary
 import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.variationLines
 import app.guna.tracker.entry.wakeBoutsCountDisagreement
 import app.guna.tracker.entry.wakeBoutsOrNull
+import app.guna.tracker.entry.withSetRows
 import app.guna.tracker.sleep.Bout
 import app.guna.tracker.sleep.fromName
 import java.time.Instant
@@ -117,6 +119,10 @@ private val optionLabels: Map<Triple<String, String, String>, String> = mapOf(
     Triple("mind", "racing_object", "about_something") to "About something",
     Triple("mind", "racing_object", "about_nothing") to "About nothing in particular",
     Triple("mind", "racing_object", "unsure") to "Not sure",
+    Triple("substance", "strength_unit", "percent") to "%",
+    Triple("substance", "strength_unit", "mg_each") to "mg each",
+    Triple("substance", "strength_unit", "mg_per_ml") to "mg per ml",
+    Triple("substance", "strength_unit", "mg_per_g") to "mg per g",
 )
 
 /** The label shown on an option chip: its own label, or the value's id made readable. */
@@ -467,6 +473,9 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                         )
                     }
                 }
+            }
+            field.type == FieldType.SET_LIST -> WorkoutSetsField(input.setRows(name)) { rows ->
+                model.change(name) { it.withSetRows(name, rows) }
             }
             field.type == FieldType.STRING_LIST -> {
                 val items = input.list(name)

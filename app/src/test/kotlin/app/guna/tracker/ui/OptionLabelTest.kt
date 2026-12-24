@@ -13,6 +13,14 @@ class OptionLabelTest {
     }
 
     @Test
+    fun strengthUnitsUseTheSpecLabels() {
+        assertEquals("%", optionLabel("substance", "strength_unit", "percent"))
+        assertEquals("mg each", optionLabel("substance", "strength_unit", "mg_each"))
+        assertEquals("mg per ml", optionLabel("substance", "strength_unit", "mg_per_ml"))
+        assertEquals("mg per g", optionLabel("substance", "strength_unit", "mg_per_g"))
+    }
+
+    @Test
     fun otherOptionsFallBackToTheReadableId() {
         assertEquals("Empty stomach", optionLabel("substance", "stomach", "empty_stomach"))
     }
