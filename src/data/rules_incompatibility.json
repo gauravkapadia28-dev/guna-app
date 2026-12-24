@@ -1,0 +1,1226 @@
+{
+  "version": 1,
+  "source": "Incompatible foods (viruddha) as rules (ADR-005 §6, #111): the eighteen kinds of Caraka Saṃhitā, Sūtrasthāna 26.86–101; named pairs from Ca. Sū. 26.82–84 and 26.98 and Suśruta Saṃhitā, Sūtrasthāna 20.8 and 20.13–15; taste clashes from Su. Sū. 20.16. Each rule is a prior to test (hard rule 6). Evaluation returns conflict, clear or unknown; a missing required input gives unknown. Ca. Vi. 1.10–11 states that some combinations don't follow their parts but names none, so no combination_exception rule is encoded. Named in the texts but not encoded, for want of a tag a dish library would carry: Ca. Sū. 26.84 pairs with puṣkara, rohiṇī or jātuka greens, nikuca, padmottarikā, upodikā, crane, peacock, haridraka and bhāsa meat, pigeon fried in mustard oil, payasa followed by mantha, bhallātaka with hot water, kampillaka cooked in buttermilk, long pepper fried in fish oil (tied to death; caution), honey with rainwater or lotus seed; Su. Sū. 20.8 items with milk (gourds, karīra, oil cake, oil, flour, dried greens, wine, goat and sheep meat beyond the meat rule, monitor lizard), 20.13–14 rarer items (balākā, nāḍībhaṅga, surā with kṛśarā and pāyasa, sauvīraka, lakuca, ghee kept ten days in bronze). Add a tag with the rule that needs it.",
+  "tag_vocabulary": {
+    "milk": "Milk, or a drink or dish whose main liquid is milk",
+    "curd": "Curd (dahi, yoghurt)",
+    "buttermilk": "Buttermilk (takra)",
+    "ghee": "Ghee",
+    "honey": "Honey",
+    "jaggery": "Jaggery (guḍa)",
+    "sugar": "Sugar, or sweets made mainly of it",
+    "sugarcane_juice": "Sugarcane juice",
+    "salt": "Salt added as a seasoning",
+    "fish": "Any fish",
+    "meat_domestic": "Meat of domestic animals (goat, sheep and the like)",
+    "meat_marsh": "Meat of marsh animals",
+    "meat_water": "Meat of water animals other than fish",
+    "meat_dryland": "Meat of dry-land animals (jāṅgala: deer, quail and the like)",
+    "pork": "Pork or boar meat",
+    "black_gram": "Black gram (urad, māṣa)",
+    "horse_gram": "Horse gram (kulattha)",
+    "moth_bean": "Moth bean (makuṣṭha)",
+    "foxtail_millet": "Foxtail millet (kaṅgu)",
+    "sprouted_grain": "Sprouted grain or pulse",
+    "sesame": "Sesame seed or paste",
+    "lotus_stalk": "Lotus stalk (bisa)",
+    "radish": "Radish (mūlaka)",
+    "garlic": "Garlic",
+    "drumstick": "Drumstick (śigru)",
+    "basil": "Basil-type herbs (tulasī, arjaka)",
+    "banana": "Banana or plantain",
+    "sour_fruit": "Sour fruit, or any sour food or liquid named with it (mango, citron, tamarind)",
+    "black_nightshade": "Black nightshade greens (kākamācī)",
+    "hot_water": "Hot water",
+    "heated": "Derived, never typed: the dish is served hot or warm, or was boiled, fried, roasted or reheated (food entry temperature and processing)",
+    "chilled": "Derived, never typed: the dish or drink is cold (food entry temperature)"
+  },
+  "rules": [
+    {
+      "id": "viruddha_place",
+      "kind": "incompatibility_kind",
+      "sanskrit": "deśa",
+      "compares": "Item qualities against the land: dry, sharp things in arid land; oily, cold things in marshy land",
+      "examples": [
+        "Dry, sharp food in arid land; oily, cold food in marshy land (26.88)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.88",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_guna_profile",
+        "local_humidity"
+      ],
+      "note": "App reading (ours): heavy, cold, oily meals on humid days, from measured or entered humidity."
+    },
+    {
+      "id": "viruddha_season",
+      "kind": "incompatibility_kind",
+      "sanskrit": "kāla",
+      "compares": "Item qualities and tastes against the season",
+      "examples": [
+        "Cold, dry food in winter; pungent, hot food in summer (26.89)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.89",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_guna_profile",
+        "meal_rasa",
+        "local_temperature"
+      ],
+      "note": "Uses measured or entered temperature, not the calendar (ours)."
+    },
+    {
+      "id": "viruddha_digestion",
+      "kind": "incompatibility_kind",
+      "sanskrit": "agni",
+      "compares": "Food against the state of digestive fire",
+      "examples": [
+        "Food or drink at odds with the state of digestive fire (26.90)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.90",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_guna_profile",
+        "food.portion",
+        "agni_estimate"
+      ],
+      "note": "App reading (ours): a heavy or large meal when the agni estimate is low."
+    },
+    {
+      "id": "viruddha_dose",
+      "kind": "incompatibility_kind",
+      "sanskrit": "mātrā",
+      "compares": "Amounts of two items taken together",
+      "examples": [
+        "Honey and ghee in equal amounts (26.90)"
+      ],
+      "testable_within_days": "no",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.90",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags",
+        "ingredient_amounts"
+      ],
+      "note": "Checked through the honey-and-ghee pair rule; equal amounts need ingredient amounts, which entries don't record yet, so the result is unknown until they do."
+    },
+    {
+      "id": "viruddha_habit",
+      "kind": "incompatibility_kind",
+      "sanskrit": "sātmya",
+      "compares": "The meal against what the eater is used to",
+      "examples": [
+        "Sweet, cold food for someone used to pungent, hot food (26.91)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.91",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_rasa",
+        "meal_guna_profile",
+        "eating_history"
+      ],
+      "note": "Compares the meal with his own logged eating history (ours)."
+    },
+    {
+      "id": "viruddha_dosha",
+      "kind": "incompatibility_kind",
+      "sanskrit": "doṣa",
+      "compares": "Items with the qualities of a doṣa already raised",
+      "examples": [
+        "Food, drink or regimen with the same qualities as the raised doṣa, against the eater's habit (26.91)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.91",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_guna_profile",
+        "state_estimate"
+      ],
+      "note": "Meal qualities against the current state estimate (ours)."
+    },
+    {
+      "id": "viruddha_processing",
+      "kind": "incompatibility_kind",
+      "sanskrit": "saṃskāra",
+      "compares": "How the item was prepared",
+      "examples": [
+        "A food turned harmful by its preparation, such as peacock meat roasted on a castor-wood spit (26.92)"
+      ],
+      "testable_within_days": "partly",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.92",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.processing",
+        "ingredient_tags"
+      ],
+      "note": "App reading (ours): reheated oil, heated honey, stale food."
+    },
+    {
+      "id": "viruddha_potency",
+      "kind": "incompatibility_kind",
+      "sanskrit": "vīrya",
+      "compares": "Hot- and cold-potency items in one meal",
+      "examples": [
+        "Cold-potency and hot-potency items taken together (26.93)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.93–94",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_virya"
+      ],
+      "note": "Needs at least two items with a known potency; items without one are listed as missing."
+    },
+    {
+      "id": "viruddha_bowel_type",
+      "kind": "incompatibility_kind",
+      "sanskrit": "koṣṭha",
+      "compares": "Item strength against bowel type",
+      "examples": [
+        "A mild, small purgative for hard bowels, or a heavy, strong one for soft bowels (26.94–95)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.94–95",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "bowel_history",
+        "meal_guna_profile"
+      ],
+      "note": "App reading (ours): sharp, liquid, mobile meal qualities against his bowel log."
+    },
+    {
+      "id": "viruddha_condition",
+      "kind": "incompatibility_kind",
+      "sanskrit": "avasthā",
+      "compares": "Item doṣa action against the eater's recent state",
+      "examples": [
+        "Vāta-raising things after exertion, sex or exercise; kapha-raising things after sleep or idleness (26.96)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.96",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "meal_dosha_push",
+        "exercise_log",
+        "sleep_log"
+      ],
+      "note": "Uses the exercise and sleep logs (ours)."
+    },
+    {
+      "id": "viruddha_order",
+      "kind": "incompatibility_kind",
+      "sanskrit": "krama",
+      "compares": "When the meal comes relative to bowel, bladder and hunger",
+      "examples": [
+        "Eating before passing stool or urine, without hunger, or when overly hungry (26.97)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.97",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.hunger_before",
+        "food.previous_digested",
+        "bowel_log"
+      ],
+      "note": "Urination is not logged, so that part stays unknown."
+    },
+    {
+      "id": "viruddha_prohibition",
+      "kind": "incompatibility_kind",
+      "sanskrit": "parihāra",
+      "compares": "What is taken after a given item",
+      "examples": [
+        "Hot things after pork (26.98)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.98",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags",
+        "meal_sequence"
+      ],
+      "note": "Checked through pair rules with relation 'after'."
+    },
+    {
+      "id": "viruddha_regimen",
+      "kind": "incompatibility_kind",
+      "sanskrit": "upacāra",
+      "compares": "What is taken after a prescribed item",
+      "examples": [
+        "Cold things after ghee (26.98)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.98",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags",
+        "food.temperature",
+        "meal_sequence"
+      ],
+      "note": "Checked through pair rules with relation 'after'."
+    },
+    {
+      "id": "viruddha_cooking",
+      "kind": "incompatibility_kind",
+      "sanskrit": "pāka",
+      "compares": "How well the item was cooked",
+      "examples": [
+        "Cooking with bad fuel; undercooked, overcooked or burnt food (26.99)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.99",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.processing",
+        "cooking_quality"
+      ],
+      "note": "Entries don't record cooking quality yet, so the result is unknown until they do."
+    },
+    {
+      "id": "viruddha_combination",
+      "kind": "incompatibility_kind",
+      "sanskrit": "saṃyoga",
+      "compares": "Two items combined",
+      "examples": [
+        "Sour things with milk (26.99)"
+      ],
+      "testable_within_days": "partly",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.99",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Checked through the pair rules."
+    },
+    {
+      "id": "viruddha_palatability",
+      "kind": "incompatibility_kind",
+      "sanskrit": "hṛdya",
+      "compares": "The eater's liking for the item",
+      "examples": [
+        "Food the eater finds unpleasant (26.100)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.100",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.liking"
+      ],
+      "note": "Uses the food entry's liking field."
+    },
+    {
+      "id": "viruddha_quality",
+      "kind": "incompatibility_kind",
+      "sanskrit": "sampad",
+      "compares": "Ripeness and freshness of the item",
+      "examples": [
+        "Unripe, overripe or spoiled food (26.100)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.100",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.freshness"
+      ],
+      "note": "Entries don't record freshness yet, so the result is unknown until they do."
+    },
+    {
+      "id": "viruddha_rules",
+      "kind": "incompatibility_kind",
+      "sanskrit": "vidhi",
+      "compares": "The setting of the meal",
+      "examples": [
+        "Eating not in a proper, private setting (26.101)"
+      ],
+      "testable_within_days": "yes",
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.86–87, 26.101",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "food.place",
+        "food.company"
+      ],
+      "note": "App reading (ours) from the place and company fields; see also the rules of eating, Ca. Vi. 1.24–25."
+    },
+    {
+      "id": "pair_fish_milk",
+      "kind": "pair",
+      "tags_a": [
+        "fish"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.82–84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "The chapter's main example. Also Su. Sū. 20.8 and 20.13 (all fish with milk, the cilicima fish especially)."
+    },
+    {
+      "id": "pair_meat_with_listed_foods",
+      "kind": "pair",
+      "tags_a": [
+        "meat_domestic",
+        "meat_marsh",
+        "meat_water"
+      ],
+      "tags_b": [
+        "honey",
+        "sesame",
+        "jaggery",
+        "milk",
+        "black_gram",
+        "radish",
+        "lotus_stalk",
+        "sprouted_grain"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Meat of domestic, marsh or water animals with any of these. Su. Sū. 20.13 gives the same meats with sprouted grain, fat, honey, milk, jaggery or black gram."
+    },
+    {
+      "id": "pair_milk_after_radish_garlic_drumstick_basil",
+      "kind": "pair",
+      "tags_a": [
+        "radish",
+        "garlic",
+        "drumstick",
+        "basil"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "after",
+      "pair_kind": "order",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Milk taken after radish, garlic, drumstick or basil-type herbs (arjaka, tulasī)."
+    },
+    {
+      "id": "pair_sour_with_milk",
+      "kind": "pair",
+      "tags_a": [
+        "sour_fruit"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Sour fruits (mango, citron, tamarind are named) and any sour liquid or solid with milk; the same example stands for the combination kind (26.99). Also Su. Sū. 20.8."
+    },
+    {
+      "id": "pair_pulses_millet_with_milk",
+      "kind": "pair",
+      "tags_a": [
+        "black_gram",
+        "horse_gram",
+        "moth_bean",
+        "foxtail_millet"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Foxtail millet, vanaka, moth bean, horse gram, black gram and nikuca with milk; vanaka and nikuca have no tag."
+    },
+    {
+      "id": "pair_honey_ghee_equal",
+      "kind": "pair",
+      "tags_a": [
+        "honey"
+      ],
+      "tags_b": [
+        "ghee"
+      ],
+      "relation": "together",
+      "pair_kind": "dose",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84, 26.90",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags",
+        "ingredient_amounts"
+      ],
+      "note": "Only in equal amounts; also Su. Sū. 20.15. Entries don't record amounts, so a match on tags alone returns unknown, never conflict."
+    },
+    {
+      "id": "pair_hot_water_after_honey",
+      "kind": "pair",
+      "tags_a": [
+        "honey"
+      ],
+      "tags_b": [
+        "hot_water"
+      ],
+      "relation": "after",
+      "pair_kind": "order",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Hot water after honey; Su. Sū. 20.13 has honey with hot water."
+    },
+    {
+      "id": "pair_heated_honey",
+      "kind": "pair",
+      "tags_a": [
+        "honey"
+      ],
+      "tags_b": [
+        "heated"
+      ],
+      "relation": "together",
+      "pair_kind": "processing",
+      "severity_note": true,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Heated honey, or honey with anything heated (Su. Sū. 20.14). The text ties heated honey to death: a caution only, never a trial arm or menu item."
+    },
+    {
+      "id": "pair_black_nightshade_honey",
+      "kind": "pair",
+      "tags_a": [
+        "black_nightshade"
+      ],
+      "tags_b": [
+        "honey"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": true,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.84",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Kākamācī with honey. The text ties it to death: a caution only. Su. Sū. 20.13 adds kākamācī with long pepper and black pepper, and with jaggery."
+    },
+    {
+      "id": "pair_hot_after_pork",
+      "kind": "pair",
+      "tags_a": [
+        "pork"
+      ],
+      "tags_b": [
+        "heated"
+      ],
+      "relation": "after",
+      "pair_kind": "order",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.98",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Hot things after pork, the example of prohibition (parihāra)."
+    },
+    {
+      "id": "pair_cold_after_ghee",
+      "kind": "pair",
+      "tags_a": [
+        "ghee"
+      ],
+      "tags_b": [
+        "chilled"
+      ],
+      "relation": "after",
+      "pair_kind": "order",
+      "severity_note": false,
+      "source": {
+        "text": "Caraka Saṃhitā, Sūtrasthāna 26",
+        "verse": "Ca. Sū. 26.98",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Atreyabhadrakapyiya Adhyaya), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Cold things after ghee, the example of regimen (upacāra)."
+    },
+    {
+      "id": "pair_fish_sugarcane_products",
+      "kind": "pair",
+      "tags_a": [
+        "fish"
+      ],
+      "tags_b": [
+        "jaggery",
+        "sugar",
+        "sugarcane_juice"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.13",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Fish with sugarcane products (matsyān ikṣuvikāreṇa). Not in Caraka's list."
+    },
+    {
+      "id": "pair_honey_radish",
+      "kind": "pair",
+      "tags_a": [
+        "honey"
+      ],
+      "tags_b": [
+        "radish"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.13",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Radish with honey."
+    },
+    {
+      "id": "pair_radish_milk",
+      "kind": "pair",
+      "tags_a": [
+        "radish"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.13",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Radish with milk; Caraka has milk after radish (pair_milk_after_radish_garlic_drumstick_basil)."
+    },
+    {
+      "id": "pair_pork_jaggery_honey",
+      "kind": "pair",
+      "tags_a": [
+        "pork"
+      ],
+      "tags_b": [
+        "jaggery",
+        "honey"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.13",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Boar meat with jaggery or honey. Not in Caraka's list."
+    },
+    {
+      "id": "pair_pork_milk",
+      "kind": "pair",
+      "tags_a": [
+        "pork"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.8",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Boar meat among the foods not to be eaten with milk; repeated in 20.13. Not in Caraka's list."
+    },
+    {
+      "id": "pair_banana_milk_curd_buttermilk",
+      "kind": "pair",
+      "tags_a": [
+        "banana"
+      ],
+      "tags_b": [
+        "milk",
+        "curd",
+        "buttermilk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.13",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Plantain with tāla fruit, milk, curd or buttermilk; tāla has no tag. Not in Caraka's list."
+    },
+    {
+      "id": "pair_curd_milk",
+      "kind": "pair",
+      "tags_a": [
+        "curd"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.8",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Curd among the foods not to be eaten with milk."
+    },
+    {
+      "id": "pair_salt_milk",
+      "kind": "pair",
+      "tags_a": [
+        "salt"
+      ],
+      "tags_b": [
+        "milk"
+      ],
+      "relation": "together",
+      "pair_kind": "combination",
+      "severity_note": false,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.8",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "ingredient_tags"
+      ],
+      "note": "Salt among the foods not to be eaten with milk."
+    },
+    {
+      "id": "taste_clash_sweet_sour",
+      "kind": "taste_clash",
+      "tastes": [
+        "sweet",
+        "sour"
+      ],
+      "respects": [
+        "rasa",
+        "virya"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavīryaviruddhau. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sweet_salty",
+      "kind": "taste_clash",
+      "tastes": [
+        "sweet",
+        "salty"
+      ],
+      "respects": [
+        "rasa",
+        "virya"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavīryaviruddhau (shared, 'ca'). Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sweet_pungent",
+      "kind": "taste_clash",
+      "tastes": [
+        "sweet",
+        "pungent"
+      ],
+      "respects": [
+        "rasa",
+        "virya",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: sarvataḥ. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sweet_bitter",
+      "kind": "taste_clash",
+      "tastes": [
+        "sweet",
+        "bitter"
+      ],
+      "respects": [
+        "rasa",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavipākābhyām. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sweet_astringent",
+      "kind": "taste_clash",
+      "tastes": [
+        "sweet",
+        "astringent"
+      ],
+      "respects": [
+        "rasa",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavipākābhyām (shared, 'ca'). Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sour_salty",
+      "kind": "taste_clash",
+      "tastes": [
+        "sour",
+        "salty"
+      ],
+      "respects": [
+        "rasa"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasataḥ. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sour_pungent",
+      "kind": "taste_clash",
+      "tastes": [
+        "sour",
+        "pungent"
+      ],
+      "respects": [
+        "rasa",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavipākābhyām. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sour_bitter",
+      "kind": "taste_clash",
+      "tastes": [
+        "sour",
+        "bitter"
+      ],
+      "respects": [
+        "rasa",
+        "virya",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: sarvataḥ. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_sour_astringent",
+      "kind": "taste_clash",
+      "tastes": [
+        "sour",
+        "astringent"
+      ],
+      "respects": [
+        "rasa",
+        "virya",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: sarvataḥ (shared, 'ca'). Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_salty_pungent",
+      "kind": "taste_clash",
+      "tastes": [
+        "salty",
+        "pungent"
+      ],
+      "respects": [
+        "rasa",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavipākābhyām. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_salty_bitter",
+      "kind": "taste_clash",
+      "tastes": [
+        "salty",
+        "bitter"
+      ],
+      "respects": [
+        "rasa",
+        "virya",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: sarvataḥ. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_salty_astringent",
+      "kind": "taste_clash",
+      "tastes": [
+        "salty",
+        "astringent"
+      ],
+      "respects": [
+        "rasa",
+        "virya",
+        "vipaka"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: sarvataḥ (shared, 'ca'). Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_pungent_bitter",
+      "kind": "taste_clash",
+      "tastes": [
+        "pungent",
+        "bitter"
+      ],
+      "respects": [
+        "rasa",
+        "virya"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavīryābhyām. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_pungent_astringent",
+      "kind": "taste_clash",
+      "tastes": [
+        "pungent",
+        "astringent"
+      ],
+      "respects": [
+        "rasa",
+        "virya"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasavīryābhyām (shared, 'ca'). Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    },
+    {
+      "id": "taste_clash_bitter_astringent",
+      "kind": "taste_clash",
+      "tastes": [
+        "bitter",
+        "astringent"
+      ],
+      "respects": [
+        "rasa"
+      ],
+      "starting_weight": 0,
+      "source": {
+        "text": "Suśruta Saṃhitā, Sūtrasthāna 20",
+        "verse": "Su. Sū. 20.16",
+        "checked_against": "Sanskrit of the Ācārya 1938 Bombay edition (saktumiva.org transcription), checked 2026-12-07"
+      },
+      "mapping": "classical",
+      "inputs_required": [
+        "item_rasa"
+      ],
+      "note": "The verse's word: rasataḥ. Every pair of the six tastes is listed, so the rule starts at weight 0 and scales with the number of respects (ADR-005 §6). Su. Sū. 20.17 rejects extremes of degree."
+    }
+  ]
+}

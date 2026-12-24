@@ -1,0 +1,3227 @@
+{
+  "version": 1,
+  "source": "Measure catalogue v1 (#110): the measure tables of the design doc's Measures tab as ADR-005 items with item_class measure, plus each measure's gate, the states it is offered in, its mechanism, evidence and season rules. Every classical and other-text source was checked against a Sanskrit edition; checked_against names it. Every number is ours unless a source gives it. Left out at curation: items whose claimed action needs a supernatural route (gems, amulets, worn herbs, offerings, oblations, astrological timing; Ca. Sū. 5.97, 8.18–20, 11.54; A.H. Sū. 2.31; Su. Utt. 60–61); fright and worry (A.H. Sū. 13), restraint, threats and deliberate shock (Ca. Ci. 9; Su. Utt. 62.16–19), which are not self-applied or harm; sexual activity, an optional input that is never suggested; rāga by time of day, which has no verse or study to cite; and personal practices, which belong in the personal pack (source_kind own). Fresh air is already an input kind rather than a catalogue row.",
+  "measures": [
+    {
+      "item": {
+        "id": "fixed_wake_time",
+        "english": "Out of bed at a fixed time, within 30 minutes, every day",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Frank E. et al. (2005), two-year outcomes for interpersonal and social rhythm therapy in bipolar I disorder, Arch Gen Psychiatry",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/16143731/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "note": "The wake time anchors the day's other timings; regular daily anchors are the social-rhythm part of interpersonal and social rhythm therapy."
+    },
+    {
+      "item": {
+        "id": "outdoor_light_after_waking",
+        "english": "Outdoor light within an hour of waking",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "St Hilaire M.A. et al. (2012), human phase response curve to a 1 h pulse of bright light, J Physiol",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3406389"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "sliding"
+      ],
+      "mechanism": "light",
+      "evidence": [
+        "lab_mechanism"
+      ],
+      "cautions": [
+        {
+          "text": "Morning bright light from a box set off hypomania in a pilot in bipolar depression; a light box stays G2 and morning light is not offered in rising or high states.",
+          "source": "Sit 2018 pilot, cited in the design doc"
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": "midday_daylight",
+        "english": "Midday daylight, 15 minutes rising to 60",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Sit D.K. et al. (2018), adjunctive bright light at midday for bipolar depression, Am J Psychiatry",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/28969438/"
+          }
+        ]
+      },
+      "gate": "G1",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction"
+      ],
+      "mechanism": "light",
+      "evidence": [
+        "trial_bipolar_depression"
+      ],
+      "watch_days": 7,
+      "note": "Trial: 7,000 lux at midday for six weeks, added to medication; remission 68.2% against 22.2%, no mood switches. Never offered in rising or high states."
+    },
+    {
+      "item": {
+        "id": "less_light_later_in_day",
+        "english": "Less bright light later in the day: shade the room from midday, close curtains in the evening",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Barbini B. et al. (2005), dark therapy for mania",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/15654938/"
+          },
+          {
+            "study": "Henriksen T.E. et al. (2016), blue-blocking glasses as additive treatment for mania",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/27226262/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "darkness",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "note": "Our mapping from the darkness trials in mania, which used far stronger forms (14 hours of darkness; blue-blocking glasses)."
+    },
+    {
+      "item": {
+        "id": "dim_warm_evening_light",
+        "english": "Dim, warm light after sundown",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Henriksen T.E. et al. (2016), blue-blocking glasses as additive treatment for mania",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/27226262/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "darkness",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "variants": [
+        "Warm screen mode"
+      ],
+      "note": "The low-risk form of evening darkness."
+    },
+    {
+      "item": {
+        "id": "no_sleep_after_waking",
+        "english": "No going back to sleep after the morning wake-up",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Giedke H. and Schwärzler F. (2002), therapeutic use of sleep deprivation in depression",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/12531127/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "trial_bipolar_depression"
+      ],
+      "when": "After any short night",
+      "note": "After a night of wake therapy, naps can bring a relapse on. A fall-back sleep is logged either way."
+    },
+    {
+      "item": {
+        "id": "bedtime_earlier_gradual",
+        "english": "Bedtime moved earlier, up to 30 minutes a day",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 7.36–38",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "when": "When sleep onset drifts later",
+      "note": "Our mapping of the text's gradual pace for changing a habit (pace limit, #114) to bedtime. Evening timings that depend on bedtime, such as dinner, move with it. The large one-step advance is the chronotherapy form, at G1."
+    },
+    {
+      "item": {
+        "id": "bedtime_earlier_large",
+        "english": "Bedtime moved earlier by more than an hour at once",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Sleep phase advance protocol, ClinicalTrials.gov NCT03405493",
+            "url": "https://clinicaltrials.gov/study/NCT03405493"
+          }
+        ]
+      },
+      "gate": "G1",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "trial_bipolar_depression"
+      ],
+      "watch_days": 7,
+      "when": "Only after a self-chosen short night"
+    },
+    {
+      "item": {
+        "id": "cool_room_hot_nights",
+        "english": "Cooling the room on hot nights",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "environment",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "when": "Hot weather",
+      "season_rules": [
+        {
+          "seasons": [
+            "grishma"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Sleep by day in a cool room, fans"
+        }
+      ],
+      "note": "AC hours enter the ledger as cold and dry."
+    },
+    {
+      "item": {
+        "id": "morning_exercise",
+        "english": "Exercise in the morning or early afternoon",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Youngstedt S.D. et al. (2019), human circadian phase-response curves for exercise, J Physiol",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6462487"
+          },
+          {
+            "study": "Thomas J.M. et al. (2020), circadian rhythm phase shifts from morning or evening exercise",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/31895695/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "movement",
+      "evidence": [
+        "lab_mechanism",
+        "trial_other_groups"
+      ],
+      "note": "Exercise around 7 a.m. or 1–4 p.m. moves the body clock earlier; 7–10 p.m. moves it later."
+    },
+    {
+      "item": {
+        "id": "gentle_exercise",
+        "english": "A shorter, gentler session (walk, easy yoga)",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 2.11–12",
+            "checked_against": "Sanskrit on siva.sh, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion"
+      ],
+      "mechanism": "movement",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "hemanta",
+            "shishira",
+            "vasanta"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 2.12",
+            "checked_against": "Sanskrit on siva.sh, checked 2026-12-07"
+          },
+          "reading": "To half one's strength in the cold seasons and spring, gently in the others"
+        }
+      ],
+      "note": "The text sets exercise at half one's strength and has those with Vāta or Pitta disorders avoid it."
+    },
+    {
+      "item": {
+        "id": "vigorous_exercise_early",
+        "english": "The full session, early, to a sweat",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.10–12: the Kapha regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "kapha",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": "langhana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.10–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          },
+          {
+            "study": "Youngstedt S.D. et al. (2019), human circadian phase-response curves for exercise, J Physiol",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6462487"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_obstruction"
+      ],
+      "mechanism": "movement",
+      "evidence": [
+        "classical_text_only",
+        "lab_mechanism"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "vasanta"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        },
+        {
+          "seasons": [
+            "grishma",
+            "varsha"
+          ],
+          "rule": "avoid",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Exertion avoided in summer and the rains"
+        }
+      ],
+      "note": "The lighten-and-stimulate class."
+    },
+    {
+      "item": {
+        "id": "no_intense_evening_exercise",
+        "english": "No intense exercise after 7 p.m.",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Youngstedt S.D. et al. (2019), human circadian phase-response curves for exercise, J Physiol",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6462487"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "movement",
+      "evidence": [
+        "lab_mechanism"
+      ],
+      "note": "Evening exercise moves the body clock later."
+    },
+    {
+      "item": {
+        "id": "abhyanga",
+        "english": "Oil self-massage before bathing",
+        "sanskrit": "abhyaṅga",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.1–3: the Vāta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "vata",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": "snehana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.85–89",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–3",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion"
+      ],
+      "offered_via_channel": {
+        "vata": [
+          "rising",
+          "high"
+        ]
+      },
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "hemanta",
+            "shishira"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        },
+        {
+          "seasons": [
+            "sharad"
+          ],
+          "rule": "avoid",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Oils avoided in autumn"
+        }
+      ],
+      "touch_ceiling": true,
+      "cautions": [
+        {
+          "text": "Ca. Sū. 13.53–56 bars oleation in weak digestion or undigested food (āma), thirst, fainting, weakness and intoxication; that list is for internal oleation, so applying it to massage is our extension.",
+          "source": "Ca. Sū. 13.53–56"
+        }
+      ],
+      "note": "Room-temperature oil in hot weather (ours)."
+    },
+    {
+      "item": {
+        "id": "udvartana",
+        "english": "Dry powder massage",
+        "sanskrit": "udvartana",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.10–12: the Kapha regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "kapha",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": "ruksana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.10–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_obstruction"
+      ],
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "vasanta"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.22–26",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        },
+        {
+          "seasons": [
+            "varsha"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Dry friction in the rains"
+        }
+      ],
+      "touch_ceiling": true
+    },
+    {
+      "item": {
+        "id": "slow_breathing",
+        "english": "Slow breathing, about 6 breaths a minute, for 5–10 minutes",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Zaccaro A. et al. (2018), psycho-physiological correlates of slow breathing, Front Hum Neurosci",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/30245619/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "breath",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "note": "Calming."
+    },
+    {
+      "item": {
+        "id": "fast_breathwork",
+        "english": "Fast, activating breathwork",
+        "sanskrit": "kapālabhāti",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "H.Y.P. 2.35: kapālabhāti dries up kapha disorders",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "kapha",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "other_text",
+        "sources": [
+          {
+            "text": "Haṭha Yoga Pradīpikā",
+            "verse": "H.Y.P. 2.35",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G1",
+      "offered_in": [
+        "low_obstruction"
+      ],
+      "mechanism": "breath",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "watch_days": 7,
+      "cautions": [
+        {
+          "text": "Stop if dizzy or lightheaded.",
+          "source": "ours"
+        }
+      ],
+      "note": "Never offered in rising or high states."
+    },
+    {
+      "item": {
+        "id": "bhramari",
+        "english": "Humming breath, 5 minutes",
+        "sanskrit": "bhrāmarī",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "other_text",
+        "sources": [
+          {
+            "text": "Haṭha Yoga Pradīpikā",
+            "verse": "H.Y.P. 2.68",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "breath",
+      "evidence": [
+        "classical_text_only"
+      ]
+    },
+    {
+      "item": {
+        "id": "low_demand_contact",
+        "english": "One low-demand contact: one familiar person, briefly",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Frank E. et al. (2005), two-year outcomes for interpersonal and social rhythm therapy in bipolar I disorder, Arch Gen Psychiatry",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/16143731/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction"
+      ],
+      "mechanism": "social",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "note": "Counts toward the day's first-contact anchor."
+    },
+    {
+      "item": {
+        "id": "shared_meal",
+        "english": "A shared meal",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Frank E. et al. (2005), two-year outcomes for interpersonal and social rhythm therapy in bipolar I disorder, Arch Gen Psychiatry",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/16143731/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "sliding"
+      ],
+      "mechanism": "social",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "note": "Logged as both a social and a food entry."
+    },
+    {
+      "item": {
+        "id": "wait_before_acting",
+        "english": "Wait a day before new projects, big purchases or decisions made while elated or angry",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.27",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "when": "Also at any angry moment",
+      "note": "The text: don't act in anger or joy, or without examining first (krodhaharṣau, aparīkṣita). A rule written in a calm week and shown when one is logged; a delay of an action, never of a medicine."
+    },
+    {
+      "item": {
+        "id": "fixed_work_stop",
+        "english": "A fixed stop time for work",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.27",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "high"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Our mapping of the text's caution against overburdening the intellect and senses (atibhāra)."
+    },
+    {
+      "item": {
+        "id": "trataka",
+        "english": "Flame gazing: 2–3 minutes on a lamp or candle, then the after-image with eyes closed, 3 rounds",
+        "sanskrit": "trāṭaka",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "other_text",
+        "sources": [
+          {
+            "text": "Haṭha Yoga Pradīpikā",
+            "verse": "H.Y.P. 2.31–32",
+            "checked_against": "Sanskrit on sanskritdocuments.org, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "cautions": [
+        {
+          "text": "Stop if the eyes strain.",
+          "source": "ours"
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": "fire_with_sound",
+        "english": "Watching a fire with its sound",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Lynn C.D. (2014), hearth and campfire influences on arterial blood pressure, Evolutionary Psychology",
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10429110/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "trial_other_groups"
+      ],
+      "sense_kind": "add",
+      "variants": [
+        "Lamp or fire",
+        "Video with sound",
+        "Without sound"
+      ],
+      "note": "Blood pressure fell with sound and longer viewing; silent fire seemed to agitate, so with and without sound are separate variants."
+    },
+    {
+      "item": {
+        "id": "time_by_water",
+        "english": "Time by water: sea, lake, pond, fountain, or the sound of water",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "note": "The classical use is for Pitta (rising, high). Also counts as outdoor time.",
+      "note_mapping": "ours",
+      "competing": "Vāta can also drive highs (ADR-012)"
+    },
+    {
+      "item": {
+        "id": "moonlit_evening",
+        "english": "Evening on a terrace or outdoors under moonlight, in a cool breeze",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "season_rules": [
+        {
+          "seasons": [
+            "grishma"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Night on a breezy terrace in moonlight"
+        },
+        {
+          "seasons": [
+            "sharad"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Moonlight in the early night"
+        }
+      ],
+      "note": "Ends before bedtime; moonlight is dim, so it fits dark evenings."
+    },
+    {
+      "item": {
+        "id": "gardens",
+        "english": "Gardens, parks, plants",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add"
+    },
+    {
+      "item": {
+        "id": "music_chosen",
+        "english": "Music you choose: calm in rising and high, lively in a low by obstruction",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          },
+          {
+            "study": "Aalbers S. et al. (2017), music therapy for depression, Cochrane Database Syst Rev",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/29144545/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sound",
+      "evidence": [
+        "classical_text_only",
+        "trial_other_depression"
+      ],
+      "sense_kind": "add",
+      "variants": [
+        "Listening",
+        "Singing along"
+      ],
+      "note": "The Pitta regimen's pleasant music lowers pitta; lively music in a low by obstruction is our mapping. The trial evidence is therapist-led music therapy, with a short-term benefit in depression."
+    },
+    {
+      "item": {
+        "id": "chanting",
+        "english": "Chanting or singing aloud, words of your choosing",
+        "sanskrit": "japa",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.54",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sound",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "note": "Kept only as sound and breath (our reading): the text files chanting under divine therapy (daivavyapāśraya), whose claimed route is out of scope."
+    },
+    {
+      "item": {
+        "id": "cooling_fragrance",
+        "english": "Cooling fragrance: sandalwood, vetiver or camphor, as paste on the skin or room fumigation",
+        "sanskrit": "anulepana, dhūpana",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "smell",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "season_rules": [
+        {
+          "seasons": [
+            "vasanta",
+            "grishma"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.25, 6.30–31",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Sandal paste in spring and summer"
+        }
+      ],
+      "cautions": [
+        {
+          "text": "Room fumigation in a ventilated room, never inhaled smoke (inhaled herbal smoke is G3).",
+          "source": "ours"
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": "head_foot_oil",
+        "english": "Head and foot oil massage",
+        "sanskrit": "śiro- and pādābhyaṅga",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": "snehana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.81–83, 5.90–92",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion"
+      ],
+      "offered_via_channel": {
+        "vata": [
+          "rising",
+          "high"
+        ]
+      },
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "when": "Before bed",
+      "sense_kind": "add",
+      "season_rules": [
+        {
+          "seasons": [
+            "sharad"
+          ],
+          "rule": "avoid",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.41–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Oils avoided in autumn"
+        }
+      ],
+      "touch_ceiling": true
+    },
+    {
+      "item": {
+        "id": "wrapping_pressure",
+        "english": "Wrapping and pressure, today a weighted blanket",
+        "sanskrit": "veṣṭana",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.1–3: the Vāta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "vata",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–3",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          },
+          {
+            "study": "Ekholm B. et al. (2020), weighted chain blankets for insomnia in psychiatric disorders, J Clin Sleep Med",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/32536366/"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only",
+        "trial_other_groups"
+      ],
+      "when": "Sleep",
+      "sense_kind": "add",
+      "note": "The trial randomised 120 people with insomnia and depression, bipolar disorder, ADHD or anxiety."
+    },
+    {
+      "item": {
+        "id": "warmth_sweating",
+        "english": "Warmth and sweating: warm bath, steam",
+        "sanskrit": "sveda",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.1–3: the Vāta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "vata",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": "svedana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–3",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion"
+      ],
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add",
+      "season_rules": [
+        {
+          "seasons": [
+            "hemanta",
+            "shishira"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        }
+      ],
+      "touch_ceiling": true,
+      "cautions": [
+        {
+          "text": "Not with Pitta predominance, thirst, hunger, anger, grief, pregnancy or diabetes, among others.",
+          "source": "Ca. Sū. 14.16–19"
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": "cool_breeze",
+        "english": "Cool breeze or fan",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.4–9: the Pitta regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "pitta",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "rising",
+        "high"
+      ],
+      "mechanism": "touch",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "add"
+    },
+    {
+      "item": {
+        "id": "less_glare",
+        "english": "Look away from glare and very bright things",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.37",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "cut_back",
+      "note": "Bright screens and headlights at night are our mapping; light timing stays with the light measures."
+    },
+    {
+      "item": {
+        "id": "quieter_surroundings",
+        "english": "Quieter surroundings: fewer loud sounds",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.37",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sound",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "cut_back",
+      "note": "Loud places and high headphone volume are our mapping."
+    },
+    {
+      "item": {
+        "id": "fewer_strong_smells",
+        "english": "Fewer strong, sharp smells",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.37",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "smell",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "cut_back"
+    },
+    {
+      "item": {
+        "id": "timing_of_hard_news",
+        "english": "Choose when to hear harsh talk and bad news",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.37",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sound",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "swap",
+      "note": "About timing and dose, not hiding what one needs to know."
+    },
+    {
+      "item": {
+        "id": "avoid_startling_sights",
+        "english": "Steer away from dreadful, deformed or startling sights",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.37",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sight",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "sense_kind": "swap",
+      "note": "Film and video choices are our mapping."
+    },
+    {
+      "item": {
+        "id": "nasal_oil_drops",
+        "english": "Two drops of plain oil in each nostril",
+        "sanskrit": "pratimarśa nasya",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": "snehana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Si. 9.89, 9.116–117",
+            "checked_against": "Sanskrit on carakasamhitaonline.com and siva.sh, checked 2026-12-08"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.56–63",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Ca. Sū. 5.56 prescribes a yearly course of a medicated oil (aṇu taila) in three seasons; the small daily dose (pratimarśa, Ca. Si. 9.116–117) is oil put in the nose with a finger, morning and night; the two-drop amount is ours. Plain oil is our substitution; a herbal preparation would be a question for the psychiatrist (G2)."
+    },
+    {
+      "item": {
+        "id": "oil_pulling",
+        "english": "Oil pulling",
+        "sanskrit": "gaṇḍūṣa",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.10–12: the Kapha regimen",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "kapha",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.78–80",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.10–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ]
+    },
+    {
+      "item": {
+        "id": "ear_oil",
+        "english": "Oil in the ears",
+        "sanskrit": "karṇapūraṇa",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.84",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion"
+      ],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "cautions": [
+        {
+          "text": "Not with ear problems.",
+          "source": "ours"
+        }
+      ]
+    },
+    {
+      "item": {
+        "id": "urges_not_held",
+        "english": "Not holding back natural urges: sleep, yawning, tears, hunger, thirst and the rest of the thirteen",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 7.3–4",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "natural_urges",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Logged as held back when it happens."
+    },
+    {
+      "item": {
+        "id": "sattvavajaya",
+        "english": "Steering the senses away from what agitates and toward what settles",
+        "sanskrit": "sattvāvajaya",
+        "item_class": "measure",
+        "properties": {
+          "guna_action": {
+            "source": "Ca. Sū. 11.54, as recorded in mahagunas.json guna_actions (sattvavajaya)",
+            "mapping": "classical",
+            "action": "sattvavajaya",
+            "acts_on": {
+              "rajas": "decrease",
+              "tamas": "decrease"
+            },
+            "acts_on_mapping": "ours",
+            "note": "The text defines the therapy; which guṇa it lowers is our reading. Informational only (#376); nothing reads it yet."
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 11.54",
+            "checked_against": "Sanskrit with translation on siva.sh (carakasamhitaonline numbering), checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The frame for the sense measures; the app shows which inputs settled before."
+    },
+    {
+      "item": {
+        "id": "opposite_emotion",
+        "english": "Meeting a state with its opposite: grief with joy, fear with assurance, anger with calm",
+        "item_class": "measure",
+        "properties": {
+          "guna_action": {
+            "source": "Ours (ADR-012 §6): mahagunas.json guna_actions (opposite_emotions), named in Ca. Ci. 9, verse not yet checked",
+            "mapping": "ours",
+            "action": "opposite_emotions",
+            "acts_on": {
+              "rajas": "decrease"
+            },
+            "acts_on_mapping": "ours",
+            "note": "Informational only (#376); nothing reads it yet."
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Ci. 9.85–86",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The person picks the counter-input; the app logs which pairings worked."
+    },
+    {
+      "item": {
+        "id": "something_astonishing",
+        "english": "Something astonishing or new to see",
+        "sanskrit": "vismaya",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Ci. 9.79, 9.31",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          {
+            "text": "Suśruta Saṃhitā",
+            "verse": "Su. Utt. 62.16–17",
+            "checked_against": "Sanskrit on ayanaayurveda.com (62.17) and pocketayurveda.com (62.16), which number the verse differently; the Ācārya 1938 text on saktumiva.org prints it unnumbered, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "A place, film, exhibit or sight not seen before."
+    },
+    {
+      "item": {
+        "id": "gladdening",
+        "english": "Gladdening and consolation: time with someone who cheers or reassures",
+        "sanskrit": "harṣaṇa, sāntvana",
+        "item_class": "measure",
+        "properties": {
+          "dosha_action": {
+            "source": "A.H. Sū. 13.1–3: the Vāta regimen (sukhaśīlatā)",
+            "mapping": "classical",
+            "actions": [
+              {
+                "dosha": "vata",
+                "direction": "lowers",
+                "strength": 1.0
+              }
+            ]
+          }
+        },
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Ci. 9.31, 9.79",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–3",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction"
+      ],
+      "mechanism": "social",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Logged as a social entry too."
+    },
+    {
+      "item": {
+        "id": "stop_before_overload",
+        "english": "Stop before the senses or mind are overloaded",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.27",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The partner of the too-much sense rows."
+    },
+    {
+      "item": {
+        "id": "measured_speech",
+        "english": "Measured, timely, kind speech; no lying",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 2.14, 2.26",
+            "checked_against": "Sanskrit on siva.sh (2.14) and satyori.com (2.26), checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "mind",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Logged as a speech entry. Neither text has a rule on silence; A.H. Sū. 2.14 cautions against excessive speaking."
+    },
+    {
+      "item": {
+        "id": "fresh_flowers",
+        "english": "Fresh flowers in the room or worn",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.96",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.4–9",
+            "checked_against": "Sanskrit on siva.sh (13.1–5) and easyayurveda.com (13.1–12); the Pitta block starts at 13.4, not 13.3, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "smell",
+      "evidence": [
+        "classical_text_only"
+      ]
+    },
+    {
+      "item": {
+        "id": "bathe_clean_clothes",
+        "english": "Bathe, then put on clean, untorn clothes",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": "brmhana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.93–95",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "touch_ceiling": true,
+      "note": "Twice a day in the text. Bathing is among the nourishing measures for all persons (Ca. Sū. 22.28)."
+    },
+    {
+      "item": {
+        "id": "walk_sun_cover_footwear",
+        "english": "Walk by day with sun cover and footwear, eyes a few steps ahead",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          },
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.100–101",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "movement",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The text gives no reason or target for the gaze rule (yugamātra), so it is tested like any other."
+    },
+    {
+      "item": {
+        "id": "level_bed",
+        "english": "A level, covered bed; no hard, low seat; not sitting long with knees raised",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.19",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "environment",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "when": "Sleep"
+    },
+    {
+      "item": {
+        "id": "giving_friendship",
+        "english": "Giving, helping and friendship",
+        "sanskrit": "dāna, kāruṇya, maitrī",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 8.29",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction"
+      ],
+      "mechanism": "social",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "A catalogue candidate; personal exclusions on the phone can drop it."
+    },
+    {
+      "item": {
+        "id": "trim_hair_nails",
+        "english": "Trim hair, beard and nails",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.99",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Low effort, so it can be offered when effort is the barrier; any state mapping is ours."
+    },
+    {
+      "item": {
+        "id": "clothing_by_season",
+        "english": "Clothing by season",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          {
+            "text": "Suśruta Saṃhitā",
+            "verse": "Su. Utt. 64",
+            "checked_against": "Ācārya 1938 text on saktumiva.org: the rains section reads \"śīte sāgnau nivāte ca guruprāvaraṇe gṛhe\"; that edition prints no verse numbers, so the chapter is cited whole, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "environment",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "hemanta",
+            "shishira"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.9–21",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Thick, warm clothes and bedding"
+        },
+        {
+          "seasons": [
+            "varsha"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.33–40",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Caraka: light, clean clothes in the rains"
+        },
+        {
+          "seasons": [
+            "varsha"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Suśruta Saṃhitā",
+            "verse": "Su. Utt. 64",
+            "checked_against": "Ācārya 1938 text on saktumiva.org: the rains section reads \"śīte sāgnau nivāte ca guruprāvaraṇe gṛhe\"; that edition prints no verse numbers, so the chapter is cited whole, checked 2026-12-08"
+          },
+          "reading": "Suśruta: warm clothes when cold, in a room out of the wind"
+        },
+        {
+          "seasons": [
+            "grishma"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 3.38",
+            "checked_against": "Sanskrit on easyayurveda.com, checked 2026-12-08"
+          },
+          "reading": "Thin, light clothing"
+        }
+      ],
+      "note": "Both readings for the rains are stored with their sources; trials on the phone can compare them."
+    },
+    {
+      "item": {
+        "id": "no_daytime_sleep",
+        "english": "No daytime sleep",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.22–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G0",
+      "offered_in": [
+        "low_depletion",
+        "low_obstruction",
+        "rising",
+        "high",
+        "sliding"
+      ],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "season_rules": [
+        {
+          "seasons": [
+            "vasanta",
+            "varsha",
+            "sharad"
+          ],
+          "rule": "do",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.22–48",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Daytime sleep avoided in spring, the rains and autumn"
+        },
+        {
+          "seasons": [
+            "grishma"
+          ],
+          "rule": "avoid",
+          "source": {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 6.27–32",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          },
+          "reading": "Daytime sleep in a cool room is the summer regimen"
+        }
+      ],
+      "note": "A cut-back measure that leaves night sleep untouched, so it never counts as sleep restriction; naps are logged either way."
+    },
+    {
+      "item": {
+        "id": "wake_therapy",
+        "english": "Wake therapy: one night awake",
+        "sanskrit": "jāgara",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Giedke H. and Schwärzler F. (2002), therapeutic use of sleep deprivation in depression",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/12531127/"
+          }
+        ]
+      },
+      "gate": "G2",
+      "offered_in": [],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "trial_bipolar_depression"
+      ],
+      "note": "Never offered; kept as a question for a psychiatrist. A self-started instance is logged and opens the 7-day watch."
+    },
+    {
+      "item": {
+        "id": "triple_chronotherapy",
+        "english": "Triple chronotherapy: wake therapy, sleep phase advance and bright light",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Benedetti F. et al. (2014), triple chronotherapy with lithium in bipolar depression",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/24345382/"
+          },
+          {
+            "study": "Wu J.C. et al. (2009), rapid and sustained antidepressant response with sleep deprivation and chronotherapy in bipolar disorder",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/19358978/"
+          }
+        ]
+      },
+      "gate": "G2",
+      "offered_in": [],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "trial_bipolar_depression"
+      ]
+    },
+    {
+      "item": {
+        "id": "light_box_daily",
+        "english": "A daily light box",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Sit D.K. et al. (2018), adjunctive bright light at midday for bipolar depression, Am J Psychiatry",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/28969438/"
+          }
+        ]
+      },
+      "gate": "G2",
+      "offered_in": [],
+      "mechanism": "light",
+      "evidence": [
+        "trial_bipolar_depression"
+      ]
+    },
+    {
+      "item": {
+        "id": "extended_darkness",
+        "english": "Extended darkness: 14 hours a night",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "study",
+        "sources": [
+          {
+            "study": "Barbini B. et al. (2005), dark therapy for mania",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/15654938/"
+          }
+        ]
+      },
+      "gate": "G2",
+      "offered_in": [],
+      "mechanism": "darkness",
+      "evidence": [
+        "trial_other_groups"
+      ]
+    },
+    {
+      "item": {
+        "id": "collyrium",
+        "english": "Collyrium",
+        "sanskrit": "añjana",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.15",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G2",
+      "offered_in": [],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Commercial kajal can contain lead: a question for a doctor."
+    },
+    {
+      "item": {
+        "id": "fasting",
+        "english": "Fasting or skipped meals as a lightening measure",
+        "sanskrit": "upavāsa",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": "langhana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 22.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "food",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Recognised so that a self-started instance opens the watch."
+    },
+    {
+      "item": {
+        "id": "withstanding_thirst",
+        "english": "Withstanding thirst",
+        "sanskrit": "pipāsā",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": "langhana",
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 22.18",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-08"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "natural_urges",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "Ca. Sū. 22.18 lists bearing thirst as a kind of lightening, but Ca. Sū. 7 names thirst among the urges not to hold back."
+    },
+    {
+      "item": {
+        "id": "inhaled_herbal_smoke",
+        "english": "Inhaled herbal smoke",
+        "sanskrit": "dhūmapāna",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Caraka Saṃhitā",
+            "verse": "Ca. Sū. 5.20–55",
+            "checked_against": "Sanskrit with translation on carakasamhitaonline.com, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "smell",
+      "evidence": [
+        "classical_text_only"
+      ]
+    },
+    {
+      "item": {
+        "id": "purification",
+        "english": "Emesis, purgation or medicated enemas",
+        "sanskrit": "vamana, virecana, basti",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "daily_care",
+      "evidence": [
+        "classical_text_only"
+      ]
+    },
+    {
+      "item": {
+        "id": "alcohol_as_regulator",
+        "english": "Wine or other alcohol as a regulator",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.1–3, 13.10–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "food",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The texts list wine for Vāta and old wine for Kapha; alcohol is logged only as an input."
+    },
+    {
+      "item": {
+        "id": "repeated_night_waking",
+        "english": "Staying awake more than one night in a row",
+        "sanskrit": "jāgara",
+        "item_class": "measure",
+        "properties": {},
+        "dominant_property": null,
+        "operation": null,
+        "fade": {
+          "effect": {
+            "basis": "wide_default",
+            "median_hours": 12,
+            "low_hours": 3,
+            "high_hours": 48,
+            "source": "ADR-005 §5 wide default for a measure under trial"
+          }
+        },
+        "source_kind": "classical",
+        "sources": [
+          {
+            "text": "Aṣṭāṅga Hṛdaya",
+            "verse": "A.H. Sū. 13.10–12",
+            "checked_against": "Sanskrit and translation on ayurveda-origin.pages.dev and easyayurveda.com; block ranges, checked 2026-12-07"
+          }
+        ]
+      },
+      "gate": "G3",
+      "offered_in": [],
+      "mechanism": "sleep_timing",
+      "evidence": [
+        "classical_text_only"
+      ],
+      "note": "The text lists keeping awake for Kapha. One night is wake therapy (G2); more than one in a row is G3."
+    }
+  ]
+}

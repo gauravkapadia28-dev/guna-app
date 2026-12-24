@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, .black, .black *));
+
+:root {
+  /* Calm, desaturated, colour-blind-safe earth tones from Theme.kt (WCAG AA >= 4.5:1) */
+  --bg: #FAF8F4;
+  --fg: #1E1F1C;
+  --surface: #FAF8F4;
+  --surface-card: #F3EFE8;
+  --surface-variant: #ECE8E0;
+  --surface-elevated: #FFFFFF;
+  --muted: #4A4842;
+  --primary: #475C41;
+  --on-primary: #FFFFFF;
+  --primary-container: #D6E3CF;
+  --on-primary-container: #172414;
+  --secondary: #6B593F;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #EBE1D1;
+  --on-secondary-container: #251D10;
+  --tertiary: #5D5366;
+  --on-tertiary: #FFFFFF;
+  --outline: #7B786F;
+  --outline-variant: #CFCAC0;
+  --error: #8C3B32;
+  --on-error: #FFFFFF;
+  --error-container: #F6DFDC;
+  --on-error-container: #3C1410;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+.dark {
+  --bg: #141512;
+  --fg: #E7E4DC;
+  --surface: #141512;
+  --surface-card: #1C1E19;
+  --surface-variant: #242520;
+  --surface-elevated: #282A24;
+  --muted: #C2BEB5;
+  --primary: #A9BE9E;
+  --on-primary: #1C2918;
+  --primary-container: #31422C;
+  --on-primary-container: #D6E3CF;
+  --secondary: #CDB99C;
+  --on-secondary: #2C2214;
+  --secondary-container: #4A3D29;
+  --on-secondary-container: #EBE1D1;
+  --tertiary: #BFB3C9;
+  --on-tertiary: #282030;
+  --outline: #8C887E;
+  --outline-variant: #3E3D37;
+  --error: #E09A91;
+  --on-error: #3C1410;
+  --error-container: #53211C;
+  --on-error-container: #F6DFDC;
+}
+
+.black {
+  --bg: #000000;
+  --fg: #E7E4DC;
+  --surface: #000000;
+  --surface-card: #0E0F0C;
+  --surface-variant: #151612;
+  --surface-elevated: #1A1B17;
+  --muted: #C2BEB5;
+  --primary: #A9BE9E;
+  --on-primary: #1C2918;
+  --primary-container: #243320;
+  --on-primary-container: #D6E3CF;
+  --secondary: #CDB99C;
+  --on-secondary: #2C2214;
+  --secondary-container: #382E1F;
+  --on-secondary-container: #EBE1D1;
+  --tertiary: #BFB3C9;
+  --on-tertiary: #282030;
+  --outline: #8C887E;
+  --outline-variant: #2D2E28;
+  --error: #E09A91;
+  --on-error: #3C1410;
+  --error-container: #421814;
+  --on-error-container: #F6DFDC;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Range slider tuned to Guna earth palette */
+input[type="range"].guna-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-variant);
+  border: 1px solid var(--outline-variant);
+  cursor: pointer;
+}
+
+input[type="range"].guna-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 150ms ease;
+}
+
+input[type="range"].guna-slider.is-unset::-webkit-slider-thumb {
+  background: var(--outline);
+  opacity: 0.55;
+}
+
+input[type="range"].guna-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+input[type="range"].guna-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+input[type="range"].guna-slider.is-unset::-moz-range-thumb {
+  background: var(--outline);
+  opacity: 0.55;
+}
+
+.pb-safe {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
