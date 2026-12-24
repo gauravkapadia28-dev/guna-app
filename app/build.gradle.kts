@@ -117,6 +117,8 @@ tasks.withType<Test>().configureEach {
     dependsOn(copyRobolectricImage)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.path)
+    // The build log is all that can be read from CI, so a failure says what went wrong.
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
 }
 
 // Hard rule 1: the app never declares INTERNET, and no dependency (WorkManager included) may
