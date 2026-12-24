@@ -107,6 +107,17 @@ jobs:
             fi
             echo "signing key and permissions OK"
           } 2>&1 | tee -a ci.log
+      # Proves the release build and its signing script with a throwaway key.
+      - name: Release build and signing
+        run: |
+          set -o pipefail
+          {
+            gradle --no-daemon -q :app:assembleRelease
+            export GUNA_KEYSTORE="$RUNNER_TEMP/throwaway.p12" GUNA_KEYSTORE_PASSWORD=throwaway-ci GUNA_KEY_ALIAS=guna-release
+            keytool -genkeypair -keystore "$GUNA_KEYSTORE" -storetype PKCS12 -storepass "$GUNA_KEYSTORE_PASSWORD" \
+              -alias "$GUNA_KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 9000 -dname CN=throwaway
+            tools/sign-release.sh app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/signed.apk"
+          } 2>&1 | tee -a ci.log
       # The APK upload never decides the result: a full artifact store must not
       # turn a passing build red. PR APKs are kept 2 days, main's 14 days,
       # so the store stays under the quota.

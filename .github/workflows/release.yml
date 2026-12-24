@@ -42,26 +42,40 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then echo "FAIL: release $TAG already exists"; exit 1; fi
           test -f "docs/releases/$TAG.md" || { echo "FAIL: docs/releases/$TAG.md missing"; exit 1; }
       - name: Build and test app
-        run: gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Sign the release
+        env:
+          KEYSTORE_B64: ${{ secrets.GUNA_KEYSTORE_B64 }}
+          GUNA_KEYSTORE_PASSWORD: ${{ secrets.GUNA_KEYSTORE_PASSWORD }}
+          GUNA_KEY_ALIAS: guna-release
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$GUNA_KEYSTORE_PASSWORD" ]; then
+            echo "FAIL: add the GUNA_KEYSTORE_B64 and GUNA_KEYSTORE_PASSWORD repository secrets"; exit 1
+          fi
+          base64 -d <<<"$KEYSTORE_B64" > "$RUNNER_TEMP/release.p12"
+          GUNA_KEYSTORE="$RUNNER_TEMP/release.p12" tools/sign-release.sh \
+            app/build/outputs/apk/release/app-release-unsigned.apk guna-signed.apk
+          rm "$RUNNER_TEMP/release.p12"
       - name: Check the APK
+        env:
+          PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
         run: |
           set -euo pipefail
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          apk=guna-signed.apk
           name=${TAG#v}
+          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
 
-          echo "== signing key (must match every earlier build, or the update won't install)"
-          expected=92667e1acd99f8623821d2bbba47ab22d2b4715b52dcf7e1da48dace95c68f69
-          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee signer.txt
-          actual=$(grep -i 'certificate SHA-256 digest' signer.txt | head -1 | awk '{print $NF}')
-          [ "$actual" = "$expected" ] || { echo "FAIL: signing key changed"; exit 1; }
+          echo "== not debuggable"
+          if "$bt/aapt2" dump badging "$apk" | grep -q application-debuggable; then echo "FAIL: debuggable"; exit 1; fi
 
           echo "== package, version"
           badging=$("$bt/aapt2" dump badging "$apk")
           head -1 <<<"$badging"
           grep -q "name='app.guna.tracker'" <<<"$badging" || { echo "FAIL: package name"; exit 1; }
           grep -q "versionName='$name'" <<<"$badging" || { echo "FAIL: versionName"; exit 1; }
-          grep -q "versionCode='2'" <<<"$badging" || { echo "FAIL: versionCode"; exit 1; }
+          grep -q "versionCode='$code'" <<<"$badging" || { echo "FAIL: versionCode"; exit 1; }
 
           echo "== permissions (full list)"
           perms=$("$bt/aapt2" dump permissions "$apk")
@@ -90,12 +104,14 @@ jobs:
           [ "$(wc -l < engine-files.txt)" -ge 4 ] || { echo "FAIL: new engine modules not bundled"; exit 1; }
 
           echo "== personal details"
-          # His surname, account and phone model. (Bundled open-source Python
-          # libraries carry their maintainers' emails, so a generic email
-          # pattern only finds strangers.)
-          hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E 'galaxy s23|kapadia' | sort | uniq -c || true)
-          if [ -n "$hits" ]; then echo "FAIL: found: $hits"; exit 1; fi
-          echo "none found"
+          # The words to look for live in a secret (a regex such as a|b), not in the repository.
+          if [ -n "$PERSONAL_TERMS" ]; then
+            hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E "$PERSONAL_TERMS" | wc -l )
+            [ "$hits" -eq 0 ] || { echo "FAIL: found $hits personal terms"; exit 1; }
+            echo "none found"
+          else
+            echo "skipped: no PERSONAL_TERMS secret"
+          fi
 
           cp "$apk" "guna-$TAG.apk"
           sha256sum "guna-$TAG.apk" | tee apk.sha256

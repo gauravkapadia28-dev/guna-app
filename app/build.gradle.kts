@@ -15,8 +15,8 @@ android {
         applicationId = "app.guna.tracker"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.1.0"
         ndk {
             // The target phone is arm64.
             abiFilters += listOf("arm64-v8a")
@@ -24,7 +24,7 @@ android {
     }
 
     // One fixed debug key, so each CI build installs over the previous one and keeps its data.
-    // A debug key is not a secret; see docs/queue.md.
+    // It is public, so releases are signed with a private key instead (tools/sign-release.sh).
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")

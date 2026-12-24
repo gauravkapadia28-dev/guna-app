@@ -109,16 +109,16 @@ class MedicinesViewModelTest {
         val engine = EngineFake(
             mapOf(
                 "pack.medicines" to listing(),
-                "medicine.save" to failed("ended: is before started"),
+                "medicine.save" to failed("name: is refused"),
             ),
         )
         val model = model(engine)
 
         model.startAdd()
-        model.editForm { it.copy(name = "Synthetic G", classes = setOf("other"), started = "2030-02-01", ended = "2030-01-01") }
+        model.editForm { it.copy(name = "Synthetic G", classes = setOf("other")) }
         model.saveForm()
 
-        assertEquals("Not saved: ended: is before started", model.state.value.message)
+        assertEquals("Not saved: name: is refused", model.state.value.message)
         assertTrue(model.state.value.form != null)
     }
 
