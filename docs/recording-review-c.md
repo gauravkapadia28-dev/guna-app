@@ -2,6 +2,8 @@
 
 ## Focused recheck
 
+**Update, 24 December 2026:** both follow-ups are implemented. See [the spec](recording-prd-android-followups.md) and [the handoff](recording-handoff.md).
+
 **Two Android follow-ups remain on v14.** This section supersedes the initial work order below. Independent rerun of `test_diary_search.py`, `test_diary_meals.py`, `test_food.py`, `test_exposures.py` and `test_incompatibility.py` passed 128 tests. A disposable linked-meal probe confirmed hidden IDs no longer appear or match, serving variation search works, clearing and historical views differ correctly, restore preserves serving identity and rejects stale commands, and the uncertain meal leaves the use count at 29. Today now checks retraction and intervening edits. Android findings below are from source and test inspection. No independent Gradle or hardware run. Helium reported 4,663 engine passes and Android 563/564 followed by a passing targeted FormTest rerun.
 
 1. **Search return.** [DiarySearchScreen.kt](../app/src/main/kotlin/app/guna/tracker/search/DiarySearchScreen.kt) observes scroll only on entry. [AppScreen.kt](../app/src/main/kotlin/app/guna/tracker/ui/AppScreen.kt#L703) retains the search ViewModel while Detail is open. Returning after editing or retracting a matching entry can display the old snippet and total until another query. In [DiarySearchViewModel.kt](../app/src/main/kotlin/app/guna/tracker/search/DiarySearchViewModel.kt) and the screen, refresh on return without duplicate initial queries. Prevent stale previews and old in-flight responses. Preserve filters, submitted query and scroll where possible. Test rename, retraction, privacy and restored instance with DiarySearchViewModelTest. Do not silently rebind to a new database.

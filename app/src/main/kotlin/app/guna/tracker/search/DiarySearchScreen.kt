@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,10 +78,20 @@ fun DiarySearchScreen(
         initialFirstVisibleItemIndex = state.scrollIndex,
         initialFirstVisibleItemScrollOffset = state.scrollOffset,
     )
+    DisposableEffect(model) {
+        model.onShown()
+        onDispose { model.onHidden() }
+    }
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
             .distinctUntilChanged()
             .collect { (index, offset) -> model.updateScroll(index, offset) }
+    }
+    LaunchedEffect(state.loading, state.restoreScroll) {
+        if (!state.loading && state.restoreScroll) {
+            listState.scrollToItem(state.scrollIndex, state.scrollOffset)
+            model.onScrollRestored()
+        }
     }
 
     LazyColumn(
@@ -310,9 +321,9 @@ fun DiarySearchScreen(
         } else if (state.results.isEmpty()) {
             item(key = "empty") {
                 val emptyText = when {
-                    state.privateMode && state.query.isNotBlank() ->
+                    state.privateMode && state.submittedQuery.isNotBlank() ->
                         "No matching entries by type or date. Content search is paused in private mode."
-                    state.query.isNotBlank() || state.dayFilter != null ->
+                    state.submittedQuery.isNotBlank() || state.dayFilter != null ->
                         "No entries match this search."
                     else ->
                         "No diary entries to show with these filters."
