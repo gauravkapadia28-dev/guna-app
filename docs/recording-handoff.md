@@ -364,29 +364,6 @@ Independent check on the uncommitted v13 tree at `23f5a94`. The 15-file suite ab
 - **Deferred hardware/device checks & remaining owner gates:** Real Android process death, TalkBack/accessibility previews, IME keyboard insets, 360 dp/large-text rendered inspection, cold start, Watch8/Health Connect live sync, Glance widget, on-device encrypted backup/restore, and personal DB upgrade remain deferred until feature completion. **v15 `date_only`** (incl. ADR-008 date-only precedence & `backup.inspect` preview) and **v16 `unknown_time`/M7 uncertain links** remain separate pending owner decisions. **M1 stays partial** until `v15`.
 - **Exact next action:** Focused **Review C re-verification** of this uncommitted `v14` tree.
 
-**Review C remaining corrections (React v14 rewrite) · verification pending · 24 December 2026 · schema 14**
-
-- **Base branch and scope:** React + Vite + TypeScript offline rewrite (`localStorage`, schema v14; zero network, no schema migration, no personal data, no commits/pushes). Preserves v14 invariants: unknown ≠ zero, append-only version history, `diary_action:<actionId>` idempotent receipts, separate private `guna.pending_diary_actions.v1` store excluded from backups, strict privacy filtering before matching/snippets, exact-interval sleep & meal rules.
-- **Changed files (React rewrite + Review C fixes):**
-  - Core: `src/types/guna.ts`, `src/lib/time.ts`, `src/lib/catalogue.ts`, `src/lib/store.ts`, `src/lib/useGuna.tsx`, `src/App.tsx`, `src/main.tsx`.
-  - Views: `src/components/Ui.tsx`, `src/components/Layout.tsx`, `src/components/TodayView.tsx`, `src/components/DiarySearchView.tsx`, `src/components/RecapView.tsx`, `src/components/EntryFormView.tsx`, `src/components/DetailView.tsx`, `src/components/DraftsView.tsx`, `src/components/CalendarView.tsx`, `src/components/PulseView.tsx`, `src/components/PatternsView.tsx`, `src/components/HabitsView.tsx`, `src/components/GuideView.tsx`, `src/components/MoreView.tsx`, `src/components/SettingsView.tsx`, `src/components/SecondaryViews.tsx`.
-  - Hand-off: `docs/recording-handoff.md`.
-- **Both Review C corrections completed:**
-  1. **Diary Search return refresh (`DiarySearchView.tsx` + `useGuna.tsx`):** Single initial query via `didInitialMountRef`, automatic refresh when returning from Detail/History (`searchReturnToken` and `revision`), monotonic `requestSeqRef` stale-response guard, preserved query/sort/filters/day/scroll, immediate preview clearing on `privateMode`/`excludeKinds`/stale DB instance, and explicit reload prompt without silent rebinding.
-  2. **Recap recovery independent of row position (`RecapView.tsx` + `PendingDiaryActionStore`):** Stable `rowKey` + persistent `actionId` per row (never array index), automatic recovery banner from `pendingDiaryActionStore.loadRecapPending()` without retyping, `"Resume saved attempt"` / `"Save as new repeat"` / `"Dismiss"`, changed-DB safety, separator ambiguity preview (`"Keep as one"` / `"Split items"`), duplicate detection, future-time guard, and sequential partial-save handling.
-- **Next independent UI work packets (no schema change — stay on v14):**
-  - **E1 (`bowel`, `body_signs`):** Short path for gas alone / mixed movement / relief, plus clearer detail check.
-  - **E2 (`mood_moment`, `phase_rating`, `mind`, `low_signs`):** Energy-alone & independent check-in ergonomics.
-  - **E3 (`exercise`, `measure_log`):** Habit-linked walks & skipped vs unreported polish.
-  - **E4 (`ac_fan`, `fresh_air`, `daylight`, `stay`, `season_mark`):** Intermittent use & comfort independence.
-  - **E5–E7 (`substance`, `effect_check`, `company`, `laughing`, `cravings`, `libido`, `sexual_activity`, `note`, `hunch`, `hunch_outcome`):** Private recall & non-forced optional fields.
-  - **D2a read-only comparison UI polish:** Side-by-side watch/draft inspection (pure read-only stays v14-safe).
-  - **Intake disabled preview UI (F):** Expanded synthetic-only review walkthrough (strictly off by default).
-- **Schema-gated (NOT v14-safe — held for owner decision):**
-  - **Phase 2 (`v15`):** `date_only` meals (M1 past-day completion) & ADR-008 date-only precedence.
-  - **Phase 3 (`v16`):** Nullable `unknown_time` occurrence bounds & M7 uncertain-link storage (`entry_links`).
-- **Checks not run and why:** Android Gradle tests, Health Connect/Watch sync, background workers, encrypted Android backup, personal trials, and physical-device checks are out of scope for the browser rewrite. TypeScript/Vite build + lint verification runs next.
-
 ### Copy for the next checkpoint
 
 ```text
