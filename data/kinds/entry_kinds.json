@@ -186,6 +186,14 @@
           ],
           "help": "How you felt afterwards.",
           "local_only": true
+        },
+        {
+          "name": "sets",
+          "type": "set_list",
+          "required": false,
+          "max_items": 100,
+          "help": "What you did, set by set. Fill in only what you know.",
+          "local_only": true
         }
       ],
       "span_modes": [
@@ -576,6 +584,27 @@
           "required": false,
           "min": 0,
           "max": 10
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 1000,
+          "help": "Only if you know it, for example from the label.",
+          "local_only": true
+        },
+        {
+          "name": "strength_unit",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "percent",
+            "mg_each",
+            "mg_per_ml",
+            "mg_per_g"
+          ],
+          "local_only": true
         }
       ],
       "span_modes": [

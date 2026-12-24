@@ -54,6 +54,7 @@ fun HomeScreen(
     today: @Composable () -> Unit = {},
     warnings: @Composable () -> Unit = {},
     forecast: @Composable () -> Unit = {},
+    keptTimes: Boolean = false,
 ) {
     val state by model.state.collectAsState()
     LaunchedEffect(Unit) { model.refresh() }
@@ -67,6 +68,7 @@ fun HomeScreen(
             warnings = warnings,
             forecast = forecast,
             onSaveTilePrefs = model::saveTilePrefs,
+            keptTimes = keptTimes,
         )
     }
 }
@@ -81,6 +83,7 @@ internal fun HomeContent(
     forecast: @Composable () -> Unit = {},
     onSaveTilePrefs: (pinned: List<String>, hidden: List<String>, order: List<String>) -> Unit =
         { _, _, _ -> },
+    keptTimes: Boolean = false,
 ) {
     val columns = homeColumns(
         LocalConfiguration.current.screenWidthDp,
@@ -143,6 +146,12 @@ internal fun HomeContent(
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text("Record something")
+                }
+                if (keptTimes) {
+                    TextButton(
+                        onClick = { open(Screen.QuickMarks) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) { Text("Kept times") }
                 }
                 // Compact single header row keeps everyday shortcuts and + Note tight.
                 Row(

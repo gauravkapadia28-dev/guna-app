@@ -9,7 +9,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** The field types of the entry-kinds catalogue. [OTHER] values are kept but not editable. */
-enum class FieldType { INT, NUMBER, BOOL, ENUM, ENUM_LIST, STRING, STRING_LIST, OTHER }
+enum class FieldType { INT, NUMBER, BOOL, ENUM, ENUM_LIST, STRING, STRING_LIST, SET_LIST, OTHER }
 
 /** The widest int range still shown as one segment per value. */
 const val MAX_SEGMENTS = 9

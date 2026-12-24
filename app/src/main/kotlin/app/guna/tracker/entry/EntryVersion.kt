@@ -4,6 +4,7 @@ import app.guna.tracker.engine.string
 import app.guna.tracker.practice.EXERCISE_ENTRY
 import app.guna.tracker.practice.PRACTICE_LINK_TEXT
 import app.guna.tracker.sleep.SLEEP_LINKS
+import app.guna.tracker.ui.optionLabel
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -152,6 +153,14 @@ private fun describeSleepOccurred(
 /** When it was logged, in [zone]. */
 fun describeLogged(loggedAt: Instant, zone: ZoneId): String = dateTime.format(loggedAt.atZone(zone))
 
+/** One line such as `Strength: 12 mg per ml`, or `Strength: 12%` for a percent. */
+private fun describeStrength(payload: JsonObject): String {
+    val strength = (payload["strength"] as JsonPrimitive).content
+    val unit = (payload["strength_unit"] as JsonPrimitive).content
+    val label = optionLabel("substance", "strength_unit", unit)
+    return if (unit == "percent") "Strength: $strength%" else "Strength: $strength $label"
+}
+
 /** The payload as short lines such as `Mood: 2`; known medicines, meals and exposures are shown by name. */
 fun describePayload(
     payload: JsonObject,
@@ -163,6 +172,11 @@ fun describePayload(
     for ((name, value) in payload.entries) {
         // Managed food fields are described in plain words below, never as raw keys/JSON.
         if (name == "item_keys" || name == "variations") continue
+        if (name == "strength_unit" && "strength" in payload) continue
+        if (name == "strength" && "strength_unit" in payload) {
+            lines += describeStrength(payload)
+            continue
+        }
         val link = SLEEP_LINKS[name] ?: PRACTICE_LINK_TEXT.takeIf { name == EXERCISE_ENTRY }
         if (link != null) {
             lines += link
@@ -185,6 +199,10 @@ fun describePayload(
         val exposure = if (name == "exposure") exposureNames[(value as? JsonPrimitive)?.content] else null
         if (exposure != null) {
             lines += "Rated: $exposure"
+            continue
+        }
+        if (name == SETS_FIELD && value is JsonArray) {
+            lines += describeSets(value)
             continue
         }
         val text = when (value) {

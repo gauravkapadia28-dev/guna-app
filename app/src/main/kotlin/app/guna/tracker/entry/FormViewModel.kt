@@ -134,7 +134,16 @@ data class FormState(
             (original == null || (isConfirmedManualFoodEdit && original.occurred.precision != DAY_SPAN))
 
     val check: PayloadCheck?
-        get() = formKind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
+        get() {
+            val found = formKind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
+                ?: return null
+            // Sets are one session, so a stretch of days can't keep them.
+            return if (spanned != null && SETS_FIELD in found.payload) {
+                found.copy(invalid = found.invalid + (SETS_FIELD to "Remove the sets to save several days"))
+            } else {
+                found
+            }
+        }
 
     /**
      * The days the entry is saved over, or null if it is not a span: the chosen span, or the
@@ -198,12 +207,18 @@ class FormViewModel(
     private val rolloverHour: () -> Int = { DEFAULT_ROLLOVER_HOUR },
     private val draftStore: UnsavedDraftStore = MemoryUnsavedDraftStore(),
     private val pendingActionStore: PendingDiaryActionStore = MemoryPendingDiaryActionStore(),
+    /** The exact time a new entry starts at, from a kept time; he can change it. */
+    private val markedAt: Instant? = null,
+    /** Keeps this kept time's unsaved drafts apart from other new entries. */
+    markId: String? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FormState())
     val state: StateFlow<FormState> = mutableState.asStateFlow()
 
     private var loadedRolloverHour: Int? = null
-    private val presetKey: String = formPresetKey(preset)
+    private val presetKey: String = formPresetKey(preset) + markId?.let { "mark:$it" }.orEmpty()
+    private val markedChoice: WhenChoice? =
+        markedAt?.let { WhenChoice.Exact(LocalDateTime.ofInstant(it, zone()).truncatedTo(ChronoUnit.SECONDS)) }
     private val draftStorageKey: String = formDraftKey(kindId, date?.toString(), presetKey)
     private var activeDraftId: String = newDraftId()
     private var activeDraftRevision: Long? = null
@@ -488,7 +503,9 @@ class FormViewModel(
             } else {
                 null
             }
-            val initChoice = dayRange ?: interval ?: dateOnly ?: onDay ?: WhenChoice.Now
+            // A stay is whole days, so a kept time can't be its start.
+            val marked = markedChoice.takeIf { dayRange == null }
+            val initChoice = marked ?: dayRange ?: interval ?: dateOnly ?: onDay ?: WhenChoice.Now
             val pending = draftStore.loadFormDrafts(draftStorageKey)
                 .filter { it.draftId != activeDraftId }
                 .asReversed()
@@ -501,6 +518,7 @@ class FormViewModel(
                 dayRange = dayRange,
                 span = if (kind.spanMode != null) WhenChoice.Span(day, day) else null,
                 whenError = when {
+                    marked != null -> null
                     onDay != null -> "Pick when on $day"
                     dateOnly != null && isInFuture(dateOnly, zone(), clock(), activeRollover()) ->
                         "That time is in the future"
@@ -883,6 +901,9 @@ class FormViewModel(
         val now = clock()
         val time = if (recoveredPendingOccurred != null && current.choice != WhenChoice.Unchanged) {
             recoveredPendingOccurred
+        } else if (markedAt != null && current.choice == markedChoice) {
+            // The instant itself: a local time is ambiguous in the repeated hour.
+            markedAt.truncatedTo(ChronoUnit.SECONDS).let { Occurred(it, it, "exact", zone().id) }
         } else {
             occurred(current.choice, activeZone(current), now, activeRollover())
         }
