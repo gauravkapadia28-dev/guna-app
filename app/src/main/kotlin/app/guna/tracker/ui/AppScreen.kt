@@ -129,8 +129,10 @@ sealed interface Screen {
         val preset: FormInput? = null,
     ) : Screen
     data object Calendar : Screen
-    /** Picks the kind of a new entry for [date]. */
+    /** Picks the kind of a new entry for [date], from the calendar's day sheet. */
     data class AddForDay(val date: java.time.LocalDate) : Screen
+    /** The searchable picker for a new entry today (Home's Record something and All). */
+    data object RecordPicker : Screen
     data object HunchForm : Screen
     data object HunchResults : Screen
     data object Recap : Screen
@@ -202,6 +204,14 @@ class NavViewModel : ViewModel() {
         stack.forEach { it.viewModelStore.clear() }
     }
 }
+
+/** The screen a picked kind opens: the hunch form, or the ordinary editor on [date]. */
+private fun pickedScreen(kind: String, date: java.time.LocalDate?): Screen =
+    if (kind == "hunch") Screen.HunchForm else Screen.Form(kind, date = date)
+
+/** A note holding the words the person typed in the picker; nothing is saved until Save. */
+private fun keptWordsScreen(words: String, date: java.time.LocalDate?): Screen =
+    Screen.Form("note", date = date, preset = FormInput(texts = mapOf("text" to words)))
 
 @Composable
 fun AppScreen(
@@ -598,7 +608,7 @@ fun AppScreen(
                             openEntry = { id -> nav.open(Screen.Detail(id)) },
                             addForDay = { date -> nav.open(Screen.AddForDay(date)) },
                         )
-                        is Screen.AddForDay -> AddForDayScreen(
+                        is Screen.AddForDay -> RecordPickerScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
@@ -606,7 +616,20 @@ fun AppScreen(
                                 },
                             ),
                             date = screen.date,
-                        ) { kind -> nav.replace(top, Screen.Form(kind, date = screen.date)) }
+                            open = { kind -> nav.replace(top, pickedScreen(kind, screen.date)) },
+                            keepWords = { words -> nav.replace(top, keptWordsScreen(words, screen.date)) },
+                        )
+                        Screen.RecordPicker -> RecordPickerScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer { HomeViewModel(app.engine, { app.startup.await() }) }
+                                },
+                            ),
+                            date = null,
+                            open = { kind -> nav.replace(top, pickedScreen(kind, null)) },
+                            keepWords = { words -> nav.replace(top, keptWordsScreen(words, null)) },
+                        )
                         Screen.HunchForm -> HunchFormScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,

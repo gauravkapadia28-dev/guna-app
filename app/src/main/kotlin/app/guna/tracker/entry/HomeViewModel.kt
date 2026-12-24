@@ -26,6 +26,12 @@ import kotlinx.serialization.json.put
 
 const val MAX_RECENT = 20
 
+/** How many of today's entries the Today so far card lists. */
+const val MAX_TODAY_SO_FAR = 5
+
+/** Kinds kept out of shortcuts by default and out of Today so far (private subjects). */
+private val PRIVATE_KINDS = setOf("libido", "sexual_activity")
+
 /**
  * Kinds the generic form can't enter. `food_after` is opened from a meal; `hunch` has its own
  * form and tile (see HomeScreen); `hunch_outcome` is answered from a hunch's detail screen.
@@ -84,14 +90,22 @@ sealed interface HomeState {
         val hiddenKinds: List<String> = emptyList(),
         val orderedKinds: List<String> = emptyList(),
         val hasCheckInToday: Boolean = false,
+        /** Today's visible entries, newest first, at most five. */
+        val todaySoFar: List<RecentRow> = emptyList(),
+        /** How many more of today's visible entries there are beyond [todaySoFar]. */
+        val todayMore: Int = 0,
     ) : HomeState {
-        /** Tiles visible on the calm Home row: pinned in user order, hidden excluded; unconfigured skips Phase/Mood duplicates of the inline scales. */
+        /**
+         * Tiles visible on the calm Home row: pinned in user order, hidden excluded. Unconfigured
+         * skips Phase/Mood duplicates of the inline scales and never includes private kinds.
+         */
         fun homeTiles(): List<Tile> {
             val hidden = hiddenKinds.toSet()
             val visible = tiles.filter { it.kind !in hidden }
             if (pinnedKinds.isEmpty()) {
-                val nonDuplicate = visible.filterNot { it.kind in setOf("phase_rating", "mood_moment") }
-                return (nonDuplicate.ifEmpty { visible }).take(6)
+                val shareable = visible.filterNot { it.kind in PRIVATE_KINDS }
+                val nonDuplicate = shareable.filterNot { it.kind in setOf("phase_rating", "mood_moment") }
+                return (nonDuplicate.ifEmpty { shareable }).take(6)
             }
             val orderIndex = orderedKinds.withIndex().associate { it.value to it.index }
             val pinned = pinnedKinds.toSet()
@@ -103,7 +117,8 @@ sealed interface HomeState {
                         { pinnedKinds.indexOf(it.kind) },
                     ),
                 )
-            return if (preferred.isNotEmpty()) preferred else visible.filter { it.kind in pinned }.ifEmpty { visible.take(6) }
+            val shareable = visible.filterNot { it.kind in PRIVATE_KINDS }
+            return if (preferred.isNotEmpty()) preferred else visible.filter { it.kind in pinned }.ifEmpty { shareable.take(6) }
         }
     }
 }
@@ -246,6 +261,8 @@ fun kshayaLines(result: JsonElement): List<KshayaLine> {
 class HomeViewModel(
     private val engine: Engine,
     private val startup: suspend () -> StartupState,
+    private val clock: () -> Instant = { Instant.now() },
+    private val zoneFor: () -> ZoneId = { ZoneId.systemDefault() },
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<HomeState>(HomeState.Loading)
     val state: StateFlow<HomeState> = mutableState.asStateFlow()
@@ -292,14 +309,23 @@ class HomeViewModel(
         val savedOrder = settingsResult?.let { parseHomeTileOrder(it) }.orEmpty()
         if (savedOrder.isNotEmpty()) tileOrder = savedOrder
         val rollover = settingsResult?.let { parseRolloverHour(it) } ?: DEFAULT_ROLLOVER_HOUR
-        val zone = ZoneId.systemDefault()
+        val zone = zoneFor()
         // Evening check-in kinds only; morning sleep restedness, notes, and habits stay distinct.
         val checkInKinds = setOf("mood_moment", "phase_rating", "mind", "low_signs", "body_signs")
-        val today = logicalDate(Instant.now(), zone, rollover)
+        val today = logicalDate(clock(), zone, rollover)
         val hasToday = entries.any {
             it.source == "manual" &&
                 it.kind in checkInKinds &&
                 it.occurred.day(zone, rollover) == today
+        }
+        val todayEntries = entries
+            .filter { it.source != "passive" && it.kind !in PRIVATE_KINDS }
+            .filter { it.occurred.day(zone, rollover) == today }
+            .sortedByDescending { it.occurred.start }
+        val todayNames = medicineNames(todayEntries)
+        val todayRows = todayEntries.map {
+            val kind = byId[it.kind]
+            RecentRow(it.entryId, kind?.label ?: it.kind, recentDetail(kind, it, todayNames))
         }
         return HomeState.Ready(
             stableTiles(kinds, entries),
@@ -312,6 +338,8 @@ class HomeViewModel(
             hiddenKinds = hidden,
             orderedKinds = savedOrder,
             hasCheckInToday = hasToday,
+            todaySoFar = todayRows.take(MAX_TODAY_SO_FAR),
+            todayMore = (todayRows.size - MAX_TODAY_SO_FAR).coerceAtLeast(0),
         )
     }
 

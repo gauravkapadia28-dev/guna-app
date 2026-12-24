@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,33 +46,6 @@ import app.guna.tracker.entry.HomeState
 import app.guna.tracker.entry.HomeViewModel
 
 private const val DEFAULT_HOME_RECENT = 5
-
-/** Picks the kind of a new entry for [date] (from the calendar's day sheet). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun AddForDayScreen(model: HomeViewModel, date: java.time.LocalDate, pick: (String) -> Unit) {
-    val state by model.state.collectAsState()
-    LaunchedEffect(Unit) { model.refresh() }
-    when (val current = state) {
-        HomeState.Loading -> Message("Starting engine...")
-        is HomeState.Blocked -> Message("The engine could not start.\n\n${current.message}")
-        is HomeState.Ready -> Column(
-            Modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text("Add an entry for $date", style = MaterialTheme.typography.headlineSmall)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                current.tiles.forEach { tile ->
-                    // A tap only opens the form; nothing is stored until Save.
-                    FilledTonalButton(onClick = { pick(tile.kind) }) { Text(tile.label) }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun HomeScreen(
@@ -116,7 +90,6 @@ internal fun HomeContent(
     var showGuna by remember { mutableStateOf(false) }
     var shownKshaya by remember { mutableStateOf<String?>(null) }
     var readingsRevealed by rememberSaveable { mutableStateOf(false) }
-    var showAllKinds by rememberSaveable { mutableStateOf(false) }
     var manageTiles by remember { mutableStateOf(false) }
     var showAllRecent by rememberSaveable { mutableStateOf(false) }
     var showMoreLinks by rememberSaveable { mutableStateOf(false) }
@@ -124,7 +97,7 @@ internal fun HomeContent(
     val agni = current.agni
     val guna = current.guna
     val showReadings = readingsRevealed || current.hasCheckInToday
-    val displayedTiles = if (showAllKinds) current.tiles else current.homeTiles()
+    val displayedTiles = current.homeTiles()
     val visibleRecent = if (showAllRecent) current.recent else current.recent.take(DEFAULT_HOME_RECENT)
 
     LazyVerticalGrid(
@@ -164,6 +137,13 @@ internal fun HomeContent(
                 current.message?.let { Text(it) }
                 // Safety warnings stay visible even before check-in (hard rule 5).
                 warnings()
+                FilledTonalButton(
+                    onClick = { open(Screen.RecordPicker) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text("Record something")
+                }
                 // Compact single header row keeps everyday shortcuts and + Note tight.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -173,11 +153,11 @@ internal fun HomeContent(
                     Text("Shortcuts", style = MaterialTheme.typography.titleMedium)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(
-                            onClick = { showAllKinds = !showAllKinds },
+                            onClick = { open(Screen.RecordPicker) },
                             modifier = Modifier.heightIn(min = 48.dp),
                             contentPadding = PaddingValues(horizontal = 8.dp),
                         ) {
-                            Text(if (showAllKinds) "Less" else "All (${current.tiles.size + 1})")
+                            Text("All (${current.tiles.size + 1})")
                         }
                         TextButton(
                             onClick = { open(Screen.Form("note")) },
@@ -200,32 +180,11 @@ internal fun HomeContent(
                 Text(tile.label, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (showAllKinds) {
-            item {
-                FilledTonalButton(
-                    onClick = { open(Screen.HunchForm) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text("Hunch", textAlign = TextAlign.Center)
-                }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(
-                        onClick = { manageTiles = true },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) { Text("Manage tiles") }
-                }
-            }
-        }
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 today()
+
+                TodaySoFarCard(current = current, open = open)
 
                 // Readings & Forecast stay collapsed below recording until evening check-in.
                 Card(Modifier.fillMaxWidth()) {
@@ -389,6 +348,60 @@ internal fun HomeContent(
     }
 }
 
+/** Today's visible entries, newest first; plain words, no counters of missed things. */
+@Composable
+private fun TodaySoFarCard(current: HomeState.Ready, open: (Screen) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Today so far", style = MaterialTheme.typography.titleSmall)
+                TextButton(
+                    onClick = { open(Screen.Calendar) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Open day") }
+            }
+            if (current.todaySoFar.isEmpty()) {
+                Text(
+                    "Nothing recorded yet today.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                current.todaySoFar.forEach { row ->
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clickable { open(Screen.Detail(row.entryId)) }
+                            .padding(vertical = 4.dp),
+                    ) {
+                        Text(row.label)
+                        Text(
+                            row.detail,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (current.todayMore > 0) {
+                    Text(
+                        "${current.todayMore} more today. Open day lists them all.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ManageTilesDialog(
     tiles: List<app.guna.tracker.entry.Tile>,
@@ -420,7 +433,7 @@ private fun ManageTilesDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    "Pin and reorder shortcuts on Home, or hide kinds from the shortcut row (still under All kinds).",
+                    "Pin and reorder shortcuts on Home, or hide kinds from the shortcut row (still in Record something).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -756,5 +757,75 @@ class ViewModelTest {
         assertNull(edit.state.value.pendingDraft)
         edit.change("text") { it.withText("text", "Changed") }
         assertEquals("Leftover", store.loadForm("note")?.texts?.get("text"))
+    }
+
+    private fun dateOnlyMeal(id: String, localDate: String) =
+        """{"entry_id":"$id","version":1,"kind":"food","payload":{"items":["Example"]},""" +
+            """"occurred":{"start":"${localDate}T00:00:00.000000Z","end":"${localDate}T23:59:59.000000Z",""" +
+            """"precision":"part_of_day","tz":"UTC"},"local_date":"$localDate",""" +
+            """"logged_at":"2026-01-05T11:00:00.000000Z","retracted":false,"source":"manual",""" +
+            """"confirmed":true,"draft_incomplete":false,"source_origin":null}"""
+
+    @Test
+    fun todaySoFarHasTodaysDateOnlyMealAndLeavesOutPrivateAndPassiveEntries() {
+        val engine = fake(
+            "store.current" to Fixtures.entries(
+                "entries",
+                Fixtures.entry(id = "n1", kind = "note", start = "2026-01-05T08:00:00Z"),
+                dateOnlyMeal("d1", "2026-01-05"),
+                Fixtures.entry(id = "l1", kind = "libido", start = "2026-01-05T09:00:00Z"),
+                Fixtures.entry(id = "p1", kind = "sleep", start = "2026-01-05T06:00:00Z", source = "passive"),
+                Fixtures.entry(id = "y1", kind = "note", start = "2026-01-04T08:00:00Z"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertEquals(listOf("n1", "d1"), state.todaySoFar.map { it.entryId })
+        assertEquals(0, state.todayMore)
+    }
+
+    @Test
+    fun todaySoFarShowsFiveNewestAndCountsTheRest() {
+        val notes = (1..7).map {
+            // Hours after the 03:00 rollover, so all seven fall on the same logical day.
+            Fixtures.entry(id = "t$it", kind = "note", start = "2026-01-05T%02d:00:00Z".format(it + 2))
+        }
+        val engine = fake("store.current" to Fixtures.entries("entries", *notes.toTypedArray()))
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertEquals(listOf("t7", "t6", "t5", "t4", "t3"), state.todaySoFar.map { it.entryId })
+        assertEquals(2, state.todayMore)
+    }
+
+    @Test
+    fun todaySoFarIsEmptyWhenNothingIsRecordedToday() {
+        val engine = fake(
+            "store.current" to Fixtures.entries(
+                "entries",
+                Fixtures.entry(id = "y1", kind = "note", start = "2026-01-04T08:00:00Z"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertTrue(state.todaySoFar.isEmpty())
+        assertEquals(0, state.todayMore)
+    }
+
+    @Test
+    fun aNewHomeHasNoPrivateShortcutsUnlessPinned() {
+        val kinds = requireNotNull(parseKinds(Json.parseToJsonElement(Fixtures.kinds).jsonObject["result"]!!))
+        val all = tiles(kinds, emptyList())
+        val unpinned = HomeState.Ready(all, emptyList())
+        assertTrue(unpinned.homeTiles().none { it.kind == "libido" || it.kind == "sexual_activity" })
+        assertTrue(unpinned.homeTiles().size <= 6)
+
+        val pinned = HomeState.Ready(all, emptyList(), pinnedKinds = listOf("libido"))
+        assertEquals(listOf("libido"), pinned.homeTiles().map { it.kind })
     }
 }
