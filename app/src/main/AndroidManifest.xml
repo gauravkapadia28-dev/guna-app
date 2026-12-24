@@ -26,6 +26,9 @@
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
 
+    <!-- Quick recording: one quiet notification he turns on himself; never a reminder. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Phone signals: each one optional (issue #27). Counts and minutes only, never content. -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -80,6 +83,11 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The quick-recording buttons; only this app's own PendingIntents reach it. -->
+        <receiver
+            android:name=".quick.QuickMarkReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".widget.GunaWidgetReceiver"

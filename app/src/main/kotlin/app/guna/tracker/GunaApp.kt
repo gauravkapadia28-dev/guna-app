@@ -35,6 +35,10 @@ import app.guna.tracker.phone.PreferenceWatermark
 import app.guna.tracker.phone.heartbeat
 import app.guna.tracker.phone.rewind
 import app.guna.tracker.phone.scheduleCollector
+import app.guna.tracker.quick.QUICK_PREFS
+import app.guna.tracker.quick.QuickMarkStore
+import app.guna.tracker.quick.QuickNotification
+import app.guna.tracker.quick.repostQuickNotification
 import app.guna.tracker.sleep.PreferenceWakeBoutSettings
 import app.guna.tracker.sleep.WakeBoutSettings
 import app.guna.tracker.widget.GunaWidget
@@ -95,6 +99,11 @@ open class GunaApp : Application() {
 
     /** How phone signals are grouped into wake bouts (ADR-009). */
     val wakeBoutSettings: WakeBoutSettings by lazy { PreferenceWakeBoutSettings(this) }
+
+    /** Times kept from the notification, not yet entries. */
+    val quickMarks: QuickMarkStore by lazy {
+        QuickMarkStore(getSharedPreferences(QUICK_PREFS, MODE_PRIVATE))
+    }
 
     val backups: BackupManager by lazy {
         BackupManager(
@@ -174,6 +183,7 @@ open class GunaApp : Application() {
      */
     open fun appOpened() {
         val at = Instant.now()
+        repostQuickNotification(quickMarks, QuickNotification(this))
         scope.launch {
             if (startup.await() is StartupState.Ready) {
                 heartbeat(engine, BEAT_APP_OPEN, at)
