@@ -1833,6 +1833,49 @@
           "type": "number",
           "unit": "ratio",
           "values": null
+        },
+        {
+          "aliases": [
+            "strength"
+          ],
+          "dependencies": [],
+          "help": "Only if you know it, for example from the label.",
+          "local_only": true,
+          "max": 1000,
+          "min": 0,
+          "name": "strength",
+          "plain_language": "Strength",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "number",
+          "unit": "number",
+          "values": null
+        },
+        {
+          "aliases": [
+            "strength unit"
+          ],
+          "dependencies": [],
+          "help": null,
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "strength_unit",
+          "plain_language": "Strength unit",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "enum",
+          "unit": "enum",
+          "values": [
+            "percent",
+            "mg_each",
+            "mg_per_ml",
+            "mg_per_g"
+          ]
         }
       ],
       "id": "substance",

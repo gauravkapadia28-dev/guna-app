@@ -122,6 +122,7 @@ fun checkPayload(
             }
         }
     }
+    if (kind.id == "substance") strengthProblems(payload, invalid)
     val missing = activeFields
         .filter {
             it.required &&
@@ -177,15 +178,39 @@ private fun numberProblem(field: FieldSpec): String {
 private fun plain(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
 
-/** The substance fields that apply to the picked substance; the others are hidden. */
+private val STRENGTH_FIELDS = setOf("strength", "strength_unit")
+
+/**
+ * The substance fields that apply to the picked substance; the others are hidden. Strength sits
+ * right after the amount's unit, and alcohol has its own abv_percent instead.
+ */
 fun substanceFields(kind: KindSpec, input: FormInput): List<FieldSpec> {
     val picked = (input.values["substance"] as? JsonPrimitive)?.content
-    return kind.fields.filter { field ->
+    val shown = kind.fields.filter { field ->
         when (field.name) {
             "volume_ml", "abv_percent" -> picked == "alcohol"
             "form", "share" -> picked == "cannabis"
+            "strength", "strength_unit" -> picked != "alcohol"
             else -> true
         }
+    }
+    val rest = shown.filter { it.name !in STRENGTH_FIELDS }
+    val at = rest.indexOfFirst { it.name == "unit" }.let { if (it < 0) rest.size else it + 1 }
+    return rest.take(at) + shown.filter { it.name in STRENGTH_FIELDS } + rest.drop(at)
+}
+
+/** A strength needs its unit and the other way round; a percent is at most 100 (as the engine). */
+private fun strengthProblems(payload: Map<String, JsonElement>, invalid: MutableMap<String, String>) {
+    val hasStrength = "strength" in payload
+    val hasUnit = "strength_unit" in payload
+    if (hasStrength && !hasUnit && "strength_unit" !in invalid) {
+        invalid["strength_unit"] = "Add the unit"
+    }
+    if (hasUnit && !hasStrength && "strength" !in invalid) invalid["strength"] = "Add the strength"
+    val percent = (payload["strength_unit"] as? JsonPrimitive)?.content == "percent"
+    val value = (payload["strength"] as? JsonPrimitive)?.content?.toDoubleOrNull()
+    if (percent && value != null && value > 100) {
+        invalid["strength"] = "Enter a percent from 0 to 100"
     }
 }
 

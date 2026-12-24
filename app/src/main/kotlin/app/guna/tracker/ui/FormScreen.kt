@@ -119,6 +119,10 @@ private val optionLabels: Map<Triple<String, String, String>, String> = mapOf(
     Triple("mind", "racing_object", "about_something") to "About something",
     Triple("mind", "racing_object", "about_nothing") to "About nothing in particular",
     Triple("mind", "racing_object", "unsure") to "Not sure",
+    Triple("substance", "strength_unit", "percent") to "%",
+    Triple("substance", "strength_unit", "mg_each") to "mg each",
+    Triple("substance", "strength_unit", "mg_per_ml") to "mg per ml",
+    Triple("substance", "strength_unit", "mg_per_g") to "mg per g",
 )
 
 /** The label shown on an option chip: its own label, or the value's id made readable. */

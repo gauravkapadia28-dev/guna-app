@@ -328,8 +328,28 @@ def validate(kind: str, payload: dict[str, Any], *, manual: bool = False) -> Non
         check_food_variations(payload)
     if kind == "bowel":
         _check_bowel(payload)
+    if kind == "substance":
+        _check_strength(payload)
     if kind == "sleep" and "session" in payload and "quality" not in payload:
         raise PayloadError("quality", "only a restedness rating can name the sleep it is about")
+
+
+def _check_strength(payload: Mapping[str, Any]) -> None:
+    """A substance's known strength needs its unit, and alcohol uses ``abv_percent`` instead.
+
+    Strength is only what the label says: no calculation reads it.
+    """
+    has_strength, has_unit = "strength" in payload, "strength_unit" in payload
+    if has_strength and not has_unit:
+        raise PayloadError("strength_unit", "strength needs its unit")
+    if has_unit and not has_strength:
+        raise PayloadError("strength", "strength_unit needs a strength")
+    if not has_strength:
+        return
+    if payload.get("substance") == "alcohol":
+        raise PayloadError("strength", "for alcohol, give the strength as abv_percent")
+    if payload["strength_unit"] == "percent" and payload["strength"] > 100:
+        raise PayloadError("strength", "a strength in percent is at most 100")
 
 
 def _check_bowel(payload: Mapping[str, Any]) -> None:
@@ -363,6 +383,8 @@ def validate_incomplete(kind: str, payload: dict[str, Any]) -> None:
             _check_field(field, payload[name])
     if kind == "food":
         check_food_variations(payload)
+    if kind == "substance":
+        _check_strength(payload)
 
 
 def validate_sparse_food(payload: dict[str, Any]) -> None:

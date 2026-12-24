@@ -99,11 +99,14 @@ class FormTest {
             names("alcohol"),
         )
         assertEquals(
-            listOf("substance", "stomach", "amount", "unit", "form", "share"),
+            listOf(
+                "substance", "stomach", "amount", "unit", "strength", "strength_unit", "form", "share",
+            ),
             names("cannabis"),
         )
-        assertEquals(listOf("substance", "stomach", "amount", "unit"), names("caffeine"))
-        assertEquals(listOf("substance", "stomach", "amount", "unit"), names(null))
+        val caffeine = listOf("substance", "stomach", "amount", "unit", "strength", "strength_unit")
+        assertEquals(caffeine, names("caffeine"))
+        assertEquals(caffeine, names(null))
     }
 
     @Test
