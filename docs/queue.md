@@ -114,3 +114,11 @@ Read an outline first, then only the sections you need. The doc contains Gaurav'
 ## Budget
 
 Paused since 6 Dec 2026: no Usage gate check, no daily caps, no Task runs rows. Lanes keep cost down by checking GitHub for work first and stopping cheaply when idle. When the gate returns, each lane's daily cap will again be in its line on the Notion Usage gate page, which Gaurav edits.
+
+## Later, not yet planned
+
+- Medicines: look up what a medicine does from research when needed. The app has no internet permission (hard rule 1), so this needs an owner privacy decision first.
+- Favourites and menus.
+- A much more detailed persistent notification that shows only on the lock screen, with buttons that open further menus through groups.
+- Other related improvements to quick recording.
+

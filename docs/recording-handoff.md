@@ -1,5 +1,7 @@
 # Start here · Guna recording
 
+Later, unplanned work (medicine lookup, favourites, menus, lock-screen notification) is noted in [queue.md](queue.md#later-not-yet-planned).
+
 Branch `claude/project-thread-jkahg9`, [PR 430](https://github.com/gauravkapadia28-dev/guna-app/pull/430), merged into `main` on 24 December 2026. Quick recording, workout sets and substance strength are on a second branch of the same name. Decisions and when to look at the deferred ones again: [recording-decisions.md](recording-decisions.md). No v16 approval.
 
 | Status | State |

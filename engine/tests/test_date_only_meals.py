@@ -553,3 +553,26 @@ def test_restore_and_export_keep_the_date_and_refuse_old_actions(tmp_path: Path)
         with pytest.raises(ValueError, match="not a Guna"):
             backup.restore(target, str(tmp_path / "broken"))
         assert target.current("food", include_date_only=True) == found
+
+
+@pytest.mark.parametrize(("hour", "flagged"), [(13, True), (2, False)])
+def test_a_food_draft_on_the_day_is_flagged_as_a_possible_repeat(
+    store: Store, hour: int, flagged: bool
+) -> None:
+    # 02:00 is still the day before, with a rollover hour of 3.
+    meal = _ate(store, "a1", _day("2030-03-07"))
+    _, draft = store.record_passive(
+        "food",
+        dict(FULL),
+        datetime(2030, 3, 7, hour, tzinfo=UTC),
+        "order:synthetic:1",
+        NOW,
+        "UTC",
+        source="draft",
+    )
+    found = [e.entry_id for e in store.draft_duplicates().get(draft.entry_id, [])]
+    assert found == ([meal["entry_id"]] if flagged else [])
+    if flagged:
+        merged = store.merge_draft(draft.entry_id, meal["entry_id"])
+        assert (merged.time_shape, merged.local_date) == ("date_only", date(2030, 3, 7))
+        assert merged.payload == FULL
