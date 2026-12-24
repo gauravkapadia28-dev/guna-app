@@ -46,6 +46,7 @@ UNSUPPLIED = frozenset(
         "meal_rasa",
         "meal_dosha_push",
         "food.freshness",
+        "eating_conduct",
         "cooking_quality",
         "local_humidity",
         "local_temperature",
@@ -339,22 +340,6 @@ def _meal_order(sitting: Sequence[Entry]) -> tuple[str, list[str]]:
     return ("conflict" if conflict else "unknown"), missing
 
 
-def _eating_rules(sitting: Sequence[Entry]) -> tuple[str, list[str]]:
-    """Eating out with people, read as breaking the rules of eating (ours; 26.100)."""
-    missing: set[str] = set()
-    for entry in sitting:
-        place, company = entry.payload.get("place"), entry.payload.get("company")
-        if place == "outside" and company == "with_people":
-            return "conflict", []
-        if place in (None, "outside") and company in (None, "with_people"):
-            missing |= {
-                name
-                for name, value in (("food.place", place), ("food.company", company))
-                if value is None
-            }
-    return ("unknown" if missing else "clear"), sorted(missing)
-
-
 HEAVY_PORTIONS = ("large", "overfull")
 HEAVY_PROFILE = {"axis": "heavy_light", "pole": "heavy"}
 LOW_AGNI = ("manda", "vishama")
@@ -410,7 +395,6 @@ def _digestion(
 _FROM_ENTRIES = {
     "viruddha_palatability": _palatability,
     "viruddha_order": _meal_order,
-    "viruddha_rules": _eating_rules,
 }
 
 
@@ -432,7 +416,6 @@ def _kind(
         missing = sorted({name for p in found for name in p["missing"]})
     elif rule.id in _FROM_ENTRIES:
         verdict, missing = _FROM_ENTRIES[rule.id](sitting)
-        reading = "ours" if rule.id == "viruddha_rules" else reading
     else:
         verdict = "unknown"
         # With every input there but no check written yet, say that instead.

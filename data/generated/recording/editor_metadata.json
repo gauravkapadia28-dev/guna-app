@@ -1043,14 +1043,8 @@
           "min": null,
           "name": "place",
           "plain_language": "Place",
-          "reader_class": "used_in_calculation",
-          "readers": [
-            {
-              "file": "engine/src/guna_engine/incompatibility.py",
-              "symbol": "_eating_rules",
-              "test": "engine/tests/test_incompatibility.py"
-            }
-          ],
+          "reader_class": "history_only",
+          "readers": [],
           "ref_kinds": null,
           "required": false,
           "type": "enum",
@@ -1072,14 +1066,8 @@
           "min": null,
           "name": "company",
           "plain_language": "Company",
-          "reader_class": "used_in_calculation",
-          "readers": [
-            {
-              "file": "engine/src/guna_engine/incompatibility.py",
-              "symbol": "_eating_rules",
-              "test": "engine/tests/test_incompatibility.py"
-            }
-          ],
+          "reader_class": "history_only",
+          "readers": [],
           "ref_kinds": null,
           "required": false,
           "type": "enum",

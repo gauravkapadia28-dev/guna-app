@@ -47,8 +47,8 @@ check `unknown`, never `clear`.
 | `ingredient_amounts` | Per-ingredient amounts | No |
 | `item_rasa`, `item_vipaka`, `item_virya`, `item_properties` | Item profiles (#124) | No |
 | `meal_guna_profile`, `meal_rasa`, `meal_dosha_push` | The meal's items through the ledger (#125) | Partly (`guna`) |
-| `food.portion`, `food.temperature`, `food.hunger_before`, `food.previous_digested`, `food.processing`, `food.place`, `food.company`, `food.liking` | Food entry fields | Yes |
-| `food.freshness`, `cooking_quality` | New food entry fields | No |
+| `food.portion`, `food.temperature`, `food.hunger_before`, `food.previous_digested`, `food.processing`, `food.liking` | Food entry fields | Yes |
+| `food.freshness`, `cooking_quality`, `eating_conduct` | New food entry fields | No |
 | `meal_sequence` | Order of items within and across food entries of a sitting | Partly |
 | `local_humidity`, `local_temperature` | Measured or entered weather | No |
 | `agni_estimate` | Agni estimate from logged signs (#368) | Yes |
@@ -92,7 +92,8 @@ Choices that are ours:
   reads the other "after" pairs of kind `order`.
 - **`viruddha_order`** reads hunger and digestion from the sitting's first entry, and is
   never `clear`, because urination is not logged.
-- **`viruddha_rules`** is a conflict when he ate outside with people.
+- **`viruddha_rules`** is always `unknown`. Eating out or with people is neither a conflict nor
+  a sign that the rules of eating were kept, and nothing he logs shows how he ate.
 - **`viruddha_digestion`** (reading is ours) compares the sitting with
   `agni_estimate(view, first entry's start)`. The meal is heavy when any entry's portion is
   `large` or `overfull`, or an eaten catalogue item (dish ingredients included) has

@@ -321,14 +321,14 @@
         },
         {
           "name": "place",
-          "reader_class": "used_in_calculation",
+          "reader_class": "history_only",
           "required": false,
           "type": "enum",
           "unit": "enum"
         },
         {
           "name": "company",
-          "reader_class": "used_in_calculation",
+          "reader_class": "history_only",
           "required": false,
           "type": "enum",
           "unit": "enum"

@@ -24,7 +24,7 @@
     {"id": "combination", "kind": "Combination", "sanskrit": "saṃyoga", "caraka_example": "sour things with milk", "app_rule": "fixed combination rules", "app_rule_mapping": "ours", "testable_within_days": "partly", "verse_range": "Ca. Sū. 26.86–101"},
     {"id": "palatability", "kind": "Palatability", "sanskrit": "hṛdya", "caraka_example": "food the eater finds unpleasant", "app_rule": "liking", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
     {"id": "quality", "kind": "Quality", "sanskrit": "sampad", "caraka_example": "unripe, overripe or spoiled", "app_rule": "freshness", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"},
-    {"id": "rules", "kind": "Rules", "sanskrit": "vidhi", "caraka_example": "not eating in a proper setting", "app_rule": "setting fields", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"}
+    {"id": "rules", "kind": "Rules", "sanskrit": "vidhi", "caraka_example": "not eating in a proper setting", "app_rule": "none: place and company don't show how a meal was eaten", "app_rule_mapping": "ours", "testable_within_days": "yes", "verse_range": "Ca. Sū. 26.86–101"}
   ],
   "pairs": [
     {"id": "fish_milk", "items": ["fish", "milk"], "note": "fish with milk", "verse": "Ca. Sū. 26.82–83"},
