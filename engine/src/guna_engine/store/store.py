@@ -131,6 +131,10 @@ def _need_instant(entry: Entry) -> None:
         )
 
 
+#: Kinds whose references outlive the entry they name (ADR-015, ADR-016).
+KEPT_REF_KINDS = frozenset({"sleep", "measure_log"})
+
+
 def _range(
     occurred: Occurred, precision: str, measured: bool = False, interval: bool = False
 ) -> tuple[datetime, datetime]:
@@ -999,8 +1003,8 @@ class Store(AnalysisWrites, StoreView):
         """Refuse a payload that doesn't match its kind. Passive signals are exempt.
 
         A manual entry may leave out what the catalogue's ``manual`` allows, unless ``strict``.
-        ``kept`` is the payload being edited: a sleep reference carried over unchanged stands
-        even if what it names has since been removed.
+        ``kept`` is the payload being edited: a reference on a sleep or a practice carried
+        over unchanged stands even if what it names has since been removed.
         """
         if kind in ("food", "food_after") and source == "passive":
             raise PayloadError("source", f"{kind} cannot be recorded with source passive")
@@ -1011,7 +1015,7 @@ class Store(AnalysisWrites, StoreView):
         else:
             validate(kind, payload, manual=source == "manual" and not strict)
         for field, entry_id in entry_refs(kind, payload):
-            if kind == "sleep" and kept is not None and kept.get(field) == entry_id:
+            if kind in KEPT_REF_KINDS and kept is not None and kept.get(field) == entry_id:
                 continue
             self._check_entry_ref(
                 kind,

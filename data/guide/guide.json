@@ -160,6 +160,24 @@
       "screenshots": []
     },
     {
+      "id": "count_a_walk_as_a_practice",
+      "title": "Count a walk as a practice",
+      "intents": ["record", "undo"],
+      "destination": "Detail",
+      "destination_label": "Calendar → a walk or a practice",
+      "tap_path": ["Open the walk from Calendar or Recent entries", "Under Count as a practice, pick the practice", "Or open a practice you already marked done and pick the walk it was"],
+      "minimum_answers": "Which practice it was.",
+      "example": {"kind": "measure_log", "payload": {"measure_id": "habit:example", "status": "done"}},
+      "gets_saved": "The practice as done, pointing at the walk. The walk stays one entry and nothing is copied.",
+      "stays_unknown": "A walk without a length or effort stays that way. The practice does not fill it in.",
+      "how_to_repair": "Tap Unlink on either entry. Removing the walk keeps the practice, and removing the practice keeps the walk.",
+      "retention": "Both entries keep their own history.",
+      "privacy_notes": "The link stays on the phone and is never part of AI intake.",
+      "related_fields": ["measure_log.measure_id", "measure_log.exercise_entry", "exercise.type"],
+      "related_permissions": [],
+      "screenshots": []
+    },
+    {
       "id": "understand_what_affects_analysis",
       "title": "What affects analysis",
       "intents": ["analysis"],

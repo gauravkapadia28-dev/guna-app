@@ -1036,6 +1036,16 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exercise_entry",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "exercise"
+          ],
+          "help": "The recorded walk or exercise that was this practice.",
+          "local_only": true
         }
       ],
       "span_modes": [

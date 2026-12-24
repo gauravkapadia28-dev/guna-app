@@ -2061,6 +2061,16 @@
           "type": "number",
           "unit": "number"
         },
+        "exercise_entry": {
+          "aliases": [],
+          "dependencies": [],
+          "plain_language": "The walk or exercise this was",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
         "measure_id": {
           "aliases": [
             "practice",

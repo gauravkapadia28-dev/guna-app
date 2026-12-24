@@ -3338,6 +3338,25 @@
           "type": "string",
           "unit": "free_text",
           "values": null
+        },
+        {
+          "aliases": [],
+          "dependencies": [],
+          "help": "The recorded walk or exercise that was this practice.",
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "exercise_entry",
+          "plain_language": "The walk or exercise this was",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": [
+            "exercise"
+          ],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
         }
       ],
       "id": "measure_log",

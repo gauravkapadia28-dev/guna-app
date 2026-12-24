@@ -83,6 +83,8 @@ import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.patterns.PatternsScreen
 import app.guna.tracker.patterns.PatternsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
+import app.guna.tracker.practice.PracticeLinksSection
+import app.guna.tracker.practice.PracticeLinksViewModel
 import app.guna.tracker.pulse.PulseScreen
 import app.guna.tracker.pulse.PulseViewModel
 import app.guna.tracker.review.WeeklyReviewScreen
@@ -839,6 +841,18 @@ fun AppScreen(
                                         viewModelStoreOwner = top,
                                         factory = viewModelFactory {
                                             initializer { SleepActionsViewModel(app.engine, screen.entryId) }
+                                        },
+                                    ),
+                                    saved = refresh,
+                                    open = { id -> nav.open(Screen.Detail(id)) },
+                                )
+                            },
+                            practiceLinks = { refresh ->
+                                PracticeLinksSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer { PracticeLinksViewModel(app.engine, screen.entryId) }
                                         },
                                     ),
                                     saved = refresh,
