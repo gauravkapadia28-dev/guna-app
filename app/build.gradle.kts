@@ -104,7 +104,9 @@ dependencies {
 // the tests run offline. The version belongs to Robolectric 4.14.1 and `@Config(sdk = [34])`.
 val robolectricImage: Configuration by configurations.creating { isTransitive = false }
 dependencies {
+    // The version the tests name, and the newest one Robolectric 4.14 knows, which it also opens.
     robolectricImage("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7@jar")
+    robolectricImage("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7@jar")
 }
 val robolectricDir = layout.buildDirectory.dir("robolectric")
 val copyRobolectricImage by tasks.registering(Sync::class) {
