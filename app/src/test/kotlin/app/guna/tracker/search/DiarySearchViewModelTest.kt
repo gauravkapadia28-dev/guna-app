@@ -253,4 +253,196 @@ class DiarySearchViewModelTest {
         assertEquals("Could not search diary: storage busy", model.state.value.error)
         assertFalse(model.state.value.loading)
     }
+
+    private fun diarySearchCount(engine: FakeDiaryEngine): Int =
+        engine.calls.count { it.first == "diary.search" }
+
+    @Test
+    fun firstShowingDoesNotRepeatTheInitialSearch() {
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") searchOk(resultJson("e1")) else Fixtures.error("unknown_op", op)
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        model.onShown()
+        assertEquals(1, diarySearchCount(engine))
+    }
+
+    @Test
+    fun returningShowsARenamedEntry() {
+        var snippet = "Old name"
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") {
+                searchOk(resultJson("e1", snippet = snippet))
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        assertEquals("Old name", model.state.value.results.single().snippet)
+
+        model.onHidden()
+        assertTrue(model.state.value.results.isEmpty())
+        assertEquals(0, model.state.value.total)
+
+        snippet = "New name"
+        val before = diarySearchCount(engine)
+        model.onShown()
+        assertEquals(before + 1, diarySearchCount(engine))
+        assertEquals("New name", model.state.value.results.single().snippet)
+    }
+
+    @Test
+    fun returningDropsARetractedEntry() {
+        var retracted = false
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") {
+                if (retracted) searchOk() else searchOk(resultJson("e1"))
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        assertEquals(1, model.state.value.total)
+
+        model.onHidden()
+        retracted = true
+        model.onShown()
+
+        assertTrue(model.state.value.results.isEmpty())
+        assertEquals(0, model.state.value.total)
+        assertNull(model.state.value.error)
+    }
+
+    @Test
+    fun returningKeepsSubmittedQueryFiltersAndScroll() {
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") {
+                searchOk(resultJson("e1", snippet = "Dal"), resultJson("e2", snippet = "Rice"))
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        model.setQuery("dal")
+        model.setSort(DIARY_SEARCH_SORT_RECENTLY_CHANGED)
+        model.setIncludeDrafts(true)
+        model.setDayFilter(LocalDate.of(2026, 1, 5))
+        model.setExcludeKinds(setOf("note"))
+        model.updateScroll(index = 4, offset = 128)
+
+        // Typed but not submitted: must stay in the box and not be searched on return.
+        model.setQuery("dal ri")
+        model.onHidden()
+        model.updateScroll(0, 0)
+        model.onShown()
+
+        val lastArgs = engine.calls.last { it.first == "diary.search" }.second
+        assertEquals(JsonPrimitive("dal"), lastArgs["query"])
+        assertEquals(JsonPrimitive(DIARY_SEARCH_SORT_RECENTLY_CHANGED), lastArgs["sort"])
+        assertEquals(JsonPrimitive(true), lastArgs["include_drafts"])
+        assertEquals(JsonPrimitive("2026-01-05"), lastArgs["day"])
+        assertEquals(
+            listOf("note"),
+            (lastArgs["exclude_kinds"] as JsonArray).map { (it as JsonPrimitive).content },
+        )
+
+        val state = model.state.value
+        assertEquals("dal ri", state.query)
+        assertEquals("dal", state.submittedQuery)
+        assertEquals(4, state.scrollIndex)
+        assertEquals(128, state.scrollOffset)
+        assertTrue(state.restoreScroll)
+
+        model.onScrollRestored()
+        assertFalse(model.state.value.restoreScroll)
+    }
+
+    @Test
+    fun answerFromBeforeLeavingIsIgnored() {
+        var slowNext = false
+        var slow = CompletableDeferred<String>()
+        var snippet = "Initial"
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") {
+                if (slowNext) {
+                    slowNext = false
+                    slow.await()
+                } else {
+                    searchOk(resultJson("e1", snippet = snippet))
+                }
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+
+        // A search is waiting when the screen leaves; the return completes with fresh results.
+        slowNext = true
+        model.search()
+        model.onHidden()
+        snippet = "Fresh"
+        model.onShown()
+        assertEquals("Fresh", model.state.value.results.single().snippet)
+
+        slow.complete(searchOk(resultJson("e1", snippet = "Stale")))
+        assertEquals("Fresh", model.state.value.results.single().snippet)
+        assertFalse(model.state.value.loading)
+
+        // An old answer arriving while the screen is hidden leaves results empty.
+        slowNext = true
+        slow = CompletableDeferred()
+        model.search()
+        model.onHidden()
+        slow.complete(searchOk(resultJson("e2", snippet = "Also stale")))
+        assertTrue(model.state.value.results.isEmpty())
+        assertEquals(0, model.state.value.total)
+    }
+
+    @Test
+    fun returningInPrivateModeShowsNoSnippets() {
+        val engine = FakeDiaryEngine { op, _ ->
+            if (op == "diary.search") {
+                searchOk(resultJson("e1", snippet = "Sensitive note text"))
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        model.setPrivateMode(true)
+
+        model.onHidden()
+        model.onShown()
+
+        val lastArgs = engine.calls.last { it.first == "diary.search" }.second
+        assertEquals(JsonPrimitive(true), lastArgs["private_mode"])
+        assertNull(model.state.value.results.single().snippet)
+    }
+
+    @Test
+    fun returningToARestoredDatabaseAsksBeforeRebinding() {
+        val engine = FakeDiaryEngine(dbId = "db-1") { op, _ ->
+            if (op == "diary.search") {
+                searchOk(resultJson("e1", snippet = "Old DB snippet"))
+            } else {
+                Fixtures.error("unknown_op", op)
+            }
+        }
+        val model = DiarySearchViewModel(engine, zone = zone)
+        assertEquals("db-1", model.state.value.boundInstance)
+
+        model.onHidden()
+        engine.dbId = "db-restored"
+        val before = diarySearchCount(engine)
+        model.onShown()
+
+        assertTrue(model.state.value.staleInstance)
+        assertTrue(model.state.value.results.isEmpty())
+        assertEquals("db-1", model.state.value.boundInstance)
+        assertEquals(before, diarySearchCount(engine))
+
+        model.reloadAfterStale()
+        assertFalse(model.state.value.staleInstance)
+        assertEquals("db-restored", model.state.value.boundInstance)
+        assertEquals(1, model.state.value.results.size)
+    }
 }

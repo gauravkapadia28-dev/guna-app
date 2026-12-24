@@ -1,22 +1,8 @@
 # Start here · Guna recording
 
-**Review C recheck · two Android follow-ups on v14.** [Evidence and acceptance tests](recording-review-c.md#focused-recheck). Keep the same uncommitted checkout at `23f5a94`. No v15 or v16 approval.
+**Both Review C Android follow-ups are implemented on v14.** Spec: [PRD for the two follow-ups](recording-prd-android-followups.md). Branch `claude/project-thread-fcwm1y`, based on `main` at `88aedcc`. The earlier "uncommitted checkout" is now committed on `main`; use the repository, not a local copy. No v15 or v16 approval.
 
-## Paste into Helium
-
-```text
-Use the existing uncommitted guna-app checkout. Read CLAUDE.md, docs/queue.md
-and only the Focused recheck section of docs/recording-review-c.md first.
-Verify the current files include DiarySearchScreen.kt and the v14 Recap changes.
-If only the committed v13 tree is available, stop and report that mismatch.
-
-Do the search return fix first, then Recap recovery if quota allows.
-Use focused Android tests with synthetic data. Save changes and update the
-checkpoint after each fix, including any failing test or unverified behavior.
-Leave full verification for integration. Preserve all unrelated work.
-Stay on v14. No trials, personal data, installs, schema changes, network,
-intake, safety, commits or pushes. No need to repeat completed packets.
-```
+**Next:** seek the owner's v15 decision. Deferred device checks are listed under "Still open".
 
 ## Latest checkpoint
 
@@ -24,10 +10,10 @@ intake, safety, commits or pushes. No need to repeat completed packets.
 |---|---|
 | Baseline | `main` at `23f5a94fa7014d0f58cb30374095ffcccaaa7b9c` (code/tests identical to `fdc6077dc0312a9a212c3b1668e6640b3c37bfe7`; `23f5a94` added only `docs/` and `.vscode/settings.json`), schema 13, Python 3.13.12, Windows |
 | Complete | H, D1a, D2a, C1, M02a/b, M02–M05 (`v14` migration, 3-trigger `diary_action:` receipts, timed sparse meals), C2 engine & Android private diary search, and **initial fixes across all 4 Review C packets** (recovery/Undo/durable commands/bound instance; linked privacy + safe per-kind projections + pungency aliases + half-open rollover day windows; `precision == "exact"` across `fits`/`exposures`/`incompatibility`/`pairs`/`quality_ledger` + malformed `recent_meals` filter; sparse manual meal editor + serving reorder + Recap preview/`"Keep as one"` + `Screen.DiarySearch`). |
-| Current | Schema 14. Focused recheck passed 128 engine tests. Two Android code review findings remain. |
-| First action | [Refresh on return from Detail, then recover interrupted Recap rows](recording-review-c.md#focused-recheck). |
+| Current | Schema 14. Diary search refreshes on return from Detail. Recap recovers unfinished meals after a restart. The PR's `android` check is the test record, because these sessions can't build the app. |
+| First action | Check that the PR is green and merged, then take the v15 decision to the owner. |
 | Scope | Updated `PendingDiaryActionStore.kt`, `TodayViewModel.kt`, `TodayScreen.kt`, `RecapViewModel.kt`, `RecapScreen.kt`, `DetailViewModel.kt`, `Form.kt`, `FormViewModel.kt`, `FoodFields.kt`, `AppScreen.kt`, `MoreScreen.kt`, new `DiarySearchViewModel.kt`/`DiarySearchScreen.kt`/`DiarySearchViewModelTest.kt`, `FoodTest.kt`, `FormTest.kt`, `EffectCheckTest.kt`, `TodayViewModelTest.kt`, `RecapViewModelTest.kt`, `DetailViewModelTest.kt`, `PendingDiaryActionStoreTest.kt`; engine `diary_search.py`, `bridge.py`, `bridge.md`, `fits.py`, `exposures.py`, `incompatibility.py`, `pairs.py`, `quality_ledger.py`, `food.py`, and matching test files. Schema stays **v14**; no safety, signing, network, intake, personal DB, or commit/push changes. |
-| Expected next | Verify both Android follow-ups and run the complete Android unit suite in one pass. Then seek the v15 decision. |
+| Expected next | v15 decision. No further Review C code work is planned. |
 | Still open | **Separate owner decisions (NOT approved in Phase 1):** (1) **Phase 2 (`v15`)** `date_only` meals (incl. `backup.inspect`/`BackupSection.kt` selected-date preview, DST 23/25h, and `date_only` ADR-008 §4 override rule before enabling `v15` writes); (2) **Phase 3 (`v16`)** hard-rule-4 amendment for nullable `occurred_*` (`unknown_time`) and M7 uncertain-link storage (`entry_links` vs relaxed `food_after`). **M1 stays partial** until `v15` `date_only` ships. **Deferred hardware/device checks (until feature completion):** TalkBack / accessibility previews, real IME keyboard insets, 360 dp & enlarged font visual checks, cold start / real Android process death, Watch8 / Health Connect live sync, Glance widget, on-device encrypted backup/restore, and personal DB upgrade. |
 
 ### Independent review and watch handoff · 23 December 2026
@@ -363,6 +349,13 @@ Independent check on the uncommitted v13 tree at `23f5a94`. The 15-file suite ab
     - Targeted `:app:testDebugUnitTest --tests app.guna.tracker.entry.FormTest` after switching to typed `FieldType.NUMBER` → **`20/20 passed`, `BUILD SUCCESSFUL in 2m 41s`** (**564/564 unique Android tests passing**; full Android suite was not re-run whole solely for that 1 test fix).
 - **Deferred hardware/device checks & remaining owner gates:** Real Android process death, TalkBack/accessibility previews, IME keyboard insets, 360 dp/large-text rendered inspection, cold start, Watch8/Health Connect live sync, Glance widget, on-device encrypted backup/restore, and personal DB upgrade remain deferred until feature completion. **v15 `date_only`** (incl. ADR-008 date-only precedence & `backup.inspect` preview) and **v16 `unknown_time`/M7 uncertain links** remain separate pending owner decisions. **M1 stays partial** until `v15`.
 - **Exact next action:** Focused **Review C re-verification** of this uncommitted `v14` tree.
+
+**Review C Android follow-ups · 24 December 2026 · `main` at `88aedcc`**
+
+- **Search return:** `DiarySearchViewModel.kt`, `DiarySearchScreen.kt`. Leaving the screen drops cached results and ignores answers in flight. Returning runs the last submitted search once, then restores the scroll position. Unsubmitted text stays in the box. A restored database still needs "Reload search". Seven new tests in `DiarySearchViewModelTest.kt`.
+- **Recap recovery:** `RecapViewModel.kt`, `RecapScreen.kt`. Every meal in "Save all" is stored under `recap_action_<actionId>` before the first is sent. Reopening shows unresolved meals as "Unfinished meal" cards; "Finish saving" replays the exact stored command. Older `recap_row_N` records are recovered too. Meals from another database are never sent; he can enter them again or dismiss them. New saves wait until same-database cards are finished or dismissed. Ten new tests in `RecapViewModelTest.kt`; existing ones moved off row keys.
+- **Checks:** no local Android build (no SDK access). The Android suite runs in CI on the PR. The engine is unchanged and its suite was not run locally.
+- **Remaining risk:** if a reply is lost and he then edits that row before retrying in the same screen, the edit still becomes a new action (existing, tested behaviour), so the original may also be in the diary. The visible scroll position on return and real process death need a device check.
 
 ### Copy for the next checkpoint
 

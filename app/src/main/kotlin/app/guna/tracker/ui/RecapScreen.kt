@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.RecapRow
 import app.guna.tracker.entry.RecapViewModel
+import app.guna.tracker.entry.UnfinishedMeal
+import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.hasAmbiguousFoodSeparator
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.parseFoodItems
@@ -51,6 +53,17 @@ fun RecapScreen(model: RecapViewModel, done: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Recap meals", style = MaterialTheme.typography.headlineSmall)
+            state.unfinished.forEach { meal ->
+                key(meal.actionKey) {
+                    UnfinishedMealCard(
+                        meal = meal,
+                        saving = state.saving,
+                        finish = { model.finishUnfinished(meal.actionKey) },
+                        enterAgain = { model.enterAgain(meal.actionKey) },
+                        dismiss = { model.dismissUnfinished(meal.actionKey) },
+                    )
+                }
+            }
             OutlinedButton(onClick = { pickDate = true }) { Text(state.date.toString()) }
             state.rows.forEach { row ->
                 key(row.id) {
@@ -66,19 +79,84 @@ fun RecapScreen(model: RecapViewModel, done: () -> Unit) {
             }
             TextButton(onClick = model::addRow) { Text("Add another") }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.notice?.let { Text(it) }
         }
         Surface(tonalElevation = 2.dp, modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = model::save,
-                enabled = state.canSave,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
-            ) {
-                Text("Save all")
+            Column {
+                if (state.unfinished.any { !it.databaseChanged }) {
+                    Text(
+                        "Finish or dismiss the unfinished meals before saving new ones.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+                    )
+                }
+                Button(
+                    onClick = model::save,
+                    enabled = state.canSave,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 48.dp),
+                ) {
+                    Text("Save all")
+                }
             }
         }
     }
     if (pickDate) {
         PickDate(state.date, { pickDate = false }, model::setDate)
+    }
+}
+
+/** A meal from an earlier attempt, with the choices that fit whether it is in this database. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnfinishedMealCard(
+    meal: UnfinishedMeal,
+    saving: Boolean,
+    finish: () -> Unit,
+    enterAgain: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Unfinished meal", style = MaterialTheme.typography.titleSmall)
+            Text(meal.items.joinToString(" · "))
+            Text(
+                "${describeOccurred(meal.occurred)} · ${humanise(meal.portion)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (meal.databaseChanged) {
+                Text(
+                    "This was started in a different copy of your diary. " +
+                        "Check your diary first, then enter it again if it's missing.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                Text(
+                    "This meal may already be saved. Finishing it won't save it twice.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (meal.databaseChanged) {
+                    Button(
+                        onClick = enterAgain,
+                        enabled = !saving,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Enter again") }
+                } else {
+                    Button(
+                        onClick = finish,
+                        enabled = !saving,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text("Finish saving") }
+                }
+                OutlinedButton(
+                    onClick = dismiss,
+                    enabled = !saving,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Dismiss") }
+            }
+        }
     }
 }
 

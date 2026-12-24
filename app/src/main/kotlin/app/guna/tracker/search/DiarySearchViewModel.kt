@@ -46,6 +46,8 @@ data class DiarySearchResult(
 /** State for the on-device Private Diary Search screen (C2), separate from Guide search. */
 data class DiarySearchState(
     val query: String = "",
+    /** The text last searched for; typed but unsubmitted text stays in [query] only. */
+    val submittedQuery: String = "",
     val sort: String = DIARY_SEARCH_SORT_OCCURRED,
     val limit: Int = DEFAULT_DIARY_SEARCH_LIMIT,
     val dayFilter: LocalDate? = null,
@@ -62,6 +64,8 @@ data class DiarySearchState(
     val boundInstance: String? = null,
     val scrollIndex: Int = 0,
     val scrollOffset: Int = 0,
+    /** True while the saved list position is waiting for results to load. */
+    val restoreScroll: Boolean = false,
     val rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
 )
 
@@ -91,6 +95,7 @@ class DiarySearchViewModel(
 
     private var requestSeq: Long = 0L
     private var settingsLoaded: Boolean = false
+    private var hidden = false
 
     init {
         if (autoLoad) {
@@ -237,6 +242,7 @@ class DiarySearchViewModel(
 
     /** Preserves list scroll offset when navigating away to Detail/History and returning. */
     fun updateScroll(index: Int, offset: Int) {
+        if (mutableState.value.restoreScroll) return
         val safeIndex = index.coerceAtLeast(0)
         val safeOffset = offset.coerceAtLeast(0)
         val current = mutableState.value
@@ -244,11 +250,33 @@ class DiarySearchViewModel(
         mutableState.update { it.copy(scrollIndex = safeIndex, scrollOffset = safeOffset) }
     }
 
+    /** The screen left: drop private previews and ignore any answer still on its way. */
+    fun onHidden() {
+        hidden = true
+        ++requestSeq
+        mutableState.update {
+            it.copy(results = emptyList(), total = 0, loading = true, error = null, restoreScroll = true)
+        }
+    }
+
+    /** The screen is showing. The first showing uses the initial search; a return searches again. */
+    fun onShown() {
+        if (!hidden) return
+        hidden = false
+        val seq = ++requestSeq
+        viewModelScope.launch { executeSearch(seq = seq, rebindInstance = false) }
+    }
+
+    fun onScrollRestored() {
+        mutableState.update { it.copy(restoreScroll = false) }
+    }
+
     /** Runs a search against the currently bound database instance. */
     fun search(resetScroll: Boolean = false) {
         val seq = ++requestSeq
         mutableState.update {
             it.copy(
+                submittedQuery = it.query,
                 loading = true,
                 error = null,
                 scrollIndex = if (resetScroll) 0 else it.scrollIndex,
@@ -265,6 +293,7 @@ class DiarySearchViewModel(
         val seq = ++requestSeq
         mutableState.update {
             it.copy(
+                submittedQuery = it.query,
                 loading = true,
                 staleInstance = false,
                 results = emptyList(),
@@ -407,7 +436,7 @@ class DiarySearchViewModel(
     }
 
     private fun buildSearchArgs(snapshot: DiarySearchState): JsonObject = buildJsonObject {
-        put("query", snapshot.query)
+        put("query", snapshot.submittedQuery)
         put("sort", snapshot.sort)
         put("limit", snapshot.limit)
         put("tz", zone().id)
