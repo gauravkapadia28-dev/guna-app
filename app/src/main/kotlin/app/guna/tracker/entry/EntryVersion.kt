@@ -187,6 +187,10 @@ fun describePayload(
             lines += "Rated: $exposure"
             continue
         }
+        if (name == SETS_FIELD && value is JsonArray) {
+            lines += describeSets(value)
+            continue
+        }
         val text = when (value) {
             is JsonArray -> value.joinToString(", ") { (it as? JsonPrimitive)?.content ?: it.toString() }
             is JsonPrimitive -> value.content

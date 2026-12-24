@@ -54,11 +54,13 @@ import app.guna.tracker.entry.formatSleepSummaryLines
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.occurred
 import app.guna.tracker.entry.parseBoutTime
+import app.guna.tracker.entry.setRows
 import app.guna.tracker.entry.sleepDurationSummary
 import app.guna.tracker.entry.spanMode
 import app.guna.tracker.entry.variationLines
 import app.guna.tracker.entry.wakeBoutsCountDisagreement
 import app.guna.tracker.entry.wakeBoutsOrNull
+import app.guna.tracker.entry.withSetRows
 import app.guna.tracker.sleep.Bout
 import app.guna.tracker.sleep.fromName
 import java.time.Instant
@@ -467,6 +469,9 @@ fun Field(model: FormViewModel, state: FormState, kind: String, field: FieldSpec
                         )
                     }
                 }
+            }
+            field.type == FieldType.SET_LIST -> WorkoutSetsField(input.setRows(name)) { rows ->
+                model.change(name) { it.withSetRows(name, rows) }
             }
             field.type == FieldType.STRING_LIST -> {
                 val items = input.list(name)

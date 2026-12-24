@@ -134,7 +134,16 @@ data class FormState(
             (original == null || (isConfirmedManualFoodEdit && original.occurred.precision != DAY_SPAN))
 
     val check: PayloadCheck?
-        get() = formKind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
+        get() {
+            val found = formKind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
+                ?: return null
+            // Sets are one session, so a stretch of days can't keep them.
+            return if (spanned != null && SETS_FIELD in found.payload) {
+                found.copy(invalid = found.invalid + (SETS_FIELD to "Remove the sets to save several days"))
+            } else {
+                found
+            }
+        }
 
     /**
      * The days the entry is saved over, or null if it is not a span: the chosen span, or the

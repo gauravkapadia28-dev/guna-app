@@ -634,6 +634,27 @@
             "tired",
             "sore"
           ]
+        },
+        {
+          "aliases": [
+            "reps",
+            "rests",
+            "load"
+          ],
+          "dependencies": [],
+          "help": "What you did, set by set. Fill in only what you know.",
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "sets",
+          "plain_language": "Sets",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": null,
+          "required": false,
+          "type": "set_list",
+          "unit": "sets",
+          "values": null
         }
       ],
       "id": "exercise",

@@ -186,6 +186,14 @@
           ],
           "help": "How you felt afterwards.",
           "local_only": true
+        },
+        {
+          "name": "sets",
+          "type": "set_list",
+          "required": false,
+          "max_items": 100,
+          "help": "What you did, set by set. Fill in only what you know.",
+          "local_only": true
         }
       ],
       "span_modes": [

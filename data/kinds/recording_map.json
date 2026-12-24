@@ -975,6 +975,20 @@
           "type": "int",
           "unit": "minutes"
         },
+        "sets": {
+          "aliases": [
+            "reps",
+            "rests",
+            "load"
+          ],
+          "dependencies": [],
+          "plain_language": "Sets",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "set_list",
+          "unit": "sets"
+        },
         "type": {
           "aliases": [
             "workout",

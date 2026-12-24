@@ -97,6 +97,11 @@ fun checkPayload(
                     if (number == null) invalid[name] = numberProblem(field) else payload[name] = number
                 }
             }
+            field.type == FieldType.SET_LIST -> {
+                val rows = input.setRows(name)
+                val problem = setsProblem(rows)
+                if (problem != null) invalid[name] = problem else setsPayload(rows)?.let { payload[name] = it }
+            }
             field.type == FieldType.STRING_LIST -> {
                 val existing = input.list(name)
                 val rawPending = input.texts[name].orEmpty()
@@ -140,7 +145,10 @@ fun inputFrom(kind: KindSpec, payload: JsonObject): FormInput {
     var input = FormInput()
     for (field in kind.fields) {
         val value = payload[field.name] ?: continue
-        input = if (field.typed && value is JsonPrimitive) {
+        input = if (field.type == FieldType.SET_LIST && value is JsonArray) {
+            // Kept as typed text, like a new set; see `setRows`.
+            input.withSetRows(field.name, FormInput(values = mapOf(field.name to value)).setRows(field.name))
+        } else if (field.typed && value is JsonPrimitive) {
             input.withText(field.name, value.content)
         } else {
             input.withValue(field.name, value)
