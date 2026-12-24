@@ -62,6 +62,7 @@ import app.guna.tracker.entry.wakeBoutsOrNull
 import app.guna.tracker.sleep.Bout
 import app.guna.tracker.sleep.fromName
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -125,12 +126,13 @@ internal fun optionLabel(kind: String, field: String, value: String): String =
 @Composable
 fun FormScreen(
     model: FormViewModel,
-    done: () -> Unit,
+    /** Called after a save, with the entry's day when that is an earlier one. */
+    done: (LocalDate?) -> Unit,
     recap: () -> Unit,
     onOpenGuide: (String) -> Unit = {},
 ) {
     val state by model.state.collectAsState()
-    LaunchedEffect(state.saved) { if (state.saved) done() }
+    LaunchedEffect(state.saved) { if (state.saved) done(model.savedEarlierDay()) }
     val kind = state.formKind
     if (kind == null) {
         Message(state.loadError ?: "Loading...")

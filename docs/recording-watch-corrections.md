@@ -1,6 +1,6 @@
 # D2 · Correct a watch night in Guna
 
-**Proposed for source and product review.** See [PRD §7](recording-prd.md#7-d--morning-and-source-reconciliation), [UX4](recording-ux.md#ux4--one-day-and-one-night), [D1](recording-plan-c1-d1.md) and [independent findings](recording-independent-review.md). Preserve D2's original source reconciliation and cross-link work. No migration or implementation is authorized by this plan.
+**D2a and D2b are implemented** (24 December 2026; D2b per [ADR-015](adr/015-sleep-links-splits-and-joins.md)). The text below is the original plan. See [PRD §7](recording-prd.md#7-d--morning-and-source-reconciliation), [UX4](recording-ux.md#ux4--one-day-and-one-night), [D1](recording-plan-c1-d1.md) and [independent findings](recording-independent-review.md). Preserve D2's original source reconciliation and cross-link work.
 
 ## D2a · One reviewed session
 

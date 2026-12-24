@@ -117,6 +117,15 @@ class CalendarViewModelTest {
     }
 
     @Test
+    fun aDayOfAnotherMonthOpensInItsOwnMonth() {
+        val engine = EngineFake(mapOf("calendar.month" to month, "calendar.day" to daySheet))
+        val model = CalendarViewModel(engine, zone, LocalDate.of(2026, 4, 2))
+        model.showDay(LocalDate.of(2026, 3, 10))
+        assertEquals(YearMonth.of(2026, 3), model.state.value.month)
+        assertEquals(LocalDate.of(2026, 3, 10), model.state.value.sheet?.date)
+    }
+
+    @Test
     fun theDaySheetIsParsedWithProvenance() {
         val engine = EngineFake(mapOf("calendar.month" to month, "calendar.day" to daySheet))
         val model = model(engine)

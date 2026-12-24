@@ -1,20 +1,33 @@
 # Start here · Guna recording
 
-**Both Review C Android follow-ups are implemented on v14.** Spec: [PRD for the two follow-ups](recording-prd-android-followups.md). Branch `claude/project-thread-fcwm1y`, based on `main` at `88aedcc`. The earlier "uncommitted checkout" is now committed on `main`; use the repository, not a local copy. No v15 or v16 approval.
+**The approved recording roadmap is implemented on schema v15.** Branch `claude/project-thread-jkahg9`, [PR 430](https://github.com/gauravkapadia28-dev/guna-app/pull/430), based on `main` at `2f48a04`. Open decisions with recommendations: [recording-decisions-for-review.md](recording-decisions-for-review.md). No v16 approval.
 
-**Next:** seek the owner's v15 decision. Deferred device checks are listed under "Still open".
+**Next:** get PR 430 reviewed and merged. Then take the decisions, then the device checks.
 
 ## Latest checkpoint
 
 | Item | State |
 |---|---|
-| Baseline | `main` at `23f5a94fa7014d0f58cb30374095ffcccaaa7b9c` (code/tests identical to `fdc6077dc0312a9a212c3b1668e6640b3c37bfe7`; `23f5a94` added only `docs/` and `.vscode/settings.json`), schema 13, Python 3.13.12, Windows |
-| Complete | H, D1a, D2a, C1, M02a/b, M02–M05 (`v14` migration, 3-trigger `diary_action:` receipts, timed sparse meals), C2 engine & Android private diary search, and **initial fixes across all 4 Review C packets** (recovery/Undo/durable commands/bound instance; linked privacy + safe per-kind projections + pungency aliases + half-open rollover day windows; `precision == "exact"` across `fits`/`exposures`/`incompatibility`/`pairs`/`quality_ledger` + malformed `recent_meals` filter; sparse manual meal editor + serving reorder + Recap preview/`"Keep as one"` + `Screen.DiarySearch`). |
-| Current | Schema 14. Diary search refreshes on return from Detail. Recap recovers unfinished meals after a restart. The PR's `android` check is the test record, because these sessions can't build the app. |
-| First action | Check that the PR is green and merged, then take the v15 decision to the owner. |
-| Scope | Updated `PendingDiaryActionStore.kt`, `TodayViewModel.kt`, `TodayScreen.kt`, `RecapViewModel.kt`, `RecapScreen.kt`, `DetailViewModel.kt`, `Form.kt`, `FormViewModel.kt`, `FoodFields.kt`, `AppScreen.kt`, `MoreScreen.kt`, new `DiarySearchViewModel.kt`/`DiarySearchScreen.kt`/`DiarySearchViewModelTest.kt`, `FoodTest.kt`, `FormTest.kt`, `EffectCheckTest.kt`, `TodayViewModelTest.kt`, `RecapViewModelTest.kt`, `DetailViewModelTest.kt`, `PendingDiaryActionStoreTest.kt`; engine `diary_search.py`, `bridge.py`, `bridge.md`, `fits.py`, `exposures.py`, `incompatibility.py`, `pairs.py`, `quality_ledger.py`, `food.py`, and matching test files. Schema stays **v14**; no safety, signing, network, intake, personal DB, or commit/push changes. |
-| Expected next | v15 decision. No further Review C code work is planned. |
-| Still open | **Separate owner decisions (NOT approved in Phase 1):** (1) **Phase 2 (`v15`)** `date_only` meals (incl. `backup.inspect`/`BackupSection.kt` selected-date preview, DST 23/25h, and `date_only` ADR-008 §4 override rule before enabling `v15` writes); (2) **Phase 3 (`v16`)** hard-rule-4 amendment for nullable `occurred_*` (`unknown_time`) and M7 uncertain-link storage (`entry_links` vs relaxed `food_after`). **M1 stays partial** until `v15` `date_only` ships. **Deferred hardware/device checks (until feature completion):** TalkBack / accessibility previews, real IME keyboard insets, 360 dp & enlarged font visual checks, cold start / real Android process death, Watch8 / Health Connect live sync, Glance widget, on-device encrypted backup/restore, and personal DB upgrade. |
+| Baseline | `main` at `2f48a04` (PR 429 merged, CI green), schema 14 |
+| Complete before | H, D1a, D2a, C1, C2, M02 to M05, Review C and its two Android follow-ups |
+| Complete on this branch | **v15 date-only meals** (ADR-014 Phase 2): migration, rollback, restore, form, Recap, Calendar, search, undo and recovery. **E1 to E6 short paths**: catalogue `manual` rules, new optional fields, readers that report what is missing. **E7** needed no code: notes, hunches and frozen forecasts already work. **D1b and D2b** ([ADR-015](adr/015-sleep-links-splits-and-joins.md)): `sleep.link_rating`, `unlink_rating`, `split`, `join`, `undo`, and their detail-screen actions. **F**: record picker, launcher shortcuts, Today so far, "Saved for [date]" with Open day, two new Guide pages. |
+| Not built, waiting on a decision | v16 (unknown day, uncertain links), default amounts in the quality ledger, linking a walk to a practice, lock-screen recording |
+| First action | Check PR 430's checks and comments |
+| Deferred to feature completion | TalkBack, 360 dp and large text, keyboard insets, cold start and process death, watch sync, widget, on-device backup and restore, personal database upgrade |
+
+### Verification on this branch
+
+- RESULTS
+
+### Where to find things
+
+| Area | Engine | Android |
+|---|---|---|
+| Date-only meals | `store/time_shape.py`, `store/store.py` (`save_meal`) | `entry/DiaryMeals.kt`, `entry/When.kt` |
+| Short paths | `kinds.py` (`validate(manual=True)`), `data/kinds/entry_kinds.json` (`manual`) | `entry/Catalogue.kt` (`forManual`), `ui/KindFields.kt` |
+| Sleep links | `sleep_sessions.py` | `sleep/SleepActions.kt`, `sleep/SleepActionsSection.kt` |
+| Record picker | none | `entry/RecordRoutes.kt`, `ui/RecordPicker.kt` |
+| Guide | `guide.py`, `data/guide/guide.json` | `guide/` |
 
 ### Independent review and watch handoff · 23 December 2026
 

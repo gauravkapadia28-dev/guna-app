@@ -587,6 +587,22 @@ class ViewModelTest {
     )
 
     @Test
+    fun anEntrySavedForAnEarlierDaySaysWhichOne() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "laughing")))
+        val today = logicalDate(clock(), zone(), 3)
+        val earlier = form(engine, "laughing")
+        earlier.setWhen(WhenChoice.Part(today.minusDays(2), DayPart.MORNING))
+        assertEquals(null, earlier.savedEarlierDay())
+        earlier.save()
+        assertEquals(today.minusDays(2), earlier.savedEarlierDay())
+
+        val now = form(engine, "laughing")
+        now.save()
+        assertTrue(now.state.value.saved)
+        assertEquals(null, now.savedEarlierDay())
+    }
+
+    @Test
     fun bowelNeedsSomethingAndKeepsItsFlags() {
         val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "bowel")))
         val model = form(engine, "bowel")

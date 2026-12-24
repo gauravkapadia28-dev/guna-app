@@ -68,6 +68,12 @@ class CalendarViewModel(
         load(mutableState.value.month)
     }
 
+    /** Shows the month of [date] with its day open. */
+    fun showDay(date: LocalDate) {
+        if (YearMonth.from(date) != mutableState.value.month) load(YearMonth.from(date))
+        open(date)
+    }
+
     fun previous() = load(mutableState.value.month.minusMonths(1))
 
     fun next() = load(mutableState.value.month.plusMonths(1))

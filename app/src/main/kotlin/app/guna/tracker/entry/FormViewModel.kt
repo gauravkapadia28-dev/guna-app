@@ -1122,6 +1122,16 @@ class FormViewModel(
         }
     }
 
+    /** The logical day a new entry was saved for when that is before today, else null. */
+    fun savedEarlierDay(): LocalDate? {
+        val current = state.value
+        if (!current.saved || current.original != null || current.choice is WhenChoice.Span) return null
+        val now = clock()
+        val time = occurred(current.choice, zone(), now, current.rolloverHour) ?: return null
+        return time.day(zone(), current.rolloverHour)
+            .takeIf { it < logicalDate(now, zone(), current.rolloverHour) }
+    }
+
     private fun recordArgs(payload: JsonObject, time: Occurred, backfilled: Boolean) = buildJsonObject {
         put("kind", kindId)
         put("payload", payload)
