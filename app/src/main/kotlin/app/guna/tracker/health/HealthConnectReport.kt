@@ -175,7 +175,7 @@ fun describeAvailability(a: HcAvailability): String = when (a) {
 
 private val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-private fun durationText(d: Duration): String = "${d.toHours()} h ${d.toMinutesPart()} min"
+private fun durationText(d: Duration): String = "${d.toHours()} h ${(d.toMinutes() % 60).toInt()} min"
 
 /** One line per sleep session. */
 fun describeSleepSession(s: SleepSessionInfo, zone: ZoneId): String {

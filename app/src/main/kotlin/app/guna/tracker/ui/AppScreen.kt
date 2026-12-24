@@ -92,6 +92,7 @@ import app.guna.tracker.quick.QuickAction
 import app.guna.tracker.quick.QuickMarksScreen
 import app.guna.tracker.quick.QuickMarksViewModel
 import app.guna.tracker.quick.QuickNotification
+import app.guna.tracker.quick.QuickOutcome
 import app.guna.tracker.quick.QuickSettingsSection
 import app.guna.tracker.quick.markDate
 import app.guna.tracker.quick.markZone
@@ -696,7 +697,12 @@ fun AppScreen(
                                 },
                             ),
                             done = { savedFor ->
-                                screen.mark?.let { app.quickMarks.apply(QuickAction.Resolve(it)) }
+                                // A failed write leaves the kept time listed (it was not removed); retry once.
+                                screen.mark?.let { id ->
+                                    if (app.quickMarks.apply(QuickAction.Resolve(id)).outcome == QuickOutcome.Failed) {
+                                        app.quickMarks.apply(QuickAction.Resolve(id))
+                                    }
+                                }
                                 nav.closeSaved(top, savedFor)
                             },
                             recap = { nav.replace(top, Screen.Recap) },
