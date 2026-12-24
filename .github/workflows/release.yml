@@ -42,17 +42,28 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then echo "FAIL: release $TAG already exists"; exit 1; fi
           test -f "docs/releases/$TAG.md" || { echo "FAIL: docs/releases/$TAG.md missing"; exit 1; }
       - name: Build and test app
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
+        run: |
+          exec > >(tee -a release.log) 2>&1
+          set -o pipefail
+          # Maven Central sometimes answers 429 (too many requests) for the Robolectric images.
+          for wait in 20 40 80 160 0; do
+            gradle --no-daemon -q :app:copyRobolectricImage && break
+            sleep "$wait"
+          done
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - name: Sign the release
         env:
           KEYSTORE_B64: ${{ secrets.GUNA_KEYSTORE_B64 }}
           GUNA_KEYSTORE_PASSWORD: ${{ secrets.GUNA_KEYSTORE_PASSWORD }}
           GUNA_KEY_ALIAS: guna-release
         run: |
+          exec > >(tee -a release.log) 2>&1
           set -euo pipefail
           if [ -z "$KEYSTORE_B64" ] || [ -z "$GUNA_KEYSTORE_PASSWORD" ]; then
             echo "FAIL: add the GUNA_KEYSTORE_B64 and GUNA_KEYSTORE_PASSWORD repository secrets"; exit 1
           fi
+          # A pasted secret can carry a line break.
+          export GUNA_KEYSTORE_PASSWORD="$(tr -d '\r\n' <<<"$GUNA_KEYSTORE_PASSWORD")"
           base64 -d <<<"$KEYSTORE_B64" > "$RUNNER_TEMP/release.p12"
           GUNA_KEYSTORE="$RUNNER_TEMP/release.p12" tools/sign-release.sh \
             app/build/outputs/apk/release/app-release-unsigned.apk guna-signed.apk
@@ -61,59 +72,10 @@ jobs:
         env:
           PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
         run: |
+          exec > >(tee -a release.log) 2>&1
           set -euo pipefail
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          apk=guna-signed.apk
-          name=${TAG#v}
-          code=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
-
-          echo "== not debuggable"
-          if "$bt/aapt2" dump badging "$apk" | grep -q application-debuggable; then echo "FAIL: debuggable"; exit 1; fi
-
-          echo "== package, version"
-          badging=$("$bt/aapt2" dump badging "$apk")
-          head -1 <<<"$badging"
-          grep -q "name='app.guna.tracker'" <<<"$badging" || { echo "FAIL: package name"; exit 1; }
-          grep -q "versionName='$name'" <<<"$badging" || { echo "FAIL: versionName"; exit 1; }
-          grep -q "versionCode='$code'" <<<"$badging" || { echo "FAIL: versionCode"; exit 1; }
-
-          echo "== permissions (full list)"
-          perms=$("$bt/aapt2" dump permissions "$apk")
-          echo "$perms"
-          for p in android.permission.INTERNET android.permission.ACCESS_NETWORK_STATE \
-                   android.permission.FOREGROUND_SERVICE android.permission.POST_NOTIFICATIONS \
-                   android.permission.SCHEDULE_EXACT_ALARM android.permission.USE_EXACT_ALARM; do
-            if grep -q "$p'" <<<"$perms" || grep -q "$p\$" <<<"$perms"; then echo "FAIL: requests $p"; exit 1; fi
-          done
-
-          echo "== components in the merged manifest"
-          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -E 'E: (activity|activity-alias|service|receiver|provider)' -A2 | grep -E 'E: |android:name' || true
-          # Libraries (WorkManager, Health Connect, Glance) bring their own services;
-          # the app must declare none of its own (ADR-004 section 5), and the
-          # FOREGROUND_SERVICE permission is already banned above.
-          own=$("$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A1 'E: service' | grep -o 'Raw: "[^"]*"' | grep -v 'Raw: "androidx\.' || true)
-          if [ -n "$own" ]; then echo "FAIL: the app declares its own service: $own"; exit 1; fi
-
-          echo "== this build contains the habit-tracking work"
-          mkdir -p x && unzip -q -o "$apk" -d x
-          for c in TodayScreen HabitsScreen GunaWidgetReceiver WeeklyReviewScreen PulseScreen PatternsScreen BackupWorker; do
-            n=$(cat x/classes*.dex | grep -a -c "$c" || true)
-            echo "$c: $n"; [ "$n" -gt 0 ] || { echo "FAIL: $c missing"; exit 1; }
-          done
-          find x -name '*.imy' -o -name '*.zip' | while read -r z; do unzip -l "$z" 2>/dev/null | grep -E 'guna_engine/(habits|logical_day|baselines|hypothesis|intake)\.py' || true; done | tee engine-files.txt
-          [ "$(wc -l < engine-files.txt)" -ge 4 ] || { echo "FAIL: new engine modules not bundled"; exit 1; }
-
-          echo "== personal details"
-          # The words to look for live in a secret (a regex such as a|b), not in the repository.
-          if [ -n "$PERSONAL_TERMS" ]; then
-            hits=$( (cat x/classes*.dex; find x -name '*.imy' -o -name '*.zip' | xargs -r -n1 unzip -p 2>/dev/null; find x -type f ! -name '*.dex' ! -name '*.imy' -exec cat {} +) | grep -a -o -i -E "$PERSONAL_TERMS" | wc -l )
-            [ "$hits" -eq 0 ] || { echo "FAIL: found $hits personal terms"; exit 1; }
-            echo "none found"
-          else
-            echo "skipped: no PERSONAL_TERMS secret"
-          fi
-
-          cp "$apk" "guna-$TAG.apk"
+          tools/check-release-apk.sh guna-signed.apk
+          cp guna-signed.apk "guna-$TAG.apk"
           sha256sum "guna-$TAG.apk" | tee apk.sha256
       - name: Publish the release
         run: |
@@ -122,8 +84,16 @@ jobs:
             --title "Guna $TAG" --notes-file "docs/releases/$TAG.md"
       - name: Download the published APK and compare
         run: |
+          exec > >(tee -a release.log) 2>&1
           set -euo pipefail
           mkdir back && gh release download "$TAG" --pattern "guna-$TAG.apk" --dir back
           (cd back && sha256sum "guna-$TAG.apk") | tee back.sha256
           [ "$(awk '{print $1}' apk.sha256)" = "$(awk '{print $1}' back.sha256)" ] || { echo "FAIL: published file differs"; exit 1; }
           echo "published APK matches the checked build"
+      # The log can't be read from outside GitHub, but annotations can. Secrets are masked.
+      - name: Report why it failed
+        if: failure()
+        run: |
+          msg=$( (grep -E 'FAIL|^e: |error:|Exception|FAILED|What went wrong' -A2 release.log | head -25; tail -n 15 release.log) 2>/dev/null | head -c 3500)
+          msg=${msg//'%'/'%25'}; msg=${msg//$'\r'/}; msg=${msg//$'\n'/'%0A'}
+          echo "::error title=release failed::${msg:-failed before the build, see the job log}"
