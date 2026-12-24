@@ -251,6 +251,14 @@ fun TodaySection(
                                 onEdit = { onEditEntry(saved.entryId) },
                                 onUndo = { model.undoSavedPiece(saved) },
                             )
+                            if (state.morningSleepCandidates.isNotEmpty()) {
+                                TextButton(
+                                    onClick = { onOpenEntry(saved.entryId) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text("Link to sleep")
+                                }
+                            }
                         }
                     }
                     val candidates = state.morningSleepCandidates

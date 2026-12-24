@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,6 +53,8 @@ fun DetailScreen(
     earlierTimes: () -> Unit = {},
     /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
     sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
+    /** Linking, splitting and joining (ADR-015); shown for a sleep, also a removed one. */
+    sleepActions: @Composable (refresh: () -> Unit) -> Unit = {},
     /** Opens the descriptive spice/after-meal comparison for a dish (W2-4). */
     compareVariations: (String?) -> Unit = {},
 ) {
@@ -69,6 +72,7 @@ fun DetailScreen(
                 earlierTimes,
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
+                { if (current.current.kind == SLEEP_KIND) sleepActions(model::refresh) },
                 model::answerHunch,
                 model::fixMealRef,
                 compareVariations,
@@ -85,6 +89,7 @@ private fun Details(
     earlierTimes: () -> Unit,
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
+    sleepActions: @Composable () -> Unit,
     answerHunch: (Boolean) -> Unit,
     fixMeal: (String) -> Unit,
     compareVariations: (String?) -> Unit,
@@ -115,7 +120,11 @@ private fun Details(
                 }
             }
         }
-        if (!state.current.retracted) sleepSources()
+        // Both read the entry themselves, so a new version starts them again.
+        key(state.current.version) {
+            if (!state.current.retracted) sleepSources()
+            sleepActions()
+        }
         state.answerNote?.let { Text(it) }
         if (state.answerDue) {
             // Shown only because he opened this hunch; nothing asks him to (hard rule 3).

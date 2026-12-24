@@ -86,6 +86,8 @@ import app.guna.tracker.settings.SourcePreferenceSection
 import app.guna.tracker.settings.SourcePreferenceViewModel
 import app.guna.tracker.similar.SimilarScreen
 import app.guna.tracker.similar.SimilarViewModel
+import app.guna.tracker.sleep.SleepActionsSection
+import app.guna.tracker.sleep.SleepActionsViewModel
 import app.guna.tracker.sleep.SleepNightSection
 import app.guna.tracker.search.DiarySearchScreen
 import app.guna.tracker.search.DiarySearchViewModel
@@ -780,6 +782,18 @@ fun AppScreen(
                                         },
                                     ),
                                     saved = refresh,
+                                )
+                            },
+                            sleepActions = { refresh ->
+                                SleepActionsSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer { SleepActionsViewModel(app.engine, screen.entryId) }
+                                        },
+                                    ),
+                                    saved = refresh,
+                                    open = { id -> nav.open(Screen.Detail(id)) },
                                 )
                             },
                         )

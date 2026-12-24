@@ -1,6 +1,7 @@
 package app.guna.tracker.entry
 
 import app.guna.tracker.engine.string
+import app.guna.tracker.sleep.SLEEP_LINKS
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -160,6 +161,11 @@ fun describePayload(
     for ((name, value) in payload.entries) {
         // Managed food fields are described in plain words below, never as raw keys/JSON.
         if (name == "item_keys" || name == "variations") continue
+        val link = SLEEP_LINKS[name]
+        if (link != null) {
+            lines += link
+            continue
+        }
         val medicine = if (name == "medicine_id") {
             medicineNames[(value as? JsonPrimitive)?.content]
         } else {

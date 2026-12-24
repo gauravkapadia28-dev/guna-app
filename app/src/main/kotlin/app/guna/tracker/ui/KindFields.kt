@@ -34,6 +34,8 @@ import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.substanceFields
 import app.guna.tracker.entry.withBristol
 import app.guna.tracker.entry.withFlag
+import app.guna.tracker.entry.SLEEP_KIND
+import app.guna.tracker.sleep.SLEEP_LINKS
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -92,6 +94,8 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     val attempt = kind.id == "bowel" && state.input.flag("attempt")
     val (flags, others) = kind.fields
         .filterNot { bowelFieldHidden(kind.id, it.name, state.input) }
+        // Set and shown on the detail screen (ADR-015); an edit here carries them along.
+        .filterNot { kind.id == SLEEP_KIND && it.name in SLEEP_LINKS }
         .partition { it.type == FieldType.BOOL }
     if (attempt) {
         Text("Nothing passed, so there is no form to pick.", style = MaterialTheme.typography.bodySmall)
