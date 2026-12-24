@@ -1,0 +1,54 @@
+name: audit
+
+# Extra read-only checks that ci.yml does not run. By hand, or on a PR that edits this file.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/audit.yml']
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Android Lint
+        run: gradle --no-daemon -q :app:lintDebug > lint.log 2>&1 || true
+      - name: Bandit and pip-audit
+        run: |
+          pip install -q -e "engine[dev]" bandit pip-audit
+          bandit -q -r engine/src -ll -f txt > bandit.txt 2>&1 || true
+          pip-audit > pipaudit.txt 2>&1 || true
+      - name: Report
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch (e) { return ''; } };
+            const lint = read('app/build/reports/lint-results-debug.txt').split(process.env.GITHUB_WORKSPACE + '/').join('');
+            const issues = lint.split('\n').filter(l => /: (Fatal|Error|Warning): /.test(l));
+            const count = {};
+            for (const l of issues) { const m = l.match(/: (\w+): .*\[(\w+)/); if (m) count[m[1] + ' ' + m[2]] = (count[m[1] + ' ' + m[2]] || 0) + 1; }
+            const table = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([k, v]) => v + '  ' + k).join('\n');
+            const errors = issues.filter(l => / (Fatal|Error): /.test(l)).slice(0, 80).join('\n');
+            const block = (t, s) => '### ' + t + '\n```\n' + (s || '(none)').slice(0, 14000) + '\n```\n';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+              body: block('Lint counts', table || read('lint.log').slice(-3000)) + block('Lint errors', errors)
+                + block('Bandit (medium and up)', read('bandit.txt')) + block('pip-audit', read('pipaudit.txt'))
+            });
