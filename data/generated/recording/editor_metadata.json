@@ -404,6 +404,63 @@
           "type": "interval_list",
           "unit": "utc_intervals",
           "values": null
+        },
+        {
+          "aliases": [],
+          "dependencies": [],
+          "help": "The sleep this restedness rating is about.",
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "session",
+          "plain_language": "Rating of this sleep",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": [
+            "sleep"
+          ],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
+        },
+        {
+          "aliases": [],
+          "dependencies": [],
+          "help": "The sleep record this one was split from.",
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "split_from",
+          "plain_language": "Split from",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": [
+            "sleep"
+          ],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
+        },
+        {
+          "aliases": [],
+          "dependencies": [],
+          "help": "The sleep record this one was joined into.",
+          "local_only": true,
+          "max": null,
+          "min": null,
+          "name": "joined_into",
+          "plain_language": "Joined into",
+          "reader_class": "history_only",
+          "readers": [],
+          "ref_kinds": [
+            "sleep"
+          ],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref",
+          "values": null
         }
       ],
       "id": "sleep",

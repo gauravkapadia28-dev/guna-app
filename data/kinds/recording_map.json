@@ -2813,6 +2813,16 @@
           "type": "int",
           "unit": "count"
         },
+        "joined_into": {
+          "aliases": [],
+          "dependencies": [],
+          "plain_language": "Joined into",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
         "nap": {
           "aliases": [
             "daytime nap"
@@ -2870,6 +2880,16 @@
           "type": "int",
           "unit": "scale_1_to_5"
         },
+        "session": {
+          "aliases": [],
+          "dependencies": [],
+          "plain_language": "Rating of this sleep",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
         "sleep_aid": {
           "aliases": [
             "sleep aid"
@@ -2881,6 +2901,16 @@
           "required": false,
           "type": "bool",
           "unit": "bool"
+        },
+        "split_from": {
+          "aliases": [],
+          "dependencies": [],
+          "plain_language": "Split from",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
         },
         "wake_bouts": {
           "aliases": [

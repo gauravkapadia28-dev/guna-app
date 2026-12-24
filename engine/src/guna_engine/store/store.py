@@ -347,6 +347,10 @@ class StoreView(AnalysisReads):
         self._conn = conn
         self._cutoff = None if cutoff is None else _fmt(cutoff)
 
+    def get(self, entry_id: str) -> Entry | None:
+        """The latest version of an entry, retracted or not, or None if there is none."""
+        return self._latest(entry_id)
+
     def _latest(self, entry_id: str) -> Entry | None:
         sql = f"SELECT {_COLUMNS} FROM entry_versions WHERE entry_id = ?"
         args: list[Any] = [entry_id]
@@ -990,10 +994,13 @@ class Store(AnalysisWrites, StoreView):
         strict: bool = False,
         allow_span_meal_ref: bool = False,
         allow_retracted_meal_ref: bool = False,
+        kept: Mapping[str, Any] | None = None,
     ) -> None:
         """Refuse a payload that doesn't match its kind. Passive signals are exempt.
 
         A manual entry may leave out what the catalogue's ``manual`` allows, unless ``strict``.
+        ``kept`` is the payload being edited: a sleep reference carried over unchanged stands
+        even if what it names has since been removed.
         """
         if kind in ("food", "food_after") and source == "passive":
             raise PayloadError("source", f"{kind} cannot be recorded with source passive")
@@ -1004,6 +1011,8 @@ class Store(AnalysisWrites, StoreView):
         else:
             validate(kind, payload, manual=source == "manual" and not strict)
         for field, entry_id in entry_refs(kind, payload):
+            if kind == "sleep" and kept is not None and kept.get(field) == entry_id:
+                continue
             self._check_entry_ref(
                 kind,
                 field,
@@ -1166,6 +1175,7 @@ class Store(AnalysisWrites, StoreView):
                 incomplete=still_incomplete,
                 allow_span_meal_ref=keep_legacy_meal_ref,
                 allow_retracted_meal_ref=keep_legacy_meal_ref,
+                kept=prev.payload,
             )
             draft_incomplete = prev.draft_incomplete
             if still_incomplete and "payload" in changes:
@@ -1333,13 +1343,17 @@ class Store(AnalysisWrites, StoreView):
         with self.transaction():
             return _do()
 
-    def restore_version(self, entry_id: str, to_version: int, expected_version: int) -> Entry:
+    def restore_version(
+        self, entry_id: str, to_version: int, expected_version: int, *, reopen: bool = False
+    ) -> Entry:
         """Atomically append a new version restoring ``to_version`` if still at ``expected_version``.
 
         Used for safe compensating undo (e.g. undoing a morning rating restores the prior
         unconfirmed Watch sleep draft with its source linkage, wake info and modification
         time intact, or restores a confirmed entry's previous payload). Refuses stale
         attempts with ``ConflictError`` so a later edit is never overwritten (de06204 #2).
+        With ``reopen`` the latest version may be a retraction: only for undoing an action
+        that made it (ADR-015).
         """
         for name, value in (("to_version", to_version), ("expected_version", expected_version)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
@@ -1348,7 +1362,9 @@ class Store(AnalysisWrites, StoreView):
             raise ValueError("to_version must precede expected_version")
 
         def _do() -> Entry:
-            prev = self._live(entry_id)
+            prev = self._latest(entry_id) if reopen else self._live(entry_id)
+            if prev is None:
+                raise NotFoundError(entry_id)
             if prev.version != expected_version:
                 raise ConflictError(
                     f"entry {entry_id} is at version {prev.version}, expected {expected_version}"

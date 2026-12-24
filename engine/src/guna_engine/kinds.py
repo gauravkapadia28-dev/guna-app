@@ -262,6 +262,8 @@ def validate(kind: str, payload: dict[str, Any], *, manual: bool = False) -> Non
         check_food_variations(payload)
     if kind == "bowel":
         _check_bowel(payload)
+    if kind == "sleep" and "session" in payload and "quality" not in payload:
+        raise PayloadError("quality", "only a restedness rating can name the sleep it is about")
 
 
 def _check_bowel(payload: Mapping[str, Any]) -> None:

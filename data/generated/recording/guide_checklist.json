@@ -131,6 +131,27 @@
           "required": false,
           "type": "interval_list",
           "unit": "utc_intervals"
+        },
+        {
+          "name": "session",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "name": "split_from",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
+        },
+        {
+          "name": "joined_into",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "entry_ref",
+          "unit": "entry_ref"
         }
       ],
       "id": "sleep",

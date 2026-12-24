@@ -92,6 +92,36 @@
           "required": false,
           "max_items": 40,
           "help": "Times you were awake during this sleep."
+        },
+        {
+          "name": "session",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep this restedness rating is about.",
+          "local_only": true
+        },
+        {
+          "name": "split_from",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep record this one was split from.",
+          "local_only": true
+        },
+        {
+          "name": "joined_into",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep record this one was joined into.",
+          "local_only": true
         }
       ]
     },

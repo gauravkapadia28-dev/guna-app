@@ -48,6 +48,7 @@ from . import (
     settings,
     similar,
     sleep_bouts,
+    sleep_sessions,
     sleep_time,
     state_now,
 )
@@ -459,6 +460,96 @@ def _merge_draft(args: Args) -> Any:
 
 
 # -- diary ops (ADR-014 Option 2, Phase 1) --------------------------------------
+
+
+def _sleep_instance(args: Args) -> None:
+    """Refuse an action reviewed against another database, such as one before a restore."""
+    if _need(args, "instance", str, "a string") != _store().db_id:
+        raise BridgeError(
+            "conflict",
+            "the database was replaced since this was reviewed",
+            {"reason": "stale_instance"},
+        )
+
+
+def _sleep_action_json(action: sleep_sessions.SleepAction) -> Any:
+    return {
+        "entries": [entry_json(e) for e in action.entries],
+        "changes": [c.to_json() for c in action.changes],
+    }
+
+
+@op("sleep.link_rating")
+def _sleep_link_rating(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.link_rating(
+            _store(),
+            _need(args, "rating_id", str, "a string"),
+            _need(args, "rating_version", int, "an integer"),
+            _need(args, "session_id", str, "a string"),
+            _need(args, "session_version", int, "an integer"),
+            confirm=_opt(args, "confirm", bool, "a boolean") or False,
+        )
+    )
+
+
+@op("sleep.unlink_rating")
+def _sleep_unlink_rating(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.unlink_rating(
+            _store(),
+            _need(args, "rating_id", str, "a string"),
+            _need(args, "rating_version", int, "an integer"),
+        )
+    )
+
+
+@op("sleep.split")
+def _sleep_split(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.split(
+            _store(),
+            _need(args, "entry_id", str, "a string"),
+            _need(args, "version", int, "an integer"),
+            _instant(args.get("first_end"), "first_end"),
+            _instant(args.get("second_start"), "second_start"),
+        )
+    )
+
+
+@op("sleep.join")
+def _sleep_join(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.join(
+            _store(),
+            _need(args, "first_id", str, "a string"),
+            _need(args, "first_version", int, "an integer"),
+            _need(args, "second_id", str, "a string"),
+            _need(args, "second_version", int, "an integer"),
+            awake_between=_opt(args, "awake_between", bool, "a boolean") or False,
+        )
+    )
+
+
+@op("sleep.undo")
+def _sleep_undo(args: Args) -> Any:
+    _sleep_instance(args)
+    changes: list[sleep_sessions.Change] = []
+    for item in _need(args, "changes", list, "a list"):
+        if not isinstance(item, dict):
+            raise _bad("changes must be a list of objects", "changes")
+        changes.append(
+            sleep_sessions.Change(
+                _need(item, "entry_id", str, "a string"),
+                _opt(item, "before", int, "an integer"),
+                _need(item, "after", int, "an integer"),
+            )
+        )
+    return {"entries": [entry_json(e) for e in sleep_sessions.undo(_store(), changes)]}
 
 
 @op("diary.save_meal")
