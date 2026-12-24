@@ -40,6 +40,9 @@ FORBIDDEN_PUBLIC_KEYS = frozenset(
         "guide",
     }
 )
+#: Kinds whose from-to is entered on the phone only, so the reviewed intake schema stays as it was.
+LOCAL_INTERVALS = frozenset({"ac_fan"})
+
 DEFAULT_EXCLUDED_FROM_PUBLIC = frozenset({"sexual_activity", "libido", "note"})
 MANUAL_CONFIRM_KINDS = frozenset({"medicine_dose"})
 
@@ -361,7 +364,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
                     "id": kind_id,
                     "plain_name": cat_kind["label"],
                     "min_fields": cat_kind["min_fields"],
-                    "interval": cat_kind.get("interval", False),
+                    "interval": cat_kind.get("interval", False) and kind_id not in LOCAL_INTERVALS,
                     "span_modes": cat_kind.get("span_modes", []),
                     "requires_local_confirmation": kind_id in MANUAL_CONFIRM_KINDS,
                     "manual_default": kind_id in MANUAL_CONFIRM_KINDS,
