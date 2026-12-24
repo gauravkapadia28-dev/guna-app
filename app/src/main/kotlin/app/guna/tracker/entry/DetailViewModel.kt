@@ -448,7 +448,7 @@ class DetailViewModel(
     /** True if the hunch can be answered now: see [hunchAnswerDue]; the engine says if it was. */
     private suspend fun answerDue(latest: EntryVersion): Boolean {
         if (latest.kind != HUNCH_KIND) return false
-        val today = LocalDate.ofInstant(clock(), zone())
+        val today = clock().atZone(zone()).toLocalDate()
         if (!hunchAnswerDue(latest, today)) return false
         val answer = engine.call("hunches.results") as? EngineResult.Ok
         val row = answer?.let { parseHunchResults(it.result) }?.hunches

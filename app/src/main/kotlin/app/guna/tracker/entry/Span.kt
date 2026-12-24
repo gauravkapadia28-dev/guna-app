@@ -138,8 +138,8 @@ private fun zoneOf(tz: String): ZoneId = runCatching { ZoneId.of(tz) }.getOrDefa
 fun spanOf(stored: Occurred): WhenChoice.Span {
     val zone = zoneOf(stored.tz)
     return WhenChoice.Span(
-        LocalDate.ofInstant(stored.start, zone),
-        LocalDate.ofInstant(stored.end.minusSeconds(1), zone),
+        stored.start.atZone(zone).toLocalDate(),
+        stored.end.minusSeconds(1).atZone(zone).toLocalDate(),
     )
 }
 

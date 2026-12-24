@@ -1,7 +1,7 @@
 {
   "version": 1,
   "source": "Modern fade-time priors (ADR-005 §5). Medians and ranges are e-folding times tau in hours for the ledger's exp(-dt/tau); half-life = tau x ln 2. Shown in the app as modern priors, then fitted from entries.",
-  "approved": "Gaurav, 2026-12-07: modern starting values for caffeine, alcohol logged as an input, sleep loss and bright light only",
+  "approved": "Owner approval: modern starting values for caffeine, alcohol logged as an input, sleep loss and bright light only",
   "priors": [
     {
       "input": "caffeine",

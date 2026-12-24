@@ -123,7 +123,7 @@ fun SleepActionsSection(model: SleepActionsViewModel, saved: () -> Unit, open: (
 }
 
 private fun minutesText(gap: Duration): String =
-    if (gap.toHours() > 0) "${gap.toHours()} h ${gap.toMinutesPart()} min" else "${gap.toMinutes()} min"
+    if (gap.toHours() > 0) "${gap.toHours()} h ${(gap.toMinutes() % 60).toInt()} min" else "${gap.toMinutes()} min"
 
 private fun zoneOf(entry: EntryVersion): ZoneId =
     runCatching { ZoneId.of(entry.occurred.tz) }.getOrDefault(ZoneId.systemDefault())

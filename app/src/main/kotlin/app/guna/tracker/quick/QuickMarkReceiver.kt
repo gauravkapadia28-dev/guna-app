@@ -25,9 +25,11 @@ class QuickMarkReceiver : BroadcastReceiver() {
             locked,
         ) ?: return
         val result = app.quickMarks.apply(action)
-        // A stale button changes nothing, and a dismissed notification stays away.
-        if (result.outcome != QuickOutcome.Stale && action != QuickAction.Pause) {
-            QuickNotification(context).show(result.state, result.outcome)
+        // A stale button changes nothing, but it still redraws (when on and not paused) so the
+        // buttons get the current token. A dismissed notification stays away.
+        if (action != QuickAction.Pause) {
+            val outcome = if (result.outcome == QuickOutcome.Stale) QuickOutcome.None else result.outcome
+            QuickNotification(context).show(result.state, outcome)
         }
     }
 }

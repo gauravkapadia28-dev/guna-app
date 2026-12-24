@@ -2,6 +2,7 @@ package app.guna.tracker.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.guna.tracker.settings.MIN_PASSPHRASE_LENGTH
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,7 @@ class BackupViewModel(
         val problem = when {
             state.value.busy -> return false
             first.isEmpty() -> "Enter a passphrase."
+            first.length < MIN_PASSPHRASE_LENGTH -> "Use at least $MIN_PASSPHRASE_LENGTH characters."
             first != second -> "The two passphrases differ."
             else -> null
         }

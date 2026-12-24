@@ -21,6 +21,9 @@ import kotlinx.serialization.json.intOrNull
 
 data class SettingsState(val busy: Boolean = false, val message: String? = null)
 
+/** The shortest passphrase he may set for a new export or backup key. */
+const val MIN_PASSPHRASE_LENGTH = 8
+
 private val SECTIONS = listOf(
     "medicines" to "Medicines",
     "phase_history" to "Phase history",
@@ -55,6 +58,7 @@ class SettingsViewModel(
         val problem = when {
             state.value.busy -> return false
             first.isEmpty() -> "Enter a passphrase."
+            first.length < MIN_PASSPHRASE_LENGTH -> "Use at least $MIN_PASSPHRASE_LENGTH characters."
             first != second -> "The two passphrases differ."
             else -> null
         }
@@ -111,7 +115,7 @@ class SettingsViewModel(
         val pack = try {
             val bytes = read()
             withContext(background) {
-                val text = bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("﻿")
+                val text = bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")
                 Json.parseToJsonElement(text) as? JsonObject
             }
         } catch (e: CancellationException) {

@@ -61,7 +61,7 @@ class HunchFormViewModel(
     private val clock: () -> Instant = Instant::now,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
-        HunchFormState(checkBy = LocalDate.ofInstant(clock(), zone()).plusDays(DEFAULT_CHECK_DAYS.toLong())),
+        HunchFormState(checkBy = clock().atZone(zone()).toLocalDate().plusDays(DEFAULT_CHECK_DAYS.toLong())),
     )
     val state: StateFlow<HunchFormState> = mutableState.asStateFlow()
 
@@ -80,7 +80,7 @@ class HunchFormViewModel(
     /** Sets the check-by date as days after today, kept within 1 to 60. */
     fun setCheckByDays(days: Int) {
         val kept = days.coerceIn(MIN_CHECK_DAYS, MAX_CHECK_DAYS)
-        val today = LocalDate.ofInstant(clock(), zone())
+        val today = clock().atZone(zone()).toLocalDate()
         mutableState.update {
             it.copy(checkByDays = kept, checkBy = today.plusDays(kept.toLong()), fieldErrors = emptyMap(), error = null)
         }

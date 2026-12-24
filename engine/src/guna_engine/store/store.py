@@ -1563,9 +1563,18 @@ class Store(AnalysisWrites, StoreView):
             return _do()
 
     def draft_duplicates(self) -> dict[str, list[Entry]]:
-        """For each draft, the live confirmed entries of its kind that overlap it."""
+        """For each draft, the live confirmed entries of its kind that overlap it.
+
+        A date-only meal matches a food draft that falls on its day. This only flags a
+        possible repeat: no time is inferred for the meal (ADR-014).
+        """
         found = {
-            draft.entry_id: self.current(draft.kind, draft.occurred_start, draft.occurred_end)
+            draft.entry_id: self.current(
+                draft.kind,
+                draft.occurred_start,
+                draft.occurred_end,
+                include_date_only=draft.kind == "food",
+            )
             for draft in self.drafts()
         }
         return {draft_id: entries for draft_id, entries in found.items() if entries}
@@ -1616,7 +1625,21 @@ class Store(AnalysisWrites, StoreView):
             merged = {**target.payload, **extra}
             # Strict validation of the result, even when the draft adds nothing.
             self._check_payload(draft.kind, merged, target.source, strict=True)
-            if extra:
+            if extra and target.time_shape == DATE_ONLY and _shape_ok(target):
+                # Only the food is added: the meal keeps its day and gets no time (ADR-014).
+                check_food_edit(target.payload, merged, allow_clear_variations=False)
+                target = self._append(
+                    replace(
+                        target,
+                        version=target.version + 1,
+                        supersedes=target.version,
+                        payload=merged,
+                        logged_at=self._now(),
+                        source_modified_at=None,
+                        retract_reason=None,
+                    )
+                )
+            elif extra:
                 target = self.edit(entry_id, {"payload": merged}, expected_version=target.version)
             self.retract(draft_id, expected_version=draft.version)
         return target

@@ -187,7 +187,7 @@ def test_split_refuses_to_trim_a_wake_time(store: Store) -> None:
 
 def test_join_makes_the_time_between_awake_and_undoes_whole(store: Store) -> None:
     _, first = draft(store, 22, 25)
-    second = sleep(store, 26, 30, quality=4, awakenings=1)
+    second = sleep(store, 26, 30, awakenings=1)
     rated = rating(store)
     link_rating(store, rated.entry_id, 1, second.entry_id, 1)
     ids = (first.entry_id, second.entry_id, rated.entry_id)
@@ -196,7 +196,7 @@ def test_join_makes_the_time_between_awake_and_undoes_whole(store: Store) -> Non
     done = join(store, second.entry_id, 1, first.entry_id, 1, awake_between=True)
     one = store.get(first.entry_id)
     assert (one.occurred_start, one.occurred_end, one.confirmed) == (START, END, True)
-    assert one.payload == {"quality": 4, "wake_bouts": [bout(25, 26)], "awakenings": 2}
+    assert one.payload == {"wake_bouts": [bout(25, 26)], "awakenings": 2}
     gone = store.get(second.entry_id)
     assert gone.retracted and gone.payload["joined_into"] == first.entry_id
     assert store.get(rated.entry_id).payload["session"] == first.entry_id
@@ -290,3 +290,46 @@ def test_the_bridge_checks_the_database_and_round_trips_undo(opened: None) -> No
         "second_version": 2,
     }
     assert call("sleep.join", both)["error"]["code"] == "not_found"
+
+
+def test_undoing_a_split_moves_a_rating_back_to_the_original(store: Store) -> None:
+    whole = sleep(store, 22, 30, awakenings=0)
+    done = split(store, whole.entry_id, 1, at(25), at(26))
+    second = done.entries[1]
+    rated = rating(store)
+    link_rating(store, rated.entry_id, 1, second.entry_id, second.version)
+    undo(store, done.changes)
+    assert store.get(second.entry_id).retracted
+    moved = store.get(rated.entry_id)
+    assert moved.payload == {"quality": 4, "session": whole.entry_id}
+    assert moved.version == 3
+    assert store.get(whole.entry_id).retracted is False
+
+
+def test_joining_keeps_sleep_aid_unknown_unless_both_said_no(store: Store) -> None:
+    a, b = sleep(store, 22, 25, sleep_aid=False), sleep(store, 25, 30)
+    assert "sleep_aid" not in join(store, a.entry_id, 1, b.entry_id, 1).entries[0].payload
+    c, d = sleep(store, 40, 42, sleep_aid=False), sleep(store, 42, 45, sleep_aid=False)
+    assert join(store, c.entry_id, 1, d.entry_id, 1).entries[0].payload["sleep_aid"] is False
+    e, f = sleep(store, 50, 52, sleep_aid=True), sleep(store, 52, 55, sleep_aid=False)
+    assert join(store, e.entry_id, 1, f.entry_id, 1).entries[0].payload["sleep_aid"] is True
+
+
+def test_joining_refuses_two_ratings_when_one_is_linked(store: Store) -> None:
+    a, b = sleep(store, 22, 25, quality=3), sleep(store, 25, 30)
+    rated = rating(store)
+    link_rating(store, rated.entry_id, 1, b.entry_id, 1)
+    with pytest.raises(PayloadError) as err:
+        join(store, a.entry_id, 1, b.entry_id, 1)
+    assert err.value.field == "quality"
+    assert store.get(a.entry_id).version == 1 and store.get(b.entry_id).version == 1
+
+
+def test_joining_refuses_two_separately_linked_ratings(store: Store) -> None:
+    a, b = sleep(store, 22, 25), sleep(store, 25, 30)
+    link_rating(store, rating(store).entry_id, 1, a.entry_id, 1)
+    link_rating(store, rating(store).entry_id, 1, b.entry_id, 1)
+    with pytest.raises(PayloadError) as err:
+        join(store, a.entry_id, 1, b.entry_id, 1)
+    assert err.value.field == "quality"
+    assert not store.get(b.entry_id).retracted

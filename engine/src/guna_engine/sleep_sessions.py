@@ -186,14 +186,16 @@ def split(
 
 def _joined_payload(first: Entry, second: Entry, awake: bool) -> dict[str, Any]:
     a, b = first.payload, second.payload
-    if "quality" in a and "quality" in b:
-        raise PayloadError("quality", "both sleeps have a restedness rating; remove one first")
     payload: dict[str, Any] = {}
     for name in ("quality", "split_from"):
         if name in a or (name == "quality" and name in b):
             payload[name] = a.get(name, b.get(name))
-    if "sleep_aid" in a or "sleep_aid" in b:
-        payload["sleep_aid"] = bool(a.get("sleep_aid") or b.get("sleep_aid"))
+    # Unknown stays unknown: yes if either said so, no only if both said no, else nothing.
+    aids = [a.get("sleep_aid"), b.get("sleep_aid")]
+    if any(aid is True for aid in aids):
+        payload["sleep_aid"] = True
+    elif all(aid is False for aid in aids):
+        payload["sleep_aid"] = False
     if a.get("nap") is True and b.get("nap") is True:
         payload["nap"] = True
     gap: list[Any] = []
@@ -242,9 +244,18 @@ def join(
         span = (first.occurred_start, second.occurred_end)
         if span[1] - span[0] > MAX_JOINED:
             raise PayloadError("occurred", "a joined sleep can't be longer than 24 hours")
+        linked = [
+            r
+            for r in store.current("sleep")
+            if r.payload.get("session") in (first.entry_id, second.entry_id)
+        ]
+        # One restedness rating per joined sleep: his own, or one linked to either sleep.
+        ratings = ("quality" in first.payload) + ("quality" in second.payload) + len(linked)
+        if ratings > 1:
+            raise PayloadError("quality", "both sleeps have a restedness rating; remove one first")
         one = _write(store, first, _joined_payload(first, second, bool(gap)), span)
         changes = [Change(one.entry_id, first.version, one.version)]
-        for rating in store.current("sleep"):
+        for rating in linked:
             if rating.payload.get("session") == second.entry_id:
                 moved = store.edit(
                     rating.entry_id,
@@ -275,6 +286,20 @@ def undo(store: Store, changes: Sequence[Change]) -> tuple[Entry, ...]:
             if latest.kind != "sleep":
                 raise ConflictError(f"entry {change.entry_id} is not a sleep")
             if change.before is None:
+                # A split's second half is going: ratings linked to it go back to the original.
+                back = latest.payload.get("split_from")
+                for rating in store.current("sleep"):
+                    if rating.payload.get("session") != change.entry_id:
+                        continue
+                    if not isinstance(back, str):
+                        raise ConflictError(f"a rating is linked to {change.entry_id}")
+                    done.append(
+                        store.edit(
+                            rating.entry_id,
+                            {"payload": {**rating.payload, "session": back}},
+                            expected_version=rating.version,
+                        )
+                    )
                 done.append(store.retract(change.entry_id, expected_version=change.after))
             else:
                 done.append(

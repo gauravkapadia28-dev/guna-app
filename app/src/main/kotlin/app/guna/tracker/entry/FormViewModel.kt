@@ -503,8 +503,9 @@ class FormViewModel(
             } else {
                 null
             }
-            // A stay is whole days, so a kept time can't be its start.
-            val marked = markedChoice.takeIf { dayRange == null }
+            // A stay is whole days, so a kept time can't be its start. An interval needs both
+            // ends typed by him: a kept instant would stand in for one end and fake the other.
+            val marked = markedChoice.takeIf { dayRange == null && interval == null }
             val initChoice = marked ?: dayRange ?: interval ?: dateOnly ?: onDay ?: WhenChoice.Now
             val pending = draftStore.loadFormDrafts(draftStorageKey)
                 .filter { it.draftId != activeDraftId }
@@ -541,7 +542,7 @@ class FormViewModel(
         val dayRange = if (kindId == STAY_KIND) dayRangeOf(latest.occurred, zone()) else null
         val isSpan = latest.occurred.precision == DAY_SPAN
         val storedSpan = latest.payload[SPAN_KEY] as? JsonObject
-        val today = LocalDate.ofInstant(clock(), zone())
+        val today = clock().atZone(zone()).toLocalDate()
         val isConfirmedManualFood =
             latest.kind == FOOD_KIND && latest.source == "manual" && latest.confirmed
         // Bind database instance at load time, never at save time (Review C §1).
@@ -849,7 +850,7 @@ class FormViewModel(
 
     private fun activeRollover(): Int = loadedRolloverHour ?: rolloverHour()
 
-    private fun today(): LocalDate = LocalDate.ofInstant(clock(), zone())
+    private fun today(): LocalDate = clock().atZone(zone()).toLocalDate()
 
     /** [state] with the span's problems; the dates' problem shows as the when-error. */
     private fun spanChecked(state: FormState): FormState {
@@ -901,7 +902,7 @@ class FormViewModel(
         val now = clock()
         val time = if (recoveredPendingOccurred != null && current.choice != WhenChoice.Unchanged) {
             recoveredPendingOccurred
-        } else if (markedAt != null && current.choice == markedChoice) {
+        } else if (markedAt != null && current.choice == markedChoice && current.kind?.interval != true) {
             // The instant itself: a local time is ambiguous in the repeated hour.
             markedAt.truncatedTo(ChronoUnit.SECONDS).let { Occurred(it, it, "exact", zone().id) }
         } else {
