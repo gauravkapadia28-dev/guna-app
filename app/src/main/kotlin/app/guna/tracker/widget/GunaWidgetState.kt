@@ -14,7 +14,8 @@ import kotlinx.serialization.json.put
 const val MAX_WIDGET_HABITS = 3
 const val EXTRA_OPEN_TODAY = "app.guna.tracker.EXTRA_OPEN_TODAY"
 const val EXTRA_OPEN_KIND = "app.guna.tracker.EXTRA_OPEN_KIND"
-val ALLOWED_WIDGET_EDITOR_KINDS = setOf("food", "note")
+/** Kinds that MainActivity opens a form for from an intent extra: widget buttons and launcher shortcuts. */
+val ALLOWED_WIDGET_EDITOR_KINDS = setOf("food", "note", "sleep", "mood_moment")
 
 /** Snapshot rendered by the home-screen Glance widget (`I10`). */
 data class WidgetHabit(

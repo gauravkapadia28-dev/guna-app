@@ -303,8 +303,6 @@ _FOOD_KIND_TEXT = {
     "incompatible",
     "viruddha_order": "Eaten before hungry or before the last meal was digested. The texts "
     "count this as incompatible",
-    "viruddha_rules": "Eaten out with people. Our reading of the texts' rules of eating "
-    "counts this as incompatible",
 }
 
 

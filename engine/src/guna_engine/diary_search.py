@@ -12,7 +12,7 @@ Standard library only: this module must not import numpy (ADR-001 §3).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -54,7 +54,7 @@ _FOOD_SAFE_FIELDS: tuple[str, ...] = (
 )
 
 _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
-    "mood_moment": ("mood", "energy"),
+    "mood_moment": ("mood", "energy", "anxiety"),
     "phase_rating": ("phase",),
     "sleep": ("quality", "awakenings", "nap"),
     "food_after": ("effects",),
@@ -87,7 +87,7 @@ _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
         "thirst",
         "bloating",
     ),
-    "exercise": ("type", "intensity", "minutes"),
+    "exercise": ("type", "intensity", "minutes", "distance_km", "felt_after"),
     "substance": (
         "substance",
         "stomach",
@@ -104,14 +104,14 @@ _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
     "hunch": ("target", "confidence", "check_by", "text"),
     "hunch_outcome": ("happened",),
     "season_mark": ("season",),
-    "bowel": ("bristol", "strain", "gas", "urge_held"),
+    "bowel": ("bristol", "bristol_2", "strain", "gas", "urge_held", "attempt", "after"),
     "cravings": ("warm_cool", "heavy_light", "oily_dry", "still_moving", "company_solitude"),
     "libido": ("level",),
     "laughing": ("context",),
     "fresh_air": ("source", "minutes"),
-    "ac_fan": ("device", "setting_c"),
-    "daylight": ("minutes_outdoors", "morning_light", "room_daylight"),
-    "company": ("with", "minutes"),
+    "ac_fan": ("device", "setting_c", "use", "felt"),
+    "daylight": ("minutes_outdoors", "morning_light", "room_daylight", "through_glass"),
+    "company": ("with", "minutes", "wanted"),
 }
 
 _NUMERIC_ONLY_FIELDS: dict[str, frozenset[str]] = {
@@ -319,9 +319,11 @@ def _payload_search_texts(entry: Entry) -> list[str]:
 def _matches(entry: Entry, needle: str, zone: ZoneInfo, *, private_mode: bool) -> bool:
     if not needle:
         return True
-    local_day = entry.occurred_start.astimezone(zone).date().isoformat()
-    utc_day = entry.occurred_start.astimezone(UTC).date().isoformat()
-    metadata = [entry.kind, entry.kind.replace("_", " "), local_day, utc_day]
+    if entry.local_date is not None:
+        days = [entry.local_date.isoformat()]
+    else:
+        days = [entry.occurred_start.astimezone(z).date().isoformat() for z in (zone, UTC)]
+    metadata = [entry.kind, entry.kind.replace("_", " "), *days]
     if any(needle in part.casefold() for part in metadata):
         return True
     if private_mode:
@@ -372,7 +374,7 @@ def _retracted_entries(
     cut = "" if view._cutoff is None else " AND logged_at <= :cut"
     sql = (
         f"SELECT {_COLUMNS} FROM entry_versions v WHERE retracted = 1"
-        " AND time_shape = 'instant'"
+        " AND time_shape IN ('instant', 'date_only')"
         " AND precision != 'day_span'"
         " AND version = (SELECT MAX(version) FROM entry_versions"
         f" WHERE entry_id = v.entry_id{cut})"
@@ -428,6 +430,7 @@ def _format_result(entry: Entry, *, private_mode: bool) -> dict[str, Any]:
         },
         "logged_at": _iso(entry.logged_at),
         "time_shape": entry.time_shape,
+        "local_date": None if entry.local_date is None else entry.local_date.isoformat(),
         "snippet": _snippet(entry, private_mode=private_mode),
     }
 
@@ -487,20 +490,24 @@ def search(
     allowed_kinds = _string_list(kinds, "kinds")
     excluded_kinds = _string_list(exclude_kinds, "exclude_kinds") or frozenset()
 
+    # A date-only envelope sits in its own zone, so read a day of slack and place it below.
+    slack = timedelta(days=1)
+    wide_start = None if start_utc is None else start_utc - slack
+    wide_end = None if end_utc is None else end_utc + slack
     candidates: dict[str, Entry] = {}
-    for entry in view.current(start=start_utc, end=end_utc):
+    for entry in view.current(start=wide_start, end=wide_end, include_date_only=True):
         candidates[entry.entry_id] = entry
     if include_drafts:
         for entry in view.drafts():
             candidates.setdefault(entry.entry_id, entry)
     if include_retracted:
-        for entry in _retracted_entries(view, start_utc, end_utc, include_drafts=include_drafts):
+        for entry in _retracted_entries(view, wide_start, wide_end, include_drafts=include_drafts):
             candidates.setdefault(entry.entry_id, entry)
 
     # Privacy, time-shape, source, kind, and range filtering strictly BEFORE matching/counts.
     visible: list[Entry] = []
     for entry in candidates.values():
-        if entry.time_shape != "instant":
+        if entry.time_shape != "instant" and entry.local_date is None:
             continue
         if not include_passive and entry.source == "passive":
             continue
@@ -508,7 +515,14 @@ def search(
             continue
         if allowed_kinds is not None and entry.kind not in allowed_kinds:
             continue
-        if not _overlaps(entry, start_utc, end_utc, half_open=effective_half_open):
+        if entry.local_date is not None:
+            # A chosen date matches its own day, or a range its lookup day really overlaps.
+            if day is not None:
+                if entry.local_date != day:
+                    continue
+            elif not _overlaps(entry, start_utc, end_utc, half_open=True):
+                continue
+        elif not _overlaps(entry, start_utc, end_utc, half_open=effective_half_open):
             continue
         visible.append(entry)
 

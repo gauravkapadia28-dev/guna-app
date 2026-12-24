@@ -46,7 +46,17 @@ data class KindSpec(
     val spanModes: List<String> = emptyList(),
     /** The field whose unit a `typical` span's low and high are in, or null for none. */
     val spanAmountField: String? = null,
-)
+    /** The required fields an entry of his own may leave out when he doesn't know them. */
+    val manualOptional: Set<String> = emptySet(),
+    /** How many fields an entry of his own needs at least. */
+    val manualMinFields: Int = 0,
+) {
+    /** The kind as it applies to his own entries; drafts and other sources stay strict. */
+    fun forManual(): KindSpec = copy(
+        minFields = maxOf(minFields, manualMinFields),
+        fields = fields.map { if (it.name in manualOptional) it.copy(required = false) else it },
+    )
+}
 
 /** Reads a `kinds.list` result, or null if it isn't one. */
 fun parseKinds(result: JsonElement): List<KindSpec>? {
@@ -54,6 +64,7 @@ fun parseKinds(result: JsonElement): List<KindSpec>? {
     return kinds.mapNotNull { element ->
         val kind = element as? JsonObject ?: return@mapNotNull null
         val id = kind.string("id") ?: return@mapNotNull null
+        val manual = kind["manual"] as? JsonObject
         KindSpec(
             id = id,
             label = kind.string("label") ?: id,
@@ -63,6 +74,9 @@ fun parseKinds(result: JsonElement): List<KindSpec>? {
             spanModes = (kind["span_modes"] as? JsonArray).orEmpty()
                 .mapNotNull { (it as? JsonPrimitive)?.content },
             spanAmountField = kind.string("span_amount_field"),
+            manualOptional = (manual?.get("optional") as? JsonArray).orEmpty()
+                .mapNotNull { (it as? JsonPrimitive)?.content }.toSet(),
+            manualMinFields = manual?.number("min_fields")?.toInt() ?: 0,
         )
     }
 }

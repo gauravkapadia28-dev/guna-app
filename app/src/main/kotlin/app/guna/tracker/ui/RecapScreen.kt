@@ -120,7 +120,7 @@ private fun UnfinishedMealCard(
             Text("Unfinished meal", style = MaterialTheme.typography.titleSmall)
             Text(meal.items.joinToString(" · "))
             Text(
-                "${describeOccurred(meal.occurred)} · ${humanise(meal.portion)}",
+                "${describeOccurred(meal.occurred)} · ${meal.portion?.let(::humanise) ?: "portion not recorded"}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -203,6 +203,11 @@ private fun Meal(
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = row.part == null && row.time == null,
+                    onClick = { change(row.copy(part = null, time = null)) },
+                    label = { Text("Time not known") },
+                )
                 DayPart.entries.forEach { part ->
                     FilterChip(
                         selected = row.part == part,
@@ -219,6 +224,11 @@ private fun Meal(
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = row.portion == null,
+                    onClick = { change(row.copy(portion = null)) },
+                    label = { Text("Portion not known") },
+                )
                 portions.forEach { portion ->
                     FilterChip(
                         selected = row.portion == portion,

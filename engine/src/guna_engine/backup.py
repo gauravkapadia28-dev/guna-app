@@ -33,6 +33,7 @@ from .store.schema import (
     SchemaTooNewError,
     migrate,
 )
+from .store.time_shape import read_date_only
 
 _SIDE_FILES = ("", "-wal", "-shm", "-journal")
 
@@ -190,7 +191,9 @@ def inspect(path: str) -> dict[str, Any]:
 
     ``entries`` are his confirmed, non-retracted entries, ``signals`` the passive
     rows, ``drafts`` the unconfirmed drafts and ``versions`` every stored version.
-    ``newest_entry`` is the latest occurred time among ``entries``, or None.
+    ``newest_entry`` is the latest occurred time among entries that have one, or None.
+    ``newest_date`` is the latest calendar date among date-only meals, or None: their
+    lookup envelope is never reported as a time (ADR-014).
     """
     if not os.path.isfile(path):
         raise ValueError("there is no snapshot at that path")
@@ -200,10 +203,19 @@ def inspect(path: str) -> dict[str, Any]:
             "FROM entry_versions v WHERE retracted = 0 AND version ="
             " (SELECT MAX(version) FROM entry_versions WHERE entry_id = v.entry_id)"
         )
-        entries, newest = conn.execute(
-            f"SELECT COUNT(*), MAX(occurred_start) {latest}"
-            " AND confirmed = 1 AND source != 'passive'"
-        ).fetchone()
+        his = f"{latest} AND confirmed = 1 AND source != 'passive'"
+        shaped = any(
+            r[1] == "time_shape" for r in conn.execute("PRAGMA table_info(entry_versions)")
+        )
+        timed = " AND time_shape = 'instant'" if shaped else ""
+        entries = conn.execute(f"SELECT COUNT(*) {his}").fetchone()[0]
+        newest = conn.execute(f"SELECT MAX(occurred_start) {his}{timed}").fetchone()[0]
+        metas = (
+            conn.execute(f"SELECT time_meta {his} AND time_shape = 'date_only'").fetchall()
+            if shaped
+            else []
+        )
+        dates = [found.local_date for (meta,) in metas if (found := read_date_only(meta))]
         signals = conn.execute(f"SELECT COUNT(*) {latest} AND source = 'passive'").fetchone()[0]
         drafts = conn.execute(f"SELECT COUNT(*) {latest} AND confirmed = 0").fetchone()[0]
         versions = conn.execute("SELECT COUNT(*) FROM entry_versions").fetchone()[0]
@@ -214,6 +226,7 @@ def inspect(path: str) -> dict[str, Any]:
         "drafts": drafts,
         "versions": versions,
         "newest_entry": newest,
+        "newest_date": max(dates).isoformat() if dates else None,
     }
 
 

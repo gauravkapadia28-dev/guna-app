@@ -57,13 +57,12 @@
             "properties": {
               "type": {"enum": ["per_entry", "hours", "minutes_field", "portion", "hours_awake_after"]},
               "field": {"type": "string"},
-              "default_minutes": {"type": "number", "exclusiveMinimum": 0},
               "local_time": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
             },
             "allOf": [
               {
                 "if": {"properties": {"type": {"const": "minutes_field"}}, "required": ["type"]},
-                "then": {"required": ["field", "default_minutes"]}
+                "then": {"required": ["field"]}
               },
               {
                 "if": {"properties": {"type": {"const": "hours_awake_after"}}, "required": ["type"]},

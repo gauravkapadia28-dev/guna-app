@@ -61,7 +61,7 @@ Never spannable, because a safety gate or the phase model reads them, or because
 
 ### 4. Single entries override a span for their day
 
-- On a day inside a span, any confirmed single entry of the same kind replaces the span for that whole day. For a `typical` span, the day's value is the single entries' total. For a `holds` span, the day takes the single entry's fields.
+- On a day inside a span, any confirmed single entry of the same kind replaces the span for that whole day. For a `typical` span, the day's value is the single entries' total. For a `holds` span, the day takes the single entry's fields. A date-only meal ([ADR-014](014-sparse-meals-and-time-shapes.md)) overrides a span on its chosen local date.
 - A day in `except_days` is a day the span says nothing about. It is unknown unless single entries cover it.
 - When two spans of the same kind overlap on a day, the one with the newest `occurred_start` speaks for that day, as stays already work (`habituation.place`). The calendar shows the overlap (§8).
 

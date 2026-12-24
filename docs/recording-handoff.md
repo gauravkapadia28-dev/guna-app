@@ -1,20 +1,55 @@
 # Start here · Guna recording
 
-**Both Review C Android follow-ups are implemented on v14.** Spec: [PRD for the two follow-ups](recording-prd-android-followups.md). Branch `claude/project-thread-fcwm1y`, based on `main` at `88aedcc`. The earlier "uncommitted checkout" is now committed on `main`; use the repository, not a local copy. No v15 or v16 approval.
+Branch `claude/project-thread-jkahg9`, [PR 430](https://github.com/gauravkapadia28-dev/guna-app/pull/430), based on `main` at `2f48a04`. Decisions and when to look at the deferred ones again: [recording-decisions.md](recording-decisions.md). No v16 approval.
 
-**Next:** seek the owner's v15 decision. Deferred device checks are listed under "Still open".
+| Status | State |
+|---|---|
+| **Implementation** | Complete for the approved scope, on schema v15. Checked by automated tests with synthetic data. |
+| **Device readiness** | **Not verified.** None of the device checks below has been run. The app is not called complete until they pass. |
+
+**Next:** review and merge PR 430, then the device checks. Lock-screen recording comes after those.
+
+## Device readiness
+
+Each line needs a real phone, and the result written here with the date and build. A passing unit test or CI run does not count as one.
+
+| Check | Passes when | Result |
+|---|---|---|
+| TalkBack | Every control on Today, a form, the record picker, Calendar and a detail screen is reached in order and says what it does. Save results and errors are spoken. | Not run |
+| 360 dp and large text | At 360 dp and the largest font, nothing needed is cut off or covered, and Save stays reachable. | Not run |
+| Keyboard | With the keyboard open, the field being typed in and Save are both visible. | Not run |
+| Cold start and process death | The app opens from cold. A half-filled form comes back after the system kills the app, and nothing is saved twice. | Not run |
+| Live watch sync | A real watch sleep arrives as an unconfirmed draft. A correction, a split and a join all survive the next sync. | Not run |
+| Widget | It shows today, records one tap once, and opens the app at the right place. | Not run |
+| Encrypted backup and restore | A backup made on the phone restores there with the right passphrase and is refused with a wrong one. Every entry and its history is back. | Not run |
+| Personal database, v14 to v15 | On a copy first, with a backup taken before: the upgrade finishes, and counts, history and frozen offers match. | Not run |
 
 ## Latest checkpoint
 
 | Item | State |
 |---|---|
-| Baseline | `main` at `23f5a94fa7014d0f58cb30374095ffcccaaa7b9c` (code/tests identical to `fdc6077dc0312a9a212c3b1668e6640b3c37bfe7`; `23f5a94` added only `docs/` and `.vscode/settings.json`), schema 13, Python 3.13.12, Windows |
-| Complete | H, D1a, D2a, C1, M02a/b, M02–M05 (`v14` migration, 3-trigger `diary_action:` receipts, timed sparse meals), C2 engine & Android private diary search, and **initial fixes across all 4 Review C packets** (recovery/Undo/durable commands/bound instance; linked privacy + safe per-kind projections + pungency aliases + half-open rollover day windows; `precision == "exact"` across `fits`/`exposures`/`incompatibility`/`pairs`/`quality_ledger` + malformed `recent_meals` filter; sparse manual meal editor + serving reorder + Recap preview/`"Keep as one"` + `Screen.DiarySearch`). |
-| Current | Schema 14. Diary search refreshes on return from Detail. Recap recovers unfinished meals after a restart. The PR's `android` check is the test record, because these sessions can't build the app. |
-| First action | Check that the PR is green and merged, then take the v15 decision to the owner. |
-| Scope | Updated `PendingDiaryActionStore.kt`, `TodayViewModel.kt`, `TodayScreen.kt`, `RecapViewModel.kt`, `RecapScreen.kt`, `DetailViewModel.kt`, `Form.kt`, `FormViewModel.kt`, `FoodFields.kt`, `AppScreen.kt`, `MoreScreen.kt`, new `DiarySearchViewModel.kt`/`DiarySearchScreen.kt`/`DiarySearchViewModelTest.kt`, `FoodTest.kt`, `FormTest.kt`, `EffectCheckTest.kt`, `TodayViewModelTest.kt`, `RecapViewModelTest.kt`, `DetailViewModelTest.kt`, `PendingDiaryActionStoreTest.kt`; engine `diary_search.py`, `bridge.py`, `bridge.md`, `fits.py`, `exposures.py`, `incompatibility.py`, `pairs.py`, `quality_ledger.py`, `food.py`, and matching test files. Schema stays **v14**; no safety, signing, network, intake, personal DB, or commit/push changes. |
-| Expected next | v15 decision. No further Review C code work is planned. |
-| Still open | **Separate owner decisions (NOT approved in Phase 1):** (1) **Phase 2 (`v15`)** `date_only` meals (incl. `backup.inspect`/`BackupSection.kt` selected-date preview, DST 23/25h, and `date_only` ADR-008 §4 override rule before enabling `v15` writes); (2) **Phase 3 (`v16`)** hard-rule-4 amendment for nullable `occurred_*` (`unknown_time`) and M7 uncertain-link storage (`entry_links` vs relaxed `food_after`). **M1 stays partial** until `v15` `date_only` ships. **Deferred hardware/device checks (until feature completion):** TalkBack / accessibility previews, real IME keyboard insets, 360 dp & enlarged font visual checks, cold start / real Android process death, Watch8 / Health Connect live sync, Glance widget, on-device encrypted backup/restore, and personal DB upgrade. |
+| Baseline | `main` at `2f48a04` (PR 429 merged, CI green), schema 14 |
+| Complete before | H, D1a, D2a, C1, C2, M02 to M05, Review C and its two Android follow-ups |
+| Implemented on this branch | **v15 date-only meals** (ADR-014 Phase 2): migration, rollback, restore, form, Recap, Calendar, search, undo and recovery. **E1 to E6 short paths**: catalogue `manual` rules, new optional fields, readers that report what is missing. **E7** needed no code: notes, hunches and frozen forecasts already work. **D1b and D2b** ([ADR-015](adr/015-sleep-links-splits-and-joins.md)): `sleep.link_rating`, `unlink_rating`, `split`, `join`, `undo`, and their detail-screen actions. **F**: record picker, launcher shortcuts, Today so far, "Saved for [date]" with Open day, new Guide pages. **Decisions 3, 4 and 6**: no default amounts (ADR-003 §8), a walk as a practice ([ADR-016](adr/016-a-walk-as-a-practice.md)), no eating-out conflict. |
+| Not built, optional detail | The further optional fields in the UX plan for E1 to E5: where it was felt and urge history, focus and functioning, workout segments, sets and rests, ventilation, and a substance's strength, route and purpose. A note holds them today. |
+| Deferred by decision | v16 (unknown day, uncertain links), watch revisions after a correction, lock-screen recording |
+
+### Verification on this branch
+
+- Engine: all 4,797 tests, run in four parts. 4,796 passed; the one failure guarded the AI intake schema, which now stays as it was, and that file passes on the final code. Ruff check and format are clean.
+- Android: 606 JVM tests in a harness without the Android SDK. All passed except the two export and backup fixture tests, which can't run there and pass in CI. Robolectric, Health Connect and widget code is checked only by CI.
+- CI: see PR 430 for the head commit. Robolectric's Android images are now fetched by Gradle before the tests, with retries, because Maven Central sometimes refuses the download (HTTP 429).
+
+### Where to find things
+
+| Area | Engine | Android |
+|---|---|---|
+| Date-only meals | `store/time_shape.py`, `store/store.py` (`save_meal`) | `entry/DiaryMeals.kt`, `entry/When.kt` |
+| Short paths | `kinds.py` (`validate(manual=True)`), `data/kinds/entry_kinds.json` (`manual`) | `entry/Catalogue.kt` (`forManual`), `ui/KindFields.kt` |
+| Sleep links | `sleep_sessions.py` | `sleep/SleepActions.kt`, `sleep/SleepActionsSection.kt` |
+| Practice links | `measure_log.exercise_entry`, no reader follows it | `practice/PracticeLinks.kt`, `practice/PracticeLinksSection.kt` |
+| Record picker | none | `entry/RecordRoutes.kt`, `ui/RecordPicker.kt` |
+| Guide | `guide.py`, `data/guide/guide.json` | `guide/` |
 
 ### Independent review and watch handoff · 23 December 2026
 

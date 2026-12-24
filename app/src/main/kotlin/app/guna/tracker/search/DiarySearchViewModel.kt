@@ -7,6 +7,7 @@ import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
 import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.Occurred
+import app.guna.tracker.entry.parseLocalDate
 import app.guna.tracker.habits.parseRolloverHour
 import java.time.Instant
 import java.time.LocalDate
@@ -483,6 +484,7 @@ private fun parseDiarySearchResult(element: JsonElement): DiarySearchResult? {
             end = instant(occ.string("end")) ?: return null,
             precision = occ.string("precision") ?: "exact",
             tz = occ.string("tz") ?: "UTC",
+            localDate = parseLocalDate(obj.string("local_date")),
         ),
         loggedAt = instant(obj.string("logged_at")) ?: return null,
         timeShape = obj.string("time_shape") ?: "instant",

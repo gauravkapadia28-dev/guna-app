@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
-import app.guna.tracker.engine.string
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -39,7 +38,7 @@ private const val RECAP_REMOVED_SAVE =
 private const val RECAP_REMOVED_FINISH =
     "That earlier meal was already removed. Enter it again if you still want it."
 
-/** One remembered meal. It has a [part] of the day or a rough [time], not both. */
+/** One remembered meal. It has a [part] of the day, a rough [time], or neither: just the day. */
 data class RecapRow(
     val id: Int,
     /** Items as typed, separated by commas or newlines. */
@@ -53,14 +52,14 @@ data class RecapRow(
     val itemList: List<String>
         get() = parseFoodItems(items, keepAsOne = keepAsOne)
     val blank: Boolean get() = itemList.isEmpty() && part == null && time == null && portion == null
-    val complete: Boolean
-        get() = itemList.isNotEmpty() && (part != null || time != null) && portion != null
+    /** Only what he ate is needed; an unknown time or portion stays unrecorded. */
+    val complete: Boolean get() = itemList.isNotEmpty()
 
     /** A remembered clock time is rough, so it is stored as within 30 minutes. */
-    fun choice(date: LocalDate): WhenChoice? = when {
+    fun choice(date: LocalDate): WhenChoice = when {
         time != null -> WhenChoice.Around(date.atTime(time))
         part != null -> WhenChoice.Part(date, part)
-        else -> null
+        else -> WhenChoice.DateOnly(date)
     }
 }
 
@@ -68,7 +67,7 @@ data class RecapRow(
 data class UnfinishedMeal(
     val actionKey: String,
     val items: List<String>,
-    val portion: String,
+    val portion: String?,
     val occurred: Occurred,
     /** Started in another database, so it can't be finished in this one. */
     val databaseChanged: Boolean = false,
@@ -151,13 +150,7 @@ class RecapViewModel(
     private fun normalizedItems(items: List<String>): List<String> =
         items.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
 
-    private fun isStaleInstance(err: EngineResult.Err): Boolean =
-        err.code == "conflict" && err.detail?.string("reason") == "stale_instance"
-
-    private suspend fun engineDbId(): String? =
-        (engine.call("engine.info") as? EngineResult.Ok)
-            ?.let { (it.result as? JsonObject)?.string("db_id") }
-            ?.takeIf { it.isNotBlank() }
+    private fun activeRollover(): Int = loadedRolloverHour ?: rolloverHour()
 
     /** Unfinished meals from the store, in the order they happened. Unreadable ones are skipped. */
     private fun recoverUnfinished(): List<UnfinishedMeal> = pendingActionStore.loadAll()
@@ -170,8 +163,8 @@ class RecapViewModel(
 
     private fun unfinishedFrom(action: PendingDiaryAction): UnfinishedMeal? {
         val payload = payloadOf(action) ?: return null
-        val portion = (payload["portion"] as? JsonPrimitive)?.content ?: return null
-        val stamp = occurredOf(action) ?: return null
+        val portion = (payload["portion"] as? JsonPrimitive)?.content
+        val stamp = pendingOccurred(action) ?: return null
         val items = (payload["items"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonPrimitive)?.content }
         return UnfinishedMeal(actionKey = action.actionKey, items = items, portion = portion, occurred = stamp)
@@ -179,14 +172,6 @@ class RecapViewModel(
 
     private fun payloadOf(action: PendingDiaryAction): JsonObject? =
         action.payloadJson?.let { raw -> runCatching { Json.parseToJsonElement(raw) }.getOrNull() } as? JsonObject
-
-    private fun occurredOf(action: PendingDiaryAction): Occurred? {
-        val start = action.occurredStart ?: return null
-        val end = action.occurredEnd ?: return null
-        val precision = action.precision ?: return null
-        val tz = action.tz ?: return null
-        return runCatching { Occurred(Instant.parse(start), Instant.parse(end), precision, tz) }.getOrNull()
-    }
 
     private fun mintAction(
         instance: String,
@@ -200,25 +185,21 @@ class RecapViewModel(
             instance = instance,
             actionId = actionId,
             intent = "ate",
-            occurredStart = stamp.start.toString(),
-            occurredEnd = stamp.end.toString(),
-            precision = stamp.precision,
-            tz = stamp.tz,
             payloadJson = payloadJson,
             backfilled = backfilled,
-        )
+        ).withTime(stamp)
     }
 
     /** The `diary.save_meal` answer for [action], built only from the stored action; null if unreadable. */
     private suspend fun dispatch(action: PendingDiaryAction): EngineResult? {
         val payload = payloadOf(action) ?: return null
-        val stamp = occurredOf(action) ?: return null
+        val stamp = pendingOccurred(action) ?: return null
         val args = buildJsonObject {
             put("instance", action.instance)
             put("action_id", action.actionId)
             put("intent", action.intent)
             put("payload", payload)
-            put("occurred", stamp.toJson())
+            putMealTime(stamp)
             put("backfilled", action.backfilled)
         }
         return engine.call("diary.save_meal", args)
@@ -231,7 +212,7 @@ class RecapViewModel(
 
     /** Sets [RecapState.databaseChanged] on cards whose stored action came from another database. */
     private suspend fun markChangedCards() {
-        val dbId = engineDbId() ?: return
+        val dbId = databaseId(engine) ?: return
         val changed = mutableState.value.unfinished
             .filter { card ->
                 val instance = pendingActionStore.load(card.actionKey)?.instance
@@ -273,12 +254,13 @@ class RecapViewModel(
             put("start", start)
             put("end", end)
             put("exclude_passive", true)
+            put("include_date_only", true)
         }
         val entries = (engine.call("store.current", args) as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
             .orEmpty()
         existingItemLists = entries
-            .filter { logicalDate(it.occurred.start, tz, rollover) == date }
+            .filter { it.occurred.day(tz, rollover) == date }
             .mapNotNull { entry ->
                 val list = (entry.payload["items"] as? JsonArray).orEmpty()
                     .mapNotNull { (it as? JsonPrimitive)?.content?.trim()?.lowercase()?.takeIf(String::isNotEmpty) }
@@ -330,7 +312,7 @@ class RecapViewModel(
             val next = edit(current)
             val now = clock()
             val future = next.rows
-                .filter { row -> row.choice(next.date)?.let { isInFuture(it, zone(), now) } == true }
+                .filter { row -> isInFuture(row.choice(next.date), zone(), now, activeRollover()) }
                 .map { it.id }
                 .toSet()
             next.copy(future = future, duplicates = findDuplicates(next.rows), error = null, notice = null)
@@ -370,7 +352,7 @@ class RecapViewModel(
 
     private suspend fun saveRows(current: RecapState) {
         val now = clock()
-        val dbId = engineDbId()
+        val dbId = databaseId(engine)
         if (dbId == null) {
             finishBusy { it.copy(error = RECAP_DB_UNVERIFIED) }
             return
@@ -417,12 +399,11 @@ class RecapViewModel(
                 prepared += (row to reusable)
                 continue
             }
-            val choice = row.choice(current.date) ?: continue
-            val stamp = occurred(choice, zone(), now) ?: continue
-            val portion = row.portion ?: continue
+            val choice = row.choice(current.date)
+            val stamp = occurred(choice, zone(), now, rollover) ?: continue
             val payloadJson = buildJsonObject {
                 put("items", JsonArray(row.itemList.map { JsonPrimitive(it) }))
-                put("portion", portion)
+                row.portion?.let { put("portion", it) }
             }.toString()
             val action = mintAction(dbId, stamp, payloadJson, isBackfilled(choice, zone(), now, rollover))
             if (!pendingActionStore.save(action)) {
@@ -493,7 +474,7 @@ class RecapViewModel(
     }
 
     private suspend fun finishStored(stored: PendingDiaryAction) {
-        val dbId = engineDbId()
+        val dbId = databaseId(engine)
         if (dbId == null) {
             finishBusy { it.copy(error = RECAP_DB_UNVERIFIED) }
             return
@@ -537,7 +518,7 @@ class RecapViewModel(
         val part = partOfDayFor(stamp, localZone)
         val anchor = if (stamp.precision == "within_30min") stamp.start.plusSeconds(15 * 60) else stamp.start
         val local = anchor.atZone(localZone)
-        val date = local.toLocalDate()
+        val date = stamp.localDate ?: local.toLocalDate()
         val filled = current.rows.filterNot { it.blank }
         if (filled.isNotEmpty() && date != current.date) {
             mutableState.update { s ->
@@ -551,7 +532,7 @@ class RecapViewModel(
             id = nextId++,
             items = card.items.joinToString("\n"),
             part = part,
-            time = if (part == null) local.toLocalTime() else null,
+            time = if (part == null && !stamp.isDateOnly) local.toLocalTime() else null,
             portion = card.portion,
             keepAsOne = card.items.size == 1 && parseFoodItems(card.items.single()) != card.items,
         )

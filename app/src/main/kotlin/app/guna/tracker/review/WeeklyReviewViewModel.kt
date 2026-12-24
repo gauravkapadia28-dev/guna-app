@@ -69,18 +69,19 @@ class WeeklyReviewViewModel(
                 put("start", now.minus(30, ChronoUnit.DAYS).toString())
                 put("end", now.plus(1, ChronoUnit.DAYS).toString())
                 put("exclude_passive", true)
+                put("include_date_only", true)
             }
             val allManual = (engine.call("store.current", args) as? EngineResult.Ok)
                 ?.let { parseEntries(it.result, "entries") }
                 .orEmpty()
                 .filter { it.source == "manual" }
             val observed28 = allManual
-                .map { logicalDate(it.occurred.start, tz, rollover) }
+                .map { it.occurred.day(tz, rollover) }
                 .filter { !it.isBefore(start28) && !it.isAfter(today) }
                 .toSet()
                 .size
             val entries = allManual.filter {
-                val d = logicalDate(it.occurred.start, tz, rollover)
+                val d = it.occurred.day(tz, rollover)
                 !d.isBefore(weekStart) && !d.isAfter(today)
             }
             val sleepDurations = entries
@@ -92,7 +93,7 @@ class WeeklyReviewViewModel(
             } else {
                 null
             }
-            val loggedDays = entries.map { logicalDate(it.occurred.start, tz, rollover) }.toSet().size
+            val loggedDays = entries.map { it.occurred.day(tz, rollover) }.toSet().size
             val skippedCount = entries.count {
                 it.kind == "measure_log" &&
                     it.payload["status"]?.toString()?.trim('"') == "skipped"

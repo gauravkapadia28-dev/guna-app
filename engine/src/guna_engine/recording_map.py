@@ -40,6 +40,9 @@ FORBIDDEN_PUBLIC_KEYS = frozenset(
         "guide",
     }
 )
+#: Kinds whose from-to is entered on the phone only, so the reviewed intake schema stays as it was.
+LOCAL_INTERVALS = frozenset({"ac_fan"})
+
 DEFAULT_EXCLUDED_FROM_PUBLIC = frozenset({"sexual_activity", "libido", "note"})
 MANUAL_CONFIRM_KINDS = frozenset({"medicine_dose"})
 
@@ -290,6 +293,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
                     "values": cat_field.get("values"),
                     "ref_kinds": cat_field.get("ref_kinds"),
                     "help": cat_field.get("help"),
+                    "local_only": cat_field.get("local_only", False),
                     "plain_language": mf["plain_language"],
                     "unit": mf["unit"],
                     "aliases": mf["aliases"],
@@ -321,7 +325,8 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
             if cat_field["type"] == "string":
                 pub_field["max_length"] = kinds.MAX_STRING
             pub_field.update(_variation_meta(cat_field))
-            public_fields.append(pub_field)
+            if not cat_field.get("local_only"):
+                public_fields.append(pub_field)
             guide_fields.append(
                 {
                     "name": fname,
@@ -359,7 +364,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
                     "id": kind_id,
                     "plain_name": cat_kind["label"],
                     "min_fields": cat_kind["min_fields"],
-                    "interval": cat_kind.get("interval", False),
+                    "interval": cat_kind.get("interval", False) and kind_id not in LOCAL_INTERVALS,
                     "span_modes": cat_kind.get("span_modes", []),
                     "requires_local_confirmation": kind_id in MANUAL_CONFIRM_KINDS,
                     "manual_default": kind_id in MANUAL_CONFIRM_KINDS,

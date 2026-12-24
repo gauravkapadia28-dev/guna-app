@@ -3,10 +3,12 @@ package app.guna.tracker.backup
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
 import app.guna.tracker.engine.string
+import app.guna.tracker.entry.parseLocalDate
 import java.io.File
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import javax.crypto.AEADBadTagException
@@ -78,7 +80,10 @@ class Preview(
     val entries: Int,
     val drafts: Int,
     val signals: Int,
+    /** The latest entry that has a time. */
     val newestEntry: Instant?,
+    /** The latest day among the meals saved without a time. */
+    val newestDate: LocalDate? = null,
     internal val key: MasterKey,
 )
 
@@ -184,6 +189,7 @@ class BackupManager(
                 drafts = count("drafts"),
                 signals = count("signals"),
                 newestEntry = found.string("newest_entry")?.let(Instant::parse),
+                newestDate = parseLocalDate(found.string("newest_date")),
                 key = key,
             ),
         )

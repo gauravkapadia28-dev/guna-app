@@ -443,7 +443,7 @@ ALTER TABLE entry_versions ADD COLUMN retract_reason TEXT
 # ADR-014 Option 2, Phase 1 (v14): additive time_shape/time_meta columns (default 'instant',
 # so no existing row changes meaning) and exact-prefix insert-only receipt guards inside the
 # already-excluded local_state table. In v14 only 'instant' (with time_meta NULL) is writable
-# or returned by live reads; 'date_only' (v15) and 'unknown_time' (v16) stay gated.
+# or returned by live reads; 'date_only' (_V15) and 'unknown_time' (v16) stay gated.
 _V14 = """
 ALTER TABLE entry_versions ADD COLUMN time_shape TEXT NOT NULL DEFAULT 'instant'
     CHECK (time_shape IN ('instant', 'date_only', 'unknown_time'));
@@ -468,6 +468,14 @@ WHEN substr(OLD.key, 1, 13) = 'diary_action:'
 BEGIN
   SELECT RAISE(ABORT, 'diary_action receipts cannot be deleted');
 END;
+"""
+
+# ADR-014 Option 2, Phase 2 (v15): a forward barrier, so v13 and v14 binaries refuse a file
+# that may hold 'date_only' meals instead of misreading their lookup envelope as a time. No
+# existing row changes. The index keeps the few non-instant rows cheap to find.
+_V15 = """
+CREATE INDEX entry_versions_time_shape ON entry_versions (time_shape, occurred_start)
+    WHERE time_shape != 'instant';
 """
 
 #: Tables holding device-local operational state, excluded from exports and backup copies.
@@ -496,6 +504,7 @@ MIGRATIONS: tuple[str, ...] = (
     _V12,
     _V13,
     _V14,
+    _V15,
 )
 
 SCHEMA_VERSION = len(MIGRATIONS)

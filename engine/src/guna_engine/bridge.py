@@ -48,6 +48,7 @@ from . import (
     settings,
     similar,
     sleep_bouts,
+    sleep_sessions,
     sleep_time,
     state_now,
 )
@@ -179,7 +180,11 @@ def _occurred(raw: Any, field: str) -> tuple[tuple[datetime, datetime], str | No
 
 def entry_json(entry: Entry) -> dict[str, Any]:
     """Serialise one entry version to plain JSON (instants as UTC text ending in Z)."""
+    local_date = entry.local_date
+    # A date-only meal's occurred range is a lookup envelope; local_date is what he chose.
+    dated = {} if local_date is None else {"local_date": local_date.isoformat()}
     return {
+        **dated,
         "entry_id": entry.entry_id,
         "version": entry.version,
         "kind": entry.kind,
@@ -365,11 +370,13 @@ def _current(args: Args) -> Any:
     end = args.get("end")
     exclude_passive = _opt(args, "exclude_passive", bool, "a boolean")
     include_spans = _opt(args, "include_spans", bool, "a boolean") or False
+    include_date_only = _opt(args, "include_date_only", bool, "a boolean") or False
     entries = _store().current(
         kind,
         None if start is None else _instant(start, "start"),
         None if end is None else _instant(end, "end"),
         include_spans=include_spans,
+        include_date_only=include_date_only,
     )
     if exclude_passive:
         entries = [e for e in entries if e.source != "passive"]
@@ -455,6 +462,96 @@ def _merge_draft(args: Args) -> Any:
 # -- diary ops (ADR-014 Option 2, Phase 1) --------------------------------------
 
 
+def _sleep_instance(args: Args) -> None:
+    """Refuse an action reviewed against another database, such as one before a restore."""
+    if _need(args, "instance", str, "a string") != _store().db_id:
+        raise BridgeError(
+            "conflict",
+            "the database was replaced since this was reviewed",
+            {"reason": "stale_instance"},
+        )
+
+
+def _sleep_action_json(action: sleep_sessions.SleepAction) -> Any:
+    return {
+        "entries": [entry_json(e) for e in action.entries],
+        "changes": [c.to_json() for c in action.changes],
+    }
+
+
+@op("sleep.link_rating")
+def _sleep_link_rating(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.link_rating(
+            _store(),
+            _need(args, "rating_id", str, "a string"),
+            _need(args, "rating_version", int, "an integer"),
+            _need(args, "session_id", str, "a string"),
+            _need(args, "session_version", int, "an integer"),
+            confirm=_opt(args, "confirm", bool, "a boolean") or False,
+        )
+    )
+
+
+@op("sleep.unlink_rating")
+def _sleep_unlink_rating(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.unlink_rating(
+            _store(),
+            _need(args, "rating_id", str, "a string"),
+            _need(args, "rating_version", int, "an integer"),
+        )
+    )
+
+
+@op("sleep.split")
+def _sleep_split(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.split(
+            _store(),
+            _need(args, "entry_id", str, "a string"),
+            _need(args, "version", int, "an integer"),
+            _instant(args.get("first_end"), "first_end"),
+            _instant(args.get("second_start"), "second_start"),
+        )
+    )
+
+
+@op("sleep.join")
+def _sleep_join(args: Args) -> Any:
+    _sleep_instance(args)
+    return _sleep_action_json(
+        sleep_sessions.join(
+            _store(),
+            _need(args, "first_id", str, "a string"),
+            _need(args, "first_version", int, "an integer"),
+            _need(args, "second_id", str, "a string"),
+            _need(args, "second_version", int, "an integer"),
+            awake_between=_opt(args, "awake_between", bool, "a boolean") or False,
+        )
+    )
+
+
+@op("sleep.undo")
+def _sleep_undo(args: Args) -> Any:
+    _sleep_instance(args)
+    changes: list[sleep_sessions.Change] = []
+    for item in _need(args, "changes", list, "a list"):
+        if not isinstance(item, dict):
+            raise _bad("changes must be a list of objects", "changes")
+        changes.append(
+            sleep_sessions.Change(
+                _need(item, "entry_id", str, "a string"),
+                _opt(item, "before", int, "an integer"),
+                _need(item, "after", int, "an integer"),
+            )
+        )
+    return {"entries": [entry_json(e) for e in sleep_sessions.undo(_store(), changes)]}
+
+
 @op("diary.save_meal")
 def _diary_save_meal(args: Args) -> Any:
     instance = _need(args, "instance", str, "a string")
@@ -466,28 +563,17 @@ def _diary_save_meal(args: Args) -> Any:
     clear_variations = _opt(args, "clear_variations", bool, "a boolean") or False
     backfilled = _opt(args, "backfilled", bool, "a boolean") or False
     raw_time = args.get("time")
-    time_shape = "instant"
-    time_meta: str | None = None
+    date_only: dict[str, Any] | None = None
     if raw_time is not None:
         if not isinstance(raw_time, dict):
             raise _bad("time must be an object", "time")
         shape = raw_time.get("shape")
         if not isinstance(shape, str):
             raise _bad("time.shape must be a string", "time.shape")
-        time_shape = shape
-        if shape != "instant":
-            # Pass through so Store raises PayloadError('time_shape', ...).
-            return _store().save_manual_meal(
-                instance=instance,
-                action_id=action_id,
-                intent=intent,
-                payload=payload,
-                entry_id=entry_id,
-                expected_version=expected_version,
-                time_shape=time_shape,
-                clear_variations=clear_variations,
-                backfilled=backfilled,
-            )
+        if shape == "date_only":
+            date_only = {k: v for k, v in raw_time.items() if k != "shape"}
+        elif shape != "instant":
+            raise PayloadError("time_shape", f"time_shape {shape!r} is not supported")
     occurred: tuple[datetime, datetime] | None = None
     precision: str | None = None
     tz: str | None = None
@@ -507,8 +593,7 @@ def _diary_save_meal(args: Args) -> Any:
         occurred=occurred,
         precision=precision,
         tz=tz,
-        time_shape=time_shape,
-        time_meta=time_meta,
+        date_only=date_only,
         clear_variations=clear_variations,
         backfilled=backfilled,
     )
@@ -629,7 +714,7 @@ def _heartbeats(args: Args) -> Any:
 
 @op("food.recent_items")
 def _food_recent_items(args: Args) -> Any:
-    return {"items": food.recent_items(_store().current("food"))}
+    return {"items": food.recent_items(_store().current("food", include_date_only=True))}
 
 
 @op("food.recent_meals")

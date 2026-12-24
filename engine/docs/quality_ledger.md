@@ -65,10 +65,21 @@ second negative: on `cold_hot`, cold is `+` and hot is `−`.
 | Type | `w` |
 | --- | --- |
 | `per_entry` | 1 |
-| `hours` | Length of the occurred range, at least 0.25 |
-| `minutes_field` | Minutes ÷ 60, with the default when absent |
-| `portion` | The portion weight (usual when absent) |
+| `hours` | Length of an exact range, or of a from-to with approximate ends |
+| `minutes_field` | Minutes ÷ 60 |
+| `portion` | The portion weight |
 | `hours_awake_after` | Hours from the local time on the evening before to the sleep's start; 0 if it started earlier |
+
+**No default amounts** (Gaurav, 24 December 2026). A single moment, a part of day and a missing
+number give no amount. The entry adds nothing to the ledger, is listed in `unquantified` with
+its id, and its kind is reported as missing with `amount_unknown` or `bedtime_unknown`. It is
+never read as zero, and an explicit 0 minutes stays 0. A rating or a rough sleep note does not
+report a missing bedtime when a sleep with real times covers the same night. `per_entry` inputs
+(exercise of a known effort, caffeine) count one occasion and claim no duration or dose.
+
+This rule came with version 2 of `input_qualities.json`. Readings are worked out on demand, so
+past values follow it at once. The changed file also marks every stored score for re-scoring
+(ADR-006 §8). Frozen offers and forecasts are not rewritten (hard rule 4).
 
 For `hours_awake_after`, a sleep starting before local noon belongs to the previous
 date's evening. If the entry's time zone can't be read, the hours are unknown: nothing is

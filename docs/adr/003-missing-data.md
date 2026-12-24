@@ -77,6 +77,13 @@ Every public estimator, classifier, menu builder and learning method returns its
 - Drafts count for nothing until confirmed (hard rule 3; ADR-001 §5). Coverage treats an unconfirmed draft as `unknown`, not `known`.
 - If a draft overlaps a live confirmed entry of the same kind (he logged the sleep by hand, then the band's record arrived), the inbox marks it "possible duplicate". It then offers to dismiss it, or to merge it. Merging writes a new version of his entry and adds only the fields his entry lacks. His values are never overwritten. Neither source ranks above the other.
 
+### 8. No default amounts (Gaurav, 24 December 2026)
+
+- An amount he didn't give is unknown. No rule may put a usual or smallest amount in its place. The quality ledger had two such defaults, a quarter hour for a moment of AC and 30 minutes for fresh air; both are gone.
+- A length is known from an exact range, from a from-to with approximate ends, or from a number he gave. A single moment and a part of day say when, not how long.
+- The entry still counts as logged. The reading lists it in `unquantified` with the reason, adds nothing for it, and reports the kind as missing.
+- Past readings follow the rule: they are worked out on demand, and the new version of `input_qualities.json` marks stored scores for re-scoring. Frozen offers stay as they were.
+
 ## Consequences
 
 - The core gets a small standard-library module, `guna_engine.coverage`: it computes coverage, and holds the input-report type every later method returns (filed as a build issue).

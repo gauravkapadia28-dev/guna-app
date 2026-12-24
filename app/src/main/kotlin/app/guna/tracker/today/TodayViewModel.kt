@@ -154,9 +154,6 @@ data class TodayState(
     /** True when the active session holds any unsaved morning or check-in input. */
     val hasUnsavedDraftInput: Boolean get() = morningQuality != null || hasAnyCheckInInput
 
-    /** True when only one of mood/energy is picked — pair must be complete or cleared. */
-    val partialMoodPair: Boolean get() = (mood != null) != (energy != null)
-
     /** Number of entered optional "More signs" answers, shown even while collapsed. */
     val moreSignsCount: Int
         get() = listOf<Any?>(
@@ -169,14 +166,14 @@ data class TodayState(
 
     val hasAnyCheckInInput: Boolean
         get() = phase != null ||
-            (mood != null && energy != null) ||
+            mood != null || energy != null ||
             wanting != null || irritation != null || inertia != null ||
             racing != null || racingObject != null ||
             fog != null || slowStart != null ||
             thermal != null || dryness != null || thirst != null || heaviness != null ||
             noteText.isNotBlank()
 
-    val canSaveCheckIn: Boolean get() = hasAnyCheckInInput && !partialMoodPair && !savingCheckIn
+    val canSaveCheckIn: Boolean get() = hasAnyCheckInInput && !savingCheckIn
     val showFreshStart: Boolean get() = (daysSinceLastLog ?: 0L) >= FRESH_START_GAP_DAYS
 }
 
@@ -238,6 +235,7 @@ class TodayViewModel(
             put("start", since)
             put("end", now.plus(1, ChronoUnit.DAYS).toString())
             put("exclude_passive", true)
+            put("include_date_only", true)
         }
         val entries = (engine.call("store.current", entriesArgs) as? EngineResult.Ok)
             ?.let { parseEntries(it.result, "entries") }
@@ -245,17 +243,17 @@ class TodayViewModel(
         val manual = entries.filter { it.source == "manual" }
         // Evening check-in excludes morning sleep restedness, standalone notes, and habits.
         val hasToday = manual.any {
-            it.kind in eveningCheckInKinds && logicalDate(it.occurred.start, tz, rollover) == today
+            it.kind in eveningCheckInKinds && it.occurred.day(tz, rollover) == today
         }
         val window28Start = today.minusDays(27)
         val observed28 = manual
             .filter { it.kind in eveningCheckInKinds }
-            .map { logicalDate(it.occurred.start, tz, rollover) }
+            .map { it.occurred.day(tz, rollover) }
             .filter { !it.isBefore(window28Start) && !it.isAfter(today) }
             .toSet()
             .size
         val habitEntries = manual
-            .filter { it.kind == "measure_log" && logicalDate(it.occurred.start, tz, rollover) == today }
+            .filter { it.kind == "measure_log" && it.occurred.day(tz, rollover) == today }
             .sortedWith(compareBy({ it.occurred.start }, { it.loggedAt }))
             .mapNotNull { e ->
                 val mid = (e.payload["measure_id"] as? JsonPrimitive)?.content ?: return@mapNotNull null
@@ -265,7 +263,7 @@ class TodayViewModel(
         val habitEntryIds = habitEntries.mapValues { it.value.entryId }
         val habitEntryVersions = habitEntries.mapValues { it.value.version }
         val lastDay = manual
-            .map { logicalDate(it.occurred.start, tz, rollover) }
+            .map { it.occurred.day(tz, rollover) }
             .maxOrNull()
         val gap = lastDay?.let { ChronoUnit.DAYS.between(it, today) }?.coerceAtLeast(0L)
 
@@ -1123,14 +1121,17 @@ class TodayViewModel(
                     return@launch
                 }
             }
-            if (current.mood != null && current.energy != null) {
+            // Either may stand alone: the other stays unrecorded, never zero.
+            if (current.mood != null || current.energy != null) {
                 val payload = buildJsonObject {
-                    put("mood", current.mood)
-                    put("energy", current.energy)
+                    current.mood?.let { put("mood", it) }
+                    current.energy?.let { put("energy", it) }
                 }
-                val m = if (current.mood > 0) "+${current.mood}" else "${current.mood}"
-                val e = if (current.energy > 0) "+${current.energy}" else "${current.energy}"
-                if (!savePiece("mood_moment", "Mood $m · Energy $e", payload) { it.copy(mood = null, energy = null) }) {
+                val text = listOfNotNull(
+                    current.mood?.let { "Mood " + if (it > 0) "+$it" else "$it" },
+                    current.energy?.let { "Energy " + if (it > 0) "+$it" else "$it" },
+                ).joinToString(" · ")
+                if (!savePiece("mood_moment", text, payload) { it.copy(mood = null, energy = null) }) {
                     return@launch
                 }
             }

@@ -73,7 +73,8 @@ def span_days(
 ) -> SpanDays:
     """Return day values for each local day in [first_day, last_day] (in *tz*).
 
-    Single confirmed entries override spans for their day.
+    Single confirmed entries override spans for their day. A ``date_only`` meal does so on
+    the calendar date he chose, whatever its zone or rollover (ADR-008 §4, ADR-014).
     """
     if last_day < first_day:
         raise ValueError("last_day is before first_day")
@@ -89,6 +90,12 @@ def span_days(
         day = local_start.date()
         if first_day <= day <= last_day:
             entries_by_day.setdefault(day, []).append(e)
+    # A day of slack: the envelope sits in the entry's own zone, the date is what counts.
+    slack = timedelta(days=1)
+    for e in view.current(kind, start_utc - slack, end_utc + slack, include_date_only=True):
+        if e.local_date is not None and first_day <= e.local_date <= last_day:
+            entries_by_day.setdefault(e.local_date, []).append(e)
+            entries.append(e)
 
     # Day-span entries of this kind overlapping the range
     day_spans_all = view.current(kind, start_utc, end_utc, include_spans=True)

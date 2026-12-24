@@ -87,7 +87,16 @@ fun CalendarScreen(
         if (days != null) MonthGrid(days, model::open)
     }
     state.sheet?.let { sheet ->
-        DaySheetView(sheet, state.sheetError, model, openEntry, addForDay)
+        DaySheetView(
+            sheet = sheet,
+            error = state.sheetError,
+            savingMeal = state.savingMeal,
+            canUndo = state.savedMeal != null,
+            mealMessage = state.mealMessage,
+            model = model,
+            openEntry = openEntry,
+            addForDay = addForDay,
+        )
     }
 }
 
@@ -170,6 +179,9 @@ private fun DayCell(day: CalendarDay, open: (LocalDate) -> Unit) {
 private fun DaySheetView(
     sheet: DaySheet,
     error: String?,
+    savingMeal: Boolean,
+    canUndo: Boolean,
+    mealMessage: String?,
     model: CalendarViewModel,
     openEntry: (String) -> Unit,
     addForDay: (LocalDate) -> Unit,
@@ -183,7 +195,7 @@ private fun DaySheetView(
             Text(sheet.date.toString(), style = MaterialTheme.typography.titleMedium)
             sheet.entries.forEach { entry ->
                 Card(onClick = { openEntry(entry.entryId) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("${humanise(entry.kind)} · ${provenance(entry)}", Modifier.padding(12.dp))
+                    Text(entryLabel(entry), Modifier.padding(12.dp))
                 }
             }
             sheet.continuations.forEach { cont ->
@@ -242,6 +254,21 @@ private fun DaySheetView(
                 Text("Nothing logged for this day")
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            mealMessage?.let { Text(it) }
+            if (canUndo) {
+                TextButton(
+                    onClick = model::undoSavedMeal,
+                    enabled = !savingMeal,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Undo") }
+            }
+            if (!sheet.date.isAfter(LocalDate.now())) {
+                OutlinedButton(
+                    onClick = model::saveMealForDay,
+                    enabled = !savingMeal,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(if (savingMeal) "Saving..." else "Save meal for ${sheet.date}") }
+            }
             TextButton(onClick = { addForDay(sheet.date) }) { Text("Add an entry for this day") }
         }
     }

@@ -262,7 +262,8 @@ def variation_summary(view: StoreView, dish: str | None = None) -> dict[str, Any
     is counted as missing, never as "not heavy".
     """
     wanted = dish.strip().casefold() if isinstance(dish, str) and dish.strip() else None
-    foods = view.current(FOOD_KIND)
+    # Counts by dish need no clock time, so date-only meals count too (ADR-014).
+    foods = view.current(FOOD_KIND, include_date_only=True)
     follow_ups, unclear = _follow_ups(view)
     display_name: dict[str, str] = {}
     groups: dict[str, dict[str, dict[str, Any]]] = {}

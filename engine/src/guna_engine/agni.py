@@ -187,8 +187,14 @@ def _bloated_after(window: Window) -> Reading:
     return share, {"vishama": share}, len(rated)
 
 
+def _movements(window: Window) -> list[Entry]:
+    """The bowel entries that say something about the stool or gas; an attempt alone doesn't."""
+    signs = ("bristol", "strain", "gas")
+    return [e for e in window["bowel"] if any(e.payload.get(s) is not None for s in signs)]
+
+
 def _hard_or_gas(window: Window) -> Reading:
-    bowels = window["bowel"]
+    bowels = _movements(window)
     if not bowels:
         return None, {}, 0
     share = _share(

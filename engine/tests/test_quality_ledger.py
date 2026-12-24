@@ -38,8 +38,20 @@ def log(store: Store, kind: str, hours_ago: float = 0, **payload: Any) -> str:
     return store.record(kind, payload, when, "exact", "manual", "UTC").entry_id
 
 
-def span(store: Store, kind: str, start: datetime, end: datetime, tz: str = "UTC", **p: Any) -> str:
-    return store.record(kind, p, (start, end), "part_of_day", "manual", tz).entry_id
+def span(
+    store: Store,
+    kind: str,
+    start: datetime,
+    end: datetime,
+    tz: str = "UTC",
+    precision: str = "exact",
+    **p: Any,
+) -> str:
+    return store.record(kind, p, (start, end), precision, "manual", tz).entry_id
+
+
+def missing(reading: Any) -> set[tuple[str, str]]:
+    return {(m.signal, m.reason) for m in reading.input_report.missing}
 
 
 def eat(store: Store, *items: str, hours_ago: float = 0, **payload: Any) -> str:
@@ -106,12 +118,75 @@ def test_hours_awake_after_uses_the_entry_time_zone(
 
 
 def test_amounts(store: Store) -> None:
-    log(store, "fresh_air", source="walk")
+    log(store, "fresh_air", source="walk", minutes=30)
     log(store, "fresh_air", source="window", minutes=90)
     eat(store, "wheat", portion="overfull")
-    span(store, "ac_fan", AT, AT, device="fan")
+    span(store, "ac_fan", AT - timedelta(minutes=15), AT, device="fan")
     weights = sorted(c["weight_now"] for c in quality_reading(store, AT).contributions)
     assert weights == [0.25, 0.5, 1.5, 2.0]
+
+
+@pytest.mark.parametrize(
+    ("kind", "payload", "length", "precision", "reason"),
+    [
+        ("ac_fan", {"device": "ac"}, 0, "exact", "amount_unknown"),
+        ("ac_fan", {"device": "ac"}, 30, "within_30min", "amount_unknown"),
+        ("ac_fan", {"device": "ac"}, 300, "part_of_day", "amount_unknown"),
+        ("ac_fan", {"device": "ac", "use": "on_and_off"}, 300, "exact", "amount_unknown"),
+        ("fresh_air", {"source": "walk"}, 0, "exact", "amount_unknown"),
+        ("sleep", {"nap": True}, 0, "exact", "amount_unknown"),
+        ("sleep", {"nap": True}, 300, "part_of_day", "amount_unknown"),
+        ("sleep", {"quality": 2}, 300, "part_of_day", "bedtime_unknown"),
+        ("sleep", {"quality": 2}, 0, "exact", "bedtime_unknown"),
+    ],
+)
+def test_an_unknown_amount_stays_unknown_and_the_entry_is_kept(
+    store: Store,
+    kind: str,
+    payload: dict[str, Any],
+    length: int,
+    precision: str,
+    reason: str,
+) -> None:
+    start = AT - timedelta(minutes=length)
+    entry_id = span(store, kind, start, AT, precision=precision, **payload)
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert set(reading.ledger.values()) == {0.0}
+    assert reading.unquantified == [{"entry_id": entry_id, "kind": kind, "reason": reason}]
+    assert (kind, reason) in missing(reading)
+
+
+def test_a_from_to_with_approximate_ends_has_a_length(store: Store) -> None:
+    span(store, "ac_fan", AT - 2 * HOUR, AT, precision="within_30min", device="ac")
+    reading = quality_reading(store, AT)
+    assert reading.ledger["cold_hot"] == 2.0
+    assert reading.unquantified == []
+
+
+def test_an_explicit_zero_is_an_answer_not_a_gap(store: Store) -> None:
+    log(store, "fresh_air", source="walk", minutes=0)
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert reading.unquantified == []
+    assert ("fresh_air", "amount_unknown") not in missing(reading)
+
+
+def test_a_rating_of_a_timed_night_does_not_ask_for_its_bedtime(store: Store) -> None:
+    span(store, "sleep", AT - 8 * HOUR, AT)
+    span(store, "sleep", AT - 8 * HOUR, AT, precision="part_of_day", quality=2)
+    reading = quality_reading(store, AT)
+    assert inputs_used(store) == ["late_night_awake"]
+    assert reading.unquantified == []
+
+
+def test_adding_the_length_later_restores_the_amount(store: Store) -> None:
+    entry_id = log(store, "fresh_air", source="walk")
+    assert quality_reading(store, AT).contributions == []
+    store.edit(entry_id, {"payload": {"source": "walk", "minutes": 60}}, expected_version=1)
+    reading = quality_reading(store, AT)
+    assert [c["weight_now"] for c in reading.contributions] == [1.0]
+    assert reading.unquantified == []
 
 
 def test_food_items_share_the_portion(store: Store) -> None:
@@ -600,7 +675,7 @@ def test_imprecise_food_entries_contribute_zero_to_ledger_action_and_confidence(
     )
     assert reading.input_report.basis == "prior"
 
-    # Non-food part_of_day (e.g., ac_fan) still contributes normally.
+    # Another kind with a known length still contributes normally.
     span(store, "ac_fan", AT - 2 * HOUR, AT, device="ac")
     with_ac = quality_reading(store, AT)
     assert with_ac.ledger["cold_hot"] == pytest.approx(2.0)

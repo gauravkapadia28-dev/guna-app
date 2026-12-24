@@ -76,6 +76,8 @@ data class DayEntry(
     val confirmed: Boolean?,
     val precision: String?,
     val occurred: Occurred? = null,
+    /** True for a meal saved for the day without a time (ADR-014 Phase 2). */
+    val dateOnly: Boolean = false,
 )
 
 /** What `calendar.day` says about one day. */
@@ -210,6 +212,7 @@ fun parseDaySheet(result: JsonElement, date: LocalDate): DaySheet? {
                 confirmed = entry.bool("confirmed"),
                 precision = precision,
                 occurred = (entry["occurred"] as? JsonObject)?.let { parseOccurred(it, precision) },
+                dateOnly = entry.string("time_shape") == "date_only",
             )
         },
         drafts = day.count("drafts"),
@@ -231,6 +234,12 @@ private fun provenanceLabel(source: String, confirmed: Boolean?): String = when 
 
 /** Where an entry came from, in his words. */
 fun provenance(entry: DayEntry): String = provenanceLabel(entry.source, entry.confirmed)
+
+/** One entry's line in the day sheet. */
+fun entryLabel(entry: DayEntry): String = buildString {
+    append("${humanise(entry.kind)} · ${provenance(entry)}")
+    if (entry.dateOnly) append(" · time not recorded")
+}
 
 /** Where a continued entry came from, in his words. */
 fun provenance(continuation: DayContinuation): String =
@@ -284,7 +293,7 @@ fun cellBars(day: CalendarDay): List<Bar> =
 
 /** Every line of text a day's sheet shows. Nothing counts missing days (hard rule 3). */
 fun sheetLines(sheet: DaySheet): List<String> = buildList {
-    sheet.entries.forEach { add("${humanise(it.kind)} · ${provenance(it)}") }
+    sheet.entries.forEach { add(entryLabel(it)) }
     sheet.continuations.forEach { cont ->
         val range = cont.occurred?.let { " (${describeOccurred(it, cont.kind)})" }.orEmpty()
         add("${continuationLabel(cont)}$range")

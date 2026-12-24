@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,11 +32,12 @@ import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FOOD_KIND
 import app.guna.tracker.entry.SLEEP_KIND
 import app.guna.tracker.entry.describeLogged
-import app.guna.tracker.entry.firstFoodItem
 import app.guna.tracker.entry.describeOccurred
 import app.guna.tracker.entry.describePayload
-import app.guna.tracker.entry.sparseFoodLabel
+import app.guna.tracker.entry.firstFoodItem
 import app.guna.tracker.entry.spanOf
+import app.guna.tracker.entry.sparseFoodLabel
+import app.guna.tracker.practice.PRACTICE_LINK_KINDS
 import app.guna.tracker.similar.SIMILAR_TITLE
 import app.guna.tracker.similar.hasSimilarView
 import java.time.LocalDate
@@ -52,6 +54,10 @@ fun DetailScreen(
     earlierTimes: () -> Unit = {},
     /** The sleep sources (ADR-009); shown for a sleep. [refresh] reloads this screen. */
     sleepSources: @Composable (refresh: () -> Unit) -> Unit = {},
+    /** Linking, splitting and joining (ADR-015); shown for a sleep, also a removed one. */
+    sleepActions: @Composable (refresh: () -> Unit) -> Unit = {},
+    /** Linking a walk and a practice (ADR-016); shown for an exercise or a practice. */
+    practiceLinks: @Composable (refresh: () -> Unit) -> Unit = {},
     /** Opens the descriptive spice/after-meal comparison for a dish (W2-4). */
     compareVariations: (String?) -> Unit = {},
 ) {
@@ -69,6 +75,8 @@ fun DetailScreen(
                 earlierTimes,
                 SpanActions(model::endEarlier, model::notThisDay),
                 { if (current.current.kind == SLEEP_KIND) sleepSources(model::refresh) },
+                { if (current.current.kind == SLEEP_KIND) sleepActions(model::refresh) },
+                { if (current.current.kind in PRACTICE_LINK_KINDS) practiceLinks(model::refresh) },
                 model::answerHunch,
                 model::fixMealRef,
                 compareVariations,
@@ -85,6 +93,8 @@ private fun Details(
     earlierTimes: () -> Unit,
     spanActions: SpanActions,
     sleepSources: @Composable () -> Unit,
+    sleepActions: @Composable () -> Unit,
+    practiceLinks: @Composable () -> Unit,
     answerHunch: (Boolean) -> Unit,
     fixMeal: (String) -> Unit,
     compareVariations: (String?) -> Unit,
@@ -115,7 +125,12 @@ private fun Details(
                 }
             }
         }
-        if (!state.current.retracted) sleepSources()
+        // Both read the entry themselves, so a new version starts them again.
+        key(state.current.version) {
+            if (!state.current.retracted) sleepSources()
+            sleepActions()
+            if (!state.current.retracted) practiceLinks()
+        }
         state.answerNote?.let { Text(it) }
         if (state.answerDue) {
             // Shown only because he opened this hunch; nothing asks him to (hard rule 3).

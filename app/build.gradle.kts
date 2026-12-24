@@ -99,6 +99,30 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
+// Robolectric would fetch its Android image itself while the tests run, with no retry and no
+// cache, so one refused download failed a whole class of tests. Gradle fetches it instead and
+// the tests run offline. The version belongs to Robolectric 4.14.1 and `@Config(sdk = [34])`.
+// It opens two images: the one the tests name and the newest it knows. They are versions of one
+// module, so each needs its own configuration, or Gradle would keep only the newer.
+val robolectricImage: Configuration by configurations.creating { isTransitive = false }
+val robolectricNewestImage: Configuration by configurations.creating { isTransitive = false }
+dependencies {
+    robolectricImage("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7@jar")
+    robolectricNewestImage("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7@jar")
+}
+val robolectricDir = layout.buildDirectory.dir("robolectric")
+val copyRobolectricImage by tasks.registering(Sync::class) {
+    from(robolectricImage, robolectricNewestImage)
+    into(robolectricDir)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricImage)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.path)
+    // The build log is all that can be read from CI, so a failure says what went wrong.
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+}
+
 // Hard rule 1: the app never declares INTERNET, and no dependency (WorkManager included) may
 // leave ACCESS_NETWORK_STATE in the merged manifest. Fail the build if either is requested.
 abstract class CheckNoInternet : DefaultTask() {

@@ -88,7 +88,7 @@ def _value(conn: sqlite3.Connection, key: str) -> str | None:
 
 def test_genuine_v13_fixture_has_no_triggers_and_migrates_to_v14() -> None:
     """Preserve a genuine v13 DB fixture and verify actual v14 migration installs triggers."""
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     conn = sqlite3.connect(":memory:", isolation_level=None)
     try:
         for idx, script in enumerate(MIGRATIONS[:13], start=1):
@@ -97,7 +97,7 @@ def test_genuine_v13_fixture_has_no_triggers_and_migrates_to_v14() -> None:
         assert _trigger_names(conn) == set()
         # Migrating the genuine v13 fixture to v14 installs all 3 exact-prefix triggers.
         migrate(conn)
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 14
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 15
         assert _trigger_names(conn) == EXPECTED_TRIGGER_NAMES
     finally:
         conn.close()
@@ -290,7 +290,7 @@ def test_case_12_pre_open_snapshot_export_and_restore_sanitization(
     tmp_path: Path, recursive_triggers: int
 ) -> None:
     """Case 12: actual v14 backup.snapshot, export.dump, and backup.restore handling."""
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     src_path = tmp_path / f"live_rt{recursive_triggers}.db"
     copy_path = tmp_path / f"copy_rt{recursive_triggers}.db"
     target_path = tmp_path / f"target_rt{recursive_triggers}.db"
@@ -348,7 +348,7 @@ def test_case_12_pre_open_snapshot_export_and_restore_sanitization(
     # Unchanged v13 pre-open backup.snapshot(source=...) copies, clears local_state
     # (dropping/restoring triggers on the copy), and vacuums marker bytes away.
     snap_info = backup.snapshot(str(copy_path), source=str(src_path))
-    assert snap_info["schema_version"] == 14
+    assert snap_info["schema_version"] == 15
     assert backup.inspect(str(copy_path))["entries"] == 1
 
     # Raw bytes contain none of the receipt/secret row markers; every occurrence of the
@@ -385,8 +385,8 @@ def test_case_12_pre_open_snapshot_export_and_restore_sanitization(
     try:
         old_target_db_id = target.db_id
         restored = backup.restore(target, str(copy_path))
-        assert restored["schema_version"] == 14
-        assert restored["from_schema_version"] == 14
+        assert restored["schema_version"] == 15
+        assert restored["from_schema_version"] == 15
         assert target.db_id != live_db_id
         assert target.db_id != old_target_db_id
         assert _value(target.connection, receipt_key) is None

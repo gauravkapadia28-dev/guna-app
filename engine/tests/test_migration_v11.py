@@ -221,7 +221,7 @@ def _legacy_db(path: Path) -> None:
 def test_v10_upgrades_intact_and_flags_only_legacy_moderate_drafts(tmp_path):
     path = tmp_path / "old.db"
     _legacy_db(path)
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
         assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         # Every old row survives unchanged; provenance starts unknown (never invented).
@@ -282,8 +282,8 @@ def test_legacy_moderate_draft_needs_explicit_effort_and_confirm_is_strict(tmp_p
 
 def test_new_incomplete_exercise_draft_is_draft_only_and_strictly_confirmed(tmp_path):
     with Store(str(tmp_path / "new.db"), clock=lambda: START + timedelta(days=1)) as store:
-        with pytest.raises(PayloadError):
-            store.record("exercise", {"type": "walk"}, START, "exact", "manual", "UTC")
+        # He may enter a walk whose effort he can't say; a source's record stays strict.
+        store.record("exercise", {"type": "walk"}, START, "exact", "manual", "UTC")
         with pytest.raises(PayloadError):
             store.record_passive(
                 "exercise",

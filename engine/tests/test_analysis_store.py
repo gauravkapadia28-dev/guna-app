@@ -71,7 +71,7 @@ def fill(store):
 
 
 def test_a_fresh_database_is_at_the_current_version(store):
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert set(store.dump_tables()) >= set(NEW_TABLES)
 

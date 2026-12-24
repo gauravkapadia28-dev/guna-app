@@ -2,7 +2,9 @@ package app.guna.tracker.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.NavigationBar
@@ -10,15 +12,23 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -47,15 +57,13 @@ import app.guna.tracker.entry.DraftsViewModel
 import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FoodVariationsViewModel
-import app.guna.tracker.guide.GuideViewModel
-import app.guna.tracker.intake.IntakeSettingsViewModel
-import app.guna.tracker.intake.IntakeViewModel
 import app.guna.tracker.entry.FormInput
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.HomeViewModel
 import app.guna.tracker.entry.RecapViewModel
 import app.guna.tracker.entry.aboutExposure
 import app.guna.tracker.entry.aboutMeal
+import app.guna.tracker.guide.GuideViewModel
 import app.guna.tracker.habits.HabitsScreen
 import app.guna.tracker.habits.HabitsViewModel
 import app.guna.tracker.health.HealthConnectCheckScreen
@@ -66,6 +74,8 @@ import app.guna.tracker.hunch.HunchResultsScreen
 import app.guna.tracker.hunch.HunchResultsViewModel
 import app.guna.tracker.hypothesis.HypothesisScreen
 import app.guna.tracker.hypothesis.HypothesisViewModel
+import app.guna.tracker.intake.IntakeSettingsViewModel
+import app.guna.tracker.intake.IntakeViewModel
 import app.guna.tracker.menu.SuggestionsScreen
 import app.guna.tracker.menu.SuggestionsViewModel
 import app.guna.tracker.menu.WarningsSection
@@ -73,10 +83,14 @@ import app.guna.tracker.menu.WarningsViewModel
 import app.guna.tracker.patterns.PatternsScreen
 import app.guna.tracker.patterns.PatternsViewModel
 import app.guna.tracker.phone.PhoneSignalsScreen
+import app.guna.tracker.practice.PracticeLinksSection
+import app.guna.tracker.practice.PracticeLinksViewModel
 import app.guna.tracker.pulse.PulseScreen
 import app.guna.tracker.pulse.PulseViewModel
 import app.guna.tracker.review.WeeklyReviewScreen
 import app.guna.tracker.review.WeeklyReviewViewModel
+import app.guna.tracker.search.DiarySearchScreen
+import app.guna.tracker.search.DiarySearchViewModel
 import app.guna.tracker.settings.DisplaySettingsSection
 import app.guna.tracker.settings.HomeLandSection
 import app.guna.tracker.settings.HomeLandViewModel
@@ -86,15 +100,16 @@ import app.guna.tracker.settings.SourcePreferenceSection
 import app.guna.tracker.settings.SourcePreferenceViewModel
 import app.guna.tracker.similar.SimilarScreen
 import app.guna.tracker.similar.SimilarViewModel
+import app.guna.tracker.sleep.SleepActionsSection
+import app.guna.tracker.sleep.SleepActionsViewModel
 import app.guna.tracker.sleep.SleepNightSection
-import app.guna.tracker.search.DiarySearchScreen
-import app.guna.tracker.search.DiarySearchViewModel
 import app.guna.tracker.sleep.SleepNightViewModel
 import app.guna.tracker.sleep.WakeBoutSection
 import app.guna.tracker.sleep.WakeBoutSettingsViewModel
 import app.guna.tracker.today.TodaySection
 import app.guna.tracker.today.TodayViewModel
 import app.guna.tracker.widget.GunaWidget
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 sealed interface Screen {
@@ -124,13 +139,18 @@ sealed interface Screen {
         val meal: String? = null,
         /** The entry a new effect check rates. */
         val exposure: String? = null,
-        val date: java.time.LocalDate? = null,
+        val date: LocalDate? = null,
         /** Optional prefilled form input when opening a proposal in the ordinary editor. */
         val preset: FormInput? = null,
     ) : Screen
     data object Calendar : Screen
-    /** Picks the kind of a new entry for [date]. */
-    data class AddForDay(val date: java.time.LocalDate) : Screen
+
+    /** The calendar with [date] open. */
+    data class CalendarDay(val date: LocalDate) : Screen
+    /** Picks the kind of a new entry for [date], from the calendar's day sheet. */
+    data class AddForDay(val date: LocalDate) : Screen
+    /** The searchable picker for a new entry today (Home's Record something and All). */
+    data object RecordPicker : Screen
     data object HunchForm : Screen
     data object HunchResults : Screen
     data object Recap : Screen
@@ -163,6 +183,16 @@ class NavViewModel : ViewModel() {
 
     /** True once the permission explanation Health Connect asked for has been opened. */
     var explainedHealth = false
+
+    /** The earlier day an entry was just saved for from Home, until he opens or dismisses it. */
+    var savedFor by mutableStateOf<LocalDate?>(null)
+
+    /** Closes the form [entry] after a save, keeping its earlier day in words on Home. */
+    fun closeSaved(entry: StackEntry, savedFor: LocalDate?) {
+        close(entry)
+        // Coming from a calendar day he is back on it already.
+        if (stack.last().screen == Screen.Home) this.savedFor = savedFor
+    }
 
     fun open(screen: Screen) {
         stack.add(StackEntry(screen))
@@ -202,6 +232,27 @@ class NavViewModel : ViewModel() {
         stack.forEach { it.viewModelStore.clear() }
     }
 }
+
+/** Says which earlier day an entry went to, with the way there. */
+@Composable
+private fun SavedForRow(day: LocalDate, openDay: () -> Unit, dismiss: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "Saved for $day",
+            Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        TextButton(onClick = openDay, modifier = Modifier.heightIn(min = 48.dp)) { Text("Open day") }
+        TextButton(onClick = dismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text("Dismiss") }
+    }
+}
+
+/** The screen a picked kind opens: the hunch form, or the ordinary editor on [date]. */
+private fun pickedScreen(kind: String, date: LocalDate?): Screen =
+    if (kind == "hunch") Screen.HunchForm else Screen.Form(kind, date = date)
+
+/** A note holding the words the person typed in the picker; nothing is saved until Save. */
+private fun keptWordsScreen(words: String, date: LocalDate?): Screen =
+    Screen.Form("note", date = date, preset = FormInput(texts = mapOf("text" to words)))
 
 @Composable
 fun AppScreen(
@@ -312,6 +363,16 @@ fun AppScreen(
                                     )
                                 },
                                 warnings = {
+                                    nav.savedFor?.let { day ->
+                                        SavedForRow(
+                                            day = day,
+                                            openDay = {
+                                                nav.savedFor = null
+                                                nav.open(Screen.CalendarDay(day))
+                                            },
+                                            dismiss = { nav.savedFor = null },
+                                        )
+                                    }
                                     WarningsSection(
                                         model = viewModel(
                                             viewModelStoreOwner = top,
@@ -579,21 +640,28 @@ fun AppScreen(
                                     }
                                 },
                             ),
-                            done = { nav.close(top) },
+                            done = { savedFor -> nav.closeSaved(top, savedFor) },
                             recap = { nav.replace(top, Screen.Recap) },
                             onOpenGuide = { pageId -> nav.open(Screen.Guide(pageId)) },
                         )
-                        Screen.Calendar -> CalendarScreen(
+                        Screen.Calendar, is Screen.CalendarDay -> CalendarScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
-                                    initializer { CalendarViewModel(app.engine) }
+                                    initializer {
+                                        CalendarViewModel(
+                                            app.engine,
+                                            pendingActions = app.pendingDiaryActionStore,
+                                        ).also { calendar ->
+                                            (screen as? Screen.CalendarDay)?.let { calendar.showDay(it.date) }
+                                        }
+                                    }
                                 },
                             ),
                             openEntry = { id -> nav.open(Screen.Detail(id)) },
                             addForDay = { date -> nav.open(Screen.AddForDay(date)) },
                         )
-                        is Screen.AddForDay -> AddForDayScreen(
+                        is Screen.AddForDay -> RecordPickerScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
                                 factory = viewModelFactory {
@@ -601,7 +669,20 @@ fun AppScreen(
                                 },
                             ),
                             date = screen.date,
-                        ) { kind -> nav.replace(top, Screen.Form(kind, date = screen.date)) }
+                            open = { kind -> nav.replace(top, pickedScreen(kind, screen.date)) },
+                            keepWords = { words -> nav.replace(top, keptWordsScreen(words, screen.date)) },
+                        )
+                        Screen.RecordPicker -> RecordPickerScreen(
+                            model = viewModel(
+                                viewModelStoreOwner = top,
+                                factory = viewModelFactory {
+                                    initializer { HomeViewModel(app.engine, { app.startup.await() }) }
+                                },
+                            ),
+                            date = null,
+                            open = { kind -> nav.replace(top, pickedScreen(kind, null)) },
+                            keepWords = { words -> nav.replace(top, keptWordsScreen(words, null)) },
+                        )
                         Screen.HunchForm -> HunchFormScreen(
                             model = viewModel(
                                 viewModelStoreOwner = top,
@@ -752,6 +833,30 @@ fun AppScreen(
                                         },
                                     ),
                                     saved = refresh,
+                                )
+                            },
+                            sleepActions = { refresh ->
+                                SleepActionsSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer { SleepActionsViewModel(app.engine, screen.entryId) }
+                                        },
+                                    ),
+                                    saved = refresh,
+                                    open = { id -> nav.open(Screen.Detail(id)) },
+                                )
+                            },
+                            practiceLinks = { refresh ->
+                                PracticeLinksSection(
+                                    model = viewModel(
+                                        viewModelStoreOwner = top,
+                                        factory = viewModelFactory {
+                                            initializer { PracticeLinksViewModel(app.engine, screen.entryId) }
+                                        },
+                                    ),
+                                    saved = refresh,
+                                    open = { id -> nav.open(Screen.Detail(id)) },
                                 )
                             },
                         )

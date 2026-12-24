@@ -37,7 +37,7 @@ import java.time.ZoneOffset
 /**
  * The "when" of an entry. [unchanged] describes the stored time when editing, else it is null.
  * [reference] is where the pickers start. [interval] is what "From – to" starts with, for
- * kinds that take one.
+ * kinds that take one. [dateOnly] offers a day without a time, for meals.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -50,6 +50,7 @@ fun WhenControl(
     dayRange: WhenChoice.DayRange? = null,
     span: WhenChoice.Span? = null,
     rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
+    dateOnly: Boolean = false,
     onChange: (WhenChoice) -> Unit,
 ) {
     if (dayRange != null) {
@@ -65,6 +66,7 @@ fun WhenControl(
         is WhenChoice.Part -> choice.date
         is WhenChoice.Interval -> choice.endDate
         is WhenChoice.Span -> choice.to
+        is WhenChoice.DateOnly -> choice.date
         else -> start.toLocalDate()
     }
     val time = when (choice) {
@@ -96,7 +98,14 @@ fun WhenControl(
                     onChange(WhenChoice.Around(start.minusHours(1)))
                 }
                 Chip("Yesterday", false) {
-                    onChange(WhenChoice.Part(start.toLocalDate().minusDays(1), DayPart.EVENING))
+                    val yesterday = start.toLocalDate().minusDays(1)
+                    onChange(
+                        if (dateOnly) {
+                            WhenChoice.DateOnly(yesterday)
+                        } else {
+                            WhenChoice.Part(yesterday, DayPart.EVENING)
+                        },
+                    )
                 }
             } else {
                 Chip("Keep $unchanged", choice == WhenChoice.Unchanged) { onChange(WhenChoice.Unchanged) }
@@ -113,6 +122,11 @@ fun WhenControl(
             Chip("Part of day", choice is WhenChoice.Part) {
                 onChange(WhenChoice.Part(date, DayPart.MORNING))
             }
+            if (dateOnly) {
+                Chip("Date only", choice is WhenChoice.DateOnly) {
+                    if (choice !is WhenChoice.DateOnly) onChange(WhenChoice.DateOnly(date))
+                }
+            }
             if (span != null) {
                 Chip("Over several days", choice is WhenChoice.Span) {
                     if (choice !is WhenChoice.Span) onChange(span)
@@ -122,6 +136,14 @@ fun WhenControl(
         if (nearMidnight && resolvedDay != null) {
             Text(
                 "Saves to day $resolvedDay (rollover ${"%02d:00".format(rolloverHour)})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (choice is WhenChoice.DateOnly) {
+            OutlinedButton(onClick = { pickDate = true }) { Text(date.toString()) }
+            Text(
+                "Saved for this day, with no time. You can add the time later.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -170,6 +192,7 @@ fun WhenControl(
         is WhenChoice.Around -> WhenChoice.Around(newDate.atTime(time))
         is WhenChoice.Part -> choice.copy(date = newDate)
         is WhenChoice.Interval -> choice.copy(endDate = newDate)
+        is WhenChoice.DateOnly -> choice.copy(date = newDate)
         else -> choice
     }
     if (pickDate) {

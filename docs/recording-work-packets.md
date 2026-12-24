@@ -96,6 +96,8 @@ Use chronological order with stable ID tie-break. Keep the existing end-day grou
 
 ## M and later · Prepare the next decision
 
+**Status, 24 December 2026:** M, C, D and E to F are implemented. See the [handoff](recording-handoff.md). The packets below are kept as the original planning record.
+
 **M00 · Documentation only.** After H01 this inventory can start independently. Use PRD §4. Create `docs/recording-consumers.md`. Search for `portion`, `items`, `item_keys`, `variations`, `food_after`, `meal`, `entry_ref` and `recent_meals` across engine, Kotlin, catalogue, map, generated copies and tests. For each consumer give the symbol, assumptions, safe subset, omissions, migration risk and required test. Include both food loops and the live reference guard. Name the unresolved cases that would block sparse writes. Keep nonfood risks in a separate table.
 
 **M01 · Design only.** After M00 draft the next available ADR in `docs/adr/`. Use PRD §5.1 and all M1–M9 examples. Show v13 before/after JSON for a minimal and a full meal, how retries and stale edits behave, and actual compatibility tests to add. Document the chosen projection, restore/downgrade plan and review status. Do not mark accepted or implement schema changes without the repository review.

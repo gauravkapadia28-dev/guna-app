@@ -251,6 +251,14 @@ fun TodaySection(
                                 onEdit = { onEditEntry(saved.entryId) },
                                 onUndo = { model.undoSavedPiece(saved) },
                             )
+                            if (state.morningSleepCandidates.isNotEmpty()) {
+                                TextButton(
+                                    onClick = { onOpenEntry(saved.entryId) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text("Link to sleep")
+                                }
+                            }
                         }
                     }
                     val candidates = state.morningSleepCandidates
@@ -535,23 +543,6 @@ fun TodaySection(
                             modifier = Modifier.fillMaxWidth(),
                             minLines = 2,
                         )
-                    }
-
-                    // Outstanding pair requirement sits right beside Save with a direct Clear action.
-                    if (state.partialMoodPair) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                "Pick both mood and energy, or clear.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.weight(1f),
-                            )
-                            TextButton(onClick = model::clearMoodPair) { Text("Clear pair") }
-                        }
                     }
 
                     Row(

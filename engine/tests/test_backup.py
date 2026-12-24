@@ -217,6 +217,7 @@ def test_inspect_counts(store: Store, tmp_path: Path) -> None:
         "drafts": 1,
         "versions": 4,
         "newest_entry": "2030-01-02T08:00:00.000000Z",
+        "newest_date": None,
     }
 
 

@@ -252,7 +252,7 @@ def validate_guide(
                 errors.append(f"{label}: example unknown kind {kind_id!r}")
             else:
                 try:
-                    kinds.validate(str(kind_id), dict(example["payload"]))
+                    kinds.validate(str(kind_id), dict(example["payload"]), manual=True)
                 except kinds.PayloadError as err:
                     errors.append(f"{label}: example invalid payload: {err}")
         perms = page.get("related_permissions")

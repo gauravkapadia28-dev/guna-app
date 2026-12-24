@@ -175,10 +175,18 @@ def test_kinds_read_from_the_entry(store):
         company="with_people",
     )
     result = only(store)
-    for kind in ("viruddha_palatability", "viruddha_order", "viruddha_rules"):
+    for kind in ("viruddha_palatability", "viruddha_order"):
         assert row(result, "kinds", kind)["verdict"] == "conflict"
     assert "urination_log" in row(result, "kinds", "viruddha_order")["missing"]
-    assert row(result, "kinds", "viruddha_rules")["mapping"] == "ours"
+
+
+@pytest.mark.parametrize("place", [None, "home", "outside"])
+@pytest.mark.parametrize("company", [None, "alone", "with_people"])
+def test_where_and_with_whom_he_ate_give_no_verdict(store, place, company):
+    context = {"place": place, "company": company}
+    eat(store, 0, ["Dish 1"], **{k: v for k, v in context.items() if v is not None})
+    found = row(only(store), "kinds", "viruddha_rules")
+    assert (found["verdict"], found["missing"]) == ("unknown", ["eating_conduct"])
 
 
 def test_a_synthetic_week_gives_all_three_verdicts_and_names_the_gaps(store):
@@ -190,7 +198,6 @@ def test_a_synthetic_week_gives_all_three_verdicts_and_names_the_gaps(store):
     first, last = found[0][1], found[-1][1]
     assert len(first["kinds"]) == 18
     assert row(first, "kinds", "viruddha_palatability")["verdict"] == "clear"
-    assert row(first, "kinds", "viruddha_rules")["verdict"] == "clear"
     assert row(last, "pairs", "pair_fish_milk")["verdict"] == "conflict"
     assert row(first, "kinds", "viruddha_place")["missing"] == [
         "meal_guna_profile",

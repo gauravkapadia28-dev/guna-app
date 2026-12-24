@@ -200,8 +200,8 @@ def _seed_v13_entries(path: Path) -> None:
         conn.close()
 
 
-def test_schema_version_is_14() -> None:
-    assert SCHEMA_VERSION == 14
+def test_schema_version_is_current() -> None:
+    assert SCHEMA_VERSION == 15
 
 
 @pytest.mark.parametrize("start_version", [9, 10, 11, 12, 13])
@@ -213,7 +213,7 @@ def test_migrate_legacy_versions_to_v14(tmp_path: Path, start_version: int) -> N
         _build_at(path, start_version)
 
     with Store(str(path), clock=lambda: AT + timedelta(days=1)) as store:
-        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 14
+        assert store.connection.execute("PRAGMA user_version").fetchone()[0] == 15
         cols = {r[1] for r in store.connection.execute("PRAGMA table_info(entry_versions)")}
         assert {"time_shape", "time_meta"} <= cols
         assert _trigger_names(store.connection, "local_state") == EXPECTED_RECEIPT_TRIGGERS
@@ -269,16 +269,16 @@ def test_v14_downgrade_refused_on_open_inspect_restore_and_snapshot(tmp_path: Pa
                 migrate(raw)
         finally:
             schema_mod.SCHEMA_VERSION = orig
-        assert raw.execute("PRAGMA user_version").fetchone()[0] == 14
+        assert raw.execute("PRAGMA user_version").fetchone()[0] == 15
     finally:
         raw.close()
 
-    # Future schema (v15) refused by backup.snapshot(source=...), preserving existing dest.
-    v15_path = tmp_path / "v15.db"
-    _build_at(v15_path, 14)
-    c = sqlite3.connect(str(v15_path), isolation_level=None)
+    # A future schema is refused by backup.snapshot(source=...), preserving existing dest.
+    newer_path = tmp_path / "newer.db"
+    _build_at(newer_path, SCHEMA_VERSION)
+    c = sqlite3.connect(str(newer_path), isolation_level=None)
     try:
-        c.execute("PRAGMA user_version = 15")
+        c.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
     finally:
         c.close()
 
@@ -286,15 +286,15 @@ def test_v14_downgrade_refused_on_open_inspect_restore_and_snapshot(tmp_path: Pa
     sentinel = b"KEEP-EXISTING-SNAPSHOT"
     dest.write_bytes(sentinel)
     with pytest.raises(SchemaTooNewError):
-        backup.snapshot(str(dest), source=str(v15_path))
+        backup.snapshot(str(dest), source=str(newer_path))
     assert dest.read_bytes() == sentinel
 
     with pytest.raises(SchemaTooNewError):
-        backup.inspect(str(v15_path))
+        backup.inspect(str(newer_path))
 
     with Store(str(tmp_path / "live.db"), clock=lambda: AT) as live:
         with pytest.raises(SchemaTooNewError):
-            backup.restore(live, str(v15_path))
+            backup.restore(live, str(newer_path))
         assert live.current("note") == []
 
 
@@ -366,7 +366,7 @@ def test_v14_export_backup_restore_and_future_variations_round_trip(tmp_path: Pa
         assert "diary_action:" not in dumped_text
 
         snap = backup.snapshot(str(snap_path), store=store)
-        assert snap["schema_version"] == 14
+        assert snap["schema_version"] == 15
 
     raw_bytes = snap_path.read_bytes()
     assert b"act-mig-1" not in raw_bytes
@@ -375,7 +375,7 @@ def test_v14_export_backup_restore_and_future_variations_round_trip(tmp_path: Pa
     with Store(str(target_path), clock=lambda: AT + timedelta(days=1)) as target:
         old_target_id = target.db_id
         restored = backup.restore(target, str(snap_path))
-        assert restored["schema_version"] == 14
+        assert restored["schema_version"] == 15
         assert target.db_id != live_db_id
         assert target.db_id != old_target_id
         assert _trigger_names(target.connection, "local_state") == EXPECTED_RECEIPT_TRIGGERS

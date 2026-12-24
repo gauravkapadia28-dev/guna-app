@@ -12,7 +12,9 @@ One row per version of an entry. Rows are never updated or deleted: triggers abo
 | `version` | 1, 2, 3 ... per entry; `(entry_id, version)` is unique |
 | `kind` | Entry kind, for example `food` or `mood` |
 | `payload` | JSON object |
-| `occurred_start`, `occurred_end` | When it happened, as a UTC range (equal for `exact`) |
+| `occurred_start`, `occurred_end` | When it happened, as a UTC range (equal for `exact`). For a `date_only` row this is only the half-open lookup envelope `[day start, next day start)`, never a time |
+| `time_shape` | `instant` (default; timed), `date_only` (ADR-014 Phase 2, v15) or `unknown_time` (reserved, not writable yet) |
+| `time_meta` | Null for `instant`; for `date_only`, canonical JSON `{basis, local_date, rollover_hour (logical_day only), tz}` |
 | `precision` | `exact`, `within_30min` (span at most 30 minutes), `part_of_day` or `day_span` (a stretch or period summary of whole local days, ADR-008) |
 | `tz` | IANA zone the phone was in when logged |
 | `logged_at` | UTC time the store wrote this version (from the injected clock; never edited) |
@@ -45,6 +47,7 @@ Signs of life from the app, so coverage can tell "app not running" and "source o
 - `profile_items(section)`, `profile_history(section, item_id)`: profile reads, on `Store` and on `as_of` views.
 - `record(kind, payload, occurred, precision, source, tz, external_ref=None, backfilled=False)`: version 1. `occurred` is a datetime (a point for `exact`, centred +/- 15 minutes for `within_30min`) or a `(start, end)` tuple (required for `part_of_day`). A `draft` source starts unconfirmed.
 - `edit(entry_id, changes)`: new version; `changes` may hold `payload` (replaces it), `occurred`, `precision`, `tz`.
+- `current(..., include_date_only=False)`: latest confirmed, non-retracted versions. Date-only meals are included only when `include_date_only` is true (ADR-014 Phase 2); timed readers keep the default. Phase 2 details are in ADR-014 under "Phase 2 as built".
 
 ### Day spans (ADR-008, schema v10)
 
@@ -63,7 +66,7 @@ A `day_span` entry is a stretch (`holds`: something that held every day, such as
 - `as_of(logged_before)`: a read-only `StoreView` with the same `current`, `drafts`, `history`, `live_by_external_ref`, `profile_items` and `profile_history`, seeing only versions with `logged_at <= logged_before`. Used for frozen decision records.
 - `earliest_change_since(logged_after)`: the earliest occurred time touched by any confirmed version logged after that moment, counting both a version's own start and the start of the version it replaced (so moving an entry marks its old time too). Medicine profile versions logged after the moment count too: each touches 00:00 UTC of its `started` date (the earlier of the new and replaced version's), or, if either existing version has none (it may have applied to all time), the earliest `occurred_start` of any entry in the store. `phase_history` and `dishes` profile changes don't count (phase rows arrive as `phase_rating` entries; dishes are lookup data). Returns `None` if nothing changed. It drives recomputation.
 
-`record` and `edit` check the payload against `data/kinds/entry_kinds.json` (`guna_engine.kinds`) and raise `PayloadError(field, message)`, a `ValueError`; an `entry_ref` must name an existing entry. `source="passive"` and kinds in `kinds.PASSIVE_KINDS` are not checked.
+`record` and `edit` check the payload against `data/kinds/entry_kinds.json` (`guna_engine.kinds`) and raise `PayloadError(field, message)`, a `ValueError`; an `entry_ref` must name an existing entry. `source="passive"` and kinds in `kinds.PASSIVE_KINDS` are not checked. A kind's `manual` entry in the catalogue (`optional`, `min_fields`) lists what a `manual` entry of his may leave out when he doesn't know it, such as the effort of a walk; drafts, imports and merges stay strict. Readers treat what is left out as unknown (ADR-003), so an exercise without effort and a fan that ran on and off are reported as missing amounts, not given one.
 
 Errors: `NotFoundError`, `ConflictError` (both `StoreError`), and `ValueError` for bad arguments. The bridge (#17) maps them to `not_found`, `conflict` and `invalid_args`.
 
