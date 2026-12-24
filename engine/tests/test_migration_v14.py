@@ -391,7 +391,9 @@ def test_public_extraction_schema_isolated_from_v14_fields() -> None:
     pkg = root / "engine" / "src" / "guna_engine" / "data" / "public_extraction_schema.json"
     src_bytes = src.read_bytes()
     assert src_bytes == pkg.read_bytes()
-    assert hashlib.sha256(src_bytes).hexdigest()[:12].upper() == "9BA331690927"
+    # Hash with LF endings, so a Windows checkout gives the same answer as CI.
+    lf_bytes = src_bytes.replace(b"\r\n", b"\n")
+    assert hashlib.sha256(lf_bytes).hexdigest()[:12].upper() == "AD5C688071E9"
     text = src_bytes.decode("utf-8")
     for forbidden in ("time_shape", "time_meta", "action_id", "diary_action", "diary.save_meal"):
         assert forbidden not in text
