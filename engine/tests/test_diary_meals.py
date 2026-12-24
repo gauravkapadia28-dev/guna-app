@@ -49,7 +49,7 @@ def opened_bridge(tmp_path: Path) -> Iterator[str]:
     path = str(tmp_path / "bridge_v14.db")
     res = _call("engine.open", {"path": path, "debug": True})
     assert res["ok"] is True
-    assert res["result"]["schema_version"] == 14
+    assert res["result"]["schema_version"] == 15
     info = _call("engine.info")
     assert info["ok"] is True
     yield info["result"]["db_id"]
@@ -213,20 +213,10 @@ def test_m1_timed_save_replay_edit_retract_and_stale_instance(opened_bridge: str
         conn.execute("DELETE FROM local_state WHERE key = 'diary_action:act-001'")
 
 
-def test_v14_rejects_date_only_unknown_time_and_non_manual_routing(store: Store) -> None:
+def test_sparse_meals_reject_spans_non_manual_routing_and_corrupt_shapes(store: Store) -> None:
     db_id = store.db_id
-    for shape in ("date_only", "unknown_time"):
-        with pytest.raises(PayloadError, match="time_shape|not supported"):
-            store.save_manual_meal(
-                instance=db_id,
-                action_id=f"act-bad-{shape}",
-                intent="ate",
-                occurred=(T0, T0),
-                precision="exact",
-                tz="UTC",
-                payload={},
-                time_shape=shape,
-            )
+    # unknown_time (v16) has no write path: the store takes no such argument, and the
+    # bridge refuses the shape (test_date_only_meals.py).
     # day_span is also refused on diary.save_meal.
     with pytest.raises(ValueError, match="day_span"):
         store.save_manual_meal(
@@ -270,7 +260,7 @@ def test_v14_rejects_date_only_unknown_time_and_non_manual_routing(store: Store)
             entry_id=draft.entry_id,
             expected_version=draft.version,
         )
-    # Fail closed on read: a corrupt/future date_only row is excluded from current/drafts.
+    # Fail closed on read: a corrupt date_only row (no tz in its time_meta) is excluded from current/drafts.
     store.connection.execute(
         "INSERT INTO entry_versions ("
         "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
@@ -302,7 +292,9 @@ def test_v14_rejects_date_only_unknown_time_and_non_manual_routing(store: Store)
             json.dumps({"local_date": "2030-03-07", "basis": "logical_day", "rollover_hour": 3}),
         ),
     )
-    assert all(e.entry_id != "future-date-only" for e in store.current("food"))
+    for asked in (False, True):
+        found = store.current("food", include_date_only=asked)
+        assert all(e.entry_id != "future-date-only" for e in found)
     with pytest.raises(ValueError, match="time_shape"):
         store.edit("future-date-only", {"payload": {"items": ["rice"], "portion": "small"}})
 

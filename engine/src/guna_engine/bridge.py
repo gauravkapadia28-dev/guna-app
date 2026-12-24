@@ -179,7 +179,11 @@ def _occurred(raw: Any, field: str) -> tuple[tuple[datetime, datetime], str | No
 
 def entry_json(entry: Entry) -> dict[str, Any]:
     """Serialise one entry version to plain JSON (instants as UTC text ending in Z)."""
+    local_date = entry.local_date
+    # A date-only meal's occurred range is a lookup envelope; local_date is what he chose.
+    dated = {} if local_date is None else {"local_date": local_date.isoformat()}
     return {
+        **dated,
         "entry_id": entry.entry_id,
         "version": entry.version,
         "kind": entry.kind,
@@ -365,11 +369,13 @@ def _current(args: Args) -> Any:
     end = args.get("end")
     exclude_passive = _opt(args, "exclude_passive", bool, "a boolean")
     include_spans = _opt(args, "include_spans", bool, "a boolean") or False
+    include_date_only = _opt(args, "include_date_only", bool, "a boolean") or False
     entries = _store().current(
         kind,
         None if start is None else _instant(start, "start"),
         None if end is None else _instant(end, "end"),
         include_spans=include_spans,
+        include_date_only=include_date_only,
     )
     if exclude_passive:
         entries = [e for e in entries if e.source != "passive"]
@@ -466,28 +472,17 @@ def _diary_save_meal(args: Args) -> Any:
     clear_variations = _opt(args, "clear_variations", bool, "a boolean") or False
     backfilled = _opt(args, "backfilled", bool, "a boolean") or False
     raw_time = args.get("time")
-    time_shape = "instant"
-    time_meta: str | None = None
+    date_only: dict[str, Any] | None = None
     if raw_time is not None:
         if not isinstance(raw_time, dict):
             raise _bad("time must be an object", "time")
         shape = raw_time.get("shape")
         if not isinstance(shape, str):
             raise _bad("time.shape must be a string", "time.shape")
-        time_shape = shape
-        if shape != "instant":
-            # Pass through so Store raises PayloadError('time_shape', ...).
-            return _store().save_manual_meal(
-                instance=instance,
-                action_id=action_id,
-                intent=intent,
-                payload=payload,
-                entry_id=entry_id,
-                expected_version=expected_version,
-                time_shape=time_shape,
-                clear_variations=clear_variations,
-                backfilled=backfilled,
-            )
+        if shape == "date_only":
+            date_only = {k: v for k, v in raw_time.items() if k != "shape"}
+        elif shape != "instant":
+            raise PayloadError("time_shape", f"time_shape {shape!r} is not supported")
     occurred: tuple[datetime, datetime] | None = None
     precision: str | None = None
     tz: str | None = None
@@ -507,8 +502,7 @@ def _diary_save_meal(args: Args) -> Any:
         occurred=occurred,
         precision=precision,
         tz=tz,
-        time_shape=time_shape,
-        time_meta=time_meta,
+        date_only=date_only,
         clear_variations=clear_variations,
         backfilled=backfilled,
     )
@@ -629,7 +623,7 @@ def _heartbeats(args: Args) -> Any:
 
 @op("food.recent_items")
 def _food_recent_items(args: Args) -> Any:
-    return {"items": food.recent_items(_store().current("food"))}
+    return {"items": food.recent_items(_store().current("food", include_date_only=True))}
 
 
 @op("food.recent_meals")

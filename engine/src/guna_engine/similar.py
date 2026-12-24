@@ -275,6 +275,8 @@ def similar_exposures(view: StoreView, entry_id: str, limit: int = DEFAULT_LIMIT
         raise ValueError(f"{latest.kind} is not an exposure kind: use one of {', '.join(KINDS)}")
     if latest.precision == "day_span":
         raise ValueError("a span of days is not one exposure")
+    if latest.time_shape != "instant":
+        raise ValueError("an entry without a time can't be compared by time")
     if entry_id not in live:
         raise NotFoundError(entry_id)
     current = live[entry_id]

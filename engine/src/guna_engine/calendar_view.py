@@ -43,6 +43,11 @@ def _local_date(moment: datetime, zone: ZoneInfo, rollover_hour: int = 0) -> dat
     return logical_day(moment, zone.key, rollover_hour)
 
 
+def _entry_day(entry: Entry, zone: ZoneInfo, rollover_hour: int = 0) -> date:
+    """The day an entry belongs to: the date he chose for a date-only meal (ADR-014)."""
+    return entry.local_date or _local_date(entry.occurred_start, zone, rollover_hour)
+
+
 def _last_day(entry: Entry, zone: ZoneInfo, rollover_hour: int = 0) -> date:
     """The logical day an entry ends on; one ending at the rollover ends the day before."""
     end = entry.occurred_end
@@ -80,7 +85,7 @@ def _read(
     # A day of slack each side: entries are placed by their local day below.
     start = datetime.combine(first - timedelta(days=1), time(0), UTC)
     end = datetime.combine(last + timedelta(days=2), time(0), UTC)
-    current = store.current(start=start, end=end, include_spans=True)
+    current = store.current(start=start, end=end, include_spans=True, include_date_only=True)
     return _Reads(
         singles=[e for e in current if e.precision != DAY_SPAN],
         spans=[e for e in current if e.precision == DAY_SPAN],
@@ -143,6 +148,7 @@ def _can_continue(entry: Entry) -> bool:
     """True only for confirmed non-stay, non-passive exact positive intervals."""
     return (
         _is_single(entry)
+        and entry.time_shape == "instant"
         and entry.precision == "exact"
         and entry.occurred_end > entry.occurred_start
     )
@@ -180,7 +186,7 @@ def _by_day(
 ) -> dict[date, list[Entry]]:
     days: dict[date, list[Entry]] = {}
     for entry in entries:
-        days.setdefault(_local_date(entry.occurred_start, zone, rollover_hour), []).append(entry)
+        days.setdefault(_entry_day(entry, zone, rollover_hour), []).append(entry)
     return days
 
 
@@ -266,7 +272,14 @@ def month(
 
 
 def _entry_item(entry: Entry) -> dict[str, Any]:
+    # Only a date-only meal carries these: its "occurred" is a lookup envelope, not a time.
+    dated = (
+        {}
+        if entry.local_date is None
+        else {"time_shape": entry.time_shape, "local_date": entry.local_date.isoformat()}
+    )
     return {
+        **dated,
         "entry_id": entry.entry_id,
         "kind": entry.kind,
         "source": entry.source,
@@ -301,7 +314,10 @@ def day_view(store: StoreView, day: date, tz: str, rollover_hour: int = 0) -> di
     item = _day_item(day, reads, zone, by_day, continuations, {}, _catalogue(), rollover_hour)
     return {
         "date": day.isoformat(),
-        "entries": [_entry_item(e) for e in singles],
+        # Meals with only a date come last: their place within the day is unknown.
+        "entries": [
+            _entry_item(e) for e in sorted(singles, key=lambda e: e.local_date is not None)
+        ],
         "continuations": item["continuations"],
         "drafts": [_entry_item(d) for d in reads.drafts],
         "passive_signals": passive,

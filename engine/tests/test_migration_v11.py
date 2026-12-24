@@ -221,7 +221,7 @@ def _legacy_db(path: Path) -> None:
 def test_v10_upgrades_intact_and_flags_only_legacy_moderate_drafts(tmp_path):
     path = tmp_path / "old.db"
     _legacy_db(path)
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
         assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         # Every old row survives unchanged; provenance starts unknown (never invented).

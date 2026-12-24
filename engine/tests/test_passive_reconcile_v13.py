@@ -333,7 +333,7 @@ def test_legacy_v12_retracted_rows_default_to_preserving_user_intent(tmp_path: P
     finally:
         conn.close()
 
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
     with Store(str(path)) as store:
         assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
         latest = store.history("legacy-steps")[-1]

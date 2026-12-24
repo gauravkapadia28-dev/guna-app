@@ -246,7 +246,7 @@ def _seed_v11_edge_cases(path: Path) -> None:
 def test_v11_to_v12_repairs_multi_revision_and_time_only_hc_drafts(tmp_path: Path) -> None:
     path = tmp_path / "v11.db"
     _seed_v11_edge_cases(path)
-    assert SCHEMA_VERSION == 14
+    assert SCHEMA_VERSION == 15
 
     with Store(str(path), clock=lambda: START + timedelta(days=1)) as store:
         assert store.connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
