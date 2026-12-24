@@ -142,7 +142,8 @@ def _pieces(window: dict[str, list[Entry]]) -> list[_Piece]:
     cold = None if thermal is None else _unit(max(-float(thermal), 0.0))
     hot = None if thermal is None else _unit(max(float(thermal), 0.0))
     bristols = [e.payload["bristol"] for e in bowel if e.payload.get("bristol") is not None]
-    dry_bowel = any(e.payload.get("gas") is True for e in bowel) or any(b <= 2 for b in bristols)
+    gases = [e.payload["gas"] for e in bowel if e.payload.get("gas") is not None]
+    dry_bowel = any(g is True for g in gases) or any(b <= 2 for b in bristols)
     loose = any(b >= 6 for b in bristols)
     counts = [n for e in sleeps if (n := sleep_awakenings(e)) is not None]
     return [
@@ -154,7 +155,12 @@ def _pieces(window: dict[str, list[Entry]]) -> list[_Piece]:
         _Piece("tamas.slow_start", "tamas", _scaled(low, "slow_start"), ("low_signs.slow_start",)),
         _Piece("vata.dryness", "vata", _scaled(body, "dryness"), ("body_signs.dryness",)),
         _Piece("vata.cold", "vata", cold, ("body_signs.thermal",)),
-        _Piece("vata.bowel", "vata", _flag(bool(bowel), dry_bowel), ("bowel.bristol",)),
+        _Piece(
+            "vata.bowel",
+            "vata",
+            _flag(bool(bristols) or bool(gases), dry_bowel),
+            ("bowel.bristol", "bowel.gas"),
+        ),
         _Piece(
             "vata.awakenings",
             "vata",

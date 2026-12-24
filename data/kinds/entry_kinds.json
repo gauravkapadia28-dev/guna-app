@@ -29,7 +29,14 @@
           "min": 0,
           "max": 3
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "mood",
+          "energy"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "phase_rating",
@@ -127,12 +134,40 @@
           "required": false,
           "min": 0,
           "max": 600
+        },
+        {
+          "name": "distance_km",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 1000,
+          "help": "Distance in kilometres.",
+          "local_only": true
+        },
+        {
+          "name": "felt_after",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "refreshed",
+            "same",
+            "tired",
+            "sore"
+          ],
+          "help": "How you felt afterwards.",
+          "local_only": true
         }
       ],
       "span_modes": [
         "typical"
       ],
-      "span_amount_field": "minutes"
+      "span_amount_field": "minutes",
+      "manual": {
+        "optional": [
+          "intensity"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "food",
@@ -377,8 +412,42 @@
           "name": "urge_held",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "attempt",
+          "type": "bool",
+          "required": false,
+          "help": "Tried, but nothing passed.",
+          "local_only": true
+        },
+        {
+          "name": "bristol_2",
+          "type": "int",
+          "required": false,
+          "min": 1,
+          "max": 7,
+          "help": "A second form in the same movement.",
+          "local_only": true
+        },
+        {
+          "name": "after",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "better",
+            "same",
+            "worse"
+          ],
+          "help": "How it felt afterwards.",
+          "local_only": true
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "bristol"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "sexual_activity",
@@ -807,7 +876,13 @@
       "span_modes": [
         "typical"
       ],
-      "span_amount_field": "minutes"
+      "span_amount_field": "minutes",
+      "manual": {
+        "optional": [
+          "source"
+        ],
+        "min_fields": 0
+      }
     },
     {
       "id": "ac_fan",
@@ -830,6 +905,29 @@
           "required": false,
           "min": 16,
           "max": 30
+        },
+        {
+          "name": "use",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "steady",
+            "on_and_off"
+          ],
+          "help": "On and off means the running time is not known.",
+          "local_only": true
+        },
+        {
+          "name": "felt",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "too_cool",
+            "comfortable",
+            "too_warm"
+          ],
+          "help": "How it felt, whatever the setting.",
+          "local_only": true
         }
       ],
       "span_modes": [
@@ -865,6 +963,13 @@
             "dim",
             "bright"
           ]
+        },
+        {
+          "name": "through_glass",
+          "type": "bool",
+          "required": false,
+          "help": "The light came through a window.",
+          "local_only": true
         }
       ]
     },
@@ -955,6 +1060,18 @@
           "required": false,
           "min": 0,
           "max": 1440
+        },
+        {
+          "name": "wanted",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "company",
+            "solitude",
+            "either"
+          ],
+          "help": "What you wanted, whoever was there.",
+          "local_only": true
         }
       ]
     },
@@ -1029,7 +1146,13 @@
             "other"
           ]
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "land"
+        ],
+        "min_fields": 0
+      }
     },
     {
       "id": "note",

@@ -587,12 +587,13 @@ class ViewModelTest {
     )
 
     @Test
-    fun bowelNeedsATypeAndKeepsItsFlags() {
+    fun bowelNeedsSomethingAndKeepsItsFlags() {
         val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "bowel")))
         val model = form(engine, "bowel")
-        model.change("gas") { it.withValue("gas", JsonPrimitive(true)) }
         assertFalse(model.state.value.canSave)
 
+        model.change("gas") { it.withValue("gas", JsonPrimitive(true)) }
+        assertTrue(model.state.value.canSave)
         model.change("bristol") { it.withValue("bristol", JsonPrimitive(4)) }
         model.save()
 

@@ -182,7 +182,9 @@ def test_store_checks_that_an_entry_ref_exists(db: Store) -> None:
 def test_edit_validates_the_resulting_payload(db: Store) -> None:
     entry = record(db, "bowel", {"bristol": 4})
     with pytest.raises(PayloadError):
-        db.edit(entry.entry_id, {"payload": {"strain": True}})
+        db.edit(entry.entry_id, {"payload": {}})
+    with pytest.raises(PayloadError):
+        db.edit(entry.entry_id, {"payload": {"bristol": 8}})
     assert db.history(entry.entry_id) == [entry]
     assert db.edit(entry.entry_id, {"tz": "Europe/Lisbon"}).payload == {"bristol": 4}
 

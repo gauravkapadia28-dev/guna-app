@@ -17,6 +17,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
@@ -38,6 +39,29 @@ data class FormInput(
     fun list(name: String): List<String> =
         (values[name] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
 }
+
+/** True when a yes-only flag is on. */
+fun FormInput.flag(name: String): Boolean = (values[name] as? JsonPrimitive)?.booleanOrNull == true
+
+/** Sets or clears a yes-only flag. An attempt with nothing passed has no stool form to keep. */
+fun FormInput.withFlag(name: String, on: Boolean): FormInput {
+    val next = withValue(name, if (on) JsonPrimitive(true) else null)
+    return if (on && name == "attempt") next.withBristol(null) else next
+}
+
+/** Picks the first stool form, or clears it with the second one, which can't stand alone. */
+fun FormInput.withBristol(type: Int?): FormInput {
+    val next = withValue("bristol", type?.let { JsonPrimitive(it) })
+    return if (type == null) next.withValue("bristol_2", null) else next
+}
+
+/** The forms that don't apply yet: none for an attempt, and the second only after a first. */
+fun bowelFieldHidden(kind: String, field: String, input: FormInput): Boolean =
+    kind == "bowel" && when (field) {
+        "bristol" -> input.flag("attempt")
+        "bristol_2" -> input.flag("attempt") || "bristol" !in input.values
+        else -> false
+    }
 
 /** A payload and what still stops it from being saved. */
 data class PayloadCheck(

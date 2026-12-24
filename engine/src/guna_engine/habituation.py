@@ -349,15 +349,14 @@ def place(
     def land_on(day: date) -> str | None:
         at = min(datetime(day.year, day.month, day.day, _PLACE_HOUR, tzinfo=zone), now)
         found = _stay_covering(stays, at)
-        if found is not None and found.payload.get("land"):
-            return found.payload["land"]
-        return home
+        # Away on land he didn't name: unknown, never the land at home.
+        return home if found is None else found.payload.get("land")
 
     lands = [land_on(first + timedelta(days=n)) for n in range(window_days)]
     now_stay = _stay_covering(stays, now)
     if now_stay is not None and now_stay.payload.get("land"):
         land, source = now_stay.payload["land"], PLACE_STAY
-    elif home:
+    elif home and now_stay is None:
         land, source = home, PLACE_HOME
     else:
         land, source = None, None

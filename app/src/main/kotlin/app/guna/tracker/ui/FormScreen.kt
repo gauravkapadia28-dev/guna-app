@@ -95,6 +95,16 @@ private val fieldTitles: Map<Pair<String, String>, String> = mapOf(
     ("daylight" to "minutes_outdoors") to "Minutes outdoors (optional)",
     ("company" to "with") to "With whom",
     ("stay" to "company") to "With whom",
+    ("stay" to "land") to "Land (leave empty if you're not sure)",
+    ("bowel" to "bristol_2") to "A second form, if it changed",
+    ("bowel" to "after") to "Afterwards you felt",
+    ("exercise" to "intensity") to "Effort",
+    ("exercise" to "distance_km") to "Distance in km (optional)",
+    ("exercise" to "felt_after") to "Afterwards you felt",
+    ("ac_fan" to "setting_c") to "Setting in °C",
+    ("ac_fan" to "use") to "How it ran",
+    ("ac_fan" to "felt") to "How it felt",
+    ("company" to "wanted") to "What you wanted",
 )
 
 /** Option labels that say more than the value's id, by kind, field and value. */
@@ -121,7 +131,7 @@ fun FormScreen(
 ) {
     val state by model.state.collectAsState()
     LaunchedEffect(state.saved) { if (state.saved) done() }
-    val kind = state.kind
+    val kind = state.formKind
     if (kind == null) {
         Message(state.loadError ?: "Loading...")
         return

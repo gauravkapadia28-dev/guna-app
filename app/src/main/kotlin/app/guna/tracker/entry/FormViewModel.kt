@@ -102,6 +102,10 @@ data class FormState(
     /** Active zone id for live sleep previews and wake-bout editing. */
     val zoneId: String = ZoneId.systemDefault().id,
 ) {
+    /** The kind with what may be left out of this entry: his own entries ask less than a draft. */
+    val formKind: KindSpec?
+        get() = if (original == null || original.source == "manual") kind?.forManual() else kind
+
     /** True when editing an existing confirmed manual `food` entry (routed via `diary.save_meal`). */
     val isConfirmedManualFoodEdit: Boolean
         get() = original != null &&
@@ -130,7 +134,7 @@ data class FormState(
             (original == null || (isConfirmedManualFoodEdit && original.occurred.precision != DAY_SPAN))
 
     val check: PayloadCheck?
-        get() = kind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
+        get() = formKind?.let { checkPayload(it, input, allowSparseFood = allowSparseFood) }
 
     /**
      * The days the entry is saved over, or null if it is not a span: the chosen span, or the

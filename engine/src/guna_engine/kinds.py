@@ -231,9 +231,11 @@ def field_spec(kind: str, name: str) -> Mapping[str, Any] | None:
     return next((field for field in spec["fields"] if field["name"] == name), None)
 
 
-def validate(kind: str, payload: dict[str, Any]) -> None:
+def validate(kind: str, payload: dict[str, Any], *, manual: bool = False) -> None:
     """Raise ``PayloadError`` unless ``payload`` matches ``kind`` in the catalogue.
 
+    With ``manual`` the fields under the kind's ``manual.optional`` may be left out: what he
+    doesn't know stays unrecorded (ADR-003). Drafts, imports and AI intake stay strict.
     Whether an ``entry_ref`` names an existing entry is the store's check, not this one.
     """
     spec = _catalogue().get(kind)
@@ -241,6 +243,7 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
         raise PayloadError("kind", f"unknown kind {kind!r}")
     if not isinstance(payload, dict):
         raise PayloadError("payload", "payload must be an object")
+    relaxed: Mapping[str, Any] = spec.get("manual", {}) if manual else {}
     fields = {field["name"]: field for field in spec["fields"]}
     for name in payload:
         if name == SPAN_KEY and spec.get("span_modes"):
@@ -250,12 +253,23 @@ def validate(kind: str, payload: dict[str, Any]) -> None:
     for name, field in fields.items():
         if name in payload:
             _check_field(field, payload[name])
-        elif field["required"]:
+        elif field["required"] and name not in relaxed.get("optional", ()):
             raise PayloadError(name, f"{name} is required")
-    if len([name for name in payload if name != SPAN_KEY]) < spec["min_fields"]:
-        raise PayloadError("payload", f"{kind} needs at least {spec['min_fields']} field(s)")
+    needed = max(spec["min_fields"], relaxed.get("min_fields", 0))
+    if len([name for name in payload if name != SPAN_KEY]) < needed:
+        raise PayloadError("payload", f"{kind} needs at least {needed} field(s)")
     if kind == "food":
         check_food_variations(payload)
+    if kind == "bowel":
+        _check_bowel(payload)
+
+
+def _check_bowel(payload: Mapping[str, Any]) -> None:
+    """An attempt has no stool form, and a second form needs a first."""
+    if payload.get("attempt") is True and ("bristol" in payload or "bristol_2" in payload):
+        raise PayloadError("attempt", "an attempt with nothing passed has no Bristol form")
+    if "bristol_2" in payload and "bristol" not in payload:
+        raise PayloadError("bristol_2", "a second form needs the first")
 
 
 def validate_incomplete(kind: str, payload: dict[str, Any]) -> None:

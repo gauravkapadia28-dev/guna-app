@@ -162,7 +162,7 @@ def test_daylight_fields(doc: dict[str, Any]) -> None:
     assert kind["drafts_from"] == []
     assert kind["min_fields"] == 0
     fields = {f["name"]: f for f in kind["fields"]}
-    assert set(fields) == {"minutes_outdoors", "morning_light", "room_daylight"}
+    assert set(fields) == {"minutes_outdoors", "morning_light", "room_daylight", "through_glass"}
     outdoors = fields["minutes_outdoors"]
     assert (outdoors["type"], outdoors["required"], outdoors["min"], outdoors["max"]) == (
         "int",
@@ -183,7 +183,7 @@ def test_company_fields(doc: dict[str, Any]) -> None:
     assert kind["drafts_from"] == []
     assert kind["min_fields"] == 0
     fields = {f["name"]: f for f in kind["fields"]}
-    assert set(fields) == {"with", "minutes"}
+    assert set(fields) == {"with", "minutes", "wanted"}
     with_field = fields["with"]
     assert (with_field["type"], with_field["required"]) == ("enum", False)
     assert with_field["values"] == [

@@ -290,6 +290,7 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
                     "values": cat_field.get("values"),
                     "ref_kinds": cat_field.get("ref_kinds"),
                     "help": cat_field.get("help"),
+                    "local_only": cat_field.get("local_only", False),
                     "plain_language": mf["plain_language"],
                     "unit": mf["unit"],
                     "aliases": mf["aliases"],
@@ -321,7 +322,8 @@ def build_views(catalogue: Mapping[str, Any], mapping: Mapping[str, Any]) -> dic
             if cat_field["type"] == "string":
                 pub_field["max_length"] = kinds.MAX_STRING
             pub_field.update(_variation_meta(cat_field))
-            public_fields.append(pub_field)
+            if not cat_field.get("local_only"):
+                public_fields.append(pub_field)
             guide_fields.append(
                 {
                     "name": fname,

@@ -537,23 +537,6 @@ fun TodaySection(
                         )
                     }
 
-                    // Outstanding pair requirement sits right beside Save with a direct Clear action.
-                    if (state.partialMoodPair) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                "Pick both mood and energy, or clear.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.weight(1f),
-                            )
-                            TextButton(onClick = model::clearMoodPair) { Text("Clear pair") }
-                        }
-                    }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

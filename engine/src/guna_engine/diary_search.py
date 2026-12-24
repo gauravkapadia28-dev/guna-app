@@ -54,7 +54,7 @@ _FOOD_SAFE_FIELDS: tuple[str, ...] = (
 )
 
 _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
-    "mood_moment": ("mood", "energy"),
+    "mood_moment": ("mood", "energy", "anxiety"),
     "phase_rating": ("phase",),
     "sleep": ("quality", "awakenings", "nap"),
     "food_after": ("effects",),
@@ -87,7 +87,7 @@ _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
         "thirst",
         "bloating",
     ),
-    "exercise": ("type", "intensity", "minutes"),
+    "exercise": ("type", "intensity", "minutes", "distance_km", "felt_after"),
     "substance": (
         "substance",
         "stomach",
@@ -104,14 +104,14 @@ _SAFE_FIELDS: dict[str, tuple[str, ...]] = {
     "hunch": ("target", "confidence", "check_by", "text"),
     "hunch_outcome": ("happened",),
     "season_mark": ("season",),
-    "bowel": ("bristol", "strain", "gas", "urge_held"),
+    "bowel": ("bristol", "bristol_2", "strain", "gas", "urge_held", "attempt", "after"),
     "cravings": ("warm_cool", "heavy_light", "oily_dry", "still_moving", "company_solitude"),
     "libido": ("level",),
     "laughing": ("context",),
     "fresh_air": ("source", "minutes"),
-    "ac_fan": ("device", "setting_c"),
-    "daylight": ("minutes_outdoors", "morning_light", "room_daylight"),
-    "company": ("with", "minutes"),
+    "ac_fan": ("device", "setting_c", "use", "felt"),
+    "daylight": ("minutes_outdoors", "morning_light", "room_daylight", "through_glass"),
+    "company": ("with", "minutes", "wanted"),
 }
 
 _NUMERIC_ONLY_FIELDS: dict[str, frozenset[str]] = {

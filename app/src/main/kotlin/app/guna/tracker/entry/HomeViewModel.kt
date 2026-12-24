@@ -29,9 +29,6 @@ const val MAX_RECENT = 20
 /** How many of today's entries the Today so far card lists. */
 const val MAX_TODAY_SO_FAR = 5
 
-/** Kinds kept out of shortcuts by default and out of Today so far (private subjects). */
-private val PRIVATE_KINDS = setOf("libido", "sexual_activity")
-
 /**
  * Kinds the generic form can't enter. `food_after` is opened from a meal; `hunch` has its own
  * form and tile (see HomeScreen); `hunch_outcome` is answered from a hunch's detail screen.

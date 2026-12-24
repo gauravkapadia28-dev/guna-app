@@ -276,4 +276,34 @@ class FormTest {
             check.payload["item_keys"],
         )
     }
+
+    @Test
+    fun hisOwnEntriesMayLeaveOutWhatHeDoesNotKnow() {
+        fun check(id: String, payload: String) = kind(id).forManual().let { checkPayload(it, inputFrom(it, json(payload))) }
+
+        assertTrue(check("mood_moment", """{"mood":1}""").ok)
+        assertTrue(check("mood_moment", """{"energy":-1}""").ok)
+        assertTrue(check("mood_moment", "{}").tooFew)
+        assertTrue(check("bowel", """{"gas":true}""").ok)
+        assertTrue(check("bowel", "{}").tooFew)
+        assertTrue(check("exercise", """{"type":"walk"}""").ok)
+        assertEquals(setOf("type"), check("exercise", """{"minutes":20}""").missing)
+        assertTrue(check("fresh_air", "{}").ok)
+        assertTrue(check("stay", "{}").ok)
+        // Drafts keep asking for everything.
+        assertEquals(setOf("intensity"), checkPayload(kind("exercise"), FormInput().withValue("type", JsonPrimitive("walk"))).missing)
+    }
+
+    @Test
+    fun anAttemptHasNoFormAndASecondFormNeedsAFirst() {
+        val both = FormInput().withBristol(3).withValue("bristol_2", JsonPrimitive(6))
+        assertFalse(bowelFieldHidden("bowel", "bristol_2", both))
+        assertEquals(FormInput(), both.withBristol(null))
+        val attempt = both.withFlag("attempt", true)
+        assertEquals(setOf("attempt"), attempt.values.keys)
+        assertTrue(bowelFieldHidden("bowel", "bristol", attempt))
+        assertTrue(bowelFieldHidden("bowel", "bristol_2", FormInput()))
+        assertEquals(FormInput(), attempt.withFlag("attempt", false))
+        assertFalse(bowelFieldHidden("exercise", "bristol", attempt))
+    }
 }

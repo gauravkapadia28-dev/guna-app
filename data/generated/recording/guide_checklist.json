@@ -180,6 +180,20 @@
           "required": false,
           "type": "int",
           "unit": "minutes"
+        },
+        {
+          "name": "distance_km",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "number",
+          "unit": "km"
+        },
+        {
+          "name": "felt_after",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       ],
       "id": "exercise",
@@ -416,6 +430,27 @@
           "required": false,
           "type": "bool",
           "unit": "bool"
+        },
+        {
+          "name": "attempt",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
+        {
+          "name": "bristol_2",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "int",
+          "unit": "bristol_1_to_7"
+        },
+        {
+          "name": "after",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       ],
       "id": "bowel",
@@ -1023,6 +1058,20 @@
           "required": false,
           "type": "int",
           "unit": "celsius"
+        },
+        {
+          "name": "use",
+          "reader_class": "used_in_calculation",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        {
+          "name": "felt",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       ],
       "id": "ac_fan",
@@ -1073,6 +1122,13 @@
           "required": false,
           "type": "enum",
           "unit": "enum"
+        },
+        {
+          "name": "through_glass",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
         }
       ],
       "id": "daylight",
@@ -1202,6 +1258,13 @@
           "required": false,
           "type": "int",
           "unit": "minutes"
+        },
+        {
+          "name": "wanted",
+          "reader_class": "history_only",
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       ],
       "id": "company",

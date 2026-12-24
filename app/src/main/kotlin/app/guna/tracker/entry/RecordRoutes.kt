@@ -52,8 +52,8 @@ private val GROUP_OF = mapOf(
     "hunch" to "Notes and reflections",
 )
 
-/** Kinds whose entries stay out of the plain picker list and the default shortcuts. */
-private val PRIVATE_KINDS = setOf("libido", "sexual_activity")
+/** Kinds kept out of the plain picker list, the default shortcuts and Today so far. */
+internal val PRIVATE_KINDS = setOf("libido", "sexual_activity")
 
 /** Plain-word aliases the picker searches, by kind. Hand-written; no classifier. */
 private val ALIASES = mapOf(
@@ -117,13 +117,13 @@ fun recordRoutes(tiles: List<Tile>): List<RecordRoute> {
  * The routes matching [query]: trimmed and case-insensitive, on label, group and aliases. A match
  * is a substring either way, or a whole-word alias of three or more letters inside the query.
  * A blank query lists every route except private ones, unless [showPrivate]. A private route
- * matches only on its own label or aliases, so its name shows only when searched for.
+ * matches only when its own name is typed in full, so a few letters never bring it up.
  */
 fun filterRoutes(routes: List<RecordRoute>, query: String, showPrivate: Boolean = false): List<RecordRoute> {
     val needle = query.trim().lowercase()
     if (needle.isEmpty()) return routes.filter { !it.private || showPrivate }
     return routes.filter { route ->
-        if (route.private && !showPrivate) return@filter matchesName(route, needle)
+        if (route.private && !showPrivate) return@filter namesInFull(route, needle)
         matchesName(route, needle) || route.group.lowercase().let { it.contains(needle) || needle.contains(it) }
     }
 }
@@ -134,6 +134,9 @@ private fun matchesName(route: RecordRoute, needle: String): Boolean {
         name.contains(needle) || needle.contains(name) && name.length >= MIN_ALIAS_LETTERS && wholeWordIn(name, needle)
     }
 }
+
+private fun namesInFull(route: RecordRoute, needle: String): Boolean =
+    (route.aliases + route.label).any { wholeWordIn(it.lowercase(), needle) }
 
 /** True if [word] appears in [text] as whole words, so "gas" is not found in "gasket". */
 private fun wholeWordIn(word: String, text: String): Boolean =

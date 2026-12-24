@@ -242,6 +242,8 @@ def _amount(amount: Mapping[str, Any], entry: Entry) -> float | None:
     if kind == "per_entry":
         return 1.0
     if kind == "hours":
+        if entry.payload.get("use") == "on_and_off":
+            return None  # how long it ran isn't known
         hours = (entry.occurred_end - entry.occurred_start) / timedelta(hours=1)
         return max(hours, MIN_HOURS)
     if kind == "minutes_field":
@@ -633,6 +635,8 @@ def quality_reading(
     bases: dict[tuple[str, str], str] = {}
     missing_rules: set[str] = set()
     tz_unreadable = False
+    #: Entries that count for nothing here because he left a needed answer out.
+    unquantified: set[tuple[str, str]] = set()
 
     def add(
         entry: Entry, input_id: str, weight_now: float, vector: Mapping[str, float], basis: str
@@ -649,12 +653,17 @@ def quality_reading(
         fade, basis, lacking = _fade(spec)
         vector = _vector(spec["profile"])
         for entry in _counted(view, spec["kind"], at, fade):
+            if spec["kind"] == "exercise" and entry.payload.get("intensity") is None:
+                unquantified.add(("exercise", "intensity_unknown"))
             if spec["kind"] == "food" and (
                 not _is_exact_food(entry) or not _is_valid_food_payload(entry.payload)
             ):
                 continue
             if _matches(spec["when"], entry.payload):
                 amount = _amount(spec["amount"], entry)
+                if amount is None and spec["amount"]["type"] == "hours":
+                    unquantified.add((spec["kind"], "amount_unknown"))
+                    continue
                 if amount is None:
                     tz_unreadable = True
                     continue
@@ -742,6 +751,7 @@ def quality_reading(
     ranked = sorted(contributions.items(), key=lambda c: (-abs(c[1]), c[0]))
     report = _report(view, at)
     extra = [MissingInput(name, EXCEPTION_REASONS[name], 0.0) for name in sorted(lacked)]
+    extra += [MissingInput(kind, reason, 0.0) for kind, reason in sorted(unquantified)]
     confidence = report.confidence
     if tz_unreadable:
         extra.append(MissingInput("sleep", "tz_unreadable", 0.0))

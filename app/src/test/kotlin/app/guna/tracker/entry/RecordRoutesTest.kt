@@ -60,7 +60,11 @@ class RecordRoutesTest {
         assertTrue(filterRoutes(routes, "").none { it.kind in privateKinds })
         assertTrue(filterRoutes(routes, "", showPrivate = true).map { it.kind }.containsAll(privateKinds))
         assertTrue("libido" in filterRoutes(routes, "libido").map { it.kind })
-        assertTrue("sexual_activity" in filterRoutes(routes, "sexual").map { it.kind })
+        assertTrue("sexual_activity" in filterRoutes(routes, "Sexual activity").map { it.kind })
+        // A few letters on the way to another word never bring one up.
+        for (start in listOf("li", "se", "sexual act")) {
+            assertTrue(start, filterRoutes(routes, start).none { it.kind in privateKinds })
+        }
         // A private route is not found through its group name.
         assertFalse("libido" in filterRoutes(routes, "feelings").map { it.kind })
     }

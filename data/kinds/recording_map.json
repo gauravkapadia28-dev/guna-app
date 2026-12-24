@@ -74,6 +74,23 @@
           "type": "enum",
           "unit": "enum"
         },
+        "felt": {
+          "aliases": [
+            "comfort"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "too_cool",
+            "comfortable",
+            "too_warm"
+          ],
+          "plain_language": "Felt",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
         "setting_c": {
           "aliases": [
             "ac temperature"
@@ -87,6 +104,29 @@
           "required": false,
           "type": "int",
           "unit": "celsius"
+        },
+        "use": {
+          "aliases": [
+            "intermittent",
+            "on and off"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "steady",
+            "on_and_off"
+          ],
+          "plain_language": "Use",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/quality_ledger.py",
+              "symbol": "_amount",
+              "test": "engine/tests/test_manual_short_paths.py"
+            }
+          ],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         }
       },
       "local_reference_resolution": "none",
@@ -313,6 +353,43 @@
         }
       ],
       "fields": {
+        "after": {
+          "aliases": [
+            "relief",
+            "felt better"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "better",
+            "same",
+            "worse"
+          ],
+          "plain_language": "Afterwards",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
+        "attempt": {
+          "aliases": [
+            "tried",
+            "nothing passed"
+          ],
+          "dependencies": [],
+          "plain_language": "Tried, nothing passed",
+          "reader_class": "used_in_calculation",
+          "readers": [
+            {
+              "file": "engine/src/guna_engine/agni.py",
+              "symbol": "_movements",
+              "test": "engine/tests/test_manual_short_paths.py"
+            }
+          ],
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
+        },
         "bristol": {
           "aliases": [
             "stool type"
@@ -338,6 +415,18 @@
             }
           ],
           "required": true,
+          "type": "int",
+          "unit": "bristol_1_to_7"
+        },
+        "bristol_2": {
+          "aliases": [
+            "mixed movement"
+          ],
+          "dependencies": [],
+          "plain_language": "Second Bristol form",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
           "type": "int",
           "unit": "bristol_1_to_7"
         },
@@ -431,6 +520,24 @@
           "required": false,
           "type": "int",
           "unit": "minutes"
+        },
+        "wanted": {
+          "aliases": [
+            "wanted quiet",
+            "wanted company"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "company",
+            "solitude",
+            "either"
+          ],
+          "plain_language": "Wanted",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
         },
         "with": {
           "aliases": [
@@ -629,6 +736,18 @@
           "required": false,
           "type": "enum",
           "unit": "enum"
+        },
+        "through_glass": {
+          "aliases": [
+            "window light"
+          ],
+          "dependencies": [],
+          "plain_language": "Through glass",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "bool",
+          "unit": "bool"
         }
       },
       "local_reference_resolution": "none",
@@ -774,6 +893,37 @@
         }
       ],
       "fields": {
+        "distance_km": {
+          "aliases": [
+            "distance",
+            "kilometres"
+          ],
+          "dependencies": [],
+          "plain_language": "Distance",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "number",
+          "unit": "km"
+        },
+        "felt_after": {
+          "aliases": [
+            "recovery"
+          ],
+          "dependencies": [],
+          "enum_values": [
+            "refreshed",
+            "same",
+            "tired",
+            "sore"
+          ],
+          "plain_language": "Felt afterwards",
+          "reader_class": "history_only",
+          "readers": [],
+          "required": false,
+          "type": "enum",
+          "unit": "enum"
+        },
         "intensity": {
           "aliases": [
             "effort"

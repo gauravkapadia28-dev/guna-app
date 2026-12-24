@@ -20,16 +20,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.guna.tracker.entry.EFFECT_CHECK_KIND
-import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FOOD_KIND
+import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.KindSpec
 import app.guna.tracker.entry.MEDICINE_KIND
+import app.guna.tracker.entry.bowelFieldHidden
+import app.guna.tracker.entry.flag
 import app.guna.tracker.entry.humanise
 import app.guna.tracker.entry.substanceFields
+import app.guna.tracker.entry.withBristol
+import app.guna.tracker.entry.withFlag
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -85,7 +89,13 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
     if (kind.id == "body_signs") {
         Text("0 none, 3 strong", style = MaterialTheme.typography.bodySmall)
     }
-    val (flags, others) = kind.fields.partition { it.type == FieldType.BOOL }
+    val attempt = kind.id == "bowel" && state.input.flag("attempt")
+    val (flags, others) = kind.fields
+        .filterNot { bowelFieldHidden(kind.id, it.name, state.input) }
+        .partition { it.type == FieldType.BOOL }
+    if (attempt) {
+        Text("Nothing passed, so there is no form to pick.", style = MaterialTheme.typography.bodySmall)
+    }
     others.forEach { field ->
         when {
             kind.id == "bowel" && field.name == "bristol" -> BristolTiles(model, state)
@@ -104,7 +114,7 @@ private fun BristolTiles(model: FormViewModel, state: FormState) {
     Column {
         BristolList(selected) { picked ->
             model.change("bristol") {
-                it.withValue("bristol", picked?.let { type -> JsonPrimitive(type) })
+                it.withBristol(picked)
             }
         }
         state.engineErrors["bristol"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -116,7 +126,7 @@ private fun BristolTiles(model: FormViewModel, state: FormState) {
 @Composable
 internal fun BristolList(selected: Int?, pick: (Int?) -> Unit) {
     Column {
-        Text("Bristol type *", style = MaterialTheme.typography.titleSmall)
+        Text("Bristol type", style = MaterialTheme.typography.titleSmall)
         bristolTypes.forEachIndexed { index, words ->
             val type = index + 1
             FilterChip(
@@ -205,7 +215,7 @@ private fun Flags(model: FormViewModel, state: FormState, flags: List<FieldSpec>
                     selected = on,
                     onClick = {
                         model.change(name) {
-                            it.withValue(name, if (on) null else JsonPrimitive(true))
+                            it.withFlag(name, !on)
                         }
                     },
                     label = { Text(humanise(name)) },

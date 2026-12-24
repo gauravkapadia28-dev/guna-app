@@ -987,10 +987,14 @@ class Store(AnalysisWrites, StoreView):
         source: str,
         *,
         incomplete: bool = False,
+        strict: bool = False,
         allow_span_meal_ref: bool = False,
         allow_retracted_meal_ref: bool = False,
     ) -> None:
-        """Refuse a payload that doesn't match its kind. Passive signals are exempt."""
+        """Refuse a payload that doesn't match its kind. Passive signals are exempt.
+
+        A manual entry may leave out what the catalogue's ``manual`` allows, unless ``strict``.
+        """
         if kind in ("food", "food_after") and source == "passive":
             raise PayloadError("source", f"{kind} cannot be recorded with source passive")
         if source == "passive" or kind in PASSIVE_KINDS:
@@ -998,7 +1002,7 @@ class Store(AnalysisWrites, StoreView):
         if incomplete:
             validate_incomplete(kind, payload)
         else:
-            validate(kind, payload)
+            validate(kind, payload, manual=source == "manual" and not strict)
         for field, entry_id in entry_refs(kind, payload):
             self._check_entry_ref(
                 kind,
@@ -1587,7 +1591,7 @@ class Store(AnalysisWrites, StoreView):
             extra = {k: v for k, v in draft_payload.items() if k not in target.payload}
             merged = {**target.payload, **extra}
             # Strict validation of the result, even when the draft adds nothing.
-            self._check_payload(draft.kind, merged, target.source)
+            self._check_payload(draft.kind, merged, target.source, strict=True)
             if extra:
                 target = self.edit(entry_id, {"payload": merged}, expected_version=target.version)
             self.retract(draft_id, expected_version=draft.version)

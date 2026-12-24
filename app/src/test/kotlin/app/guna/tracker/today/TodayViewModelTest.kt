@@ -53,19 +53,17 @@ class TodayViewModelTest {
     )
 
     @Test
-    fun partialMoodPairBlocksSaveUntilBothPickedOrCleared() {
-        val model = TodayViewModel(fake(), zone = zone, clock = clock)
+    fun moodOrEnergyAloneIsSavedWithoutInventingTheOther() {
+        val engine = fake()
+        val model = TodayViewModel(engine, zone = zone, clock = clock)
         model.refresh()
-        model.setMood(1)
-        assertTrue(model.state.value.partialMoodPair)
         assertFalse(model.state.value.canSaveCheckIn)
-
-        model.setEnergy(2)
-        assertFalse(model.state.value.partialMoodPair)
+        model.setEnergy(-1)
         assertTrue(model.state.value.canSaveCheckIn)
 
-        model.setMood(1) // re-tap clears
-        assertTrue(model.state.value.partialMoodPair)
+        model.saveCheckIn()
+        val args = engine.calls.single { it.first == "store.record" }.second
+        assertEquals("""{"energy":-1}""", args["payload"].toString())
     }
 
     @Test
