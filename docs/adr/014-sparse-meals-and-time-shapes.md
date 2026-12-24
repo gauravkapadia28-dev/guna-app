@@ -1,12 +1,12 @@
 # ADR-014: Sparse manual meals, time shapes, and idempotent diary actions
 
-- Status: **Phase 1 approved (2026-12-24)** — **Option 2, Phase 1 (`v14` timed sparse meals, `v13 → v14` migration, three-trigger `local_state` `diary_action:` receipt design, ADR-008 §4 override precedence preserved for timed singles)**; Phase 2 (`v15` `date_only`) and Phase 3 (`v16` nullable `unknown_time` / uncertain links) remain **proposed** pending separate owner approval.
+- Status: **Phase 1 approved (2026-12-24)** — **Option 2, Phase 1 (`v14` timed sparse meals, `v13 → v14` migration, three-trigger `local_state` `diary_action:` receipt design, ADR-008 §4 override precedence preserved for timed singles)**; **Phase 2 (`v15` `date_only`) approved by the owner on 2026-12-24 and implemented**; Phase 3 (`v16` nullable `unknown_time` / uncertain links) remains **proposed** pending separate owner approval.
 - Date: 2026-12-23
 - Amends (if accepted): ADR-001 §1 (store schema **Option 2**: v13 → v14 timed sparse only, v15 `date_only`, forward barriers), ADR-001 §2 (new `diary.*` bridge ops); Phase 3 (`v16` or later separate approval) *only* would additionally amend hard rule 4 in `CLAUDE.md` (requires separate owner approval)
 - References: ADR-001, ADR-003, ADR-004, ADR-008 ([§4 single-entry span override](008-spans-stretches-and-summaries.md#4-single-entries-override-a-span-for-their-day)), `G-MIG-1`–`G-MIG-3`, `G-RULE-1`, `G-INFER-1`, `G-PRIV-1`, `G-AI-1` (`docs/recording-and-intake-status.md`), `docs/recording-consumers.md` (M00), `docs/recording-prd.md` (§5.1, M1–M9), `docs/recording-design-review.md` (§3 Review B, §5, [pending action contract](../recording-design-review.md#persistence-retries-and-recovery)), `docs/recording-independent-review.md` (2026-12-23), `docs/recording-review-b.md`
 
 > [!WARNING]
-> This ADR is a **proposed** design record against `SCHEMA_VERSION = 13` ([engine/src/guna_engine/store/schema.py](../../engine/src/guna_engine/store/schema.py#L450)). It was revised on 2026-12-23 to incorporate all independent review findings from [docs/recording-independent-review.md](../recording-independent-review.md) and all six decisions and reproduced findings from [Review B](../recording-review-b.md). It authorizes **no** schema changes, sparse writes, validator relaxations, code edits, or migrations until separate approval is granted. All identifiers, entries, and payloads below are synthetic.
+> Phases 1 and 2 are approved and implemented: `SCHEMA_VERSION = 15` ([engine/src/guna_engine/store/schema.py](../../engine/src/guna_engine/store/schema.py#L510)). The sections below are the design record, revised on 2026-12-23 to incorporate all independent review findings from [docs/recording-independent-review.md](../recording-independent-review.md) and all six decisions and reproduced findings from [Review B](../recording-review-b.md). [Phase 2 as built](#phase-2-as-built) records what the code does now. Phase 3 (`v16`, unknown time, uncertain links) is still **proposed** and authorizes **no** schema changes, sparse writes, validator relaxations, code edits, or migrations until separate approval is granted. All identifiers, entries, and payloads below are synthetic.
 
 > **Independent v13 prerequisite:** Closing the generic `source="passive"` validation bypass for `food` and `food_after` on v13 does not depend on schema migration or sparse writes and is tracked separately as [M02a](../recording-work-packets.md#m02a) (now ready on owner direction).
 
@@ -147,6 +147,24 @@ Deferred out of v14/v15 so Phases 1–2 ship minimally. Sketched here so M7 wire
 - Rejects self-links, wrong endpoint kinds, stale `from_version`/`to_version`, and cycles in ordering relations.
 - Independent from `food_after.meal`: an uncertain/candidate reaction **never** writes to `food_after.meal`, and if a reaction is later upgraded to a definite single-meal `food_after.meal`, the `possible` candidate links are closed in the same transaction so no reaction is double-counted.
 - Retracting a target removes it from active backlinks immediately; the owning observation remains untouched and private history shows the earlier unavailable reference.
+
+## Phase 2 as built
+
+Phase 2 is in `SCHEMA_VERSION = 15` (`store/schema.py`). `_V15` only adds an index on `(time_shape, occurred_start) WHERE time_shape != 'instant'`. The forward barrier is `migrate`, which raises `SchemaTooNewError` when `user_version` is above the engine's own version. Code: `store/time_shape.py`, `store/store.py`, `bridge.py`.
+
+- **Stored shape.** `time_shape = 'date_only'`. `time_meta` is canonical JSON with keys `basis`, `local_date`, `tz`, and `rollover_hour` for `logical_day` only, for example `{"basis":"logical_day","local_date":"2026-03-07","rollover_hour":3,"tz":"UTC"}`. Stored `precision` is `part_of_day` (`ENVELOPE_PRECISION`). It never means a part of the day was stated.
+- **Lookup envelope, never shown.** `occurred_start` and `occurred_end` hold only `[day start, next day start)` in UTC. Readers that say *when* use `local_date`. The envelope is not shown to him.
+- **Opt-in reads.** `StoreView.current(include_date_only=True)` and the `store.current` argument of the same name; the default is off. Timed readers (exposures, sittings, stomach, fits, pairs, targets, habituation, quality ledger) use the default, so a date-only meal never enters timed proximity, sittings, stomach, fits or exposures. Opt-in readers: `calendar.month` and `calendar.day`, `diary.search`, `span_days`, food-variation templates and `food.recent_items` (names only), and the weekly review.
+- **Fails closed.** A date-only row is readable only when it is `kind = food`, `source = manual` and its `local_date` parses (`_shape_ok`, `read_date_only`).
+- **Write.** `diary.save_meal` takes `time: {shape: "date_only", local_date, basis, rollover_hour?, tz}` in place of the timed fields. `shape: "instant"` is the timed form. Giving both is refused.
+- **Refused day.** A chosen date whose day has not begun (its start is after `logged_at`) is refused with `PayloadError` on `time.local_date`. Today is allowed.
+- **Edits.** An edit that gives no time keeps the entry's shape and date. A new `date_only` time replaces the date. Giving a timed time to a date-only meal needs `occurred`, `precision` and `tz` together, and the meal becomes `instant`.
+- **Spans.** A date-only meal overrides a span on its chosen local date, whatever its zone or rollover (ADR-008 §4; `spans.span_days`).
+- **No C1 continuation.** Continuations require `time_shape == 'instant'` (`calendar_view._can_continue`), so a dated row is never a continuation.
+- **Backup.** `backup.inspect` returns `newest_entry` (the latest timed `instant` entry) and `newest_date` (the latest date-only meal date). The envelope is never reported as a time.
+- **Forward barrier.** An engine with `SCHEMA_VERSION` 14 or lower refuses a v15 file with `SchemaTooNewError`, so it cannot open, inspect or restore it.
+- **Not built.** The `include_unplaced` flag in the Phase 2 example in section D does not exist. Calendar uses `include_date_only`.
+- **Open.** `analysis/runner.py` (`_earliest_occurred`) reads `MIN(occurred_start)` without a `time_shape` filter. A date-only envelope starts at or before any time that day, so this only reaches back further. Not yet changed.
 
 ## Before / after JSON examples (v13 → v14)
 
