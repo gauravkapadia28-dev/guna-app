@@ -11,6 +11,7 @@
 | Baseline | `main` at `2f48a04` (PR 429 merged, CI green), schema 14 |
 | Complete before | H, D1a, D2a, C1, C2, M02 to M05, Review C and its two Android follow-ups |
 | Complete on this branch | **v15 date-only meals** (ADR-014 Phase 2): migration, rollback, restore, form, Recap, Calendar, search, undo and recovery. **E1 to E6 short paths**: catalogue `manual` rules, new optional fields, readers that report what is missing. **E7** needed no code: notes, hunches and frozen forecasts already work. **D1b and D2b** ([ADR-015](adr/015-sleep-links-splits-and-joins.md)): `sleep.link_rating`, `unlink_rating`, `split`, `join`, `undo`, and their detail-screen actions. **F**: record picker, launcher shortcuts, Today so far, "Saved for [date]" with Open day, two new Guide pages. |
+| Not built, optional detail | The further optional fields in the UX plan for E1 to E5: where it was felt and urge history, focus and functioning, workout segments, sets and rests, ventilation, and a substance's strength, route and purpose. A note holds them today. |
 | Not built, waiting on a decision | v16 (unknown day, uncertain links), default amounts in the quality ledger, linking a walk to a practice, lock-screen recording |
 | First action | Check PR 430's checks and comments |
 | Deferred to feature completion | TalkBack, 360 dp and large text, keyboard insets, cold start and process death, watch sync, widget, on-device backup and restore, personal database upgrade |

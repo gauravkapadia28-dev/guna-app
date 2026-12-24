@@ -17,6 +17,7 @@
 These follow the approved plans and are easy to change.
 
 - **Short entries.** Mood or energy alone, gas alone, an attempt, exercise without effort, fresh air without a source and a stay on unnamed land can be saved. Watch drafts still ask for effort. A stay on unnamed land is no longer read as home.
+- **Extra optional fields left out.** The UX plan lists more detail for E1 to E5, such as workout sets and rests, or a substance's strength and route. No reader uses them yet, so they stay in a note until one is wanted.
 - **Rating links.** A restedness rating stays its own entry and names the sleep. Nothing is copied and no calculation uses the link ([ADR-015](adr/015-sleep-links-splits-and-joins.md)).
 - **Split.** The first part keeps the rating and the source. A count of awakenings becomes unknown on both parts unless it was zero.
 - **Join.** Refused when he can't say he was awake in between, when the sleeps overlap, or when both have a rating.
