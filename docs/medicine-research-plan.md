@@ -1,95 +1,44 @@
-# Medicine research and lookup
+# Medicine lookup and analysis
 
-**Proposed pre-release feature 1 of 8.** This is a build plan. It authorizes no change to [the privacy and medicine rules](../CLAUDE.md). The phone release stays on hold.
+Pre-release plan 1. Replaces the catalogue proposal. Keep Guna offline. The user runs a standard prompt elsewhere and imports a structured response. The app has no research reader, precautions screen, prescribing advice or mechanism-of-action section.
 
-## What someone should be able to answer
+## 1. Record what was prescribed or taken
 
-1. What exactly is in this product, including every ingredient and strength?
-2. What is it generally used for, and what is known about how it works?
-3. Which effects might matter when reading my diary, when were they observed in studies, and what remains uncertain?
-4. Where did each claim come from, how current is it, and does it apply to this preparation?
+- In Medicines → Add/Edit retain a private display name and add optional “Why I take it” in the user's own words. Never infer purpose from the ingredient, model response or a diagnosis. Exclude this text from matching, prompts and analytics.
+- Add repeatable component rows with salt or ingredient as written, formulation or release, and strength. Allow a shared formulation with per-row overrides. Represent strength as a decimal numerator and unit per denominator and unit, for example mg per tablet or mg per 5 mL. Support mixtures, an unspecified strength, and free text when structured units do not fit. No mandatory brand, manufacturer or registry search.
+- Keep product strength distinct from the amount actually taken. For a synthetic tablet with A 10 mg and B 5 mg per tablet, two confirmed tablets give A 20 mg and B 10 mg. A dose in unspecified mg cannot be split between A and B. Keep the original log and mark the component amounts unknown. Never infer salt equivalence or assume one tablet.
+- Give each component a stable local ID. Require confirmation before treating two spellings as the same ingredient. Version changes to composition. Bind logs to their applicable formulation version and preserve old records. Older profiles without rows keep current behaviour. A change to purpose alone does not invalidate evidence.
+- In MedicinesViewModel and MedicinesScreen preserve hidden doses and incomplete rows. Extend pack validation, personal-pack schema, versioned profile reads and writes, backup/restore and export tests together. Keep old pack imports from erasing newer fields. Review storage requirements before implementation. No migration for unknown dates is requested.
 
-A person can research a medicine without adding it, save a profile without identifying it, and record a dose without doing research. Reading a page never indicates that someone took a medicine or has a condition. No dosage selection, interaction clearance, suggested alternatives, changes, reminders or treatment ranking.
+## 2. Manual research workflow
 
-## Walkthrough
+Medicines → Analysis data → Copy blank prompt. Keep [the full template](medicine-analysis-prompt.md) as the source for a bundled, versioned text resource. Copying the blank version includes no private data. Offer an optional local worksheet assigning A, B, C to selected components and listing uncovered pairs. Preview the exact text before any filled copy. Never include purpose, times taken, symptoms, personal notes or profile IDs. Explain that pasting the filled text into another service shares those details with it. No automatic network request.
 
-**From Medicines.** Put a “Look up” action above the list and “Research” beside each active or stopped item. A blank lookup opens an empty search, with examples of supported inputs and the library date. Opening from a saved medicine starts a local search using its name and form. Show the original name unchanged. Never treat the profile's first dose as package strength.
+The user fills the blanks outside Guna, runs the prompt and pastes the JSON into Import analysis data. Match the echoed formulation, strength and identifiers against the worksheet. Show a concise import preview with matched, incomplete, conflicting and rejected items. Unknown components require manual mapping. A changed formulation requires a fresh review. Allow cancellation, removal and rollback. No raw transcript retained.
 
-**From Add or Edit.** “Check this product” opens the same screen over the unfinished form. Back restores every field and scroll position, including incomplete effect rows. From a dose entry, show “About this medicine” only after a profile is selected. Returning preserves time, amount, taken/skipped status and notes. No additional tap on the normal recording path.
+**Deterministic boundary.** The research model can vary or be wrong even with a fixed prompt. Guna uses only schema validation, exact controlled terms, explicit unit rules and versioned calculations. No free-text inference, fuzzy auto-match or second model. A valid response is a candidate. Keep source identifiers and applicability internally for verification and retraction. Require evidence verification before enabling a rule. Unverified data remains inactive. User approval of an import alone does not validate the science.
 
-**Identify.** Type a brand, generic ingredient, combination or reviewed local-language alias. Result rows show the full brand with suffix, manufacturer, market, form, release type and each ingredient with strength per unit. Offer filters only when they distinguish results. A comparison view lines up differing fields and asks the user to check the strip, box or leaflet. A single hit still needs checking. A person can open an ingredient page without asserting a product match.
+## 3. Interaction model
 
-**Worked example, fictional data.** “Sample A” finds an ordinary tablet, “Sample A SR” and “Sample A Plus”. The last has a second ingredient. Typing “Sample A” never selects the first. Typing “Sample A SR” puts that exact name first. If the pack says a different strength, show “Strength differs” and leave the match unresolved. A handwritten cue remains usable for logging. No inference from colour, shape or transliteration.
+**Build the ingredient list once.** Deduplicate confirmed equivalent identities across products, retaining every dose contribution and formulation. Include components in the same product. Repeated A counts toward the exposure ledger once per actual contribution, never as an A–A interaction. Two reports of the same dose must first be reconciled.
 
-**Read.** The first screen shows the product identity, scope of the match, short general-use summary, review date and coverage gaps. Expand sections independently.
+**Check pairs incrementally.** For n unique ingredients there are n(n−1)/2 unordered pairs. Six ingredients give 15 pairs. Adding a seventh adds six checks. Cache reviewed results by normalized pair, applicable formulations, evidence revision and conditions. Separate directions A→B and B→A. Recheck only changed or stale conditions. Strength and timing are conditions evaluated against the record, not separate combinations to research. Batch open pairs into short worksheets. No evidence found, not checked and conflicting remain distinct. None means “no interaction”.
 
-| Section | Contents and limits |
-|---|---|
-| Composition | Ingredients, salt, amount and denominator, route, formulation and release. Show which fields are unknown. |
-| What it does | Separate labelled uses, mechanism, and findings from studies. Never infer the user's reason for taking it. |
-| Relevant to my diary | Group supported findings by sleep, energy, appetite, mood, bowel and other existing signals. Each row explains the measured outcome and evidence. No automatic direction or magnitude in the profile. |
-| Timing | Show sourced endpoints with units, preparation and study context. Distinguish time to peak concentration, half-life and reported symptom onset. Leave absent endpoints blank with an explanation. |
-| Warnings and limits | Prominent source-backed precautions with jurisdiction and date. An incomplete review must say so. No computed “safe together” verdict or personalised advice. |
-| Sources | Each claim opens its own citation, section or page, population, source date, reviewer date, limitations and any conflicting findings. Read the reviewed summary offline. |
+**Apply only documented rules.** Distinguish a change in exposure of one ingredient from a shared physiological outcome. Shared effects alone do not establish an interaction. Support explicitly documented multi-ingredient findings as a named set with all members required. Do not enumerate every subset, chain effects transitively, multiply pairwise ratios or add several weights for one signal. If several rules overlap, retain their IDs and mark the combined magnitude unknown. The method cannot rule out higher-order effects.
 
-For combinations, separate evidence about the complete product from evidence about individual ingredients. Do not add effects together. Do not infer a guṇa or doṣa from a drug class or symptom. Keep subjective experience separate for its own future plan.
+**Timing.** Use confirmed taken events only. Preserve approximate time ranges. Evaluate reported onset, peak and duration only for the corresponding endpoint, preparation and context. Keep half-life as separate evidence. Never derive an effect window, interaction duration or clearance from half-life alone. Evaluate interval-specific rules using dose order and the range of possible gaps. For A at 08:00–09:00 and B at 10:00, the gap is 60–120 minutes. A documented maximum gap of 90 minutes yields uncertain applicability. Support repeated-use and lingering effects only with explicit evidence and sufficient history. Missing timing, incompatible strength, uncertain adherence or an unverified condition yields unknown. See [FDA clinical pharmacology context](https://www.fda.gov/media/167545/download).
 
-**Return or save.** Default action is Back. A separate “Use name and form” action on a checked product previews a field-by-field difference in Add/Edit. Only selected changes enter the draft. Require the normal Save to persist. Never overwrite a nickname, hidden doses or existing fields silently. Ingredient-only pages offer no profile autofill. First release rechecks the match on reopening and stores no persistent personal product link.
+## 4. Use in overall analysis
 
-## Identification rules
+- Implement pure engine functions for component exposure, rule applicability and signal context. Return the signal, affected time window, contributing event IDs, evidence revision, applicability and missing inputs. Never mutate the original measurement or infer that a prescription was taken.
+- Start with context flags. For example, an energy observation within a supported joint-effect window remains visible. The pattern engine compares like contexts and reports when it cannot distinguish the two ingredients. For baseline and state estimation retain the raw estimate and show uncertainty when medication context could explain a shift. Never subtract a guessed effect.
+- In comparisons and effect learning, group observations by supported exposure context. Require adequate comparable observations, independent variation and the existing data-quality gates. If A and B always occur together, learn only an association with the combined context. Never propose changing timing or doses to obtain variation. Validate any future numerical correction against held-out data before enabling it.
+- Keep extracted evidence separate from personal observations and the existing [medicine curve](../engine/docs/medicine.md). Never map an interaction into a second ordinary effect or use the engine's default effect magnitude. Freeze evidence and model versions for prior forecasts. Corrections invalidate affected derived windows only. No medication advice, safety verdict, alerts or suggested regimen changes.
 
-- Keep original strings for display. Build separate search keys with Unicode normalization, case folding and whitespace cleanup. Preserve meaningful punctuation, decimal strength, suffixes, salts, ratios, route and modified-release markers.
-- Rank full exact names, curated aliases, ingredient sets, then prefix suggestions. Typo suggestions are visibly labelled and require a new search. Never select by popularity. Return ties together in stable order.
-- Compare a combination as a set of ingredient identities with individual strength denominators. Missing an ingredient, an incompatible unit or an extra component blocks a product match. Never equate a tablet amount with a liquid concentration.
-- Distinguish “Possible products”, “Ingredient information only”, “Details conflict”, “Outside library coverage” and “Library unavailable”. No result ever blocks logging. AYUSH, proprietary mixtures and supplements keep their own declared composition and evidence scope. Never translate a traditional name into an assumed pharmaceutical equivalent.
-- Design inputs include [Indian medicine references](Reports/Distill/Cards/S03a.md), [substance identity](Reports/Distill/Cards/S03b.md) and [medication diary distinctions](Reports/Distill/Cards/S04a.md). These are design notes, never product evidence.
+## 5. Build and verify in order
 
-## Research and review process
-
-1. Define a public, non-personal pilot coverage list. Include single ingredients, similar brands, combinations, different release forms and at least one documented coverage gap. Publish a coverage manifest. Never derive the public list from the private profile.
-2. Establish identity using a dated, market-specific product insert or manufacturer label. Check the relevant regulator and record its scope. A historical [CDSCO combination list](https://www.cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadApprovalNewDrugs/dciApprovedfdc.pdf) is dated evidence only. Verify current information separately. Check redistribution terms before importing any dataset or excerpt.
-3. Research by ingredient, route, formulation, outcome and population. Review local prescribing information first. [DailyMed](https://www.dailymed.nlm.nih.gov/dailymed/about-dailymed.cfm) can provide US label context. Keep jurisdiction and approval status explicit. Use [PubMed](https://pubmed.ncbi.nlm.nih.gov/about/) to locate reviews and studies, then inspect the underlying publication. Search snippets alone cannot support a claim.
-4. Record study design, comparator, duration, endpoint, direction, uncertainty and applicability. Preserve denominators and comparator rates when reporting frequency. Keep observed associations, label reports and mechanistic hypotheses distinct. Show disagreement side by side. Never treat an unreported effect as absent.
-5. A second reviewer checks product identity, citation support, omissions and wording. Require qualified clinical review for clinical summaries before publication. Automated extraction can propose candidates only. Unreviewed material stays outside the released library.
-6. Stamp each item with review and next-review dates. Check for label changes, corrections, retractions and withdrawals before each library release. Flag overdue material. Suppress withdrawn claims on update. Offline copies cannot know about changes published since the last update, so show the installed date.
-
-## Offline delivery and missing products
-
-Ship a baseline library inside the signed APK. No internet permission, WebView, automatic browser launch, remote autocomplete, telemetry, external AI call, clipboard monitoring or background polling. Searches stay in memory. Clear them when the lookup closes. Keep queries, result IDs and personal names out of logs, crash text, saved state, backups and exports. Avoid keyboard learning and use the same screen protection as the diary.
-
-**No match.** Offer “Check the spelling”, “Search an ingredient” and “Continue with my own name”. Show a checklist of details needed for identification. Research can happen separately, outside Guna. There is no outgoing request file or automatic sharing. The offline fallback cannot provide instant research on an uncovered product.
-
-**Update without a phone release.** Proposed second delivery path, contingent on having a trusted publisher. Use Android's document picker for a reviewed, signed public library file. Verify its signature against a pinned publisher key with an established platform library before parsing the contents. Keep the signing key separate from APK signing. Enforce file, nesting, record and string limits. Reject unknown formats, broken references, duplicate IDs, rollback and incompatible versions. Show version, review date, changes and withdrawals before confirmation. Stage in app-private no-backup storage, swap atomically and retain the working library on failure. Never use personal-pack import. If no publisher is available, ship updates through signed APKs only and say so in the UI.
-
-## Implementation contracts
-
-| Component | Proposed change |
-|---|---|
-| Public reference data | Define a versioned JSON schema under `data/schemas/`. Build a reproducible UTF-8 library and alias index in `engine/src/guna_engine/data/`. Keep synthetic fixtures separate from production records. |
-| Product | Stable ID, revision, market, manufacturer, full display name, reviewed aliases with language, route, form, release, ingredient list, identity citations, review status. Each ingredient has its own ID, label, salt, decimal amount string, unit and denominator. |
-| Evidence | Claim ID, subject type and ID, topic, plain-language text, evidence type, jurisdiction, study context, limitations, optional diary topic tags, source IDs and locators, review dates and status. Each source records title, issuer, version/date, identifier or URL and reuse decision. |
-| Engine | Add `medicine_reference.py` with a pure loader, validator, search and detail reader. Keep the index immutable per library revision. Fail closed on invalid data. Existing diary and estimates remain available even if the library fails. |
-| Bridge | Add read-only `medicine_reference.status`, `.search`, `.detail` and `.source` under the same prefix in `bridge.py`. Search takes query, optional form/market and page token. Return revision, scope, candidate IDs, match reasons and conflicts. Detail requires ID and revision. A revision change prompts a fresh search. No store handle or profile ID required. |
-| Android | Add a dedicated Compose screen and ViewModel under `medicines/`. Debounce typing, cancel stale requests, keep results paged and run loading off the UI thread. Open from Medicines and the existing dose form without reconstructing the parent. Add an offline Guide page. |
-| Safety boundary | Keep `pack.medicines`, `medicine.save`, `medicine.stop` and `medicine_dose` semantics unchanged. Do not call `FormInput.withMedicine` for lookup. Preserve `doseDetails` and `moreDoses`. No personal database migration or new Health Connect permission. |
-
-The [current exposure calculation](../engine/docs/medicine.md) uses the first profile dose and a simplified timing curve. Missing effect size already has a numerical default. Therefore even an apparently incomplete imported effect could change estimates. The lookup path must never write classes, dose amounts, timing curves or effects. A separate reviewed proposal would be needed for assisted model configuration.
-
-## Build order and acceptance gates
-
-Work through one packet at a time. Each should leave the normal diary usable.
-
-1. **Identity and evidence fixtures.** Approve a sample card, source policy and pilot coverage. Create fictional collision, combination, unsupported, stale and conflicting cases. Reject unreviewed production claims, missing locators and invalid units in the build.
-2. **Offline reader.** Implement the schema, compiler, index, bridge and Python tests. Verify ranking, suffixes, multilingual aliases, decimal units, reversed ingredient order, missing components and stable pagination. Verify a corrupt library leaves diary startup intact.
-3. **Research screen.** Build search, compare, detail and citation navigation with synthetic data. Exercise no results, rapid typing, offline cold launch, revision change, TalkBack, large text and narrow screens. Verify a stale response cannot replace a newer query.
-4. **Diary entry points.** Add the three routes and explicit draft preview. Test Back, cancel, rotation and interrupted editing with multiple doses, stopped medicines and unsaved dose details. Compare profile history, dose rows, estimates and frozen outputs before and after browsing. Require identical results.
-5. **Content and updates.** Run the review process on the pilot. Check identical names across markets manually. Test interrupted, altered, stale and valid updates if the optional importer ships. Keep the previous valid revision on failure. Confirm that a restored phone can still log without restoring the library.
-6. **Release verification.** Run engine pytest in UTF-8 mode, Ruff, Android unit and Compose tests, lint and release APK checks. Inspect the merged APK for network permissions. Run on a real phone in airplane mode. Time cold load and repeated queries at pilot scale, inspect logs for synthetic markers and verify no search traces in export or backup. Record the build, library revision and results.
-
-**Ready for release** when an unfamiliar covered product can be checked against its pack, a claim can be traced offline, an ambiguous product stays unresolved, and a missing product can still be logged. Require a reviewed, useful pilot library before calling this feature complete. A working search screen with only sample data does not qualify.
-
-## Decisions before coding
-
-- Confirm the missing-product route. The default above maintains the offline rule. Any external query requires a separate privacy decision covering exactly which terms leave the phone, the destination and consent.
-- Choose pilot coverage and who will review it. Keep private product lists outside the repository. Decide whether a signed file update channel is worth maintaining alongside APK updates.
-- Confirm whether research should remain informational or whether a later proposal should allow individually reviewed evidence to inform estimates. The initial implementation keeps these independent.
+1. Version profiles, repeatable rows and user purpose. Test old imports, edits, stopped medicines, combination strengths, liquid units, history and restore.
+2. Ship the blank prompt, worksheet, strict parser and preview. Validate schema version, bounds, exact IDs, units, duplicate keys, finite numbers, enums and source locators. Reject prose, unknown keys and incomplete responses atomically. Make repeated imports idempotent. Store accepted data in encrypted versioned storage. Confirm backup and deletion behaviour before enabling import.
+3. Implement pair coverage and time-window tests with synthetic data. Cover duplicate ingredients, combinations, directional pairs, unknown dose, delayed effects, changed formulation, three-way evidence and contradictory sources.
+4. Run analysis in comparison mode against the existing engine. Require identical results without active evidence, no double counting, preserved frozen forecasts and no medication recommendations. Verify that removal restores the previous analysis on recomputation.
+5. Check offline operation, clipboard preview, process interruption, phone usability and absence of private data from logs. Only reviewed evidence can influence analysis. No interaction database completeness claim.
