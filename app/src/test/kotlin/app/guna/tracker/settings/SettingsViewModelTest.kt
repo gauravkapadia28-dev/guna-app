@@ -75,8 +75,17 @@ class SettingsViewModelTest {
         val model = model(EngineFake(emptyMap()))
 
         assertFalse(model.preparePassphrase("", ""))
-        assertFalse(model.preparePassphrase("one", "two"))
-        assertTrue(model.preparePassphrase("one", "one"))
+        assertFalse(model.preparePassphrase("one-two-three", "one-two-four"))
+        assertTrue(model.preparePassphrase("one-two-three", "one-two-three"))
+    }
+
+    @Test
+    fun aNewPassphraseNeedsAtLeastEightCharacters() {
+        val model = model(EngineFake(emptyMap()))
+
+        assertFalse(model.preparePassphrase("short", "short"))
+        assertEquals("Use at least 8 characters.", model.state.value.message)
+        assertTrue(model.preparePassphrase("eightchr", "eightchr"))
     }
 
     @Test

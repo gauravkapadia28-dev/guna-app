@@ -1,0 +1,187 @@
+S05a Low-Burden Consumption Diary Comparison.pdf
+
+--- PDF page 1 ---
+Comparing Caffeine, Nicotine, and Alcohol Diaries for Low-Effort Recording Across documented caffeine, nicotine, and
+alcohol diaries, formal tracking relies on standardized counting units—categorical cups, cigarettes or vape sessions,
+and standard drinks—yet everyday consumption routinely breaks those units. People describe intake through local
+containers, rough routines, mixtures made by others, uncounted repeats, or continuous "grazing," while strength and
+volume vary widely inside the same product label 1 . Evidence from cannabis and food journaling confirms the same
+pattern beyond these three substances: when a diary demands exact amounts or ingredient-by-ingredient deconstruction,
+incomplete records and abandonment follow 4 . For Guna , a private Android diary designed for days when even a few taps
+feel difficult, the core implication is to stop treating a generic numeric amount as the foundation of a record. This
+report separates documented practice (findings drawn from peer-reviewed studies, institutional reports, and
+public-health guidance) from inference (recording implications derived for Guna). It intentionally excludes use
+recommendations, dose calculations, gamification, medical advice, sensor acquisition, and analysis methods. Cross-Domain
+Comparison: Documented Practice The table below synthesizes how self-report diaries and qualitative studies document
+product descriptions, consumption occasions, variations from usual, and the points where ordinary-language units fail
+across five domains. Domain How Products Are Described Consumpti on Occasions Variations from Usual Ordinary-L anguage
+Units & Failure Point Primary Sources Caffeine Beverage type (coffee, tea, soft drinks, energy drinks), caffeinated vs.
+decaf, brewing method, bean type, Morning routine and overcoming sleep inertia, prolonged work, weekday vs. weekend
+splits, fatigue Weekday vs. weekend shifts (misclassifyi ng about 30% of drinkers if only weekdays are used); "Cup" or
+"mug" vs. 5 oz categorical cup; container size distorts counts more than leftover liquid; high ResearchG ate (Addicott
+2009) 1 ; ResearchG ate (Schreiber) 7 ; NEJM 2020 8 ; PMC138243 69 10 ;
+
+--- PDF page 2 ---
+shot count (e.g., single-shot espresso vs. instant) 1 response 7 skipping usual morning coffee; prospective diaries
+inadvertentl y capturing atypical periods 1 retrospectiv e reporters (>600 mg/day) often log significantly less
+prospective ly 1 DovePress 11 Nicotine Factory-ma de vs. roll-your-o wn cigarettes, e-liquid % or mg/mL (0.3–5% / 3–50
+mg/mL) or nicotine-fre e, disposable vs. pod/tank systems, non-study or illicit liquids 13 Structured smoking breaks,
+discrete "vape sessions" (including evening/nig httime), brief one-off lapses, continuous all-day "grazing" 2 Switching
+between cigarettes and e-cigarette s (dual use), using lower-conc entration liquids (which guidance notes may coincide
+with increased grazing), changing session timing or duration 13 "Puffs," "sessions," or manufactur er claims (JUUL
+states 200 puffs ≈ 20 cigarettes); grazing users cannot recall puff counts or frequencies , and session logs align
+unevenly with returned devices (r = 0.25–0.65) 2 PMC991015 2 17 ; ResearchG ate (grazing) 2 ; NZ Guidance 2025 13 ;
+PMC93566 85 15 ; Tobacco Control 2022 16 Alcohol Broad category (beer, wine, spirits), mixed drinks, second-pre Wine
+with a meal, mixed drinks at home, beer at a pub or in hot weather, "Generous hand at home" vs. bar pours; switching
+across beverages; "Glass," "shot," "serving size," or "standard drink" (8 g to 23.5 g PMC327670 4 3 ; WHO India Report
+2012 21 ; FSANZ 2025 24 ;
+
+--- PDF page 3 ---
+ference beverages, commercial vs. illicit or traditional home-brew s (e.g., desi daru , chaang , raksi , mahua , toddy )
+3 weekday evenings/m ornings, infrequent vs. frequent high-volum e occasions 21 free-pourin g relative to venue or glass
+shape; underrepor ting in stigmatized contexts 3 ethanol across countries); US home pours average higher than standard
+units and span 4–30 g; rounded/wi de glasses and shared pitchers drive over-pourin g 3 Drinkaware 2021 25 ; Rutgers 2026
+22 Beyond: Cannabis Coarse descriptors ("high potency/sku nk" vs. resin/hash/l ow potency), THC- vs. CBD-domin ant
+products, flower, oil tinctures, gummies/e dibles, vape liquids 4 Symptom-li nked sessions (pain, anxiety, insomnia,
+joint stiffness), daily vs. non-use days, concurrent alcohol/poly substance occasions 4 Highly variable day-to-day
+patterns; delayed onset in edibles leading to consuming more than one serving; substantial app dropout after 10 sessions
+4 "Session," "gummy," "puff," or mL; no agreed standardize d measure exists, and apps omit total grams or inhalation
+length while unregulated edibles vary in potency 4 PMC978459 8 4 ; PMC100153 15 29 ; PMC654186 9 5 ; MDPI 2025 27
+Beyond: Food / Dietary Packaged/f ast food (easier to match) vs. homemade, Meals, snacks, skipped meals; routine
+Variable home recipes from meal to meal; Exact ingredient/p ortion entries; homemade/ PMC475527 4 6 ; ResearchG ate
+(Barriers) 31
+
+--- PDF page 4 ---
+buffet, ethnic, restaurant, party, or friend-serv ed meals 6 disrupted by strict work deadlines, travel, or holidays 6
+skipping entries due to forgetting; memory decay erasing exact recall 6 mixed dishes score 4.6/7 on ease of logging vs.
+6.5/7 for packaged food and 6.3/7 for fast food; incomplete daily totals break trust and prompt abandonme nt 6 Where a
+Generic Amount Loses Meaning Across all five domains, a single generic quantity (such as "2 cups," "1 session," "1
+drink," or "1 bowl") breaks down in four recurring, documented situations. Repeated Servings and Continuous Grazing
+Diaries work cleanly when consumption occurs as discrete, countable units, yet real-world use frequently blurs event
+boundaries. In nicotine vaping, qualitative research documents users who "grazed on their device throughout the day and
+could not really say how often they used their e-cigarette or how many puffs they took" 2 , alongside uncertainty over
+when a session actually ends 17 . In alcohol, repeated pours occur outside standardized vessels—such as beer poured from
+shared pitchers, which encourages over-pouring 3 , or generous home pours that can double the alcohol inside a nominal
+"two-glass evening" 22 . In caffeine, weekday vs. weekend repetition diverges enough that using weekday consumption
+alone misclassifies roughly 30% of coffee drinkers, most of them (86% of those misclassified) upward by 1 or more
+categorical cups 7 . Cannabis adds a temporal complication: because oral edibles carry delayed onset, people may consume
+more than a single serving before earlier effects appear 26 . In every case, counting discrete events either misses
+unsegmented grazing or treats unequal repeats as identical. Mixtures, Co-Use, and Unpackaged Items A generic label
+assumes a single, uniform item, which fails whenever drinks or products are combined or prepared by someone else. For
+alcohol, mixed drinks present severe estimation errors because high-strength spirits make small volume variations
+translate into large ethanol differences—compounded because bartenders or hosts frequently do the pouring 3 . Beverage
+switching is also routine: in the 2012 WHO India report, about half of alcohol users reported a second-preference
+beverage 21 . Across nicotine studies, dual use of cigarettes and e-cigarettes
+
+--- PDF page 5 ---
+(12 of 15 participants, or 80%, at week 4 in a small older-adult pilot abstract) and switching between factory-made and
+roll-your-own cigarettes complicate single-product counts 16 . In a Canadian clinical cohort experiencing first-episode
+psychosis, 56.3% of cannabis users reported concurrent alcohol use 27 . Food-journaling research explains why unpackaged
+mixtures prompt users to quit logging: journalers face uncertainty across four dimensions— ingredients , proportions ,
+preparation (such as hidden cooking oil), and portions —making variable home dishes far harder to log (4.6/7 ease) than
+packaged foods (6.5/7), and rendering rigid recipe builders impractical when preparation changes each meal 6 . Unknown
+Strength and Unregulated Sources Even when volume or count is known, the underlying concentration is frequently
+invisible to the person consuming it. Coffee and tea vary in strength by bean type, brewing method, and duration—and
+even when brewing conditions are held constant, actual caffeine concentration can differ substantially from standardized
+reference values 1 . Commercial e-liquids span 0.3–5% (3–50 mg/mL) or contain no nicotine at all 13 , disposable vapes
+deliver differing nicotine yields across the same 15 puffs 14 , and illicit or adulterated products introduce unknown
+constituents 16 . For alcohol, %ABV ranges widely within single categories—2.8–12% for beer and 9–16% for wine 3 —while
+traditional or illicit home-brews ( desi daru , chaang , raksi , mahua , toddy ) lack standardized labeling altogether
+21 . Similarly, cannabis potency varies sharply (averaging around 10% THC in one analyzed cohort with a wide spread),
+few self-report studies ask about strain or potency, and unregulated edibles can contain higher potency than expected 5
+. A generic amount hides this internal variance behind a false appearance of equivalence. Ordinary-Language Units vs.
+Standardized Measures Everyday nouns ("cup," "mug," "glass," "shot," "serving," "puff") are not stable measurement
+units. In coffee research, container size has a larger impact on intake discrepancies than adjusting for the fraction
+left undrunk 7 . In alcohol, national "standard drink" definitions vary from 8 g of ethanol (UK) to 10 g (Australia), 12
+g (Netherlands), 13.45 g (Canada), 14 g (US), and up to 23.5 g elsewhere 3 ; even within one country, institutional
+guides cite slightly different pour sizes (for instance, a 2015 VA wallet card lists 4 oz of wine whereas a 2026 Rutgers
+explainer lists 5 oz) 22 . Consumer confusion is widespread: FSANZ (2025) notes confusion between "standard drink" and
+"serving size" 24 , Drinkaware Ireland (2021) reports 21% of adults saying they "don't know" what a standard drink is 25
+, and actual US home pours average well above standard definitions (12.8 g beer, 15.6 g wine, 19.6 g spirits, ranging
+from 4 to 30 g individually) 3 . Glassware geometry amplifies the distortion: rounded wine glasses obscure volume,
+larger glasses encourage larger free pours, and short wide glasses lead both students and bartenders to over-pour shots
+3 . In vaping, manufacturer equivalences (such as JUUL stating its 5% devices equate to 200 puffs, roughly 20
+cigarettes) offer an appealing ordinary-language anchor 20 , yet Timeline Followback trials note no validated method
+exists to quantify e-cigarette use 15 . Evidence Limitations and Gaps The documented literature leaves several specific
+gaps that constrain how far these comparisons can be stretched:
+
+--- PDF page 6 ---
+● No standardized baseline for emerging products: Both nicotine vaping and cannabis research explicitly lack agreed,
+validated self-report quantification units 5 . ● Missing coverage of colloquial alcohol terms and smokeless nicotine:
+The primary standard-drink literature review ( PMC3276704 ) does not directly analyze ordinary-language terms (such as
+"a glass" or "a shot") against formal standard units 3 . No usable primary evidence was available in the reviewed
+sources on nicotine pouches, snus, or pinches. ● No direct evidence on "low-energy days": Food-journaling studies
+thoroughly document recording burden ("too much effort," "time-consuming," "tedious"), forgetting, and routine
+disruptions (deadlines, travel, holidays), but do not report data specifically focused on low-energy or high-fatigue
+days 6 . ● Recall, atypical-day, and stigma biases: Prospective caffeine diaries can inadvertently capture atypical use
+windows, whereas retrospective interviews suffer memory error; almost half of participants reporting more than 600
+mg/day in retrospective interviews logged significantly less in a 7-day diary 1 . In sensitive contexts—such as women's
+alcohol use in much of India (outside Sikkim) or cannabis use during pregnancy or driving—social or legal stigma drives
+underreporting 21 . ● Mixed source types and vintages: Evidence spans peer-reviewed reviews and regulatory reports
+(through 2025–2026) alongside older foundational documents (such as the 2012 WHO India report and 2015 VA diary card), a
+small conference pilot abstract 19 , and a secondary blog/app-site summary of a 2026 Maastricht morning-coffee study 12
+. Laboratory validation methods are outside this report's scope. Implications for Optional Recording in Guna (Inference)
+The following points are design inferences drawn from the documented practice and failure modes above, rather than
+tested findings from Guna or from low-energy-day studies. Because standardized units collapse under real-world variation
+and exact-entry demands trigger abandonment 1 , a private low-tap diary benefits from decoupling making a mark from
+quantifying an amount . A minimal entry can treat presence or occasion, product description, amount, and strength as
+completely independent, optional fields—so logging "had coffee" or "vaped on and off" stands as a complete record
+without forcing a number. When a user does choose to describe how much , preserving ordinary-language phrasing ("a mug,"
+"half a glass," "grazed," "made by someone else," "strong brew") avoids introducing false precision or forcing
+conversions between mismatched unit systems 2 . Equally important is treating "unknown" and "mixed/varied" as valid,
+first-class choices rather than missing data; food-journaling evidence shows that partial logs corrupt summary totals
+and undermine trust in the diary itself 6 , so omitting forced daily totals removes a primary driver of abandonment.
+Finally, because variation from usual is often easier to recall on a difficult day than an exact count, an optional
+qualitative shift marker—such as skipped , less than usual , usual , more than usual , or different kind —captures
+meaningful context (weekend shifts, skipped morning
+
+--- PDF page 7 ---
+routines, dual-product days, or atypical periods) without requiring recipe builders, ingredient deconstruction, or
+repeated tapping across grazing episodes 1 . Keeping every field strictly optional, private, and free of implied targets
+or evaluative language helps incomplete entries feel ordinary rather than broken. Works cited 1. Methodological
+considerations for the quantification of self-reported,
+https://www.researchgate.net/publication/23476154_Methodological_consideratio
+ns_for_the_quantification_of_self-reported_caffeine_use 2. The unique contribution of e-cigarettes for tobacco harm
+reduction in, https://www.researchgate.net/publication/325878922_The_unique_contribution_o
+f_e-cigarettes_for_tobacco_harm_reduction_in_supporting_smoking_relapse_pre vention 3. Understanding standard drinks and
+drinking guidelines - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC3276704/ 4. Cannabinoid Profiles in Medical
+Cannabis Users: Effects of Age, https://pmc.ncbi.nlm.nih.gov/articles/PMC9784598/ 5. Which biological and self-report
+measures of cannabis use predict, https://pmc.ncbi.nlm.nih.gov/articles/PMC6541869/ 6. Barriers and Negative Nudges:
+Exploring Challenges in Food ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4755274/ 7. (PDF) Measurement of coffee
+and caffeine intake - ResearchGate, https://www.researchgate.net/publication/19750319_Measurement_of_coffee_an
+d_caffeine_intake_Implications_for_epidemiologic_research 8. Coffee, Caffeine, and Health,
+https://samev-dz.com/upload/articles/Coffee,%20Caffeine,%20and%20Health%2 0NEJM2020%20(1).pdf 9. Caffeine consumption
+habits, motivations, and experiences of New, https://mro.massey.ac.nz/bitstreams/cd0b0adf-3320-43ab-9c3f-fcc242fbebef/d
+ownload 10. Morning caffeine consumption and perceived academic focus, stress,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13824369/ 11. effects of caffeine on sleep quality and daytime functioning,
+https://www.dovepress.com/article/download/42897 12. Skip Morning Coffee? What a 2026 Study Found - Owaves,
+https://owaves.com/skipping-morning-coffee/ 13. Guidance for Health Workers supporting people to stop vaping and,
+https://www.smokefree.org.nz/sites/default/files/2025-02/NZ%20Vaping%20Cess ation%20Guidance.pdf 14. Young people's use
+of disposable vapes: A qualitative study, https://www.researchgate.net/publication/381478325_Young_people's_use_of_dis
+posable_vapes_A_qualitative_study 15. E-Cigarette Provision to Promote Switching in Cigarette Smokers,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9356685/
+
+--- PDF page 8 ---
+16. Illegal Experimental Tobacco Marketplace II: effects of vaping,
+https://tobaccocontrol.bmj.com/content/tobaccocontrol/31/Suppl_3/s1.2.full.pdf 17. A Qualitative Analysis of the
+Experiences of People Who Resumed, https://pmc.ncbi.nlm.nih.gov/articles/PMC9910152/ 18. Changes in dependence,
+withdrawal, and craving among adult, https://www.researchgate.net/publication/352257670_Changes_in_dependence_
+withdrawal_and_craving_among_adult_smokers_who_switch_to_nicotine_salt_po d-based_e-cigarettes 19. SRNT 2026,
+https://srnt.org/wp-content/uploads/2026/06/SRNT-2026-Abstract-Book.pdf 20. Thoracic Society of Australia and New
+Zealand (TSANZ) Guidance, https://pmc.ncbi.nlm.nih.gov/articles/PMC12231769/ 21. (PDF) WHO_ALCOHOL
+IMPACT_REPORT-FINAL21082012, https://www.researchgate.net/publication/392078526_WHO_ALCOHOL_IMPACT_ REPORT-FINAL21082012
+22. Understanding Alcohol's Different Effects on Women - BHI,
+https://brainhealthinstitute.rutgers.edu/2026/12/18/understanding-alcohols-differ ent-effects-on-women/ 23. Public
+Awareness of Alcohol-related Harms Focus on younger,
+https://epe.bac-lac.gc.ca/100/200/301/pwgsc-tpsgc/por-ef/health/2024/104-23- e/104-23-report.html 24. Approval report –
+Proposal P1059 Energy labelling on alcoholic,
+https://www.foodstandards.gov.au/sites/default/files/2025-04/P1059%20-%20Ap proval%20report.pdf 25. Barometer 2021 -
+Drinkaware.ie, https://drinkaware.ie/wp-content/uploads/2022/05/Barometer-2021-Research-Pa per-Series.pdf 26. Marijuana
+- FPnotebook, https://mobile.fpnotebook.com/Psych/CD/Mrjn.htm 27. Assessing the Concordance Between Self-Reported
+Cannabis Use, https://www.mdpi.com/2673-5318/6/4/133 28. Cannabis Use and Sleep Quality in Daily Life: a Daily Diary
+Study of, https://www.medrxiv.org/content/10.1101/2022.01.19.22269565.full 29. Cannabis use and sleep quality in daily
+life: An electronic ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10015315/ 30. Occurrence of and Reasons for
+“Missing Events” in Mobile Dietary, https://pmc.ncbi.nlm.nih.gov/articles/PMC7593856/ 31. Barriers and Negative Nudges:
+Exploring Challenges in Food, https://www.researchgate.net/publication/282348764_Barriers_and_Negative_Nu
+dges_Exploring_Challenges_in_Food_Journaling 32. Drinking Diary Card and Change Plan Template (Patient Wallet Card),
+https://www.hepatitis.va.gov/products/drinking-diary.asp

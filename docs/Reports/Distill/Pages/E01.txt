@@ -1,0 +1,297 @@
+E01 Activity Diary Structure Comparison.pdf
+
+--- PDF page 1 ---
+Comparing Activity Diary Models for Optional, Low-Effort Recording in Guna Across endurance, sport, yoga, and mixed
+workouts—plus adjacent records such as music practice logs, perceived-exertion scales, Android Health Connect schemas,
+and personal-informatics lapse research—diaries solve incompatible accounting problems and lose critical meaning when
+flattened into one session summary. Endurance logs contest which clock governs a summary (elapsed, timer, or moving) and
+whether rest enters the denominator 1 ; sport records protect attempt legitimacy and separate non-starts, resumable
+interruptions, and mid-play stoppages 4 ; yoga journals treat breath, localized sensation, and before-to-after state
+shifts as the core record 7 ; and mixed/resistance logs encode block structure, intentional scaling, built-in pauses,
+and incomplete sets 9 . This report separates documented practice (terminology, rules, and patterns directly evidenced
+in public sources, with source type noted and direct links embedded) from inference (cross-domain synthesis and design
+implications for Guna, described here solely from the prompt as a private Android diary for days when even a few taps
+feel difficult). Dated publications span 2015–2026, with key platform docs from December 2025 through December 21, 2026,
+alongside undated pages and community threads up to roughly 13 years old. Gamification, medical advice, sensor
+acquisition, and analysis methods are excluded. Documented Practice: Four Core Domains Each domain below relies on
+different primitives for segments, effort shifts, time, pauses, and early exits. The table summarizes documented
+practice across official docs, manuals, glossaries, specialist guides, and secondary blogs, followed by the key edge
+cases each model reveals. Domain & Example Distinct Segment s Changes in Effort Active vs. Elapsed Time Pauses & Rest
+Stopping Early Direct Source Links Enduranc e (GPS / road) Laps, intervals, race segments , separate recording s merged
+later Pace zones (Active Recovery to Anaerobi c); Grade Adjusted Pace Three clocks: total_elap sed_time, total_tim
+er_time (pauses removed) , Manual pause, auto-pau se, unpause d stops (lights, breaks); Resume Ends recording ; merging
+leaves gap as pause or shifts later clock Strava moving/el apsed 1 ; Strava glossary 12 ; ActivityM erge 2 ; Garmin
+
+--- PDF page 2 ---
+(ignores terrain differenc es and technical downhill difficulty) recomput ed moving time Later state times 970 13 , 570
+14 Enduranc e (indoor erg) Program med Intervals: Variable (time, distance, or PM5 calories; 50-interv al cap);
+pyramids, ladders, piece-by- piece rows Stroke rate (spm), 2K reference -pace offsets, drag factor, planned % builds
+(e.g., 80% → 85% + finish push) Summary line = work time vs. upper-rig ht Total Time = work + rest; rest meters stored
+separatel y Rest defined as "very easy, zero-inte nsity rowing" (may still log non-zero meters); undefine d or fixed
+Lower pyramid peak or do fewer intervals than planned Concept 2 intervals 15 ; Rowing Regimen 1 6 ; AthleteD ata 17 ;
+Rhynio 3 ; Concept 2 SG 18 ; Concept 2 update 19 Sport (rock climbing) Route "chunks" bounded by rests/gea r; multi-day
+projectin g; attempt types (onsight, flash, redpoint, working) Crux vs. cruising sections; pacing through pumpy terrain;
+style (lead vs. top-rope) Rarely stopwatc h-scored; session spans 20–45 min ground rests between burns and multi-ses
+sion projects Rock rest (hands-fr ee, knee-bar: valid in redpoint) vs. rope/gear rest (hangdog ging, "in direct" >15 s:
+invalidate s redpoint) Fall forces lower-off & pull rope for fresh redpoint; "call it quits" when making negative
+progress or form suffers Climbing. com 20 ; Unlevel Edge 4 ; Rock Climbing Realms 21 ; Eric Hörst 22 ; r/climbing 23
+
+--- PDF page 3 ---
+Sport (tennis) Match → set → game → point; complete d sets vs. open/inc omplete sets Server/sc ore state; progressi on
+of games and sets (no subjectiv e effort field in reviewed official/A PI excerpts) Start cutoff defined explicitly
+(first point played vs. first serve struck); blank scorecar d if unstarted Interrupt ed / Postpone d / suspende d match
+(resumab le pause) distinct from terminal outcome Walkover (never started), Retireme nt (partial score kept, e.g., 6-4,
+2-1 ret.), Default (penalty/r ule), Abandon ed Tennis Express 5 ; UTR Help 24 ; Live Tennis API 6 ; ATP 2026 Rulebook 25
+Yoga practice Style/clas s header, named asana sequence s, opening/ closing phases, Savasana (final rest) Breath quality
+(smooth, short, held, Ujjayi kept/lost) ordered before form & depth; localized sensation ; before→ after energy shift
+Typically one rough length ("30 min Yin, hips"); split-sec ond clocks absent from reviewed journaling template s
+Stillness framed as practice (Savasan a, restorativ e holds, pausing between breaths) Selective prompt skipping; "one
+line on a busy day still counts"; no DNF tag observed in reviewed template s Yogateke t 7 ; House of Om 26 ; Keeping It
+Creative 8 ; Sequenc e Wiz 27 ; Yoga 4:13 28 ; Breath pause video 29 Mixed / functiona l (CrossFit -style) Cash-in, main
+block (AMRAP, EMOM, E2MOM, RFT, Rx vs. Scaled (preservi ng stimulus); RPE 1–10; pacing Fixed-tim e (AMRAP: rounds +
+reps) vs. fixed-wor k (RFT: Built-in EMOM rest (minute remainde r) vs. self-man TC (Time Cap: stop where you are), DNF
+(Did Not Finish), Adamas CrossFit 9 ; Star Training Box 30 ; WodLog 31 ; Atlon 10 ;
+
+--- PDF page 4 ---
+Tabata 8×20 s/10 s, chipper, ladder, Death By), cash-out, rounds cues (e.g., 7/10 start); strict vs. kipping variant
+clock); Window blocks aged AMRAP/R FT rest; interval rest treated as part of workout mid-bloc k scaling (e.g., step-bac
+k burpees) GetFitCr aft 32 ; CrossFit 40477 33 Resistanc e lifting (app log) Exercise → sets tagged Regular, W (Warm-u
+p), D (Drop), F (Failure) Load, reps, set-type role (lighter prep vs. to-failure vs. immediat e weight-d rop continuat
+ion) Set-base d reps and load; rest timer governs between- set gaps rather than continuo us session clock Auto rest
+timer runs between sets but is suppress ed when the next set is a drop set (D) Failure set logs last complete d rep
+(13.5 → 13); 0 reps disallowe d (enter 1 or omit + note) Hevy Help Centre 11 Endurance: Competing Clocks and Denominator
+Drift Official Strava help articles (Aug–Sep 2026) and a file-merge utility blog (ActivityMerge, Nov 2026) document
+three distinct clocks behind one endurance entry: elapsed time (start to finish, including stoplights, coffee stops,
+bathroom breaks, and photo stops), timer time (total_timer_time in FIT files, labeled "Time" on Garmin Connect,
+excluding manual and auto-pauses), and moving time (platform-computed active duration—on Strava, faster than a 30-minute
+mile pace for running) 1 . When a user pauses a run manually on the Strava mobile app (or supplies pause events in an
+activity file), Strava states it skips its server-side rest removal and honors the device's timer value, so inconsistent
+manual pausing can inflate moving time 1 ; by contrast, races, laps view, segments, and Best Efforts always use elapsed
+time 1 . A roughly 7-year-old r/Strava thread illustrates the resulting confusion when splits show elapsed pace while
+the session summary shows moving pace, making every split look slower than the overall average 35 . In an ActivityMerge
+vendor test from October 22, 2026 (two same-day rides totaling 16.78 km), preserving the clock gap produced 1:59:01
+elapsed time including a 1:19:41 pause (0:39:20 outside the pause; Strava reported 39:14 moving time after upload),
+whereas closing the gap compresses elapsed time at the cost of falsifying the second ride's timestamps 2 .
+
+--- PDF page 5 ---
+Garmin Forerunner 970 and 570 manuals also expose a Resume Later state separate from finishing, plus explicit
+transitions between intervals and rest periods 13 . Indoor rowing shows how denominator choices distort summaries even
+without outdoor stops. Concept2's ErgData and Logbook record work time, work meters, rest time, and rest meters
+separately 3 , and Concept2 changed its legacy utility so a 6 × 2 min session with 1 min rest (5 rests) shifted from 17
+min (with rest distance included) to 12 min (work only) 19 . A 2026 Rhynio walkthrough of a public Intervals.icu report
+(3 × 8:00 work = 24:00 / 1,440 s, 5,627 work m; 9:00 / 540 s rest, 16 rest m → 33:00 / 1,980 s elapsed, 5,643 total m)
+demonstrates the arithmetic (seconds per 500 m = 500 × total seconds ÷ total meters): ● Work time ÷ work meters : 500 ×
+1,440 ÷ 5,627 = 127.95 s → 2:08.0 / 500 m (Logbook displayed 2:07.9) 3 . ● Elapsed time ÷ work meters : 500 × 1,980 ÷
+5,627 = 175.94 s → 2:55.9 / 500 m (synced app displayed 2:56.0, matching 2:56 if rounded to whole seconds) 3 . ● Elapsed
+time ÷ total recorded meters : 500 × 1,980 ÷ 5,643 = 175.44 s → 2:55.4 / 500 m 3 . Nearly 48 s per 500 m separates the
+work-only split from the elapsed-time/work-meters split (47.5 s using total recorded meters)—explaining r/concept2 user
+reports that forwarding ErgData workouts to Strava or Garmin Connect introduces rests into summary pace 3 . Concept2's
+PM5 undefined-rest example similarly shows work time on the summary line and work plus rest as upper-right Total Time 3
+. Third-party marketing for AthleteData adds that manual Concept2 Logbook entries lack the split-by-split and
+stroke-level detail recorded via ErgData 17 . Sport: Pause Legitimacy and Multi-State Outcomes Rock climbing makes pause
+type definitional rather than durational. Resting on rock (hands-free stances, knee-bars, shaking out) preserves a clean
+redpoint attempt, whereas weighting the rope or quickdraw—hangdogging, or going "in direct" for rests beyond 15
+seconds—turns the burn into working the route 4 . After a fall on a redpoint attempt, standard ethics require lowering
+off and pulling the rope completely clear to restart from the ground 4 . Specialist coaching guides organize routes into
+rest- or gear-bounded "chunks" across days and advise calling it quits when progress turns negative or form degrades
+under fatigue 20 . Tennis codifies termination outcomes distinctly across tournament rules, rating policies, and data
+APIs. A Walkover (W/O, blank scorecard, no points played) differs from a Retirement (play started, partial score
+retained, e.g., 6-4, 2-1 ret.), a Default (rules/conduct penalty before or during play), a no show (listed in the 2026
+ATP rulebook), and resumable Interrupted or Postponed pauses 5 . Downstream prediction-market and sportsbook rules
+diverge on cutoffs—such as first point played versus first serve struck, or whether a completed first set stands
+independently of an unfinished match 38 . UTR's help guide notes walkovers leave zero game data, and its official
+support article excludes walkovers, defaults, double walkovers, and abandoned matches so unplayed or incomplete records
+are not scored like completed matches 24 . Developer documentation for Live Tennis API separates lifecycle status,
+event_status, nullable outcome (completed, retired, walkover, default, abandoned, unresolved),
+
+--- PDF page 6 ---
+and withdrew—explicitly warning that an absent value does not prove nobody withdrew and that missing values must stay
+missing 6 . Yoga, Mixed Workouts, and Resistance Sets The reviewed yoga journaling templates omit split timers and
+interval segmentation, relying instead on subjective state arcs and sensation labels 7 . Guides suggest recording date,
+style, rough duration, class/home context (video, book, ebook, or memory), equipment/props, before-versus-after feeling,
+intention, one cue or takeaway, and next-time focus—explicitly inviting practitioners to skip any prompt that does not
+apply 7 . At the heavy extreme, one commercial printable pack (Createful Journals, $24.95) bundles 29 editable
+templates—including props, chants, water trackers, healthy-eating pages, and planners—highlighting the tension between
+brief mat notes and sprawling logbooks 7 . Breath serves as the primary effort marker (smooth, short, or held) before
+alignment and depth, while restorative postures and Savasana frame stillness as core practice rather than downtime 7 .
+Mixed/functional fitness glossaries pair wrapper blocks (Cash-in, Cash-out) with complementary clocks: AMRAP fixes time
+(score = rounds + reps), RFT fixes work (score = clock), and EMOM fixes work per minute so rest fluctuates 9 . Scaled
+adapts load, reps, or movement to preserve the intended stimulus—described by one affiliate glossary as "not compulsory
+or better" than Rx 9 . Vendor blog data from Atlon (Nov 4, 2026; sample size, timeframe, and methodology undisclosed)
+reports 30 s median rest between sets in EMOM versus 13 s in AMRAP, RFT, and Intervals , and notes that in athletes'
+AMRAP logs the median second round took 16% longer than the first and the fourth 29% longer 10 (an unreferenced fitness
+blog, Iron Volume , similarly asserts sprinting round 1 can cost 30–50% of potential output 41 ). In resistance logging,
+Hevy's help center documents two rigid schema constraints: drop sets (D) suppress the rest timer to encode no-rest
+continuity, and failure sets (F) record only the last completed rep —meaning failing on rep 1 cannot be logged as 0,
+forcing either 1 or omitting the set with a note 11 . Documented Practice Beyond These Examples Four adjacent traditions
+directly sharpen what exercise diaries miss: music practice logs, perceived-exertion scales, Android's segment
+constants, and personal-informatics research on lapsing. Adjacent Domain Key Documented Concept Practical Tension or
+Rule Direct Source Links Music practice logs Sub-section pointer (bars 12–15), planned vs. actual time , start → end BPM
+, separate entry per piece, Prevents restarting at bar 1; surfaces skipped drills and unfinished loops; warns full diary
+pages trigger Musical U 42 ; TimeSpent 43 ; Musician Log 44 ; Pract.is 45 ; YouTube comment 46
+
+--- PDF page 7 ---
+next-session focus , partial ratio (e.g., 3 of 5 reps held) abandonment within a week and "time is context, not
+progress" Subjective exertion scales Borg RPE (6–20) global scale vs. Borg CR-10 (0–10) localized category-ratio scale;
+sRPE rated 30 min post-session University repository abstract (Arney et al.) reports CR-10 and 6–20 sRPE track tightly
+(r = .90) as interchangeable session-intensity estimates, while CR-10 targets localized sensations (muscle fatigue,
+breathlessness) Physiopedia 47 ; Arney et al. / Penn State 48 Android Health Connect ExerciseSessionRec ord,
+ExerciseSegment, ExerciseSegmentTy pe .NET for Android API 37.0 binding excerpts confirm distinct Pause, Rest, and Yoga
+constants alongside lifting movements (BenchPress, Deadlift, etc.), with Pilates and RowingMachine marked obsolete
+Microsoft .NET ExerciseSegmentTy pe 49 ; .Builder ctor 50 Lived informatics (HCI) Four lapse modes: forgetting to track
+, difficulty managing upkeep , intentionally skipping entries , suspending tracking Peer-reviewed study (Epstein et al.,
+2015, ACM UbiComp) treats lapses and resumption across domains (activity, location, finance, food) as normal Epstein et
+al. 2015 (PMC) 51 ; PubMed record 52
+
+--- PDF page 8 ---
+lifecycles, highlighting open design problems around re-entry and showing prior history Inference: Shared Concepts and
+What One Session Summary Loses This section is analytical inference synthesized from the documented practices above.
+Five recurring concepts link these fields: hierarchical containment (session holding segments, intervals, sets, chunks,
+poses, sets/games, or musical bars), planned-versus-actual divergence (Rx vs. Scaled, planned vs. actual minutes,
+programmed vs. shortened pyramid, intention vs. what occurred), meaning-bearing non-work (intentional Savasana, built-in
+EMOM recovery, zero-intensity paddle rest, and rock rests differ categorically from stoplights, app pauses, or hanging
+on a rope), directional trajectory (start-to-end BPM rise, AMRAP round slowdown, yoga before→after shift,
+descending-pyramid build), and multi-state termination (not started, paused/resumable, capped/partial, stopped early,
+completed, or unknown). Compressing a session into one summary— label + total duration + single average pace/effort
+—systematically erases those distinctions: What Collapses in One Summary Concrete Cross-Domain Examples Lost Distinction
+Clock semantics & denominator Concept2 2:08.0 vs. 2:55.9 / 500 m; Strava moving summary vs. elapsed splits; 1:59:01
+merged rides vs. 39:14 moving 2 Cannot tell whether a slower number reflects lower effort, longer rests, unpaused stops,
+or platform recalculation Nature of pauses & stillness Rock rest vs. rope hang; EMOM built-in rest vs. drop-set
+continuity; Savasana vs. interrupted match vs. Resume Later 4 Conflates intentional recovery, rule-invalidating aid,
+zero-rest transitions, and external interruptions Within-session trajectory Post-session sRPE; single average masking
+16%–29% AMRAP fade or pyramid Smooths out buildup, sudden fade, recovery, or the specific block where
+
+--- PDF page 9 ---
+build; 3 of 5 clean music reps; breath shortening only in final Sun Salutations 7 strain concentrated Role of
+heterogeneous blocks Warm-up (W) vs. failure (F) sets; Cash-in/Cash-out; multi-piece music log bundled together; guided
+vs. memory yoga 8 Mixes preparation, exploration, primary work, and cooldown, impairing day-to-day comparison Non-start
+vs. partial vs. stop reason Tennis Walkover vs. Retirement vs. Default; TC vs. DNF; Hevy disallowed 0 reps; climbing
+"call it quits" from fatigue/form loss 5 Blurs zero attempts, capped finishes, deliberate early stops, and missing
+entries—or forces false 0/1 values Cross-session continuity Climbing multi-day chunks; music bar 16 bookmark; recurring
+yoga sensation cue; tracking lapse gap 7 Turns sessions into isolated islands and treats tracking lapses as inactivity
+Limitations of the Evidence and Domain Models No external documentation for Guna exists in the reviewed sources, so its
+scope comes strictly from the query. Several primary technical references were incomplete or inaccessible: Android
+Developers' ExerciseSessionRecord and ExerciseSegment pages yielded no body text, leaving the full EXERCISE_SEGMENT_TYPE
+constant list and field rules (startTime, endTime, repetitions, Pause vs. Rest semantics) unverified beyond Microsoft's
+.NET binding excerpts 49 ; theCrag's tick-type list and the 2026 ATP rulebook's Exhibit K glossary text were also
+unavailable, shifting climbing terminology onto specialist magazines, blogs, and a 13-year-old Reddit thread 4 . Source
+authority is uneven: Strava, Concept2 (partially), Hevy, UTR, and Epstein et al. (2015) provide primary or peer-reviewed
+documentation, whereas Atlon's rest/fade figures, ActivityMerge's merge test, Iron Volume's pacing claim, Arney et al.'s
+abstract (missing year and sample details), yoga templates, and music-log guides come from vendor/personal blogs,
+template storefronts, or partial abstracts—and Reddit threads capture anecdotal friction rather than measured error
+rates 2 . Finally, no empirical study reviewed here compares low-tap diary capture models on days when initiating input
+feels difficult. Inference: Implications for Optional Recording in Guna These recommendations are design inference
+tailored to Guna's constraint as a private Android diary for days when even a few taps feel difficult. The core
+implication is progressive optionality with honest nulls : a minimal day should carry truthful meaning in zero or one
+tap without implying completion, failure, or zero effort, while
+
+--- PDF page 10 ---
+optional expansion borrows only the cleanest structures from the domains above. Optional Primitive Zero / Minimal-Tap
+State Optional Expanded State Cross-Domain Basis Entry existence & status Skipped day stays missing (never 0 or
+failure); optional quick tag: not started, started, paused/open, stopped early, finished, or unspecified Optional
+free-text reason (interrupted, hit limit, chose to stop, finished plan) stored separately from status Tennis
+status/outcome split & "missing stays missing"; Hevy 0-rep constraint; Epstein 2015 lapses 6 Time representation No
+timer required; rough optional label (a few min, ~20 min) or omit entirely Separate optional fields—never silently
+summed—for wall-clock span (elapsed), time active , and time resting/paused ; keep unlogged gaps unknown Strava/FIT
+3-clock split; Concept2 work vs. rest; ActivityMerge gap=keep vs. gap=close 1 Segments / blocks Single unsegmented note
+(no pressure to split) Flat optional list of named blocks (e.g., warm-up, main, rest, wind-down, piece/section) kept
+separate rather than averaged Concept2 rows; CrossFit cash-in/cash-out; Hevy W/D/F; music "one entry per piece" 3 Effort
+& sensation Omitted by default Unforced choice among before → after state, simple global 0–10 tag (no required math), or
+brief breath/body/strain/ Yoga before→after & breath cues; Borg global vs. CR-10 localized ratings; music start→end
+shift 7
+
+--- PDF page 11 ---
+pace cue—plus optional "changed mid-way" note Planned vs. actual / scaling Omitted Neutral optional tag separating
+"adjusted on purpose" from "stopped mid-way" (no hierarchy between tags) CrossFit Rx/Scaled parity; music planned vs.
+actual time; Concept2 shortened pyramid 18 Bookmark / next time Omitted One short optional continuation line ("stopped
+at X", "resume at next chunk / bar 16") Music "next-session focus"; climbing chunks; Garmin Resume Later 13 Four
+second-order principles follow. First, keep definitions attached to any derived number : if Guna ever summarizes
+optional segments, keep the raw numerator and denominator visible (active vs. elapsed, including vs. excluding pauses)
+so past entries stay interpretable and never drift like synced Concept2 or Strava averages 3 . Second, never collapse
+stillness or early stopping into failure : Rest, Pause, intentional recovery (Savasana), deliberate scaling, and
+stopping early before form deteriorates carry distinct meanings and should never share a "failed" state 20 . Third,
+design for calm resumption after lapses : because forgetting, upkeep burden, intentional skipping, and suspension are
+normal lifecycle states, avoid nagging empty-day prompts or multi-field homework—and preserve light optional labels so
+terse notes stay decipherable later (a recurring friction noted even by handwritten music diarists) 7 . Fourth, keep
+Android Health Connect optional and loss-aware : the accessible .NET for Android binding excerpts confirm discrete
+Pause, Rest, and Yoga constants without confirming fields for attempt legitimacy, before→after state, deliberate
+scaling, or early-stop reasons, so any future local export should treat Health Connect as a potentially lossy subset
+rather than Guna's primary model—pending direct verification of the primary Android Developers schema 49 . Works cited
+1. Moving Time, Speed, and Pace Calculations | Strava Help Center,
+https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pa ce-calculations 2. Moving time vs elapsed
+time, explained | ActivityMerge, https://activitymerge.com/blog/moving-time-vs-elapsed-time/ 3. Concept2 Rowing Pace
+Different After Syncing? - Rhynio,
+
+--- PDF page 12 ---
+https://www.rhynio.com/concept2-rowing-pace-after-sync/ 4. Redpoint Climbing: Meaning, Rules, Ethics, and How to Project
+a, https://unlevel-edge.com/blogs/climbing-blog/redpoint-climbing-meaning-rules-
+ethics-and-how-to-project-a-route-successfully 5. Retirement, Walkover, and Default: What's the Difference?,
+https://tennisexpress.com/blogs/news/retirement-walkover-and-default-whats-t he-difference 6. Tennis data for prediction
+markets, https://livetennisapi.com/prediction-markets 7. How to Start a Yoga Journal: What to Write and a Template -
+Yogateket, https://yogateket.com/blog/yoga-journal-how-to-start-with-one 8. Creating a yoga journal to support your
+daily practice, https://mycreativelife.blog/2021/03/12/creating-a-yoga-journal-to-support-your- daily-practice/ 9.
+CrossFit Terms: A Glossary of WOD, AMRAP, EMOM, Rx, https://adamascrossfit.com/glossary/ 10. Workout formats explained:
+EMOM, AMRAP, RFT and Tabata, https://atlon.app/blog/posts/workout-formats-explained/ 11. Set Types in Hevy Explained:
+Drop Sets, Warm-Up Sets, and More, https://help.hevyapp.com/hc/en-us/articles/34896293707927-Set-Types-in-Hevy-
+Explained-Drop-Sets-Warm-Up-Sets-and-More 12. Strava Training Glossary for Running | Strava Help Center,
+https://support.strava.com/en-us/articles/15402097-strava-training-glossary-for- running 13. Forerunner® 970 Watch -
+Garmin, https://www8.garmin.com/manuals/webhelp/GUID-025D75CF-3445-49E1-8D81-1
+AA74AB4E00F/EN-US/Forerunner_970_OM_EN-US.pdf 14. Forerunner® 570 Series Watch,
+https://www8.garmin.com/manuals/webhelp/GUID-25E3235D-44D2-4384-A591- DD1D71BEBCB1/EN-US/Forerunner_570_OM_EN-US.pdf 15.
+Uploading Interval and Stroke Data - Concept2 Logbook, https://log.concept2.com/blog/uploading-interval-data 16. Pyramid
+and Ladder Rowing Workouts for the Erg - Rowing Regimen, https://rowingregimen.com/blog/structured-interval-workouts 17.
+Concept2 AI Coach - Erg Sessions With Split, Rate and ... - athletedata,
+https://www.athletedata.health/integrations/concept2 18. Interval Training | Concept2,
+https://www.concept2.sg/indoor-rowers/training/tips-and-general-info/interval-tr aining 19. Concept2 Utility Version 7
+Released, https://log.concept2.com/blog/concept2-utility-update 20. How to Hangdog Sport Climbing,
+https://www.climbing.com/skills/how-to-hangdog-sport-climbing/ 21. Climbing Redpoint Tactics: The Complete Mastery
+Guide, https://rockclimbingrealms.com/climbing-redpoint-tactics/ 22. 10 Do's and Don'ts for Effective Redpoint Climbing,
+
+--- PDF page 13 ---
+https://trainingforclimbing.com/10-dos-donts-for-effective-redpointing/ 23. climbing terminology - Reddit,
+https://www.reddit.com/r/climbing/comments/2agvfb/climbing_terminology/ 24. What is the effect of walkovers,
+retirements/withdrawals, defaults and, https://support.universaltennis.com/en/support/solutions/articles/9000153699-wh
+at-is-the-effect-of-walkovers-retirements-withdrawals-defaults-and-incomplete -matches-to-my-utr-r 25. The 2026 ATP®
+Official Rulebook, https://www.atptour.com/-/media/files/rulebook/2026/2026-rulebook_19dec25.pd f 26. Home Practice Log
+- Yoga Teacher Training, https://houseofomyogaschool.com/lesson/home-practice-logs-3/ 27. Personal Yoga Practice Journal
+- Sequence Wiz, https://sequencewiz.org/personal-yoga-practice-journal/ 28. 20 Min Restorative Yoga to Relax & Restore -
+YouTube, https://www.youtube.com/watch?v=pqmrDO1qvHw 29. 25 Minute Relaxing Yoga + Savasana | Slow Down Stretch Routine,
+https://www.youtube.com/watch?v=RGBxdQDbvmo 30. What EMOM, AMRAP and time cap mean · CrossTraining glossary,
+https://startrainingbox.com/en/glossary/ 31. CrossFit glossary: AMRAP, EMOM, RX, WOD and more | WodLog,
+https://wodlog-app.com/en/glossary 32. AMRAP Workout: How to Pace, Score and Scale It | FitCraft,
+https://getfitcraft.com/guides/amrap-workout 33. CrossFit Dictionary: AMRAP, WOD, EMOM Explained,
+https://www.crossfit40477.de/index.php/en-us/coach-en/636-crossfit-dictionary 34. How Do Best Efforts Work for Running
+on Strava?, https://support.strava.com/en-us/articles/15401661-how-do-best-efforts-work-fo r-running-on-strava 35. Split
+times include elapsed time rather than just moving time - Reddit,
+https://www.reddit.com/r/Strava/comments/eo6k6b/split_times_include_elapsed_t ime_rather_than_just/ 36. Is there a way
+to stop the logbook including rests as a part of your,
+https://www.reddit.com/r/concept2/comments/1so8ws7/is_there_a_way_to_stop_t he_logbook_including/ 37. What Is a Walkover
+in Tennis? Rules, Examples & Ratings Guide,
+https://www.utrsports.net/blogs/news/what-is-a-walkover-in-tennis-rules-examp les-ratings-guide 38. Tennis Retirement
+Rules: Kalshi vs Polymarket US, https://predictionmarketspicks.com/articles/tennis-retirement-walkover-rules-kal
+shi-polymarket-us 39. What Is A Walkover In Tennis? Rules & How Bets Settle - PropsBot.AI,
+https://propsbot.ai/tennis-walkover-rules/ 40. Yoga Journal – Createful Journals Your Creative Inspiration,
+https://createfuljournals.com/yoga-journal/
+
+--- PDF page 14 ---
+41. AMRAP vs EMOM vs 21-15-9 - Workout Formats Explained,
+https://www.ironvolume.com/blog/amrap-vs-emom-vs-21-15-9-workout-formats -explained 42. Practice Logs and How to Include
+Ear Training in Your Daily Music, https://www.musical-u.com/learn/practice-logs-and-how-to-include-ear-training
+-in-your-daily-music-practice/ 43. Music practice log: what to track and how - timespent,
+https://timespent.so/blog/music-practice-log/ 44. Printable music practice log and journal templates - Musician Log,
+https://musicianlog.com/practice-log/printable 45. Music Practice Log Template: What Students Should Track ... -
+Practis, https://pract.is/blog/music-practice-log-template-what-students-should-track 46. How to Keep a PRACTICE JOURNAL
+(for ALL instruments!), https://www.youtube.com/watch?v=CQmd6jTJolU 47. Borg Rating Of Perceived Exertion - Physiopedia,
+https://www.physio-pedia.com/Borg_Rating_Of_Perceived_Exertion 48. Comparison of RPE (rating of perceived exertion)
+scales for session, https://pure.psu.edu/en/publications/comparison-of-rpe-rating-of-perceived-exe
+rtion-scales-for-session/ 49. ExerciseSegmentType Class (Android.Health.Connect.DataTypes),
+https://learn.microsoft.com/en-us/dotnet/api/android.health.connect.datatypes.ex ercisesegmenttype?view=net-android-37.0
+50. ExerciseSegment.Builder(Instant, Instant,
+https://learn.microsoft.com/en-us/dotnet/api/android.health.connect.datatypes.ex
+ercisesegment.builder.-ctor?view=net-android-37.0 51. A Lived Informatics Model of Personal Informatics - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 52. A Lived Informatics Model of Personal Informatics - PubMed,
+https://pubmed.ncbi.nlm.nih.gov/40959606/ 53. ExerciseSessionRecord | API reference - Android Developers,
+https://developer.android.com/reference/androidx/health/connect/client/records/E xerciseSessionRecord 54.
+ExerciseSegment | API reference - Android Developers,
+https://developer.android.com/reference/android/health/connect/datatypes/Exerci seSegment 55. theCrag - YouTube,
+https://www.youtube.com/user/supportatthecrag

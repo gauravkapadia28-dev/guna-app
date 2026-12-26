@@ -132,8 +132,36 @@ def test_overlapping_part_of_day_entries_have_no_order(store):
     for start, tag in ((0, "radish"), (30, "milk")):
         span = (T0 + timedelta(minutes=start), T0 + timedelta(minutes=start + 120))
         eat(store, 0, ["Dish 1"], "part_of_day", span, ingredient_tags=[tag])
-    pair = row(only(store), "pairs", "pair_milk_after_radish_garlic_drumstick_basil")
-    assert (pair["verdict"], pair["missing"]) == ("unknown", ["meal_sequence"])
+    # Imprecise part_of_day ranges form no sitting, while staying in the diary.
+    assert check_sittings(store) == []
+    assert group_sittings(store.current("food")) == []
+    assert len(store.current("food")) == 2
+
+
+def test_within_30min_and_part_of_day_food_excluded_from_sittings(store):
+    first_at = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+    second_at = datetime(2030, 3, 4, 13, 20, tzinfo=UTC)
+
+    e1 = eat(store, 0, ["Honey"], occurred=first_at, temperature="room", processing=["raw"])
+    e2 = eat(store, 0, ["Cow's milk"], occurred=second_at, temperature="room", processing=["raw"])
+    pod = eat(
+        store,
+        0,
+        ["Dish 1"],
+        "part_of_day",
+        occurred=(first_at - timedelta(hours=3), first_at + timedelta(hours=1)),
+    )
+    w30 = eat(
+        store,
+        0,
+        ["Dish 2"],
+        "within_30min",
+        occurred=(first_at + timedelta(minutes=25), first_at + timedelta(minutes=55)),
+    )
+    sittings = group_sittings(store.current("food"))
+    assert [[e.entry_id for e in s] for s in sittings] == [[e1.entry_id], [e2.entry_id]]
+    assert len(check_sittings(store)) == 2
+    assert {e.entry_id for e in store.current("food")} >= {pod.entry_id, w30.entry_id}
 
 
 def test_kinds_read_from_the_entry(store):
@@ -147,10 +175,18 @@ def test_kinds_read_from_the_entry(store):
         company="with_people",
     )
     result = only(store)
-    for kind in ("viruddha_palatability", "viruddha_order", "viruddha_rules"):
+    for kind in ("viruddha_palatability", "viruddha_order"):
         assert row(result, "kinds", kind)["verdict"] == "conflict"
     assert "urination_log" in row(result, "kinds", "viruddha_order")["missing"]
-    assert row(result, "kinds", "viruddha_rules")["mapping"] == "ours"
+
+
+@pytest.mark.parametrize("place", [None, "home", "outside"])
+@pytest.mark.parametrize("company", [None, "alone", "with_people"])
+def test_where_and_with_whom_he_ate_give_no_verdict(store, place, company):
+    context = {"place": place, "company": company}
+    eat(store, 0, ["Dish 1"], **{k: v for k, v in context.items() if v is not None})
+    found = row(only(store), "kinds", "viruddha_rules")
+    assert (found["verdict"], found["missing"]) == ("unknown", ["eating_conduct"])
 
 
 def test_a_synthetic_week_gives_all_three_verdicts_and_names_the_gaps(store):
@@ -162,7 +198,6 @@ def test_a_synthetic_week_gives_all_three_verdicts_and_names_the_gaps(store):
     first, last = found[0][1], found[-1][1]
     assert len(first["kinds"]) == 18
     assert row(first, "kinds", "viruddha_palatability")["verdict"] == "clear"
-    assert row(first, "kinds", "viruddha_rules")["verdict"] == "clear"
     assert row(last, "pairs", "pair_fish_milk")["verdict"] == "conflict"
     assert row(first, "kinds", "viruddha_place")["missing"] == [
         "meal_guna_profile",
@@ -332,3 +367,186 @@ def test_a_tag_picked_for_the_whole_entry_names_no_food(store):
     label, result = habituation_of(store)
     assert row(result, "pairs", "pair_fish_milk")["verdict"] == "conflict"
     assert label == "unknown"
+
+
+def prior(store, kind, payload, days_ago):
+    at = T0 - timedelta(days=days_ago)
+    return store.record(kind, payload, (at, at), "exact", "manual", "UTC")
+
+
+def seed_agni(store, label):
+    """Prior entries that read as ``manda`` or ``tikshna`` (the signs of test_agni.py)."""
+    hungers, extra = {"manda": ([0, 1, 0, 1, 0], "yes"), "tikshna": ([3, 3, 2, 3, 3], "yes")}[label]
+    for number, hunger in enumerate(hungers):
+        fields = {"items": ["Dish 9"], "portion": "usual", "hunger_before": hunger}
+        if label == "manda":
+            fields["previous_digested"] = "not_yet" if number < 3 else extra
+        else:
+            fields["since_last_meal"] = "1h_to_3h"
+        prior(store, "food", fields, 1 + number * 0.1)
+    if label == "manda":
+        meal = prior(store, "food", {"items": ["Dish 9"], "portion": "usual"}, 3).entry_id
+        for number in range(3):
+            prior(store, "food_after", {"meal": meal, "effects": ["heavy"]}, 0.5 + number * 0.1)
+    else:
+        for number in range(3):
+            prior(store, "bowel", {"bristol": 6}, 0.5 + number * 0.1)
+
+
+def sitting_at_t0(store):
+    found = check_sittings(store, start=T0)
+    assert len(found) == 1
+    return found[0][1]
+
+
+def test_large_meal_with_manda_agni_is_a_conflict_and_not_strong(store):
+    seed_agni(store, "manda")
+    eat(store, 0, ["Dish 1"], portion="large")
+    result = sitting_at_t0(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"], kind["mapping"]) == ("conflict", [], "ours")
+    assert "strong_digestion" in result["attenuators"]["absent"]
+
+
+def test_light_usual_meal_with_tikshna_agni_is_clear_and_strong(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Barley"], portion="usual")
+    result = sitting_at_t0(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("clear", [])
+    assert "strong_digestion" in result["attenuators"]["present"]
+    report = check_sittings(store, start=T0)[0][2]
+    assert "agni_estimate" in [u["signal"] for u in report["used"]]
+
+
+def test_heavy_catalogue_item_with_manda_agni_is_a_conflict(store):
+    seed_agni(store, "manda")
+    eat(store, 0, ["Cow's milk"], portion="usual")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert kind["verdict"] == "conflict"
+
+
+def test_heavy_meal_with_strong_agni_is_not_a_conflict(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Cow's milk"], portion="large")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert kind["verdict"] == "clear"
+
+
+def test_too_few_signs_is_unknown_never_clear(store):
+    eat(store, 0, ["Barley"], portion="usual")
+    result = only(store)
+    kind = row(result, "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("unknown", ["agni_estimate"])
+    assert "strong_digestion" in result["attenuators"]["unknown"]
+    report = check_sittings(store)[0][2]
+    assert "agni_estimate" in [m["signal"] for m in report["missing"]]
+    assert "agni_estimate" not in [u["signal"] for u in report["used"]]
+
+
+def test_unresolved_item_or_missing_portion_is_unknown_with_what_is_missing(store):
+    seed_agni(store, "tikshna")
+    eat(store, 0, ["Dish 1"], portion="usual")
+    kind = row(sitting_at_t0(store), "kinds", "viruddha_digestion")
+    assert (kind["verdict"], kind["missing"]) == ("unknown", ["item_properties"])
+
+
+def test_missing_portion_leaves_digestion_unknown():
+    from guna_engine.incompatibility import _digestion
+
+    reading = SimpleNamespace(label="sama")
+    sitting = [SimpleNamespace(payload={"items": []})]
+    assert _digestion(sitting, reading, [], []) == ("unknown", ["food.portion"])
+
+
+def test_strong_digestion_attenuator_reads_the_flag():
+    sitting = [SimpleNamespace(payload={"portion": "usual"})]
+    for strong, label in ((True, "present"), (False, "absent"), (None, "unknown")):
+        assert "strong_digestion" in _attenuators(sitting, None, strong)[label]
+
+
+# --- Malformed legacy food history (Review B) ---------------------------------------------
+
+
+def _seed_legacy_food(store, entry_id, payload, occurred):
+    import json
+
+    from guna_engine.store.common import fmt
+
+    when = fmt(occurred)
+    store._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            "food",
+            json.dumps(payload, separators=(",", ":")),
+            when,
+            when,
+            "exact",
+            "UTC",
+            when,
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"items": 123, "portion": "usual"},
+        {"items": [None], "portion": "bogus"},
+        {"items": ["milk"]},
+        {"items": ["milk"], "portion": "bogus"},
+        {"items": ["milk"], "portion": None},
+        {},
+        {"items": [], "portion": "usual"},
+        {"items": "milk", "portion": "usual"},
+        {"items": ["   "], "portion": "usual"},
+        {"items": ["milk", 42], "portion": "usual"},
+    ],
+)
+def test_malformed_legacy_food_forms_no_sitting(store, payload):
+    _seed_legacy_food(store, "legacy-bad", payload, T0)
+    assert group_sittings(store.current("food")) == []
+    assert check_sittings(store) == []
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"items": 123, "portion": "usual"},
+        {"items": [None], "portion": "bogus"},
+        {"items": ["milk"]},
+        {"items": ["milk"], "portion": "bogus"},
+    ],
+)
+def test_invalid_legacy_row_does_not_bridge_valid_sittings(store, payload):
+    first_at = datetime(2030, 3, 4, 12, 0, tzinfo=UTC)
+    mid_at = datetime(2030, 3, 4, 12, 40, tzinfo=UTC)
+    second_at = datetime(2030, 3, 4, 13, 20, tzinfo=UTC)
+
+    eat(store, 0, ["Honey"], occurred=first_at, temperature="room", processing=["raw"])
+    eat(store, 0, ["Cow's milk"], occurred=second_at, temperature="room", processing=["raw"])
+    expected_sittings = [[e.entry_id for e in s] for s in group_sittings(store.current("food"))]
+    expected_checks = check_sittings(store)
+    assert len(expected_sittings) == 2
+
+    _seed_legacy_food(store, "legacy-bridge", payload, mid_at)
+    actual_sittings = [[e.entry_id for e in s] for s in group_sittings(store.current("food"))]
+    actual_checks = check_sittings(store)
+    assert actual_sittings == expected_sittings
+    assert actual_checks == expected_checks

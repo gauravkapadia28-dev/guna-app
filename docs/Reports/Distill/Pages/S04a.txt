@@ -1,0 +1,273 @@
+S04a Medication Diary Models and Sparsity.pdf
+
+--- PDF page 1 ---
+Medication Diary Comparison for Sparse, Low-Effort Recording Several reviewed consumer medication-diary apps center
+daily logging on taken or skipped responses—sometimes adding snoozed or a separate as-needed list—leaving unlogged
+silence, genuine uncertainty, and correction history unevenly modeled 1 . Looking beyond consumer apps to clinical data
+standards (HL7 FHIR R4/R5, openEHR), OS health stores (Apple HealthKit, Android Health Connect), non-Android open-source
+tools, and paper cards reveals a cleaner separation: distinguish whether a record exists and is valid from whether a
+dose occurred , and treat unrecorded gaps as unknown rather than missed 5 . No public documentation or repository
+describing Guna as a private Android medication diary was found; retrieved hits refer to an author, a place name,
+Indonesian text using the word guna , a Sublime Text theme, and an AI mood tracker 10 . Guna is therefore treated solely
+as your stated design context: a private Android diary for days when even a few taps feel difficult. Throughout this
+report, documented practice (directly stated in linked primary specifications, repositories, catalogs, or papers) is
+separated from inference (risks, interpretations, and design implications drawn for Guna). Recommendations about
+medicine use, medical advice, gamification, sensor acquisition, and analysis methods are excluded. Comparison Across
+Diaries, Standards, and Paper Tools The table below reports documented practice only across five usage patterns,
+flagging vendor marketing, beta bindings, and missing documentation. System / Standard (Source Type) Scheduled Use
+Occasional (PRN) Use Missed / Unlogged Uncertain Use Later-Corr ected Use Flare Enough v0.1.5, updated 15 Oct 2026 —
+official site , v0.1.3 notes , Fossdroid , APKPro catalog Everyday or cyclic schedules with exact alarms; calm UI, no
+guilt, no streaks; records and reminds only Supported ("as needed") alongside scheduled plans 17 "Missed doses are
+recorded gently, with no red warnings" 17 ; unresponde d vs. skipped state not Not documente d Past days editable in
+History (doses, symptoms, joints, notes) 17 ; audit trail not documente
+
+--- PDF page 2 ---
+(FOSS Android, GPL-3.0-or -later, offline, no internet permission) (explicitly not medical advice) 15 documente d d
+MedTimer — #1136 , #1500 , Discussions (FOSS Android, MIT, offline) Set-time reminders and delayed follow-up dose
+reminders 1 Not documente d in retrieved issues or discussions (follow-up reminders exist, distinct from PRN) 19 Manual
+"skipped" via bell icon or dismissing notification; no automatic missed-dos e marking (open issue #1136) 1 Not documente
+d; users request clearer "Taken At" / overview time display 21 Not documente d in retrieved issues or discussions Did I
+Take My Meds? — GitHub & F-Droid catalog peers ( medication , pill , medicine , snapshots Nov–Dec 2026) (FOSS Android)
+Simple tracking of when to take medication s; Featherline tracks HRT plans/logs; Medical Calendar Log uses the device
+calendar 20 Pill Time tracks meds "not at a specific time"; PillMate logs as-needed meds 20 States beyond catalog blurbs
+undocumen ted ( Did I Take My Meds? aims to help prevent skipping or overdosing) 22 Not documente d Not documente d
+ha-medica tion-remin der — #32 , #72 , HACS releases Scheduled doses with count and dose-guard tracking 24 Variable-am
+ount PRN doses; release fix records the Defer/snooz e quiets reminder (default 30 min) Not documente d Rollback clears
+an accidental log (decrement
+
+--- PDF page 3 ---
+(FOSS non-Androi d, GitHub) amount actually taken 26 without marking given or skipped 25 s count, restores prior
+last-taken) 2 4 MyMedTim er — README (FOSS iOS, on-device; analytics omitted) Multiple daily dose times; taken, skipped,
+or snoozed 2 PRN supported alongside scheduled doses 2 Logged as skipped or snoozed; unlogged handling not documente d 2
+Not documente d Not documente d MyTherapy — website (vendor marketing) Scheduled alarms; documents taken or skipped
+intakes 4 Not explicitly detailed in landing copy States it "automatica lly documents every intake, whether taken or
+skipped"; auto-skip trigger undocumen ted 4 No dedicated state; relies on per-instanc e notes to avoid uncertainty 4 Not
+documente d Juno / Bearable — Juno blog (vendor blog; truncated excerpts) Truncated app block describes Taken or Skipped
+below Log (app heading omitted by excerpt); Juno copy notes missed Truncated block places as-needed meds in a separate
+section; Bearable logs medication s, supplement s, and Missed-dos e display mentioned; rule for unlogged entries
+undocumen ted 3 Not documente d Not documente d
+
+--- PDF page 4 ---
+doses and medicine start dates 3 treatments in taps and ratings 3 Pillr — App Store (vendor listing, iPad) Regular
+medication s kept alongside PRN 27 Explicitly avoids turning as-needed items into scheduled reminders 27 Not documente d
+Not documente d Not documente d Apple HealthKit HKMedicat ionDoseEv ent — class , taken , notLogged , macios beta header
+(iOS 26.0+ API; 3rd-party beta binding) Dose event with scheduleTy pe and doseQuanti ty: Double? 28 scheduleTy pe
+property exists; PRN enum cases not retrieved 29 skipped appears in Xcode 26.0 beta 1 binding header; doc nav lists
+notInteract ed and snoozed 30 Full set of cases unverified (nav shows 9 symbols total); notLogged clears prior status 30
+notLogged represents undoing/cle aring a prior status 30 HL7 FHIR R5 Medication Statement vs. R4 SMP IG CI — R5 resource
+, R5 ValueSet , SMP IG CI (R5 STU/Trial Use; CI build unauthorize Reports over effectiveDa teTime or effectivePer iod;
+separate from prescribe/a dminister resources 5 Interval-sco ped statement; not forced onto a fixed clock 34 R4 status
+includes not-taken, on-hold, stopped; R5 separates status from adherence 5 R4 explicitly includes unknown in status and
+adherence guidance 5 R5 entered-in- error flags flawed record while noting implied actions may still have occurred, plus
+draft 6
+
+--- PDF page 5 ---
+d) Android Health Connect (Medical Records) — overview , format , get started (Android OS store) Stores FHIR R4 (v4.0.1)
+& R4B (v4.3.0): Medication, Medication Request, Medication Statement 35 Same FHIR R4/R4B resource constraints; omits
+Medication Administrati on 35 Inherits R4/R4B semantics; no changelog- based APIs yet 35 Inherits R4 unknown if written
+by a source 5 CRUD insert/updat e/delete; meta.sourc e recommen ded for provenance 35 openEHR ACTION.m edication.v 1 —
+CKM (clinical archetype; partial excerpt) Dose administere d step for ongoing course 38 Not verified from retrieved
+excerpt Dose administrati on deferred (delayed) 38 Not verified (full ADL inaccessible ) 40 Not verified (full ADL
+inaccessible ) 40 AHRQ Pill Card / PML / UMS / Wallet Card — Pill Card , PML/UMS , Wallet Card (US agency paper tools)
+UMS coarse periods ( morning, noon, evening, bedtime ); Pill Card draws pill counts per slot 41 Wallet Card lists OTC,
+vitamins, herbs, supplement s; no PRN log grid 43 Static reference; guide suggests daily note-keepin g separately 43 Not
+applicable (static list) Manual edit and reprint of card 41 Three patterns emerge from this comparison. First, uncertain
+use lacks a dedicated state in the reviewed consumer apps; only FHIR R4's unknown code explicitly encodes epistemic
+uncertainty about whether medication is being used, whereas apps such as MyTherapy defer ambiguity to free-text notes 4
+. Second, missed versus silent is blurred across consumer apps, though notable exceptions exist: MedTimer leaves overdue
+reminders unresolved until manually marked skipped or dismissed 1 , ha-medication-reminder separates defer from given or
+skipped 25 , and Apple HealthKit appears to include notInteracted, snoozed, notLogged, and skipped (with definitions
+still incomplete publicly) 30 . Third, correction semantics split between
+
+--- PDF page 6 ---
+overwriting/clearing prior entries (Flare Enough's past-day edit, ha-medication-reminder's accidental-log rollback,
+HealthKit's notLogged) and preserving retracted records (FHIR R5's entered-in-error, which warns that implied medication
+actions may still have occurred) 6 . Five Distinct Concepts Diaries Frequently Conflate Low-effort diaries often flatten
+list membership, intention, ingestion, reason, and narrative into a single row. Clinical standards and AHRQ paper tools
+keep these five concepts separable ( documented practice ), reducing specific confusion risks ( inference ). Concept
+Definition Documented Anchor Risk When Conflated (Inference) Existing profile What the person keeps on hand or considers
+part of their list (Rx, OTC, vitamins, supplements, discontinued items) AHRQ Wallet Card/PML 42 ; Health Connect
+Medication 35 ; F-Droid Home Medkit (storage) 20 ; MedTimer "no longer take" & stock discussions 21 Deleting a
+discontinued item erases historical context; listing an item implies active daily intake Plan An intended regimen,
+cycle, time-of-day window, or prescription—not proof of intake AHRQ UMS ( morning, noon, evening, bedtime ) and Pill
+Card 41 ; FHIR MedicationRequest 34 ; Pillr regular vs. PRN split 27 Putting PRN items on a schedule creates false
+"missed" slots; editing a plan retroactively alters history Actual use Whether and how much was taken at a specific
+event or period FHIR MedicationAdminist ration (outside MedicationStateme nt) 34 ; HKMedicationDose Event.doseQuantity
+28 ; ha-medication-remi nder actual PRN Logging defaults to planned dose even when variable; silent non-confirmation
+gets stored as zero use
+
+--- PDF page 7 ---
+amount fix 26 Purpose Why a medicine is kept or used, in the person's everyday words AHRQ Pill Card "Used For" column
+(e.g., cholesterol, "sugar") 41 ; R5 adherence.reason mirrored in R4 SMP IG backport extension 5 Hiding purpose behind
+drug names adds recall effort on difficult days; forcing clinical codes excludes plain terms Person's explanation The
+person's own report, belief, context, or reason for taking, deferring, skipping, editing, or leaving blank—uninterprete
+d by others FHIR MedicationStateme nt as a report/belief rather than pharmacy proof 34 ; FDA PRO definition (direct
+report without interpretation by a clinician or anyone else ) 44 ; MyTherapy per-instance notes 4 ; Flare Enough plain
+notes/tags 15 Rigid enums discard real-world context (fatigue, confusion, deliberate delay) or treat subjective reports
+as verified fact HL7 FHIR's transition from R4 to R5 demonstrates the technical payoff of separation. R4 combined record
+validity (entered-in-error) with usage states (active, completed, intended, stopped, on-hold, unknown, not-taken) inside
+one status field 5 . R5 narrows MedicationStatement.status to three record-lifecycle concepts —recorded,
+entered-in-error, and draft—and separates consumption into an adherence element scoped to effectivePeriod 6 . Inference:
+Adopting that split lets an optional diary preserve what was once asserted when correcting an entry, without conflating
+a plan with confirmed use. What a Sparse Record Can Truthfully Say Under formal semantics and EHR data-quality
+literature, an optional diary used irregularly behaves under the open-world assumption (OWA) —what is unrecorded is
+unknown —not the closed-world assumption (CWA) , which assumes the world is limited to what is recorded 7 . Clinical EHR
+research notes that missing codes do not imply absent events 9 , that "data voids" arise when capture is skipped or
+ungathered 46 , and that missingness can be informative (not missing at random / NMAR) 47 . Applying those concepts to
+personal diaries ( inference ),
+
+--- PDF page 8 ---
+silence on a tough day may correlate with the exact flare, fatigue, or brain fog that made tapping harder 17 .
+Personal-informatics and diary-compliance studies clarify two further constraints on sparse logs. First, lapsing is
+routine rather than anomalous: Epstein et al.'s Lived Informatics Model (Ubicomp 2015) identifies four lapse categories—
+forgetting , upkeep , skipping , and suspending —and finds people often resume intermittently or stop altogether ( PMC
+manuscript , PubMed ) 48 . Their CHI 2016 abandonment study (Amazon Mechanical Turk survey, n=193; 12 interviews)
+documents varied reactions after stopping, including indifference, frustration, guilt, freedom from burden, and "happy
+abandonment" 50 , while their Ubicomp 2016 Fitbit study notes health barriers and reports that return prompts felt
+"presumptive and inconsistent" to participants whose prior tracking felt negative 51 . Second, delayed entries and
+Android alarm reliability both introduce ambiguity. A secondary ResearchGate review summary of Stone et al. (2002)
+reports that pain-study subjects using paper diaries self-reported 90% protocol compliance while instrumented opening
+logs recorded 11% timely compliance, with diaries unopened on 32% of study days—illustrating batch backfilling ("parking
+lot compliance") 52 . Related PDA-versus-paper research notes retrospective entries lose specificity 53 , and FDA
+guidance distinguishes momentary event-driven electronic diaries from 24-hour retrospective recall for episodic events (
+device PRO guidance , episodic diary guidance ), noting in cancer-trial guidance that self-report may be infeasible with
+significant cognitive impairment 44 . On Android itself, SparkyFitness #3738 documents adb shell am force-stop dropping
+scheduled medication alarms from 10 to 3 on a Xiaomi Android 16 (HyperOS) test device without re-arming them on reopen,
+and MedTimer #1010 notes the maintainer's plan to request battery-optimization exemption to protect alarms 56 . Thus, an
+unanswered reminder does not even prove a prompt was shown. Sparse Record State Truthful Claim (Inference Grounded in
+Cited Principles) Unsupported Claim (Closed-World Trap) Blank day / no entry "No entry was recorded for this day; use is
+unknown." 9 "Zero doses were taken," "all doses missed," or "stopped taking" Unresponded reminder "A reminder was
+scheduled; no response was recorded (delivery unverified)." 1 "The person ignored or skipped the dose" Explicit skipped
+/ deferred log "The person recorded skipping (or deferring) this dose at time T." 1 "The dose was never taken later"
+(unless subsequently logged)
+
+--- PDF page 9 ---
+Retrospective entry "At recording time T1, the person recalled this occurred around T0." 52 "Logged in real time at T0
+with exact timestamp precision" Explicit uncertain entry "The person reported uncertainty about whether this occurred."
+5 Counting the entry as either taken or not taken Later-corrected entry "A prior record was marked erroneous or revised
+at T2." 6 "The original entry never existed" or "no medicine action occurred" 6 Evidence Limitations Public
+documentation for FOSS consumer apps is thin. Flare Enough , Did I Take My Meds? , Pill Time , PillMate , Featherline ,
+Home Medkit , and Medic Log have no retrieved internal database schemas, so "not documented" means absent from reviewed
+public descriptions—not proven absent in code 17 . Likewise, openEHR's full ADL definition was inaccessible, leaving
+careflow transitions beyond Dose administered and Dose administration deferred unverified 38 . Several platform and
+standards specifications remain provisional or incomplete. Apple's official HKMedicationDoseEvent.LogStatus page did not
+return all enum definitions (navigation shows 9 symbols total), so skipped relies on a third-party dotnet/macios Xcode
+26.0 beta 1 binding header 30 . HL7's SMP IG is an unauthorized CI build (v1.0.0, Trial Use), and FHIR R5
+MedicationStatementStatusCodes v5.0.0 (draft 2023-03-26) holds STU/Trial Use, Maturity Level 4 status 5 . Vendor and
+secondary sources carry selection and commercial bias. Descriptions of MyTherapy , Pillr , and Juno/Bearable rely on
+vendor pages or a truncated vendor blog rather than independent audits 3 . Notably, MyTherapy's website states it stays
+free by cooperating with pharmaceutical companies and healthcare institutes "to whom medication adherence information is
+vital," while asserting personal data is not handed over and research cannot be traced back to specific users 4 . The
+Android force-stop bug was tested via adb on one Xiaomi HyperOS device; the issue itself notes that whether other
+Android skins behave similarly is unverified 56 . Empirical studies cited here were conducted outside discretionary
+private medication diaries. Stone et al. (2002) is referenced through a secondary review summary examining
+protocol-required pain-diary compliance 52 . Epstein et al.'s CHI 2016 sample relied on Amazon Mechanical Turk, and
+their Ubicomp 2016 study examined a single wearable platform (Fitbit) 50 . No peer-reviewed evaluation of uncertain-dose
+logging specifically for low-effort Android diaries was located. Android Health Connect ( Medical Records overview ,
+format , main overview ) imposes concrete constraints: FHIR R4/R4B only (no R5), no MedicationAdministration, no
+changelog-based APIs yet, a Play Policy still in development, single-individual storage only,
+
+--- PDF page 10 ---
+effectiveDateTime/effectivePeriod mutual exclusion, and compileSdk = 36 (AGP 8.9.1+) for connect-client 1.1.0+ (SDK API
+26+, Health Connect app API 28+) 35 . Health Connect's reading APIs also support continuous background reads once
+granted permissions, creating a wider exposure surface than Flare Enough's zero-internet-permission local model (which
+also excludes diagnostic or treatment advice) 15 . Implications for Optional Recording in Guna The points below are
+inferences derived from the documented practices and limitations above for Guna's private, low-effort Android context:
+1. Default silence to unrecorded , never missed . Keep unanswered reminders and blank days unresolved rather than
+auto-converting them to skipped or missed (matching MedTimer's refusal to auto-skip and OWA semantics) 1 . Make
+returning after a gap neutral—without red warnings, guilt language, or presumptive return prompts 17 . 2. Decouple the
+five concepts so partial entries stay valid. Allow a profile item with no schedule, an optional plain-language purpose
+label (AHRQ "Used For" style), and an optional free-text explanation without requiring dose counts or clock times 34 .
+Keep occasional (PRN) items out of scheduled reminders to prevent phantom missed slots (Pillr, Pill Time, Flare Enough
+pattern) 17 , and record the actual amount when entered rather than copying a planned default 26 . 3. Offer uncertain
+and deferred as one-tap, first-class states. Separating taken, skipped, deferred (delayed, still unresolved), uncertain
+(unsure if taken), and unrecorded lets a low-energy user record reality honestly without forcing false binary answers or
+typing notes 4 . 4. Separate occurred time from recorded time , and distinguish undo from correction. Support optional
+coarse time buckets (AHRQ UMS morning, noon, evening, bedtime or sometime today ) plus a flag when an entry is added
+retrospectively 42 . Treat a quick accidental-tap undo (similar to HealthKit notLogged or ha-medication-reminder
+rollback) separately from later historical corrections, which can mark the prior entry entered-in-error or revised
+instead of silently overwriting what was once asserted 6 . 5. Preserve privacy and provenance at export boundaries.
+Follow Flare Enough's zero-internet-permission, local-only design with user-initiated export (CSV/PDF/backup clearly
+labeled as record only, no interpretation ) to avoid background-read ecosystems and third-party data partnerships 4 . If
+optional Health Connect FHIR R4/R4B interoperability is ever added, use an explicit mapping layer that preserves
+unknown, entered-in-error, and meta.source provenance rather than flattening sparse gaps into not-taken 5 . Works cited
+1. Automatic skipping of doses #1136 - Futsch1/medTimer - GitHub, https://github.com/Futsch1/medTimer/issues/1136 2.
+README.md - Evoke4350/my-med-timer - GitHub,
+
+--- PDF page 11 ---
+https://github.com/Evoke4350/my-med-timer/blob/main/README.md 3. Best Medication Tracker Apps to See What's Working |
+Juno, https://junocompanion.com/blog/treatment-doubts/best-medication-tracker-ap ps 4. MyTherapy: Medication Reminder
+and Pill Tracker App, https://www.mytherapyapp.com/ 5. Standardized Medication Profile - MedicationStatement,
+https://build.fhir.org/ig/HL7/smp-ig/en/StructureDefinition-smp-medicationstatem ent.html 6.
+Valueset-medication-statement-status - FHIR v5.0.0, https://hl7.org/fhir/R5/valueset-medication-statement-status.html 7.
+Ontologies and Semantic Technologies for Intelligence [1 ed,
+https://dokumen.pub/ontologies-and-semantic-technologies-for-intelligence-1nb sped-9781607505815-9781607505808.html 8.
+OWL 2 Profiles: An Introduction to Lightweight Ontology Languages,
+https://www.researchgate.net/publication/266506924_OWL_2_Profiles_An_Introd uction_to_Lightweight_Ontology_Languages 9.
+Leveraging electronic health records to explore sociodemographic,
+https://openresearch.surrey.ac.uk/view/pdfCoverPage?instCode=44SUR_INST&fil ePid=13230349580002346&download=true 10.
+Lessons Learned from the Development of Health Applications in a, https://pmc.ncbi.nlm.nih.gov/articles/PMC3934672/ 11.
+Patient Diary - Aplikasi di Google Play, https://play.google.com/store/apps/details?id=com.threecoderz.patientdiary&hl=i
+d 12. diary.pdf, https://www.sbioabhopal.org/assets/img/diary.pdf 13. awesome-stars/README.md at master - GitHub,
+https://github.com/petermac-/awesome-stars/blob/master/README.md 14. Mood Tracker AI – EmoExpo – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_IN 15. Flare Enough - Calm, private, offline
+tracking for medi... - Fossdroid, https://fossdroid.com/a/flare-enough.html 16. Flare Enough for Android — Version &
+F-Droid Source - APKPro, https://apkpro.com/open-source/club.hiraeth.flareenough 17. Flare Enough - HSOS,
+https://hiraeth.systems/srv/divisions/occupational-health/flare-enough/ 18. Flare Enough 0.1.3 - Waves & Stillness,
+https://hiraeth.club/flare-enough-0-1-3/ 19. Feat: start condition for followup doses · Issue #1500 - GitHub,
+https://github.com/Futsch1/medTimer/issues/1500 20. medication - F-Droid Search,
+https://search.f-droid.org/?q=medication 21. medTimer Discussions! - Futsch1 - GitHub,
+https://github.com/Futsch1/medTimer/discussions 22. GitHub - CorruptedArk/did-i-take-my-meds: A Kotlin Android app to,
+https://github.com/CorruptedArk/did-i-take-my-meds 23. pill - F-Droid Search, https://search.f-droid.org/?q=pill&lang=en
+
+--- PDF page 12 ---
+24. Undo a logged PRN (as-needed) dose · Issue #72 - GitHub,
+https://github.com/magikh0e/ha-medication-reminder/issues/72 25. add a Snooze / Remind me later action (configurable
+delay) · Issue, https://github.com/magikh0e/ha-medication-reminder/issues/32 26. Releases ·
+magikh0e/ha-medication-reminder - GitHub, https://github.com/magikh0e/ha-medication-reminder-hacs/releases 27. Pillr:
+ADHD Medication Tracker - App Store - Apple,
+https://apps.apple.com/bz/app/pillr-adhd-medication-tracker/id6746717689?platf orm=ipad 28. HKMedicationDoseEvent |
+Apple Developer Documentation, https://developer.apple.com/documentation/healthkit/hkmedicationdoseevent 29.
+scheduleType | Apple Developer Documentation,
+https://developer.apple.com/cn/documentation/healthkit/hkmedicationdoseevent /scheduletype-swift.property 30.
+HKMedicationDoseEvent.LogStatus.notLogged | Apple Developer,
+https://developer.apple.com/documentation/healthkit/hkmedicationdoseevent/lo gstatus-swift.enum/notlogged 31. HealthKit
+iOS xcode26.0 b1 · dotnet/macios Wiki - GitHub, https://github.com/dotnet/macios/wiki/HealthKit-iOS-xcode26.0-b1 32.
+HKMedicationDoseEvent.LogStatus.taken | Apple Developer,
+https://developer.apple.com/cn/documentation/healthkit/hkmedicationdoseevent /logstatus-swift.enum/taken 33.
+https://developer.apple.com/documentation/healthkit/hkmedicationdoseevent/lo gstatus-swift.enum 34. MedicationStatement
+- FHIR v5.0.0 - HL7.org, https://hl7.org/fhir/medicationstatement.html 35. Medical Records data format | Android health
+& fitness, https://developer.android.com/health-and-fitness/health-connect/medical-recor ds/data-format 36. Medical
+Records | Android health & fitness, https://developer.android.com/health-and-fitness/health-connect/medical-recor ds 37.
+Health Connect | Android health & fitness - Android Developers,
+https://developer.android.com/health-and-fitness/health-connect 38. Action Archetype: Medication management,
+https://ckm.openehr.org/ckm/archetypes/1013.1.123 39. https://ckm.openehr.org/ckm/rest/v1/archetypes/1013.1.123/xml,
+https://ckm.openehr.org/ckm/rest/v1/archetypes/1013.1.123/xml 40.
+https://ckm.openehr.org/ckm/rest/v1/archetypes/1013.1.123/adl 41. How to Create a Pill Card - AHRQ,
+https://www.ahrq.gov/sites/default/files/wysiwyg/patients-consumers/diagnosis-tr
+eatment/treatments/pillcard/pillcard.pdf 42. Health Literacy Tools for Providers of Medication Therapy ... - AHRQ,
+https://www.ahrq.gov/health-literacy/improve/pharmacy/medication-mgt.html 43. Your Medicine: Be Smart. Be Safe. (with
+wallet card) - AHRQ,
+
+--- PDF page 13 ---
+https://www.ahrq.gov/es/health-literacy/patient-education/ask-your-doctor/your- meds.html 44. Reported Outcome
+Instruments for Use in Medical Device Evaluation, https://www.fda.gov/media/141565/download 45. Ontology-based
+terminologies for healthcare, https://ehealthresearch.no/files/documents/Rapporter/NSE-rapport_2017-08_Ont
+ology-based-terminologies-for-healthcare.pdf 46. Medical Big Data and Big Data Quality Problems,
+https://scholarlycommons.law.case.edu/cgi/viewcontent.cgi?article=2678&context =faculty_publications 47. Incorporating
+informatively collected laboratory data from EHR in, https://pmc.ncbi.nlm.nih.gov/articles/PMC11270887/ 48. A Lived
+Informatics Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 49. A Lived
+Informatics Model of Personal Informatics - PubMed, https://pubmed.ncbi.nlm.nih.gov/40959606/ 50. Understanding and
+Designing for Life after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 51. Lapses as a
+Design Opportunity in Personal Informatics - eScholarship, https://escholarship.org/content/qt51k9h1mg/qt51k9h1mg.pdf
+52. Paper vs. electronic diaries: Compliance and subject evaluations,
+https://www.researchgate.net/publication/284666042_Paper_vs_electronic_diarie s_Compliance_and_subject_evaluations 53.
+Despite technical problems personal digital assistants outperform,
+https://www.researchgate.net/publication/6637552_Despite_technical_problems_
+personal_digital_assistants_outperform_pen_and_paper_when_collecting_patient _diary_data 54. Core Patient-Reported
+Outcomes in Cancer Clinical Trials - FDA, https://www.fda.gov/media/149994/download 55. Assessing COVID-19-Related
+Symptoms in Outpatient Adult ... - FDA, https://www.fda.gov/media/167275/download 56. Android: medication reminders are
+lost after a force stop and not, https://github.com/CodeWithCJ/SparkyFitness/issues/3738 57. No notification (reminder)
+on Android 16 #1010 - medTimer - GitHub, https://github.com/Futsch1/medTimer/issues/1010 58. medicine - F-Droid Search,
+https://search.f-droid.org/?q=medicine&lang=en 59. Get started with Health Connect | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/get-started

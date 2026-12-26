@@ -3,10 +3,18 @@
   "title": "Two kinds of Vāta low (depletion and obstruction) reference data",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "source", "lows"],
+  "required": [
+    "version",
+    "source",
+    "lows"
+  ],
   "properties": {
-    "version": {"const": 1},
-    "source": {"type": "string"},
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "string"
+    },
     "lows": {
       "type": "array",
       "minItems": 2,
@@ -14,19 +22,73 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "sanskrit", "english", "classical_treatment", "signs", "correction_class", "misread_cost"],
+        "required": [
+          "id",
+          "sanskrit",
+          "english",
+          "classical_treatment",
+          "signs",
+          "correction_class",
+          "misread_cost"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^[a-z_]+$"},
-          "sanskrit": {"type": "string"},
-          "english": {"type": "string"},
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z_]+$"
+          },
+          "sanskrit": {
+            "type": "string"
+          },
+          "english": {
+            "type": "string"
+          },
           "classical_treatment": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["text", "source", "mapping"],
+            "required": [
+              "text",
+              "source",
+              "mapping"
+            ],
             "properties": {
-              "text": {"type": "string"},
-              "source": {"type": "string"},
-              "mapping": {"const": "classical"}
+              "text": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "mapping": {
+                "const": "classical"
+              },
+              "checked_against": {
+                "type": "string",
+                "minLength": 1
+              },
+              "caution": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "source",
+                  "mapping"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mapping": {
+                    "enum": [
+                      "classical",
+                      "ours"
+                    ]
+                  }
+                }
+              }
             }
           },
           "signs": {
@@ -35,27 +97,67 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "english", "source", "mapping"],
+              "required": [
+                "id",
+                "english",
+                "source",
+                "mapping"
+              ],
               "properties": {
-                "id": {"type": "string", "pattern": "^[a-z_]+$"},
-                "english": {"type": "string"},
-                "source": {"type": ["string", "null"]},
-                "mapping": {"enum": ["classical", "ours"]}
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z_]+$"
+                },
+                "english": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mapping": {
+                  "enum": [
+                    "classical",
+                    "ours"
+                  ]
+                }
               }
             }
           },
           "correction_class": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "english", "items", "mapping"],
+            "required": [
+              "id",
+              "english",
+              "items",
+              "mapping"
+            ],
             "properties": {
-              "id": {"type": "string", "pattern": "^[a-z_]+$"},
-              "english": {"type": "string"},
-              "items": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-              "mapping": {"const": "ours"}
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              },
+              "english": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "mapping": {
+                "const": "ours"
+              }
             }
           },
-          "misread_cost": {"type": "string"}
+          "misread_cost": {
+            "type": "string"
+          }
         }
       }
     }

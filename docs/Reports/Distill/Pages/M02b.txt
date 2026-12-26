@@ -1,0 +1,369 @@
+M02b Retrospective Period Reconstruction Methods.pdf
+
+--- PDF page 1 ---
+Reconstructing Extended Periods Retrospectively: A Cross-Domain Comparison for Guna Across three direct journaling and
+charting traditions (life charts, paper journals, and manual grids/consumer diary apps) and seven adjacent fields—survey
+calendars, qualitative timelining, archival date and text standards, oral history, genealogy, legal and forensic
+chronologies, and bitemporal data and visualization research—retrospective reconstruction is easier to audit and less
+prone to distortion when records keep later memory visibly separate from contemporaneous observation . Five documented
+practices recur across these domains: representing uncertain start and end dates without inventing precision,
+distinguishing unrecorded periods from neutral or completed states, tagging imported material with its original source
+and date basis, separating later reinterpretations from original entries, and preserving disagreements with
+contemporaneous records rather than overwriting them 1 . No public documentation for Guna itself was found (search
+listings matching "Guna" returned unrelated apps and pages, including Diary Pro, Diari Berkunci, Daily Diary, and Hindu
+Calendar) 6 . This report therefore evaluates Guna strictly as described: a private Android diary for days when even a
+few taps feel difficult. The core constraint is effort mismatch. Institutional standards, survey calendars, oral history
+workflows, and legal chronologies rely on specialized syntax, interviewers, or heavy manual review 10 . Clinical and
+health-research instruments (such as the NIMH Life Chart Method and daily mood surveys) are cited exclusively for their
+temporal recording and recall findings—never as clinical guidance. Throughout, documented practice (what cited manuals,
+standards, and studies state) is separated explicitly from inference (extrapolations to optional, low-effort recording
+in Guna). Recommendations exclude gamification, medical advice, sensor acquisition, and analysis methods. Concise
+Cross-Domain Comparison of Documented Practice The table below covers documented conventions only; no inferences for
+Guna appear inside the grid. Source reliability varies markedly and is labeled inline—distinguishing primary standards,
+official manuals, and peer-reviewed papers from secondary summaries, practitioner guides, and vendor listings. Diary Pro
+(updated December 10, 2026) appears solely to illustrate a documented consumer convention for blank calendar days.
+Domain & Document ed Method (Direct Uncertain Boundaries Missing Days / Gaps Imported Histories Later Reinterpre tations
+Disagreem ent with Contempo raneous
+
+--- PDF page 2 ---
+Source) Notes Life chart — NIMH LCM-S/R (retrospecti ve, 2002 rev.) vs. LCM-S/P (daily) ( UCI Manual PDF ; PMC991116 3 ,
+prospective adaptation) 2 Uses dotted lines when an episode is remembere d but start/stop timing cannot be reconstruct
+ed; rates retrospectiv ely by month on a coarser 3-level scale vs. daily 4-level scale 2 . Central horizontal baseline
+denotes a level/balanc ed state, with no separate unrecorded -period symbol specified in the reviewed manual sections 2
+. Target-user testing of the prospective LCM-S/P sought more note space and clearer substitutes for dotted lines in the
+severity-not e section 13 . Pulls external records: diaries, calendars, bills, pharmacy printouts, insurance statements,
+grades, work reviews, hospital records, and family/frien ds' recollection s 2 . Open-ende d process: entries can be
+added, updated, or revised anytime as records emerge; manual recommen ds reviewing when in a balanced state 2 .
+Reconciles via ongoing revision and corroborati on from records or relatives rather than preserving conflicting versions
+as parallel layers 2 . Paper journal — Bullet Journal Method ( How-To ; Migration ; Index Mods ; 2016 Ideas ; Splits
+time across year ( Future Log ), month ( Monthly Log ), and day ( Daily Log ). Daily Logs are write-as-yo u-go rather
+than pre-dated empty grids; official Manual copying across notebooks or collections (e.g., transferring collections
+Monthly Migration intentionally rewrites surviving tasks (• to >) and strikes out irrelevant No formal conflict rule;
+Rapid-Logg ed notes (-) remain on past pages while migrated or
+
+--- PDF page 3 ---
+Work Blog ) 14 Official blog also highlights a community framing ("when was the last time I did this") and an
+after-the-fa ct time tracker 15 . guide states there is "no such thing as falling off the wagon" 15 . from a prior
+notebook); no automated provenance label 15 . ones; cancelled collections stay crossed off in the Index 15 . revised
+priorities move forward 15 . Manual grids & consumer diary UI — Year in Pixels ( Abtahi et al., IMWUT 2020 PDF ) & Diary
+Pro listing, vendor ( Play Store ) 6 Both use day-dated boxes or calendar entries; reviewed description s include no
+native syntax for uncertain multi-day spans 6 . In Abtahi et al. (300 respondent s; 44 using Year in Pixels), physical
+trackers sometimes triggered negativity (9), self-criticis m (6), and feelings of "a physical record of my failure" (3)
+20 . Diary Pro's Premium 1-second video fills empty days with diary photos 6 . Not detailed in reviewed Year in Pixels
+findings 20 . Diary Pro stores locally, attaches photos manually, and lists text/spread sheet export 6 . Static paper
+trackers are harder to modify as needs evolve 20 . Diary Pro lists "undo changes" to revert an open entry 6 . No
+dual-layer conflict convention described in either source 6 . Survey Anchors Glasner & Pre-populat Designed to
+Validation
+
+--- PDF page 4 ---
+calendar — Life / Event History Calendar ( PMC27989 68 ; ResearchG ate ; GGP Report ) 11 recall on a graphical calendar
+with individualize d landmark events (e.g., child's birthday, school entry) to situate spells across domains 21 . van
+der Vaart (2007, as cited in both reviews) report increased account completene ss vs. convention al question lists;
+specific gap-coding rules are not detailed in these texts 11 . es known dates (e.g., birthdates, school entry) in the
+calendar header to scaffold recall of surrounding periods 22 . enhance response consistency across parallel life
+domains; may be interviewer - or self-admini stered, though harder and costlier to code than questionnai res 11 .
+compares retrospectiv e LHC vs. prior concurrent waves: Freedman et al. (1988) reported 87% agreement (implying 13%
+non-identic al answers) on school attendance 5 years apart 11 . Qualitative timelining — Freehand drawing + Online
+Scrapbook ( ResearchG ate ; Berends 2011 ; Emerald QMR ; Solent MS ) 23 Freehand timelines vary in linearity, completene
+ss, and life period depicted, reflecting lived duration described as "multidirecti onal, elastic and telescopic" 2 3 .
+Participants determine completene ss freely; Berends (2011) notes pairing individual and summary timelines preserves
+concisenes s alongside participant voice 23 . Two-stage elicitation captures a freehand timeline first , then overlays
+an Online Scrapbook timeline built from participant- authored social media posts 23 . Explicitly treats timelines as
+iterative reflection and sense-maki ng, giving participants control over content and meaning 23 . Pairs participant
+recollection with contempor aneous digital artifacts to deepen exploration without overwriting the initial drawing 23 .
+Date & text standards — EDTF EDTF encodes reduced TEI uses <gap extent="..."> TEI tracks attribution via target Separate
+responsibilit y attributes Encodes doubts about
+
+--- PDF page 5 ---
+( LoC Spec ; DPLA Study ), ISO 8601-2:201 9 ( Wikipedia , secondary), & TEI P5 ( Ch. 22 ; msDesc ; Livingstone Online )
+1 precision (1985-04), qualifiers (? uncertain, ~ approximat e, % both), unspecified digits (2004-XX), and null/..
+intervals; TEI separates notBefore/n otAfter, precision, and boundary uncertainty 1 . to mark missing or unrecovera ble
+passages; EDTF uses X or null endpoints rather than fabricating values 1 . and resp (who is responsible for a tag or
+annotation) 28 . and linked notes record later readings without altering source text 28 . boundaries, tag applicability
+, attribute values, or content reliability via <certainty> metadata rather than silent deletion 28 . Oral history —
+Official guides: BUIOH ( 2026 PDF ; 2018 PDF ) & ICA ; practitioner blogs ( GoTranscri pt ; ParrotNotes ; VerbalScrip ts
+) 12 Preserves vague spoken dates as spoken (1989 or '90, mid-1960s) 3 1 . GoTranscri pt blog tags uncertain passages
+with brackets and timestamps ([Mill Creek? 00:18:03], [unclear]) 33 . BUIOH (2018) bars ellipses (...) to avoid implying
+silent omission 32 ; ICA calls for rules marking tape changes or technical interruption s 35 . Recording stays the
+primary source 12 ; VerbalScrip ts blog advises headers separating event/interv iew date from transcriptio n or revision
+date 34 . BUIOH reserves square brackets for post-hoc additions ([ed. note: ...], [Smith note: ...]) 31 . VerbalScrip ts
+advises keeping archival transcripts separate from edited reading versions 34 . GoTranscri pt blog advises: if a
+narrator's date conflicts with another source, do not alter the spoken text —attac h a neutral, separate editorial note
+33 .
+
+--- PDF page 6 ---
+Genealogy — GPS ( BCG 2025 , official); secondary guide ( Scribd ); vendor blog ( Evidentia ) 3 Secondary guide records
+names as written in each source and keeps standardize d dates in a separate field; tracks what is known, assumed, and
+missing 3 . Secondary guide instructs stopping where records were destroyed, restricted, or never created—d ocumenting
+the gap instead of leaping across generations 3 . Evidentia (vendor workflow) imports external records (e.g.,
+FamilySearc h) with citations as proposed claims requiring manual review before acceptance 37 . Separates extracted
+claims from written proof conclusions ; BCG requires soundly reasoned conclusions informed by all evidence 36 . BCG
+requires resolving conflicting evidence 36 ; secondary guide instructs preserving contradicte d/unreliable items with an
+explanatio n instead of silently discarding them 3 . Legal / forensic chronologi es — Vendor/pra ctitioner guides:
+DeCover ( Fiduciary ; Employmen t ), LightHC , ForensicSp ot 5 Retains month, range, or "before March 8; exact date
+unknown" instead of inventing a day; separates any software sorting key from the supported event date 5 . Documents
+sample-dat e gaps explicitly (ForensicSp ot notes time gaps can reduce comparabili ty and must be recorded) 40 . Assigns
+stable source IDs; distinguishe s scan/HR-en try creation date from event date; keeps original timestamps and time-zone
+conversion basis recoverable 5 . Places later explanatio ns on their actual dates instead of back-impor ting them into
+earlier decisions; distinguishe s course-of- business from later requested writing 5 . Prioritizes contempor aneous
+primary records over later summaries; uses attributed phrasing ("email reports...") and retains competing dates 5 .
+Bitemporal data & InfoVis — Fowler Separates bounded uncertaint y (outer Classifies missingness mechanism /pattern;
+Separates real-world applicability (effective-a Record history is append-on ly : Distinguish es branching time (only
+
+--- PDF page 7 ---
+2021 ; tech/vendor blogs ( Aerospike , Aug 2026; Code&Pepp er ); Gschwandt ner & Aigner ; Höhn 2022 ; Schwarzing er 2018
+; Song & Szafir ( Medium , secondary); arXiv:2410. 03712 4 bounds known, distribution unknown) from statistical
+uncertainty; PlanningLi nes/Tubes bracket start/end buffer zones rather than error bars 44 . MANET adds extra bars/bins
+or mosaic categories for missing values 48 . Secondary Medium summary of Song & Szafir ( TVCG 2019) reports color-highli
+ghted interpolated lines drew higher perceived quality/confi dence than gapped lines 47 . t / valid time) from
+ingestion/re cording time (as-at / transaction time); ISO SQL:2011 standardize d both (per blog citing Wikipedia) 4 .
+retroactive edits close prior belief and append a new version without overwriting; Fowler generalizes record time to
+multiple perspectiv es 4 . one path occurred) from multiple perspective s (simultaneo us, even contrary views, e.g.,
+eyewitness reports) 43 . Five Recurring Mechanisms: Documented Practice vs. Inference Cognitive psychology distinguishes
+the "experiencing self" (real-time feeling) from the "remembering self," which constructs retrospective evaluations
+around salient peaks and endings while neglecting duration—creating an experience–memory gap ( PMC13203181 ) 49 . Each
+mechanism below explicitly separates documented practice from inference for optional, low-effort journaling. Uncertain
+Boundaries and Temporal Drift Documented practice: Autobiographical recall routinely misplaces event boundaries, pulling
+older events closer to the present ( forward telescoping ) and pushing recent events further back ( backward telescoping
+) ( Wikipedia ; PMC9612623 ) 50 . In the 2002–2003 Tobacco Use Supplement re-interview panel ( PMC4015091 ), roughly
+31.6% of respondents forward-shifted and 31.8% backward-shifted reported regular smoking onset age (mean discrepancy
+about 2.7 years in both directions), with forward shifting rising as elapsed time grew 52 . Qualitative research
+similarly characterizes lived duration as "multidirectional, elastic and telescopic" 26 .
+
+--- PDF page 8 ---
+Established standards therefore avoid forcing exact dates: EDTF encodes qualifiers and unspecified digits (2004-XX, ..)
+1 , TEI P5 separates notBefore/notAfter and precision 28 , DeCover's legal chronology guide separates sorting keys from
+supported event dates 5 , and the NIMH retrospective manual uses dotted lines for uncertain episode bounds 2 . Note also
+that standalone ISO 8601 durations (e.g., P1M, spanning 28–31 days) are ambiguous unless anchored to a date interval 27
+. Inference: In Guna, requiring exact start and end calendar dates for a hazy memory manufactures false precision and
+disguises uncertainty behind clean formatting. Missing Days Versus Neutral Baseline Documented practice: Unlabeled
+silence invites misinterpretation. On the NIMH LCM-S/R chart, the central horizontal line denotes a level/balanced
+state, creating ambiguity if blank space lacks a separate "unrecorded" indicator 2 . In Year in Pixels paper trackers,
+empty boxes drove self-criticism ("frustrating how easily I could just not do a simple task like colouring a box") 20 .
+In HCI, Epstein et al.'s Lived Informatics Model ( UbiComp 2015 PDF ) documents four ordinary lapse types— forgetting ,
+upkeep , intentionally skipping , and suspending —and follow-up surveys ( eScholarship PDF ; ResearchGate ) show
+abandonment commonly follows changed life circumstances or tracking effort, evoking indifference in some users and
+frustration, regret, or shame in others (including 5.9% of former physical-activity trackers and 5.4% of finance
+trackers after life-circumstance shifts) 53 . Crucially, missingness is not necessarily random: gaps create uncertainty
+in temporal streams ( PMC7612598 ) 56 , and in Horwitz et al.'s (2023) medical-intern study ( PMC10052790 ), interns who
+failed to complete at least 3 daily mood surveys had higher pre-internship PHQ-9 scores than completers (mean 6.28 vs.
+5.55; t (5040) = 4.36, p < .001) 57 . Bridging silence visually carries its own risk: the secondary Medium summary of
+Song & Szafir ( TVCG 2019) reports that highlighted interpolated lines yielded higher perceived quality and confidence
+than gapped lines 47 , while Diary Pro fills empty days with diary photos inside its 1-second video feature 6 .
+Inference: In a diary built for difficult days, missing days are likely informative absences , not neutral days.
+Backfilling them or drawing solid spans across them misleads future reading and invites needless self-blame. Imported
+Histories and Provenance Documented practice: External material blurs origin and date basis unless provenance stays
+attached. The NIMH manual encourages drawing on diaries, bills, pharmacy printouts, grades, and relatives' accounts 2 .
+Qualitative timeline-plus-scrapbook interviews stage the freehand memory account first , then introduce
+participant-authored social media records as a distinct second layer 23 . Evidentia's vendor genealogy workflow imports
+external records with citations as unaccepted claims awaiting review 37 . DeCover's legal guides assign stable source
+IDs, distinguish scan/system-entry creation dates from event dates, and preserve original timestamps and time-zone
+conversion bases 5 . Inference: If Guna ever supports optional user-chosen imports (such as a pasted text export or old
+calendar file), dropping them seamlessly into the daily stream erases whether a note was written contemporaneously in
+Guna or transferred years later. Source and import date must remain visible on the item itself.
+
+--- PDF page 9 ---
+Later Reinterpretations and Dual Timelines Documented practice: Fowler's bitemporal model separates actual history
+(valid time: when something applied) from record history (transaction/as-at time: when it was recorded), keeping record
+history strictly append-only so earlier beliefs remain recoverable 4 . Oral history operationalizes the split in prose:
+headers separate event date from transcription/revision date, and square brackets isolate post-hoc additions ([ed. note:
+...], [Smith note: ...]) 31 . Bullet Journal's Migration curates forward selectively while leaving original Daily Logs
+on earlier pages 15 . Recall research illustrates why hindsight alters entries: peak–end effects can outweigh averages,
+though magnitude varies—in a 4-week study of one-day recall ( PMC3012151 ), peak- and end-EMA added a small 2% variance
+increment beyond mean-EMA's 84% for chronic pain, showed no peak–end effect for fatigue, and displayed substantial
+individual differences 58 . Inference: Revising an old diary note reflects changed understanding, not merely fixing a
+typo. Overwriting original wording erases how a period read before hindsight reorganized it. Disagreement with
+Contemporaneous Notes Documented practice: Evidence-based fields preserve disagreement instead of smoothing it away. BCG
+(2025) requires transparent conflict resolution 36 , and the secondary Scribd genealogy guide instructs keeping
+contradicted items with an explanation rather than silently discarding them 3 . GoTranscript's oral history blog
+instructs leaving a conflicting spoken date unaltered and adding a separate neutral editorial note 33 . DeCover's legal
+guides place later explanations on their own dates with attributed phrasing 5 . Divergence is common empirically: even
+for concrete school attendance five years prior, 13% of Life History Calendar reports were non-identical to concurrent
+1980 responses (87% agreement) 11 . For subjective states, discrepancies can reverse direction: among 26 coronary artery
+disease patients completing 9-times-daily EMA for 7 days plus 1-week retrospective ratings ( PMC7669938 ), 5 of 14
+momentary items tracked criterion change significantly, whereas only 1 retrospective item did—and in the unexpected
+direction 59 . In Horwitz et al. (2023), 2-week PHQ-9 scores correlated significantly more strongly with peak–end daily
+mood ( r = −0.458, p < .001) than with mean daily mood (Steiger's Z = 5.79, p < .001; AIC 23,511.9 vs. 23,758.6) 57 .
+Inference: When a retrospective summary ("March felt awful throughout") conflicts with three brief daily notes ("quiet
+coffee," "slept okay," "rough call"), neither layer is automatically invalid. One reflects single days in the moment;
+the other captures how the stretch settled in memory afterward. Distinguishing a Remembered Period from Daily
+Observations Separating reconstructed periods from individual daily entries requires seven orthogonal visual and
+metadata cues working together—drawn from documented standards and translated in the rightmost column into an
+illustrative inference for Guna without exposing technical syntax.
+
+--- PDF page 10 ---
+Reader Cue Daily / Contemporaneous Observation (Documented) Remembered Period / Retrospective Summary (Documented)
+Illustrative Reader View (Inference for Guna) Date expression & precision Day-precision string (2026-03-14) or single
+Daily Log date 1 . Reduced precision, qualifier, or interval (2026-03~, mid-1960s, notBefore/notAfter, separate sort
+key) 1 . Daily notes show a plain weekday and date; period notes show prose bounds like "around 18 Mar – early Apr
+(rough)" . Boundary form Discrete anchored point, cell, or single-day line 15 . Dotted line (LCM) or bracketed span with
+lighter outer buffer ( PlanningLines /Tube s), avoiding error-bar confusion 2 . Daily entries sit as crisp single-day
+rows; remembered periods appear as open-ended, dashed or bracketed span strips . Spatial layer Primary transcript, Daily
+Log, or chronological row 15 . Parallel timeline (LCM), Future/Monthly Log, summary timeline, or separate edited reading
+version 2 . Period notes occupy a subtle top or margin band above the day list—never cloned inline as faux daily rows.
+Record timestamp & origin Save date matches or closely follows event date; course-of-business origin 40 . as-at,
+transcription, or revision date kept separate from event date; source ID attached 3 . Secondary stamp reads "written 14
+Apr" on a March span, or "imported: old notebook" on transferred history. Grain / scale Finer daily grain (e.g., LCM 4
+severity levels; rapid moment Coarser overview grain (e.g., LCM 3 monthly levels; thematic Period notes remain coarse
+prose or rough tags—never broken down into
+
+--- PDF page 11 ---
+notes) 2 . summary) 2 . synthetic per-day ratings. Interior gaps Single empty day with no entry 15 . Missing passages
+encoded inside spans (TEI <gap>); MANET adds extra bins/bars/categorie s for missing values 30 . A dashed span never
+fills blank days solidly; unrecorded days underneath remain plainly marked no note . Revisions & conflicts Original text
+stays unaltered 4 . Bracketed review notes ([Smith note: ...]) or later explanations placed on their own dates 5 . A
+later reinterpretation renders as an indented, dated addendum— "later note, 21 Dec" —beside the daily note it contrasts
+with. How a reader parses a mixed stretch (illustrative example, inference): Viewing late March to early April, the
+reader sees a thin dashed bracket spanning "~18 Mar to early Apr (rough estimate · written 14 Apr)" holding one short
+summary ( "felt flat the whole stretch" ). Below it sit three dated daily entries written on 19 Mar, 26 Mar, and 2 Apr
+with matching save dates, eleven blank rows marked simply no note , and one 29 Mar line stamped "imported: user calendar
+export · added 14 Apr" . Without a legend or training, four layers stay distinct: contemporaneous observations on three
+days, eleven unrecorded days, one manually imported artifact, and one later retrospective impression—making the tension
+between "flat the whole stretch" and a calmer 26 Mar entry immediately readable. Limitations of the Evidence and Methods
+Four limitations restrict how cleanly documented practices translate to Guna: Low real-world uptake of expressive
+uncertainty syntax. Even in heritage institutions staffed by metadata specialists, advanced date encoding is rare. In an
+exploratory DPLA study of over 8 million metadata records ( ResearchGate ), 51% of date values were valid EDTF (varying
+from 1.8% to 100% across hubs); of EDTF-valid date strings, 99.1% complied with Level 0 (basic dates and exact
+intervals), whereas Level 1 features (uncertainty, approximation, unspecified digits, extended intervals) appeared in
+2.6% (exact denominator phrasing truncated in the available text) and Level 2 features in 0.3% of EDTF-valid records 10
+. Asking someone having a hard day to type raw EDTF or TEI syntax would almost certainly fail. Complexity and
+quality-blindness of archival/bitemporal models. Fowler warns that adding
+
+--- PDF page 12 ---
+bitemporal history increases system complexity and requires educating users who do not expect historical records to
+change 4 ; Code&Pepper's summary of Fowler highlights three specific costs: awkward storage, surprised users, and
+unresolved downstream effects 42 . Moreover, Aerospike's blog notes that bitemporal storage "captures a bad correction
+just as well as a good one"—it guarantees faithful recording of inputs, not their accuracy 41 . Similarly, Freedman et
+al. (1988) found Life History Calendar data harder and costlier to code than standard questionnaires 11 . Heterogeneity
+and narrow scope in recall research. Peak–end dominance is not universal: duration neglect may weaken when duration
+itself becomes a salient negative feature (Ariely & Carmon, 2000, cited in PMC13203181 ) 49 ; one-day recall showed no
+peak–end effect for fatigue 58 ; and individual differences remain substantial ( PMC11343653 ) 58 . The cardiac HRQoL
+comparison used only N = 26 patients, and baseline retrospective scale alphas fell below 0.70, requiring item-level
+analysis 59 . The smoking-onset re-interview study lacked true onset dates, so it measured shifting between waves rather
+than confirmed telescoping 52 . Horwitz et al. (2023) studied medical interns rather than general diary keepers 57 , and
+the 87% LHC agreement reflects objective school attendance rather than fleeting subjective experience 11 . Source-tier
+gaps and missing direct mobile-diary trials. Several cited conventions rest on secondary summaries, vendor guides, or
+practitioner blogs rather than peer-reviewed trials—specifically the Medium summary of Song & Szafir 47 , oral history
+practitioner blogs 12 , DeCover and LightHC legal guides 5 , Evidentia's vendor blog 37 , and the Scribd genealogy guide
+3 . A university course lecture ( RPI slides ) also critiques Gschwandtner et al. (2016) for complex questions and a
+visualization-trained student sample 61 . Most critically, no reviewed empirical study evaluates combined uncertainty
+bounds, dual timestamps, gap markers, and conflict-preserving addenda inside a private, ultra-low-effort mobile diary.
+Implications for Optional Recording in Guna Every recommendation below is inference , translating documented mechanisms
+into optional, low-effort interactions suited to a private Android diary where skipping days is ordinary. None
+introduces gamification, medical advice, sensor acquisition, or analysis methods. Design Choice (Inference) Low-Effort
+Interaction Grounding in Documented Practice Pitfall Avoided Separate "period note" from "day note" One optional
+shortcut beside daily writing opens a short note anchored to "today" , "this month" , or "rough EDTF reduced precision &
+open intervals 1 ; LCM dotted spans 2 ; separate sort keys 5 . Avoids fabricating exact dates when boundaries feel hazy.
+
+--- PDF page 13 ---
+stretch" ; exact start/end days stay optional. Keep blank days as unmarked silence Empty rows stay uncolored and clearly
+distinct from any written "quiet" or "okay" note—no backfill photos and no solid lines bridging gaps. Contrasts with LCM
+baseline ambiguity 2 , Year in Pixels negativity 20 , Diary Pro empty-day photo fills 6 , and confidence effects
+reported in the Song & Szafir summary 47 ; respects Epstein lapses 53 . Avoids guilt, silent imputation, and conflating
+silence with balance. Auto-stamp save time; keep event time plain Save records the local write date quietly alongside
+whichever plain-word timeframe was picked ( "exact" , "rough" , "range" ). Never display ?, ~, or % codes. Fowler's
+actual vs. record history 4 ; low real-world EDTF Level 1/2 uptake (2.6% / 0.3%) 10 . Eliminates syntax burden while
+preserving when written . Default edits on old notes to dated addenda Opening a past note offers an optional "add later
+note" stamped with today's date, keeping original text readable above it; simple typo fixes remain optional. Oral
+history brackets 31 ; genealogy/legal conflict preservation 3 ; append-only record history 4 . Protects contemporaneous
+tone and treats disagreement as context. Quarantine manually imported Any user-chosen file import or pasted export
+Evidentia claim review 37 ; Online Scrapbook second Prevents blending old-file or external dates invisibly into
+
+--- PDF page 14 ---
+history enters tagged with its source label and import date, visually separated from live Guna entries. layer 23 ; legal
+source IDs and timestamp separation 5 . live notes. Make returning after silence frictionless After weeks without
+entries, Guna opens to a clean blank page—offering at most a dismissible choice to jot one rough period note covering
+the stretch, or just write today's line. Bullet Journal's "no falling off the wagon" 15 ; Epstein et al.'s resumption
+challenge and effort-related abandonment 53 . Removes catch-up pressure, upkeep fatigue, and abandonment guilt. The
+overriding design trade-off is restraint. Full bitemporal versioning, multi-field provenance forms, or formal proof logs
+would recreate the exact maintenance burden linked to tool abandonment 42 . Preserving just four quiet, plain-language
+distinctions— rough period vs. single day , written-then vs. written-later , unrecorded silence vs. written note , and
+live entry vs. manually imported record —borrows the core epistemic honesty of archives, oral history, and legal
+chronologies while asking almost nothing on days when even a few taps feel difficult. Works cited 1. Extended Date/Time
+Format (EDTF) Specification, https://www.loc.gov/standards/datetime/ 2. The LCM™ - S/R - Retrospective - CDN,
+https://bpb-us-e2.wpmucdn.com/sites.uci.edu/dist/5/5629/files/2025/02/Patient-R etrospective-Manual.pdf 3.
+YN-2026-C6508BB4-free-building-your-genealogy-v2.pdf - Scribd,
+https://www.scribd.com/document/1102137475/YN-2026-C6508BB4-free-buildin g-your-genealogy-v2-pdf 4. Bitemporal History -
+Martin Fowler, https://martinfowler.com/articles/bitemporal-history.html 5. How to build a document-backed case
+chronology for Wrongful, https://www.decover.ai/how-to/how-to-build-a-document-backed-case-chronol
+ogy-for-wrongful-termination-matters/ 6. Diary Pro - Diari, Jurnal Mood - Apl di Google Play,
+https://play.google.com/store/apps/details?id=biz.cloudex.android.diary_pro&hl=m s
+
+--- PDF page 15 ---
+7. Hindu Calendar: Panchang - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.alokmandavgane.hinducalend ar&hl=en 8. Diari Berkunci: Jurnal Harian -
+Apl di Google Play, https://play.google.com/store/apps/details?id=com.adpog.diary&hl=ms 9. Daily Diary untuk Android -
+Unduh APK dari Uptodown, https://daily-diary.id.uptodown.com/android 10. Extended date/time format (EDTF) in the digital
+public library of, https://www.researchgate.net/publication/308565816_Extended_datetime_format
+_EDTF_in_the_digital_public_library_of_America's_metadata_Exploratory_analysis 11. Applications of calendar instruments
+in social surveys: a review - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC2798968/ 12. Oral History Transcription: A
+Practical Guide - ParrotNotes, https://parrotnotes.app/blog/oral-history-transcription 13. National Institute of Mental
+Health Life Chart Method - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC9911163/ 14. Migration - Bullet Journal,
+https://bulletjournal.com/pages/migration 15. How to Bullet Journal,
+https://bulletjournal.com/pages/how-to-bullet-journal 16. For Brand and Marketing Management - Bullet Journal,
+https://bulletjournal.com/blogs/bulletjournalist/for-brand-and-marketing-manage ment 17. Top 5 BuJo Ideas in 2016 -
+Bullet Journal, https://bulletjournal.com/blogs/bulletjournalist/top-5-bujo-ideas-in-2016 18. The Basics of Bullet
+Journal Indexes and Ways to Modify It, https://bulletjournal.com/blogs/bulletjournalist/index-mods-and-variations 19.
+Migration 101: Why and How We Migrate the Contents of Our Bullet, https://bulletjournal.com/blogs/faq/migration 20. 115
+Understanding Physical Practices and the Role of Technology,
+https://shape.stanford.edu/research/ManualSelfTracking/Self_Tracking_Practices.p df 21. Life History Summary Tables -
+The Generations & Gender Programme, https://www.ggp-i.org/wp-content/uploads/2023/03/GGP-Technical-Report-on-li
+fe-history-summary-tables.pdf 22. (PDF) The Event History Calendar as an Instrument for Longitudinal,
+https://www.researchgate.net/publication/237325514_The_Event_History_Calenda
+r_as_an_Instrument_for_Longitudinal_Criminological_Research 23. Timeline Drawing and the Online Scrapbook: Two Visual
+Elicitation, https://www.researchgate.net/publication/322834663_Timeline_Drawing_and_the
+_Online_Scrapbook_Two_Visual_Elicitation_Techniques_for_a_Richer_Exploration_ of_Illness_Journeys 24. Embracing the
+Visual: Using Timelines with In-depth Interviews on,
+https://www.researchgate.net/publication/228826284_Embracing_the_Visual_Usin
+g_Timelines_with_In-depth_Interviews_on_Substance_Use_and_Treatment 25. Where have we come from? Where are we going? How
+are we, https://www.emerald.com/qmr/article/29/3-4/325/1366812/Where-have-we-come
+
+--- PDF page 16 ---
+-from-Where-are-we-going-How-are 26. A Bergsonian analysis of time in qualitative research,
+https://pure.solent.ac.uk/files/35263046/McDonough_and_Stephenson_accepted. pdf 27. ISO 8601 - Wikipedia,
+https://en.wikipedia.org/wiki/ISO_8601 28. 22 Certainty, Precision, and Responsibility - The TEI Guidelines,
+https://www.tei-c.org/release/doc/tei-p5-doc/en/html/CE.html 29. TEI P5 Customization and Encoding Guidelines for
+Manuscript, https://msdesc.github.io/consolidated-tei-schema/msdesc.html 30. Livingstone Online TEI P5 Encoding
+Guidelines, https://livingstoneonline.org/resources/livingstone-online-tei-p5-encoding-guidel ines 31. Baylor University
+Institute for Oral History's Transcription Style Guide,
+https://library.web.baylor.edu/sites/g/files/ecbvkj1806/files/2026-06/May%202026 %20Style%20Guide.pdf 32. Style Guide: -
+Baylor Libraries, https://library.web.baylor.edu/sites/g/files/ecbvkj1806/files/2025-01/style_guide_m ay_2018.pdf 33.
+How to Transcribe Oral History Interviews: Best Practices for Accuracy,
+https://gotranscript.com/en/blog/how-to-transcribe-oral-history-interviews-best -practices-accuracy 34. Oral History
+Transcription Formatting and Accuracy Guide,
+https://www.verbalscripts.com/blogs/oral-history-transcription-formatting-and-a ccuracy-guide 35. The ICA-PAAG Concise
+Guide Series, https://www.ica.org/app/uploads/2023/12/ica_paag_-_8_eng_0.pdf 36. The BCG Application Guide, 2025,
+https://bcgcertification.org/images/files/BCG_Application_Guide-2025.pdf 37. Census - Evidentia Software,
+https://evidentiasoftware.com/category/census/ 38. How to build a document-backed case chronology for Fiduciary Duty,
+https://www.decover.ai/how-to/how-to-build-a-document-backed-case-chronol ogy-for-fiduciary-duty-disputes/ 39. How to
+Lead Evidence in a Disciplinary Hearing, https://lighthc.london/how-to-lead-evidence-in-a-disciplinary-hearing/ 40.
+Exemplars and Standards: Request vs Course-of-Business Writings,
+https://forensicspot.com/topics/questioned-document/exemplars-and-standards -request-vs-course-of-business-writings 41.
+Bitemporal Data Explained - Aerospike, https://aerospike.com/blog/bitemporal-data/ 42. What Is Bitemporal Data? A Guide
+for Asset Managers, https://codeandpepper.com/blog/what-is-bitemporal-data/ 43. Uncertainty in Time-Oriented Data
+Visualization, https://www.map.cnrs.fr/modys/abstracts/Gschwandtner_Aigner.pdf 44. Interactive Input and Visualization
+for Planning with Temporal, https://www.scitepress.org/Papers/2022/107619/107619.pdf
+
+--- PDF page 17 ---
+45. Intuitive Visualization of Temporal Uncertainty - reposiTUm,
+https://repositum.tuwien.at/bitstream/20.500.12708/7722/2/Schwarzinger%20Fabi
+an%20-%202018%20-%20Intuitive%20visualization%20of%20temporal%20unce rtainty.pdf 46. Wheres My Data? Evaluating
+Visualizations with Missing Data, https://cmci.colorado.edu/visualab/papers/song_VIS_2018.pdf 47. Visualization
+Techniques for Missing Data | by Bradley Haney,
+https://medium.com/@behaney/visualization-techniques-for-missing-data-ea773 4104b72 48. Visualization of missing data: a
+state-of-the-art survey - arXiv, https://arxiv.org/html/2410.03712v1 49. The Peak–End Rule and Retrospective Emotional
+Valence in Digital, https://pmc.ncbi.nlm.nih.gov/articles/PMC13203181/ 50. Telescoping effect - Wikipedia,
+https://en.wikipedia.org/wiki/Telescoping_effect 51. Quality principles of retrospective data collected through a life
+... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9612623/ 52. Evidence of Telescoping in Regular Smoking Onset Age -
+PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC4015091/ 53. A Lived Informatics Model of Personal Informatics -
+Daniel Epstein, https://depstein.net/assets/pubs/depstein_ubi15.pdf 54. Understanding and Designing for Life after
+Personal Informatics, https://escholarship.org/content/qt0655n3p4/qt0655n3p4.pdf 55. Understanding and Designing for
+Life after Personal Informatics, https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_T ool_Use 56. Challenges in estimation,
+uncertainty quantification and elicitation, https://pmc.ncbi.nlm.nih.gov/articles/PMC7612598/ 57. Peak-end bias in
+retrospective recall of depressive symptoms on the, https://pmc.ncbi.nlm.nih.gov/articles/PMC10052790/ 58. Peak and end
+effects in patients' daily recall of pain and fatigue - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC3012151/ 59.
+Ecological momentary assessment versus retrospective ... - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC7669938/
+60. A Review of the Peak-end Rule in Mental Health Contexts - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11343653/
+61. Uncertainty in Bar Graphs, https://www.cs.rpi.edu/~cutler/classes/visualization/S18/lectures/11_uncertainty_b
+ar_graphs.pdf

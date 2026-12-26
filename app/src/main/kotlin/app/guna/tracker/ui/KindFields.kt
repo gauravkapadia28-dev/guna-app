@@ -19,15 +19,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import app.guna.tracker.entry.FieldSpec
+import app.guna.tracker.entry.EFFECT_CHECK_KIND
 import app.guna.tracker.entry.FOOD_AFTER_KIND
 import app.guna.tracker.entry.FOOD_KIND
+import app.guna.tracker.entry.FieldSpec
 import app.guna.tracker.entry.FieldType
 import app.guna.tracker.entry.FormState
 import app.guna.tracker.entry.FormViewModel
 import app.guna.tracker.entry.KindSpec
 import app.guna.tracker.entry.MEDICINE_KIND
+import app.guna.tracker.entry.bowelFieldHidden
+import app.guna.tracker.entry.flag
 import app.guna.tracker.entry.humanise
+import app.guna.tracker.entry.substanceFields
+import app.guna.tracker.entry.withBristol
+import app.guna.tracker.entry.withFlag
+import app.guna.tracker.entry.SLEEP_KIND
+import app.guna.tracker.practice.EXERCISE_ENTRY
+import app.guna.tracker.sleep.SLEEP_LINKS
 import kotlin.math.roundToInt
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -64,15 +73,35 @@ fun KindFields(model: FormViewModel, state: FormState, kind: KindSpec) {
         FoodFields(model, state, kind)
         return
     }
-    // The meal a `food_after` is about is set when the form is opened.
+    // The meal a `food_after` is about is set when the form is opened; show its name for context.
     if (kind.id == FOOD_AFTER_KIND) {
+        state.mealLabel?.let { label ->
+            Text("Meal: $label", style = MaterialTheme.typography.titleSmall)
+        }
         kind.fields.filter { it.name != "meal" }.forEach { Field(model, state, kind.id, it) }
+        return
+    }
+    if (kind.id == EFFECT_CHECK_KIND) {
+        EffectCheckFields(model, state)
+        return
+    }
+    if (kind.id == "substance") {
+        SubstanceFields(model, state, kind)
         return
     }
     if (kind.id == "body_signs") {
         Text("0 none, 3 strong", style = MaterialTheme.typography.bodySmall)
     }
-    val (flags, others) = kind.fields.partition { it.type == FieldType.BOOL }
+    val attempt = kind.id == "bowel" && state.input.flag("attempt")
+    val (flags, others) = kind.fields
+        .filterNot { bowelFieldHidden(kind.id, it.name, state.input) }
+        // Set and shown on the detail screen (ADR-015, ADR-016); an edit here carries them along.
+        .filterNot { kind.id == SLEEP_KIND && it.name in SLEEP_LINKS }
+        .filterNot { it.name == EXERCISE_ENTRY }
+        .partition { it.type == FieldType.BOOL }
+    if (attempt) {
+        Text("Nothing passed, so there is no form to pick.", style = MaterialTheme.typography.bodySmall)
+    }
     others.forEach { field ->
         when {
             kind.id == "bowel" && field.name == "bristol" -> BristolTiles(model, state)
@@ -91,7 +120,7 @@ private fun BristolTiles(model: FormViewModel, state: FormState) {
     Column {
         BristolList(selected) { picked ->
             model.change("bristol") {
-                it.withValue("bristol", picked?.let { type -> JsonPrimitive(type) })
+                it.withBristol(picked)
             }
         }
         state.engineErrors["bristol"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -103,7 +132,7 @@ private fun BristolTiles(model: FormViewModel, state: FormState) {
 @Composable
 internal fun BristolList(selected: Int?, pick: (Int?) -> Unit) {
     Column {
-        Text("Bristol type *", style = MaterialTheme.typography.titleSmall)
+        Text("Bristol type", style = MaterialTheme.typography.titleSmall)
         bristolTypes.forEachIndexed { index, words ->
             val type = index + 1
             FilterChip(
@@ -192,7 +221,7 @@ private fun Flags(model: FormViewModel, state: FormState, flags: List<FieldSpec>
                     selected = on,
                     onClick = {
                         model.change(name) {
-                            it.withValue(name, if (on) null else JsonPrimitive(true))
+                            it.withFlag(name, !on)
                         }
                     },
                     label = { Text(humanise(name)) },
@@ -228,5 +257,24 @@ private fun MedicineFields(model: FormViewModel, state: FormState, kind: KindSpe
     }
     if (picked.isNotEmpty() && state.medicines.none { it.id == picked }) Text("Medicine: $picked")
     state.engineErrors["medicine_id"]?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    kind.fields.filter { it.name != "medicine_id" }.forEach { Field(model, state, kind.id, it) }
+    val fields = kind.fields.associateBy { it.name }
+    val notTaken = (state.input.values["taken"] as? JsonPrimitive)?.booleanOrNull == false
+    FilterChip(
+        selected = notTaken,
+        onClick = { model.setNotTaken(!notTaken) },
+        label = { Text("Not taken") },
+    )
+    // A skipped dose records why, not an amount; the engine reads taken=false as a logged zero.
+    val shown = if (notTaken) {
+        listOfNotNull(fields["skip_reason"])
+    } else {
+        listOfNotNull(fields["amount"], fields["unit"])
+    }
+    shown.forEach { Field(model, state, kind.id, it) }
+}
+
+/** The substance form: only the fields of the picked substance. */
+@Composable
+private fun SubstanceFields(model: FormViewModel, state: FormState, kind: KindSpec) {
+    substanceFields(kind, state.input).forEach { Field(model, state, kind.id, it) }
 }

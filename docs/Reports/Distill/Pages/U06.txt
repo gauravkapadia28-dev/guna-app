@@ -1,0 +1,177 @@
+U06 Offline Help vs Contextual Guidance.pdf
+
+--- PDF page 1 ---
+Searchable Offline Help vs. Contextual Guidance for Low-Effort Record-Keeping For a private Android diary designed for
+days when even a few taps feel difficult, searchable offline help and contextual guidance solve opposite problems.
+Searchable offline help favors completeness, multi-step task clarity, and retrospective inspection, but it demands query
+formulation, vocabulary recall, and navigation away from the current screen. Contextual guidance favors immediate
+recognition, minimal navigation, and low memory load, yet it breaks down on touchscreens if it relies on hidden
+gestures, transient timers, or dense explanations that crowd the primary task. Throughout this comparison, documented
+practice (from published usability heuristics, accessibility standards, design-system specs, privacy-notice research,
+and record-keeping app documentation) is explicitly separated from inference (extrapolations to low-tap, private Android
+diaries like Guna). Core Comparison Usability and documentation sources generally position embedded contextual help and
+searchable documentation as complementary rather than interchangeable 1 . In record-keeping software, the practical
+boundary between them is defined by how much effort the user must spend before receiving an answer. Dimension Searchable
+Offline Help Contextual Guidance (Inline, Tooltips, Popup Tips, Selection-Based) Trigger & interaction cost
+Reactive/pull: user leaves the active view, opens help, recalls or types a keyword, scans results, and returns 1 .
+In-place or one-tap: attached to a control, field, or icon (? / i), or surfaced on first encounter or error 1 .
+Terminology dependency High. Users often struggle to express problems in the application's internal vocabulary needed to
+retrieve help 3 . Low. Selection-based help lets users point directly at a label or widget without knowing its name 3 ;
+inline cues stay adjacent to the term 4 . Cognitive & memory load Higher during active tasks: requires switching context
+Lower: leverages recognition over recall by
+
+--- PDF page 2 ---
+and holding instructions in working memory 1 . surfacing meaning at the moment of need 1 . Visual clutter & interruption
+Minimal impact on the primary writing canvas until opened 1 . Moderate to high if overused. Repetitive microcontent
+creates "information pollution" 6 , and blocking overlays interrupt flow 5 . Best-suited content End-to-end multi-step
+procedures, storage/recovery policies, and uncommon edge cases 1 . Short labels, term definitions, single-action
+feedback, inline validation, and just-in-time notices 1 . Mobile & touch constraints Works offline inside an app without
+hover, though small-screen scanning and multi-level menus add friction 10 . Hover-triggered tooltips are not normally
+available on touchscreens; mobile relies on tap/popup tips or tap-and-hold, and transient timers risk cutting off
+reading 5 . Primary sources NNGroup Help & Documentation 13 , NNGroup Heuristics PDF 1 , Obsidian Help 7 , Joplin Help
+11 NNGroup Tooltip Guidelines 6 , Material 3 Tooltips 5 , W3C Clear Words 4 , Chilana 2013 (LemonAid) 3 A notable middle
+ground documented in HCI research is selection-based contextual help , exemplified by LemonAid: users select a UI label
+or widget directly to retrieve element-specific Q&A without leaving the screen, bypassing the keyword-mismatch problem 3
+. Scenario Analysis: Documented Practice and Inference Examining four core diary moments—followed by three adjacent
+record-keeping situations—clarifies where each modality holds up and where it fails. Finding an Unfamiliar Term
+Documented practice: W3C's Clear Words design pattern advises relying on common vocabulary (referencing the most common
+1,500 words or phrases), avoiding invented meanings, and explaining unavoidable jargon within one click or event—via
+parenthetical plain
+
+--- PDF page 3 ---
+language, a pop-up definition, or markup 4 . Material Design 3 reserves rich tooltips for longer contextual text such as
+definitions or explanations, while cautioning against plain tooltips that merely repeat an existing label 5 . Research
+on post-deployment software support likewise finds that users often struggle to phrase queries in an application's
+internal terminology 3 . Inference for Guna: Searchable offline help is structurally mismatched to unfamiliar terms
+during low-effort moments, because looking up a word presupposes reading, retaining, and querying it across screens.
+One-tap inline or parenthetical explanations remove that prerequisite; searchable glossaries serve mainly as secondary,
+unhurried reference. Understanding What a Save Means Documented practice: In record-keeping apps, "saved" covers
+distinct technical states that users can conflate. Obsidian's File Recovery docs state that snapshots capture full local
+file copies stored outside the vault (5-minute minimum default, 7-day retention) and do not sync between devices 14 ,
+whereas Obsidian Sync version history retains remote note versions for 1 month on Standard or 12 months on Plus (two
+weeks for attachments) 15 . Obsidian's backup guide explicitly warns that syncing is not designed for backups and does
+not protect against data loss 7 . Similarly, Joplin's note history docs describe 10-minute revisions synced across
+devices (90-day default retention) 16 , while a Joplin forum discussion illustrates users conflating synchronization
+with backup 18 . Usability heuristics call for timely state communication on consequential actions 1 , and Material 3
+Snackbar Accessibility recommends pairing auto-dismissing notifications with inline state changes (for example, shifting
+a button label from "Save" to "Saved") 19 . Inference for Guna: A brief inline state change answers whether an entry was
+kept, yet cannot convey retention limits, local-only storage, or backup boundaries without crowding the main canvas.
+Contextual labels resolve immediate write confidence; searchable offline help is better suited to explaining the deeper
+persistence model (local storage vs. snapshot vs. export). Locating a Hidden Follow-Up Documented practice: Nielsen's
+Recognition over Recall warns against hidden features and icon-only controls that force users to remember where actions
+live 1 . Material 3 Tooltips Guidelines advise against hiding critical information inside tooltips because tooltips are
+easy to miss, and against placing persistent rich tooltips on icon-only buttons 5 . Real-world Android record-keeping
+reflects parity and discoverability friction: Joplin's note history docs note that while mobile apps record revisions,
+viewing them is desktop-only 16 ; a Joplin Play Store review flags extra taps for creating, tagging, and attaching notes
+and reports being unable to move a note between notebooks on mobile 21 ; and a Joplin forum thread describes help pages
+stating export exists on Android without specifying where to find it 22 . Inference for Guna: Hidden follow-ups—such as
+later reflections, optional tags, revision logs, or export paths—create silent discovery failures on low-tap days.
+Searchable offline help can document where a follow-up lives, but when users do not realize the follow-up exists (or
+when documentation drifts from Android's UI), neither search nor a transient tooltip reliably bridges the gap.
+
+--- PDF page 4 ---
+Repairing Mistakes Documented practice: Usability heuristics distinguish slips (unconscious errors from inattention)
+from mistakes (conscious mental-model mismatches) 1 . Recovery guidance emphasizes User Control and Freedom (undo,
+cancel, and escape routes without losing work) and Error Recovery (plain-language cause, preserved input, and an
+immediate fix shortcut) 1 . Material 3 Snackbar Guidelines recommend offering an "Undo" action for amendable choices and
+specify that actionable snackbars should not auto-dismiss so users can respond at their own pace 9 . In app practice,
+Joplin's restore flow copies older revisions into a "Restored Notes" folder without overwriting the current version 16 ,
+while Obsidian File Recovery provides a diff toggle ("Show changes") alongside Copy and Restore—though clearing snapshot
+history is irreversible 14 . Inference for Guna: On days when taps are scarce or imprecise, slips are more probable.
+Immediate, non-expiring Undo handles slips in context with minimal cognitive cost. Deeper recovery (comparing snapshots,
+restoring deleted entries, repairing failed exports) belongs in dedicated recovery views and searchable offline
+documentation because those choices exceed what a transient bar can safely explain. Beyond These Four Examples Three
+additional areas documented in the sources carry direct weight for offline, private Android record-keeping. First,
+regarding privacy and permission boundaries , Schaub et al. (2015, USENIX SOUPS) organize privacy notices across six
+timing opportunities—at setup, just-in-time, context-dependent, periodic, persistent, and on demand—and note that delays
+between seeing a notice and making a privacy decision can cancel out its effect 8 . Their Cambridge Handbook chapter
+stresses prioritizing unexpected data practices (explaining what, why, retention, deletion, risks, and choices) rather
+than announcing every routine action 23 . Inference: Routine offline writing does not call for repeated blocking privacy
+alerts; contextual notices are most relevant when data crosses an unexpected boundary such as export, sync, or optional
+permissions. Second, regarding empty states and optional field labeling , W3C Making Content Usable highlights clear
+page headings and consistent control placement to reduce cognitive load 24 . Material 3 Text Fields specify
+always-visible labels and explicitly marking fields as "Required" or "Optional" in supporting text 25 . Inference: Clear
+empty states and visible "Optional" cues communicate what can be skipped without forcing a trip into help documentation.
+Third, regarding touchscreen and assistive-technology discoverability , NNGroup's Tooltip Guidelines contrast
+mouse-hover tooltips (desktop) with touch/click popup tips paired with a ? or i icon (touchscreens) 6 . Material 3
+Tooltips Accessibility specifies that tooltip containers carry the tooltip role, stay visible long enough to read, and
+avoid trapping keyboard or screen-reader focus 12 . Material 3 Snackbar Accessibility calls for polite (queued)
+announcements that do not steal focus or cover navigation targets 9 . Inference: Contextual help modeled on desktop
+hover silently vanishes on Android touchscreens and creates barriers for switch and screen-reader users.
+
+--- PDF page 5 ---
+Distinguishing Task Instructions, Definitions, and Privacy Explanations Documentation frameworks such as Diátaxis
+distinguish between tutorials, how-to guides, reference, and explanation 26 . In record-keeping software, collapsing
+task instructions , definitions , and privacy explanations into a single help surface obscures what a user needs in the
+moment. Content Type Core User Question Documented Form & Characteristic s Effective Surface / Timing Failure Mode When
+Misplaced Task instructions How do I complete or reverse an action? Concise, concrete, end-to-end steps focused on the
+user's goal 1 ; aligned with actual UI parity. Searchable offline help for multi-step flows (export, restore) 2 ; inline
+Undo or hint for single-step actions 9 . Crammed into tooltips (truncated/unr eadable) 5 ; or outdated/deskt op-only
+steps that strand Android users 16 . Definitions What does this term or state mean? Common plain-language words, brief
+microcontent, literal phrasing 4 . Parenthetical text, always-visible supporting text, or one-tap popup tips / rich
+tooltips 4 . Buried inside long manuals where users cannot search because they lack the vocabulary 3 . Privacy
+explanations What happens to my data, who sees it, and what are my choices? Layered: unexpected practice summary (what,
+why, retention, deletion, risk) plus full on-demand Just-in-time at unexpected boundaries (e.g., export/sync);
+persistent on-demand policy for full inspection 8 . Confined solely to setup walls of text (often ignored) 8 , or
+injected as blocking alerts during routine local writing.
+
+--- PDF page 6 ---
+detail 8 . Inference: Keeping these three categories structurally separate prevents a common cognitive
+bottleneck—forcing someone who only needs a brief definition of a save state to read through a multi-step backup
+procedure and a full privacy policy. Limitations Both modalities carry inherent constraints that visual polish alone
+cannot erase. Searchable offline help fails when users do not know what term to query 3 , cannot spare the working
+memory to switch views 1 , or encounter documentation that lags behind mobile UI parity 16 . Contextual guidance fails
+when hover-dependent patterns are ported to touchscreens 6 , when auto-dismissing overlays disappear before a slow
+reader finishes 5 , when inconsistent icons obscure where help exists 6 , or when repetitive microcontent clutters the
+screen 6 . The underlying evidence base also carries specific caveats. Several primary Nielsen Norman Group articles
+(including the full texts of Help & Documentation and Onboarding Tutorials) were inaccessible directly during this
+review, so heuristic descriptions rely on NNGroup's Tooltip Guidelines 6 , a hosted NNGroup Heuristics PDF 1 , and
+secondary summaries including a GitHub UX checklist 20 and snippet excerpts 13 . No independent, controlled usability
+benchmark specifically comparing searchable offline help and contextual guidance in low-effort private Android diary
+apps appears in the reviewed sources. Evidence from Obsidian 14 and Joplin 16 mixes official vendor documentation
+(reliable for intended behavior) with Play Store reviews 21 and forum threads 18 (anecdotal indicators of friction, not
+representative prevalence). Finally, secondary legal commentary citing Schaub et al. (2015) 28 quotes attention and
+comprehension percentage gains that do not appear in the primary USENIX SOUPS 2015 paper excerpt 8 ; those figures are
+intentionally excluded here. Implications for Optional Recording When recording itself is optional—and closing the app
+is always the lowest-effort choice—help architecture shapes whether light, partial use feels straightforward or
+burdensome. First, interaction-cost asymmetry favors minimal contextual cues over search: every extra tap needed to
+decode a label or verify a save competes directly with abandoning the entry. Second, recognition of optionality reduces
+perceived commitment when inputs are visibly marked as optional 25 and flows allow clean exits without forced completion
+20 . Third, reversibility softens the cost of error : non-expiring Undo for slips 9 and non-destructive recovery states
+for past edits (analogous to preserving the current note alongside a restored copy 16 ) make imperfect entries less
+stressful than irreversible actions. Finally, layered privacy transparency aligns with low-energy states by separating
+calm, persistent on-demand explanations 8 from rare just-in-time notices reserved for moments when data leaves the
+device or crosses an unexpected boundary 23 . Works cited
+
+--- PDF page 7 ---
+1. Jakob's Heuristic - NFPW, https://nfpw.memberclicks.net/assets/docs/2025/NNg%20Heuristics.pdf 2. DESIGNING ONLINE
+HELP FOR ERICSSON SECURITY MANAGER, https://trepo.tuni.fi/bitstream/10024/149430/2/SundreshMadhulika.pdf 3. Supporting
+Users After Software Deployment through Selection,
+https://faculty.washington.edu/ajko/dissertations/Chilana2013Dissertation.pdf 4. Use Clear Words | Cognitive
+Accessibility Design Pattern | WAI - W3C, https://www.w3.org/WAI/WCAG2/supplemental/patterns/o3p01-clear-words/ 5.
+Tooltips – Material Design 3, https://m3.material.io/components/tooltips/guidelines 6. Tooltip Guidelines - NN/G,
+https://www.nngroup.com/articles/tooltip-guidelines/ 7. Back up your Obsidian files, https://obsidian.md/help/backup 8.
+A Design Space for Effective Privacy Notices - USENIX, https://files.usenix.org/s3fs-public/cdn/soups15-paper-schaub.pdf
+9. Snackbar - Material Design 3, https://m3.material.io/components/snackbar/guidelines 10. Usabilty requirements -
+Tuleap, https://tuleap.net/wiki/uploads/101/20130213-tuleap-usability-report.pdf 11. What is Joplin? | Joplin,
+https://joplinapp.org/help/ 12. Tooltips – Material Design 3, https://m3.material.io/components/tooltips/accessibility
+13. Help and Documentation (Usability Heuristic #10) - NN/G, https://www.nngroup.com/articles/help-and-documentation/
+14. File recovery - Obsidian Help, https://obsidian.md/help/plugins/file-recovery 15. Version history - Obsidian Help,
+https://obsidian.md/help/sync/version-history 16. Note History - Joplin, https://joplinapp.org/help/apps/note_history/
+17. Note history | Joplin, https://joplinapp.org/help/dev/spec/history/ 18. Joplin data recovery - Support,
+https://discourse.joplinapp.org/t/joplin-data-recovery/39904 19. Snackbar - Material Design 3,
+https://m3.material.io/components/snackbar/accessibility 20. naksha-studio/skills/design/references/ux-researcher.md at
+main, https://github.com/Adityaraj0421/naksha-studio/blob/main/skills/design/reference s/ux-researcher.md 21. Joplin –
+Apps on Google Play, https://play.google.com/store/apps/details?id=net.cozic.joplin&hl=en_IN 22. How can manually export
+note data without syncing [Android], https://discourse.joplinapp.org/t/how-can-manually-export-note-data-without-sy
+ncing-android/13104 23. A Design Space for Effective Privacy Notices* (Chapter 21),
+https://www.cambridge.org/core/books/cambridge-handbook-of-consumer-priv
+acy/design-space-for-effective-privacy-notices/523AC89B96502770B5318FFA03 9EEF51 24. Making Content Usable for People
+with Cognitive and Learning, https://www.w3.org/TR/coga-usable/ 25. Text fields – Material Design 3,
+
+--- PDF page 8 ---
+https://m3.material.io/components/text-fields/guidelines 26. Understanding Diátaxis, https://diataxis.fr/theory/ 27.
+iOS's just-in-time notice with purpose explanation ( left ) and,
+https://www.researchgate.net/figure/OSs-just-in-time-notice-with-purpose-expl
+anation-left-and-periodic-reminder-right_fig2_279176893 28. Section 5 DPDPA 2023: Notice – Text & Interpretation,
+https://www.dpdpa.com/dpdpa2023/chapter-2/section5.html

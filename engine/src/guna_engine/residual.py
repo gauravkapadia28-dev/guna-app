@@ -26,8 +26,9 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from .coverage import InputReport, MissingInput, UsedInput
-from .incompatibility import SITTING_WINDOW, check_sittings
+from .incompatibility import SITTING_WINDOW, _names, check_sittings
 from .items import fade_of, item_from_record
+from .kshaya import KshayaReading, kshaya_reading
 from .measures import STATES, Catalogue, Measure, load_measures
 from .option_sets import Member, find_compensator, measure_member
 from .rules import RuleSet, load_rules
@@ -47,7 +48,8 @@ class SetWarning:
     """One thing now pushing the wrong way, with the smallest fix or why there is none."""
 
     #: "compensator_skipped", "uncompensated" or "dependency_skipped" for measures;
-    #: "food_pair", "food_caution" or "food_kind" for food (#139).
+    #: "food_pair", "food_caution" or "food_kind" for food (#139); "food_learned" for a pair
+    #: the monthly claim check learned from his entries (#173).
     kind: str
     text: str
     measure_ids: tuple[str, ...]
@@ -221,6 +223,52 @@ def _dosha_warnings(
     return warnings, list(dict.fromkeys(pending))
 
 
+def _low_warnings(
+    done: dict[str, Entry],
+    logs: Sequence[Entry],
+    sets: Sequence[OfferedSet],
+    catalogue: Catalogue,
+    rules: RuleSet,
+    reading: KshayaReading,
+) -> list[SetWarning]:
+    """A done measure that lowers a doṣa read as low (kṣaya, ADR-013 §4): one per pair."""
+    measures = {m.id: m for m in catalogue.measures}
+    warnings: list[SetWarning] = []
+    for measure_id in done:
+        if measure_id not in measures:
+            continue
+        measure = measures[measure_id]
+        lowers = measure_member(measure, "support", rules).lowers()
+        source = next(
+            (
+                s
+                for s in reversed(sets)
+                if any(p["id"] == measure_id for p in s.record["members"])
+                and _done(_since(logs, s).get(measure_id))
+            ),
+            None,
+        )
+        for dosha in reading.low:
+            if dosha not in lowers:
+                continue
+            basis = reading.doshas[dosha].basis
+            where = "from your baseline" if basis == "baseline" else "from your signs"
+            text = (
+                f"{measure.english}: done. It lowers {dosha}, which reads as low (kṣaya, {where})."
+            )
+            warnings.append(
+                SetWarning(
+                    "lowers_low",
+                    text,
+                    (measure_id,),
+                    dosha,
+                    source.set_id if source else None,
+                    None,
+                )
+            )
+    return warnings
+
+
 def _dependency_warnings(
     now: datetime, logs: Sequence[Entry], sets: Sequence[OfferedSet], catalogue: Catalogue
 ) -> list[SetWarning]:
@@ -255,8 +303,6 @@ _FOOD_KIND_TEXT = {
     "incompatible",
     "viruddha_order": "Eaten before hungry or before the last meal was digested. The texts "
     "count this as incompatible",
-    "viruddha_rules": "Eaten out with people. Our reading of the texts' rules of eating "
-    "counts this as incompatible",
 }
 
 
@@ -264,10 +310,39 @@ def _words(tags: Sequence[str]) -> str:
     return " or ".join(t.replace("_", " ") for t in tags)
 
 
+#: The label a learned warning carries (ADR-006 §7).
+LEARNED_LABEL = "learned from your entries"
+
+
+def _learned_pairs(view: StoreView) -> list[tuple[str, str]]:
+    """Food pairs whose newest claim version the monthly check marked as a learned warning."""
+    found = []
+    for claim in view.claims():  # type: ignore[attr-defined]
+        if claim.claim_id.startswith("pair:") and claim.evidence.get("learned_warning"):
+            a, _, b = claim.claim_id.removeprefix("pair:").partition("+")
+            if a and b:
+                found.append((a, b))
+    return found
+
+
+def _foods_eaten(entries: Sequence[Entry], dishes: Sequence[Any]) -> set[str]:
+    from .quality_ledger import _eaten
+
+    return {food for e in entries for name in _names(e) for _, _, food in _eaten(name, dishes)}
+
+
 def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], list[Entry]]:
-    """Warnings from the sittings that ended in the last ``WINDOW``, and the entries read."""
+    """Warnings from the sittings that ended in the last ``WINDOW``, and the entries read.
+
+    Classical pairs and kinds warn from the sitting checks; a pair the monthly claim check
+    learned (``analysis.monthly``) warns, labelled as learned, when both foods were in one
+    recent sitting.
+    """
     start = now - WINDOW - SITTING_WINDOW
     found = check_sittings(view, start=start, end=now)
+    learned = _learned_pairs(view)
+    meals = {e.entry_id: e for e in view.current("food", start, now)} if learned else {}
+    dishes = view.profile_items("dishes") if learned else []
     by_id = {r.id: r for r in load_rules("rules_incompatibility").rules}
     warnings: list[SetWarning] = []
     entry_ids: list[str] = []
@@ -298,6 +373,14 @@ def _food_warnings(view: StoreView, now: datetime) -> tuple[list[SetWarning], li
                 verse = by_id[row["rule_id"]].data["source"]["verse"]
                 text = f"{_FOOD_KIND_TEXT[row['rule_id']]} ({verse})."
                 warnings.append(SetWarning("food_kind", text, (), None, None, None))
+        if learned:
+            eaten = _foods_eaten([meals[i] for i in result["entry_ids"] if i in meals], dishes)
+            for a, b in learned:
+                if a in eaten and b in eaten:
+                    what = f"{_words([a])} with {_words([b])}".capitalize()
+                    text = f"{what} in one sitting. Meals with this pair have gone worse for you "
+                    text += f"at two monthly checks in a row ({LEARNED_LABEL})."
+                    warnings.append(SetWarning("food_learned", text, (), None, None, None))
     read = [e for e in view.current("food", start, now) if e.entry_id in entry_ids]
     return list(dict.fromkeys(warnings)), read
 
@@ -336,6 +419,8 @@ def check(
     warnings, pending = _dosha_warnings(
         now, done, logs, sets, catalogue, rules, _held_out(view), source_preference(view)
     )
+    low = kshaya_reading(view, now)
+    warnings += _low_warnings(done, logs, sets, catalogue, rules, low)
     warnings += _dependency_warnings(now, logs, sets, catalogue)
     food_warnings, meals = _food_warnings(view, now)
     warnings += food_warnings
@@ -355,6 +440,12 @@ def check(
         missing.append(MissingInput("measure_log", "not_logged", WINDOW / timedelta(hours=1)))
     if meals:
         used.append(UsedInput("food", sorted({e.source for e in meals}), 0.0))
+    if low.low:
+        # A doṣa reads low, so the kṣaya inputs bear on this check and join its report;
+        # confidence and basis stay the check's.
+        used += [u for u in low.input_report.used if u.signal not in {x.signal for x in used}]
+        gaps = {x.signal for x in missing}
+        missing += [g for g in low.input_report.missing if g.signal not in gaps]
     confidence = 1 - len(unknown) / len(done) if done else 0.0
     report = InputReport(used, missing, confidence, "data" if logs or meals else "prior")
     return Residual(tuple(warnings), _watches(week, catalogue), report)

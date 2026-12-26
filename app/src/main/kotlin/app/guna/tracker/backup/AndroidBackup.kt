@@ -50,6 +50,12 @@ class BackupPreferences(private val context: Context) : KeyVault, LaunchRecord {
             preferences.edit().putString("error", value).apply()
         }
 
+    var schedule: BackupSchedule
+        get() = BackupSchedule.fromKey(preferences.getString("schedule", null))
+        set(value) {
+            preferences.edit().putString("schedule", value.key).apply()
+        }
+
     // A key that can't be unwrapped (a lost Keystore entry) reads as no key.
     override fun load(): MasterKey? = runCatching {
         fun bytes(name: String) = Base64.decode(preferences.getString(name, null)!!, Base64.NO_WRAP)

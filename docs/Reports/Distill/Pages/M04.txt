@@ -1,0 +1,343 @@
+M04 Symptom Diaries and Domain Catalogues.pdf
+
+--- PDF page 1 ---
+Bodily Experience Diaries and Patient-Reported Catalogues for Guna Across open-source Android diaries, commercial
+symptom trackers, patient-reported outcome (PRO) instruments, and clinical ontologies, documented bodily experience
+catalogues extend well beyond dryness, heaviness, and appetite into localised organ and musculoskeletal sensations,
+cognitive and relapsing-remitting episodes, changing daily-living and practical impact, and comfortable or positive
+bodily shifts 1 . Within the surveyed set, however, no single source meets Guna's brief—private, offline, low-effort
+Android logging for days when even a few taps feel difficult—as shipped. Open-source everyday diaries offer local
+privacy and lightweight entry but thin symptom vocabularies 6 , whereas specialist catalogues carry multi-minute burden,
+fixed recall windows, and copyright, fee, or data-sharing obligations that restrict unmodified reuse 5 . The first five
+sections below report only documented practice from primary registries, source repositories, licensing pages, store
+disclosures, and peer-reviewed publications (noting secondary summaries and unverified gaps inline). The final section
+explicitly separates analytical inferences for optional, low-tap recording in Guna. Per the brief, this report excludes
+gamification, medical advice, sensor acquisition, and analysis methods. Everyday Reporting vs Specialist Instruments and
+Ontologies Surveyed resources fall into four distinct tiers with different purposes and entry burdens. Everyday symptom
+diaries (open-source Android apps and account-based cloud trackers) support discretionary, repeated logging in
+user-defined language—accommodating skipped days, partial entries, and custom labels without claiming diagnostic status
+1 . Individualised PRO measures (MYMOP®, MYCaW®) bridge everyday voice and structured tracking: respondents name their
+own priority symptoms, limited daily activities, or concerns and re-rate them at follow-up 12 . By contrast, specialist
+PRO instruments (PRO-CTCAE®, SBQ™-LC, IPOS, ESAS-r, MSAS, DSQ-SF, PROMIS®, MAIA-2, WHO-5, EORTC QLQ-C30) use locked,
+psychometrically evaluated items tied to fixed recall periods—momentary ("now") in ESAS-r 16 , past 7 days in
+PRO-CTCAE®, SBQ™-LC, and MYMOP® 5 , past 2 weeks in WHO-5 18 , past 6 months in DSQ-SF 19 , and general trait experience
+("generally in daily life") in MAIA-2 20 . They serve clinical trials, palliative care, consultations, or population
+research rather than sparse low-capacity journaling 17 . Clinical ontologies and terminologies (HPO, ICD-11/ICF, SNOMED
+CT, MedDRA) sit furthest from personal diaries, standardizing disease phenotypes, morbidity coding, EHR documentation,
+or regulatory safety reporting 24 . Concise Comparison of Diaries, Catalogues and Reuse Limits
+
+--- PDF page 2 ---
+The comparison below summarizes verified scope, recall framing, privacy posture, and reuse limits as documented in each
+linked page (primary or indexed sources reviewed as of December 2026; older vintages noted where relevant). Tool or
+Catalogue (Direct Source) Tier & Recall Documented Domains (incl. Impact & Positive) Privacy & Reuse / Licensing Limits
+Vibecheck 6 Everyday offline Android diary; ad-hoc Mood, energy, focus, sleep; grounding activities and gentle
+self-regulation prompts ("symptom tracker" label) 6 100% offline, no account/cloud/ads/t elemetry; folder auto-backup
+each log (one JSON file/day, last 7 kept). GPLv3 (copyleft if code reused) 6 Life Notes 7 Everyday offline Android
+diary; daily timeline User-defined symptoms (5- or 10-point scale), medicines/doses, meals, sport, sleep, notes, up to
+10 custom events (e.g., water, coffee, mood); 7 languages 7 Local PouchDB database, no account/server; backup/CSV/PDF/im
+age export. License unstated in repo overview 7 Tryst 8 Everyday encrypted Android journal; ad-hoc / 1-tap Intimate-life
+journal (per F-Droid listing 28 ); optional cycle tracking off by default (1-tap period length and flow; no fertility
+estimates) 8 No INTERNET permission (CI-enforced), SQLCipher DB (photos as Tink AES-256-GCM blobs), PIN/biometric,
+FLAG_SECURE. GPLv3 ; Android 12+ 8 Mooneva Cycle 9 Everyday offline Mood, symptoms, flow intensity, Zero internet
+permission,
+
+--- PDF page 3 ---
+cycle diary; daily log discharge, medications, contraception, custom symptoms/moods; Kid mode hides sex/libido; disguise
+mode 9 on-device encryption, no account/cloud, optional passworded local auto-backup (max 1/day). GPL-3.0 9 Poop Log 29
+Everyday niche Android log; event-based Bristol stool diary (F-Droid index listing, v1.2.0, Oct 2026); CSV export 29
+Offline, private (per index summary). GPL-3.0-or-later 29 Baseline & IBD Journal 31 Everyday niche Android listings;
+unverified Baseline: depression, disability, chronic illness, or burnout self-care 28 . IBD Journal: Crohn's/colitis
+symptoms, treatments, labs 30 IBD Journal listed as local data 30 . Exact schemas and licenses not documented in
+retrieved summaries 28 Bearable ( Play Store , iOS ) 14 Commercial freemium diary; time-of-day / daily Custom symptom
+groups (severity & frequency), pain, fatigue/energy, concentration, memory, mood/emotions, headache/migraine, bowel
+movements, sleep, meals, meds, cycle/PMDD, reflections, gratitude, significant events; hideable trigger fields 1
+Freemium cloud service. Disclosure tension : vendor site states user-held server encryption 1 , while developer-provided
+Play Data Safety (Dec 2026) lists sharing/collection incl. location & personal info 32 , and Apple label (unverified by
+Apple) lists tracking & 6 linked categories 33
+
+--- PDF page 4 ---
+Flaredown ( Data ) 35 Account-based cloud tracker; daily Custom symptoms, pain, meds/side effects, supplements,
+vendor-claimed 200,000+ foods, stress/mood/depres sion/anxiety, activity, sleep, habits, journal; default 1–10 illness
+severity 35 Vendor claims HIPAA compliance & anonymized PII separation (Ninefold cloud) 36 . License unstated ; site
+testimonials date to 2017, current status unverified 35 MYMOP® & MYCaW® 12 Individualised PROs; past 7 days (MYMOP®;
+MYCaW® unstated) 12 User-worded symptoms/concern s (physical, emotional, social, practical, spiritual 37 ), limited
+daily-living activity, wellbeing, meds & desire to cut down (MYMOP® 12 ), "what was useful" & follow-up notes (MYCaW® 15
+) Annual licence: £60–£3,000+VAT paper; own-app integration adds £125+VAT fidelity check 38 ; extra fee for
+profit-making entities 40 . MYMOP® invalidates edits 12 . Mandatory anonymised share-back (7-yr retention, Dec 2020
+policy) 13 PRO-CTCAE® ( Measurement , Terms ) 17 Specialist oncology PRO; past 7 days (updated June 2024) 17 78
+symptomatic toxicities across 124 items (e.g., missed expected menstrual period 43 ); attributes: frequency, severity,
+and/or interference 17 . Pediatric 7–17 + caregiver module 41 Subject to NCI Terms of Use 42 ; commercial mobile-app
+redistribution/modif ication terms not shown in retrieved pages 42 SBQ™-LC ( Licensing ) 5 Specialist Long COVID modular
+131 items / 123 symptoms across Trademarked (SBQ™-LC); use
+
+--- PDF page 5 ---
+PRO; past 7 days (DR2 record Mar 2022) 5 breathing, pain, circulation, fatigue, memory/thinking/co mmunication,
+movement, sleep, ENT, stomach/digestion, muscles/joints, mental health/wellbeing, skin/hair, eyes, reproductive health
+(male/female), other; relapsing-remitting context (June 2022) 5 with permission, no cost but request required via
+University of Birmingham 5 . Paper: ~20 min; ePRO w/ skip logic: ~10 min 5 IPOS / POS Family ( Terms , Summary ) 10
+Specialist palliative/chronic PRO; recall unstated Per 3rd-party calculator summarizing Murtagh 2019: 10 physical
+symptoms (pain, breathlessness, weakness/energy, nausea, vomiting, poor appetite, constipation, sore/dry mouth,
+drowsiness, poor mobility) + 7 emotional/support items 47 . IPOS-J confirms anxiety, family worry, depression, feeling
+at peace , sharing, info, practical issues 48 . Extensions: itch (Renal), tremors/stiffness/s Copyrighted. Free only if
+non-charged and downstream recipients register; no wording edits without permission (additions allowed if notified);
+website text restricted; English law 10
+
+--- PDF page 6 ---
+wallowing (Neuro-24) 2 ESAS-r & MSAS ( PMC10074761 ) 16 Specialist palliative PROs; ESAS-r = "now" 16 Physical and
+psychological symptom domains; ESAS-r adds symptom definitions to 9 ESAS items 16 Full item lists and licensing terms
+not verified in retrieved excerpts 16 DSQ-SF ( PubMed , Form ) 19 Specialist ME/CFS PRO; past 6 months 19 14 ME/CFS
+items (shortened from 99-item DSQ-1 due to energy/cognitive limits), frequency rating (2nd attribute truncated in
+retrieved form 19 ); family includes DPEMQ (post-exertional malaise) & DSQ-PED 50 Secondary listing (ePROVIDE, July
+2025) quotes author stating "not copyrighted" 50 —c onfirm directly before commercial reuse PROMIS® ( Fees , Steps ) 11
+Generic PRO system (short forms / CAT / Screen-to-CAT) 3 Physical, Mental & Social Health (>80 languages) 23 . Secondary
+clinician guide (otpotential.com) lists Positive Affect , Meaning & Purpose , Psychosocial Illness Impact–Positive ,
+Self-Efficacy (activities, emotions, meds, social, symptoms), and stress 3 Copyrighted. English paper free if unchanged
+3 ; digital needs screenshot review (HEAP per Healthie doc 53 ). Fees/measure (3-yr): $600 non-commercial non-research,
+$750 commercial (English), $900 custom, $1,100 per translation ; API $6,000/yr 11
+
+--- PDF page 7 ---
+MAIA-2 ( NIH CDE , RePEc ) 54 State-trait interoception PRO; "generally in daily life" 20 37 items, 8 subscales:
+Noticing (tension/comfort location, breathing changes), Not-Distracting, Not-Worrying, Attention Regulation (whole-body
+despite local pain), Emotional Awareness (free/easy breath, peaceful/joyful shifts), Self-Regulation, Body Listening,
+Trusting 4 Listed as public domain for research/mind-bod y evaluation (2018 PLOS ONE abstract via RePEc) and Copyright:
+No (NIH CDE) 55 ; ~5–10 min 57 . MAIA-Y: ages 7–17 54 WHO-5 18 Brief well-being PRO; past 2 weeks 18 5 statements
+measuring mental well-being (rating scale truncated after "6" in retrieved summary) 18 Exact item wording, full scale
+wording, and license terms not shown 18 EORTC QLQ-C30 ( FAQ ) 22 Specialist oncology QoL PRO Oncology core + modules
+(item list and recall not shown in excerpt) 22 Copyrighted, all rights reserved; free academic (per-study request);
+commercial requires fee (by patient count), User Agreement, and ePRO clause 22 HPO ( ReusableData , License ) 25
+Clinical phenotype ontology 32,949 classes (OLS4 release 2026-12-09) across 7,000+ diseases Third-party audit
+(ReusableData Grade 2.5): custom restrictive ,
+
+--- PDF page 8 ---
+(2019 paper; mainly rare/hereditary per ReusableData) 25 copyrighted, immutable (content/logic cannot be edited),
+citation required 61 ICD-11 (& ICF summary ) 24 Classification standards Mortality/morbidity classification; ICF coding
+qualifiers/scales (domain lists not in excerpts) 24 CC BY-ND 3.0 IGO (no derivatives) 64 ; secondary page notes ICF
+scales/ranges cannot be altered without WHO permission 24 SNOMED CT ( India , NRCeS ) 26 Clinical EHR terminology
+Clinician concepts; India NRCeS hosts 30 refsets (12 program + 18 specialty), AYUSH & Patient Instructions extensions,
+plus free Global Patient Set (GPS) 26 Affiliate License required in India via MLDS/NRCeS 65 (fee schedule not in
+excerpt); GPS stated free to users 65 MedDRA ( Types , Terms ) 68 Regulatory safety dictionary Twice-yearly updated
+adverse-event dictionary (2018 ICH factsheet) 27 Annual fee: Regulatory/Non-Pro fit $0; System Developer $2,300/yr
+(dev/test only); Commercial 63,800/yr 139– (2026 rates; +3% in 2027) 68 . No sublicensing/publi shing/redistributio n ;
+terminates on non-renewal 70 Commercial niche apps (Manage My Pain, Migraine Buddy, Cara Care, CareClinic) appeared only
+in aggregator cross-listings without verified domain catalogues or license terms 71 . Domain Coverage Beyond Dryness,
+Heaviness and
+
+--- PDF page 9 ---
+Appetite Across the surveyed everyday apps and patient-reported catalogues, bodily experience spans five recurring
+clusters well beyond dryness, heaviness, and appetite. None of the surveyed everyday open-source apps covers all five
+together out of the box 6 . Experiential Cluster Documented Examples Beyond Dryness, Heaviness & Appetite Sources (incl.
+Source Type) Localised bodily sensations Pain/tension/comfort location 4 ; sore mouth, nausea, vomiting, constipation 47
+; swallowing, stiffness, tremors, itch 2 ; stool/bowel logs 1 ; skin, hair, ENT, eyes, muscles/joints, circulation,
+breathing 5 vs free/easy breath 4 ; renal/urinary organ-system tag 5 ; flow, discharge, missed period 9 SBQ™-LC 5 , IPOS
+(3rd-party summary 47 & review 2 ), MAIA-2 4 , Poop Log 29 , Mooneva 9 , PRO-CTCAE® 43 , Bearable 1 Whole-body,
+neurocognitive & episodic states Fatigue, weakness/lack of energy, drowsiness, poor mobility 5 ; sleep 1 ; memory,
+thinking, communication, focus, concentration 1 ; post-exertional malaise (DPEMQ name) 50 ; relapsing-remitting episodes
+46 ; single 1–10 daily illness severity 36 SBQ™-LC 5 , IPOS 47 , DSQ family 50 , Vibecheck 6 , Bearable 1 , Flaredown 36
+Changing impact & lived context Symptom interference 17 ; named daily-living activity limited or prevented 12 ;
+practical/financial/personal disruption 47 ; family/carer worry 2 ; sharing feelings & PRO-CTCAE® 17 , MYMOP® 12 , IPOS
+2
+
+--- PDF page 10 ---
+sufficient clinician info 47 ; medication use & desire to cut down 12 Neutral, comfortable & positive shifts Comfortable
+body area, free/easy breath, peaceful/joyful bodily shifts, body felt safe/trustworthy, inner calm 4 ; feeling at peace
+47 ; Positive Affect, Meaning & Purpose, Psychosocial Illness Impact–Positive, Self-Efficacy 3 ; gratitude/reflections 1
+; mental well-being 18 ; what was useful & detecting improvement 15 MAIA-2 4 , IPOS 47 , PROMIS® (secondary guide 3 ),
+MYCaW® 15 , WHO-5 18 , Bearable 1 Opt-in & trigger-sensitive boundaries Optional cycle module off by default 8 ; hiding
+sex/libido (Kid mode) 9 ; hiding weight/calories for eating-disorder safety 1 ; user request (Apr 2025, 153 helpful
+votes) for emotion words sorted positive → okay → negative 34 Tryst 8 , Mooneva 9 , Bearable site 1 & Play review 34 Two
+empirical findings contextualize these domains. First, Hindi validation of IPOS in India ( PLOS Global Public Health )
+documented pain, fatigue, and financial worry disrupting relationships as primary lived concerns, underscoring that
+bodily distress overlaps with practical and relational strain rather than isolated organ symptoms 72 . Second, a
+qualitative Journal of Medical Internet Research (2015) study of chronic-illness self-tracking reported that personal
+entries carry heavy emotional and moral weight: participants called themselves a "bad patient" or "lazy" when skipping
+logs, said numbers could feel "depressing" or "scared," and noted that clinicians often showed frustration over
+non-tracking yet sometimes described diligent trackers as "obsessive" 73 . Related health-HCI work likewise reconsiders
+who bears the burden of change in self-tracking 74 , in contexts where multimorbidity is frequent (75.7% of patients in
+one surveyed chronic-care sample reported two or more chronic conditions) 75 . Reuse Limits, Licensing Friction and
+Privacy Traps
+
+--- PDF page 11 ---
+Specialist and clinical catalogues impose legal, technical, and privacy constraints that conflict with unmodified
+inclusion in a private, offline Android diary: No-modification and fidelity locks. IPOS/POS prohibit altering item
+wording without permission, forbid charging for use, and require downstream recipients to register 10 . MYMOP®
+invalidates the tool if modified 12 , and both MYMOP® and MYCaW® require annual licenses plus a £125+VAT fidelity check
+for own-platform integration (with additional fees for profit-making entities) 38 . ICD-11 uses CC BY-ND 3.0 IGO (no
+derivatives) 64 ; a secondary summary notes ICF scales cannot be modified without WHO permission 24 ; and ReusableData
+audits HPO as immutable under a custom restrictive license 61 . Privacy-incompatible terms and store discrepancies.
+MYMOP® and MYCaW® licenses mandate anonymised data share-back to Meaningful Measures Ltd (retained up to seven years
+under its December 2020 policy) 13 , conflicting with a zero-telemetry, offline-only design. Commercial diaries show why
+vendor privacy copy requires cross-checking against store declarations: Bearable's website states user data are
+encrypted before server backup with keys held only by the user 1 , whereas its developer-provided Google Play Data
+Safety listing (16 December 2026) declares location, personal info, and two other data types may be shared with third
+parties 32 , and its Apple App Store label (unverified by Apple) lists Contact Info and Identifiers under "Data Used to
+Track You" alongside six linked categories 33 . Commercial fees and scope exclusions. PROMIS® digital administration
+triggers screenshot review and per-measure commercial fees ($750 standard English, $900 custom, $1,100 per existing
+translation per 3-year term; bundled profiles contain multiple short forms) 11 , with Healthie documentation noting HEAP
+permission requirements 53 . EORTC QLQ-C30 requires a commercial User Agreement, per-patient fees, and an explicit ePRO
+clause 22 . MedDRA's System Developer subscription ($2,300/yr) covers development and testing only—not classification or
+communication—and forbids publishing or third-party redistribution 69 ; commercial tiers run 63,800/yr in 2026 (+3% in
+2027 renewals) 68 . In India, full SNOMED CT 139– use requires an Affiliate License through NRCeS/MLDS, though the
+Global Patient Set is stated free to users 65 . Lower-friction references. Within retrieved documentation, only two
+specialist instruments indicate permissive text reuse: MAIA-2 (NIH CDE lists "Copyright: No"; 2018 PLOS ONE abstract via
+RePEc calls it public domain for research and clinical mind-body evaluation) 55 and DSQ-SF (quoted as "not copyrighted"
+in a July 2025 ePROVIDE listing, warranting direct author confirmation before commercial shipping) 50 . GPLv3 Android
+apps (Vibecheck, Tryst, Mooneva Cycle, Poop Log) offer auditable offline patterns, though reusing their code triggers
+copyleft obligations 6 . Limitations of Existing Evidence and Instruments Source and evidence gaps. Complete item lists
+were unavailable in retrieved excerpts for PRO-CTCAE® (124 items / 78 toxicities verified; one item shown), DSQ-SF
+(14-item count verified; second rating truncated), WHO-5 (5 items verified; full scale wording and license missing),
+ESAS-r, MSAS, and EORTC QLQ-C30 16 . App schemas and licenses were absent for
+
+--- PDF page 12 ---
+Baseline, IBD Journal, and Life Notes (license unstated) 7 , and commercial niche apps lacked primary documentation 71 .
+Several source discrepancies also persist: SBQ™-LC's DR2 record states both "16 independent scales" and "all 17 scales"
+while naming 15 categories (with reproductive health noted as male/female) 5 ; PRO-CTCAE® pages cite "more than 30"
+languages on its testing page versus "more than 60" on its homepage 44 ; IPOS recall period was absent from retrieved
+excerpts; Flaredown's displayed testimonials date to 2017 35 ; PROMIS® pediatric age ranges differ between official
+HealthMeasures (ages 8–17; proxy 1–17) 23 and OT Potential's blog (5–17; early childhood 1–5) 3 ; and DSQ-SF, ICF, HPO,
+and IPOS item details lean partly on secondary sites 24 . Instrument and diary limitations. Specialist measures create
+burden mismatch : SBQ™-LC takes ~10–20 minutes 5 , MAIA-2 takes ~5–10 minutes 57 , and DSQ-1 required 99 items before
+energy and cognitive difficulties motivated the 14-item DSQ-SF 51 . Everyday trackers introduce setup friction : a
+December 2026 Google Play reviewer praised Bearable's 1–2 click daily entry while warning that setup was confusing and
+"difficult to do if you have brain fog" 34 . Recall mismatch separates trait, 6-month, 2-week, and 7-day instruments
+from fragmented low-capacity daily memory 5 . Finally, severe-illness instruments compress mild days: in Hindi IPOS
+validation, 12 items showed floor effects (≥15%), limiting sensitivity at the lower end (with similar effects reported
+in prior IPOS studies) 72 . Implications for Optional Recording in Guna All rows below represent inference —design
+hypotheses extrapolated from the documented practices and constraints above, not validated clinical instruments or
+demonstrated user outcomes. Inference for Guna (Optional, Low-Tap Recording) Grounded Precedent (Documented Practice)
+Trade-Off or Caution Author original plain-language cues instead of embedding locked scales. Cover localised,
+whole-body, cognitive, impact, and positive domains without claiming validated-PRO status. Avoids IPOS 10 , MYMOP® 12 ,
+PROMIS® 11 , ICD-11 64 , HPO 61 , and MedDRA 70 no-edit, fee, registration, and redistribution terms. Original wording
+sacrifices clinical comparability and must stay framed as personal journaling. Default to momentary ("right now") or
+"today" Contrasts ESAS-r's "now" frame 16 with 7-day Momentary tags miss multi-day trajectories
+
+--- PDF page 13 ---
+optional anchors. Let entries capture the current moment rather than asking users to summarize 7 days or 6 months.
+(PRO-CTCAE®, SBQ™-LC, MYMOP® 5 ) and 6-month (DSQ-SF 19 ) windows. unless users optionally add a brief free note. Apply
+progressive, skippable disclosure: presence before detail. Allow saving after one tap (or leaving blank), revealing
+optional intensity or location only when opened. Adapts PROMIS® Screen-to-CAT gating (1–2 initial items before
+expanding, per clinician guide) 3 , DSQ-SF's fatigue-driven reduction 51 , and Bearable's 1–2 click logging 14 . Detail
+drawers must look plainly optional so blank subfields never invite guilt. Provide small, hidden-by-default topic packs
+plus custom words. Offer opt-in packs (e.g., pain/location, gut/stool, breathing/ENT/skin, energy/movement/fog,
+cycle/discharge, practical load) instead of mandatory upfront configuration. Combines Life Notes/MYMOP® own-words entry
+7 , Tryst's off-by-default cycle module 8 , Mooneva's Kid mode 9 , and Bearable's trigger hiding 1 to counter brain-fog
+setup friction 34 . Users wanting broader cues may overlook hidden packs unless discovery stays calm and simple.
+Separate "changing impact" from bodily sensation intensity. Offer an optional cue for what feels harder, paused, or
+disrupted today alongside any sensation tag. Reflects MYMOP®'s limited daily-living activity 12 , PRO-CTCAE®'s
+interference attribute 17 , and IPOS's practical/relational concerns 47 . Allows days with mild physical symptoms but
+high functional disruption to be represented accurately. Include neutral, comfortable, and positive-shift cues as
+equals. Offer optional tags such as comfortable here , easier breath , calm/at peace , helped today , or Draws
+conceptually on MAIA-2 4 , IPOS peace 47 , PROMIS® positive/self-efficacy banks 3 , MYCaW® "what was useful" 15 , and an
+April 2025 Bearable review requesting Keep phrasing non-prescriptive so positive options never feel like pressure during
+flare days.
+
+--- PDF page 14 ---
+steadier alongside discomfort cues. positive-to-negative words 34 . Use non-evaluative wording and zero completion
+pressure. Treat skipped days, partial logs, and high-symptom entries neutrally—no good/bad labels, logging targets, or
+guilt cues. Responds to JMIR 2015 moral-valence findings 73 and a separate, undated Bearable Play Store review valuing
+the absence of daily logging rewards 32 . An individual store review is anecdotal, though it aligns directly with Guna's
+low-demand brief. Adopt strictly offline, zero-telemetry Android storage. Declare no INTERNET permission, encrypt local
+data with PIN/biometric lock, allow optional disguise and folder export, and require zero share-back. Mirrors Tryst's
+CI-guarded offline architecture and PIN/lock model 8 , Mooneva's disguise and passworded daily backup 9 , and
+Vibecheck's JSON folder backup 6 ; avoids MYMOP®/MYCaW® share-back 13 and Bearable-style disclosure tension 33 .
+Offline-only encryption shifts backup recovery entirely onto the user (no server reset if a password is lost) 8 . Taken
+together, the documented landscape suggests—as an inference, not a validated specification—that Guna needs neither a
+clinical ontology nor a licensed questionnaire to move beyond dryness, heaviness, and appetite. A zero-permission local
+diary authored in original, neutral everyday language, organized into opt-in packs spanning localised sensations,
+whole-body and cognitive episodes, changing impact, and comfortable or positive shifts, best reconciles experiential
+breadth with legal safety and low-tap restraint. Works cited 1. Bearable Symptom Tracker App | Track Pain, Mood &
+Medication, https://bearable.app/ 2. Integrated Palliative Care Outcomes Scale (IPOS): a review of the,
+https://www.researchgate.net/publication/386589773_Integrated_Palliative_Care_
+Outcomes_Scale_IPOS_a_review_of_the_literature_and_studies_on_its_use_in_pa tients_with_different_conditions 3. PROMIS
+Measures: Free Outcome Measures for Clinicians, https://otpotential.com/blog/promis-measures 4. (PDF) The
+Multidimensional Assessment of Interoceptive Awareness,
+https://www.researchgate.net/publication/377778855_The_Multidimensional_Asse
+
+--- PDF page 15 ---
+ssment_of_Interoceptive_Awareness_version_2_MAIA-2_psychometric_propertie s_in_a_Dutch_non-clinical_sample 5. Symptom
+Burden Questionnaire for Long COVID (SBQ-LC), https://portal.niehs.nih.gov/dr2/details/24287 6.
+Vibecheck-Private-Mood-Tracker - aradar46 - GitHub, https://github.com/aradar46/Vibecheck-Private-Mood-Tracker 7.
+sebferrer/life-notes: Android app - Chronic symptom tracking - GitHub, https://github.com/sebferrer/life-notes 8. GitHub
+- herbiewalker/tryst: Private, offline, encrypted journal for, https://github.com/herbiewalker/tryst 9.
+aradar46/Mooneva-Cycle-Private-Period-Tracker: Period tracking app,
+https://github.com/aradar46/Mooneva-Cycle-Private-Period-Tracker 10. Terms of use of POS and the pos-pal.org web site,
+https://pos-pal.org/maix/terms-and-conditions.php 11. HealthMeasures Fees & Pricing | Services and Licensing,
+https://healthmeasures.net/services/fees/ 12. The home of MYCaW® and MYMOP - Meaningful Measures,
+https://www.meaningfulmeasures.co.uk/mymop 13. Data-share-of-MYCaW-and-MYMOP-with ... - Cloudfront.net,
+https://d35b2zkvrv8496.cloudfront.net/images/Data-share-of-MYCaW-and-MYM OP-with-Meaningful-Measures.pdf 14. Symptom
+Tracker - Bearable, https://bearable.app/symptom-tracker/ 15. The home of MYCaW® and MYMOP - Meaningful Measures,
+https://www.meaningfulmeasures.co.uk/mycaw 16. A Multicenter Study Comparing Two Numerical Versions of the,
+https://www.researchgate.net/publication/46219487_A_Multicenter_Study_Compa
+ring_Two_Numerical_Versions_of_the_Edmonton_Symptom_Assessment_System _in_Palliative_Care_Patients 17. Overview of the
+PRO-CTCAE - Healthcare Delivery Research Program, https://healthcaredelivery.cancer.gov/pro-ctcae/overview.html 18. The
+World Health Organization-Five Well-Being Index (WHO-5), https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01
+19. DePaul Symptom Questionnaire – Short Form (DSQ–SF),
+https://forms.castoredc.com/form/depaul-symptom-questionnaire-short-form-d sq-sf/ 20. Multidimensional Assessment of
+Interoceptive Awareness – Version 2, https://novopsych.com/wp-content/uploads/2023/03/MAIA-2-assess-awareness-
+of-bodily-sensations-interoceptive-form.pdf 21. Palliative care Outcome Scale (POS) - Home, https://pos-pal.org/ 22.
+Commercial user - License - EORTC - Quality of Life, https://qol.eortc.org/terms-conditions/commercial-user/ 23. PROMIS®
+- HealthMeasures, https://healthmeasures.net/promis-basics/ 24. ICF Licensing - Abilitate,
+https://abilitate.at/icf-licensing/ 25. HP - Ontology Lookup Service - EMBL-EBI,
+https://www.ebi.ac.uk/ols4/ontologies/hp
+
+--- PDF page 16 ---
+26. SNOMED CT - NRCeS, https://www.nrces.in/standards/snomed-ct 27. Accessing MedDRA - ICH,
+https://admin.ich.org/sites/default/files/2020-05/MedDRA%20Factsheet1_Accessi ng%20MedDRA_2018_0406_0.pdf 28. Mental
+Health - F-Droid Git Stats - GitLab, https://fdroid.gitlab.io/jekyll-fdroid/categories/mental-health/ 29. F-Droid.Org
+Main Repository, https://apt.izzysoft.de/ftp/repo/fdroid/index.php/list/page/7?repo=main;doFilter=1; cat=Health+Manager
+30. Health Manager - Free and open source Android apps on Fossdroid, https://fossdroid.com/c/health-manager/ 31. F-Droid
+Insights - Site personnel de David BELEY, https://dbeley.github.io/fdroid-insights/ 32. Symptom, Mood & Period Tracker -
+Apps on Google Play, https://play.google.com/store/apps/details?id=com.bearable 33. Bearable - Symptom Tracker - App
+Store - Apple, https://apps.apple.com/in/app/bearable-symptom-tracker/id1482581097 34. Bearable - Period Tracker – Apps
+on Google Play, https://play.google.com/store/apps/details?id=com.bearable&listing=period-track er&hl=en_IN 35.
+Flaredown - Decode your chronic illness, https://flaredown.com/ 36. How We Collect Data - Flaredown - Decode your
+chronic illness, https://flaredown.com/data.html 37. Two tools to help build the evidence base for complementary
+therapies, https://www.cnhc.org.uk/articles/evidence-base-complementary-therapies 38. MYCaW® Licence Application -
+Meaningful Measures - The home of, https://www.meaningfulmeasures.co.uk/mycaw/mycaw-application 39. MYMOP® Licence
+Application - Meaningful Measures - The home of, https://www.meaningfulmeasures.co.uk/mymop/mymop-r-application 40. HOME
+- Meaningful Measures - The home of MYCaW® and MYMOP®, https://www.meaningfulmeasures.co.uk/ 41. The PRO-CTCAE
+Measurement System, https://healthcaredelivery.cancer.gov/pro-ctcae/measurement.html 42. PRO-CTCAE Instrument & Form
+Builder, https://healthcaredelivery.cancer.gov/pro-ctcae/instrument-pro.html 43. NCI - PRO-CTCAE™ Items - English; Item
+Library Version 1.0, https://healthcaredelivery.cancer.gov/pro-ctcae/instruments/pro-ctcae/pro-ctcae _english.pdf 44.
+Patient-Reported Outcomes version of the Common Terminology, https://healthcaredelivery.cancer.gov/pro-ctcae/ 45. The
+Symptom Burden Questionnaire™ for Long COVID (SBQ™-LC),
+https://licensing.micragateway.org/product/the-symptom-burden-questionnaire- for-long-covid-sbq-lc 46. The Symptom
+Burden Questionnaire™ for Long COVID - ISOQOL,
+https://www.isoqol.org/the-symptom-burden-questionnaire-for-long-covid-mea
+
+--- PDF page 17 ---
+suring-what-matters-for-adults-living-with-post-covid-19-condition/ 47. IPOS — Integrated Palliative care Outcome Scale
+Calculator, https://clincalcpro.com/calculators/palliative/ipos/ 48. Palliative Care Outcome Scale Assessment for Cancer
+Patients, https://pmc.ncbi.nlm.nih.gov/articles/PMC9600518/ 49. Addressing inequity in palliative care provision for
+older people, https://pmc.ncbi.nlm.nih.gov/articles/PMC10074761/ 50. DePaul Symptom Questionnaire Short-Form (DSQ-SF) -
+ePROVIDE, https://eprovide.mapi-trust.org/instruments/depaul-symptom-questionnaire-shor t-form 51. The development of a
+short form of the DePaul Symptom ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/31318234/ 52. Steps to License -
+HealthMeasures, https://healthmeasures.net/implement/steps-to-license/ 53. Using PROMIS & HealthMeasures Forms in
+Healthie, https://help.gethealthie.com/article/1387-using-promis-healthmeasures-forms-in -healthie 54. Multidimensional
+Assessment of Interoceptive Awareness, https://osher.ucsf.edu/research/maia 55. Multidimensional Assessment of
+Interoceptive Awareness Version 2, https://www.nih.gov/node/20646 56. The Multidimensional Assessment of Interoceptive
+Awareness, https://ideas.repec.org/a/plo/pone00/0208034.html 57. MAIA-2 - Multidimensional Assessment Interoceptive
+Awareness, https://novopsych.com/assessments/formulation/multidimensional-assessment-o
+f-interoceptive-awareness-version-2-maia-2/ 58. Multidimensional Assessment of Interoceptive Awareness, MAIA-2,
+https://psytests.org/cbt/maia2en.html 59. Multidimensional Assessment of Interoceptive Awareness-2 MAIA-2,
+https://www.scribd.com/document/1030690038/Multidimensional-Assessment-o f-Interoceptive-Awareness-2-MAIA-2 60. Do I
+need permission to use the QLQ-C30 and the modules? - EORTC,
+https://qol.eortc.org/faq/do-i-need-permission-to-use-the-qlq-c30-and-the-mo
+dules/do-i-need-permission-to-use-the-qlq-c30-and-the-modules/ 61. Human Phenotype Ontology (HPO) - (Re)usable Data
+Project, https://reusabledata.org/hpo.html 62. LICENSE.md - obophenotype/human-phenotype-ontology - GitHub,
+https://github.com/obophenotype/human-phenotype-ontology/blob/master/LICE NSE.md 63. Expansion of the Human Phenotype
+Ontology (HPO) knowledge, https://academic.oup.com/nar/article/47/D1/D1018/5198478 64. ICD-11 License - ICD-API
+Homepage, https://icd.who.int/docs/icd-api/license/ 65. India - SNOMED International,
+https://www.snomed.org/members/india 66. National Releases - NRCeS, https://www.nrces.in/services/national-releases 67.
+FAQs - NRCeS, https://www.nrces.in/faqs
+
+--- PDF page 18 ---
+68. Subscription Rates | MedDRA, https://www.meddra.org/subscription-rates 69. Subscription Types - MedDRA,
+https://www.meddra.org/subscription/subscription-type 70. Terms & Conditions - MedDRA, https://www.meddra.org/node/2773
+71. LinkaChart for Chronic Illness ads, organic videos and revenue,
+https://theappfuel.com/app/6757406500?ad=ad_1475889299d1c62f1b15 72. Evaluating the measurement properties of the Hindi
+Integrated, https://journals.plos.org/globalpublichealth/article?id=10.1371/journal.pgph.00061 89 73. Personal Data
+Tracking and Patients With Multiple Chronic Conditions, https://www.jmir.org/2015/8/e202/ 74. The Work of Workplace
+Disclosure: Invisible Chronic Conditions and, https://pmc.ncbi.nlm.nih.gov/articles/PMC8297988/ 75. The Association of
+Patient Chronic Disease Burden and Self ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4670035/ 76. New
+Subscription - MedDRA, https://www.meddra.org/subscription/subscription-form 77. Development, Testing, and
+Implementation, https://healthcaredelivery.cancer.gov/pro-ctcae/testing.html

@@ -1,0 +1,462 @@
+S03a Indian Medicine References for Diaries.pdf
+
+--- PDF page 1 ---
+Medicine Identification References, Ambiguity Risks, and Optional Recording Design for Guna No single Indian or
+international terminology dataset cleanly covers the products found in an Indian household—spanning branded generics,
+state-licensed fixed-dose combinations (FDCs), over-the-counter (OTC) remedies, AYUSH preparations, and food-regulated
+nutraceuticals—under unrestricted mobile redistribution terms. Within India, the National Resource Centre for EHR
+Standards (NRCeS) Common Drug Codes for India (CDCI) is the most structured public reference, reaching 93,911 branded
+medicine concepts in its August 31, 2026 flat-file release 1 , yet it explicitly excludes combination packs, caps
+multi-ingredient clinical drugs at five active ingredients, omits retail AYUSH brands and food supplements, and binds
+its SNOMED CT package to territorial licensing rules 1 . International resources such as WHO International
+Nonproprietary Names (INN) and openFDA permit public-domain reuse 5 , but lack Indian brand-to-composition mappings,
+whereas broad global dictionaries like WHODrug Global and WHO ATC/DDD restrict commercial redistribution 8 . For Guna—a
+private Android diary built for days when even a few taps feel difficult—these catalog gaps intersect with documented
+Indian product-naming hazards: identical brand names applied to unrelated molecules 10 , umbrella brand extensions
+adding suffixes such as DSR , Forte , or Plus across distinct compositions 11 , recurring FDC prohibitions 12 ,
+salt-form and release-profile splits 14 , look-alike strips and supplement packaging 10 , and multilingual phonetic
+drift 18 . To maintain strict analytical boundaries, the first three sections present documented references, regulatory
+evidence, and recording standards , while the final section isolates design inferences for optional, low-burden logging.
+Prescribing and dosing guidance, medical advice, gamification, sensor capture, and analytical methods are excluded
+throughout. Documented Comparison: Indian vs. International Medicine References Scope: Published specifications, release
+counts, coverage boundaries, and documented reuse terms (latest available 2026 vintage noted where reported). India's
+public medicine references are fragmented across clinical EHR code sets, public generic procurement lists, consumer
+price checkers, statutory pharmacopoeias, and traditional-medicine portals, leaving retail brand coverage concentrated
+in proprietary commercial databases. International terminologies offer mature substance normalization and clearer
+open-data licenses, but none capture India's domestic branded-generic market under an unrestricted consumer-app license.
+Resource & Scope & Documented Reuse & Documented
+
+--- PDF page 2 ---
+Direct Source Link Vintage Coverage Licensing Terms Limitations for an Offline Android Diary NRCeS CDCI — Terminology
+Integrated Package ( NRCeS Releases , ABDM Code Sets ) India SNOMED CT Drug Extension; quarterly releases (Mar, Jun,
+Aug, Dec 2026) 19 Generic clinical drugs, suppliers, and branded medicines sourced from NLEM 2015/2022, Jan Aushadhi,
+AMRIT, Telemedicine Guidelines, NACO HIV, and COVID-19 lists; up to 5 active ingredients 1 Free within India via MLDS
+under a SNOMED CT Affiliate License; requires vendor sub-licensing and periodic usage reports; deployment outside India
+requires an International Affiliate License and mobile-app fee review 3 Excludes devices, implants, combi packs,
+>5-ingredient FDCs, commercial AYUSH brands, and FSSAI supplements; Nov 2024 release notes state packaged classes
+(PCD/RPCD) are not yet modeled 1 . Territorial license cliff for global Play Store installs 3 . NRCeS CDCI — Flat Files
+Package ( Aug 31, 2026 Release Note ) India TSV master files; Aug 31, 2026 counts (Dec 15, 2026 release also announced)
+1 3,283 substances; 10,305 generics; 93,911 branded medicines; 72,284 product names; 8,213 suppliers; 423 drug forms;
+160 routes 1 Distributed via NRCeS under terms in a bundled License.txt file 1 Same clinical scope exclusions as CDCI
+Integrated Package 1 ; exact License.txt offline-redistri bution clauses are packaged inside the download rather than
+
+--- PDF page 3 ---
+published on an open license page 23 . NRCeS Language & AYUSH Extensions + BHTS ( NRCeS News , ABDM Code Sets ) India
+SNOMED CT extensions; Jun & Aug 2026 releases 19 Patient Instructions in 7 Indian languages (Hindi, Marathi, Tamil,
+Urdu, Gujarati, Bengali, Kannada) covering dose forms, units, and routes; AYUSH clinical concepts in Sanskrit, Tamil,
+Urdu; BHTS terminology service 19 MLDS SNOMED CT Affiliate License (same territorial and reporting terms) 4 AYUSH
+Extension covers findings, disorders, procedures, and qualifiers rather than commercial retail AYUSH product SKUs 19 .
+ABDM Drug Registry (NHA) ( Consultation Paper, Mar 2022 ) Proposed cross-system national registry (2022 consultation) 24
+Envisioned Unique Drug Codes (UDC) across generic, branded, and saleable-unit levels as a "public good" 24 Proposed open
+public good 24 No production public UDC dataset appears in late-2026 ABDM achievement summaries or developer standards;
+active ABDM FHIR records still rely on CDCI and SNOMED CT 23 . CDSCO / SUGAM & Planned DDRS Central drug regulator;
+unified Central new-drug/FDC approvals and Public regulatory notices/PDFs; Siloed portals (SUGAM, MD Online,
+
+--- PDF page 4 ---
+( ThePrint Apr 2026 , PIB Jun 2026 FDC Bans ) digital-overhau l bid reported Apr 2026 27 Section 26A prohibition
+gazettes 12 no open bulk brand-dictiona ry API documented ONDLS) and uneven State Licensing Authority (SLA) onboarding
+create verification backlogs 27 ; a 2024 peer-reviewed review notes no comprehensiv e public national brand database
+exists 10 . Jan Aushadhi (PMBI) Product List ( PMBI Portal , PIB Release ) Public generic pharmacy basket; 2025–2026
+updates 30 2,110 generic medicines per PIB 31 (2,425 total medicines/devi ces reported by PMBI in Dec 2025 30 ; a
+secondary guide cites 2,453 items incl. 315 surgicals/devic es/nutraceutic als in Nov 2026 32 ) Public web lookup with
+PDF export reported by a consumer guide 32 ; direct portal inspection yielded no explicit open-data license or
+structured API 33 Generic names only (no private commercial brands); a secondary guide notes vaccines and lab reagents
+are excluded 32 . NPPA Pharma Sahi Daam / IPDMS 2.0 ( NPPA Portal , PIB Release ) National drug price checker; active
+through Dec 2026 35 Regulated retail/ceiling price verification (v2.0 mobile app includes speech Consumer lookup
+portal/app; no open bulk download or third-party redistribution Oriented toward MRP overcharging checks rather than
+comprehensiv e composition
+
+--- PDF page 5 ---
+recognition) 35 API documented 35 or unscheduled product lookup 35 . NFI 7th Ed. (2026) & IP 2026 (IPC) ( PIB Sep 21,
+2026 Launch ) National formulary (Sep 2026) & 10th ed. pharmacopoei a (effective Jul 2026) 39 NFI 2026: 653 drugs, 42
+FDCs, 30 immunological s (non-binding guidance) 39 ; IP 2026: statutory quality monographs aligned to NLEM across 4
+volumes 40 Print & NFI Online web access; not published as a redistributable open code dataset 39 Narrow
+essential/ration al subset relative to retail pharmacies; narrative clinical/quality monographs rather than
+brand-to-ingre dient master tables 39 . AYUSH: NAMASTE Portal & AFI (PCIM&H) ( AYUSH Terminology , AFI Amendment PDF )
+Ministry of AYUSH; NAMASTE mapped to WHO ICD-11 TM2; AFI Vols I–III 44 NAMASTE: 1,941 morbidity codes (Ayurveda, Siddha,
+Unani) per a published informatics report 45 . AFI Vols I–III: 985 classical compound formulations (444 + 191 + 350) 47
+Open browsing on NAMASTE; AFI distributed as book/regulator y PDFs 46 NAMASTE codes diseases/enco unters rather than
+medicines 49 . AFI covers classical Sanskrit formulations only, excluding proprietary commercial AYUSH brands 51 .
+Commercial Indian Portals ( Medindia Terms ; Tata 1mg; CIMS/MIMS) Retail e-pharmacies & commercial drug indices
+(ongoing) 52 Broadest retail visibility across Indian brands, strengths, forms, OTCs, and supplements 55 Proprietary:
+Medindia explicitly prohibits scraping and reserves all IP 56 ; verbatim terms for Tata Scraping or unauthorized
+bundling creates direct IP and contract exposure 56 .
+
+--- PDF page 6 ---
+1mg and CIMS/MIMS were not directly retrieved, though commercial indices typically require paid licensing WHO INN ( WHO
+INN Programme , WHO Guidance ) Global active-substan ce nomenclature; ~9,300 names in 2017 (+~160/yr per WHO); an
+industry guide estimates >12,000 7 Unique global generic names and pharmacologic al stems (e.g., -olol , -prazole ) 7
+Public property / public domain ; unrestricted use for identifying pharmaceutica l substances 6 Active substances only:
+no brands, strengths, dosage forms, FDCs, herbals, or regional Indian spellings 6 . WHO ATC / DDD ( WHOCC Copyright ,
+Terms of Use ) Global 5-level therapeutic classification; annual updates 58 Active substances and select combinations
+grouped by anatomical, therapeutic, pharmacologic al, and chemical levels 58 Copyright WHOCC Oslo; commercial
+copying/distri bution and modification prohibited ; machine-reada ble files require purchase/natio nal account 9
+Commercial restriction blocks bundling in commercial apps; one molecule can span multiple ATC codes by route/indicatio n
+(e.g., oral vs. parenteral metronidazole) 9 . SNOMED CT International & GPS Global clinical terminology; GPS expanded
+ISO IDMP-aligned international Full edition free in member Neither the International Edition nor
+
+--- PDF page 7 ---
+( SNOMED Licensing , HL7 IPS GPS ) Mar 2026 61 drug concepts; GPS open subset launched with 21,782 concepts (2019) and
+expanded in 2026 2 countries (incl. India) via Affiliate License, paid in non-member territories; GPS openly licensed
+(CC BY 4.0 in earlier releases; current registries note GPS as CC BY-ND 4.0 and IPS Terminology as CC BY 4.0) 20 GPS
+contains Indian retail brand names; full SNOMED CT carries non-member licensing fees and reporting overhead 20 . RxNorm
+& RxNorm Extension (RxE) ( NLM Guide , PMC6115234 , PMC12919553 ) US NLM clinical drug nomenclature; monthly/weekl y
+releases; RxE research extension 66 >10k ingredients and ~19k clinical drugs (2017 NLM count) with permanent non-reused
+IDs 66 Bulk relational files require UMLS license (prohibiting redistribution of UMLS/propriet ary vocabulary subsets);
+RxNav REST API requires no license (20 req/s, non-proprietar y only) 68 US-market scope; explicitly excludes dietary
+supplements, devices, and Indian commercial brands 66 . openFDA NDC & Labels ( openFDA NDC ) US FDA public platform;
+weekly bulk exports 71 US prescription & OTC product listings and structured label text 5 Public Domain / CC0 1.0 (free
+API key lifts quota to 120,000 req/day) 5 US-marketed products only; label interaction/det ail sections are prose;
+explicit disclaimer against clinical
+
+--- PDF page 8 ---
+care reliance 5 . NHSBSA dm+d ( NHSBSA dm+d , TRUD Licences ) UK NHS drug dictionary; weekly releases (e.g., Dec 14,
+2026) 74 UK medicines and devices linked to SNOMED CT, BNF, and GTINs across >700 suppliers 75 Open Government Licence
+(OGL) via free TRUD account 76 UK NHS products only; omits Indian retail brands and India-specific FDCs 75 . ISO IDMP
+PhPID & WHODrug Global (UMC) ( UMC 2026 Slides , PMC12579665 ) Global pharmacovigila nce dictionary & ISO 11616 PhPID;
+global PhPIDs added Mar 2026 8 621,570 drug names from 171 countries (Sep 2023; >4M product records incl. herbals,
+traditional meds, vitamins, umbrella records) 77 Controlled licensing: free for regulatory authorities, paid for
+industry ; only a ~700-MPD preview API is open for testing 8 Paid industry licensing and controlled sharing terms
+restrict bundling inside independent consumer apps 8 . Wikidata ( Licensing , Data Access ) Community knowledge graph
+(>120M items, continuous updates) 79 Multilingual labels, chemical/subst ance items, and cross-identifier s 79 CC0 1.0
+Public Domain (dumps, REST, GraphQL, SPARQL) 79 Crowd-edited without regulatory QA; no primary benchmark quantifying
+Indian retail brand coverage was found, and commercial strip coverage is unverified. The core structural friction in
+India's public medicine catalogs becomes clear when contrasting how steeply commercial brand concepts multiply over base
+active substances against how frequently central regulators prohibit circulating combination formulations.
+
+--- PDF page 9 ---
+Three documented licensing and governance realities explain why neither Indian nor
+
+--- PDF page 10 ---
+international catalogs can serve as an exhaustive drop-in dictionary for a private Android diary. First, India has been
+a SNOMED International member country since 2014, so the Ministry of Health and Family Welfare makes SNOMED CT and the
+CDCI Terminology Integrated Package free of charge within India—yet NRCeS FAQs and ABDM developer guides explicitly
+state that free domestic use still requires an Affiliate License, vendor sub-licensing, and periodic usage reporting,
+while any mobile app deployed or used outside India triggers a separate International Affiliate License and mobile-app
+fee review from SNOMED International 3 . Even the standalone CDCI Flat Files remain governed by their bundled
+License.txt 1 . Second, permissive international reuse is largely limited to narrow scopes: WHO INN covers active
+substances only 6 , openFDA covers US listings 5 , NHSBSA dm+d covers UK NHS products under the Open Government Licence
+75 , SNOMED GPS/IPS Terminology covers curated subsets without Indian retail brands 23 , and Wikidata lacks regulatory
+curation 79 . Conversely, the broadest global classification and product dictionaries impose firm reuse barriers: WHO
+ATC/DDD prohibits commercial distribution and alteration 9 , RxNorm bulk files prohibit redistributing UMLS or
+proprietary vocabulary subsets 70 , and WHODrug Global requires paid industry licensing 8 . Third, CDCI draws primarily
+from national public-health and procurement lists (NLEM, Jan Aushadhi, AMRIT, NACO, Telemedicine Guidelines) rather than
+a universal commercial market register 1 . Because CDSCO acknowledged in April 2026 that its regulatory portals were
+built in silos with uneven state onboarding 27 , no open, centrally verified registry currently unifies all
+state-licensed branded generics, commercial AYUSH products, and FSSAI-regulated supplements 10 . Documented Ambiguity
+Risks in Indian Medicine Naming and Formulations Scope: Peer-reviewed pharmacovigilance studies, legal analyses, WHO
+safety guidance, and Indian regulatory notices. Because Indian off-patent pharmaceuticals are predominantly prescribed
+and remembered as company-specific "branded generics" rather than by INN 84 , product identification faces eight
+distinct, documented ambiguity failure modes that extend far beyond simple typographical errors. Ambiguity Class
+Documented Mechanism & Regulatory Context Documented Examples Why Simple Lookup or Recall Fails 1. Identical Brand
+Names, Different Drugs Independent operation of the Trade Marks Medzol (midazolam or pantoprazole); Medzole Even an
+accurately spelled bare brand name cannot
+
+--- PDF page 11 ---
+Registry and CDSCO/SLAs allows identical brand names on unrelated active ingredients despite 2019 Form 51 undertakings
+10 . (metronidazole suspension, itraconazole capsules, or albendazole tablets); Flucor (fluconazole or flupentixol +
+melitracen); Linamac (lenalidomide or linagliptin) 10 . uniquely resolve the active substance without manufacturer,
+dosage form, or printed composition 10 . 2. Umbrella Brands & Suffix Extensions Companies extend established parent
+brand names with suffixes across formulations containing different active ingredients; under CDSCO stakeholder
+consultation (July 2026) following the 67th DCC meeting (no final rule issued yet) 11 . Suffixes such as DSR , AM , H ,
+XT , Forte , and Plus cited in a regulatory-complia nce brief 11 ; Medzole-DSR noted in public-consultation comments 90
+. Dropping or misremembering a two-letter suffix during low-energy entry silently maps a combination or
+sustained-release product to a different drug 11 . 3. Orthographic & Phonetic LASA Pairs Crowded brand space,
+handwritten brand-only prescriptions, and shared INN stems drive look-alike and sound-alike errors across brand–brand,
+brand–generic, and generic–generic pairs 10 . Brands: Olvance (olmesartan) vs. Oleanz (olanzapine); IMOX (human
+amoxicillin) vs. INIMOX (veterinary amoxicillin + cloxacillin injection) 10 ; legal review cites Loprin vs. Liprin ,
+Zantac vs. Zintec , and Tamarin vs. Alphabetical drop-downs and aggressive autocomplete heighten wrong-row selection
+when confusable names appear in proximity 92 .
+
+--- PDF page 12 ---
+Tamarit 87 . Generics (WHO 2023): carbamazepine vs. carbimazole ; metronidazole vs. omeprazole 91 . 4. Physical
+Appearance & Strip Look-Alikes Unrelated Indian generics share identical tablet shapes, white coloration, and blister
+strips; courts have permitted brand variants ( Penagra , Kamagra ) while restricting only pill shape/color similarity to
+Viagra 10 . GNAP-10 (enalapril), generic telmisartan , Glimeimore (glimepiride), and generic metoprolol tartrate all
+appear as nearly identical round white tablets in similar strips 10 . Visual recall ("small round white pill") is
+widespread among patients 93 but cannot disambiguate Indian generics—and generic refills routinely change appearance 93
+. 5. Multi-Ingredient FDCs & Regulatory Churn Historical state licensing without central approval created hundreds of
+unapproved FDCs; a published regulatory review reports that 70.4% (278 of 395) of marketed systemic antibiotic FDCs in
+2020 were unauthorized or prohibited 12 . Repeated Section 26A bans leave legacy packs in circulation after removal from
+official lists 12 . Aug 2024 (156 FDCs + 1 separate notification, including 15-enzyme digestive blends and
+multi-ingredient cold/topical mixes) and Jun 2026 (16 FDCs, including amoxicillin + serratiopeptidase and aloe blends)
+12 . Curated databases (such as CDCI's ≤5-ingredient cap) omit both legacy prohibited combinations still in home
+cabinets and unapproved multi-API strips 2 .
+
+--- PDF page 13 ---
+6. Salt Forms & Modified-Release Variants Different salt forms alter release profile and strength expression; a survey
+of the top 200 US drugs found strengths labeled as salt for 54% (32/59) vs. free acid/base for 46% (27/59), and a
+308-patient pilot study found only 12.1%–56.9% answered salt-form items correctly 15 . Metoprolol tartrate (immediate
+release) vs. metoprolol succinate (extended release): 95 mg succinate is equivalent to 100 mg tartrate—not 1:1
+interchangeable 14 . Collapsing an entry to a bare base molecule ("metoprolol") erases formulation and strength
+distinctions documented to cause confusion 14 . 7. FSSAI Nutraceuticals vs. CDSCO Drugs Vitamins, minerals, botanicals,
+and probiotics are regulated as food under Section 22 of the FSS Act ("NOT FOR MEDICINAL USE") yet sold in tablets and
+capsules alongside drugs 17 . FSSAI Oct 14, 2025 order withdrawing permission to use "ORS" in food/beverage brand names
+that implied therapeutic benefit 16 ; despite commercial commentary about high-RDA shifts, an analytical-testing review
+notes no blanket official notification moving supplements above 100% RDA to CDSCO has been issued 100 . Patients log
+pharmacy-bought vitamin/botanical strips alongside prescriptions, yet these products do not appear in CDCI or CDSCO drug
+lists 17 . 8. Biosimilars, Multilingual Drift & AYUSH Over 100 biosimilars approved in India through 2024 (per
+CDSCO/industry Biosimilars: Krabeva and Bevacirel (both bevacizumab) 102 . Localization Exact English-string lookup
+misses phonetic/regional recall; molecule-only
+
+--- PDF page 14 ---
+reports cited in IJPER) carry multiple trade names per molecule with no interchangeability policy or national registry
+102 . Spoken/typed Indian names shift across scripts 18 . Classical AYUSH formularies differ from retail brands 51 .
+guidance notes Hindi final-schwa deletion, Tamil lack of voiced/aspirated contrast, and multiple Devanagari spellings
+per Latin brand 18 . AYUSH: classical Sanskrit Yogarāja vs. proprietary blends 46 . logging hides which biologic brand
+or classical/proprietar y AYUSH preparation was used 18 . Documented Medication Diary Conventions and Low-Burden
+Tracking Evidence Scope: Consumer medication-list templates, international/Indian health-informatics schemas, and
+empirical chronic-illness tracking studies. Documented consumer templates establish consistent conventions for personal
+medication records without assuming complete clinical knowledge. Both the U.S. FDA's My Medicine Record (Form 3664) and
+AHRQ's My Medicines List instruct individuals to list prescriptions (including samples), OTC remedies, vitamins,
+minerals, herbals, and dietary supplements in a single record, copying both brand and generic/active ingredient names
+verbatim from the original package rather than translating into shorthand 103 . FDA Form 3664 explicitly adds a "What It
+Looks Like" column capturing dosage form, shape, color, size, scoring, and markings 103 , while AHRQ organizes medicines
+into three practical cadence groups—taken every day, taken regularly but not every day, and taken only when needed 105 .
+Patient-record guidance also cautions against guessing strengths from tablet size or memory, recommending instead that
+uncertain entries be explicitly flagged for later clarification and that changes be recorded as dated revisions rather
+than overwriting prior history 106 . Interoperable clinical standards similarly accommodate partial or uncoded entries
+instead of enforcing rigid lookup validation. In the ABDM FHIR R4 MedicationStatement profile , the required status code
+explicitly supports unknown and not-taken alongside active, completed, stopped, and on-hold, while medication[x] is a
+CodeableConcept bound to ABDM MedicineCodes only at example strength (non-mandatory) 23 . Core HL7 FHIR R4 Datatypes
+expressly permit a text-only uncoded CodeableConcept.text when no code applies, and recommend preserving the specific
+text a user entered or selected in text even when a coding is attached 110 . Likewise, the HL7 International Patient
+Summary (IPS) keeps non-minimal fields unconstrained to allow progressive enrichment as details emerge, uses
+DataAbsentReason for missing facts, and preserves human-readable narrative as a multilingual safety fallback 112 . At
+
+--- PDF page 15 ---
+the product-definition layer, ISO 11616's Pharmaceutical Product Identifier (PhPID) structures identity across four
+progressive levels—substance only (Level 1), substance plus strength (Level 2), substance plus administrable dose form
+(Level 3), and substance, strength, plus administrable dose form (Level 4) 114 . Empirical studies of chronic illness
+and medication recall underscore why frictionless, non-judgmental recording is essential. In qualitative interviews with
+multi-morbidity patients ( "You get reminded you're a sick person" , JMIR 2015 ), participants experienced self-tracking
+as burdensome "illness work" laden with moral self-judgment—labeling themselves "lazy" or a "bad patient" for skipped
+logs, or avoiding records entirely to escape constant reminders of disease 117 . Quantitative feasibility data reinforce
+this fragility: in the multi-center IDEA-FAST study ( PMC12068833 , n = 159), high-frequency eDiary adherence averaged
+61.99% overall but fell to 43.45% in neurodegenerative cohorts (42.7% Parkinson's; 44.4% Huntington's) compared with
+73.84% in immune-mediated cohorts, alongside marked intraday fatigue variation 118 . ME/CFS and Long COVID studies
+similarly document how physical and cognitive fatigue—and post-exertional malaise—impair basic daily task execution 119
+. Meanwhile, a survey of 814 chronic-disease patients ( Sarpatwari et al., PMC6420535 ) found that 72% relied on pill
+color, shape, and size to confirm taking the right medicine; following a generic appearance change, 21% thought they
+received the wrong drug and 8% adjusted use (a companion national survey reported 12% stopped or reduced use) 93 . Yet
+visual cues alone remain error-prone: relying on appearance instead of name correlates with poorer adherence and higher
+hospitalization risk 121 , and in the Medication Sketch Artist evaluation ( PMC1480284 ), 7 of 12 complete
+misidentifications stemmed from plain round white tablets with hard-to-read imprints 122 .
+
+--- PDF page 16 ---
+
+
+--- PDF page 17 ---
+Design Inferences for Optional Recording in Guna Scope: Product and data-architecture inferences synthesized from the
+documented evidence above. These represent design implications for Guna rather than established clinical or regulatory
+mandates. 1. Adopt a four-tier, non-blocking record model where uncoded text is a first-class resting state. Because
+cognitive fatigue fluctuates across the day 118 and Indian households routinely hold items absent from official lists
+(banned or legacy FDCs, proprietary AYUSH preparations, FSSAI nutraceuticals) 12 , every entry should save cleanly at
+whichever tier matches the user's energy: (a) an unverified fragment or physical cue, (b) a verbatim brand/strip name,
+(c) one or more active ingredients, or (d) a structured formulation with an optional code. Storing text as primary and
+coding as strictly optional (0..*) mirrors FHIR CodeableConcept and ABDM's example-strength binding 108 , enabling
+single-tap capture on hard days and optional enrichment later 112 . 2. Preserve raw user strings verbatim and surface
+ambiguity instead of silently auto-resolving. Because identical Indian brand names can point to unrelated drugs ( Medzol
+, Medzole , Flucor ) 10 , suffixes alter compositions ( DSR , Forte , Plus ) 11 , and salt forms change release profiles
+( metoprolol tartrate vs. succinate ) 14 , Guna should never quietly collapse a partial brand entry into one active
+ingredient or strip suffixes. Whenever a user selects a lookup suggestion, retain both the exact string the user
+recognized and any attached code 111 . In candidate lists, display active ingredient(s), salt/release qualifiers, and
+product category (drug vs. supplement/AYUSH where known) alongside the brand name, and apply subtle typographic contrast
+(such as Tall Man lettering cited in WHO LASA guidance) to reduce mis-taps on adjacent look-alike rows 91 . 3. Separate
+legally clean, offline-safe lookup seeds from the user's personal medicine cabinet. Bundling scraped Indian retail
+catalogs risks IP and contractual violations 56 , while bundling WHO ATC/DDD or WHODrug Global conflicts with
+non-commercial or paid licensing terms 8 . A resilient three-layer architecture keeps WHO INN (public property) 6 as a
+globally unrestricted generic-substance layer; evaluates NRCeS CDCI Flat Files (93,911 branded concepts) 1 for an
+optional India-only seed only after verifying that the packaged License.txt permits offline mobile redistribution (and
+avoiding the SNOMED CT Integrated Package unless the app commits to NRCeS MLDS Affiliate licensing, reporting, and
+strict India-only distribution—or negotiates an International Affiliate License for non-member users) 3 ; and relies
+primarily on the user's own saved cabinet (optionally grouped into AHRQ-style every day / regular / as needed shelves)
+105 so one-tap logging works regardless of external catalog gaps. 4. Accommodate visual and incomplete recall explicitly
+without treating appearance as identity. Because 72% of surveyed patients rely on pill appearance 93 yet unrelated
+Indian generics look virtually identical 10 , allow optional appearance notes (color, shape, dosage form, strip/pack
+cue, following FDA Form 3664) 103 paired with a neutral "unconfirmed / partial" state rather than forcing a guess 106 .
+Because generic refills
+
+--- PDF page 18 ---
+frequently change pill appearance 93 , treat appearance notes as dated, revisable memory aids rather than permanent
+product keys, preserving prior entries as dated revisions instead of overwriting history 106 . 5. Tolerate multilingual
+spelling drift in local search and keep diary status emotionally neutral. Because Indian users recall names across
+scripts and phonetic habits (such as Hindi schwa deletion and regional consonant shifts) 18 , tolerant local text
+matching over the user's saved list and generic names can reduce typing friction—provided suggestions remain
+user-confirmed rather than auto-applied. Finally, because documented chronic-illness tracking studies link rigid logging
+to guilt, "bad patient" self-judgment, and abandonment 117 , optionality must be built into the interface: give skipped
+days, unknown, and not-taken states (consistent with FHIR MedicationStatement.status) 108 calm, neutral presentation
+with no completion counts or evaluative framing. Works cited 1. Common Drug Codes for India - NRCeS,
+https://www.nrces.in/download/files/pdf/CommonDrugCodesForIndia_ReleaseNo tes_20260831.pdf 2. Common Drug Codes for
+India - NRCeS, https://www.nrces.in/download/files/pdf/doc_SnomedCT-IndiaDrugExtension-PR
+ODUCTION-ReleaseNotes_Current-en-US_IN1000189_20241129.pdf 3. FAQs - NRCeS, https://www.nrces.in/faqs 4. SNOMED CT -
+ABDM Developer Portal, https://docs.abdm.gov.in/docs/hiecm/v3/resources/standards/snomed-ct 5. National Drug Code
+Directory (NDC) - openFDA, https://open.fda.gov/data/ndc/ 6. International Nonproprietary Names (INN),
+https://www.who.int/teams/health-product-and-policy-standards/inn 7. common "stem" - World Health Organization (WHO),
+https://cdn.who.int/media/docs/default-source/international-nonproprietary-nam es-(inn)/who-pharm-s-nom-1570.pdf 8. UMC
+IDMP (PhPID) API, https://hl7.eu/wgm/2026-malaga/slides/T09-Asa-Parnaste-PhPID-IDMP-API.pdf 9. Copyright/disclaimer -
+ATCDDD, https://atcddd.fhi.no/copyright_disclaimer/ 10. Look-alike, sound-alike (LASA) drugs in India - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11127203/ 11. CDSCO Brand Name Extension Proposal 2026: Pharma Impact,
+https://www.psrcompliance.com/blog/cdsco-brand-name-extension-proposal-p harma-companies 12. Fixed-Dose Combination
+Prohibitions in India: A Review of, https://www.ijpsjournal.com/article/fixed-dose-combination-prohibitions-in-india
+-a-review-of-regulatory-evolution-industry-impact-and-public-health-implicatio ns 13. Union Ministry of Health and
+Family Welfare Prohibits Manufacture, https://www.pib.gov.in/PressReleasePage.aspx?PRID=2275595®=48&lang=1
+
+--- PDF page 19 ---
+14. Metoprolol: Succinate vs. Tartrate, ZOK Explained, Stopping ... - brite,
+https://www.britehealth.com/en-de/medications/metoprolol-fobmh 15. A survey of Top 200 Drugsâ•flInconsistent Practice of
+Drug Strength, https://fisherpub.sjf.edu/cgi/viewcontent.cgi?article=1026&context=doctoral_ext_ pub 16. Clarification
+regarding Order dated 14.10.2025 on withdrawal of,
+https://cliniexperts.com/regulatory-update/clarification-regarding-order-dated-1
+4-10-2025-on-withdrawal-of-permissions-for-use-of-the-term-ors-along-with- brand-names/ 17. Nutraceuticals - FSSAI,
+https://fssai.gov.in/upload/advisories/2022/03/6243ef28079ceDirection_Nutra_30_ 03_2022.pdf 18. Brand Naming for
+Telehealth Apps in Indian Languages, https://brandingpioneers.com/blog/brand-naming-for-telehealth-apps-in-indian-l
+anguages-phonetics 19. News - NRCeS, https://www.nrces.in/news 20. Licensing - SNOMED International,
+https://www.snomed.org/licensing 21. Licensing | Practical Guides Vendor Introduction to SNOMED CT,
+https://docs.snomed.org/snomed-ct-practical-guides/vendor-introduction-to-sn omed-ct/7-licensing 22. National Releases -
+NRCeS, https://www.nrces.in/services/national-releases 23. Indian code sets | ABDM Developer Portal,
+https://docs.abdm.gov.in/docs/hiecm/v3/resources/standards/indian-code-sets 24. Consultation Paper on Drug Registry -
+Ayushman Bharat, https://abdm.gov.in/strapicms/uploads/Drug_Registry_Consultation_Paper_092e7 5a15e.pdf 25. Housekeeping
+- Ayushman Bharat Digital Mission, https://abdm.gov.in/strapicms/uploads/drug_registry_consultation_public_consult
+ation_webinar_19042022_f65b1118bf.pdf 26. Initiatives & Achievements – 2026 - Press Information Bureau,
+https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2349453®=3&lang=1 27. India's drug approval system set for big
+digital overhaul - ThePrint, https://theprint.in/india/governance/indias-drug-approval-system-set-for-big-dig
+ital-overhaul-to-weed-out-multiple-portals-glitches-delays/2913512/ 28. Regulating new drugs in India needs to be
+improved - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10305928/ 29. DCC to set deadline for adding details on Sugam
+portal, https://thehealthmaster.com/2024/04/01/dcc-to-set-deadline-for-adding-details -on-sugam-portal/ 30. Edition
+42_17-01-2026.cdr, https://www.pmbi.co.in/News/Edition-42%20JA%20Varta_20012026.pdf 31. Availability of Affordable
+Generic Medicines - PIB, https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2242915 32. Jan Aushadhi Medicine List with
+Price (2026) & Kendra Guide, https://haqdaar.in/pm-jan-aushadhi-pariyojana-generic-medicines-guide-2026/
+
+--- PDF page 20 ---
+33. https://janaushadhi.gov.in/product-portfolio/product-mrp-list 34. Jan Aushadhi Medicine List 2026 with Price:
+Product List, https://govhospitals.com/government-hospitals-blog/jan-aushadhi-medicine-pric e-list/ 35. Pharma Sahi Daam
+- NPPA, https://nppa.gov.in/pharma_sahi_daam 36. NPPA, https://nppa.gov.in/ 37. NPPA working as facilitator for pharma
+industry: Mandaviya, https://www.aninews.in/news/business/nppa-working-as-facilitator-for-pharma-i
+ndustry-mandaviya20220829193951/ 38. Cheaper Cancer Medicines: What the New Margin Cap Means for,
+https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2333536®=21&lang=1 39. 7th National Formulary of India 2026 Launched
+- StudyOAS, https://studyoas.in/current-affairs-article.php?date=2026-09-21&article=7th-natio
+nal-formulary-of-india-2026-launched-a1e1a496b060 40. Pharmacopoeia.pdf | PDF | Drugs | Pharmacology - Scribd,
+https://www.scribd.com/document/1100953912/Pharmacopoeia-pdf 41. Arogya Legal, https://www.arogyalegal.com/ 42. Indian
+Pharmacopoeia Commission Overview | PDF | Pharmacology,
+https://www.scribd.com/document/460115516/Indian-Pharmacopoeia-Commissio
+n-Structure-and-Role-in-Formulation-of-IP-and-NFI-pdf 43. पत्र सू चना काया  लय - Press Information Bureau,
+https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2312930®=48&lang=2 44. Ayush Terminology | Ministry of Ayush, Govt.
+of India, https://elms.ayush.gov.in/ayushterminology 45. NAMASTE Portal Integration with ICD-11 - MRI India Journals,
+https://journals.mriindia.com/index.php/ijacte/article/view/2980 46. भारत सरकार - ccras,
+https://ccras.nic.in/wp-content/uploads/2024/06/01012024_AFI-Part-I-to-III.pdf 47. (PDF) Pharmaceutical databases
+information resources in pharmacy, https://www.researchgate.net/publication/355874317_Pharmaceutical_databases
+_information_resources_in_pharmacy_pharmaceutical_sciences 48. NAMASTE Portal for AYUSH Terminologies | PDF | Ayurveda -
+Scribd, https://www.scribd.com/document/868389419/namaste-portal 49. National AYUSH Morbidity Codes and Standards portal
+- Vikaspedia, https://health.vikaspedia.in/viewcontent/health/ayush/ayurveda-1/national-ayush-
+morbidity-codes-and-standards-portal?lgn=en 50. AYUSH Grid and NAMASTE Portal - Drishti IAS,
+https://www.drishtiias.com/daily-updates/daily-news-analysis/ayush-grid-and-na maste-portal/ 51. Ayurvedic Pharmacopoeia
+of India Overview | PDF | Ayurveda - Scribd, https://www.scribd.com/document/804796721/joshi2016 52. Online Pharmacy in
+India: Product Pricing, Availability & Catalogue,
+https://www.realdataapi.com/online-pharmacy-india-product-pricing-availability. php 53. I.Apps, Software and Databases 1
+National AYUSH Morbidity and,
+
+--- PDF page 21 ---
+https://ayushcoe.in/pdf/Apps-Softwareand-Databases.pdf 54. Copyright Notice and Issue Details - Mumbai Educational
+Trust, https://www.met.edu/uploadfile/documents/met_iom_consulting_casebook_2024 _25.pdf 55. 1MG Medical Data Scraping -
+Extract 1MG Drug Prices & Information, https://www.actowizsolutions.com/1mg-pharmaceutical-data-scraping-services. php
+56. Terms of Use - Medindia, https://www.medindia.net/terms-of-use.asp 57. The Drug Name Decoder: A Complete Guide to
+Generic, https://www.drugpatentwatch.com/blog/the-drug-name-decoder-a-complete-g uide-to-generic-pharmaceutical-naming/
+58. Classifying and measuring medicines usage with the ATC/DDD,
+https://www.bennett.ox.ac.uk/blog/2025/07/classifying-and-measuring-medicines -usage-with-the-atc-ddd-system/ 59.
+AI-Powered Drug Classification and Indication Mapping for ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12203024/
+60. Terms of Use - Orders ATC/DDD - FHI, https://orders.atcddd.fhi.no/terms-of-use 61. SNOMED International
+significantly expands the scope of the Globa,
+https://natlawreview.com/press-releases/snomed-international-significantly-expa nds-scope-global-patient-set 62. SNOMED
+CT - Wikipedia, https://en.wikipedia.org/wiki/SNOMED_CT 63. Standard development organizations collaborating on global
+effort, https://international-patient-summary.net/wp-content/uploads/2022/04/Standard
+s-Development-Organizations-Collaborating-on-the-IPS-HIMSS-2022.pdf 64. DetailsPage - Bridge2AI Standards Explorer,
+https://b2ai.standards.synapse.org/Explore/Standard/DetailsPage?id=B2AI_STAND ARD:544 65. SNOMED CT in practice - Health
+Data Guides, https://healthdataguides.com/terminology/04-snomed-ct-in-practice/ 66. Recent Developments in Clinical
+Terminologies — SNOMED CT, https://pmc.ncbi.nlm.nih.gov/articles/PMC6115234/ 67. Developing RxNorm Extension: A Step
+Toward Global Drug Data, https://pmc.ncbi.nlm.nih.gov/articles/PMC12919553/ 68. Standard terminology research and
+development at the U.S. ... - NIH, https://data.lhncbc.nlm.nih.gov/public/mor/pubs/pres/20170831-CAMS.pdf 69. Normalized
+names for clinical drugs: RxNorm at 6 years - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC3128404/ 70. A tool for
+sharing annotated research data: the "Category 0" UMLS, https://pmc.ncbi.nlm.nih.gov/articles/PMC165595/ 71. Drug
+Interaction API Alternatives After RxNav (2026) - EvidenceMD,
+https://evidencemd.ai/blogs/drug-interaction-api-alternatives 72. PlainPairs: A Corpus Pairing the Prescriber and
+Patient Texts ... - arXiv, https://arxiv.org/pdf/2611.21160v1?utm_source=aipod.dev&utm_medium=referral&
+utm_campaign=site_link 73. openFDA — independent third-party profile of a public API ... - GitHub,
+
+--- PDF page 22 ---
+https://github.com/api-evangelist/openfda 74. NHSBSA dm+d - NHS TRUD,
+https://isd.digital.nhs.uk/trud/user/guest/group/0/pack/6/subpack/24/releases 75. NHS dictionary of medicines and
+devices (dm+d) - NHSBSA, https://www.nhsbsa.nhs.uk/pharmacies-gp-practices-and-appliance-contractors
+/nhs-dictionary-medicines-and-devices-dmd 76. NHSBSA dm+d - NHS TRUD,
+https://isd.digital.nhs.uk/trud/users/guest/filters/0/categories/6/items/24/licences 77. How to use WHODrug for
+Compliance with CM Domain in ... - CDISC, https://www.cdisc.org/sites/default/files/2023-12/FINAL%202023%20CDISC%20In
+terchange%20Korea%20-%20How%20to%20use%20WHODrug%20for%20Com
+pliance%20with%20CM%20Domain%20in%20the%20CDISC%20SDTM%20stand ard.pdf 78. WHODrug Global como estándar de codificación
+de medicamentos, https://www.gob.mx/cms/uploads/attachment/file/836141/WHODrug_Global_com
+o_est_ndar_de_codificaci_n_de_medicamentos_y_vacunas.pdf 79. Wikidata:Data access,
+https://www.wikidata.org/wiki/Wikidata:Data_access 80. Wikidata:Events/Data Reuse Days 2022/Outcomes/notes,
+https://www.wikidata.org/wiki/Wikidata:Events/Data_Reuse_Days_2022/Outcomes /notes 81. Wikidata:Licensing,
+https://www.wikidata.org/wiki/Wikidata:Licensing 82. India - SNOMED International, https://www.snomed.org/members/india
+83. FSSAI vs CDSCO | Nutraceuticals Regulation in India - Pharma Now,
+https://www.pharmanow.live/pharma-manufacturing/nutraceuticals-regulation-in dia 84. Pharmaceutical Trademarks &
+Confusingly Similar Drug Names, https://www.ijlra.com/uploads/1795516781_Umme_Hani.pdf 85. 'Brand Names Of Drugs No
+Assurance Of Quality, Safety' - IndiaSpend,
+https://www.isignal.in/isignal-interviews/brand-names-of-drugs-no-assurance-of -quality-safety-875588 86. CDSCO Seeks
+Tougher Curbs on Similar-Sounding Drug Brand,
+https://boldnewsonline.com/cdsco-seeks-tougher-curbs-on-similar-sounding-dr
+ug-brand-names-to-reduce-prescription-errors/ 87. when similarity becomes fatal: trademark infringement and patient,
+https://www.researchgate.net/publication/396898372_WHEN_SIMILARITY_BECOM
+ES_FATAL_TRADEMARK_INFRINGEMENT_AND_PATIENT_SAFETY_IN_THE_INDIAN_ PHARMACEUTICAL_INDUSTRY 88. CDSCO Moves to Ban Same
+Brand, Different Drug Practice in India, https://indiamedicine.org/?p=3692 89. CDSCO Proposes Restricting Duplicate Drug
+Brand Names, https://vohnetwork.com/news/pharma/cdsco-proposes-restricting-duplicate-dru
+g-brand-names-to-improve-patient-safety 90. Comments_Brand Name Extension_CDSCO - SpicyIP,
+https://spicyip.com/wp-content/uploads/2026/07/Comments_Brand-Name-Exten sion_CDSCO-1.pdf
+
+--- PDF page 23 ---
+91. Medication safety for look-alike, sound-alike medicines,
+https://iris.who.int/server/api/core/bitstreams/5a2f5a2c-e95c-45b8-ad44-f15c935 1f9f1/content 92. Look-alike,
+sound-alike medication errors: a novel case concerning, https://pmc.ncbi.nlm.nih.gov/articles/PMC4337515/ 93. A Survey
+of Patients' Perceptions of Pill Appearance and Responses, https://pmc.ncbi.nlm.nih.gov/articles/PMC6420535/ 94.
+Preferences for and Experiences With Pill Appearance Changes,
+https://www.ajmc.com/view/preferences-for-and-experiences-with-pill-appearan ce-changes-national-surveys-of-patients-and
+95. 156 FDCs Ban: Banned Drugs List India, S.O. Nos, 2026 Status, https://laafon.com/156-fdcs-ban-drugs-list-2024/ 96.
+Banned FDC List India – 1153 Prohibited Combinations (CDSCO), https://www.trumachealthcare.net/banned-fdc-list-cdsco/
+97. Inclusion of salt form on prescription medication labeling as a source,
+https://www.redalyc.org/journal/690/69044429008/html/ 98. Medicine Labels - Rubbing Salt into the Wound - Medsafe,
+https://www.medsafe.govt.nz/profs/PUArticles/March2015MedicineLabels.htm 99. Slow Down: Right Drug, Wrong Formulation |
+PSNet, https://psnet.ahrq.gov/web-mm/slow-down-right-drug-wrong-formulation 100. FSSAI vs CDSCO: The 2026 Regulatory
+Shift in Indian Nutraceuticals, https://gomzilifesciences.in/blogs/from-fssai-to-cdsco-is-the-regulation-of-india
+n-nutraceuticals-changing-in-2026 101. FSSAI vs. CDSCO Nutraceutical Shift - Aashirvad Analytical Services,
+https://aashirvadanalytical.in/fssai-vs-cdsco-nutraceutical-shift-what-analytical-t
+ests-are-required-when-supplements-exceed-rda-limits 102. Understanding Policies for Biosimilar Adoption in India: A… —
+IJPER, https://www.ijper.org/article/61/1s/s1 103. My Medicine Record - FDA,
+https://www.fda.gov/files/about%20fda/published/My-Medicine-Record-%28PDF
+%29-%2A%2ANote--For-best-form-functionality--Right-click-3664-link-and-clic
+k-Save-Link-As%E2%80%A6-to-save-to-your-desktop-and-then-open-the-file. pdf 104. How to Share a Medication List With
+Your Family - Well-Check, https://well-check.com/uncategorized/share-medication-list-family/ 105. How To Create a My
+Medicines List - AHRQ, https://www.ahrq.gov/health-literacy/improve/pharmacy/medicine-list.html 106. How to Organize
+Prescription Records Across Doctor Visits, https://vegacollective.studio/blog/prescription-records-across-visits 107.
+How To Keep A Medication List: A Practical Patient Guide, https://secret.com.pk/how-to-keep-a-medication-list/ 108.
+MedicationStatement - FHIR Implementation Guide for ABDM v6.5.0,
+https://nrces.in/ndhm/fhir/r4/StructureDefinition-MedicationStatement.html 109. MedicationStatement - FHIR
+Implementation Guide for ABDM - NRCeS, https://nrces.in/ndhm/fhir/r4/StructureDefinition-MedicationStatement-definitions
+
+--- PDF page 24 ---
+.html 110. Datatypes - FHIR v4.0.1 - HL7.org, https://hl7.org/fhir/R4/datatypes.html 111. Datatypes - FHIR
+v6.0.0-snapshot1 - HL7 International, https://hl7.org/fhir/6.0.0-snapshot1/datatypes.html 112. HL7.FHIR.UV.IPS\Design
+Conventions and Principles - FHIR v4.0.1, http://hl7.org/fhir/uv/ips/STU1/design.html 113. HL7.FHIR.UV.IPS\Design
+Conventions and Principles - FHIR v4.0.1, http://hl7.org/fhir/uv/ips/design.html 114. Leveraging global PhPID framework
+to enable more granular signal, https://www.medrxiv.org/content/10.64898/2026.07.13.26357959v1.full.pdf 115. Advancing
+Global Harmonization: Implementing Global Dose Form, https://pmc.ncbi.nlm.nih.gov/articles/PMC12579665/ 116. Advancing
+Global Harmonization: Implementing Global Dose Form,
+https://www.researchgate.net/publication/394386263_Advancing_Global_Harmon
+ization_Implementing_Global_Dose_Form_Attributes_for_Medicinal_Products_Ide ntification 117. Personal Data Tracking and
+Patients With Multiple Chronic Conditions, https://www.jmir.org/2015/8/e202/ 118. Characterizing Patient-Reported
+Fatigue Using Electronic Diaries in, https://pmc.ncbi.nlm.nih.gov/articles/PMC12068833/ 119. Personalized Management of
+Fatigue in Individuals With Myalgic, https://www.researchprotocols.org/2024/1/e50157 120. a systemic review on chronic
+fatigue syndrome - WJPSR, https://wjpsronline.com/images/c20f355824980584214fbee70c611f8c.pdf 121. Many patients have
+trouble identifying their medications | ScienceDaily, https://www.sciencedaily.com/releases/2013/12/131203144245.htm
+122. Evaluation of the Medication Sketch Artist, a New Method of ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC1480284/ 123. Look-Alike Sound-Alike (LASA) medications - sasmec @iium,
+https://sasmec.iium.edu.my/v1/images/sasmec/pharmacy/publication/Look_Alike_
+Sound_Alike_LASA_Medications_2025.pdf?type=file

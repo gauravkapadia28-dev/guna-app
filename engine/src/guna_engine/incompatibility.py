@@ -19,9 +19,10 @@ from itertools import pairwise
 from typing import Any
 
 from . import __version__, habituation
+from .agni import AgniReading, agni_estimate
 from .coverage import InputReport, MissingInput, UsedInput
 from .items import Item, load_items
-from .quality_ledger import _find
+from .quality_ledger import _find, _is_exact_food, _is_valid_food_payload
 from .rules import MealItem, Rule, RuleSet, evaluate_pair, load_rules
 from .store import Entry, Store, StoreView
 from .store.common import fmt
@@ -45,10 +46,10 @@ UNSUPPLIED = frozenset(
         "meal_rasa",
         "meal_dosha_push",
         "food.freshness",
+        "eating_conduct",
         "cooking_quality",
         "local_humidity",
         "local_temperature",
-        "agni_estimate",
         "state_estimate",
     }
 )
@@ -80,7 +81,7 @@ def group_sittings(
     the one before it, so a long, unbroken meal stays one sitting (our reading).
     """
     ordered = sorted(
-        (e for e in entries if e.kind == "food"),
+        (e for e in entries if _is_exact_food(e) and _is_valid_food_payload(e.payload)),
         key=lambda e: (_midpoint(e), e.occurred_start, e.entry_id),
     )
     sittings = [[ordered[0]]] if ordered else []
@@ -339,26 +340,61 @@ def _meal_order(sitting: Sequence[Entry]) -> tuple[str, list[str]]:
     return ("conflict" if conflict else "unknown"), missing
 
 
-def _eating_rules(sitting: Sequence[Entry]) -> tuple[str, list[str]]:
-    """Eating out with people, read as breaking the rules of eating (ours; 26.100)."""
-    missing: set[str] = set()
+HEAVY_PORTIONS = ("large", "overfull")
+HEAVY_PROFILE = {"axis": "heavy_light", "pole": "heavy"}
+LOW_AGNI = ("manda", "vishama")
+READABLE_AGNI = ("sama", "tikshna", "manda", "vishama")
+
+
+def _is_heavy(record: Item) -> bool:
+    profile = record.properties.get("guna", {}).get("profile") or ()
+    return any(
+        all(entry.get(k) == v for k, v in HEAVY_PROFILE.items())
+        for entry in profile
+        if isinstance(entry, Mapping)
+    )
+
+
+def _digestion(
+    sitting: Sequence[Entry],
+    reading: AgniReading,
+    dishes: Sequence[Mapping[str, Any]],
+    catalogue: Sequence[Mapping[str, Any]],
+) -> tuple[str, list[str]]:
+    """A heavy or large meal against the agni estimate (Ca. Sū. 26.90; the reading is ours).
+
+    Heavy: a large or overfull portion, or an eaten catalogue item whose guna profile has
+    heavy. ``conflict`` when heavy and agni is manda or vishama; ``clear`` only when agni
+    reads, nothing conflicts, every entry has a portion and every item resolved.
+    """
+    portions = [e.payload.get("portion") for e in sitting]
+    heavy = any(p in HEAVY_PORTIONS for p in portions)
+    resolved = True
     for entry in sitting:
-        place, company = entry.payload.get("place"), entry.payload.get("company")
-        if place == "outside" and company == "with_people":
-            return "conflict", []
-        if place in (None, "outside") and company in (None, "with_people"):
-            missing |= {
-                name
-                for name, value in (("food.place", place), ("food.company", company))
-                if value is None
-            }
-    return ("unknown" if missing else "clear"), sorted(missing)
+        for name in _names(entry):
+            dish = _find(name, dishes, ("name",))
+            parts = [name] if dish is None else [p["item"] for p in dish["ingredients"]]
+            for part in parts:
+                row = _find(part, catalogue, ("id", "english", "sanskrit"))
+                if row is None:
+                    resolved = False
+                else:
+                    heavy = heavy or _is_heavy(row["record"])
+    if heavy and reading.label in LOW_AGNI:
+        return "conflict", []
+    missing = []
+    if reading.label not in READABLE_AGNI:
+        missing.append("agni_estimate")
+    if None in portions:
+        missing.append("food.portion")
+    if not resolved:
+        missing.append("item_properties")
+    return ("unknown" if missing else "clear"), missing
 
 
 _FROM_ENTRIES = {
     "viruddha_palatability": _palatability,
     "viruddha_order": _meal_order,
-    "viruddha_rules": _eating_rules,
 }
 
 
@@ -367,16 +403,19 @@ def _kind(
     rules: RuleSet,
     sitting: Sequence[Entry],
     pairs: Mapping[str, Mapping[str, Any]],
+    digestion: tuple[str, list[str]] | None = None,
 ) -> dict[str, Any]:
     via = _pair_rules_of(rule.id, rules)
     reading = rule.mapping
-    if via:
+    if rule.id == "viruddha_digestion" and digestion is not None:
+        verdict, missing = digestion
+        reading = "ours"
+    elif via:
         found = [pairs[i] for i in via]
         verdict = max((p["verdict"] for p in found), key=_WORST.__getitem__)
         missing = sorted({name for p in found for name in p["missing"]})
     elif rule.id in _FROM_ENTRIES:
         verdict, missing = _FROM_ENTRIES[rule.id](sitting)
-        reading = "ours" if rule.id == "viruddha_rules" else reading
     else:
         verdict = "unknown"
         # With every input there but no check written yet, say that instead.
@@ -442,8 +481,12 @@ def _habituation(
     return False if seen and all(m is False for m in seen) else None
 
 
-def _attenuators(sitting: Sequence[Entry], habitual: bool | None = None) -> dict[str, list[str]]:
-    """Which attenuators were there: the amount and the habit can be read today.
+def _attenuators(
+    sitting: Sequence[Entry], habitual: bool | None = None, strong: bool | None = None
+) -> dict[str, list[str]]:
+    """Which attenuators were there: the amount, the habit and the agni can be read today.
+
+    ``strong`` is the agni estimate's ``strong`` flag at the sitting's start (ADR-011).
 
     A sitting is small only when every entry says so; an unrecorded portion leaves it
     unknown unless another entry already rules it out (ADR-003).
@@ -456,7 +499,7 @@ def _attenuators(sitting: Sequence[Entry], habitual: bool | None = None) -> dict
     else:
         small = True
     state: dict[str, bool | None] = dict.fromkeys(ATTENUATORS)
-    state.update(habituation=habitual, small_quantity=small)
+    state.update(habituation=habitual, small_quantity=small, strong_digestion=strong)
     return {
         label: [name for name in ATTENUATORS if state[name] is value]
         for label, value in (("present", True), ("absent", False), ("unknown", None))
@@ -464,15 +507,22 @@ def _attenuators(sitting: Sequence[Entry], habitual: bool | None = None) -> dict
 
 
 def _input_report(
-    sitting: Sequence[Entry], plate: _Plate, result: Mapping[str, Any]
+    sitting: Sequence[Entry],
+    plate: _Plate,
+    result: Mapping[str, Any],
+    agni: AgniReading | None = None,
 ) -> InputReport:
+    """What the sitting's checks used and lacked; a readable agni estimate counts as used."""
     described = sum(item["complete"] for item in plate.items)
     share = described / len(plate.items) if plate.items else 0.0
     lacked = sorted(
         {name for key in ("pairs", "kinds") for row in result[key] for name in row["missing"]}
     )
+    used = [UsedInput("food", sorted({e.source for e in sitting}), share)]
+    if agni is not None and agni.label in READABLE_AGNI:
+        used.append(UsedInput("agni_estimate", ["engine"], 1.0))
     return InputReport(
-        used=[UsedInput("food", sorted({e.source for e in sitting}), share)],
+        used=used,
         missing=[MissingInput(name, "not_logged", 0.0) for name in lacked],
         confidence=share,
         basis="data",
@@ -504,6 +554,8 @@ def check_sittings(
         pairs = {r.id: _pair(r, sitting, plate) for r in rules.of_kind("pair")}
         began = min(e.occurred_start for e in sitting)
         habitual = _habituation(view, began, plate.items, pairs, rules)
+        agni = agni_estimate(view, sitting[0].occurred_start)
+        digestion = _digestion(sitting, agni, dishes, catalogue)
         result = {
             "start": fmt(began),
             "end": fmt(max(e.occurred_end for e in sitting)),
@@ -511,16 +563,17 @@ def check_sittings(
             "items": list(plate.items),
             "pairs": list(pairs.values()),
             "kinds": [
-                _kind(r, rules, sitting, pairs) for r in rules.of_kind("incompatibility_kind")
+                _kind(r, rules, sitting, pairs, digestion)
+                for r in rules.of_kind("incompatibility_kind")
             ],
             "taste_clashes": [_clash(r, plate) for r in rules.of_kind("taste_clash")],
-            "attenuators": _attenuators(sitting, habitual),
+            "attenuators": _attenuators(sitting, habitual, agni.strong),
             "settings": {
                 "sitting_window_minutes": window / timedelta(minutes=1),
                 "mapping": "ours",
             },
         }
-        report = _input_report(sitting, plate, result).to_json()
+        report = _input_report(sitting, plate, result, agni).to_json()
         found.append((sitting[0].entry_id, result, report))
     return found
 

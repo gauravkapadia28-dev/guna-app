@@ -7,6 +7,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.guna.tracker.GunaApp
+import app.guna.tracker.widget.GunaWidget
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
@@ -36,7 +37,9 @@ class PreferenceWatermark(context: Context) : Watermark {
 class CollectorWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
-        (applicationContext as GunaApp).collect()
+        val app = applicationContext as GunaApp
+        app.collect()
+        runCatching { GunaWidget.syncFromEngine(app, app.engine) }
         // Failures are per signal and the next run tries again.
         return Result.success()
     }

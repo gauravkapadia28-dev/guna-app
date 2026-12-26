@@ -1,0 +1,213 @@
+E03a Indoor Comfort Diaries Survey.pdf
+
+--- PDF page 1 ---
+Optional Indoor Comfort Recording for Guna: Questionnaire Survey and Design Implications Existing indoor environmental
+quality (IEQ) questionnaires and micro-surveys rarely treat a person’s room as a shifting, overlapping, everyday
+space—most are built for institutional post-occupancy evaluation (POE), standards compliance, or scheduled field
+research 1 . Across the reviewed literature, there is no established, non-clinical personal environmental diary designed
+for low-effort, optional logging on difficult days . What the literature does establish is a clear separation between
+device state or settings (whether an AC, fan, or window is on, off, or set to a temperature) and lived room experience
+(sensation, comfort/discomfort, preference, acceptability, tolerance, annoyance, and perceived control) 5 . This report
+surveys documented questionnaire practice across international standards, occupant surveys, mixed-mode and Indian
+residential studies, and ecological momentary assessment (EMA) micro-surveys. It separates documented practice from
+design inference for Guna, with direct source links and explicit evidence gaps. It omits gamification, medical advice,
+sensor acquisition, and statistical analysis methods. What Existing Instruments Survey (Documented Practice) Formal
+standards, building evaluations, and micro-surveys operate at very different time horizons and tap burdens. Standards
+and EMA tools focus on momentary states, while POE and household surveys rely on retrospective recall or habitual
+patterns. Instrument / Study Primary Timeframe Core Structure & Scale Key Coverage Beyond Temperature Direct Source ISO
+10551:1995 / 2019 Momentary (also notes extended periods) 5 separate scales: perception (7/9-pt cold–hot), affective
+evaluation (4/5-pt comfort/disco mfort), Local vs. whole-body sensation; visual, air quality, acoustic, vibration;
+transient states noted as under-address ISO 10551:1995 5 , ISO 10551:2019 8
+
+--- PDF page 2 ---
+preference (3/7-pt), binary acceptability, unipolar 5-pt tolerance ed ASHRAE Standard 55 Point-in-time Thermal
+sensation, preference, acceptability, and air movement votes Prior exposure (~1 hr carryover), body nonuniformity, draft
+vs. cooling air speed, clothing and activity context ASHRAE 55-2010 9 , ASHRAE 55-2013 10 CBE Occupant IEQ Survey
+Retrospective (general workspace) 7-pt satisfaction scale (very satisfied to very dissatisfied); branching follow-ups
+only for dissatisfied respondents (bottom 3 points) Air quality, lighting, acoustics, layout, furnishings, cleanliness,
+maintenance; diagnoses inaccessible thermostats or vent issues Zagreus & Huizenga / CBE 3 BUS Methodology Retrospective
+/ seasonal (incl. monsoon in India version) 45 items, 1–7 scales across 11 IEQ categories plus building/contro l items
+Temperature stability; air stillness, dryness, freshness, odours; glare; noise (neighbours, HVAC); personal MDPI / BUS
+Overview 11 , BUS India Context 2 , Griffith 2018 12 , Residential BUS 13
+
+--- PDF page 3 ---
+control; behaviour change IMAC / IMAC-R (India) Point-in-time (yearlong campaigns) Instantaneous thermal comfort surveys
+in naturally ventilated (NV), AC, and mixed-mode (MM) offices and homes Wider adaptive comfort expectations in Indian
+climates alongside active cooling and ceiling fan contexts IMAC-R 2022 14 , IMAC 2016 15 KTH Window & School IEQ Surveys
+Habitual / retrospective (weeks) Frequency scales (always to rarely), duration, timing, opening amount, free-text
+comments Reasons for opening windows (habit vs. air quality), humidity sensation (humid to dry), adaptive actions, worst
+time of day KTH Window Survey 16 , School IEQ Survey 17 Indian Residential Conditioning Surveys Habitual & seasonal
+Appliance ownership/use checklists, AC setpoint ranges, timing of window opening Cost constraints, privacy closures,
+unrepaired exhaust fans, airflow blockage in corridors eScholarship Survey 18 , SimBuild 2024 India 19 Cozie
+Micro-Survey s Momentary ("right here, right now") Ultra-brief prompts on smartwatch (e.g., 3-pt thermal Noise
+distraction, social/activity context, indoor vs. outdoor vs. Cozie 2019 4 , Cozie 2023 20 , Cozie Apple 21
+
+--- PDF page 4 ---
+preference: warmer / cooler / comfy); scheduled + voluntary transitory states Documented non-clinical personal
+environmental diaries kept purely for self-reflection are absent from the reviewed IEQ literature. Existing
+self-tracking analogues come either from institutional building surveys, clinical-environmental diaries (outside scope
+here), or EMA/micro-survey apps designed for research datasets 4 . Comparing AC, Fans, Air Movement, Ventilation, and
+Felt Comfort Across IEQ standards and field surveys, device settings answer what equipment was doing , whereas room
+experience answers how being in the space felt . Conflating the two obscures both comfort and adaptive friction—for
+example, an AC set to 22–24 °C says nothing about uneven cold jets, HVAC noise, or whether the occupant preferred more
+air movement 3 . Domain Device State / Setting (External Fact) Perceptual / Room Experience (Sensory) Affective,
+Preference & Reason Documented Sources Air Conditioning (AC) On/off, ownership/avail ability, thermostat setpoint (e.g.,
+20–26 °C), accessible vs. inaccessible control Cold/warm unevenness across the room, vent output feeling too hot or
+cold, HVAC noise Satisfaction/dis satisfaction, preference to change, energy-cost constraint limiting use CBE 3 ,
+Residential BUS 13 , eScholarship 18 , SimBuild 2024 19 Fans (Ceiling / Exhaust) On/off, speed setting, working vs.
+broken/unrepai red (common for exhaust Non-uniform airflow zone, cooling breeze vs. disturbing paper (~0.8 m/s) or
+hair/clothing Fan preference alongside AC ("fan-first, fan-last"), keeping fans off to save power or use CFIAC Study 24
+, SimBuild 2024 19
+
+--- PDF page 5 ---
+fans) (~1.2–1.8 m/s) corridor breeze Air Movement Not a device setting (emerges from fans, windows, diffusers, doors,
+obstructions) Stillness vs. breeze vs. draft ; localized sensation on parts of the body; draft frequency Wanted vs.
+unwanted air movement (surveyed occupants in AC spaces frequently prefer higher air speed even when neutral or slightly
+cool) ASHRAE 55-2010 9 , CFIAC Study 24 , School IEQ 17 Ventilation (Windows / Doors / Mechanical) Open/closed, bedroom
+door open/closed, opening amount/angle, frequency, duration, time of day Air freshness vs. stuffiness, odour
+presence/inten sity, outdoor heat or noise entering Reasons for opening (fresh air, night cooling, odours, habit) vs.
+closing (privacy, heat, noise, blocked corridors); bypassing ERV for windows KTH Window Survey 16 , Residential BUS 13 ,
+SimBuild 2024 19 , Schweiker et al. 2025 6 Felt Comfort None (cannot be read off any switch or dial) Whole-body thermal
+sensation (cold to hot) and localized sensations Distinct constructs: comfort/disco mfort, pleasantness/s atisfaction,
+preference (want change?), acceptability (okay/not okay?), tolerance (how hard to ISO 10551:1995 5 , Schweiker et al.
+2025 6
+
+--- PDF page 6 ---
+endure?) As emphasized by Schweiker et al. (2025) , perception is not evaluation: the same stimulus can feel strongly
+present yet remain acceptable (such as a pleasant odour or a welcome breeze on a warm day), whereas perceived control
+over windows, fans, or thermostats is associated with higher tolerance for variable conditions 6 . Intermittent Use,
+Overlapping Conditions, and Beyond Real homes and mixed-mode rooms rarely sit in a single clean state. Mixed-mode
+comfort research distinguishes concurrent operation—running mechanical cooling and natural ventilation or ceiling fans
+in the same space at the same time—from changeover/temporal operation, where occupants switch between passive and active
+modes over the day 26 . People routinely combine AC with ceiling fans, or leave windows ajar seeking fresh air despite
+outdoor heat entering 24 . Notably, even residential surveys that inventory multiple appliances (AC, ceiling fans,
+exhaust fans) often fail to publish whether respondents could select multiple concurrent devices or how partial-day and
+night-only use was worded 18 . Timing, transitions, and carryover further complicate single-state labels. Household
+surveys document window openings clustered at specific moments—morning, cooking hours, early evening, and bedtime—rather
+than continuous states 16 . In the 180-day Cozie study, 12% of completed prompts occurred in transitory conditions (plus
+6% outdoors and 2% exercising) 20 . ASHRAE 55 notes that prior exposure or activity may affect comfort perceptions for
+approximately one hour 9 , while ISO 10551 flags transient conditions as important yet insufficiently standardized 1 .
+Appliance presence also does not equal usable comfort, and non-use often reflects practical barriers rather than
+satisfaction. In an Indian residential survey of 412 valid household responses, ceiling fans were present in all homes,
+whereas exhaust fans (~24.3%) often sat unrepaired or rarely used during cooking; over 80% reported keeping windows open
+at night for ventilation (and 60% for night-time cooling and odour removal), yet residents shut openings in the evening
+for privacy, and stored items or drying clothes blocked corridor airflow 19 . Similarly, in Canadian residential BUS
+evaluations, HVAC noise led residents to reduce ventilation usage, and occupants opened windows rather than relying on
+mechanical energy recovery ventilation 13 . In an office CBE study, 53% of occupants reported never adjusting floor
+diffusers, pointing to unfamiliarity with available controls 3 . Beyond AC, fans, air movement, and ventilation,
+documented IEQ questionnaires routinely look at seven adjacent dimensions that shape how a room feels: humidity and
+dryness (rated humid to dry or folded into air quality) 12 ; odour intensity separately from odour acceptability and
+nuisance frequency 6 ; acoustic loudness, personal annoyance, and sound sources (neighbours, talking, outside/inside
+noise, HVAC equipment) 6 ; light adequacy, glare, and blinds left down after momentary glare 6 ; clothing and recent
+activity 9 ; localized versus whole-body sensation 1 ; and perceived personal control over one’s environment 25 .
+Documented Limitations
+
+--- PDF page 7 ---
+Across the surveyed sources, several limitations constrain how directly existing tools translate to an everyday personal
+diary: ● Construct conflation and scale heterogeneity: Legacy scales mix sensation, preference, acceptability, and
+tolerance into single items, while modern studies still use varied wording and point counts for the same
+construct—preventing clean comparison across domains 6 . ● Discomfort-biased framing: Formal standards define comfort
+positively (satisfaction, contentment, well-being), yet most actual scales measure negative discomfort drivers (too hot,
+too loud, annoyance). CBE’s branching probes only dissatisfied responses, leaving neutral or pleasant room states
+unexamined 3 . ● Ordered anchors are not equal steps: Verbal anchors (like “cool” to “neutral” to “warm”) represent
+ordered subjective states rather than guaranteed equidistant steps, so converting them into bare numbers can obscure
+personal meaning 30 . ● Recall vs. momentary trade-offs: Retrospective surveys blur transient peaks,
+morning-versus-afternoon swings, and overnight cooling, while momentary prompts miss why someone skipped logging 1 . ●
+Interruption burden and attrition: EMA studies document interruption burden, contextual response bias, noncompliance,
+and attrition tied to study design 22 . While an initial one-month Cozie smartwatch trial (15 users) reported no
+observable drop in responses using one-tap prompts 4 , that brief trial does not establish sustainability on low-energy
+or difficult days. Burst protocols (short active periods separated by extended gaps) are used specifically to reduce
+burden 32 . ● Missing questionnaire documentation for everyday homes: Published residential studies frequently report
+outcomes (AC setpoints, evening window-opening rates) without publishing the exact prompts used for concurrent devices,
+intermittent or night-only operation, or separating device state from felt comfort 18 . ● Institutional mismatch:
+Standard tools assume healthy adults in moderate conditions and workplace or building benchmarks, rather than one person
+privately recalling what a room felt like 1 . Implications for Optional Recording in Guna (Inference) The table below
+translates documented evidence into design inferences for Guna—specifically for days when even a few taps feel
+difficult. These are inferences, not validated clinical or ergonomic prescriptions. Recording Layer Documented Basis
+(Fact) Inference for Guna (Optional, Low-Effort) Pitfall Avoided
+
+--- PDF page 8 ---
+Cadence & Initiation Scheduled EMA induces interruption burden and contextual skipping; voluntary Cozie logs still
+occurred outside prompts 4 . Keep recording strictly self-initiated and optional —no mandatory check-ins, no missed-day
+friction, no guilt-inducing reminders. Support burst-style stretches when someone wants to note a season or heatwave,
+then silence 32 . Interruption burden, attrition on hard days, gamified pressure. Core 1-Tap Entry (Felt State) ISO
+10551 & Schweiker et al. separate sensation, comfort/pleasantne ss, preference, acceptability, and tolerance 5 . Let an
+entry stop after one optional tap —a plain-language whole-room state (e.g., fine / off / hard to bear or want cooler /
+warmer / fresher / quieter / same ) rather than forcing a 5-scale sequence. Forcing multiple ordered scales when 2 taps
+already feel heavy. Optional Device Layer (Separate from Felt) Device state ≠ felt experience; AC/fan settings miss
+drafts, noise, and uneven rooms 3 . Put equipment behind an optional, multi-select chip row ( AC, fan, exhaust, window,
+door, cooler, curtains, none ). Never treat a device chip as a proxy for comfort, and keep setpoint or speed details
+Single-mode radio buttons that erase overlapping use; conflating AC “on” with “comfortable.”
+
+--- PDF page 9 ---
+optional. Timing & Intermittency People shift modes within a day (changeover) and feel ~1 hr carryover; night-only
+windows/AC matter 9 . Offer an optional lightweight timing tag ( just now / earlier / on & off / overnight / after
+stepping in ), with no start–stop stopwatch required. Pretending a shifting day was one static room condition. Reasons &
+Non-Use Barriers People leave controls off or windows shut due to privacy, noise, cost, broken gear, or habit—not
+preference 3 . Include optional one-tap context/barrier chips ( noise, privacy, odour, dry/humid, draft, glare, cost,
+broken, couldn’t adjust ) plus an optional blank note. Misreading “window closed” or “fan off” as satisfaction. Pleasant
+and Difficult Moments CBE drills down only on dissatisfaction, masking what worked; ISO 10551 notes positive
+pleasantness near neutrality 3 . Keep optional detail chips equally accessible when a room feels good or relieving , not
+only when something is wrong. Turning a private diary into a complaint-only log. Language & Scope Verbal anchors are
+ordered rather than guaranteed equal steps; formal IEQ terms are often ambiguous or heterogeneous 6 . Use short,
+personal, sensory words (and local seasonal relevance—e.g., muggy/monsoon , dusty , stuffy 2 ) without converting
+answers into numeric comfort Pseudo-precision, clinical jargon, diagnostic framing.
+
+--- PDF page 10 ---
+scores. Taken together, the clearest lesson from the literature is restraint: separate how the room felt from what was
+running and why it stayed that way , allow overlapping and intermittent tags without requiring them, and make every
+field beyond a single optional note genuinely skippable. On difficult days, the diary succeeds when recording nothing—or
+tapping one plain word—feels completely sufficient. Works cited 1. ISO 10551: Thermal Environment Assessment | PDF -
+Scribd, https://www.scribd.com/document/863154440/ISO-10551 2. Customized performance evaluation approach for Indian
+green, https://www.tandfonline.com/doi/abs/10.1080/09613218.2019.1525962 3. (PDF) A WEB-BASED OCCUPANT SATISFACTION
+SURVEY FOR, https://www.researchgate.net/publication/240850287_A_WEB-BASED_OCCUPAN
+T_SATISFACTION_SURVEY_FOR_BENCHMARKING_BUILDING_QUALITY 4. (PDF) Is your clock-face cozie? A smartwatch methodology for
+the in, https://www.researchgate.net/publication/334317152_Is_your_clock-face_cozie_A
+_smartwatch_methodology_for_the_in-situ_collection_of_occupant_comfort_dat a 5. ISO-10551-1995.pdf - iTeh Standards,
+https://cdn.standards.iteh.ai/samples/18636/dc297a9d7c6245d985cf8dd48e084fb 5/ISO-10551-1995.pdf 6. Ten questions
+concerning the usage of subjective assessment,
+https://backend.orbit.dtu.dk/ws/files/407078737/1-s2.0-S0360132325008698-mai n.pdf 7. ISO 10551-1995 Ergonomics of
+Thethermal Environment - Scribd, https://www.scribd.com/document/766054005/ISO-10551-1995-Ergonomics-of-T
+hethermal-Environment-Assessment-of-the-Influence-of-the-Thermalenvironm ent-Using-Subjective-Judgement-Scales 8.
+INTERNATIONAL STANDARD ISO 10551, https://cdn.standards.iteh.ai/samples/67186/6dc1f3dffa424c42aad98fc6be057ae9
+/ISO-10551-2019.pdf 9. ANSI/ASHRAE Standard 55-2010, https://lorisweb.com/CMGT235/DIS06/ASHRAE-55-2010.pdf 10.
+ANSI/ASHRAE Standard 55-2013 - iErga, https://ierga.com/hr/wp-content/uploads/sites/2/2017/10/ASHRAE-55-2013.pdf 11. The
+Impact of Design Interventions on Occupant Satisfaction - MDPI, https://www.mdpi.com/2071-1050/13/24/13571 12. Green
+Building Occupant Satisfaction: Evidence from the Australian,
+https://research-repository.griffith.edu.au/server/api/core/bitstreams/2cf101a0-cc d1-4718-9733-22a783e68794/content 13.
+Assessing occupant satisfaction and energy behaviours in Toronto's,
+https://www.emerald.com/ijesm/article/8/4/492/114988/Assessing-occupant-satisf
+
+--- PDF page 11 ---
+action-and-energy 14. Adaptive Thermal Comfort Model for India | PDF - Scribd,
+https://www.scribd.com/document/730788351/1-s2-0-S0360132322004231-main 15. Field Studies of Thermal Comfort Across
+Multiple Climate Zones for, https://www.researchgate.net/publication/288918108_Field_Studies_of_Thermal_C
+omfort_Across_Multiple_Climate_Zones_for_the_Subcontinent_India_Model_for_ Adaptive_Comfort_IMAC 16. Assessing the
+impact of occupant behavior on residential building, https://people.kth.se/~kallej/papers/Assessing_bandE_Mahsa.pdf 17.
+Design of a Retrospective Survey for Occupant Satisfaction with IEQ, https://www.researchgate.net/publication/365234394
+18. Lawrence Berkeley National Laboratory - eScholarship.org, https://escholarship.org/content/qt47f5s5s3/qt47f5s5s3.pdf
+19. Impact of Occupant Behavior on Indoor Thermal Comfort and,
+https://publications.ibpsa.org/proceedings/simbuild/2024/papers/simbuild2024_22 71.pdf 20. Personal comfort models based
+on a 6‐month experiment using, https://pmc.ncbi.nlm.nih.gov/articles/PMC9827859/ 21. (PDF) Cozie Apple: An iOS mobile
+and smartwatch application for, https://www.researchgate.net/publication/376166208_Cozie_Apple_An_iOS_mobil
+e_and_smartwatch_application_for_environmental_quality_satisfaction_and_phys iological_data_collection 22. (PDF)
+Assessing the Influence of Physical Activity Upon the,
+https://www.researchgate.net/publication/355166408_Assessing_the_Influence_o
+f_Physical_Activity_Upon_the_Experience_Sampling_Response_Rate_on_Wrist-W orn_Devices 23. EAACI Allergen Immunotherapy
+User's Guide - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC7317851/ 24. (PDF) Ceiling-Fan-Integrated Air
+Conditioning: airflow and, https://www.researchgate.net/publication/338525067_Ceiling-Fan-Integrated_Air_
+Conditioning_airflow_and_temperature_characteristics_of_a_sidewall-supply_jet _interacting_with_a_ceiling_fan 25. Indoor
+environmental quality and occupant satisfaction in green,
+https://www.tandfonline.com/doi/full/10.1080/09613218.2018.1383715 26. Ten questions concerning the application of
+adaptive thermal, https://escholarship.org/uc/item/4rq5173q 27. Introducing IEA EBC Annex 79: Key challenges and
+opportunities in, https://escholarship.org/content/qt88z0d0ws/qt88z0d0ws_noSplash_193d484b6 787ad0c63939bb7cfe5320b.pdf
+28. Investigating Optimum Cooling Set Point Temperature and Air, https://www.mdpi.com/1996-1073/15/6/2259 29. buildings
+- Semantic Scholar, https://pdfs.semanticscholar.org/002c/585ac648e23bf99a6adb6d7a5ef9d288eed 3.pdf 30. Analysis of
+subjective thermal comfort data: A statistical point of view,
+
+--- PDF page 12 ---
+https://www.researchgate.net/publication/366833972_Analysis_of_subjective_ther
+mal_comfort_data_a_statistical_point_of_view 31. A review of emotional and physiological ecological momentary,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11579238/ 32. Design of Ecological Momentary Assessment Technologies,
+https://academic.oup.com/iwc/article/32/3/257/5897245 33. Ashrae 55-2020 | PDF - Scribd,
+https://www.scribd.com/document/695087734/ASHRAE-55-2020

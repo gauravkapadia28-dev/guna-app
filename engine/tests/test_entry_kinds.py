@@ -15,7 +15,20 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA = REPO_ROOT / "data"
 KINDS_FILE = DATA / "kinds" / "entry_kinds.json"
 
-FIELD_TYPES = {"int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref"}
+FIELD_TYPES = {
+    "int",
+    "number",
+    "bool",
+    "enum",
+    "enum_list",
+    "string",
+    "string_list",
+    "entry_ref",
+    "interval_list",
+    "date",
+    "variations",
+    "set_list",
+}
 PASSIVE_SOURCES = {"health_connect", "delivery_notification"}
 ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -32,10 +45,10 @@ def test_file_loads_and_version_is_one(doc: dict[str, Any]) -> None:
     assert isinstance(doc["source"], str) and doc["source"]
 
 
-def test_exactly_twenty_two_unique_kinds(doc: dict[str, Any]) -> None:
+def test_exactly_twenty_seven_unique_kinds(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
-    assert len(ids) == 22
-    assert len(set(ids)) == 22
+    assert len(ids) == 27
+    assert len(set(ids)) == 27
 
 
 def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
@@ -46,7 +59,7 @@ def test_kind_ids_match_pattern(doc: dict[str, Any]) -> None:
 def test_kinds_have_label_and_valid_min_fields_and_sources(doc: dict[str, Any]) -> None:
     for kind in doc["kinds"]:
         assert kind["label"], kind["id"]
-        assert kind["min_fields"] in (0, 1), kind["id"]
+        assert kind["min_fields"] in (0, 1, 2), kind["id"]
         assert set(kind["drafts_from"]) <= PASSIVE_SOURCES, kind["id"]
 
 
@@ -91,7 +104,7 @@ def test_enum_fields_have_unique_nonempty_values(doc: dict[str, Any]) -> None:
 def test_known_kind_order_and_spot_values(doc: dict[str, Any]) -> None:
     ids = [kind["id"] for kind in doc["kinds"]]
     assert ids[0] == "mood_moment"
-    assert ids[-1] == "note"
+    assert ids[-3:] == ["note", "hunch", "hunch_outcome"]
     bowel = next(kind for kind in doc["kinds"] if kind["id"] == "bowel")
     bristol = next(field for field in bowel["fields"] if field["name"] == "bristol")
     assert (bristol["type"], bristol["min"], bristol["max"], bristol["required"]) == (
@@ -132,14 +145,65 @@ def test_stay_fields(doc: dict[str, Any]) -> None:
     assert kind["interval"] is True
     assert kind["drafts_from"] == []
     assert kind["label"] == "Away (land type)"
-    assert len(kind["fields"]) == 1
-    land = kind["fields"][0]
+    assert len(kind["fields"]) == 2
+    land, company = kind["fields"]
     assert (land["name"], land["type"], land["required"]) == ("land", "enum", True)
     assert land["values"] == ["dry", "marshy", "mixed"]
+    assert (company["name"], company["type"], company["required"]) == ("company", "enum", False)
+    assert company["values"] == ["alone", "family", "partner", "friends", "housemates", "other"]
     assert ids[ids.index("stay") + 1] == "note"
     from guna_engine.kinds import is_interval
 
     assert is_interval("stay") is True
+
+
+def test_daylight_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "daylight")
+    assert kind["label"] == "Daylight"
+    assert kind["drafts_from"] == []
+    assert kind["min_fields"] == 0
+    fields = {f["name"]: f for f in kind["fields"]}
+    assert set(fields) == {"minutes_outdoors", "morning_light", "room_daylight", "through_glass"}
+    outdoors = fields["minutes_outdoors"]
+    assert (outdoors["type"], outdoors["required"], outdoors["min"], outdoors["max"]) == (
+        "int",
+        False,
+        0,
+        1440,
+    )
+    morning = fields["morning_light"]
+    assert (morning["type"], morning["required"]) == ("bool", False)
+    room = fields["room_daylight"]
+    assert (room["type"], room["required"]) == ("enum", False)
+    assert room["values"] == ["none", "dim", "bright"]
+
+
+def test_company_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "company")
+    assert kind["label"] == "Company"
+    assert kind["drafts_from"] == []
+    assert kind["min_fields"] == 0
+    fields = {f["name"]: f for f in kind["fields"]}
+    assert set(fields) == {"with", "minutes", "wanted"}
+    with_field = fields["with"]
+    assert (with_field["type"], with_field["required"]) == ("enum", False)
+    assert with_field["values"] == [
+        "alone",
+        "family",
+        "partner",
+        "friends",
+        "housemates",
+        "other",
+        "colleagues",
+        "strangers",
+    ]
+    minutes = fields["minutes"]
+    assert (minutes["type"], minutes["required"], minutes["min"], minutes["max"]) == (
+        "int",
+        False,
+        0,
+        1440,
+    )
 
 
 def test_season_mark_fields(doc: dict[str, Any]) -> None:
@@ -150,3 +214,36 @@ def test_season_mark_fields(doc: dict[str, Any]) -> None:
     (season,) = kind["fields"]
     assert (season["name"], season["type"], season["required"]) == ("season", "enum", True)
     assert season["values"] == ["shishira", "vasanta", "grishma", "varsha", "sharad", "hemanta"]
+
+
+def test_substance_stomach_field(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "substance")
+    stomach = next(f for f in kind["fields"] if f["name"] == "stomach")
+    assert (stomach["type"], stomach["required"]) == ("enum", False)
+    assert stomach["values"] == ["empty", "light", "full"]
+
+
+def test_medicine_dose_skip_fields(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "medicine_dose")
+    fields = {f["name"]: f for f in kind["fields"]}
+    taken = fields["taken"]
+    assert (taken["type"], taken["required"]) == ("bool", False)
+    skip = fields["skip_reason"]
+    assert (skip["type"], skip["required"]) == ("enum", False)
+    assert skip["values"] == [
+        "planned_break",
+        "around_substance",
+        "forgot",
+        "ran_out",
+        "side_effects",
+        "other",
+    ]
+
+
+def test_laughing_context_field(doc: dict[str, Any]) -> None:
+    kind = next(k for k in doc["kinds"] if k["id"] == "laughing")
+    assert kind["min_fields"] == 0
+    assert kind["drafts_from"] == []
+    (context,) = kind["fields"]
+    assert (context["name"], context["type"], context["required"]) == ("context", "enum", False)
+    assert context["values"] == ["conversation", "watching_reading", "alone_thinking", "other"]

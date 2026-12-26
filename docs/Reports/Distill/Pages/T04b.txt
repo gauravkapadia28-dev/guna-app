@@ -1,0 +1,283 @@
+T04b Diary Event Reconciliation UX.pdf
+
+--- PDF page 1 ---
+Post-Receipt Reconciliation UX for Imported Events in a Low-Effort Private Android Diary When an already-received
+imported record arrives late, mutates after confirmation, or overlaps a manual diary entry, the core UX trade-off is
+external authority versus user effort : treating external feeds as authoritative risks silently overwriting personal
+memory, whereas demanding manual conflict resolution creates decision friction that drives abandonment 1 . Because no
+public documentation for Guna itself was found and few consumer diary apps publish technical specifications for
+post-receipt reconciliation, this report synthesizes documented practice across personal finance, calendaring protocols,
+personal knowledge sync, contact managers, local-first software, Android Material Design 3, and HCI personal-informatics
+research—strictly limited to records already received—and explicitly separates documented behavior from design
+inferences tailored to Guna's low-tap, optional-recording model. Four documented patterns carry the highest leverage for
+days when even a few taps feel hard. First, staging unconfirmed or provisional imports outside the main timeline—as
+practiced by YNAB Pending Transactions and Apple Journal Suggestions —lets users ignore incoming records with zero taps
+and zero visual clutter 4 . Second, protecting personal edits reliably requires structural separation between external
+payload fields and user-authored fields—as seen in Readwise's append-only Obsidian export and per-field three-way merge
+designs—rather than whole-record overwrites 1 . Third, dismissal must persist a local tombstone keyed to a stable
+external identifier (UID or source ID) so subsequent revisions do not resurrect rejected items 1 . Fourth, Nielsen
+Norman Group and Material Design 3 accessibility guidance converge on reversible one-tap actions backed by non-expiring
+actionable undo and durable soft-delete recovery rather than routine confirmation dialogs or fleeting toasts 7 . The
+central inference for Guna is a two-layer, user-authoritative record model : imported payloads never overwrite personal
+text or user-confirmed fields, late arrivals attach quietly to their original event timestamp without badge pressure,
+and every link, unlink, or dismissal completes in one gesture with persistent, record-level reversibility. Three
+Post-Receipt Scenarios: Documented Practice vs. Inference Imported Event Arrives Late Documented practice: Asynchronous
+arrival is common across email-parsed calendars, bank feeds, and highlight exports, and three failure modes are
+documented. In diary migrations, Everlog's App Store listing documents a timestamp bug in which Apple Journal imports
+assigned every entry the date of import rather than the event date, scrambling chronology 11 . To prevent delayed
+records from nagging users, YNAB's pending-transactions guide omits notification banners and dots for pending items,
+while Open-Xchange's iTIP documentation
+
+--- PDF page 2 ---
+suppresses scheduling notifications for events ending in the past and restricts automatic processing of older backlog
+messages 5 . In distributed editing, Ink & Switch's local-first research observes that asynchronously arriving edits
+confuse users unless history and provenance remain inspectable—motivating its Trellis prototype, which highlights
+recently received edits along a linear time-travel view 13 . Inference for Guna: A late-arriving record should anchor
+strictly to its event timestamp , never to receipt time, and surface quietly in an optional, badge-free staging shelf or
+subtle inline prompt on that past day. On low-energy days, a late arrival should never fire a notification or
+retroactively frame a quiet day as unfinished. Imported Event Changes After Confirmation Documented practice: Existing
+systems handle post-confirmation mutations along a clear spectrum of authority. At the source-authoritative extreme,
+Google Calendar's Events from Gmail updates calendar entries automatically when reservation emails change while keeping
+a link to the source email 14 ; IETF RFC 5546 (iTIP) enforces organizer control by correlating updates on UID (plus
+RECURRENCE-ID for recurring instances) and letting higher SEQUENCE numbers—or latest DTSTAMP on ties—obsolete earlier
+revisions 6 ; and the unofficial Readwise Mirror plugin for Obsidian regenerates the entire local note whenever upstream
+changes arrive 15 . The UX cost of live replacement is visible in a Google Calendar community forum report describing
+user-edited event descriptions being overwritten without version history 16 . In the middle, exact-key systems fracture
+on mutation: YNAB warns that confirming ("Enter Now") a pending transaction whose amount later changes upon posting
+(such as after adding a tip) breaks exact-amount matching and produces an unmatched duplicate 5 . At the edit-preserving
+extreme, Readwise's official Obsidian and Logseq integrations avoid modifying existing page text so user edits are never
+clobbered—at the cost of requiring users to delete a file and enable Resync deleted files to pull upstream updates 1 .
+Inference for Guna: Neither silent overwrite nor permanent freeze fits a personal diary. Guna should correlate incoming
+revisions by stable external identifier (UID/source key) and sequence or timestamp 6 , preserve the revised payload in
+local history, leave every user-edited field untouched, and display a quiet, ignorable "Source updated" chip offering
+one-tap review or adoption rather than silently altering a confirmed memory. Imported Event Overlaps a Manual Entry
+Documented practice: Overlap handling depends on matching tiers and explicit precedence rules. Quicken's transaction
+matching separates incoming items into New (previewed before acceptance), Match (exact amount within defined date or
+payee windows), and Near Match (slight discrepancy where Quicken suggests either letting the downloaded item replace the
+manual one or deleting the download) 20 . YNAB pairs a manual entry with a matching import, automatically approves
+matched pairs (as documented in its support guide and user forum discussion), and lets users manually Match or Unmatch
+any pair 21 ; community users report that manual payee and category choices override imported values 23 . By contrast,
+Actual Budget's duplicate-merge documentation codifies external-source precedence— bank-synced > file-imported > manual
+—copying only empty fields from the dropped transaction before
+
+--- PDF page 3 ---
+permanently deleting it 24 . For contact books, a third-party Google Contacts merge guide emphasizes merging rather than
+deleting duplicates because each copy often holds unique details 25 . Inference for Guna: A private diary should invert
+Actual Budget's hierarchy so personal entry > imported entry . When an imported event overlaps a manual stub in time or
+title, Guna should neither auto-delete either record nor overwrite manual wording; instead, it should offer a
+non-destructive one-tap link that fills only blank metadata fields (such as venue or exact duration) from the import
+while leaving uncertain overlaps as harmless, ignorable suggestions. Concise Comparison: Merge, Dismissal, Undo, and
+Preservation of Personal Edits Two structural trade-offs govern post-receipt reconciliation across every domain studied:
+how conflict policies trade silent data loss against interruption friction , and how recovery mechanisms trade undo
+longevity against collateral rollback damage 2 .
+
+--- PDF page 4 ---
+
+
+--- PDF page 5 ---
+The table below compares documented practice across external tools, protocols, and design guidelines directly against
+inferred design rules for Guna. Dimension Documented System / Standard Documented Practice Known Failure Mode or
+Friction Cost Inference for Guna (Low-Effort Diary) Merge & Precedence Actual Budget 24 Requires selecting 2 same-amount
+items; keeps synced > file-imported > manual; copies only empty fields from dropped item, then permanently deletes it.
+External feed overrides manual entry; documentation lists no post-merge undo or reversal 24 . Invert precedence: manual
+entry always wins ; never permanently delete the linked imported record. Merge & Matching YNAB 21 & Quicken 20
+Auto-matches exact-amount pairs within date windows; YNAB auto-approves matches and keeps source provenance inspectable
+(Bank Import Details) 21 . Quicken separates New, Match, and Near Match 20 . Exact-amount matching breaks when pending
+charges mutate before posting, leaving duplicates 5 ; community users report manual payee/categor y override imports in
+YNAB 23 . Use non-destructiv e linking instead of destructive merging; expose source provenance on tap; stage
+near-matches as optional suggestions. Conflict Policy Technical Offline-First Three-way per-field Overwrite and
+Last-Writer-Wi Apply field-level
+
+--- PDF page 6 ---
+Policy Guide 2 & Ink & Switch 13 merge (baseRev) keeps non-overlappin g edits and holds conflicts only when both writers
+alter the same field 2 . CRDTs guarantee convergence, not human editorial intent 2 . ns cause silent loss; Reject
+interrupts too often 2 . Obsidian Sync forum users report auto-merges hide losses in logs 29 . merge only to untouched
+imported metadata; never silently auto-merge personal prose—hold text conflicts as optional diffs or dual layers.
+Dismissal & Staging Apple Journal 4 , YNAB Card Mode 21 , & Google Calendar 14 Apple stages suggestions outside the
+timeline (preview, deselect attachments, long-press Remove, or disable globally) 4 . YNAB offers swipe-left Skip for Now
+21 . Deleting without a tombstone risks resurrection (reported in a Google Calendar thread 32 and warned of in
+Readwise's Resync deleted files setting 1 ). Separate Ignore (stays quiet, zero taps) from Dismiss (writes a local
+tombstone by source ID so later revisions do not resurrect it unless restored). Undo & Recovery Material Design 3 7 ,
+Android MDC 34 , NN/g 9 , & Google Contacts 26 M3 Expressive and M3 web accessibility state actionable snackbars should
+stay until acted on or dismissed (LENGTH_INDE FINITE on YNAB web undo expires on refresh/logout 3 6 ; Android shows only
+1 snackbar at a time 34 ; Google Contacts Undo changes drops Commit link/dismiss immediately with a persistent
+actionable M3 snackbar (Undo), backed by offline per-record Unlink and a
+
+--- PDF page 7 ---
+Android) with polite announcement s 7 . NN/g favors Undo over routine confirmations 9 . Google Contacts offers 30-day
+Trash plus 30-day account-wide Undo changes 26 . newer additions 26 , and Trash requires connectivity 26 . local
+Dismissed/Tra sh view —never whole-diary rollback. Preserving Personal Edits Readwise Official 1 , community
+obsidian-read wise 37 vs. readwise-mirr or 15 , & Evolu 38 Readwise Official appends new highlights without overwriting
+page edits 1 ; unofficial obsidian-read wise tracks highlight_id 37 ; readwise-mirr or regenerates notes on upstream
+change 15 . Evolu's local-first docs specify storing full change history 38 . Append-only prevents upstream corrections
+from updating existing text 1 ; mirror mode erases local edits 15 ; a Google Calendar forum post flags missing note
+history 16 . Store Imported Payload (read-only snapshot + revision history) separately from Personal Layer (title,
+reflection, tags); render personal overrides on top and retain local history. Three cross-cutting patterns emerge from
+this synthesis. First, destructive merging creates irreversible regret : systems like Actual Budget 24 and Google
+Contacts 26 fold two items into one, forcing users who mis-merge to rely on blunt account-wide rollbacks 26 or manual
+repair. By contrast, YNAB's link/unmatch abstraction 21 preserves both identities without cluttering the
+
+--- PDF page 8 ---
+main list. Second, short undo timers fail fatigued or accessibility-dependent users : both Material Design 3
+accessibility guidance and a practitioner UX reference ( UX Atlas ) emphasize that a fleeting four-second toast is not a
+real escape hatch for someone distracted, moving slowly, or using a screen reader 8 . Because Android's Snackbar shows
+only one message at a time 34 , rapid consecutive dismissals displace the earlier snackbar unless a durable local
+Dismissed archive backs it up. Third, spatial separation prevents fatigued mis-taps : Nielsen Norman Group's proximity
+research warns that placing consequential actions beside benign controls triggers System 1 slips during repetitive
+interactions 41 —an acute risk when a diary user is already depleted. Event Trace: Following One Imported Record Through
+a Correction To verify how these primitives behave together strictly on already-received records, the trace below
+follows a single external event ( "Dinner with Priya" —for example, a calendar or reservation record already delivered
+to the phone) through a minimal manual entry, late overlapping arrival, one-tap linking, post-confirmation upstream
+change, and recovery from an accidental tap.
+
+--- PDF page 9 ---
+
+
+--- PDF page 10 ---
+Each stage below distinguishes its documented precedent from the inferred Guna design : 1. Stage 1 — Low-Tap Manual
+Entry (Tuesday, 21:30): Exhausted, the user logs a two-word stub—"Dinner — quiet"—anchored to Tuesday evening.
+Documented basis: Brandt, Weiss, and Klemmer (CHI 2007) show that capturing brief in-the-moment snippets and deferring
+full reflection lowers entry burden while participants reported not leaving out large or small details in 92% and 79% of
+entries, respectively 42 . Inference: Guna writes this locally with zero mandatory fields. 2. Stage 2 — Late Import
+Arrives Overlapping the Stub (Wednesday, 08:15): An already-received external record (UID: cal-4821, SEQ: 0, "Dinner
+with Priya", Tue 19:30, "Cafe Lota") reaches Guna's local store. Documented basis: Anchoring to event time avoids
+Everlog's import-date error 11 ; keeping it silent follows YNAB's no-notification pending area and Open-Xchange's
+past-event alert suppression 5 . Inference: Because Tuesday evening already holds a manual entry, Guna stages the import
+quietly as an optional overlap hint ("1 related import") rather than inserting a duplicate timeline entry. 3. Stage 3 —
+One-Tap Link and Personal Reflection (Wednesday, 12:00): With one tap on Link, the user attaches the imported metadata
+to "Dinner — quiet" and adds: "Felt drained before going, glad I went." Documented basis: Combines YNAB's reversible
+link model 21 with Actual Budget's fill-empty-fields pattern 24 , while inverting precedence to reflect Readwise's
+non-overwriting guarantee 1 . Inference: The personal title and reflection live in the Personal Layer ; "Cafe Lota" and
+"19:30" fill blank display metadata from the Imported Layer , visibly tagged as externally sourced. 4. Stage 4 —
+Post-Confirmation Revision Arrives (Thursday, 09:00): A revised record for UID: cal-4821 arrives with SEQ: 1 ("Dinner
+with Priya — Rescheduled", 20:00, "Triveni Terrace"). Documented basis: RFC 5546 correlates the revision via UID and
+SEQUENCE 6 ; per-field three-way merge logic (outlined in the offline-first policy guide ) identifies that the user
+authored the title and note while leaving time and venue unedited 2 . Inference: Guna archives SEQ: 1 alongside SEQ: 0
+locally, never alters "Dinner — quiet" or the personal reflection, and shows a dismissible pill ("Venue/time updated in
+source — Review") rather than silently mutating a confirmed memory—avoiding the overwrite hazard reported on Google
+Calendar 16 . 5. Stage 5 — Correction After an Accidental Action (Thursday, 09:05): If the tired user accidentally taps
+Dismiss import (or linked the wrong record earlier), Guna executes without an interruptive "Are you sure?"
+modal—aligning with NN/g's guidance against routine confirmation dialogs 9 . It writes a local tombstone on UID:
+cal-4821 to prevent re-import resurrection 1 , leaves the Personal Layer intact, and displays a persistent actionable
+Material Design 3 snackbar ("Import hidden · Undo") using LENGTH_INDEFINITE 7 . Tapping Undo removes the tombstone and
+restores the link in one tap. If the user closes Guna before tapping Undo, the hidden import remains retrievable offline
+in a local Dismissed Imports view, and any wrong pairing stays reversible via Unlink—avoiding both YNAB web's
+session-bound undo loss 36 and Google Contacts' account-wide rollback 26 .
+
+--- PDF page 11 ---
+Implications for Optional, Low-Effort Recording Peer-reviewed HCI research on lived informatics explains why
+post-receipt reconciliation strongly affects whether users keep returning to an optional diary. Epstein et al. (UbiComp
+2015) classify forgetting, upkeep, skipping, and suspending as normal phases of personal tracking rather than failures,
+noting that people frequently return simply to reflect on prior records before deciding whether to resume entry 43 .
+Rooksby et al. (CHI 2014) similarly observe that people weave multiple tools together for "documentary" keeping rather
+than maintaining exhaustive, rationalized logs 44 . Conversely, in a qualitative food-journaling study combining 141
+surveyed journalers and 5,526 forum posts, Cordeiro et al. (CHI 2015) document a feedback degradation cycle : when a
+tool's perceived value depends on unbroken completeness, missing even one entry makes the record feel unreliable and
+accelerates full abandonment 3 . Meanwhile, Choe et al. (IEEE Pervasive Computing, 2017) argue that complete automation
+lowers capture burden at the cost of awareness and personal involvement, and a 2025 self-tracking position paper warns
+that overly automated tracking tools can leave users feeling alienated or stripped of agency 45 . Translating these
+documented findings into design inferences for Guna yields five concrete principles for optional recording: 1. Make
+zero-tap ignore a first-class state. Keep unconfirmed imports in a quiet, non-notifying staging area (modeled on Apple
+Journal's Recent suggestions and YNAB's Pending section ) with no unread badge counters 4 . Letting ten imported records
+go untouched during a hard week should leave the diary calm, never creating backlog debt that discourages returning. 2.
+Never let an unconfirmed import speak in the user's voice. Visually separate unreviewed imported records from manual or
+confirmed entries using muted styling and explicit source provenance 13 , so returning after a lapse never creates
+confusion over which words were self-authored 46 . 3. Treat personal edits as sovereign over external updates. Once a
+user edits any field, subsequent external revisions should attach as optional reviewable deltas rather than overwriting
+user phrasing—preserving trust that private notes cannot be altered by an upstream change 1 . 4. Favor one-tap
+reversible controls with spatial safety. Avoid routine confirmation modals on linking or dismissal; pair immediate
+execution with persistent actionable Material 3 snackbars plus durable record-level Unlink and Dismissed recovery 8 .
+Physically separate destructive commands (such as permanent deletion) from routine review actions to minimize fatigued
+System 1 mis-taps 41 . 5. Keep tombstones local, scoped, and reversible. Dismissing an imported record should persist a
+local tombstone keyed to its stable external identifier so rescheduled copies do not resurrect unwanted clutter 1 ,
+while keeping a local offline Dismissed drawer so the user can retrieve a record later if their energy returns 10 .
+Limitations and Open Evidence Gaps
+
+--- PDF page 12 ---
+Four limitations bound the confidence of this study and indicate where Guna should validate assumptions directly with
+users. First, cross-domain transfer introduces structural risk : the best-documented reconciliation rules come from
+personal finance ( YNAB , Actual Budget , Quicken ) and group calendaring ( RFC 5546 ) 6 , domains governed by strict
+numerical balances or organizer authority rather than subjective personal memory. Inverting precedence to favor manual
+entries is a domain-grounded inference rather than an empirically benchmarked diary standard. Second, public
+documentation of consumer apps is incomplete and uneven in authority . Major journaling, itinerary, and finance apps
+(including Apple Journal, TripIt, and Monarch Money) publish minimal public detail on post-confirmation mutation
+handling or manual-overlap precedence 4 . Direct retrieval of YNAB's full web support page was access-restricted,
+requiring reliance on indexed official support excerpts 5 alongside community forum reports 17 (which reflect user
+experience rather than binding specifications). Similarly, Google Calendar overwrite and resurrection behaviors trace to
+user community threads rather than vendor documentation 16 , Actual Budget's merging documentation omits undo behavior
+entirely 24 , and the four-policy conflict table draws from an independent technical system-design guide rather than a
+peer-reviewed benchmark 2 . Third, no peer-reviewed study in the reviewed literature directly tests low-energy diary
+reconciliation UX . While HCI research rigorously documents capture friction, lapsing, and snippet-based deferral
+(including food-journaling abandonment in Cordeiro et al.) 3 , no empirical study compares link vs. merge vs. dismiss
+controls among fatigued Android diary users. Focused usability testing—specifically measuring mis-tap rates, undo
+recovery when multiple snackbars fire sequentially 34 , and comprehension of "Source updated" chips—remains necessary
+before finalizing defaults. Finally, scope boundaries are intentional : this analysis covers only post-receipt record
+reconciliation and deliberately excludes data ingestion or sensor acquisition, automated analysis methods, gamification,
+and medical advice. Works cited 1. How does the Readwise Highlights to Obsidian export integration,
+https://docs.readwise.io/highlights/docs/exporting-highlights/obsidian 2. Offline-First Sync and Conflict Resolution |
+buildingai.in, https://www.buildingai.in/learning/system-design/frontend/pwa-offline/offline-firs
+t-sync-and-conflict-resolution 3. Barriers and Negative Nudges: Exploring Challenges in Food,
+https://homes.cs.washington.edu/~jfogarty/publications/chi2015-barriersandnega tivenudges.pdf 4. Write in your journal
+on iPhone - Apple Support, https://support.apple.com/en-au/guide/iphone/iph9824e83ce/ios 5. Pending Transactions in
+YNAB, https://support.ynab.com/en_us/pending-transactions-an-overview-Bk0WoOcA5 6. RFC 5546: iCalendar
+Transport-Independent Interoperability,
+
+--- PDF page 13 ---
+https://www.rfc-editor.org/info/rfc5546/ 7. Snackbar API and examples – Material Design 3,
+https://md3.io/components/snackbar/develop/ 8. Snackbar - Material Design 3,
+https://m3.material.io/components/snackbar/accessibility 9. Confirmation Dialogs Can Prevent User Errors — If Not
+Overused, https://www.nngroup.com/articles/confirmation-dialog/ 10. User Control and Freedom - UX Atlas,
+https://www.uxatlas.in/ux/user-control-and-freedom 11. Everlog: Daily Journal & Diary ആപ്പ് - App Store - Apple,
+https://apps.apple.com/in/app/everlog-daily-journal-diary/id1519935634?l=ml&plat form=mac 12. iCalendar
+Transport-Independent Interoperability Protocol (iTIP),
+https://documentation.open-xchange.com/8/middleware/calendar/iTip.html 13. Local-first software: You own your data, in
+spite of the cloud, https://www.inkandswitch.com/essay/local-first/ 14. Manage your events from Gmail - Google Calendar
+Help, https://support.google.com/calendar/answer/6084018?hl=en&co=GENIE.Platform %3DAndroid 15. Readwise Mirror -
+Obsidian Plugin, https://community.obsidian.md/plugins/readwise-mirror 16. Event Description Being Overwritten - Google
+Calendar Community, https://support.google.com/calendar/thread/295683921/event-description-being- overwritten?hl=en 17.
+r/ynab on Reddit: How do you deal with pending credit card,
+https://www.reddit.com/r/ynab/comments/1j6qqmn/how_do_you_deal_with_pendi ng_credit_card/ 18. How does the Readwise
+Highlights to Logseq export integration work?, https://docs.readwise.io/highlights/docs/exporting-highlights/logseq 19.
+Resyncing notes in Obsidian after adding tags in Reader : r/readwise,
+https://www.reddit.com/r/readwise/comments/13i8w7d/resyncing_notes_in_obsidi an_after_adding_tags_in/ 20. Understanding
+How Automatic Transaction Matching Works in, https://www.quicken.com/support/understanding-how-automatic-transaction-m
+atching-works-in-quicken/ 21. Approving and Matching Transactions - YNAB Help,
+https://support.ynab.com/en_us/approving-and-matching-transactions-a-guide- ByYNZaQ1i 22. What do I need to approve
+transaction I inserted my self? : r/ynab, https://www.reddit.com/r/ynab/comments/1uy4kdi/what_do_i_need_to_approve_t
+ransaction_i_inserted/ 23. Question regarding linked accounts and manual transactions : r/ynab,
+https://www.reddit.com/r/ynab/comments/1jgwk04/question_regarding_linked_ac counts_and_manual/ 24. Merging Duplicate
+Transactions - Actual Budget,
+
+--- PDF page 14 ---
+https://actualbudget.org/docs/transactions/merging/ 25. How to merge duplicate Google Contacts, and stop them coming
+back, https://supacontacts.com/guides/merge-google-contacts 26. Edit or delete contacts - Android phone & tablet -
+Google Help, https://support.google.com/contacts/answer/7280886?hl=en&co=GENIE.Platform %3DAndroid 27. How to Add
+Transactions in YNAB, https://support.ynab.com/en_us/how-to-add-transactions-in-ynab-HyDwA_byi 28. Local-First Software:
+CRDTs, Offline Sync & Sync Engines - TekStache, https://www.tekstache.com/wiki/architecture/local-first 29. Robust Sync
+Conflict Resolution - #7 by WhiteNoise - Obsidian Forum,
+https://forum.obsidian.md/t/robust-sync-conflict-resolution/93544/7 30. Robust Sync Conflict Resolution - #4 by laipapi
+- Obsidian Forum, https://forum.obsidian.md/t/robust-sync-conflict-resolution/93544/4 31. Change your Journal settings
+on iPhone - Apple Support (IN), https://support.apple.com/en-in/guide/iphone/iphf965002cf/ios 32. event that reappears
+after being deleted - Google Help, https://support.google.com/calendar/thread/403540770/event-that-reappears-af
+ter-being-deleted?hl=en 33. Obsidian and Readwise Integration Tutorial: Clippings, Highlights,
+https://21obsidian.com/en/blog/obsidian-readwise-sync 34. Snackbar.md - material-components-android - GitHub,
+https://github.com/material-components/material-components-android/blob/mas ter/docs/components/Snackbar.md 35. User
+Control and Freedom (Usability Heuristic #3) - NN/G, https://www.nngroup.com/articles/user-control-and-freedom/ 36. How
+to Edit and Delete Transactions - YNAB Help, https://support.ynab.com/en_us/how-to-edit-and-delete-transactions-BJG4oS1s
+37. Readwise Community - Obsidian Plugin, https://community.obsidian.md/plugins/obsidian-readwise 38. Comparison -
+Evolu, https://www.evolu.dev/docs/comparison 39. I don't understand how obsidian readwise works on previously,
+https://www.reddit.com/r/ObsidianMD/comments/p627vc/i_dont_understand_ho w_obsidian_readwise_works_on/ 40. Google
+Contacts Trash: Restore Deleted Contacts (30 Days), https://aiemaily.com/blog/restore-deleted-google-contacts 41.
+Dangerous UX: Consequential Options Close to Benign Options,
+https://www.nngroup.com/articles/proximity-consequential-options/ 42. txt 4 l8r: Lowering the Burden for Diary Studies
+Under Mobile, https://hci.stanford.edu/publications/2007/brandt_txt4l8r_chi2007_wip.pdf 43. A Lived Informatics Model of
+Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 44. Personal Tracking as Lived
+Informatics - John Rooksby, https://johnrooksby.org/papers/livedinformatics.pdf 45. (PDF) Semi-Automated Tracking: A
+Balanced Approach for Self,
+
+--- PDF page 15 ---
+https://www.researchgate.net/publication/312106039_Semi-Automated_Tracking_
+A_Balanced_Approach_for_Self-Monitoring_Applications 46. AI Solutionism and Digital Self-Tracking with Wearables -
+arXiv, https://arxiv.org/html/2505.15162v1 47. Edit Accounts - Help | Monarch Money,
+https://help.monarch.com/hc/en-us/articles/360058636951-Edit-Accounts 48. Edit a trip on the TripIt website,
+https://help.tripit.com/en/support/solutions/articles/103000063279-edit-a-trip-on -the-tripit-website

@@ -271,3 +271,174 @@ def test_open_records_the_shipped_data_file_versions(fresh_engine: Path):
     assert seen and all(len(row.sha256) == 64 for row in seen)
     ok("engine.open", {"path": str(fresh_engine)})  # an unchanged restart records nothing new
     assert bridge._engine.store.knowledge_versions() == seen
+
+
+def test_baselines_series_separates_main_sleep_and_other_reports(opened: Path) -> None:
+    ok("settings.set", {"rollover_hour": 3})
+    night = ok(
+        "store.record",
+        {
+            "kind": "sleep",
+            "payload": {"quality": 4},
+            "occurred": {
+                "start": "2026-03-07T23:00:00Z",
+                "end": "2026-03-08T07:00:00Z",
+                "precision": "exact",
+                "tz": "UTC",
+            },
+            "source": "manual",
+        },
+    )
+    rough = ok(
+        "store.record",
+        {
+            "kind": "sleep",
+            "payload": {"quality": 1},
+            "occurred": {
+                "start": "2026-03-08T12:45:00Z",
+                "end": "2026-03-08T13:15:00Z",
+                "precision": "within_30min",
+                "tz": "UTC",
+            },
+            "source": "manual",
+        },
+    )
+    out = ok(
+        "baselines.series",
+        {"now": "2026-03-08T18:00:00Z", "tz": "UTC", "span_days": 7},
+    )
+    assert out["series"]["sleep_hours"][-1]["value"] == 8.0
+    felt = out["felt"][-1]
+    assert felt["date"] == "2026-03-08"
+    assert felt["sleep_entry_id"] == night["entry_id"]
+    assert felt["sleep_quality"] == 4.0
+    assert felt["awakenings"] is None
+    assert felt["other_sleep_reports"] == [
+        {
+            "entry_id": rough["entry_id"],
+            "start": "2026-03-08T12:45:00Z",
+            "end": "2026-03-08T13:15:00Z",
+            "precision": "within_30min",
+            "tz": "UTC",
+            "quality": 1.0,
+            "awakenings": None,
+            "nap": None,
+        }
+    ]
+
+
+@pytest.mark.parametrize("source", ["manual", "draft", "import", "passive"])
+def test_m02a_bridge_rejects_invalid_food_and_food_after_across_sources(
+    opened: Path, source: str
+) -> None:
+    resp_food = call(
+        "store.record",
+        {"kind": "food", "payload": {}, "occurred": OCC, "source": source},
+    )
+    assert err(resp_food) == "invalid_payload"
+    expected_food_field = "source" if source == "passive" else "items"
+    assert resp_food["error"]["detail"] == {"field": expected_food_field}
+
+    resp_after = call(
+        "store.record",
+        {
+            "kind": "food_after",
+            "payload": {"meal": "missing-id", "effects": ["light"]},
+            "occurred": OCC,
+            "source": source,
+        },
+    )
+    assert err(resp_after) == "invalid_payload"
+    expected_after_field = "source" if source == "passive" else "meal"
+    assert resp_after["error"]["detail"] == {"field": expected_after_field}
+
+    assert ok("store.current", {"kind": "food"})["entries"] == []
+    assert ok("store.current", {"kind": "food_after"})["entries"] == []
+    assert ok("store.drafts")["entries"] == []
+
+
+def test_m02a_bridge_rejects_populated_passive_meals_and_keeps_controls(opened: Path) -> None:
+    valid_food = ok(
+        "store.record",
+        {
+            "kind": "food",
+            "payload": {"items": ["A"], "portion": "small"},
+            "occurred": OCC,
+            "source": "manual",
+        },
+    )
+    resp_food = call(
+        "store.record",
+        {
+            "kind": "food",
+            "payload": {"items": ["B"], "portion": "usual"},
+            "occurred": OCC,
+            "source": "passive",
+        },
+    )
+    assert err(resp_food) == "invalid_payload"
+    assert resp_food["error"]["detail"] == {"field": "source"}
+
+    resp_after = call(
+        "store.record",
+        {
+            "kind": "food_after",
+            "payload": {"meal": valid_food["entry_id"], "effects": ["light"]},
+            "occurred": OCC,
+            "source": "passive",
+        },
+    )
+    assert err(resp_after) == "invalid_payload"
+    assert resp_after["error"]["detail"] == {"field": "source"}
+
+    # Passive sensor control stays valid.
+    sensor = ok(
+        "store.record",
+        {
+            "kind": "heart_rate",
+            "payload": {"bpm_avg": 60},
+            "occurred": OCC,
+            "source": "passive",
+        },
+    )
+    assert sensor["source"] == "passive"
+
+
+def test_medicine_save_and_stop_round_trip(opened: Path) -> None:
+    added = ok("medicine.save", {"medicine": {"name": "Synthetic C", "classes": ["other"]}})
+    assert added["outcome"] == "added"
+    medicine_id = added["medicine"]["id"]
+    edited = {
+        **added["medicine"],
+        "started": "2030-01-02",
+        "curve": {
+            "onset_min": 10,
+            "peak_min": 60,
+            "duration_min": 240,
+        },
+    }
+    assert ok("medicine.save", {"medicine": edited})["outcome"] == "updated"
+    assert ok("pack.medicines")["items"] == [edited]
+    stopped = ok("medicine.stop", {"id": medicine_id, "ended": "2030-04-01"})
+    assert stopped["outcome"] == "updated"
+    assert stopped["medicine"]["ended"] == "2030-04-01"
+    assert ok("pack.medicines")["items"][0]["ended"] == "2030-04-01"
+
+
+def test_medicine_save_refusals_name_the_field(opened: Path) -> None:
+    bad = call("medicine.save", {"medicine": {"name": "Synthetic D", "classes": []}})
+    assert err(bad) == "invalid_args"
+    assert bad["error"]["detail"] == {"field": "classes"}
+    unknown = call(
+        "medicine.save", {"medicine": {"id": "test-missing", "name": "X", "classes": ["other"]}}
+    )
+    assert err(unknown) == "invalid_args"
+    assert unknown["error"]["detail"] == {"field": "id"}
+    missing = call("medicine.stop", {"id": "test-missing", "ended": "2030-01-01"})
+    assert err(missing) == "invalid_args"
+    not_date = call(
+        "medicine.save", {"medicine": {"name": "X", "classes": ["other"], "ended": "2030-02-30"}}
+    )
+    assert err(not_date) == "invalid_args"
+    assert call("medicine.save", {})["error"]["code"] == "invalid_args"
+    assert ok("pack.medicines") == {"items": []}

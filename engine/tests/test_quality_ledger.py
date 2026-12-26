@@ -38,8 +38,20 @@ def log(store: Store, kind: str, hours_ago: float = 0, **payload: Any) -> str:
     return store.record(kind, payload, when, "exact", "manual", "UTC").entry_id
 
 
-def span(store: Store, kind: str, start: datetime, end: datetime, tz: str = "UTC", **p: Any) -> str:
-    return store.record(kind, p, (start, end), "part_of_day", "manual", tz).entry_id
+def span(
+    store: Store,
+    kind: str,
+    start: datetime,
+    end: datetime,
+    tz: str = "UTC",
+    precision: str = "exact",
+    **p: Any,
+) -> str:
+    return store.record(kind, p, (start, end), precision, "manual", tz).entry_id
+
+
+def missing(reading: Any) -> set[tuple[str, str]]:
+    return {(m.signal, m.reason) for m in reading.input_report.missing}
 
 
 def eat(store: Store, *items: str, hours_ago: float = 0, **payload: Any) -> str:
@@ -106,12 +118,75 @@ def test_hours_awake_after_uses_the_entry_time_zone(
 
 
 def test_amounts(store: Store) -> None:
-    log(store, "fresh_air", source="walk")
+    log(store, "fresh_air", source="walk", minutes=30)
     log(store, "fresh_air", source="window", minutes=90)
     eat(store, "wheat", portion="overfull")
-    span(store, "ac_fan", AT, AT, device="fan")
+    span(store, "ac_fan", AT - timedelta(minutes=15), AT, device="fan")
     weights = sorted(c["weight_now"] for c in quality_reading(store, AT).contributions)
     assert weights == [0.25, 0.5, 1.5, 2.0]
+
+
+@pytest.mark.parametrize(
+    ("kind", "payload", "length", "precision", "reason"),
+    [
+        ("ac_fan", {"device": "ac"}, 0, "exact", "amount_unknown"),
+        ("ac_fan", {"device": "ac"}, 30, "within_30min", "amount_unknown"),
+        ("ac_fan", {"device": "ac"}, 300, "part_of_day", "amount_unknown"),
+        ("ac_fan", {"device": "ac", "use": "on_and_off"}, 300, "exact", "amount_unknown"),
+        ("fresh_air", {"source": "walk"}, 0, "exact", "amount_unknown"),
+        ("sleep", {"nap": True}, 0, "exact", "amount_unknown"),
+        ("sleep", {"nap": True}, 300, "part_of_day", "amount_unknown"),
+        ("sleep", {"quality": 2}, 300, "part_of_day", "bedtime_unknown"),
+        ("sleep", {"quality": 2}, 0, "exact", "bedtime_unknown"),
+    ],
+)
+def test_an_unknown_amount_stays_unknown_and_the_entry_is_kept(
+    store: Store,
+    kind: str,
+    payload: dict[str, Any],
+    length: int,
+    precision: str,
+    reason: str,
+) -> None:
+    start = AT - timedelta(minutes=length)
+    entry_id = span(store, kind, start, AT, precision=precision, **payload)
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert set(reading.ledger.values()) == {0.0}
+    assert reading.unquantified == [{"entry_id": entry_id, "kind": kind, "reason": reason}]
+    assert (kind, reason) in missing(reading)
+
+
+def test_a_from_to_with_approximate_ends_has_a_length(store: Store) -> None:
+    span(store, "ac_fan", AT - 2 * HOUR, AT, precision="within_30min", device="ac")
+    reading = quality_reading(store, AT)
+    assert reading.ledger["cold_hot"] == 2.0
+    assert reading.unquantified == []
+
+
+def test_an_explicit_zero_is_an_answer_not_a_gap(store: Store) -> None:
+    log(store, "fresh_air", source="walk", minutes=0)
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert reading.unquantified == []
+    assert ("fresh_air", "amount_unknown") not in missing(reading)
+
+
+def test_a_rating_of_a_timed_night_does_not_ask_for_its_bedtime(store: Store) -> None:
+    span(store, "sleep", AT - 8 * HOUR, AT)
+    span(store, "sleep", AT - 8 * HOUR, AT, precision="part_of_day", quality=2)
+    reading = quality_reading(store, AT)
+    assert inputs_used(store) == ["late_night_awake"]
+    assert reading.unquantified == []
+
+
+def test_adding_the_length_later_restores_the_amount(store: Store) -> None:
+    entry_id = log(store, "fresh_air", source="walk")
+    assert quality_reading(store, AT).contributions == []
+    store.edit(entry_id, {"payload": {"source": "walk", "minutes": 60}}, expected_version=1)
+    reading = quality_reading(store, AT)
+    assert [c["weight_now"] for c in reading.contributions] == [1.0]
+    assert reading.unquantified == []
 
 
 def test_food_items_share_the_portion(store: Store) -> None:
@@ -440,3 +515,178 @@ def test_faded_taste_applies_no_exception(store: Store) -> None:
     eat(store, "barley", "wheat", "mystery stew", hours_ago=40)
     assert quality_reading(store, AT).rules_used == []
     assert lacked(store) == set()
+
+
+# --- Malformed legacy food history (Review B) ---------------------------------------------
+
+
+def _seed_legacy_food(
+    store: Store, entry_id: str, payload: dict[str, Any], hours_ago: float = 1
+) -> None:
+    from guna_engine.store.common import fmt
+
+    when = fmt(AT - hours_ago * HOUR)
+    store._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            "food",
+            json.dumps(payload, separators=(",", ":")),
+            when,
+            when,
+            "exact",
+            "UTC",
+            when,
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+
+
+def test_malformed_legacy_food_null_item_and_bogus_portion_is_skipped(store: Store) -> None:
+    _seed_legacy_food(store, "legacy-null-bogus", {"items": [None], "portion": "bogus"})
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert reading.action_contributions == []
+    assert reading.unprofiled == {}
+    assert set(reading.loads.values()) == {0.0}
+    assert reading.input_report.confidence == pytest.approx(ledger_module.NO_FOOD_FACTOR)
+    assert all(u.signal != "food" for u in reading.input_report.used)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"items": "not-a-list", "portion": 123},
+        {"items": [], "portion": "usual"},
+        {"items": ["   "], "portion": "usual"},
+        {"items": ["wheat", 42], "portion": "usual"},
+        {"items": ["wheat"], "portion": "bogus"},
+        {"items": ["wheat"], "portion": None},
+        {"items": ["wheat"]},
+        {"items": ["shali_rice"]},
+        {"items": [None], "portion": "bogus", "temperature": "hot"},
+    ],
+)
+def test_malformed_legacy_food_variants_are_skipped(store: Store, payload: dict[str, Any]) -> None:
+    _seed_legacy_food(store, "legacy-bad", payload)
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert reading.action_contributions == []
+    assert reading.unprofiled == {}
+    assert set(reading.loads.values()) == {0.0}
+    assert reading.input_report.confidence == pytest.approx(ledger_module.NO_FOOD_FACTOR)
+
+
+def test_malformed_legacy_food_missing_portion_leaves_ledger_and_confidence_unchanged(
+    store: Store,
+) -> None:
+    eat(store, "shali_rice", hours_ago=2, portion="usual")
+    clean = quality_reading(store, AT)
+
+    _seed_legacy_food(store, "legacy-omitted", {"items": ["shali_rice"]}, hours_ago=1)
+    actual = quality_reading(store, AT)
+    assert actual.ledger == clean.ledger
+    assert actual.loads == clean.loads
+    assert actual.action == clean.action
+    assert actual.contributions == clean.contributions
+    assert actual.action_contributions == clean.action_contributions
+    assert actual.unprofiled == clean.unprofiled
+    assert actual.input_report.confidence == pytest.approx(clean.input_report.confidence)
+    assert actual.input_report == clean.input_report
+
+
+def test_malformed_legacy_food_mixed_with_valid_manual_meal(store: Store) -> None:
+    _seed_legacy_food(store, "legacy-1", {"items": [None], "portion": "bogus"}, hours_ago=1)
+    _seed_legacy_food(store, "legacy-2", {}, hours_ago=1)
+    _seed_legacy_food(store, "legacy-3", {"items": "not-a-list", "portion": 123}, hours_ago=1)
+    eat(store, "wheat", hours_ago=2, portion="large")
+
+    with closing(Store(":memory:")) as clean:
+        eat(clean, "wheat", hours_ago=2, portion="large")
+        expected = quality_reading(clean, AT)
+
+    actual = quality_reading(store, AT)
+    assert actual.ledger == expected.ledger
+    assert actual.loads == expected.loads
+    assert actual.action == expected.action
+    assert [(c["input"], c["weight_now"], c["fade_basis"]) for c in actual.contributions] == [
+        (c["input"], c["weight_now"], c["fade_basis"]) for c in expected.contributions
+    ]
+    assert [
+        (r["input"], r["property"], r["dosha"], r["push_now"], r["fade_class"], r["fade_basis"])
+        for r in actual.action_contributions
+    ] == [
+        (r["input"], r["property"], r["dosha"], r["push_now"], r["fade_class"], r["fade_basis"])
+        for r in expected.action_contributions
+    ]
+    assert actual.unprofiled == expected.unprofiled
+    assert actual.input_report.confidence == pytest.approx(expected.input_report.confidence)
+
+
+# --- Meal precision rules before ledger/confidence (Review C §3) --------------------------
+
+
+def test_imprecise_food_entries_contribute_zero_to_ledger_action_and_confidence(
+    store: Store,
+) -> None:
+    store.record(
+        "food",
+        {"items": ["shali_rice", "moon dust"], "portion": "large", "processing": ["fried"]},
+        (AT - 3 * HOUR, AT),
+        "part_of_day",
+        "manual",
+        "UTC",
+    )
+    store.record(
+        "food",
+        {"items": ["cow_milk"], "portion": "overfull", "processing": ["fried"]},
+        (AT - timedelta(minutes=30), AT),
+        "within_30min",
+        "manual",
+        "UTC",
+    )
+    reading = quality_reading(store, AT)
+    assert reading.contributions == []
+    assert reading.action_contributions == []
+    assert reading.unprofiled == {}
+    assert reading.missing_properties == {}
+    assert reading.rules_used == []
+    assert set(reading.loads.values()) == {0.0}
+    assert set(reading.action.values()) == {0.0}
+    assert reading.input_report.confidence == pytest.approx(ledger_module.NO_FOOD_FACTOR)
+    assert all(u.signal != "food" for u in reading.input_report.used)
+    assert any(
+        m.signal == "food" and m.reason == "not_logged" for m in reading.input_report.missing
+    )
+    assert reading.input_report.basis == "prior"
+
+    # Another kind with a known length still contributes normally.
+    span(store, "ac_fan", AT - 2 * HOUR, AT, device="ac")
+    with_ac = quality_reading(store, AT)
+    assert with_ac.ledger["cold_hot"] == pytest.approx(2.0)
+    assert all(u.signal != "food" for u in with_ac.input_report.used)
+    assert with_ac.input_report.confidence == pytest.approx(ledger_module.NO_FOOD_FACTOR)
+
+    # Exact food control contributes normally alongside imprecise entries.
+    eat(store, "cow_milk", hours_ago=1, portion="usual")
+    with_exact = quality_reading(store, AT)
+    assert any(c["input"] == "cow_milk" for c in with_exact.contributions)
+    assert any(r["input"] == "cow_milk" for r in with_exact.action_contributions)
+    assert with_exact.action["kapha"] > 0
+    assert any(u.signal == "food" for u in with_exact.input_report.used)
+    assert with_exact.input_report.confidence == pytest.approx(1.0)

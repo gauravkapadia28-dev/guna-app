@@ -1,0 +1,356 @@
+T06 Diary Search and History Workflows.pdf
+
+--- PDF page 1 ---
+Diary Search and History Workflows for Date-Forgotten Recall: Evidence and Implications for Guna No single reviewed
+Android diary or note app cleanly combines date-forgotten recall, low-effort disambiguation, and forgiving correction on
+a local-first device. Dedicated diaries streamline timeline browsing and backfill, though some—such as Diarium—omit
+revision history and trash bins and have drawn user complaints over search limits 1 . Local-first note apps (with
+built-in or optional encryption 5 ) offer stronger version snapshots and links 7 , yet split recovery across separate
+layers—session undo, local snapshots, synced revisions, trash, and backups—where users lose edits in the seams 9 . The
+structured meal tracker examined (Cronometer) illustrates the weakest date-forgotten retrieval, lacking native in-diary
+search for past logged foods 12 . Because no public documentation, repository, or store listing was found in the sources
+reviewed for a private, low-tap Android diary called Guna , this comparison evaluates Documented practice across
+comparable apps, database tooling, and formal record-lifecycle specifications, separating verified facts from Inference
+(design extrapolations tailored to Guna). In Malay and Indonesian results, guna appears as a common word (e.g., "use" /
+"multipurpose") 14 , and Google Play's com.guna.emoxpo (EmoExpo) is an unrelated AI-based mood tracker by GunaSekar 17 .
+For an optional-recording diary used on days when even a few taps feel hard, the core architectural takeaway (Inference)
+is to separate event time , recorded time , and edit time , pair deterministic local encrypted search (SQLCipher + FTS5)
+with lightweight context previews, and make every correction reversible without forced cloud sync or missing-day
+framing. Workflow Comparison: Documented Practice vs. Inference Sources carry unequal evidentiary weight below: official
+documentation, changelogs, formal specifications, and peer-reviewed papers are treated as primary evidence, while
+community forums, practitioner blogs, APK mirrors, and rival comparison pages are labeled explicitly. Data currency
+extends through December 2026; older forum threads are dated inline where behavior may have changed. Cross-Product
+Comparison Matrix App / Referenc e Notes & Detail-Fi rst Linked Events & Context Recently Edited Older Backfill / Date
+Change Version History & Trash Undo Scope & Limits
+
+--- PDF page 2 ---
+(Source Class) Search Records Day One ( Android Version History , Journal Drawer , Help Archive — official; And Then —
+rival vendor) Search & filters, Timeline, Calendar, heading- as-title, multiple entries/d ay (rival table) 19 .
+Spotlight & Timeline Search Filter documen ted on iOS ( iOS Notes ) 20 ; Android search details absent from available
+Android Notes excerpt 21 . Multi-ent ry days 19 ; Trash recovery guide published Aug 2022 22 . Linked-ev ent model not
+detailed in official guides reviewed. Colored journal icon arrow indicates sort order switched from entry date to edit
+date 23 . Entry-dat e sorting separates event date from later edits 23 ; Android date-pick er mechanic s not documen ted
+in sources reviewed. Android Version History added in 2024.19 ( ⋮ menu → Version History → Restore), only for revisions
+synced to Day One Sync ; cannot recover wholly missing entries 24 . Trash available on supporte d apps 19 . Web/Win
+dows: Ctrl+Z / Cmd+Z current session only (resets on close, switch, or refresh) 24 . Android undo scope not specified in
+that guide. Diarium ( Help — official; Manual , Search , Trash thread — forum) Calendar, Timeline, Map, Search (words or
+tag filter); multiple entries/d ay 1 . Inline Tags and People; tag mode steps through linked entries with < > 1 . Not
+documen ted in official help or forum posts reviewed. Select earlier date in Calendar, or use Change date/tim e in entry
+menu 1 . No version history ( dev reply ) 4 . No Trash/re cycle bin —conf Text-only undo/red o in formattin g bar; dev
+declined undo for tags/trac
+
+--- PDF page 3 ---
+Single-w ord search noted in Oct 2021 post; Android search highlight s confirme d by user (Apr 2025) 2 . Quote-sp aces
+trick (" cross ") avoids substring noise (May 2025) 2 . Renamin g a tag updates all historical entries 25 . Trackers
+store a value on an entry 1 . Optional calendar/ photo suggestio ns (iOS bug report) 26 . User reports: time reverting
+(21:05 vs 18:05) dependin g on edit/save sequence (iOS/mac OS) and desktop allowing typed year 1873 ( Erin reports ) 26
+. irmation dialog only (Mar 2023 dev reply ; still requeste d Sept 2026 27 ) 3 . .diary import replaces entire journal 1
+. kers/attac hments (Feb 2023 Undo thread ) 28 . User reports Undo scrolled off-scree n on Samsung S20 (Apr 2024) 28 .
+Joplin ( Note History , v3.4 , Search , Trash post — official; Forum ) FTS plus fallback basic search (multi-ter
+m/filters) 2 9 . Date filters created: and updated: (YYYYMM DD) 29 . Backlinks /outgoing links and Journal Timeline via
+communi ty plugins (platform support varies) 8 . updated: filter; desktop Tree Panel plugin lists 10/25/50/ 100/All
+Recent modified notes—c aveat: plugin note moves bump modified date 30 . created: tracks note creation; no dedicate d
+diary event-da te field in core docs reviewed. Modified -note revisions saved every 10 min (default 90 days ; minimum
+retention across synced devices wins ) 7 . Mobile view/rest ore shipped in v3.4 Editor undo exists; one Android 3.6.21
+user report (July 2026) hit partial undo failure + auto-sav e with Note History disabled, losing
+
+--- PDF page 4 ---
+(Sept 2025) 32 . Restore copies to "Restored Notes" without overwriti ng 7 . Trash uses deleted flag 33 . years of text
+10 . Obsidian ( Sync , Changelo g — official; Guide — blog; Setup — communi ty) Full-text search, tag:# suggestio ns,
+Find in note preservin g match state 34 . Core search is accent- and stem-sen sitive (blog) 9 . Android configura ble
+Search widget and pull-dow n Quick Action (blog) 9 . Wiki-style [square bracket] internal links with auto-upd ate on
+rename (commun ity guide) 35 and Backlinks 34 . Quick switcher caches names/ali ases (lighter than full-text scan, blog)
+9 ; no default diary modified -sort view highlighte d in sources reviewed. File-per- day notes via Daily note app
+shortcut (blog) 9 . File Recover y core plugin: local-only snapshot s every 5 min , kept 7 days , searchab le by
+filename only (no content search, blog) 9 . Sync : E2EE; 1 month history ($4/mo annual, 5 𝑚𝑜𝑛𝑡ℎ𝑙𝑦 ) 𝑜 10/mo monthly) 6 .
+Trash: system, .trash, or Mobile undo scope not detailed in sources reviewed; relies on snapshot s, Sync history, and
+Trash 6 . Blog notes sync conflict files and iCloud offloadin g 9 ; Reddit users note third-part y cloud issues and
+
+--- PDF page 5 ---
+permane nt (blog) 9 . anecdota l Android loss after FTS indexing 3 7 . Simpleno te ( History , Clear history , Missing
+note — official forum) Staff recomme nd body-tex t search over title-only in case titles were altered or deleted 38 .
+Minimal linking; no event-obj ect graph documen ted in threads reviewed. Modified : Newest sort order surfaces recently
+touched older notes (member reply) 38 . No event-da te schema documen ted in threads reviewed. Trash retains version
+history ; staff advise restoring blank/unr ecognize d trashed notes to check history 39 . Cannot clear revision history
+(user saw history from 2012); Apr 2023 workarou nd is copy → new note → web Delete Forever 42 . Undo not detailed in
+threads reviewed; member notes accidenta l left-swip e relies on Trash (no Delete Forever outside Trash) 38 . Cronom
+eter ( Search thread , AMA Jan No in-diary search for past logged Configur able diary groups (Gold: 8 slots, Not
+supporte d in documen tation Official AMA workarou nd for wrong No note-styl e revision history documen No multi-ste p
+undo documen ted for
+
+--- PDF page 6 ---
+2025 , Outage , Blog — official/co mmunity) meals reported by users (2021 thread, echoed in 2026 replies); workarou nd
+is CSV export to Excel or Calendar scroll 12 . Cloud food search fails during outages 43 . Long-tap copies food name 44
+. default Breakfast /Lunch/Di nner/Sna cks); communi ty MCP tool warns an invalid index silently creates unreacha ble
+entries 45 . reviewed. day: Copy Current Day → navigate → Paste → return → Delete All Diary Entries 46 . ted; manual
+deletion and CSV export 12 . bulk day operation s in sources reviewed. Benchm ark Patterns : MacJour nal ( History ),
+Mera ( App Store ), Solstone ( Releases ) MacJour nal: smart journals match content or metadata 47 . Mera (iOS): type
+month/ye ar or Date picker, 1-tap MacJour nal: search entries linking to selected entry 47 . MacJour nal: separate
+text-mo dificatio n date distinct from metadata edits 47 . MacJour nal: choose which date type displays in Timeline/
+Calendar 47 . Mera: Feb 29 returns on Feb 28 in non-leap Solstone: Trash restore recovers wording; permane nt erase
+drops earlier wording 49 . Solstone: pre-impo rt preview showing how many days will change 49 .
+
+--- PDF page 7 ---
+clear 48 . years 48 . Seven Workflow Dimensions: Documented Practice vs. Inference for Guna Dimension Documented
+Practice Recurring Failure Mode Inference for Guna (Low-Tap Private Android) 1. Notes Diaries split titles/tags/body;
+note apps index full text locally or fall back to non-FTS search ( Joplin ) 1 . Body search catches drifted titles (
+Simplenote ) 38 ; Android match highlights help scanning ( Diarium ) 2 . Single-word (2021 report), accent-sensitive, or
+title-only search misses fragments; cloud search dies offline ( Cronometer ) 2 . Index body, label, tags, and linked
+text in one local FTS5 table (trigram or prefix matching) with highlighted surrounding text in result rows so hits are
+recognizable without opening them. 2. Linked events Tags, People, [[links]]/Backlinks, and attached calendar/photo items
+connect entries ( Diarium , Obsidian , MacJournal ) 1 . Post-hoc photos of plates/wrappers aid recall (prior research
+cited in Chung et al., 2019 ) 50 . Tag renaming mutates history silently ( Diarium ) 25 ; whiteboard cards linked to
+deleted/trashed items needed clearer messaging ( Joplin v3.7 ) 51 ; invalid group IDs orphan items 45 . Use optional,
+immutable-ID links (manual tag, person, related entry, or user-taken photo). Renaming a tag updates display labels
+cleanly (or flags scope); soft-deleted targets render an explicit "removed entry" placeholder. 3. Recently edited older
+records Sort-by-edit-date toggle with icon arrow ( Day One ) 23 , Re-sorting hides entries behind newer edits unless
+Expose one 1-tap "Recently edited" chip showing both
+
+--- PDF page 8 ---
+Modified: Newest ( Simplenote ) 38 , updated: filter and Recent list ( Joplin ) 29 , and split text-vs-metadata
+modification time ( MacJournal ) 47 . clearly indicated; plugin note moves bump modified time 23 . event date and edit
+time ("Edited today · for Nov 18"), updating edit time on content changes rather than routine sync or re-tagging. 4.
+Backfill Calendar date choice and Change date/time ( Diarium ) 1 ; copy/paste/delete day workaround ( Cronometer ) 46 ;
+pre-import affected-days preview ( Solstone ) 49 . Manual year typo (1873) and save-sequence time reset ( Diarium
+reports ) 26 . Default to today; change event date/time via Material 3 pickers 52 with sanity bounds against century
+typos, atomic saves, and a separate immutable created_at field. 5. Version history 10-min / 90-day synced snapshots with
+restore-as-copy ( Joplin ) 7 ; 5-min / 7-day local filename-only ( Obsidian File Recovery ) 9 ; Sync-only ( Day One ) 24
+; Standard Notes lists version history (secondary reviews cite paid/extended tiers 53 ) 55 . None in Diarium 4 . Synced
+minimum retention wipes history ( Joplin ) 31 ; history off = total loss 10 ; filename-only snapshot filter fails
+date-forgotten recall 9 ; no way to purge old revisions for privacy ( Simplenote ) 42 . Enable local, encrypted,
+on-by-default pre-edit snapshots on entry open/save—never gated on cloud sync—with restore-as-copy or diff preview, plus
+a per-entry "Purge history" action for privacy. 6. Retraction Consumer apps use Trash/deleted flags Hard delete risks
+regret; permanent Separate (a) Retracted /
+
+--- PDF page 9 ---
+( Joplin , Mera ) 33 or confirm-delete ( Diarium ) 3 . Formal specs separate entered-in-error ("should never have
+existed") from stopped/cancelled ( HL7 FHIR EventStatus Trial Use, extension , EU Lab IG ) 56 and accounting reversing
+entries (dictionary via aggregator ) 59 . audit-trail retention clashes with personal privacy; conflating "canceled
+plan" with "logged by mistake" distorts recall. Entered in error (soft-hidden from default timeline/search, viewable via
+toggle, 1-tap restore), (b) Ended/Not done , and (c) Purge forever (removes row and snapshots). Never require a reason
+field. 7. Undo Session-bound keyboard undo/redo ( Day One Web/Win ) 24 ; text-only formatting-bar undo scrolled
+off-screen on narrow phones ( Diarium ) 28 ; partial-undo cutoff + auto-save ( Joplin ) 10 . Material 3 Snackbars show
+transient bottom updates, commonly paired with Undo ( UX blog ) 52 . Undo covers typing only—not date changes, tag
+removal, or deletes; closing or auto-saving destroys the undo stack. Keep Undo pinned and visible for typing, and show a
+bottom Snackbar Undo for tag removals, date changes, and retractions—backe d by Trash/snapshots after timeout. Two
+structural failures recur across reviewed tools. Single-timestamp collapse merges when life happened , when the user
+saved , and when a typo was fixed , breaking both backfill and "what did I just edit?" lookups. Recovery-channel
+fragmentation forces users to guess whether a mistake lives in Undo, Trash, local snapshots, synced revisions, or an
+opaque backup file—each with different retention rules and searchability 7 .
+
+--- PDF page 10 ---
+Trace: Finding and Correcting One of Two Similar Meals from Last Month Consider two similar lentil soup lunches logged
+last month: Twin A (logged on a rainy weekday with a hurried note "too salty") and Twin B (logged two weeks later with a
+similar title "lentil soup"). Today the user remembers "too salty"—or only "lentil soup" plus a vague cue—forgets both
+dates, realizes one entry has a typo, wrong date, or accidental duplicate, and needs to fix only that twin . Stage Meal
+Tracker: Cronometer (Documented ) Timeline Diary: Diarium / Day One (Documented ) Local-First Notes: Joplin / Obsidian
+(Documented ) Low-Tap Target: Guna (Inference) 1. Locate without date Stalls: no native diary search; user exports CSV
+to filter externally or scrolls last month's Calendar 12 . Query "lentil soup" or "salty" in Search (Diarium Android
+highlights matches, Apr 2025 2 ; Day One filters timeline/search 19 ). FTS matches both notes; Obsidian quick switcher
+checks filenames/alias es only, missing body-only "salty" 9 . Accent/stem sensitivity can hide hits 9 . Single-tap
+Search bar (or Android Search widget pattern 9 ); local FTS5 matches "salt"/"lentil" across body, tags, and links
+offline. 2. Disambiguate Twin A vs. Twin B Open each candidate day to inspect surrounding entries. Separate entries per
+day show tags/people/att achments; similar titles force opening entries or scanning highlighted snippets 1 . File title,
+tags, or (via Joplin plugin) note-list preview differentiate notes 8 ; File Recovery cannot search inside snapshots by
+text 9 . Result cards show event date + time of day , highlighted snippet ("...too salty..."), linked tag/person, and
+optional photo—disamb iguating before
+
+--- PDF page 11 ---
+opening . 3. Correct the right twin Moving to another day uses Copy Current Day → Paste → Delete All Diary Entries 46 ,
+risking duplicates or lost items. Diarium auto-saves text on exit 1 ; Change date/time shifts date 1 (watch
+save-sequence time resets or desktop year typos 26 ). Delete triggers confirm-dialog only (no Trash) 3 . Edit text or
+date metadata; moving via desktop Joplin Tree Panel bumps modified time 30 . Delete sends to Trash/deleted flag 9 .
+Inline edit or 1-tap Change date picker (bounded years, atomic save). Duplicate tap gets Retract (entered in error)
+—hidden by default, Twin A untouched. 4. Recover from fixing the wrong twin No revision history documented; relies on
+memory or earlier CSV export. After exiting the editor, Diarium has no version history and Undo is gone 4 . Day One
+Android (2024.19+) offers ⋮ → Version History → Restore only if synced via Day One Sync 24 . Joplin : Note Properties →
+previous version (only if enabled and captured on the 10-min cadence 7 ) → restores as copy 7 . Obsidian : local File
+Recovery keeps snapshots for 7 days after the edit by default; if noticed later, only Sync history (1 or 12 months 6 )
+or git/backups retain it 9 . Bottom Snackbar Undo catches immediate mistakes ("Date moved to Nov 14 — Undo"). Days
+later, Recently edited surfaces Twin A ("Edited today · for Nov 05") and restores the pre-edit local snapshot in two
+taps—zero cloud needed.
+
+--- PDF page 12 ---
+The trace highlights a distinct hazard: wrong-twin mutation . When similar entries share titles and a tired user guesses
+wrong, closing the editor acts as a silent commit point 4 . Showing two differentiating cues (event time plus
+snippet/attachment) before editing, and saving a pre-edit revision whenever an older record is opened and modified ,
+prevents silent loss without relying on a 10-minute timer or a 7-day local window (Inference). Beyond These Examples:
+Cross-Cutting Trade-Offs Multi-Timestamp Integrity and Calendar Edge Cases Separating event time , recorded time , and
+modified time —and splitting content edits from metadata edits, as MacJournal documents 47 —keeps backfill transparent
+and Recently edited uncluttered. Relative labels that decay cleanly into calendar dates (today, yesterday, weekday
+within the last week, then exact date, as in Solstone 49 ) reduce mental date math. Edge cases require explicit
+handling: Mera Journal surfaces February 29 entries on February 28 in non-leap years 48 , while a Joplin support thread
+raises Windows device clock skew as a possible explanation when older versions appear to overwrite newer edits 61 . By
+Inference, Guna should also treat DST transitions and post-midnight entries ("00:30, remembered as last night") as
+explicit day-assignment choices. Encrypted Android Search Trade-Offs Local full-text encryption eliminates cloud outages
+and third-party exposure, but imposes concrete Android costs (Documented). SQLCipher's performance documentation flags
+repeated database open/close cycles as the primary slowdown (due to key derivation) and recommends a singleton
+connection, batched transactions, indexed columns, and periodic VACUUM 62 . A single-developer Medium benchmark reports
+indexed SELECT queries ~5% slower than unencrypted SQLite, versus up to 10× slower on unindexed full-table scans that
+decrypt every page 64 . Pairing Room, SQLCipher, and Android Keystore with FTS5 adds ORDER BY rank, Unicode separators,
+case equivalence 65 , phrase quotes, * wildcards, and boolean operators (AND, OR, NOT), while a tutorial blog (
+AndroidAyuda ) notes trigram tokenization supports general substring search 66 (at higher storage overhead, Inference).
+Bundling SQLCipher added ~6 MB of NDK binaries in CommonsWare's sample debug APK (ToDoCrypt), reducible to 1–2 MB per
+device via ABI splits or App Bundles 67 . Disabling PRAGMA secure_delete or cipher_memory_security speeds workloads at
+the expense of forensic recovery risk 62 —a poor trade-off for a private diary (Inference). Native libraries also demand
+ongoing security maintenance: SQLCipher 4.17.0 (July 8, 2026) patched two FTS5 memory-corruption bugs (CVE-2026-11822,
+CVE-2026-11824) via SQLite 3.53.3 68 , and sqlcipher-android moved to Room 3 support in v4.18.0 (Aug 2026), adjusted KDF
+iterations back to 256K in v5.0.0-beta.1 (Oct 2026), and introduced v5.0.0-rc.1 (Dec 15, 2026) with AEAD AES-256-GCM, an
+8,192-byte default page size, SQLite 3.55.0, and breaking migration changes 69 . Sync Resurrection, Backup Traps, and
+Erasure vs. Auditability Asynchronous sync and coarse backup tools routinely undermine naive recovery (Documented).
+Diarium's developer confirmed that deleting entries before another device
+
+--- PDF page 13 ---
+finishes syncing lets the stale device re-upload them—one user saw 250 deleted entries reappear 70 . Whole-journal
+rollback warns users about entries written after the backup date ( Mini Diarium ) 71 , .diary imports replace the entire
+journal ( Diarium ) 1 , and partial backups can quietly clear omitted tables on restore ( Cyanote blog , Aug 2026) 72 .
+UI hazards compound this: a Diarium user flagged enlarged-image Delete risking whole-entry deletion (Sept 2026) 27 , and
+Joplin v3.7 had to block trashed notes from opening in edit mode 51 . Meanwhile, formal specifications like HL7 FHIR
+entered-in-error retain erroneous records for institutional audit trails 56 —ill-suited when forced onto a single-owner
+private diary, as Simplenote users' inability to clear old revisions illustrates 42 . By Inference, Guna should separate
+soft retraction (tombstoned from default views, preventing accidental loss and sync resurrection) from deliberate purge
+(deleting the row and its revision history and running VACUUM with secure_delete enabled, without overpromising against
+low-level flash wear-leveling residue). Low-Tap Recall Anchors Without Automation Empirical HCI research—excluding
+clinical or dietary advice—explains why rigid capture burdens fail: Cordeiro et al. (CHI 2015; n=141 survey, 5,526 forum
+posts; companion survey n=257 including the 141 current/past journalers) document reliability barriers, fatigue, and
+"negative nudges" 73 , Epstein et al. are cited for motivating lightweight journaling to reduce tracking fatigue 75 ,
+and Lu et al. (IMWUT 2022) note unintentional misrecording and casual users opting out of intrusive tracking 76 . Two
+documented, purely manual anchors transfer directly to Guna: post-hoc user-taken photos of empty plates or wrappers as
+episodic memory cues (prior research cited in Chung et al., 2019 ) 50 , and Android shortcuts such as a configurable
+Search widget and pull-down Quick Action (as described for Obsidian 9 ). Implications for Optional Recording When
+recording is genuinely optional—built for low-energy days—silence, partial notes, and late edits must behave as normal
+states (Inference, grounded in the evidence above): 1. Neutral gaps, zero obligation: Empty days store nothing and
+display blank, with no warning markers or "missing day" framing; search works identically across sparse timelines. 2.
+Stub-first capture and bounded backfill: Save a 1-tap stub (timestamp plus optional phrase, tag, or manual photo).
+Backfilling sets event_at via a bounded Material 3 picker 52 while retaining created_at privately to avoid silent year
+typos 26 . 3. One-surface, context-rich retrieval: Offer one local offline search bar indexing body, label, tags, and
+linked titles—plus a 1-tap Recently edited chip and date filter with 1-tap clear 48 . Show event date, highlighted
+snippet 2 , and one secondary differentiator (time of day, tag, or thumbnail) inside result rows. 4. Layered,
+non-blocking recovery: Pair always-visible typing undo (never scrolled off-screen 28 ) with transient bottom Snackbar
+Undo 52 for tag removals, date changes, and retractions, backed by on-by-default local pre-edit snapshots on older
+records (avoiding opt-off loss 10 and sync gates 24 ), restore-as-copy 7 , and read-only Trash 51 . 5. Distinct
+retraction vs. privacy purge: Provide 1-tap retraction out of default
+
+--- PDF page 14 ---
+history/search (avoiding confirmation-dialog fatigue) alongside a separate deliberate Purge permanently action that
+removes both record and history (closing Simplenote's gap 42 ), plus pre-import previews before replacing any local data
+1 . 6. Zero external dependency: Keep search, indexing, and version history 100% local and encrypted—immune to outages
+43 , account loss, and cross-device retention mismatches 31 . Because users remain both producer and consumer of
+personal entries 77 , surface clear, quiet local-backup controls without nagging. Limitations and Evidence Gaps Because
+no public repository, specification, or store listing was found for Guna , its actual schema, encryption stack, and tap
+counts cannot be verified; all Guna recommendations are Inference. Official documentation was thin or absent for Daylio
+(FAQ lists note/photo tutorials but lacked search, edit, backfill, or undo details) 78 , Standard Notes (no primary
+Android search/history spec; secondary reviews conflict on Professional pricing, citing $84/year vs. $120/year 53 ,
+while a third-party APK mirror copies Play Store text noting Android 9+ and Trash 81 ), and Day One Android
+(search-filter details absent from the available release-notes excerpt; tier table drawn from rival vendor And Then 19
+). MacJournal's split modification date 47 , Mera Journal's February 29 rule 48 , and Diarium's 1873/time reports 26
+reflect macOS or iOS rather than confirmed Android builds. Several operational findings—Diarium's off-screen Android
+undo 28 , search highlights 2 , and image-delete risk 27 ; Joplin's partial undo 10 ; Obsidian's filename-only snapshot
+filter 9 ; Cronometer's in-diary search gap 12 ; and SQLCipher's 10× unindexed scan benchmark 64 —derive from forum
+posts, practitioner blogs, an aggregator dictionary 59 , or a single-developer test rather than audited independent
+benchmarks. No peer-reviewed study in the sources reviewed directly measures tap counts, recall accuracy, or correction
+errors in Android diaries during high-fatigue states. Finally, in keeping with scope, gamification, medical or dietary
+guidance, sensor acquisition, and automated analysis methods are excluded, so voice transcription, auto-tagging, and
+semantic search are not evaluated here. Works cited 1. Getting started with Diarium, https://diariumapp.com/help/en 2.
+Results list, replace, search within a page - Diarium Community,
+https://forum.diariumapp.com/d/416-search-results-list-replace-search-within-a- page?page=2 3. If I delete my note by
+mistake how do I get it back?, https://forum.diariumapp.com/d/1741-if-i-delete-my-note-by-mistake-how-do-i- get-it-back
+4. You really need an undo option - Diarium Community,
+https://forum.diariumapp.com/d/2574-you-really-need-an-undo-option 5. Best Note-Taking Apps for Android - Primo Notes,
+https://primonotes.com/blog/best-note-taking-apps-for-android 6. Obsidian Sync, https://obsidian.md/sync
+
+--- PDF page 15 ---
+7. Note History - Joplin, https://joplinapp.org/help/apps/note_history/ 8. Joplin Plugins,
+https://joplinapp.org/plugins/ 9. Obsidian Search Beyond the Basics - Version History, CLI, Mobile,
+https://www.dsebastien.net/obsidian-search-beyond-the-basics-version-history- cli-mobile-and-performance/ 10.
+Accidentally deleted several pages from a note on Android. Note,
+https://discourse.joplinapp.org/t/accidentally-deleted-several-pages-from-a-note
+-on-android-note-history-was-off-any-way-to-recover/50440 11. Can I recover my note? - Development - Joplin Forum,
+https://discourse.joplinapp.org/t/can-i-recover-my-note/50441 12. Is there a way to search the diary itself for past
+food items? - Reddit, https://www.reddit.com/r/cronometer/comments/pmigmc/is_there_a_way_to_sear
+ch_the_diary_itself_for/ 13. Diary Search Function — Welcome To The Cronometer Community,
+https://forums.cronometer.com/discussion/5105/diary-search-function 14. DIARI — TULIS NOTA-NOTA PERIBADI!. -
+WriteDiary.com, https://writediary.com/?lang=malay 15. Daily Diary untuk Android - Unduh APK dari Uptodown,
+https://daily-diary.id.uptodown.com/android 16. Better Diary 2.4 - Muat turun APK - Download.it,
+https://better-diary.my.download.it/android/download 17. Mood Tracker AI – EmoExpo – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_GB 18. Mood Tracker AI – EmoExpo – Apps on Google
+Play, https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_IN 19. And Then vs. Day One,
+https://www.andthenjournal.com/compare/ 20. iOS Release Notes - Day One Journal,
+https://dayoneapp.com/guides/release-notes/ios-release-notes/ 21. Android Release Notes - DayOneApp,
+https://dayoneapp.com/guides/release-notes/android-release-notes/ 22. Archives: Guides Help - Day One Journal,
+https://dayoneapp.com/blog/help_guides/ 23. Journal drawer in Day One,
+https://dayoneapp.com/guides/tips-and-tutorials/journal-drawer-in-day-one/ 24. Entry Version History - Day One Journal,
+https://dayoneapp.com/guides/troubleshooting/entry-version-history/ 25. Is there a user manual? - Diarium Community,
+https://forum.diariumapp.com/d/337-is-there-a-user-manual 26. rinny93 - Diarium Community,
+https://forum.diariumapp.com/u/Erin 27. Tying overwriting existing text. major issue. - Diarium Community,
+https://forum.diariumapp.com/d/5937-tying-overwriting-existing-text-major-issu e 28. Undo button - Diarium Community,
+https://forum.diariumapp.com/d/1726-undo-button 29. Searching | Joplin, https://joplinapp.org/help/apps/search/
+
+--- PDF page 16 ---
+30. Tree Panel - Joplin Plugins, https://joplinapp.org/plugins/plugin/real.ursus-tree.panel/?from-tab=appearance 31.
+"Shortest" note history & deletion - Features - Joplin Forum,
+https://discourse.joplinapp.org/t/shortest-note-history-deletion/17307 32. What's new in Joplin 3.4,
+https://joplinapp.org/news/20250922-release-3-4/ 33. News | Joplin, https://joplinapp.org/news/page/2/ 34. Obsidian
+Changelog, https://obsidian.md/changelog/ 35. Getting Started with Obsidian.md - GitHub,
+https://github.com/thor314/obsidian-setup/blob/main/Getting%20Started%20wit h%20Obsidian.md 36. Page Strider - Obsidian
+Plugin, https://community.obsidian.md/plugins/page-strider 37. Obsidian deletes content without anyone touching the
+laptop - Reddit, https://www.reddit.com/r/ObsidianMD/comments/1mhbpl0/obsidian_deletes_cont ent_without_anyone_touching/
+38. Note Deleted and Not in Trash | Simplenote Support Forums,
+https://forums.simplenote.com/forums/topic/note-deleted-and-not-in-trash/ 39. Older version history is gone | Simplenote
+Support Forums, https://forums.simplenote.com/forums/topic/older-version-history-is-gone/ 40. Recovering a note past
+stored history | Simplenote Support Forums,
+https://forums.simplenote.com/forums/topic/recovering-a-note-past-stored-hist ory/ 41. missing note | Simplenote Support
+Forums, https://forums.simplenote.com/forums/topic/missing-note-2/ 42. Restrict history or clear it? | Simplenote
+Support Forums, https://forums.simplenote.com/forums/topic/restrict-history-or-clear-it/ 43. Custom foods and search no
+longer working!! - Cronometer Forums, https://forums.cronometer.com/discussion/7312/custom-foods-and-search-no-lo
+nger-working 44. New & Improved: The Latest Cronometer Updates,
+https://cronometer.com/blog/cronometer-updates-whats-new-improved/ 45. cronometer-mcp - PyPI,
+https://pypi.org/project/cronometer-mcp/ 46. Cronometer AMA with Eliisa - January 9th, 2025 - Reddit,
+https://www.reddit.com/r/cronometer/comments/1hxikym/cronometer_ama_with_ eliisa_january_9th_2025/ 47. Version History -
+MacJournal 7, https://danschimpf.com/macjournal/history.html 48. Mera – Journal - App Store - Apple,
+https://apps.apple.com/in/app/mera-journal/id6818733955 49. journal releases - solstone, https://solstone.app/releases
+50. Patient-Provider Collaboration Using Lightweight Food Diaries in,
+https://people.ucsc.edu/~cfchung/assets/papers/imwut2019-foodprint.pdf 51. Desktop pre-release v3.7 is now available
+(Updated 20/11/2026), https://discourse.joplinapp.org/t/desktop-pre-release-v3-7-is-now-available-upd
+ated-20-11-2026/49829 52. Components – Material Design 3, https://m3.material.io/components
+
+--- PDF page 17 ---
+53. Standard Notes AI Visibility Data - CheckThat.ai, https://checkthat.ai/brands/standard-notes 54. Standard Notes
+might be the best note-taking app on the market,
+https://www.zdnet.com/article/standard-notes-might-be-the-best-note-taking-a pp-on-the-market/ 55. Standard Notes: An
+Open Source Encrypted Note Taking App, https://itsfoss.com/standard-notes/ 56. Entered In Error Status - FHIR Extensions
+Pack v5.4.0, http://hl7.org/fhir/extensions/en/StructureDefinition-entered-in-error-status.html 57. Managing Laboratory
+Report statuses, https://build.fhir.org/ig/hl7-eu/laboratory/status-mgmt.html 58. Codesystem-event-status - FHIR v5.0.0
+- HL7.org, https://www.hl7.org/fhir/codesystem-event-status.html 59. Dictionary of Accounting Terms.pdf - pdfcoffee.com,
+https://pdfcoffee.com/dictionary-of-accounting-termspdf-pdf-free.html 60. Snackbar vs toast: decoding the subtle
+differences in design systems, https://medium.com/design-bootcamp/ux-blueprint-01-snackbar-vs-toast-deco
+ding-the-subtle-differences-in-design-systems-8ad82ff61115 61. Old Version of Notes replacing current version - Joplin
+Forum, https://discourse.joplinapp.org/t/old-version-of-notes-replacing-current-version/ 34485 62. SQLCipher Performance
+Optimization - Guidelines for ... - Zetetic, https://www.zetetic.net/sqlcipher/performance/ 63. Android App becomes very
+slow after adding SQLCipher, https://discuss.zetetic.net/t/android-app-becomes-very-slow-after-adding-sqlcip her/4022
+64. Protect your Room database with SQLCipher on Android - Medium,
+https://sonique6784.medium.com/protect-your-room-database-with-sqlcipher-o n-android-78e0681be687 65. SQLCipher 3.4.0
+Release - Zetetic, https://www.zetetic.net/blog/2016/4/5/sqlcipher-340-release/ 66. FTS5 Indexing and SQLCipher
+Encryption in Room: A Complete Guide, https://en.androidayuda.com/Complete-guide-to-FTS5-indexing-and-encryption
+-with-SQLCipher-in-ROM/ 67. The Costs of SQLCipher for Android - CommonsWare,
+https://commonsware.com/Room/pages/chap-sqlcipher-004 68. SQLCipher 4.17.0 Release - Zetetic,
+https://www.zetetic.net/blog/2026/07/08/sqlcipher-4.17.0-release/ 69. Releases · sqlcipher/sqlcipher-android - GitHub,
+https://github.com/sqlcipher/sqlcipher-android/releases 70. Deleted entries reloaded every sync - Diarium Community,
+https://forum.diariumapp.com/d/2482-deleted-entries-reloaded-every-sync 71. Releases · fjrevoredo/mini-diarium - GitHub,
+https://github.com/fjrevoredo/mini-diarium/releases 72. The Cyanote blog — notes, tasks and calmer software,
+https://cyanote.app/blog/
+
+--- PDF page 18 ---
+73. Barriers and Negative Nudges: Exploring Challenges in Food,
+https://homes.cs.washington.edu/~jfogarty/publications/chi2015-barriersandnega tivenudges.pdf 74. (PDF) Rethinking the
+Mobile Food Journal - ResearchGate, https://www.researchgate.net/publication/300726237_Rethinking_the_Mobile_Fo
+od_Journal 75. Does journaling encourage healthier choices? Analyzing healthy,
+https://ink.library.smu.edu.sg/context/sis_research/article/5053/viewcontent/3._M
+ar02_2018___Does_Journaling_Encourage_Healthier_Choices_Analyzing_Healthy
+_Eating_Behaviors_of_Food_Journalers_DH2018_.pdf 76. Understanding People's Perceptions of Approaches to Semi,
+https://depstein.net/assets/pubs/xlu_imwut22.pdf 77. Food logging: an information literacy perspective - Emerald
+Publishing, https://www.emerald.com/ajim/article/69/2/184/60572/Food-logging-an-informati on-literacy-perspective 78.
+How can we help you today? - Daylio, https://daylio.net/faq/ 79. Tutorials – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/tutorials/ 80. 13 Best Note-Taking Apps in 2026 (Including AI-Powered Options),
+https://www.taskade.com/blog/best-note-taking-apps 81. Download Standard Notes for android 2.2 - APK.GOLD,
+https://standard-notes.apk.gold/android-2.2

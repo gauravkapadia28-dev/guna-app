@@ -1,0 +1,476 @@
+M07a Sexual Well-Being Diary Review.pdf
+
+--- PDF page 1 ---
+Adult Sexual Well-Being Diaries and Patient-Reported Domains for Low-Energy Private Recording Across operating-system
+health schemas, consumer trackers, clinical trial eDiaries, and patient-reported outcome (PRO) instruments, documented
+practice splits sharply between minimalist reproductive event logs and multi-item clinical dysfunction questionnaires 1.
+Neither lineage fits a private Android diary such as Guna built for days when even a few taps feel exhausting. Platform
+schemas like Android Health Connect's SexualActivityRecord and single-slider "libido" logs compress adult sexuality into
+a timestamp, a protection flag, or a one-dimensional drive score—erasing responsive desire, solitary or non-penetrative
+intimacy, physical discomfort, emotional distress, felt agency, and non-pathological inactivity 5. Conversely, validated
+clinical PROs such as PROMIS SexFS v2.0, FSFI, and IIEF rely on long multi-week questionnaires, penalize inactivity with
+zero scores in legacy scales, frequently embed cis- or heteronormative wording assumptions, and carry strict copyright
+restrictions against unlicensed app integration 2. Empirical sexology and public health research further demonstrate
+that desire , arousal , activity , and subjective experience operate semi-independently and routinely diverge 2.
+Throughout this review, Documented Practice (existing APIs, published instruments, peer-reviewed studies, and formal
+licensing terms) is separated explicitly from Design Inference for Guna (implications for optional, low-burden
+recording). Consistent with Guna's non-clinical, low-energy scope, this review excludes gamification, medical advice,
+sensor acquisition, and automated analysis or scoring methods. Concise Comparison of Diaries, Platform Schemas, and
+Patient-Reported Domains Documented Practice Across Instrument Families Documented tools fall into five lineages:
+operating-system health primitives (modeled around fertility and barrier tracking), consumer cycle and intimacy
+trackers, clinical trial event eDiaries, validated clinical PROs, and broader population sexual well-being frameworks 1.
+Looking beyond legacy dysfunction questionnaires (FSFI and IIEF) reveals a clear shift toward modular, anatomy-aware,
+and positive well-being models—anchored by the World Health Organization's working definitions, PROMIS SexFS v2.0's
+body-part-optional modules, gender-diverse PROs, chronic-illness avoidance diaries, and the Mitchell et al. sexual
+well-being consensus framework 1.
+
+--- PDF page 2 ---
+Because each lineage was built for a different institutional purpose—interoperable reproductive records, drug-trial
+endpoints, clinical symptom screening, or population surveillance—none spans the full spectrum cleanly 1. The comparison
+table below details specific documented tools, direct sources, structural limits, and licensing terms. Tool / Framework
+& Direct Source Type & Recall Window Documented Domains / Fields Documented Limitations Reuse / Licensing Status Android
+Health Connect OS event record (InstantRecord time, zoneOffset, metadata, No solo/partnered split, activity Android Open
+Source Project API; developer
+
+--- PDF page 3 ---
+SexualActivity Record ( Android Developers ; AOSP Source ) ); point-in-time optional protectionUsed (UNKNOWN, PROTECTED,
+UNPROTECTE D) 4 type, desire, arousal, pleasure, pain, consent, or non-activity states 8 guides note production access
+requires a Google Play request form 8 Apple HealthKit sexualActivity ( Apple Developer ) OS category sample
+(Reproductive Health); point/range Occurrence record plus HKMetadataKe ySexualActivity ProtectionUsed (protected/unpr
+otected) 3 Grouped under Reproductive Health; predefined interoperable schema omits subjective valence, non-reproducti
+ve context, and desire 3 Apple platform framework (iOS/watchOS; not native to Android) 25 Clue ("Sex Life") ( Clue
+Update ; Privacy International ) Consumer cycle app; daily log 12 vendor-describ ed options extending beyond
+reproductive sex (including solitary activity, high/low drive, fantasies, orgasms) plus cycle/pain/feeli ngs and custom
+tags 19 Historical user reports noted early versions omitted low drive and solitary activity; Privacy International
+documented server-side storage of every interaction, and Google Play lists potential third-party data sharing 33
+Proprietary commercial app 35 Dedicated Private Sex Trackers (e.g., Intimassy, Nice) ( Vendor Consumer event apps;
+per-encounter Vendor descriptions cite up to 13 fields per entry (partner, No independent peer-reviewed evaluation
+found; Proprietary commercial apps 36
+
+--- PDF page 4 ---
+Blog Comparison ) duration, protection, satisfaction), one-tap templates, and hideable fields 36 event-centric design
+emphasizes partnered encounters and summary statistics rather than low-energy or non-activity days 36 SEP & FSEP-R ( SEP
+ePROVIDE ; FSEP-R Trial Report ) Clinical trial event eDiaries; post-encounter SEP: per-attempt functional outcome log
+for men. FSEP-R: 10-item diary tracking Satisfying Sexual Events (SSEs) in clinical trials for women 17 Event-count
+focus; SSE changes did not correlate with desire and/or distress in 5 of 9 reviewed HSDD trials; 2016 FDA draft guidance
+moved toward distress rather than SSEs as a co-primary endpoint 24 SEP: ©1996–2006 D. Ferguson (ePROVIDE); FSEP-R
+licensing terms not publicly specified in reviewed sources 17 Elements of Desire Questionnaire (EDQ) ( PMC7544783 )
+Clinical desire PRO; 24-hour daily (7-day window) and 4-week recall 9 items covering desire/interest frequency and
+intensity, fantasies, interest in engaging, wanting activity, partner receptivity, initiation, and satisfaction
+Validated in partnered HSDD drug trials (85.6% white sample); weekly score required ≥4 of 7 daily logs; authors cite
+evidence that 7–28 day recall fits women's experience Clinical trial PRO developed for RECONNECT studies; commercial
+reuse terms not specified in validation report 42
+
+--- PDF page 5 ---
+with desire 42 better than daily logging 42 PROMIS SexFS v2.0 ( Weinfurt et al., 2015 ; HealthMeasure s Terms ) Modular
+PRO system; 30-day recall 17 domains: 11 scored scales (interest, physical function, site-specific discomfort, orgasm
+ability & pleasure, satisfaction) + 6 non-scored pools (screeners, activities, inactivity reasons, bother) 1 30-day
+recall; orgasm items failed unidimensional ity in a prostate cancer cohort; v1 validation recruited only 1.7%
+sexual/gender minority (SGM) participants and lacked receptive anal items (v2.0 expanded focus groups to include LGB
+adults) 1 Copyrighted; free only for non-commercia l single use; written permission (HEAP) and commercial fees
+($750/measure ) required for apps 13 FSFI / FSFI-6 & IIEF / IIEF-5 ( FSFI ePROVIDE ; IIEF ePROVIDE ) Legacy clinical
+PROs; 4-week recall FSFI (19 items): desire, arousal, lubrication, orgasm, satisfaction, pain. IIEF (15 items): erectile
+function, orgasm, desire, intercourse & overall satisfaction 2 Zero-score bias : assigns 0 on function domains when
+sexually inactive in the past 4 weeks, misclassifying inactivity as dysfunction; FDA 2016 draft guidance notes FSFI
+overall validity is unestablished for regulatory purposes; original IIEF v1 was Copyrighted (FSFI ©2000; IIEF ©2007
+IQVIA); no copying, modification, or app reuse without permission 12
+
+--- PDF page 6 ---
+heterosexual-o nly 2 FSDS / FSDS-R / FSDS-DAO ( FSDS ePROVIDE ; FSDS-DAO ePROVIDE ) Clinical distress PRO; retrospective
+Sexually related personal distress and bother (frustration, grief, worry, feeling bothered by low desire, arousal, or
+orgasm) 39 Developed specifically for clinical female sexual dysfunction; captures negative distress but not positive
+well-being or neutral acceptance 48 Copyrighted (©2000 AFUD; ©2011 Derogatis Measurement Assessments); Mapi/ICON
+exclusive commercial translation vendor 48 CSFQ / CSFQ-14 ( CSFQ ePROVIDE ) Clinical medication-cha nge PRO Illness- and
+medication-rela ted changes in sexual functioning (separate male and female forms) 50 Binary sexed forms; oriented
+toward physiological/m edication dysfunction rather than daily personal well-being 50 Copyrighted (©1998 A. Clayton,
+Univ. of Virginia Health System); all rights reserved 50 SDI-2 ( 42-Country Validation ) Cognitive desire PRO; 1-month
+recall 13–14 items separating Partner-relate d , Attractive-per son-related , and Solitary sexual desire (3-factor
+structure validated across N = 82,243) 52 Conceptualizes desire mainly as a cognitive monthly trait; omits physical
+arousal, pain, activity outcomes, and distress 55 Academic scale (Spector et al., 1996); ePROVIDE lists copyright as "No
+information"—v erify rights before commercial embedding 55 NSSS / NSSS-S & Satisfaction PROs NSSS (20/12 items):
+Satisfaction only; GMSEX Published academic
+
+--- PDF page 7 ---
+GMSEX ( NSSS PubMed ; GMSEX RelaScale ) Ego-Centered vs. Partner/Activity -Centered satisfaction (sensations, focus,
+closeness, exchange). GMSEX: five 7-point bipolar scales (good–bad, pleasant–unple asant, etc.) 58 assumes a sexual
+relationship; neither addresses physical discomfort, desire targets, or low-energy daily recording 58 scales; verify
+journal/author permissions before commercial verbatim use 58 Trans & Gender-Diver se PROs (TM-SFI, SatisFunction, BIS-GS
+/ SFI-GS) ( TM-SFI PMC ; SatisFunction PMC ; UMN Measures ) Inclusive clinical PROs Anatomy-speci fic sensitivity,
+inclusive wording ("frontal penetration"), internal vs. external lubrication, self-image and gender dysphoria, free-text
+comments 22 Post-surgical or 4-week clinical formats; TM-SFI inherits FSFI-6 zero-scoring for "no sexual activity" 23
+SFI-GS / GALA™ requires a University of Minnesota license; TM-SFI and SatisFunction are peer-reviewed publications 22
+Natsal-SF, Natsal-SW & Sexual Wellbeing Delphi ( Natsal-SF PMC ; Mitchell 2021 ; Natsal-SW ; 2026 Delphi ) Population
+health frameworks & surveys; 1-year / global Natsal-SF (17 items): response problems, relationship context, distress.
+Natsal-SW (13 items) & 2026 Delphi (6 domains): Built for population surveys (Delphi reflects high-income expert
+consensus) rather than daily logs; Natsal-SF measures CC BY / CC BY 4.0 open access for Mitchell 2021, Natsal-SF, and
+Natsal-SW (attribution required) 64
+
+--- PDF page 8 ---
+respect, safety, self-esteem, agency, comfort, support 18 reliably in ~55% of the general population 20 Looking Beyond
+Clinical Dysfunction and Fertility Trackers Looking outside medicalized dysfunction instruments and period trackers
+surfaces three critical domains that routinely shape adult experience on low-energy days. First, public health
+frameworks explicitly separate sexual well-being from both physical function and pleasure. The WHO working definition
+states that sexual health is not merely the absence of dysfunction and notes that while sexuality encompasses thoughts,
+desires, behaviors, and relationships, "not all of them are always experienced or expressed" 21. Extending this view,
+Mitchell et al.'s 2021 conceptual model and 2026 international modified Delphi study define sexual well-being across six
+consensus domains— sexual respect, sexual safety, sexual self-esteem, sexual agency, comfort with sexuality, and support
+in one's sexual life —and note that sexual pleasure is "neither requisite to, nor a guarantee of, sexual wellbeing" 18.
+Second, chronic-illness and pain diaries reveal intentional avoidance as a distinct behavioral state. Qualitative PRO
+interviews in endometriosis ( PMC8761214 ) show that painful intercourse (dyspareunia) and severe exhaustion lead adults
+to deliberately abstain when they anticipate pain—a protective choice wholly distinct from lacking desire 7. Similarly,
+a controlled study of people with multiple sclerosis found significant reductions in physical and pleasure-seeking
+sexual motives compared with matched controls 68, while ME/CFS and fibromyalgia literature documents how finite energy
+budgets ("spoon theory") and self-regulatory fatigue constrain both intimate engagement and daily tracking capacity 69.
+Third, relationship and psychosexual well-being studies highlight non-sexual physical affection and embodied comfort .
+Daily diary research with couples managing pain or trauma treats non-sexual touch as an independent pathway to intimacy
+and connectedness 71. Psychosexual frameworks likewise emphasize attentional presence versus self-monitoring
+("spectatoring"), with empirical work showing that subjective body image influences orgasmic response and sexual
+relationship satisfaction more strongly than physical body dimensions, across both solitary and partnered activity 73.
+Distinguishing Desire, Arousal, Activity, and Subjective Experience Documented Conceptual Boundaries Older clinical
+models presumed a single linear track beginning with spontaneous desire and moving sequentially through physiological
+arousal, partnered intercourse, and satisfaction 5. Qualitative focus groups, psychophysiological meta-analyses, and
+cross-cultural psychometric studies show instead that four dimensions operate semi-independently.
+
+--- PDF page 9 ---
+Desire (Interest and Motivation) is neither monolithic nor purely spontaneous. Focus groups with 57 U.S. adults (
+DeLamater, Weinfurt, & Flynn, 2017 ) found that laypeople characterize sexual interest as primarily cognitive and
+person-specific, sexual desire as situational and bridging cognitive and physical wanting, and sexual arousal as a
+physical response to cues not tied to a particular person 75. Contemporary models also distinguish spontaneous desire
+(intrinsic thoughts or urges arising beforehand) from responsive desire (motivation emerging after emotional closeness,
+erotic cues, or arousal begins) 5. Furthermore, desire is target-specific: cross-cultural validation of the SDI-2 across
+42 countries (N = 82,243) confirmed three distinct factors— partner-related , attractive-person-related , and solitary
+desire—which shift independently with relationship satisfaction and attachment patterns 54. Arousal (Physiological vs.
+Subjective) separates bodily sexual response from felt mental excitement 22. A landmark meta-analysis (Chivers et al.,
+2010) quantified subjective–genital arousal concordance at r = 0.26 in women compared with r = 0.66 in men,
+demonstrating that physical responses and subjective excitement frequently diverge 14. Activity (Behaviors and Motives)
+encompasses solitary stimulation, partnered non-penetrative intimacy, oral, anal, and penetrative sex, alongside
+non-sexual physical affection 11. Crucially, people engage in sexual activity for reasons far broader than desire:
+Meston & Buss (2007) identified 237 distinct reasons for having sex, spanning stress relief, sleep, pleasure, emotional
+closeness, goal attainment, and insecurity or conflict avoidance (theoretically grouped into approach versus avoidance
+motives) 15. Subjective Experience (Valence, Pleasure, Comfort, Distress, and Agency) reflects how an experience—or its
+absence—actually feels to the person, covering pleasure, ego- and partner-centered satisfaction, felt safety and
+autonomy, physical comfort or pain, and personal distress or bother 1. Even orgasm does not guarantee positive valence:
+mixed-methods research ( Chadwick et al., 2019 , qualitative accounts from 289 participants) documented "bad" orgasms
+during consensual encounters, linked to fatigue-related pain, performance pressure, emotional disconnection, gender
+dysphoria, or shame 16. Population data likewise show a curvilinear link between women's orgasm consistency and sexual
+relationship satisfaction, plateauing around 61–80% consistency 86.
+
+--- PDF page 10 ---
+Published psychometric correlations quantify how loosely these dimensions move together. Across meta-analytic
+concordance data, laboratory responsive-desire studies in women, and PROMIS SexFS construct-validity cohorts in cancer
+patients (N = 390 men and 429 women), correlations between interest and satisfaction remain modest (r = 0.38–0.48), and
+physical arousal correlates only weakly with subjective arousal in women (r = 0.26) and with dyadic desire (r = 0.32) 2.
+
+--- PDF page 11 ---
+Documented Occasions When Dimensions Occur Independently Documented research identifies six recurring situations in
+which desire, arousal, activity, and subjective experience decouple—underscoring why an entry model must allow any
+dimension to be logged alone. Independent Pattern (Documented Practice) Mechanism / Real-World Context Direct Evidence &
+Source
+
+--- PDF page 12 ---
+Desire without activity Wanting intimacy while choosing to abstain due to anticipated pelvic pain, severe fatigue, lack
+of a partner, or personal choice Endometriosis qualitative PRO interviews documenting deliberate pain-avoidance
+abstinence ( PMC8761214 ) 7; PROMIS inactivity reason pools 43 Activity without prior spontaneous desire Engaging
+through responsive desire (emerging after affectionate or erotic cues), or for closeness, stress relief, sleep, or
+obligation/avoidance Incentive motivation validation ( Velten et al., 2020 ) 56; 237 sexual motives ( Meston & Buss,
+2007 ) 15 Physiological arousal or orgasm without subjective excitement, desire, or consent Reflexive bodily arousal or
+orgasm occurring during unwanted or non-consensual stimulation; physical response without sexual attraction in asexual
+women viewing erotic film Forensic clinical review establishing physiological response never implies consent ( Levin &
+van Berlo, 2004 ) 9; asexuality arousal reviews ( Brotto & Yule, 2017 ) 6 Orgasm without pleasure, or satisfaction
+without orgasm Consensual "bad" orgasms shaped by fatigue-related pain, compliance scripts, disconnection, or dysphoria;
+satisfying encounters occurring without orgasm Mixed-methods study of consensual "bad" orgasms ( Chadwick et al., 2019 )
+16; curvilinear orgasm–satisfaction plateau at 61–80% ( PMC12091931 ) 86 Absent desire or inactivity without distress
+Asexual, gray-asexual, and demisexual adults (~0.4–1% in British probability studies reporting lifelong absent
+attraction) or mid-life adults reporting absent between-encounter desire alongside sexual satisfaction Asexuality
+explicitly excluded from DSM-5 FSIAD/HSDD when non-distressing ( Brotto & Yule, 2017 ) 6; FDA workshop review citing
+3,200 mid-life women 5
+
+--- PDF page 13 ---
+Distress or pain despite intact desire or activity Maintained emotional interest paired with pelvic/vulvovaginal pain,
+medication side effects, or body-image self-monitoring that diminishes pleasure Endometriosis dyspareunia and sexual
+distress ( MDPI 2023 ) 67; body-image self-objectification study ( PMC7691887 ) 74 What a Single Libido Level and a
+Time-Only Event Miss Many wellness trackers simplify sexual logging to either a daily "libido / sex drive" rating or an
+instantaneous activity stamp (mirroring Android Health Connect's SexualActivityRecord and Apple HealthKit's
+sexualActivity). Documented findings explain why each primitive loses vital context. Documented Blind Spots of a Single
+Libido Level A lone "libido" slider collapses three phenomena that laypeople actively separate—cognitive interest,
+situational desire, and physical arousal 75. It also erases desire targets, making it impossible to express high
+solitary desire alongside low partner-specific desire (or the reverse) 54, and systematically flattens responsive desire
+into "low" or "none" whenever spontaneous desire is absent between encounters 5. Equally critical, a single magnitude
+scale carries no valence or distress signal: a low value cannot separate comfortable asexuality or restful low priority
+from distressing loss of interest 6, while a high value cannot distinguish welcome excitement from unwelcome or
+intrusive arousal 75. Finally, a bare drive number confounds disinterest with physical barriers such as pain avoidance,
+medication blunting, or severe fatigue 7. Documented Blind Spots of a Time-Only Event Platform event records (time,
+zoneOffset, and optional protectionUsed in Android Health Connect; timestamp and
+HKMetadataKeySexualActivityProtectionUsed in Apple HealthKit) inherit a fertility and STI-barrier schema 3. As Clue's
+own documentation acknowledges, "protected" is inherently ambiguous—referring to contraception, STI barriers, or
+both—and irrelevant to many sexual practices 80. A timestamp cannot distinguish solitary stimulation, partnered
+non-penetrative intimacy, oral or anal activity, or non-sexual physical affection 11. Most importantly, an event stamp
+is blind to subjective experience and consent: it records occurrence without indicating whether the encounter was
+consensual, pressured, pleasurable, neutral, painful, or exhausting 7. (A vendor press release from Clue's 2025 annual
+summary illustrates this gap at scale: Clue reported 34 million logged sex sessions alongside 4.4 million logged
+orgasms, noting that pleasure remains far less tracked than activity itself 32.) On days with no sexual activity,
+time-only logs record nothing at all, echoing the structural blindness of FSFI/IIEF zero-scoring by erasing pain-avoided
+intimacy, responsive openness, or restful abstinence 2. Design Inference for Guna: Pairing a single libido slider with a
+time-only event button still fails,
+
+--- PDF page 14 ---
+because neither primitive captures valence or bother, physical comfort or pain, non-penetrative or solo context, or
+reasons for non-activity. Decoupled optional tags solve these blind spots without requiring a clinical questionnaire.
+Sensitive Wording and Reuse Restrictions Documented Wording Hazards and Evidence-Based Mitigations Cognitive
+interviewing and qualitative studies across general, cancer, chronic-illness, and sexual/gender minority (SGM) cohorts
+identify five recurring wording pitfalls: Wording Hazard (Documented Practice) Empirical Finding & Risk Documented
+Mitigation Narrow clinical terms ("intercourse", undefined "libido") Respondents read "intercourse" narrowly as
+penetrative reproductive sex, excluding solo, oral, anal, and queer practices; laypeople interpret interest , desire ,
+and arousal differently 11. PROMIS SexFS standardized on "sexual activity" with brief inclusive examples;
+trans-inclusive measures define key terms in plain language 11. Item-ordering ambiguity In PROMIS cognitive testing (
+PMC2759179 ), placing a relationship-status question directly before "sexual activity with another person" led 5 of 20
+respondents (25%) to interpret it as infidelity 93. Reversing item order and clarifying "including your partner" halved
+comprehension errors 93. Cis-, hetero-, and anatomy-normative assumptions PROMIS Question Appraisal testing flagged
+female-specific discomfort items for assuming all women use their vagina during sex 94; Clue users flagged a "guy in a
+tie" icon as heteronormative 80. Use opt-in anatomy modules, inclusive labels (e.g., "frontal penetration" in TM-SFI ),
+anatomy-agnostic body scales ( BIS-GS ), and gender-neutral icons 23. Pathologizing, moralizing, or intrusive framing
+Chronic-illness tracking studies ( JMIR 2015 ) show evaluative words Use neutral descriptive language; never frame low
+desire or inactivity as
+
+--- PDF page 15 ---
+("good/bad") provoke guilt ("bad patient", "lazy") over skipped logs 95. SGM participants oppose prompts forcing
+disclosure ("coming out") 11, and transgender interviewees rejected bundling unrelated depression screeners (PHQ-9) into
+sexual-life forms 62. deficient 5; keep mental-health and identity fields separate and strictly optional 11. Presumed
+consent or positive valence Because physical arousal and orgasm can occur during unwanted or coerced stimulation 9 and
+consensual encounters can still feel pressured or painful 16, wording must never equate logged activity or arousal with
+enjoyment. Offer neutral and negative experiential descriptors alongside positive ones, aligned with trauma-informed
+safety and autonomy principles 83. Documented Intellectual Property and Reuse Restrictions Verbatim embedding of
+validated clinical PROs inside a mobile application carries explicit copyright and contractual restrictions, even where
+items are visible in journal articles: Instrument / Source Copyright Holder / Distributor Documented App Reuse &
+Modification Terms Direct Source PROMIS SexFS v2.0 PROMIS Health Organization / HealthMeasures (Northwestern Univ.) Free
+only for individual non-commercial research or clinical "single use" (English/Spanish). Commercial use, any integration
+into proprietary software or mobile Terms of Use PDF ; Fees
+
+--- PDF page 16 ---
+apps (including single use), or any modification, abridgment, or translation requires prior written permission (HEAP,
+with screenshot review) and applicable commercial fees ($750 per standard English measure for study duration or 3-year
+term; integration costs may pass to user) 13. FSFI / FSFI-6 Copyright ©2000 All Rights Reserved (Mapi Research Trust /
+ePROVIDE) Prohibits modifying, retyping, translating, copying, or duplicating without prior written permission 12.
+ePROVIDE FSFI IIEF / IIEF-5 (SHIM) ©2007 IQVIA Inc., All Rights Reserved (ePROVIDE) Proprietary COA requiring formal
+licensing via ePROVIDE or copyright holder 47. ePROVIDE IIEF FSDS / FSDS-R / FSDS-DAO ©2000 AFUD; ©2011 Derogatis
+Measurement Assessments, LLC (ePROVIDE) Requires online license request; review copies cannot be used in practice or
+distributed; Mapi/ICON is exclusive translation vendor for commercial users 48. ePROVIDE FSDS-DAO
+
+--- PDF page 17 ---
+CSFQ / CSFQ-14 & SEP ©1998 A. Clayton (UVA) / ©1996–2006 D. Ferguson (ePROVIDE) All rights reserved; requires
+permission/licensing before reproduction or app integration 17. ePROVIDE CSFQ ; SEP SFI-GS / GALA™ University of
+Minnesota Available to researchers, instructors, and students under a UMN license ; commercial app use requires separate
+authorization 63. UMN Measures Natsal-SF, Natsal-SW & Mitchell 2021 Authors (Open Access CC BY / CC BY 4.0 ) Permits
+use, distribution, and reproduction in any medium with attribution (though structured for population surveys rather than
+daily diaries) 64. Natsal-SF PMC ; Natsal-SW Underlying Concepts & Blank Forms (U.S. Law) Non-copyrightable subject
+matter Under 17 U.S.C. § 102(b) and U.S. Copyright Office Circular 33 , copyright excludes underlying ideas, concepts,
+systems, short phrases/single words, and blank forms designed merely for recording information—protect ing only original
+expressive wording, compilations, and scoring manuals 97. Copyright Office Circular 33 Design Inference for Guna:
+Embedding verbatim items, fixed response scales, or scoring keys
+
+--- PDF page 18 ---
+from PROMIS, FSFI, IIEF, FSDS, CSFQ, or SEP violates documented distributor terms and imposes clinical language
+ill-suited to personal low-energy journaling. Structuring optional entries around non-copyrightable conceptual domains
+(desire, arousal, activity, physical comfort, and subjective experience) while writing original, concise, plain-language
+prompts avoids licensing conflicts—subject to local copyright review outside the United States. Limitations of Existing
+Practice and Implications for Optional Recording Documented Limitations of Daily Sexual and Symptom Diaries Five
+documented methodological and behavioral limitations constrain daily sexual well-being logging, particularly when energy
+is scarce. First, simulation research on daily PRO diaries ( PMC9362484 ) demonstrates that skipping entries when "too
+sick" or overwhelmed creates Missing Not At Random (MNAR) data—introducing the largest systematic bias (exceeding MAR
+and MCAR) by omitting the hardest days 99. In ME/CFS and fibromyalgia, cognitive and self-regulatory fatigue makes
+multi-step daily tracking itself an unsustainable energy cost 69. Second, recall windows carry opposing trade-offs.
+Time-diary studies show that delaying entry beyond 24 hours reduces reported weekday activities by 10–20% 101, and a
+systematic review of web-based sexual diaries ( PMC4102638 ) found retrospective surveys substantially overreported
+sexual frequencies (up to fourfold for vaginal sex in one comparison) relative to prospective diaries 102. Yet for
+desire , clinical evaluations of the EDQ cite evidence that 7- to 28-day recall aligns more naturally with lived
+experience than daily questioning 42. Third, daily self-monitoring can induce reactivity in some cohorts (changing
+behavior through observation) 102 and trigger emotional fatigue or self-blame over missed logs95. Fourth, legacy scales
+conflate sexual inactivity with dysfunction via zero-scoring 2. Fifth, privacy audits of menstruation apps document
+server-side logging of intimate sexual data and third-party sharing disclosures 33, and qualitative work confirms that
+cultural and privacy concerns deter users from logging sexual activity altogether 103. Design Inferences for Optional
+Recording in Guna The following architectural principles are design inferences drawn from the documented evidence above
+for a private, low-energy Android diary, excluding gamification, medical advice, sensor acquisition, and automated
+analysis: 1. Zero-Obligation Floor ("Zero Taps Is Complete"): Treat unlogged days as neutral silence—never as zero
+values, missed entries, or incomplete days. Omit completion counters, nagging prompts, or evaluative labels ("good",
+"normal", "low") that replicate the documented moral burden of health tracking 95. 2. Opt-In Progressive Disclosure with
+Decoupled Single-Tap Facets: Keep sexual well-being hidden or collapsed until explicitly enabled, and let users hide any
+sub-group they do not want to see (such as physical discomfort or barrier tags) 62. When opened, present four
+independent, non-required chip groups so one tap saves a complete entry without mandatory follow-ups: ○ Interest /
+Desire (Optional): Plain-language states ( quiet / none , spontaneous ,
+
+--- PDF page 19 ---
+responsive ), optional target ( solo , partnered , other ), and an optional neutral distinction between fine with this
+and bothersome 6. ○ Body & Arousal (Optional): Separate mental excitement , physical arousal , and physical comfort or
+discomfort (such as pain, dryness, soreness, or fatigue), never implying that physical response equals enjoyment or
+consent 9. ○ Activity & Intimacy (Optional): Broad, non-assuming options ( solo , partnered , non-sexual touch /
+affection , rested or avoided due to pain/fatigue , or private ), without defaulting to penetrative sex or requiring a
+protection status 7. ○ Subjective Experience (Optional): Lightweight affective and agency descriptors ( pleasant ,
+comforting , neutral , connected , disconnected , pressured , unwanted ) plus an optional brief free-text note 16. 3.
+Flexible Time Anchoring Without Backfill Guilt: Because hard days produce MNAR dropouts while desire is often clearer in
+multi-day reflection 42, allow optional entries to attach either to a specific day or to an approximate multi-day note
+when energy returns. 4. Original, Neutral, Plain-Language Microcopy: Author concise everyday labels that avoid
+diagnostic terminology ("dysfunction", "intercourse"), gendered anatomy assumptions, and forced identity or unrelated
+mood prompts 11. State partner scope plainly where wording could otherwise be misread 93. 5. Local-First Privacy and
+Opt-In Health Connect Boundaries: Keep all entries strictly on-device and encrypted by default, avoiding third-party
+telemetry or mandatory cloud accounts 33. If Guna ever offers Android Health Connect export, keep SexualActivityRecord
+syncing disabled by default and state plainly that Health Connect stores only an instantaneous timestamp and a
+protection flag—discarding desire, comfort, activity type, and subjective experience 4. Works cited 1. Development and
+Initial Validation of the PROMIS(®) Sexual, https://pubmed.ncbi.nlm.nih.gov/26346418/ 2. (PDF) Construct validity of the
+PROMIS (R) sexual function and, https://www.researchgate.net/publication/236051633_Construct_validity_of_the_P
+ROMIS_R_sexual_function_and_satisfaction_measures_in_patients_with_cancer 3. sexualActivity | Apple Developer
+Documentation, https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/sexu alactivity 4.
+SexualActivityRecord | API reference - Android Developers,
+https://developer.android.com/reference/android/health/connect/datatypes/Sexual ActivityRecord 5. Female Sexual
+Interest/Arousal Disorder (FSIAD) - FDA, https://www.fda.gov/media/130001/download 6. Asexuality: When Sexual Attraction
+Is Lacking - Dr Lori Brotto, https://med-fom-brotto.sites.olt.ubc.ca/files/2022/09/Ch19_BrottoMilani.pdf 7. The
+endometriosis daily diary: qualitative research to explore ... - PMC,
+
+--- PDF page 20 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8761214/ 8. SexualActivityRecord.java - Android GoogleSource,
+https://android.googlesource.com/platform/prebuilts/fullsdk/sources/+/refs/heads/a
+ndroidx-media-release/android-34/android/health/connect/datatypes/SexualActivit yRecord.java 9. Sexual arousal and
+orgasm in subjects who experience forced or, https://pubmed.ncbi.nlm.nih.gov/15261004/ 10. Metabolic Syndrome and Sexual
+Function in Postmenopausal Women, https://pmc.ncbi.nlm.nih.gov/articles/PMC5086302/ 11. Patient-Reported Outcome
+Measures for Male Sexual Function Do, https://pmc.ncbi.nlm.nih.gov/articles/PMC11167370/ 12. Female Sexual Function
+Index (FSFI) - ePROVIDE, https://eprovide.mapi-trust.org/instruments/female-sexual-function-index 13.
+https://healthmeasures.net/wp-content/uploads/2026/06/Terms-of-Use_HM_appro ved_1-12-17-Updated-Copyright-Notices.pdf
+14. Agreement of self-reported and genital measures of sexual arousal, https://pubmed.ncbi.nlm.nih.gov/20049519/ 15. Why
+Humans Have Sex - UT Psychology Labs, https://labs.la.utexas.edu/buss/files/2015/09/why-humans-have-sex-2007.pdf 16.
+Accounts of "Bad" Orgasm Experiences During Consensual Sexual, https://pubmed.ncbi.nlm.nih.gov/31512005/ 17. Sexual
+Encounter Profile (SEP) - ePROVIDE - Mapi Research Trust,
+https://eprovide.mapi-trust.org/instruments/sexual-encounter-profile 18. What is sexual wellbeing and why does it matter
+for public health?, https://www.researchgate.net/publication/352648072_What_is_sexual_wellbeing_
+and_why_does_it_matter_for_public_health 19. Sex tracking just got its groove back - Clue app,
+https://helloclue.com/articles/how-to-use-clue/what-s-new-with-clue-sex-tracking 20. Definition and framework of sexual
+wellbeing for population health, https://srh.bmj.com/content/early/2026/06/22/bmjsrh-2025-203200 21. Defining sexual
+health - World Health Organization (WHO), https://www.who.int/teams/sexual-and-reproductive-health-and-research/key-area
+s-of-work/sexual-health/defining-sexual-health 22. Validation of a Sexual Function Survey for Transwomen After ... -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12647525/ 23. Initial Psychometric Evaluation of a Brief Sexual
+Functioning ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7471062/ 24. Low Sexual Interest, Desire, and/or Arousal
+in Women - FDA, https://www.fda.gov/files/drugs/published/Low-Sexual-Interest--Desire--and-or-Aro
+usal-in-Women--Developing-Drugs-for-Treatment-Guidance-for-Industry.pdf 25. About the HealthKit framework | Apple
+Developer Documentation, https://developer.apple.com/documentation/healthkit/about-the-healthkit-framewor k 26. Android
+has a separate class and documentation to see how often,
+https://www.reddit.com/r/programming/comments/16iy537/android_has_a_separat
+
+--- PDF page 21 ---
+e_class_and_documentation_to/ 27. Exploring Health Connect Pt. 1 - Setting Up Permissions - Eevis Codes,
+https://eevis.codes/blog/2024-01-12/exploring-health-connect-pt-1-setting-up-perm issions/ 28. ios - HealthKit data
+types overview - Stack Overflow, https://stackoverflow.com/questions/30856944/healthkit-data-types-overview 29.
+HKCategoryTypeIdentifier - Documentation - Apple Developer,
+https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier 30. HKCategoryType | Apple Developer
+Documentation, https://developer.apple.com/documentation/healthkit/hkcategorytype 31. How to track cycle symptoms and
+experiences - Clue Support, https://support.helloclue.com/hc/en-us/articles/29049139459101-How-to-track-cycl
+e-symptoms-and-experiences 32. Clue Unveils Our Year In Cycles: A Candid Look at How We,
+https://www.globenewswire.com/news-release/2025/12/01/3196690/0/en/clue-unv
+eils-our-year-in-cycles-a-candid-look-at-how-we-bled-felt-loved-and-lived-in-2025. html 33. We asked five menstruation
+apps for our data and here is what we, https://privacyinternational.org/long-read/4316/we-asked-five-menstruation-apps-o
+ur-data-and-here-what-we-found/ 34. [Other] [NSFW] Should I/how do I track masturbation in Clue? - Reddit,
+https://www.reddit.com/r/birthcontrol/comments/6h3gnv/other_nsfw_should_ihow_ do_i_track_masturbation_in/ 35. Clue:
+Period & Cycle Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details/Clue_Period_Tracker_Cycle_Ovulation_ Calendar?id=com.clue.android&hl=en_CA
+36. The Best Private Sex Tracker Apps of 2026 - Intimassy, https://intimassy.app/blog/best-private-sex-tracker-apps/ 37.
+The use of questionnaires to assess sexual function - Eileen West, MD,
+https://www.eileenwestmd.com/pdf/malequestionnaires-1.pdf 38. Psychometric validation of the Female Sexual Distress
+Scale-Desire, https://pmc.ncbi.nlm.nih.gov/articles/PMC8463644/ 39. Vyleesi® (bremelanotide injection) Efficacy |
+Official HCP Site, https://vyleesipro.com/vyleesi-efficacy 40. Satisfying sexual events as outcome measures in clinical
+trial of, https://pubmed.ncbi.nlm.nih.gov/21883949/ 41. Satisfying Sexual Events as Outcome Measures in Clinical Trial
+of, https://www.cmshsf.com/docs/SSE%20Kingsberg%20Althof%20JSM.pdf 42. Reliability and validity of the elements of
+desire questionnaire ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7544783/ 43. Development and Validation of a
+Single-Item Screener for Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC4579234/ 44. Psychometric Evaluation of PROMIS®
+Sexual Function and ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC6294460/ 45. Using PROMIS & HealthMeasures Forms
+in Healthie,
+
+--- PDF page 22 ---
+https://help.gethealthie.com/article/1387-using-promis-healthmeasures-forms-in-h ealthie 46. HealthMeasures Fees &
+Pricing | Services and Licensing, https://healthmeasures.net/services/fees/ 47. IIEF | International Index of Erectile
+Function described in ePROVIDE, https://eprovide.mapi-trust.org/instruments/international-index-of-erectile-function 48.
+FSDS | Female Sexual Distress Scale described in ePROVIDE,
+https://eprovide.mapi-trust.org/instruments/female-sexual-distress-scale 49. Official FSDS-DAO | Female Sexual Distress
+Scale - ePROVIDE, https://eprovide.mapi-trust.org/instruments/female-sexual-distress-scale-desire-ar ousal-orgasm 50.
+Changes in Sexual Functioning Questionnaire (CSFQ) - ePROVIDE,
+https://eprovide.mapi-trust.org/instruments/changes-in-sexual-functioning-question naire 51. Changes in Sexual
+Functioning Questionnaire short-form (CSFQ-14),
+https://eprovide.mapi-trust.org/instruments/changes-in-sexual-functioning-question naire-short-form 52. Sexual Desire
+Inventory-2 (SDI-2) - EVAL Health, https://eval.health/sexual-desire-inventory-2-sdi-2 53. Sexual Desire Scale (SDI-2) -
+CheckPsych, https://www.checkpsych.com/tests/sdi/ 54. (PDF) Cross-Cultural Validation of the Sexual Desire Inventory
+(SDI, https://www.researchgate.net/publication/385946687_Cross-Cultural_Validation_of
+_the_Sexual_Desire_Inventory_SDI-2_in_42_Countries_and_26_Languages 55. Cross-Cultural Validation of the Sexual Desire
+Inventory (SDI-2) in, https://saillab.ca/wp-content/uploads/2024/12/Cross-Cultural-Validation-of-the-Sex
+ual-Desire-Inventory-SDI-2-in-42-Countries-and-26-Languages.pdf 56. Development and Validation of a Measure of
+Responsive Sexual, https://med-fom-brotto.sites.olt.ubc.ca/files/2020/02/Velten-JSMT-Development-an
+d-Validation-of-a-Measure-of-Responsive-Sexual-Desire.pdf 57. Sexual Desire Inventory-2 (SDI-2) - ePROVIDE,
+https://eprovide.mapi-trust.org/instruments/sexual-desire-inventory-2 58. Global Measure of Sexual Satisfaction -
+RelaScale, https://relascale.com/details/GMSEX1995 59. (PDF) Development and Bicultural Validation of the New Sexual,
+https://www.researchgate.net/publication/26693040_Development_and_Bicultural
+_Validation_of_the_New_Sexual_Satisfaction_Scale 60. A comparative study of sexual behavior, dysfunction, satisfaction,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9983461/ 61. Development and bicultural validation of the new sexual
+satisfaction, https://pubmed.ncbi.nlm.nih.gov/19629836/ 62. Sexual satisfaction and function (SatisFunction) survey post
+... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11890106/ 63. Measures | Medical School,
+https://med.umn.edu/sexualhealth/ncgh/measures 64. The Natsal-SF: a validated measure of sexual function for use in,
+
+--- PDF page 23 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3382648/ 65. Development and validation of a brief measure of sexual wellbeing,
+https://researchonline.gcu.ac.uk/en/publications/development-and-validation-of-a- brief-measure-of-sexual-wellbeing/ 66.
+What is sexual wellbeing and why does it matter for public health?, https://pubmed.ncbi.nlm.nih.gov/34166629/ 67.
+Endometriosis Symptomatology, Dyspareunia, and Sexual Distress, https://www.mdpi.com/1660-4601/20/4/3362 68. Sexual
+Motivation in Persons with Multiple Sclerosis - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC10315151/ 69.
+Patient Perspectives on Self-Management Technologies for Chronic,
+https://www.researchgate.net/publication/332745217_Patient_Perspectives_on_S
+elf-Management_Technologies_for_Chronic_Fatigue_Syndrome 70. Self-regulatory fatigue in chronic multisymptom illnesses,
+https://pdfs.semanticscholar.org/e41f/9f8fc5d31aab238a7541adfdf6f818fac74b.pdf 71. Publications – Couples and Sexual
+Health Research Laboratory, https://natalieorosen.com/publications/ 72. Exploring the Role of Non-Sexual Physical Touch
+in Intimacy and, https://twu-ir.tdl.org/items/7c6d3e75-9a04-439c-8eab-03c85d523da3 73. Psychosexual Well-Being:
+Conceptual Foundations, Determinants, https://www.mdpi.com/2673-8392/6/12/295 74. Body Image, Orgasmic Response, and
+Sexual Relationship ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7691887/ 75. Patients' Conceptions of Terms
+Related to Sexual Interest, Desire, https://pmc.ncbi.nlm.nih.gov/articles/PMC5675768/ 76. Patients' Conceptions of Terms
+Related to Sexual Interest, Desire, https://pubmed.ncbi.nlm.nih.gov/29017897/ 77. Gender-Specificity of Solitary and
+Dyadic Sexual Desire among, https://www.researchgate.net/publication/259824644_Gender-Specificity_of_Solita
+ry_and_Dyadic_Sexual_Desire_among_Gynephilic_and_Androphilic_Women_an d_Men 78. The Effects of Gender and Relationship
+Context Cues on ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/29677455/ 79. Genital arousal and responsive desire among
+women with ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11144479/ 80. New in Clue: Our sex tracking icons got a
+makeover - Medium, https://medium.com/clued-in/new-sex-icons-67b5b5716cea 81. The Association Between Sexual Motives and
+Sexual Satisfaction, https://pmc.ncbi.nlm.nih.gov/articles/PMC3038192/ 82. The Association Between Sexual Motives and
+Sexual Satisfaction, https://www.researchgate.net/publication/47521173_The_Association_Between_S
+exual_Motives_and_Sexual_Satisfaction_Gender_Differences_and_Categorical_ Comparisons 83. The Meaning of Sexual
+Well-being Among LGBTQ+ People ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12091915/
+
+--- PDF page 24 ---
+84. The Psychology and Physiology of “Bad” Orgasms,
+https://www.psychologytoday.com/us/blog/sexual-self/202108/the-psychology-and- physiology-bad-orgasms 85. When Orgasms
+Do Not Equal Pleasure: Accounts of “Bad” Orgasm,
+https://www.researchgate.net/publication/335766512_When_Orgasms_Do_Not_E
+qual_Pleasure_Accounts_of_Bad_Orgasm_Experiences_During_Consensual_Se xual_Encounters 86. The Satisfaction of Women's
+Orgasms: The Relationship Between, https://pmc.ncbi.nlm.nih.gov/articles/PMC12091931/ 87. Sexual arousal and orgasm in
+subjects who experience forced or, https://www.researchgate.net/publication/8448601_Sexual_arousal_and_orgasm_i
+n_subjects_who_experience_forced_or_non-consensual_sexual_stimulation_-_A_ review 88. Asexuality isn't a mental disorder
+or sexual dysfunction - News at IU, https://news.iu.edu/kinseyinstitute/live/news/45742-asexuality-isnt-a-mental-disord
+er-or-sexual-dysfunctio 89. Asexuality: Sexual Orientation, Paraphilia, Sexual Dysfunction, or,
+https://www.cosrtlearn.org.uk/wp-content/uploads/2024/09/Brotto-Yule-2016-Asex
+uality-Sexual-Orientation-Paraphilia-Sexual-Dysfunction-or-None-of-the-Above.pdf 90. Human Asexuality: What Do We Know
+About a Lack of Sexual, https://med-fom-brotto.sites.olt.ubc.ca/files/2014/11/Yule-Brotto-Gorzalka-2017-Hu
+man-asexuality-What-do-we-know-about-the-lack-of-sexual-attraction-4734.pdf 91. Dyspareunia and Biomarkers: A Case Study
+of Sexual Dysfunction, https://pmc.ncbi.nlm.nih.gov/articles/PMC11720033/ 92. Some Clarifications Regarding the PROMIS©
+SexFS - ResearchGate, https://www.researchgate.net/publication/377155154_Some_Clarifications_Regar
+ding_the_PROMISC_SexFS_Commentary_on_Clements_et_al_2023 93. Using Cognitive Interviews to Evaluate Items for Measuring
+Sexual, https://pmc.ncbi.nlm.nih.gov/articles/PMC2759179/ 94. Improving Patients' Understanding of Terms and Phrases
+Commonly, https://pmc.ncbi.nlm.nih.gov/articles/PMC4248305/ 95. Personal Data Tracking and Patients With Multiple
+Chronic Conditions, https://www.jmir.org/2015/8/e202/ 96. For members of sexual and gender minorities, trauma therapies,
+https://healthenews.mcgill.ca/for-members-of-sexual-and-gender-minorities-traum
+a-therapies-work-best-when-adapted-to-their-realities-study-suggests/ 97. Circular 33 Works Not Protected by Copyright,
+https://www.copyright.gov/circs/circ33.pdf 98. Copyrightable Authorship: What Can Be Registered,
+https://www.copyright.gov/comp3/chap300/ch300-copyrightable-authorship.pdf 99. How do the number of missing daily diary
+days impact ... - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC9362484/ 100. (PDF) How Do The Number of Missing
+Daily Diary Days Impact The, https://www.researchgate.net/publication/356063818_How_Do_The_Number_of_
+Missing_Daily_Diary_Days_Impact_The_Psychometric_Properties_And_Study_R
+
+--- PDF page 25 ---
+esults_Arising_From_a_Weekly_Average_Summary_Score 101. (PDF) Data Quality and Recall Bias in Time-Diary Research,
+https://www.researchgate.net/publication/364182416_Data_Quality_and_Recall_B
+ias_in_Time-Diary_Research_The_Effects_of_Prolonged_Recall_Periods_in_Self- Administered_Online_Time-Use_Surveys 102.
+The use of web-based diaries in sexual risk behavior research - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4102638/
+103. women's views and experiences on privacy and data security when,
+https://www.researchgate.net/publication/392159994_Flowing_data_women's_vie
+ws_and_experiences_on_privacy_and_data_security_when_using_menstrual_cyc le_tracking_apps 104. Psychometric evaluation
+of the Swedish version of the PROMIS, https://academic.oup.com/smoa/article/11/1/qfac006/6986087 105. Correspondence
+between clinician ratings of vulvovaginal health, https://pmc.ncbi.nlm.nih.gov/articles/PMC8490328/

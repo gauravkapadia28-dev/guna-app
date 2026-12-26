@@ -1,0 +1,315 @@
+T01b Longitudinal Diary Temporal Models.pdf
+
+--- PDF page 1 ---
+Temporal Semantics for Low-Burden Longitudinal Diaries: Modeling States, Sessions, Recurrence, and Retrospective
+Summaries for Guna No single calendaring specification, database standard, or personal tracking tool unifies ongoing
+states, interrupted sessions, recurrence, and retrospective summaries for an optional, low-effort Android diary like
+Guna. Documented practice splits across four specialized domains: calendaring standards ( RFC 5545 and RFC 8984
+JSCalendar ) model recurrence rules, exceptions, and wall-clock time zones 1; time trackers (Org mode, Timewarrior,
+Simple Time Tracker ) model open intervals, pause-resume sessions, and post-hoc interval edits 3; archival and
+bitemporal data standards ( EDTF , SQL:2011 , and Dyreson & Snodgrass ) separate real-world validity from recording time
+and encode epistemic uncertainty 6; and diary and human-computer interaction (HCI) studies ( Consensus Sleep Diary ,
+Lived Informatics , Barriers and Negative Nudges ) show that intermittent logging, forgetting, and intentional skipping
+are ordinary behaviors rather than data defects 10. Because no peer-reviewed evaluation tests a single temporal schema
+spanning all of these edge cases on mobile devices, this report separates Documented Practice (explicitly specified in
+standards, open-source documentation, or empirical studies) from Inference for Guna (architectural synthesis derived
+from combining those mechanisms). The core architectural inference is that Guna should keep four temporal axes
+independent— valid time (when an experience occurred), transaction time (when it was logged or amended), time-zone
+semantics (absolute instant vs. floating wall clock), and recording certainty (exact, approximate, uncertain, ongoing,
+or unknown)—so that days when even a few taps feel difficult neither break the schema nor force fabricated precision 6.
+Core Temporal Distinctions: Documented Practice Across Standards and Tools Longitudinal diaries fail structurally when
+one timestamp pair (start, end) is overloaded to represent four incompatible concepts: an ongoing state (active now, no
+end yet), an interrupted session (separate closed segments belonging to one episode), a recurrence (a prospective rule
+generating expected slots), and a retrospective summary (a later reconstruction describing a past span) 2.
+
+--- PDF page 2 ---
+In documented systems, collapsing these four primitives creates specific data-integrity failures. Representing an
+ongoing state solely as end_time = NULL makes it indistinguishable from a finished state whose end time was forgotten—a
+conflation explicitly prevented by the Library of Congress EDTF specification , which separates open (..) from unknown
+(omitted endpoint), and echoed in industry temporal-validity guidance such as Altss 7. For interrupted sessions ,
+Timewarrior permits at most one active open interval while storing resumed work as separate closed segments via timew
+continue 4, and Org mode appends paired CLOCK: lines beneath one heading so interruptions stay visible rather than
+merged into a continuous block 3.
+
+--- PDF page 3 ---
+By contrast, recurrence is stored prospectively as a rule plus an exception or override structure—never by
+pre-generating infinite rows—in RFC 5545 and RFC 8984 JSCalendar 1. Meanwhile, retrospective summaries require a second
+time axis: bitemporal modeling and SQL:2011 separate valid time (when the fact held in reality) from transaction time
+(when the system recorded or revised it) 6. In diary practice, electronic implementations of the Consensus Sleep Diary
+log entry completion times to distinguish timely morning-after reports from batch backfilling ("parking lot syndrome")
+15, while a practitioner engineering post from Steadyline recommends storing event time, sleep window, and entry time
+separately under one repeatable daily label 16. Temporal Construct Documented Practice & Direct Source Links Core Data
+Mechanism Documented Limitations Ongoing state EDTF (LoC) ; Altss Temporal Validity ; Timewarrior ; Org mode 3
+Open-ended interval (start/..) distinct from unknown end (start/); active open record closed on stop or superseded 4.
+Timewarrior allows at most one open interval at once 4; Android Health Connect rejects null endTime 17. Interrupted
+sessions Org mode Clocking & Idle Resolution ; Timewarrior continue & split ; Simple Time Tracker 3 Multiple closed
+segments linked by parent item or tags; explicit idle/dangling-clock reconciliation (k/K/s/S/C); selective stop rules
+for concurrent tasks 3. Simple Time Tracker's earlier complex rules stopped all running timers indiscriminately before
+selective rules (Issue #371) 19; idle detection relies on host inactivity 18. Recurrence RFC 5545 ( icsfile ); RFC 8984
+JSCalendar ; Org Repeaters 1 Master RRULE/recurrence Rules expanded on query; Org separates strict (+), catch-up (++),
+and Unbounded rules require hard expansion ceilings 22; RFC 5545 RRULE ambiguities produce
+
+--- PDF page 4 ---
+completion-relative (.+) repeaters 2. cross-client drift 2; strict + repeaters accumulate overdue debt 21. Retrospective
+summary Consensus Sleep Diary ( PMC12540570 , Dietch & Taylor 2021 ); Unlock Journaling / DRM ; Simple Time Tracker
+v1.47 ; Bitemporal Records 5 Past-tense summary completed after the span, paired with completion/transacti on timestamp;
+dedicated retroactive tracking mode 5. Longer-horizon retrospective questionnaires exhibit nonconstant bias compared
+with daily diaries 25; batch backfilling ("parking lot syndrome") degrades recall fidelity 15. Day rollover Anki
+Preferences ; Org org-extend-today-un til ; Steadyline blog ; Simple Time Tracker 16 Configurable logical-day start past
+midnight (Anki defaults to 4:00 AM, zone-relative; Org extends today by N hours); filing date kept distinct from
+event/sleep intervals 16. Any fixed rollover hour fails for rotating shifts and drifting non-24-hour schedules 29;
+conflating filing date with calendar date scrambles overnight order 16. Exceptions RFC 5545 EXDATE/RDATE ; JSCalendar
+excluded: true ; Timewarrior Exclusions ; Loop Habit Tracker 1 Explicit date exclusion lists (EXDATE / excluded: true
+overrides detached changes); synthetic splits for open intervals only; explicit skip (-) distinct from unlogged 4. Loop
+ties skip handling to habit-score math (outside Guna's non-gamified scope) 32; Timewarrior exclusions never alter closed
+intervals 4. Correcting one RFC 5545 RECURRENCE-ID ; Detached component or RANGE=THISAND FUTURE is omitted
+
+--- PDF page 5 ---
+occurrence JSCalendar PatchObject ; Android CalendarContract ; Timewarrior Corrections ; SQL:2011 FOR PORTION OF 1
+PatchObject keyed by original occurrence time (ORIGINAL_INSTA NCE_TIME); split/join/move on closed spans; sub-period
+splitting with system versioning 8. or limited to one instance in multiple RFC 5545 parsers 22; SQL:2011 temporal
+clauses are optional and unevenly supported across DBMSs 8. Uncertain onset EDTF L1/L2 ( Chronologia , BYU EDTF Guide );
+Dyreson & Snodgrass 1998 ; Altss Temporal Validity 7 Reduced precision (YYYY-MM), epistemic qualifiers (?, ~, %),
+unspecified digits (X), single-choice ranges ([a..b]), and indeterminate support bounds 7. In an analysis of >8M DPLA
+records , 99.1% of valid strings used only Level 0 (2.6% Level 1; 0.3% Level 2) 40; parsers often omit L2 sets 38. Time
+zones & travel W3C Time Zones ; RFC 5545 ; Android CalendarContract ; Android Health Connect 23 Four semantics: floating
+DATE, floating wall clock, named IANA TZID, UTC Z; independent endpoint zones (EVENT_END_TIM EZONE, startZoneOffset/end
+ZoneOffset) 17. Numeric ZoneOffset alone (Health Connect) loses DST rules 17; floating times shift absolute instants
+across travel 23; DST creates skipped and repeated local hours 23. Scenario Stress Tests: Overnight Sleep, Uncertain
+Onset, and Cross-Timezone Travel Testing temporal models against three recurring diary scenarios exposes where
+single-timestamp schemas silently break.
+
+--- PDF page 6 ---
+
+
+--- PDF page 7 ---
+Overnight Sleep and Day Rollover Documented practice. Standardized sleep diaries frame overnight sleep as a
+morning-after retrospective entry: the Consensus Sleep Diary (Carney et al., 2012) phrases core sleep questions in the
+past tense for completion upon waking, while placing optional daytime context (such as naps) on a separate pre-bed side
+12. Across software tools, two complementary rollover conventions appear. First, shifted logical-day cutoffs stop
+midnight from splitting late-night activity: Anki defaults its Next day starts at boundary to 4:00 AM (evaluated in the
+user's current time zone) 27, and Org mode provides org-extend-today-until to extend "today" by a configured number of
+hours past midnight 28. Second, interval-based tools separate the filing day from real timestamps: Android Health
+Connect's SleepSessionRecord stores non-null startTime and endTime Instant values paired with independent
+startZoneOffset and endZoneOffset fields 17, Simple Time Tracker displays total duration across multi-day spans 26, and
+a practitioner blog post from Steadyline recommends keeping event time (Aug 19 23:40–Aug 20 02:00), sleep window
+(02:20–07:10), and entry time (Aug 20 08:30) distinct beneath a repeatable daily label (Aug 20) 16. Inference for Guna.
+Guna should never slice an overnight sleep into two rows at midnight or derive its diary day from recorded_at. Store
+sleep as a single continuous episode (with optional child segments if the user logs middle-of-the-night awakenings),
+attach an immutable recorded_at transaction timestamp, and compute the logical "diary day" in the view layer using a
+user-configurable rollover hour while permitting a one-tap day reassignment on any entry. That single structure serves
+both two-tap live logging ("going to sleep" / "woke up") and one-tap morning-after retrospective summaries ("slept
+roughly 2am–7am"). A Phase with Uncertain Onset Documented practice. Archival and temporal-database specifications
+separate imprecision , epistemic uncertainty , and open-endedness —three properties that strict ISO 8601 timestamps
+collapse. The Library of Congress EDTF specification encodes reduced precision by truncating components (2004-06 spans
+the full month), uncertainty and approximation via ?, ~, and %, unspecified digits via X (2004-06-XX), and single-choice
+onset windows via Level 2 brackets ([2014-01-03..2014-04-15] for "sometime between Jan 3 and Apr 15") 7. Crucially, EDTF
+separates an open/ongoing endpoint (1985-04-12/..) from an unknown endpoint (1985-04-12/ or /1985-04-12) 7. In
+relational database theory, Dyreson and Snodgrass (1998) represent valid-time indeterminacy by bounding an indeterminate
+instant between lower and upper support chronons (for example, May 10 to May 29) rather than forcing a point value 9.
+Industry temporal-validity practice ( Altss ) codifies three matching rules: never pad a coarse date to the 1st of a
+month, never interpret an unknown end as proof that a state remains active, and keep observation brackets distinct from
+confirmed onset dates 13. In personal journaling, the Steadyline blog similarly advises recording approximate memory
+plainly rather than inventing an exact clock time 16. Inference for Guna. A multi-day phase whose onset is only
+recognized in hindsight (such as low energy that began "sometime last week") should be stored as a Phase record whose
+start and end bounds each carry optional (earliest_bound, latest_bound, precision_unit,
+
+--- PDF page 8 ---
+certainty_flag) metadata plus an explicit lifecycle_state set to ongoing, ended, or end_unknown. Internally this
+captures EDTF and Dyreson–Snodgrass semantics without exposing archival syntax. On a low-energy day, a user can record
+"Active now — started roughly last week" in two taps and optionally narrow the onset window later without rewriting the
+record type. A Travel Week Crossing Time Zones Documented practice. Standards separate four time semantics that diverge
+during travel. RFC 5545 ( Open-Xchange implementation documentation ) and the W3C Working with Time Zones Note define:
+(1) Date-only (DATE) , implicitly floating; (2) Floating local wall-clock time (timeZone: null in JSCalendar ), which
+always reads the same wall-clock hour on the device regardless of location and therefore shifts its UTC instant between
+Taipei and Tokyo; (3) Wall-clock time in a named IANA zone (TZID) , which preserves local clock time across DST
+transitions in that zone; and (4) UTC (Z) , which locks an absolute instant while shifting displayed local hours across
+zones 23. For spans crossing zone boundaries, Android's CalendarContract.Events supplies an explicit EVENT_END_TIMEZONE
+column 35, and Android Health Connect stores Instant endpoints with separate startZoneOffset and endZoneOffset fields
+while warning developers not to default offsets to ZoneOffset.UTC 17. Inference for Guna. Because a travel week combines
+elapsed physical spans with local-clock routines , Guna should bind time semantics per entity type rather than globally.
+Recorded episodes and states (such as an overnight flight crossing time zones) should store dual-anchored endpoints :
+(start_utc_instant, start_iana_zone_id) and (end_utc_instant, end_iana_zone_id). Storing both the UTC instant and the
+IANA zone ID preserves exact elapsed duration across borders, displays the authentic departure and arrival wall clocks,
+and avoids the DST-rule loss of numeric ZoneOffset fields 17. By contrast, optional daily check-in templates and
+multi-day calendar labels (such as a floating DATE span 2026-11-10..2026-11-17 for "Travel week") should use floating
+local time (zone_id = null) so they follow local evenings instead of home time. Logical day rollover should track the
+device's current zone (matching Anki's documented behavior ) while displaying a subtle zone-shift divider whenever
+consecutive entries carry different iana_zone_id values 27. Exceptions, Single-Occurrence Corrections, and Edge Cases
+Beyond the Core Examples Exceptions and Correcting One Occurrence Documented practice. Existing standards and tools
+handle single-instance exceptions and edits through three distinct patterns depending on whether the target is a
+prospective rule or a recorded span : 1. Rule-plus-exception and patch overrides (calendaring). RFC 5545 removes one
+recurring slot via EXDATE, inserts ad-hoc slots via RDATE, and overrides a single occurrence via a detached component
+sharing the master UID and carrying a RECURRENCE-ID matching the original start time (mapped to ORIGINAL_INSTANCE_TIME
+in Android CalendarContract ) 1. RFC 8984 JSCalendar consolidates these into a recurrenceOverrides map keyed by local
+recurrence ID: {
+
+--- PDF page 9 ---
+"excluded": true } cancels an instance (taking precedence over RDATE and detached edits per iCal-to-JSCalendar mapping
+), while a PatchObject modifies only changed fields relative to that occurrence 2. 2. Closed-interval surgery and
+dangling-clock reconciliation (time trackers). Timewarrior treats recorded history as flat closed intervals addressed by
+recency index (@1, @2) and provides atomic edit commands— split , join, lengthen, shorten, move, retag, cancel , and
+undo—while enforcing that schedule exclusions split only open intervals synthetically and never mutate closed history 4.
+When a live timer is left open across idle time or restart, Org mode's org-resolve-clocks offers five explicit
+resolutions: keep N minutes and stay clocked in (k), keep N minutes and clock out (K), drop idle time and resume now
+(s), clock out at idle start (S), or cancel (C) 18. 3. Sub-period splitting and bitemporal revision (databases).
+SQL:2011 lets UPDATE or DELETE target part of an application-time span (FOR PORTION OF), automatically splitting the
+interval rather than overwriting it, and combines this with SYSTEM VERSIONING so that correcting an endpoint preserves
+prior assertions 8. Inference for Guna. Keep prospective templates strictly separate from historical diary records.
+Skipping or altering one recurring prompt should write a JSCalendar-style excluded or PatchObject entry without mutating
+the rule; editing a past entry should invoke Timewarrior-style closed-interval operations (split, trim, delete) backed
+by lightweight bitemporal versioning (valid_start, valid_end, recorded_at, edited_at, and optional supersedes_id) so
+retroactive edits remain distinguishable from live taps without exposing audit complexity in the UI. Beyond the Core
+Examples: Five Additional Temporal Edge Cases Looking beyond overnight sleep, uncertain phases, and travel weeks reveals
+five further temporal edge cases documented across adjacent domains that routinely break longitudinal diaries: Edge Case
+Documented Practice & Source Architectural Inference for Guna Polyphasic sleep, rotating shifts & drifting rhythms
+Night-worker sleep-diary studies ( PMC8306952 ) record multiple sleep spans per 24 hours (post-shift main sleep, naps,
+nights on days off); clinical reference documentation on non-24-hour rhythms ( KIMS Neurosciences ) notes periods of
+24.2–25.5 hours drifting across every clock hour 29. Never impose a uniqueness constraint of one sleep per calendar date
+or use logical day as a primary key; treat day views as dynamic projections over an episode timeline.
+
+--- PDF page 10 ---
+DST gaps, repeated hours & rule changes RFC 5545 §3.3.5 and iCalendar validation tools document skipped spring hours
+(non-existent wall times) and repeated autumn hours; W3C Time Zones notes jurisdictions abolish or alter DST rules 23.
+Anchor recorded instants to UTC plus IANA ZoneId so repeated autumn hours never collide; flag non-existent manual wall
+times rather than shifting them silently. Overlapping background states vs. exclusive sessions Timewarrior prohibits
+overlapping open intervals 4; Simple Time Tracker Issue #371 illustrates selective concurrency (starting commute stops
+breakfast without stopping listening to music) 19; SQL:2011 separates WITHOUT OVERLAPS attributes from multi-valued
+periods 8. Separate timeline lanes : background phases (travel week, low-energy phase) overlap freely, while optional
+exclusive lanes auto-close only within their own lane. Schedule-relative vs. completion-relative recurrence Org mode
+distinguishes +1m (advances from old date, piling up missed instances), ++1w (jumps to next future matching weekday),
+and .+1m (shifts relative to completion date) 21. Never use strict + accumulation for diary prompts; adopt ++ or .+
+semantics so returning after a lapse never triggers a backlog of overdue entries. Unlogged off-days & historical
+survivorship bias Simple Time Tracker Issue #491 shows naive "untracked time" metrics misclassify intentionally unlogged
+weekends as untracked gaps 54; Altss temporal-validity guidance notes "as at" queries suffer survivorship bias if ended
+states are excluded 13. Omit "untracked time" metrics on optional days, and ensure historical day views reconstruct
+every phase overlapping that date even if it ended later. Limitations of Documented Practice and Evidence
+
+--- PDF page 11 ---
+Architectural synthesis for Guna must account for both technical constraints in existing standards and gaps in the
+empirical evidence: 1. Domain mismatch of formal standards. RFC 5545 and JSCalendar target multi-party scheduling
+interoperability, EDTF targets cultural-heritage cataloging, and SQL:2011 targets enterprise database auditing 2. None
+were designed for low-energy mobile capture or partial self-report. 2. Real-world parser and platform gaps. Multiple RFC
+5545 libraries—including Curiosity ICS and Go aanelson/iCalendar —either ignore RANGE=THISANDFUTURE overrides or apply
+them to a single instance only, and VJOURNAL components without DTSTART remain unexpanded in implementations such as
+Go's iCalendar 22. For EDTF, an exploratory study of over 8 million Digital Public Library of America (DPLA) records
+found that while 51% of date values were EDTF-valid, 99.1% of valid date strings used only Level 0, whereas Level 1
+features appeared in 2.6% and Level 2 features in just 0.3% of records with EDTF-valid strings 40; modern parsers such
+as Chronologia still raise NotImplementedError on Level 2 sets and non-contiguous X masks 38. On Android, Health Connect
+forbids null endTime and stores fixed ZoneOffset values rather than IANA zone IDs 17. Finally, SQL:2011 temporal clauses
+are optional in the standard37 and unevenly supported even among server RDBMSs (PostgreSQL requires external extensions
+that do not follow SQL:2011 syntax 8), meaning an on-device Android SQLite store must enforce application-time splitting
+and versioning in application logic (inference). 3. Empirical evidence gaps. Peer-reviewed HCI research ( Epstein et al.
+, Cordeiro et al. , Choe et al. , Kornfield et al. ) strongly documents capture burden, forgetting, and lapses, but no
+controlled empirical study was found evaluating EDTF-style uncertain intervals against strict timestamps in personal
+diaries. Additionally, the post-midnight separation example from Steadyline comes from a vendor blog rather than
+peer-reviewed research, Altss is a commercial data-vendor methodology, and open-source tracker behaviors ( Simple Time
+Tracker , Loop ) come from issue trackers and user FAQs rather than formal usability studies 13. Implications for
+Optional Recording in Guna HCI studies establish that intermittent use is the ordinary lifecycle of personal tracking.
+In the Lived Informatics Model (Epstein et al., 2015/2016) ( project overview ), people track intermittently, lapse, and
+resume through four pathways: forgetting , upkeep burden , intentional skipping (entries felt to be redundant, private,
+or too complex), and suspending (pausing during holidays or travel) 10. Crucially, Epstein et al. emphasize that
+suspending tracking looks identical in raw logs to suspending the activity itself , even though the distinction matters
+deeply to the person 10. In food-journaling research, Cordeiro et al. (CHI 2015) found forgetting was the most
+frequently cited reason for missed entries (54% of respondents) and documented "negative nudges," where onerous logging
+prompts people to avoid hard-to-record activities or stop journaling altogether 11. During periods of fluctuating
+capacity, Kornfield et al. (CHI 2020) observed a clear preference for low-burden interactions 56, while Android systems
+including SleepTight (Choe et al., UbiComp 2015) and unlock-journaling
+
+--- PDF page 12 ---
+studies demonstrate that lightweight, surface-level capture (such as widgets) lowers entry friction relative to
+multi-step forms 57. Synthesizing documented practice with these HCI findings yields five concrete design inferences for
+optional recording in Guna: 1. Adopt four-valued absence semantics. Never coerce an empty day into a Boolean false or
+"missed" record. Distinguish (a) recorded present , (b) explicitly skipped or absent (borrowing state separation—without
+scoring—from Loop and JSCalendar excluded: true ), (c) unrecorded/unknown (the default for blank days, following EDTF
+and Altss temporal-validity rules ), and (d) tracking suspended (an explicit interval recording intentional non-logging
+during travel, holidays, or difficult weeks, resolving Epstein et al.'s tracking-vs.-activity ambiguity and Simple Time
+Tracker's off-day misclassification) 7.
+
+--- PDF page 13 ---
+2. Make precision optional via progressive refinement. To prevent Cordeiro et al.'s negative nudges when taps feel
+costly 11, every temporal field should accept a coarse or qualified entry in one tap ("today", "roughly morning",
+"ongoing — started sometime this week") backed by EDTF-style precision and certainty metadata 7. Exact start and end
+timestamps should remain an optional later edit, never a required form field. 3. Provide guilt-free recovery for
+dangling ongoing states. If an ongoing state remains open after days away, adapt Org mode's org-resolve-clocks into four
+single-tap options: "Still ongoing" , "Ended roughly [time/day]" , "Close with unknown end" , or "Discard" 18. Allowing
+"Close with unknown end" preserves the fact that the state occurred without forcing guessed durations. 4. Give
+retrospective summaries first-class status alongside live entries. Model in-situ taps, interrupted session segments, and
+retrospective summaries (morning-after sleep or multi-day reflection) as distinct record modes sharing one bitemporal
+timeline (valid_span + recorded_at + entry_mode) 6. After an exhausting week with zero daily taps, a user can record one
+brief summary spanning Mon–Sat instead of fabricating six daily records 16. 5. Keep recurrence strictly prospective,
+floating, and backlog-free. Any optional recurring check-in template or home-screen widget ( SleepTight ) 57 should
+evaluate in floating local time (so travel follows local rhythm) with Org-style ++ or .+ advancement 21. Unanswered
+prompts should expire quietly without creating missed-instance records, overdue queues, or counters, ensuring that
+resuming after any gap requires no catch-up work. Works cited 1. calendar/icsfile - Packagist.org,
+https://packagist.org/packages/calendar/icsfile 2. RFC 8984: JSCalendar: A JSON Representation of Calendar Data,
+https://www.rfc-editor.org/info/rfc8984/ 3. Clocking Work Time (Org Mode Compact Guide),
+https://orgmode.org/guide/Clocking-Work-Time.html 4. Interval Behavior - Timewarrior,
+https://timewarrior.net/docs/interval_behavior/ 5. Simple Time Tracker | F-Droid - Free and Open Source Android App,
+https://obfusk.gitlab.io/jekyll-fdroid/packages/com.razeeman.util.simpletimetracker/ 6. The Time-Sensitivity of
+Institutional Records - Aspen Alpine Arc LLC,
+https://aspenalpinearc.com/research/papers/time_sensitivity_institutional_records _v1_2_1.pdf 7. Extended Date/Time
+Format (EDTF) Specification, https://www.loc.gov/standards/datetime/ 8. SQL:2011 - Wikipedia,
+https://en.wikipedia.org/wiki/SQL:2011 9. Supporting Valid-Time Indeterminacy - Computer Science,
+https://cs.arizona.edu/~rts/pubs/TODS98.pdf 10. A Lived Informatics Model of Personal Informatics - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 11. Exploring Opportunities for Lightweight Photo-Based Capture,
+
+--- PDF page 14 ---
+https://homes.cs.washington.edu/~jfogarty/publications/chi2015-decaf.pdf 12. The Consensus Sleep Diary: Standardizing
+Prospective Sleep Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC3250369/ 13. Temporal Validity - Glossary - Altss,
+https://altss.com/glossary/temporal-validity 14. timew-continue(1) - Timewarrior,
+https://timewarrior.net/reference/timew-continue.1/ 15. Methods for Assessment of Sleep and Circadian Rhythms in ... -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12540570/ 16. Bipolar Mood Log After Midnight: Which Date to Use,
+https://steadyline.app/blog/bipolar-mood-log-after-midnight 17. SleepSessionRecord.Builder | API reference - Android
+Developers, https://developer.android.com/reference/android/health/connect/datatypes/SleepS essionRecord.Builder 18.
+Resolving idle time (The Org Manual), https://orgmode.org/manual/Resolving-idle-time.html 19. complex multitasking rule
+affects non-selected activities #371 - GitHub, https://github.com/Razeeman/Android-SimpleTimeTracker/issues/371 20.
+timew-split(1) - - Timewarrior, https://timewarrior.net/reference/timew-split.1/ 21. Repeated tasks (The Org Manual),
+https://orgmode.org/manual/Repeated-tasks.html 22. X-Ray - Recurrence - Curiosity,
+https://docs.curiosity.ai/x-ray/ics/recurrence 23. Calendar ICS Checker & Builder - IT @ Jason Tools,
+https://it.jason.tools/tools/ics-tool.html 24. ReVibe: A Context-assisted Evening Recall Approach to Improve,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8218636/ 25. Evaluation of the Consensus Sleep Diary in a community sample,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8314633/ 26. Releases · Razeeman/Android-SimpleTimeTracker - GitHub,
+https://github.com/Razeeman/Android-SimpleTimeTracker/releases 27. Preferences - Anki Docs - AnkiWeb,
+https://docs.ankiweb.net/manual/preferences 28. Org-mode Frequently Asked Questions,
+https://orgmode.org/worg/org-faq.html 29. Psychosocial Features of Shift Work Disorder - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8306952/ 30. Non-24-Hour Sleep-Wake Disorder (N24SWD) | KIMS Neuroscience,
+https://kimsneurosciences.com/conditions/sleep-disorders/non-24-hour-sleep-wak e-disorder/ 31. iCalendar → JSCalendar
+write boundary - OYCS, https://oycs.com/code/iolite/calino/blob/iolite-0.42.4/docs/jmap/ical-to-jscalendar.m d 32.
+Frequently Asked Questions · iSoron uhabits · Discussion #689, https://github.com/iSoron/uhabits/discussions/689 33.
+GitHub - iSoron/uhabits: Loop Habit Tracker, a mobile app for, https://github.com/isoron/uhabits 34. Corrections -
+Timewarrior, https://timewarrior.net/docs/corrections/ 35.
+https://developer.android.com/reference/android/provider/CalendarContract.Instan
+
+--- PDF page 15 ---
+ces.md.txt 36. ical package - github.com/aanelson/iCalendar - Go Packages,
+https://pkg.go.dev/github.com/aanelson/iCalendar 37. Temporal Data & Time Travel in PostgreSQL,
+https://wiki.postgresql.org/images/6/64/Fosdem20150130PostgresqlTemporal.pdf 38. chronologia/docs/edtf.md at dev -
+TigreGotico - GitHub, https://github.com/TigreGotico/chronologia/blob/dev/docs/edtf.md 39. Extended Date Time Format
+Help - MormonPlaces, https://mormonplaces.byu.edu/edtf.html 40. Extended date/time format (EDTF) in the digital public
+library of, https://www.researchgate.net/publication/308565816_Extended_datetime_format_
+EDTF_in_the_digital_public_library_of_America's_metadata_Exploratory_analysis 41. Working with Time and Timezones - W3C,
+https://www.w3.org/TR/timezone/ 42. Write data | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/write-data 43. Calendar provider overview | Identity -
+Android Developers, https://developer.android.com/identity/providers/calendar-provider 44. iCalendar -
+Meziantou.Framework, https://framework.meziantou.net/email/contacts-and-calendars-vcard-icalendar/ica lendar.html 45.
+The Anki 2.1 scheduler, https://docs.ankiweb.net/ar/faqs/the-anki-2.1-scheduler 46. Clocking commands (The Org Manual) -
+Org mode, https://orgmode.org/manual/Clocking-commands.html 47. Implementation Details - Technical Documentation -
+Open-Xchange, https://documentation.open-xchange.com/8.20/middleware/calendar/implementati on_details.html 48.
+https://developer.android.com/reference/android/provider/CalendarContract.Attend ees.md.txt 49.
+draft-ietf-calext-jscalendarbis-25, https://datatracker.ietf.org/doc/html/draft-ietf-calext-jscalendarbis-25 50.
+JSCalendar 2.0: A JSON Representation of Calendar Data,
+https://datatracker.ietf.org/doc/draft-ietf-calext-jscalendarbis/ 51. timew-cancel(1) - - Timewarrior,
+https://timewarrior.net/reference/timew-cancel.1/ 52. Clocking Work Time (The Org Manual),
+https://orgmode.org/manual/Clocking-Work-Time.html 53. timew-start(1) - Timewarrior,
+https://timewarrior.net/reference/timew-start.1/ 54. Feature Request - Specify days for statistics · Issue #491 -
+GitHub, https://github.com/Razeeman/Android-SimpleTimeTracker/issues/491 55. Personal Informatics and Goal-Directed
+Self-Tracking - Sean Munson, https://www.smunson.com/portfolio/projects/personalinformatics/ 56. “Energy is a Finite
+Resource”: Designing Technology to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7877799/ 57. SleepTight:
+Low-burden, Self-monitoring Technology for Capturing,
+https://www.microsoft.com/en-us/research/publication/sleeptight-low-burden-self-
+monitoring-technology-capturing-reflecting-sleep-behaviors/
+
+--- PDF page 16 ---
+58. Examining Unlock Journaling with Diaries and Reminders for In Situ,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5553980/

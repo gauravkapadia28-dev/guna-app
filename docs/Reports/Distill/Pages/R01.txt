@@ -1,0 +1,334 @@
+R01 Health Journal Review Screen Traceability.pdf
+
+--- PDF page 1 ---
+Traceable History and Review Screens in Health Journals: A Comparison for Guna Across seven mobile self-tracking
+apps—Bearable, Daylio, Loop Habit Tracker, Track & Graph, eMoods, mySymptoms, and Cronometer—plus adjacent sleep-diary,
+care-report, and planner references, none of the retrieved product documentation describes a complete, end-to-end path
+from a summary or marker back to the original, unchanged observation inside the app 1 . Documented gaps cluster around
+four predictable breaks: calendar-day rules that misfile or block entries across midnight, filters or print caps that
+omit items from history views or reports, lossy exports that strip context behind summaries, and edits or deletes that
+retroactively alter earlier entries 6 . No public listing or codebase for a private Android diary named Guna appeared in
+the retrieved sources—matching results point to unrelated astrology/Guna Milan apps and a regional Lemon8 post using the
+word guna 13 —so Guna is evaluated strictly against your brief: a private, offline-oriented Android diary for days when
+even a few taps feel difficult. Throughout this comparison, documented practice (official docs, source repositories,
+peer-reviewed papers, and explicitly attributed user or third-party reports) is separated from inference (verification
+risks and design implications drawn from those mechanics). Gamification, medical advice, sensor acquisition, and
+analysis methods are excluded. Core Traceability Comparison The table below compares history and review surfaces across
+the seven apps (all Android-relevant, though retrieved Cronometer mobile docs do not specify Android-only details)
+alongside adjacent references. Where evidence comes from competitor blogs, APK mirrors, importer docs, or user forums,
+that source type is flagged inline. App / Reference & Storage Posture History & Review Surfaces Documented Practice:
+Tracing Back to the Original Observation Inference: Primary Visibility / Verification Gap Bearable (vendor states data
+is encrypted before backup to servers of a UK-registered company; optional PIN lock) 18 ; Play Store updated Dec
+Timeline (notes, quick category filter, keyword search), Calendar (monthly overview with factor highlight),
+Insights/Compariso Timeline lists individual entries with notes and keyword search ( visualising guide ) 4 . Competitor
+blog Juno (Dec 2, 2026) notes CSV export is In-app summaries are detached from Timeline rows; no click-through from an
+aggregated view to its exact source rows is documented. Site
+
+--- PDF page 2 ---
+16, 2026 19 n view, CSV export (3 mo / 6 mo / All time) 3 free and holds raw rows, while visual reports stay behind in
+the app ( Juno guide ) 3 . copy states no personal data is shared unless the user enables an integration ( bearable.app
+) 18 , whereas Play Store Data Safety declares possible sharing of Location, Personal info, and two other types ( Play
+Store ) 19 —users cannot verify which optional flags trigger that listing. Daylio (vendor states entries are not sent to
+its servers; manual .daylio backup + optional cloud backup; PIN/fingerprint/Face ID) 21 List view, Calendar view,
+search, Stats with period selectors, PDF ("one by one" entries), CSV, .daylio backup ( daylio.net , PDF FAQ ) 21 PDF
+lays out entries sequentially across preset periods 23 ; Stats displays Low, Medium, or High Confidence labels without
+documenting click-through to underlying entries in that FAQ ( Stats FAQ ) 24 . Third-party importer doc notes .daylio
+preserves media and formatting while CSV omits photos, voice memos, and mood groups ( PrivacyNotes ) 11 . Exporting CSV
+or long PDFs breaks traceability: media links disappear in CSV 11 , and one Reddit user unpacking a .daylio archive as
+.zip had to scroll manually inside the app to match images to dates ( r/Daylio ) 25 . Loop Habit Tracker (public GitHub
+Android Per-habit calendar/history chart, 1×2 History Entry.kt defines five explicit states (SKIP=3, Bare integers
+confuse users without an
+
+--- PDF page 3 ---
+app; local SQLite DB; full DB backup & CSV) 26 widget, Checkmarks.csv, full DB export ( releases , Issue #28 ) 10
+YES_MANUAL=2, YES_AUTO=1, NO=0, UNKNOWN=-1), exported as bare integers in Checkmarks.csv ( Discussion #1157 ) 2 .
+Date-specific notes were added in v2.1.0 (Sep 10, 2022) 10 . embedded legend 2 . Display and input surfaces have drifted
+from stored state: wrong-date widget entry and note loss on edit were fixed in v2.1.2 (May 27, 2023) 10 , and a blank
+1×2 widget for names under five characters was reported in v2.2.1 ( Issue #2192 ) 29 . Track & Graph (GPL-3.0 Android
+app; no online recording; backup to device or user-chosen cloud) 30 Per-tracker History screen, custom graphs, App Lock
+(v10.2.0), data-point & note search ( GitHub repo , releases ) 1 Data-point and note search matches dates and times;
+release notes record a fix for a history-screen crash on exact matching timestamps (release years omitted) 1 . Issue
+#291 requests filtering all graphs by label 31 . Strong local privacy, but history tooling remains maturing: the
+maintainer noted plans to improve feature history tools in general ( Issue #359 ) 32 , and Issue #338 requests a pop-up
+keyboard for adding/editing notes 33 . CSV blank-day formatting is undocumented in retrieved sources. eMoods (core app
+manually imports/exports to Insights web; separate eMoods Wellness app is offline-only, no cloud) 34 Monthly printed
+report, manual CSV export, default & custom tracking points, Patron timestamped notes ( Your Data , Wellness ) 34
+Monthly report renders Yes/No as Y, N, or blank (nothing marked); Low–High as a 1–4 peak-of-day scale (1 = no symptoms);
+Numerical as raw Clear blank-vs-N encoding, yet Low–High keeps only the day's peak rather than incident count 6 , and
+printed reports cap active custom points at
+
+--- PDF page 4 ---
+numbers; Patron timestamped notes attach clock times such as 12:05pm ( Tracking Points KB ) 6 . 9–12 depending on active
+defaults (as of Aug 20, 2020; no UI warning is documented in the KB article) 6 . mySymptoms (anonymous start,
+cloud-encrypted diary; Aptoide lists Android v6.2.5, Apr 17, 2026 36 ; v7 iOS-only so far) 37 Diary event list, Event
+Review (Premium list of food/symptom instances), PDF / CSV / Web report (Android), iOS v7 Insights timeline ( User Guide
+, CSV Q&A , mysymptoms.net ) 9 Tapping a diary event allows editing or deletion; Android exports PDF/CSV/Web across
+presets or custom dates ( PDF Q&A ) 9 . Vendor homepage shows iOS v7 aligning a meal with before/after symptoms across
+6, 24, or 72 hours (example: "3 of the 4 times") 38 . Android lags iOS v7 38 . Deleting a master food/recipe removes it
+from all diary entries 9 . Play Store Data Safety declares possible sharing of App activity and App info/performance 37
+, and Aptoide lists adservices permissions 36 , which users cannot easily reconcile with "never share or sell your
+personal data" copy 37 . Cronometer (web & mobile food/diary tracker; Android-specific UI not confirmed in snippets) 5
+Daily diary with groups & optional timestamps, Daily Report, Mark Day as Complete, Custom Recipes/Meals ( Web edit ,
+Mobile edit ) 5 Supports Create Recipe From Selected Items (leaves past diary intact), Explode Recipe/Meal (splits into
+editable ingredients), Adjust Recipe/Meal, Edit a Copy, and retiring a recipe while retaining diary rows ( Create Custom
+Recipe ) 5 . Editing a saved recipe prompts whether to overwrite all past entries, with no documented "never update
+past" setting or undo ( Forum #3904 , r/cronometer ) 8 —on e confirmation tap can permanently alter months of history.
+Adjacent SHUTi review Dayfolio Weekly summaries
+
+--- PDF page 5 ---
+Benchmarks (sleep diaries, planner, competitor doc) screen; PsychLens/PsychPo d templates; Sentio weekly sheet; Dayfolio
+Week View; CareClinic (via Juno) (reMarkable planner) renders Week View lines as read-only links with day badges (MON,
+THU) opening Day View ( Week View ) 44 . SHUTi enforces pre-submit "My Sleep Story" review, a 2-day cutoff, and
+rule-based date/AM–PM fixes ( PMC11009686 ) 45 . CareClinic (per Juno) exports CSV rows with start/end times and notes;
+PDF caps at 90 days 3 . sever row identity unless explicitly linked (contrast Sentio's free-text "nights that stand out"
+sentio.org 46 with Dayfolio's links 44 ). Rule-based timestamp repairs fix typos but risk overriding real unusual
+schedules 45 . Tracing the Four Scenarios Back to the Original Observation Weekly and Period Summaries Documented
+practice: Consumer journals typically separate summaries from raw entries across screens or file formats. Bearable
+separates its Insights/weekly reports from Calendar and searchable Timeline; Juno's competitor guide notes CSV export
+transfers raw rows while charts stay behind 3 . Daylio switches periods (Last 30 Days, Last Year, All-Time), notes that
+"Same Day" and entry-level views diverge when a day has multiple entries, and labels Confidence Low, Medium, or High
+without documenting drill-down to specific included rows in that FAQ 24 . Its PDF prints entries one by one 23 , which
+competitor Steadyline notes can grow past 20–25 pages for long ranges ( Steadyline Daylio guide ) 47 . CareClinic's PDF
+report caps at 90 days (per Juno) 3 . Sentio's illustrative weekly supervision worksheet condenses a week into averages
+plus one free-text box for "nights that stand out" 46 . In contrast, the non-health planner Dayfolio keeps Week View
+read-only, labels each line with a day tag, and links straight to the editable Day View 44 . Track & Graph searches data
+points and notes by date/time 1 , while global label filtering across graphs appears as an issue request ( Issue #291 )
+31 . Inference: A weekly summary is verifiable only when users can see which observations populated it and jump straight
+from a line or outlier to those exact entries. Split Insights/PDF views push reconciliation onto the user's memory, and
+shifting period selectors or
+
+--- PDF page 6 ---
+multi-entry-per-day collapsing can make two screens disagree without visible explanation. Unusual Nights and Midnight
+Boundaries Documented practice: Midnight is a recurring break point in daily logs. Bearable states explicitly that it is
+"not currently possible to make entries past midnight" ( past-midnight FAQ ) 7 , assigns Sleep and Sleep Factors to the
+previous night (waking day), and separates Nap Time and Time in Bed as optional toggles ( configuration guide ) 12 .
+Users describe confusion over whether post-midnight bedtimes belong to Thursday or Friday ( r/BearableApp nmyias ,
+1m3pid1 ) 48 and request post-midnight attribution ( Roadmap #4340 ) 50 and multiple sleep bouts ( Roadmap #4324 ) 51 .
+Loop Habit Tracker patched both a wrong-date widget entry bug (v2.1.2, May 27, 2023) and a midnight screen-refresh bug
+(v2.1.3, Aug 28, 2023) 10 . Sleep-diary protocols handle crossing midnight more explicitly: PsychLens anchors on the
+waking date and separates sleep attempt, latency, awakenings, final wake, and notes ( PsychLens ) 52 ; PsychPod keeps
+naps and shift-work bouts out of overnight columns ( PsychPod ) 53 . Steadyline's Aug 20, 2026 blog advocates separating
+three timestamps—daily log label, event/sleep interval, and written time—while noting its own UI late-night handling was
+untested ( Steadyline midnight post ) 54 . SHUTi ( PMC11009686 ) applies rule-based corrections across submitted
+diaries—for example, adding 24 h to a 00:00–03:00 bedtime when time in bed is ≥24 h (152, 0.003% of reported entries),
+or shifting AM/PM by ±12 h when time in bed or sleep opportunity is ≥12 h (195, 0.004% for sleep-time AM/PM swaps)—while
+flagging an actual edge case commented "Napped late in day and never got out of bed"; the excerpt does not clarify
+whether users are shown each adjustment or whether rules run after submission 45 . Inference: Tying an unusual night
+solely to one calendar date collapses when it happened , when sleep spanned , and when it was recorded . Rule-based
+timestamp repairs reduce obvious typos, but if applied without visible user review they can overwrite genuinely
+atypical, fragmented, or post-midnight nights—the very nights a reader most needs to trust. Habit Markers and
+Multi-State Meaning Documented practice: Loop Habit Tracker's core model distinguishes five states—SKIP (3, not
+applicable), YES_MANUAL (2, performed), YES_AUTO (1, not performed and not expected by frequency), NO (0, not performed
+though expected), and UNKNOWN (-1, no data)—adding measurable-habit skips and toggle cycling in v2.1.0 and unsetting
+measurable habits in a later release supporting Android 15/16 2 . Exported Checkmarks.csv files show bare integers (2,
+1, 0, -1), leading users in Discussion #1157 to misguess 0 as "unchecked" or 1 as "met" 2 . eMoods keeps Yes/No markers
+distinct as Y, N, and blank (unmarked) on monthly reports, while Low–High items compress intraday variation to a 1–4
+daily peak (1 = no symptoms) 6 . Bearable offers an explicit "No" option for factors that did not occur and an "Overall"
+button that fills all four six-hour blocks (Pre: Midnight–6am, Am, Mid, Pm) at once 12 . Loop v2.1.2 also fixed a bug
+that deleted notes when editing a checkmark 10 . Inference: Single ticks, empty squares, and bare integers erase the
+difference between unlogged , not applicable , skipped , did not occur , and schedule-inferred . Bulk-fill controls such
+as "Overall" make retrospective verification ambiguous because users cannot tell four separate check-ins apart from one
+blanket tap. Any edit bug that silently drops attached notes breaks
+
+--- PDF page 7 ---
+link integrity between marker and context. Similar Meals and Shared-Template Edits Documented practice: Reusable meal
+templates trade low-effort entry against historical accuracy. Cronometer documents safe alternatives for variation:
+Create Recipe From Selected Items (saves a template without altering diary rows), Explode Recipe/Meal (splits an entry
+into independent ingredients), Adjust Recipe/Meal, Edit a Copy, and retiring a recipe while retaining past entries 5 .
+However, staff and community posts spanning Dec 2020–Nov 2025 confirm that editing a saved Custom Recipe prompts whether
+to update all past entries , with users noting there is no default, no "never update past" lock, and no undo—forcing
+batch cooks to lose exact historical amounts after a mis-tap ( Forum #3904 , Forum #6738 , r/cronometer 17pbqg4 ) 8 .
+One Aug 2023 forum user reported that declining to change the original custom meal canceled the edit entirely—even
+single-item meals required exploding ( Forum #5876 ) 57 . In mySymptoms, deleting a master food or recipe removes it
+from all diary entries 9 . Bearable's food diary groups meals into three coarse blocks (am, mid, pm), per an independent
+review published Aug 2021 and updated Aug 2026 ( Unwanted Life ) 58 ; eMoods recommends 24-hour decimals (e.g., 15.5 for
+3:25 p.m.) or Patron timestamped notes 6 . Inference: Storing a live reference to a mutable meal template turns every
+future tweak into a latent rewrite of the past. Without snapshot storage, "similar meal" entries lose independent
+provenance, and users cannot verify whether an earlier row reflects what was eaten then or what the template says today.
+Blank Days, Hidden Filters, Sparse Reports, and Corrections Surface Documented Practice Inference / Verification Risk
+Blank days Loop separates UNKNOWN (-1) from NO (0) and YES_AUTO (1) 2 . eMoods distinguishes blank from N and from 1
+("no symptoms") 6 . PsychLens does not treat missing dates as zero-hour nights 52 ; PsychPod accepts "Not sure" and
+blank days 53 . Cronometer's Mark Day as Complete freezes days so empty/incomplete days do Collapsing blankness into 0,
+No, or "missed" fabricates events and distorts sparse histories. On difficult days, blank days reflect legitimate
+optional recording rather than missing compliance.
+
+--- PDF page 8 ---
+not skew trends, while Clear All Serving Sizes sets values to 0 5 . PMC5977566 distinguishes routine from occasional,
+event-triggered tracking 59 . Hidden filters Loop's isEnteredToday() check toggles list filtering between
+isCompletedAllowed and isEnteredAllowed ( Discussion #2404 ) 60 , and v2.1.0 began hiding failed habits alongside
+completed ones 10 . Bearable hides turned-off feelings from entry pickers while retaining past entries; Timeline uses a
+top quick filter 4 . Cronometer's Retire hides recipes from search without deleting history 42 . eMoods printed monthly
+reports display only 9–12 custom points depending on active defaults (as of Aug 20, 2020) 6 . Unannounced filters create
+false negatives: an omitted item looks like "it never happened" instead of "hidden by active filter" or "dropped for
+page width." Without persistent filter indicators, completeness cannot be checked on screen or in print. Sparse reports
+Daylio warns photo-heavy PDFs crash when phone memory fills (updated Dec 20, 2024) 23 ; PrivacyNotes reports backups
+made right after an entry can miss that entry until Daylio restarts, and CSV omits media and mood groups 11 . Bearable
+exports CSV manually without charts or multi-device sync ( Archive Sparse outputs mislead both ways: they appear
+incomplete when export flush lag or print caps drop rows, and uniform when a single-entry day looks identical to a dense
+day without explicit coverage counts (logged vs blank).
+
+--- PDF page 9 ---
+p. 5 , Roadmap #7326 ) 20 . One Apr 2019 mySymptoms Play Store reviewer cited trouble isolating post-meal elapsed time
+37 . eMoods keeps peak-of-day only for Low–High items 6 . Corrections SHUTi closes entry after 2 days, requires
+consecutive times, restricts edits to past diaries, and uses rule-based date/AM–PM fixes 45 . Cronometer's Mark Day as
+Complete reversibly freezes editing (users question how external recipe edits interact with closed days) 5 ; full-swipe
+left deletes in one gesture 5 . Bearable deletes all entries of a deleted feeling 12 ; mySymptoms deletes a deleted
+recipe across all entries and makes backup restore irreversible 9 . Daylio .daylio import replaces existing data, and
+automatic cloud backups do not transfer cross-platform ( backup FAQ ) 22 . Rigid lockouts block honest late
+recollections after hard days, while single-gesture deletes, cascading template deletions, and destructive restores
+erase provenance without confirmation or undo. Beyond the Four Examples: Android, Privacy, and Emotional Reality Three
+cross-cutting patterns sit outside those four scenarios. First, Android-specific edge cases break trust even when stored
+data is intact: Loop fixed midnight screen-refresh freezes, wrong-date home-widget taps, comma-vs-dot decimal
+parsing/skip-button bugs in non-dot locales 10 , and has an open-looking report of blank 1×2 widget tiles for event
+names under five characters on Android 15 29 ; Track & Graph fixed crashes on exact matching timestamps and Unicode
+fuzzy search 1 ; Daylio flags memory crashes on photo-heavy PDFs 23 . Second, offline
+
+--- PDF page 10 ---
+privacy does not automatically guarantee verifiable backups : Track & Graph 30 and eMoods Wellness 34 eliminate
+account-server wipe risk (compare Bearable's permanent server deletion, noted by Steadyline 62 ), yet offline exports
+still lose auditability if writes have not flushed 11 , codes lack a legend 2 , or exported images lose date links 25 .
+Third, review screens carry emotional weight : a peer-reviewed JMIR 2015 study ( Personal data tracking and patients
+with multiple chronic conditions ) reports moral self-blame ("lazy", "bad patient"), feeling "graded or judged", and
+avoiding records 63 ; a 2023 chapter on 27 chronic heart patients using a consumer activity tracker ( Patient Data Work
+—included solely for behavioral coping, not sensing) documents verifying and distancing from data 64 ; personal
+informatics research characterizes documentary tracking ( Rooksby et al., 2014 ; Epstein et al., 2015 ) 65 , four lapse
+modes ( forgetting, upkeep, skipping, suspending ), and resuming reflection without resuming collection ( PMC12435389 ),
+alongside guilt versus relief upon stopping tracking ( CHI 2016 ) 67 . Bullet-journaling studies ( Ayobi et al., CHI
+2018 ; Crafting Personal Information, 2020 ) emphasize valuing imperfection and flexible, user-adapted structures 69
+—supporting the inference that forgiving formats outlast rigid schemas when needs fluctuate. Limitations of the
+Available Evidence ● No Guna baseline or hands-on UI testing: Comparisons map onto your brief rather than an existing
+Guna build, and findings rely on documentation, open-source repositories, forums, and peer-reviewed papers rather than
+live device audits. Competitor blogs (Juno 3 , Steadyline 47 ) carry commercial incentives to highlight incumbent
+friction. ● Version drift and date gaps: eMoods' 9–12 printed column cap is dated Aug 20, 2020 6 ; mySymptoms v7 is
+currently iOS-only 38 , while Android v6.2.5 was verified via Aptoide 36 ; Cronometer's forum thread spans Dec 2020–Nov
+2025 8 ; Track & Graph release notes omit calendar years 1 ; the mySymptoms elapsed-time review is from Apr 2019 37 . ●
+Incomplete or unconfirmed specifics: Track & Graph's CSV blank-day schema is undocumented in retrieved sources. Daylio's
+CSV tier status is unconfirmed in official excerpts: PrivacyNotes labels CSV Premium 11 , whereas Steadyline's excerpt
+prints the question heading without its answer 47 . Steadyline's midnight blog explicitly notes its own UI handling was
+untested 54 . ● Source and domain exclusions: One AI-generated third-party eMoods summary PDF was excluded as
+unverified. Clinical and activity-tracker studies inform only UI provenance, missingness, and affective-review patterns,
+not sensing or clinical outcomes. Implications for Optional Recording in Guna The design implications below are
+inferences drawn from the documented practice above, prioritized for what a tired user on Android can quickly see and
+verify without forced taps.
+
+--- PDF page 11 ---
+Design Principle (Inference) Grounded Problem / Trade-Off What Users Can See & Verify Distinct, neutral absence states
+Collapsing blank days into 0, No, or "failed" distorts sparse logs and invites self-blame 2 . Separate Blank (not
+logged), Not applicable / skipped, Did not happen, and Not sure states rendered neutrally with no deficit wording.
+Snapshot entries; soft-retire templates Live pointers and cascading deletes let today's meal tweak or deleted label
+rewrite past entries 8 . Each logged entry freezes label, amount, and ingredients as recorded; editing a saved meal
+defaults to future only / new copy , and retiring hides from pickers while preserving history. Three separated
+timestamps for nights Single-date midnight boundaries misfile 2 a.m. events, naps, and split nights; hidden repairs
+erode trust 7 . Store display day, optional approximate event interval (allowed to span midnight or hold multiple
+bouts), and written/edited at. Any date/AM–PM suggestion shows before → after and waits for explicit confirmation.
+Reversible, low-friction corrections Hard 2-day lockouts reject late recollections 45 ; one-swipe deletes and
+note-dropping edits lose data quietly 5 . Undo toast on delete/toggle, soft-confirm on bulk clears, and a quiet "edited"
+marker revealing original vs updated values and timestamps without blocking fast saves. Summary-to-row links & visible
+filters Detached summaries and unannounced filters hide what was counted or Summary lines print coverage ( "3 days
+logged, 4 blank" ) and tap straight to exact filtered rows (Dayfolio
+
+--- PDF page 12 ---
+omitted 3 . pattern 44 ); active/hidden filters stay visible as chips, and printed reports explicitly list any omitted
+columns. Self-describing local export & safe restore Bare integer CSVs, flush lag, unlinked photos, and overwrite
+restores break audits 2 . Flush pending DB writes before export; include a plain-language legend (states, day-cutoff
+rule, retired labels) and date-indexed media names; preview before restore instead of silently replacing data; allow
+text-only PDF export to avoid memory crashes 23 . Episodic tolerance & Android QA checks People routinely pause, log in
+bursts, or revisit past entries without adding new ones 59 ; Android edge cases create silent drift 1 . Never prompt
+users to backfill blanks or complete partial entries; treat midnight screen refresh, widget date anchoring & short
+labels, exact-timestamp collisions, Unicode search, and comma/dot decimals as core integrity tests. Works cited 1.
+Releases · SamAmco/track-and-graph - GitHub, https://github.com/SamAmco/track-and-graph/releases 2. Checkmarks.csv,
+meanings of the values in the 2nd Column · iSoron, https://github.com/iSoron/uhabits/discussions/1157 3. Bearable and
+CareClinic Export: How to Move Your Data - Juno, https://junocompanion.com/blog/tool-choice/bearable-export-careclinic
+4. Visualising your health data in many forms - Bearable,
+https://bearable.app/support/tips/visualise-your-health-data-in-many-forms/ 5. Mobile - Edit Diary Entries - Cronometer
+Support, https://support.cronometer.com/hc/en-us/articles/360019003171-Mobile-Edit-Dia ry-Entries 6. Tracking Points -
+eMoods Knowledge Base,
+
+--- PDF page 13 ---
+https://help.emoodtracker.com/article/6-tracking-points 7. How to enter data past midnight - Bearable app,
+https://bearable.app/support/common-questions/how-to-enter-data-past-midni ght/ 8. Accidently “update(d) past entries”
+with an updated recipe. How do I, https://forums.cronometer.com/discussion/3904/accidently-update-d-past-entrie
+s-with-an-updated-recipe-how-do-i-undo-that 9. User guide | mySymptoms, https://www.mysymptoms.net/user-guide/ 10.
+Releases · iSoron/uhabits - GitHub, https://github.com/iSoron/uhabits/releases 11. How to export your Daylio backup -
+PrivacyNotes, https://privacynotes.app/help/import/daylio 12. Configure and Enter data into Bearable,
+https://bearable.app/support/howto/configure-and-enter-data-into-bearable/ 13. Kundli Matching - Guna Milan – Apps on
+Google Play, https://play.google.com/store/apps/details?id=com.dezynum.free_kundli_match_ making&hl=en_NZ 14. APK
+Download for Android - Astrology & Panchanga Calendar, https://iexamcenter-calendar-weather.en.aptoide.com/app 15. Guna
+Calculator Pro Kannada for Android - Free App - AppBrain,
+https://www.appbrain.com/app/guna-calculator-pro-kannada/com.gunaprokanna da.gunashodha 16. Rekomendasi Aplikasi Diary
+dan Journal Terbaik - Lemon8 App, https://www.lemon8-app.com/experience/diary-aplikasi?region=id 17.
+mohancloudworld/Khagol-Hindu-Panchang-Sky-Map ... - GitHub,
+https://github.com/mohancloudworld/Khagol-Hindu-Panchang-Sky-Map 18. Bearable Symptom Tracker App | Track Pain, Mood &
+Medication, https://bearable.app/ 19. Bearable - Migraine Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.bearable&listing=migraine-tra cker&hl=en_NZ 20. Support - Page 5 of 9
+- Bearable, https://bearable.app/support-archive/page/5/ 21. Daylio - Journal, Diary and Mood Tracker,
+https://daylio.net/ 22. Move backup between iOS and Android – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/backup/move-backup-between-ios-and-an droid/ 23. Export PDF – Knowledge Base -
+Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/pdf-export/ 24. Activity and Mood Statistics - Daylio FAQ,
+https://daylio.net/faq/docs/daylio-faq/about/activity-and-mood-statistics/ 25. How to export your daylio entries into a
+physical book - Reddit, https://www.reddit.com/r/Daylio/comments/1px57na/how_to_export_your_daylio_
+entries_into_a_physical/ 26. Add an option on the settings screen to export all data as CSV - GitHub,
+https://github.com/iSoron/uhabits/issues/28 27. Whis is the best way to import a single habit? · iSoron uhabits,
+
+--- PDF page 14 ---
+https://github.com/iSoron/uhabits/discussions/2310 28. New frequency types by dayeggpi · Pull Request #2441 - GitHub,
+https://github.com/iSoron/uhabits/pull/2441/files 29. 1x2 History widget won't display calendar tiles with short event
+name, https://github.com/iSoron/uhabits/issues/2192 30. GitHub - SamAmco/track-and-graph: An android app for tracking,
+https://github.com/SamAmco/track-and-graph 31. Filter by label for all graphs · Issue #291 · SamAmco/track-and-graph,
+https://github.com/SamAmco/track-and-graph/issues/291 32. Feature request: copy/cut and paste data point or entire
+labels from, https://github.com/SamAmco/track-and-graph/issues/359 33. Feature request: pop-up keyboard for "Add a note"
+option (when, https://github.com/SamAmco/track-and-graph/issues/338 34. eMoods Wellness - Track and improve your general
+wellness, https://emoodtracker.com/additional-apps/wellness 35. Your Data and eMoods,
+https://help.emoodtracker.com/article/18-your-data-and-emoods 36. APK Download for Android | Aptoide - mySymptoms Food
+Diary, https://skygazer-labs-ltd-mysymptoms.en.aptoide.com/app 37. mySymptoms Food Diary – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.sglabs.mysymptoms&hl=en_IN 38. Track Your Food and Symptoms: Gut
+Health Insights, https://www.mysymptoms.net/ 39. Export to excel or other? - mySymptoms Food Diary & Symptom,
+https://www.mysymptoms.net/question/export-to-excel-or-other/ 40. How do I create a PDF report? - mySymptoms,
+https://www.mysymptoms.net/question/how-do-i-create-a-pdf-report/ 41. Edit Diary Entries - Cronometer Support,
+https://support.cronometer.com/hc/en-us/articles/360018031812-Edit-Diary-Entri es 42. Create Custom Recipe - Cronometer
+Support, https://support.cronometer.com/hc/en-us/articles/360018510311-Create-Custom -Recipe 43. If I changea recipe
+will it edit my prior diary entries with it? - Reddit,
+https://www.reddit.com/r/cronometer/comments/1u2dn67/if_i_changea_recipe_wil l_it_edit_my_prior_diary/ 44. Week View -
+Dayfolio Help Center, https://help.dayfolio.io/your-planner/week-view 45. Online sleep diaries: considerations for
+system development ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11009686/ 46. CBT-I Training: A Supervision
+Worksheet for Sleep Diaries, https://sentio.org/blog/cbt-i-supervision-worksheet 47. How to Export Daylio for Your
+Psychiatrist (2026) - Steadyline, https://steadyline.app/blog/how-to-export-daylio-for-psychiatrist 48. Confused which
+day my “Sleep” and its factors are being logged,
+
+--- PDF page 15 ---
+https://www.reddit.com/r/BearableApp/comments/nmyias/confused_which_day_ my_sleep_and_its_factors_are/ 49. Atypical
+Sleep schedule and bearable "day" : r/BearableApp - Reddit,
+https://www.reddit.com/r/BearableApp/comments/1m3pid1/atypical_sleep_sched ule_and_bearable_day/ 50. Ability to input
+data past midnight | Bearable Roadmap on changemap,
+https://changemap.co/bearable-/bearable-roadmap/task/4340-ability-to-input-d ata-past/ 51. Sleep update: add multiple
+sleep times (for people who awake often, https://changemap.co/bearable-/bearable-roadmap/task/4324-sleep-update-add
+-multiple-sleep-times-for-people-who-awake-often-andor-for-long-periods-du ring-the-night/ 52. Free Sleep Diary & Sleep
+Journal | 14-Day Tracker - ThePsychLens, https://www.thepsychlens.com/tools/sleep-diary 53. How to Keep a Sleep Diary
+Before a Sleep Appointment - PsychPod, https://www.psychpod.org/blog/how-to-keep-a-sleep-diary-appointment-templ ate 54.
+Bipolar Mood Log After Midnight: Which Date to Use, https://steadyline.app/blog/bipolar-mood-log-after-midnight 55.
+Question: Editing Custom Meal or Custom Recipe : r/cronometer,
+https://www.reddit.com/r/cronometer/comments/17pbqg4/question_editing_cust om_meal_or_custom_recipe/ 56. Editing a
+Custom Food Recipe after Completing my Day, https://forums.cronometer.com/discussion/6738/editing-a-custom-food-recipe-a
+fter-completing-my-day 57. Edit a custom meal (that's been added to the diary) without changing,
+https://forums.cronometer.com/discussion/5876/edit-a-custom-meal-thats-been
+-added-to-the-diary-without-changing-the-original 58. Curating Data: How To Organize Health Data With Bearable,
+https://unwantedlife.me/curating-data-a-basic-how-to-organize-health-data-wit h-bearable 59. Routine self-tracking of
+health: reasons, facilitating factors, and the, https://pmc.ncbi.nlm.nih.gov/articles/PMC5977566/ 60. What exactly is
+meant by "entered" in the filters? #2404 - GitHub, https://github.com/iSoron/uhabits/discussions/2404 61. Auto-export
+data at regular interval - Bearable Roadmap, https://changemap.co/bearable-/bearable-roadmap/task/7326-auto-export-data
+-at-regular-interval/ 62. Leaving Bearable: Export, Cancel, Delete (2026) - Steadyline,
+https://steadyline.app/blog/leaving-bearable-export-data-first 63. Personal Data Tracking and Patients With Multiple
+Chronic Conditions, https://www.jmir.org/2015/8/e202/ 64. Patient Data Work with Consumer Self-tracking Exploring
+Affective, https://curis.ku.dk/ws/files/411755974/Patient_Data_Work_with_Consumer_Self_Tra ckin.pdf
+
+--- PDF page 16 ---
+65. Personal Tracking as Lived Informatics - John Rooksby, https://johnrooksby.org/papers/livedinformatics.pdf 66. Lived
+Informatics in Self-Tracking | PDF | Motivation - Scribd,
+https://www.scribd.com/document/932129388/Epstein-Et-Al-A-Lived-Informatics -Model-of-Personal-Informatics-2015 67. A
+Lived Informatics Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 68.
+Understanding and Designing for Life after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf
+69. Flexible and Mindful Self-Tracking: Design Implications from Paper,
+https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-
+Tracking_Design_Implications_from_Paper_Bullet_Journals 70. Resistance, Imperfection, and Self-Creation in Bullet
+Journaling, https://www.researchgate.net/publication/341689457_Crafting_Personal_Informati
+on_-_Resistance_Imperfection_and_Self-Creation_in_Bullet_Journaling

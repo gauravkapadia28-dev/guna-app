@@ -17,9 +17,11 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -40,8 +42,59 @@ class ViewModelTest {
 
     private fun fake(vararg answers: Pair<String, String>) =
         EngineFake(
-            mapOf("kinds.list" to Fixtures.kinds, "store.drafts" to Fixtures.entries("entries"), *answers),
+            mapOf(
+                "kinds.list" to Fixtures.kinds,
+                "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
+                "food.recent_meals" to Fixtures.ok("""{"meals":[]}"""),
+                "store.drafts" to Fixtures.entries("entries"),
+                "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+                "state.now" to Fixtures.error("unknown_op", "unknown op"),
+                "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
+                *answers,
+            ),
         )
+
+    private fun agni(
+        label: String,
+        known: Int = 3,
+        used: List<String> = listOf("food", "bowel"),
+        missing: List<String> = listOf("body_signs.appetite"),
+    ): String {
+        val signs = (1..known).joinToString(",") { """{"id":"s$it","known":true}""" }
+        val usedJson = used.joinToString(",") {
+            """{"kind":"$it","sources":["manual"],"coverage":1.0}"""
+        }
+        val missingJson = missing.joinToString(",") {
+            """{"signal":"$it","reason":"not_logged","hours":0.0}"""
+        }
+        return Fixtures.ok(
+            """{"at":"2026-01-05T10:00:00Z","label":"$label","strong":null,"scores":{},""" +
+                """"signs":[$signs],"baseline":null,"thresholds_mapping":"ours",""" +
+                """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
+                """"confidence":0.5,"basis":"data"}}""",
+        )
+    }
+
+    private fun stateNow(
+        label: String,
+        band: String = "steady",
+        candidates: List<String> = emptyList(),
+        used: List<String> = listOf("mind", "sleep"),
+        missing: List<String> = listOf("body_signs.thermal"),
+    ): String {
+        val usedJson = used.joinToString(",") {
+            """{"kind":"$it","sources":["manual"],"coverage":1.0}"""
+        }
+        val missingJson = missing.joinToString(",") {
+            """{"signal":"$it","reason":"not_logged","hours":0.0}"""
+        }
+        val candidatesJson = candidates.joinToString(",") { "\"$it\"" }
+        return Fixtures.ok(
+            """{"at":"2026-01-05T10:00:00Z","band":"$band","guna":{"label":"$label",""" +
+                """"input_report":{"used":[$usedJson],"missing":[$missingJson],""" +
+                """"confidence":0.5,"basis":"data"}},"candidate_doshas":[$candidatesJson]}""",
+        )
+    }
 
     private fun form(engine: EngineFake, kind: String, entryId: String? = null) =
         FormViewModel(engine, kind, entryId, zone, clock)
@@ -63,6 +116,196 @@ class ViewModelTest {
         assertEquals("mood_moment", state.tiles[1].kind)
         assertTrue(state.tiles.none { it.kind in KINDS_WITHOUT_TILE })
         assertEquals(listOf("a2", "a1"), state.recent.map { it.entryId })
+    }
+
+    private fun kshaya(): String = Fixtures.ok(
+        """
+        {"at":"2026-01-02T00:00:00Z","low":["kapha","vata"],"thresholds_mapping":"ours",
+         "doshas":{
+           "kapha":{"label":"low","score":0.7,"basis":"signs","pieces":[
+             {"id":"dryness","value":1.0,"known":true},
+             {"id":"weakness","value":0.6,"known":true},
+             {"id":"irritation","value":null,"known":false}]},
+           "vata":{"label":"low","score":null,"basis":"baseline","pieces":[
+             {"id":"energy","value":null,"known":false}]},
+           "pitta":{"label":"unknown","score":null,"basis":null,"pieces":[]}},
+         "input_report":{"used":[],"missing":[],"confidence":0.0,"basis":"data"}}
+        """.trimIndent(),
+    )
+
+    @Test
+    fun aLowDoshaGetsALineWithItsBasisAndUnknownGetsNone() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.kshaya" to kshaya(),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        val lines = (model.state.value as HomeState.Ready).kshaya
+        assertEquals(
+            listOf("Kapha reads as low (signs: 2)", "Vāta reads as low (from your baseline)"),
+            lines.map { it.text },
+        )
+        assertEquals(listOf("dryness", "weakness"), lines[0].known)
+        assertEquals(listOf("irritation"), lines[0].missing)
+        assertTrue(lines.none { it.dosha == "pitta" })
+    }
+
+    @Test
+    fun anEngineErrorGivesNoKshayaLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+        assertEquals(emptyList<KshayaLine>(), (model.state.value as HomeState.Ready).kshaya)
+    }
+
+    @Test
+    fun agniLabelsMapToReadingLinesAndUnknownShowsNothing() {
+        val expected = mapOf(
+            "sama" to "Digestion reads as balanced",
+            "tikshna" to "Digestion reads as sharp",
+            "manda" to "Digestion reads as slow",
+            "vishama" to "Digestion reads as irregular",
+            "mixed" to "Digestion signs are mixed",
+        )
+        for ((label, text) in expected) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.agni" to agni(label, known = 3),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).agni
+            assertEquals("$text (7 days, 3 signs)", line?.text)
+            assertEquals(3, line?.knownSigns)
+            assertEquals(listOf("food", "bowel"), line?.used)
+            assertEquals(listOf("body_signs.appetite"), line?.missing)
+        }
+
+        val unknown = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.agni" to agni("unknown", known = 0),
+        )
+        val unknownModel = HomeViewModel(unknown, { ready })
+        unknownModel.refresh()
+        assertEquals(null, (unknownModel.state.value as HomeState.Ready).agni)
+    }
+
+    @Test
+    fun gunaLabelsMapToReadingLinesAndUnknownShowsNothing() {
+        val expected = mapOf(
+            "rajas" to "Mind leans rajas (energised, driven, restless)",
+            "tamas" to "Mind leans tamas (resting, heavy, slow)",
+            "vata" to "Restless, with vāta body signs",
+            "kapha" to "Slow, with kapha body signs",
+            "pitta" to "Warm / sharp signs (pitta)",
+            "sattva" to "Mind leans sattva (clear, steady)",
+            "mixed" to "Mind signs point several ways",
+        )
+        for ((label, text) in expected) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow(label),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals(text, line?.text)
+        }
+
+        val unknown = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow("unknown"),
+        )
+        val unknownModel = HomeViewModel(unknown, { ready })
+        unknownModel.refresh()
+        assertEquals(null, (unknownModel.state.value as HomeState.Ready).guna)
+    }
+
+    @Test
+    fun candidateDoshasAppearOnlyInHighOrRisingBands() {
+        for (band in listOf("high", "rising")) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow("rajas", band = band, candidates = listOf("vata", "pitta")),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals("Could be: vāta, pitta", line?.candidates)
+        }
+
+        for (band in listOf("low", "falling", "steady", "unknown")) {
+            val engine = fake(
+                "store.current" to Fixtures.entries("entries"),
+                "state.now" to stateNow("rajas", band = band, candidates = listOf("vata", "pitta")),
+            )
+            val model = HomeViewModel(engine, { ready })
+            model.refresh()
+
+            val line = (model.state.value as HomeState.Ready).guna
+            assertEquals(null, line?.candidates)
+        }
+
+        val ordered = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow("rajas", band = "high", candidates = listOf("pitta", "vata")),
+        )
+        val orderedModel = HomeViewModel(ordered, { ready })
+        orderedModel.refresh()
+        assertEquals(
+            "Could be: pitta, vāta",
+            (orderedModel.state.value as HomeState.Ready).guna?.candidates,
+        )
+    }
+
+    @Test
+    fun gunaEvidenceShowsUsedAndMissing() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to stateNow(
+                "rajas",
+                used = listOf("mind", "sleep"),
+                missing = listOf("body_signs.thermal"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        val line = (model.state.value as HomeState.Ready).guna
+        assertEquals(listOf("mind", "sleep"), line?.used)
+        assertEquals(listOf("body_signs.thermal"), line?.missing)
+    }
+
+    @Test
+    fun aGunaEngineErrorShowsNoLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.now" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        assertEquals(null, (model.state.value as HomeState.Ready).guna)
+    }
+
+    @Test
+    fun anAgniEngineErrorShowsNoLine() {
+        val engine = fake(
+            "store.current" to Fixtures.entries("entries"),
+            "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+        )
+        val model = HomeViewModel(engine, { ready })
+        model.refresh()
+
+        assertEquals(null, (model.state.value as HomeState.Ready).agni)
     }
 
     @Test
@@ -115,8 +358,12 @@ class ViewModelTest {
     fun tileOrderStaysPutAfterASaveUntilTheAppRestarts() {
         val answers = mutableMapOf(
             "kinds.list" to Fixtures.kinds,
+            "settings.get" to Fixtures.ok("""{"rollover_hour":3,"home_tiles":{"pinned":[],"hidden":[],"order":[]}}"""),
             "store.drafts" to Fixtures.entries("entries"),
             "store.current" to Fixtures.entries("entries"),
+            "state.agni" to Fixtures.error("unknown_op", "unknown op"),
+            "state.now" to Fixtures.error("unknown_op", "unknown op"),
+            "state.kshaya" to Fixtures.error("unknown_op", "unknown op"),
         )
         val engine = EngineFake(answers)
         val model = HomeViewModel(engine, { ready })
@@ -182,7 +429,41 @@ class ViewModelTest {
             args["occurred"],
         )
         assertEquals(JsonPrimitive("manual"), args["source"])
+        assertEquals(JsonPrimitive(true), args["backfilled"])
         assertTrue(model.state.value.saved)
+    }
+
+    @Test
+    fun postMidnightBeforeRolloverIsNotBackfilled() {
+        val afterMidnight = { Instant.parse("2026-01-05T01:30:00Z") }
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = FormViewModel(engine, "note", null, zone, afterMidnight, rolloverHour = { 3 })
+        model.change("text") { it.withText("text", "Late entry") }
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 4), DayPart.EVENING))
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
+        assertEquals(LocalDate.of(2026, 1, 4), logicalDate(afterMidnight(), zone(), 3))
+    }
+
+    @Test
+    fun currentLogicalDayEntryIsNotBackfilled() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = form(engine, "note")
+        model.change("text") { it.withText("text", "Now entry") }
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
+    }
+
+    @Test
+    fun pastDayBackfillFlagCanBeOverriddenToLoggedRightAway() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = form(engine, "note")
+        model.change("text") { it.withText("text", "Remembered") }
+        model.setWhen(WhenChoice.Part(LocalDate.of(2026, 1, 2), DayPart.EVENING))
+        assertTrue(model.state.value.defaultBackfilled)
+        model.setBackfilledOverride(false)
+        model.save()
+        assertEquals(JsonPrimitive(false), recorded(engine)["backfilled"])
     }
 
     @Test
@@ -246,6 +527,28 @@ class ViewModelTest {
     }
 
     @Test
+    fun editingAStayKeepsItsTimesUnlessTheDaysAreChanged() {
+        val stay = Fixtures.entry(
+            kind = "stay",
+            payload = """{"land":"dry"}""",
+            start = "2026-01-02T14:10:00.000000Z",
+        )
+        val engine = fake(
+            "store.history" to Fixtures.entries("versions", stay),
+            "store.edit" to Fixtures.ok(Fixtures.entry(kind = "stay", version = 2)),
+        )
+        val model = form(engine, "stay", "a1")
+        assertEquals(WhenChoice.Unchanged, model.state.value.choice)
+        assertEquals(java.time.LocalDate.of(2026, 1, 2), model.state.value.dayRange?.startDate)
+
+        model.change("land") { it.withValue("land", JsonPrimitive("marshy")) }
+        model.save()
+
+        val args = engine.calls.first { it.first == "store.edit" }.second
+        assertEquals(json("""{"payload":{"land":"marshy"}}"""), args["changes"])
+    }
+
+    @Test
     fun savingAnUntouchedEditWritesNothing() {
         val engine = fake("store.history" to Fixtures.entries("versions", Fixtures.entry()))
         val model = form(engine, "note", "a1")
@@ -284,12 +587,29 @@ class ViewModelTest {
     )
 
     @Test
-    fun bowelNeedsATypeAndKeepsItsFlags() {
+    fun anEntrySavedForAnEarlierDaySaysWhichOne() {
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "laughing")))
+        val today = logicalDate(clock(), zone(), 3)
+        val earlier = form(engine, "laughing")
+        earlier.setWhen(WhenChoice.Part(today.minusDays(2), DayPart.MORNING))
+        assertEquals(null, earlier.savedEarlierDay())
+        earlier.save()
+        assertEquals(today.minusDays(2), earlier.savedEarlierDay())
+
+        val now = form(engine, "laughing")
+        now.save()
+        assertTrue(now.state.value.saved)
+        assertEquals(null, now.savedEarlierDay())
+    }
+
+    @Test
+    fun bowelNeedsSomethingAndKeepsItsFlags() {
         val engine = fake("store.record" to Fixtures.ok(Fixtures.entry(kind = "bowel")))
         val model = form(engine, "bowel")
-        model.change("gas") { it.withValue("gas", JsonPrimitive(true)) }
         assertFalse(model.state.value.canSave)
 
+        model.change("gas") { it.withValue("gas", JsonPrimitive(true)) }
+        assertTrue(model.state.value.canSave)
         model.change("bristol") { it.withValue("bristol", JsonPrimitive(4)) }
         model.save()
 
@@ -359,6 +679,8 @@ class ViewModelTest {
     fun aMedicineEntryShowsTheMedicineByName() {
         val engine = fake(
             "pack.medicines" to medicines,
+            // A dose is an exposure, so its detail screen also looks for effect checks on it.
+            "store.current" to Fixtures.entries("entries"),
             "store.history" to Fixtures.entries(
                 "versions",
                 Fixtures.entry(kind = "medicine_dose", payload = """{"medicine_id":"med-a"}"""),
@@ -396,5 +718,131 @@ class ViewModelTest {
             assertTrue(id, check.ok)
             assertEquals(id, json(payload), check.payload)
         }
+    }
+
+    @Test
+    fun laughingContextIsSavedWhenPicked() {
+        val engine = fake(
+            "store.record" to Fixtures.ok(
+                Fixtures.entry(kind = "laughing", payload = """{"context":"watching_reading"}"""),
+            ),
+        )
+        val model = form(engine, "laughing")
+        model.change("context") { it.withValue("context", JsonPrimitive("watching_reading")) }
+        model.save()
+
+        assertEquals(json("""{"context":"watching_reading"}"""), recorded(engine)["payload"])
+    }
+
+    @Test
+    fun aNewFormKeepsItsUnsavedDraftAndResumesOrDiscardsIt() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake("store.record" to Fixtures.ok(Fixtures.entry()))
+        val model = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        model.change("text") { it.withText("text", "Unsaved thought") }
+
+        val discarded = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        assertEquals("Unsaved thought", discarded.state.value.pendingDraft?.texts?.get("text"))
+        assertEquals(FormInput(), discarded.state.value.input)
+        discarded.discardDraft()
+        assertNull(store.loadForm("note"))
+
+        model.change("text") { it.withText("text", "Unsaved thought") }
+        val resumed = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        assertEquals("Unsaved thought", resumed.state.value.pendingDraft?.texts?.get("text"))
+        resumed.resumeDraft()
+        assertEquals("Unsaved thought", resumed.state.value.input.texts["text"])
+        assertNull(resumed.state.value.pendingDraft)
+    }
+
+    @Test
+    fun savingANewEntryClearsItsDraftAndEditsNeverUseOne() {
+        val store = MemoryUnsavedDraftStore()
+        val engine = fake(
+            "store.record" to Fixtures.ok(Fixtures.entry()),
+            "store.history" to Fixtures.entries("versions", Fixtures.entry()),
+        )
+        val model = FormViewModel(engine, "note", null, zone, clock, draftStore = store)
+        model.change("text") { it.withText("text", "Example") }
+        assertTrue(store.loadForm("note") != null)
+        model.save()
+        assertNull(store.loadForm("note"))
+
+        // Editing an existing entry never offers or overwrites a new-entry draft.
+        store.saveForm(FormDraft("note", emptyMap(), mapOf("text" to "Leftover")))
+        val edit = FormViewModel(engine, "note", "a1", zone, clock, draftStore = store)
+        assertNull(edit.state.value.pendingDraft)
+        edit.change("text") { it.withText("text", "Changed") }
+        assertEquals("Leftover", store.loadForm("note")?.texts?.get("text"))
+    }
+
+    private fun dateOnlyMeal(id: String, localDate: String) =
+        """{"entry_id":"$id","version":1,"kind":"food","payload":{"items":["Example"]},""" +
+            """"occurred":{"start":"${localDate}T00:00:00.000000Z","end":"${localDate}T23:59:59.000000Z",""" +
+            """"precision":"part_of_day","tz":"UTC"},"local_date":"$localDate",""" +
+            """"logged_at":"2026-01-05T11:00:00.000000Z","retracted":false,"source":"manual",""" +
+            """"confirmed":true,"draft_incomplete":false,"source_origin":null}"""
+
+    @Test
+    fun todaySoFarHasTodaysDateOnlyMealAndLeavesOutPrivateAndPassiveEntries() {
+        val engine = fake(
+            "store.current" to Fixtures.entries(
+                "entries",
+                Fixtures.entry(id = "n1", kind = "note", start = "2026-01-05T08:00:00Z"),
+                dateOnlyMeal("d1", "2026-01-05"),
+                Fixtures.entry(id = "l1", kind = "libido", start = "2026-01-05T09:00:00Z"),
+                Fixtures.entry(id = "p1", kind = "sleep", start = "2026-01-05T06:00:00Z", source = "passive"),
+                Fixtures.entry(id = "y1", kind = "note", start = "2026-01-04T08:00:00Z"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertEquals(listOf("n1", "d1"), state.todaySoFar.map { it.entryId })
+        assertEquals(0, state.todayMore)
+    }
+
+    @Test
+    fun todaySoFarShowsFiveNewestAndCountsTheRest() {
+        val notes = (1..7).map {
+            // Hours after the 03:00 rollover, so all seven fall on the same logical day.
+            Fixtures.entry(id = "t$it", kind = "note", start = "2026-01-05T%02d:00:00Z".format(it + 2))
+        }
+        val engine = fake("store.current" to Fixtures.entries("entries", *notes.toTypedArray()))
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertEquals(listOf("t7", "t6", "t5", "t4", "t3"), state.todaySoFar.map { it.entryId })
+        assertEquals(2, state.todayMore)
+    }
+
+    @Test
+    fun todaySoFarIsEmptyWhenNothingIsRecordedToday() {
+        val engine = fake(
+            "store.current" to Fixtures.entries(
+                "entries",
+                Fixtures.entry(id = "y1", kind = "note", start = "2026-01-04T08:00:00Z"),
+            ),
+        )
+        val model = HomeViewModel(engine, { ready }, clock, zone)
+        model.refresh()
+
+        val state = model.state.value as HomeState.Ready
+        assertTrue(state.todaySoFar.isEmpty())
+        assertEquals(0, state.todayMore)
+    }
+
+    @Test
+    fun aNewHomeHasNoPrivateShortcutsUnlessPinned() {
+        val kinds = requireNotNull(parseKinds(Json.parseToJsonElement(Fixtures.kinds).jsonObject["result"]!!))
+        val all = tiles(kinds, emptyList())
+        val unpinned = HomeState.Ready(all, emptyList())
+        assertTrue(unpinned.homeTiles().none { it.kind == "libido" || it.kind == "sexual_activity" })
+        assertTrue(unpinned.homeTiles().size <= 6)
+
+        val pinned = HomeState.Ready(all, emptyList(), pinnedKinds = listOf("libido"))
+        assertEquals(listOf("libido"), pinned.homeTiles().map { it.kind })
     }
 }

@@ -1,0 +1,263 @@
+P01 Personal Tracker Logging Models.pdf
+
+--- PDF page 1 ---
+Practice Definition vs. Recording Models in Personal Trackers In an analytical taxonomy of the personal trackers
+reviewed here, creating a named practice connects to recording it later through four distinct models: scheduled day-slot
+trackers (Loop Habit Tracker, Habo, Way of Life, and classic date-keyed SQLite grids, with Table Habit provisionally
+grouped alongside them), single-node recurring-task logs (Emacs Org Mode org-habit), decoupled event streams (TimeJot,
+Track & Graph, and Nomie's documented navigation layout), and entry-first mood diaries (Daylio) 1 . For a low-effort
+diary where recording is optional, the pivotal design difference is whether silence is evaluated against an expected
+schedule or left unrecorded. Among the primary documentation accessible here, only Loop Habit Tracker's Entry.kt (quoted
+from commit 64337b9 in November 2021) explicitly encodes UNKNOWN = -1 separately from NO = 0, YES_AUTO = 1, YES_MANUAL =
+2, and SKIP = 3 11 , while TimeJot's changelog decouples creating a named event from logging an entry, allows ungrouped
+multiple entries per day, and offers a chart option to hide empty variables rather than plotting them as zero 10 . Two
+scope boundaries apply. First, no public specification, app listing, or repository for Guna was identified—search
+matches for "Guna" point to unrelated Malay/Indonesian prose (meaning "use" or "for") 12 , Hindi-Latin text ("25 guna",
+meaning 25 times) 18 , and an unrelated mood tracker ( EmoExpo ) 19 —so Guna is evaluated strictly from its stated
+premise as a private Android diary for days when even a few taps feel difficult. Second, public schema detail varies
+sharply across tools; documented practice (primary repos, official docs, or explicitly labeled third-party sources) is
+kept strictly separate from inference and undocumented gaps throughout. Four Models Connecting Naming and Recording
+Scheduled day-slot trackers tie a named practice to a recurring expectation or calendar grid before check-ins begin 1 .
+Loop Habit Tracker (org.isoron.uhabits) and Habo (xpavle00/Habo) pair named offline-first habits with schedules or
+reminders and record check-ins on a calendar view or timestamped history 1 . Way of Life is described by a third-party
+summary ( Habitnoon ) as a color-coded behavior grid with daily notes 7 . Table Habit (FriesI23/mhabit) frames "do" and
+"don't" micro-habits with "daily check-ins", collapsible groups, and Loop migration 2 , placing it near this model,
+though its inaccessible wiki leaves its exact slot schema unverified 23 . Inference: Because day-slot layouts visually
+populate every calendar date, an untouched day invites misinterpretation as noncompletion unless the underlying state
+set explicitly separates "no data" from "expected but missed." Single-node recurring-task logs fuse practice definition
+and occurrence history into one mutable text item. In Emacs Org Mode's org-habit , defining a practice means creating a
+TODO headline carrying :STYLE: habit, a SCHEDULED date with a repeater, and enabled DONE state logging 6 . Recording
+toggles the headline to DONE, writes a timestamped state-change line (stored in a LOGBOOK drawer per practitioner docs
+24 ), and immediately resets the item to
+
+--- PDF page 2 ---
+TODO at its next computed date 24 . No blank past slots are stored; past days are reconstructed from recorded DONE
+timestamps 6 . Decoupled event streams separate defining an entity from recording occurrences. TimeJot explicitly allows
+creating a named event without requiring an initial entry, attaching optional numeric properties ("variables") and
+optional reminders, then appending standalone entries when events occur 10 . Track & Graph (SamAmco/track-and-graph)
+similarly separates component setup (trackers, groups, toggleable reminders) from logging discrete timestamped data
+points, durations, or manual start/stop timers alongside notes 4 . DailyNomie / Nomie 6-OSS indicates a comparable split
+in its documentation menu (Trackable versus Track Tab, Timeline Tab, and Back in Time), echoing the older leokhoa/nomie
+repo layout separating trackers from boards.json 5 , although detailed subpages were inaccessible 5 . Two hybrid
+open-source prototypes— Grit (shub39/Grit) , a Kotlin/Compose todo-and-habit app inspired by Loop 30 , and LET
+(p32929/let) , a WIP Expo/SQLite life-events and habit logger 31 —illustrate ongoing blending, without public
+state-schema documentation. Inference: Event streams avoid turning quiet days into missed slots, but do not natively
+distinguish planned skips from silence unless a user explicitly logs one. Entry-first mood diaries invert the hierarchy.
+In Daylio , the primary record is a timestamped mood check-in that carries attached activities, notes, and media; custom
+moods can even be created or edited mid-entry via Edit Moods 9 . Practices appear mainly as tags inside mood entries
+(Daylio's FAQ index lists a separate "Set up and track goals" guide, whose mechanics are unavailable here) 33 .
+Cross-Tracker Comparison Across Six Dimensions The table summarizes documented behavior only; inaccessible or unstated
+behavior is marked explicitly. Tracker (Sourc e Tier) Namin g ↔ Recordi ng Link Repetit ion Partial Attemp ts Planne d
+Skips Explicit Nonco mpletio n Unkno wn Days Changi ng Routin es Loop Habit Tracker ( Entry.k t , Play Store ) — Primary
+Offline GPLv3 habit linked to timesta mped entry values; CSV/SQ Daily, every other day, 3×/wee k, biweekl y; notifica
+tion Play Store cites "measu rable habits," max-go al type, & CSV notes; SKIP = 3: "not applica ble for this timesta mp"
+11 NO = 0: not perfor med though expecte d (vs. YES_AU TO = 1, not UNKNO WN = -1: "no data is availabl e for the given
+timesta mp" 11 Retroac tive effect of schedul e edits on YES_AU TO/NO undocu
+
+--- PDF page 3 ---
+Lite export & Tasker checkm arks 1 check/d ismiss/s nooze 1 numeric schema undocu mented here 21 expecte d) 11 mented
+here Habo ( site ) — Primary Offline GPL-3. 0 habit (+ optional E2EE sync) with calenda r check-i ns 3 Smart remind ers
+cited; repeat- rule gramm ar undocu mented here 3 Numeri c entry comple tion type + Notes & comme nts 3 Skip (doesn't
+affect streaks) 3 Missed check-i n state 3 No explicit UNKNO WN state docum ented Archive pauses without losing history;
+categor ies; drag-an d-drop reorder 3 Table Habit ( privacy ) — Primary (partial) Local-fi rst Apache 2.0 "do"/"do n't"
+micro-h abits (+ optional WebDA V); JSON import/ export & Loop migrati on 2 Undocu mented (User-G uide wiki blocked ) 23
+Undocu mented 23 Undocu mented 23 Undocu mented 23 Undocu mented 23 Collapsi ble groups & drag-an d-drop reorder 2 ;
+archive rules undocu mented 23 Emacs Org Mode (org-ha Mutabl e TODO node (:STYLE: .+ (from comple tion), ++ (fixed No
+native partial state in No per-day skip token; K No explicit NO token; No explicit UNKNO WN Plain-te xt repeate r/tag
+
+--- PDF page 4 ---
+bit) ( Worg ) — Primary habit) + append ed DONE state timesta mps 6 calenda r), + (backlo g), min/ma x .+2d/3d 6 manual;
+text note via lognote repeat 6 tempor arily hides habits in agenda; tag filters 6 overdu e unlogge d days render red on
+graph 6 token; unlogge d days are simply unmark ed 6 edits; 3×/wee k fixed days need 3 +1w nodes ("not that clean" per
+Q&A) 6 TimeJo t — Primary (change log) Event created without initial entry; append ed entries hold notes, photos,
+duratio ns 10 Daily (weekd ay picker), weekly, monthly (e.g., 2nd Sat), yearly, periodic , adaptiv e; skips/au to-dism
+isses if entry exists 10 Up to 8 variable s/event (0, defaults , ≤3-char units), duratio ns, manual live timers, notes
+10 Remind er skipped if entry exists; no per-day skip entry docum ented 10 No explicit nonco mpletio n status docum
+ented (though 0 is a valid variable value) 10 Chart option hides empty variable s instead of plotting zero 10 Archive
+with option to disable remind ers; edit date style post-cr eation; reorder variable s 10 Track & Graph ( release s ,
+issue #15 ) — Primary Offline GPL-3. 0 compo nent setup (tracker s, groups, Groupe d remind ers, one-tim e remind ers,
+time-of Duratio n input type & manual start/st op timers; notes alongsi Undocu mented here Undocu mented here Undocu
+mented here Remind ers can be enabled or disable d without deletion
+
+--- PDF page 5 ---
+remind ers) separat e from data points 4 -day controls for "time-si nce" 4 de data points 4 4 Daylio ( FAQ , Privacy
+Notes , Diarium forum ) — Official + 3rd-par ty Entry-fi rst mood check-i n carryin g activitie s, notes, media; moods
+editable mid-ent ry 9 Separat e Goals FAQ article indexed ; repeat rules undocu mented here 33 Notes, photos, voice
+memos, & scales (e.g., Energy/ Stress per importe r docs) attach to mood entry 32 Undocu mented here Undocu mented here
+No entry = no record; no UNKNO WN activity token docum ented Moods (5 default groups) : edit, reorder, move, merge/r
+eplace, archive 9 ; activity archive undocu mented Way of Life ( Habitn oon ) — 3rd-par ty summar y Color-c oded behavio
+r grid with daily notes 7 Undocu mented here Daily notes noted 7 ; numeric /partial states unverifi ed Unverifi ed here
+Red/gre en check-i n system cited by third party 7 Undocu mented Undocu mented Nomie / DailyN omie ( legacy repo ) —
+Docs index only Menu separat es Trackab le from Track Tab, Timelin e Tab, Back in Undocu mented 5 Undocu mented 5 Undocu
+mented 5 Undocu mented 5 Undocu mented 5 Undocu mented 5
+
+--- PDF page 6 ---
+Time 5 Day-slo t SQLite pattern ( web demo docs , SO Q&A ) — Referen ce Compo site index (habit_i d, entry_d ate) (web
+demo) or midnigh t UNIQUE key (Androi d Q&A) 8 External /unspec ified Note dot ( 📝 ) in web demo 8 Not modele d in base
+schema 8 Click-to -toggle cell (web demo) 8 Missing row vs. blank cell ambigu ous 8 display_ order persists manual
+reorderi ng (web demo) 8 Three cross-cutting fault lines emerge from these documented designs. First, expectation-free
+silence differs fundamentally from binary absence : Loop distinguishes not expected (YES_AUTO = 1) from not applicable
+(SKIP = 3), expected but missed (NO = 0), and no data (UNKNOWN = -1) 11 —and Checkmarks.csv users confirm -1 appears in
+real exports alongside 0 and 2 11 . TimeJot mirrors that conceptual split in charts by distinguishing an empty variable
+from a recorded 0 10 . Second, scheduling rules encode incompatible semantics : Org Mode's .+ reschedules relative to
+completion, ++ anchors to fixed calendar days, and + accumulates backlog, forcing users seeking specific non-daily
+weekdays into multiple separate +1w nodes 6 ( inference: splitting one practice across multiple nodes fragments
+longitudinal history). By contrast, TimeJot keeps reminders decoupled from stored entries—auto-dismissing or skipping a
+prompt when an entry already exists 10 . Third, routine evolution exposes hidden export loss : Habo, TimeJot, and Track
+& Graph explicitly pause/archive practices or disable reminders without deleting past records 4 , whereas third-party
+Daylio importers report that Daylio's Premium CSV export strips parent mood groups—leaving renamed custom moods as
+ungrouped text (causing Happiness Today's importer to skip those rows)—unlike the fuller .daylio backup 32 . Trace:
+Reading Performed Twice in One Day Tracing a neutral practice— "Reading" —performed at 08:30 and 21:15 on the same
+calendar day exposes where same-day occurrences survive versus collapse. Tracker / 08:30 Write 21:15 Write Same-Day
+Documented vs. Inferred /
+
+--- PDF page 7 ---
+Model Result Gap Loop Habit Tracker Sets day entry to YES_MANUAL = 2 11 Same timestamp key holds a single constant in
+Entry.kt / 2-column Checkmarks.cs v 11 Single YES_MANUAL = 2 day state (measurable-h abit internal schema unverified)
+Documented: Entry.kt constants & CSV layout 11 , measurable habits 21 . Inferred: boolean check-ins collapse two
+timestamps. Day-slot SQLite pattern Inserts row for (habit_id, date) 8 Under UNIQUE midnight key, CONFLICT_IG NORE
+returns -1 and discards insert 37 ; click-grid demo toggles cell state 8 One row/cell per day; separate morning/eveni ng
+timestamps lost unless typed into a note Documented: composite index 8 , toggle API 8 , CONFLICT_IG NORE midnight
+constraint 37 . Inferred: loss of multi-event timestamps. Habo Logs Success or Numeric entry (+ optional note) 3
+Undocumente d whether 21:15 appends, increments, or overwrites Unverifiable from public site/README Gap: multi-tap
+same-day persistence undocumented 3 . Emacs Org Mode (org-habit) TODO → DONE; logs 08:30; resets to TODO & advances
+SCHEDULED 6 TODO → DONE again; logs 21:15; resets to TODO & advances SCHEDULED again 6 State log keeps both timestamps ;
+3-week consistency graph shows one * for that day 6 Documented: timestamp log, * per day, repeater types .+/++/+ 6 .
+Inferred: double-togglin g under backlog-style + risks pushing
+
+--- PDF page 8 ---
+SCHEDULED further ahead than .+. TimeJot Appends Entry #1 (08:30, optional variables/durati on/note); may dismiss/skip
+reminder 10 Appends Entry #2 (21:15, independent fields) 10 Both entries preserved ungrouped by default; Day/Month/Yea r
+grouping is optional view logic 10 Documented: ungrouped default, independent entries, grouping toggle, reminder
+dismissal 10 . Track & Graph Appends Data Point #1 (08:30, duration/timer/ value) 4 Appends Data Point #2 (21:15; v10.x
+release notes fix crash on exact matching timestamps) 4 Both data points preserved with full timestamps 4 Documented:
+timestamped multi-point history & matching-time stamp crash fix in v10.x release notes 4 . Daylio Entry A (08:30, mood +
+"reading" + note) 36 Entry B (21:15, mood + "reading" + note) 36 Both survive natively; migrating to a one-entry/day
+tool (Happiness Today) merges them (rounded average score, concatenated notes & activities) 38 Documented: official FAQ
+acknowledges multi-entry days 39 ; 3rd-party: forum CSV columns [73] & importer merge [72]. Clock boundaries complicate
+same-day grouping whenever entries approach midnight. In SQLite, subtracting bare dates (julianday('2025-01-02') -
+julianday('2025-01-01')) returns 1 day, hiding the 120-second gap between 23:59 and 00:01 that unixepoch() subtraction
+retains 40 . A practitioner blog ( Medium ) likewise flags timezone travel, DST shifts, and pre-midnight check-ins
+interpreted as tomorrow 41 . TimeJot documents improved DST and multi-timezone logic 10 , yet none of the accessible
+primary docs confirm a configurable logical day-cutoff hour (e.g., ending a diary day at 04:00) 10 .
+
+--- PDF page 9 ---
+Limitations and Evidence Gaps On the evidence side , Table Habit's User-Guide wiki 23 and Nomie's dailynomie.com
+documentation subpages 5 could not be accessed. Complete SQLite table definitions (CREATE TABLE DDL) are absent from
+reviewed pages for Loop (beyond Entry.kt constants 11 ), Habo, Track & Graph, and Way of Life; Daylio's CSV column list
+(full_date, time, note_title, note, activities, mood) comes from a draft forum reply 36 , and backup quirks come from
+third-party importers—notably PrivacyNotes 's warning that a .daylio backup made immediately after saving an entry can
+omit it until restarting Daylio, and that Goals and important days are not imported 32 . Unrelated apps using "Loop" on
+iOS and the Galaxy Store were excluded to avoid conflation with org.isoron.uhabits 1 . On the architectural side , no
+reviewed tool satisfies optional, low-effort recording without trade-offs. Scheduled day-slot designs tie blank days to
+expected schedules unless explicit UNKNOWN semantics exist, and Loop's Entry.kt state enum still maps one timestamp to
+one constant 11 . Single-node repeaters (org-habit) entangle logging history with due-date rescheduling and lack native
+partial, skip, or explicit-NO markers 6 . Append-only event streams (TimeJot, Track & Graph) eliminate overwrites and
+slot pressure, but omit dedicated SKIP or NO statuses unless manually improvised 4 . Entry-first mood diaries (inference
+based on documented entry layout 9 ) risk adding a mood-selection prerequisite before recording a practice, while
+flattened CSV exports drop attachments and mood-group hierarchy 32 . Finally, no reviewed official doc verifies a custom
+late-night day-cutoff hour 10 . Implications for Optional Recording in Guna Every recommendation below is a design
+inference derived from the documented models above—not a documented feature of Guna. Design Choice Recommended Pattern
+(Inference) Documented Precedent Trade-Off / Guardrail Decouple naming from scheduling Save a named practice with no
+schedule, no target, and no initial entry; keep reminders optional and independently toggleable. TimeJot (create event
+without entry) 10 ; Track & Graph (toggleable reminders) 4 . Eliminates upfront setup taps; requires distinct active ,
+paused , and archived flags. Default silence to UNKNOWN Represent absence of rows as no observation ; write Loop
+(UNKNOWN = -1, NO = 0, SKIP = 3, YES_AUTO = 1) 11 ; Keeps quiet days neutral rather than failures; adds
+
+--- PDF page 10 ---
+no (explicit noncompletion) or skip (planned pause / not applicable) only on deliberate tap; keep empty quantities NULL,
+never 0. TimeJot (option hiding empty vars vs. zero) 10 . choice only if a user chooses to clarify a day. Append-only
+timestamped events Avoid UNIQUE(practice_id , day) constraints. Persist immutable records with unique event_id, stable
+practice_id, full timestamp, UTC offset, optional logical diary date, state_kind (done, partial, skip, no), optional
+amount/unit, and optional note. TimeJot (ungrouped multi-entry) 10 ; Track & Graph (matching-timesta mp safety) 4 ;
+SQLite epoch-vs-date lesson 40 . Preserves 0, 1, or 2+ same-day occurrences and cross-midnight timing; daily UI grouping
+remains a non-destructive view. Zero prerequisite fields Enable a single-tap bare done directly on the named practice—no
+forced mood, quantity, or note first; auto-dismiss active reminders upon logging. Contrast with Daylio's mood-anchored
+entry 9 ; TimeJot reminder auto-dismiss 10 ; Habo optional notes 3 . Minimizes friction on difficult days; partial
+details and context remain strictly opt-in. Preserve identity on routine change Soft-archive practices and mute
+reminders rather than deleting records; key events to immutable Habo archive 20 ; TimeJot archive + disable reminders 10
+; avoids Daylio CSV rename flattening 32 and Org node Maintains clean history when routines shift or pause.
+
+--- PDF page 11 ---
+practice_ids so renames or schedule changes never rewrite past states. splitting 35 . Lossless offline-first backup
+Store locally in Android SQLite/Room with WAL enabled via framework and schema migrations outside onOpen 45 (or
+expo-sqlite SQLCipher if cross-platform Expo 46 ). Flush writes before export; prefer structured SQLite/JSON/ZIP backups
+alongside optional CSV to preserve NULL vs. 0, notes, and timestamps. Offline-first Loop/Habo/Track & Graph 1 ; Loop
+SQLite/CSV 1 ; Table Habit JSON 2 ; TimeJot ZIP+DB+CSV 10 ; Daylio restart-before-bac kup caveat 32 . Prevents CSV
+metadata stripping and guards against stale uncheckpointed backups. Combined, the minimal coherent architecture for Guna
+pairs TimeJot's decoupled, append-only event stream 10 with Loop's explicit UNKNOWN / SKIP / NO / YES distinction 11
+—dropping mandatory schedules, mood prerequisites, and day-slot overwrite keys 8 . On a difficult day, doing nothing
+leaves UNKNOWN; a single tap records a timestamped fact without demanding details; and practicing twice simply appends
+two events. Direct Source Links Tracker / Topic Direct Source Links Source Type Loop Habit Tracker
+github.com/isoron/uhabits · Entry.kt Discussion #1157 · Google Play Primary repo, maintainer code excerpt, official
+listing 1
+
+--- PDF page 12 ---
+Habo github.com/xpavle00/Habo · habo.space Primary repo & official site 3 Table Habit (mhabit)
+github.com/friesi23/mhabit · PRIVACY.md · User Guide (inaccessible) Primary repo/policy; wiki blocked 2 Emacs Org Mode
+Org Manual · Worg Tutorial · SO 3×/week Q&A · cpbotha · org-window-habit (Reddit) Official manual, tutorial, Q&A, blog,
+forum 6 TimeJot timejot.app/changelog/ Official changelog (primary) 10 Track & Graph github.com/SamAmco/trac k-and-graph
+· Releases · Issue #15 Primary repo, releases & issue tracker 4 Daylio FAQ: Moods · FAQ: Multi-entry · FAQ Index ·
+PrivacyNotes · Happiness Today · Diarium Forum Official FAQ + 3rd-party importer/forum docs 9 Way of Life
+wayoflifeapp.com · habitnoon.app summary Official site + 3rd-party summary 7 Nomie / DailyNomie DailyNomie Docs Index ·
+Legacy Repo Docs index (subpages unavailable) + legacy repo 5 Prototypes & SQLite Grit · LET · Web demo docs · SO SQLite
+dates · SQLDeveloper.in · Android SQLite Docs · Expo SQLite Docs · Medium timezone blog Official dev docs, repos, Q&A &
+practitioner blogs 8 Works cited 1. GitHub - iSoron/uhabits: Loop Habit Tracker, a mobile app for,
+https://github.com/isoron/uhabits 2. GitHub - FriesI23/mhabit: Open-source Flutter habit tracker with,
+
+--- PDF page 13 ---
+https://github.com/friesi23/mhabit 3. Habo — Simple, Open-Source Habit Tracker, https://habo.space/ 4. Releases ·
+SamAmco/track-and-graph - GitHub, https://github.com/SamAmco/track-and-graph/releases 5. DOCS - dailynomie,
+http://www.dailynomie.com/%F0%9F%93%96-docs/ 6. Tracking your habits (The Org Manual),
+https://orgmode.org/manual/Tracking-your-habits.html 7. Way of Life App Review 2025 – Best Color-Coded Habit Tracker?,
+https://www.habitnoon.app/habit-tracker-app/way-of-life 8. habit-tracker/CODE_DOCUMENTATION.md at main - GitHub,
+https://github.com/krishnakanthb13/habit-tracker/blob/main/CODE_DOCUMENTA TION.md 9. Create and manage moods – Knowledge
+Base - Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/ 10.
+https://timejot.app/changelog/ 11. Checkmarks.csv, meanings of the values in the 2nd Column · iSoron,
+https://github.com/iSoron/uhabits/discussions/1157 12. Custom Journal: Diari & Jurnal - Aplikasi di Google Play,
+https://play.google.com/store/apps/details?id=com.jerrysha.custommorningjourna l&hl=id 13. DIARI — TULIS NOTA-NOTA
+PERIBADI!. - WriteDiary.com, https://writediary.com/?lang=malay 14. Planner & Diary: Planize - App Store - Apple,
+https://apps.apple.com/my/app/planner-diary-planize/id6753766152?l=ms 15. MEDIA PEMBELAJARAN BERBASIS ANDROID GUNA,
+https://www.semanticscholar.org/paper/MEDIA-PEMBELAJARAN-BERBASIS-AND
+ROID-GUNA-PENUNJANG-Wahyuningtyas-Okimustava/bb2f9c28494bdbc76684 887ae88721aaed81e744 16. Perancangan Sistem Absensi
+Online Menggunakan Android Guna, https://ijc.ilearning.co/TMJ/en/article/view/71 17. Ikon & Cara Guna Journal App
+iPhone: Ciri AI Baharu Dalam iOS 17, https://www.lemon8-app.com/readwithfai/7324178038013542913?region=my 18. [Project]
+Android par private journaling ke liye Gemma3 1B ... - Reddit,
+https://www.reddit.com/r/LocalLLaMA/comments/1odwotv/project_running_gem ma3_1b_multimodal_gemma_3n/?tl=hi-latn 19. Mood
+Tracker AI – EmoExpo – Apps on Google Play, https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_IN 20.
+xpavle00/Habo: Privacy-first habit tracker for iOS and Android. E2EE, https://github.com/xpavle00/Habo 21. Loop Habit
+Tracker – Apps on Google Play, https://play.google.com/store/apps/details?id=org.isoron.uhabits&hl=en_IN 22. Way of Life
+app, https://wayoflifeapp.com/ 23. User Guide · FriesI23/mhabit Wiki - GitHub,
+https://github.com/FriesI23/mhabit/wiki/User-Guide 24. Forming and maintaining habits using Orgmode. - voices in my
+head,
+
+--- PDF page 14 ---
+https://cpbotha.net/2019/11/02/forming-and-maintaining-habits-using-orgmode/ 25. An alternative habit system based on
+rolling window/intervals of time, https://www.reddit.com/r/emacs/comments/16gzmmi/orgwindowhabit_an_alterna
+tive_habit_system_based/ 26. Tracking Habits with Org-mode, https://orgmode.org/worg/org-tutorials/tracking-habits.html
+27. GitHub - SamAmco/track-and-graph: An android app for tracking, https://github.com/SamAmco/track-and-graph 28. Start
+tracking & stop tracking · Issue #15 · SamAmco/track-and-graph, https://github.com/SamAmco/track-and-graph/issues/15 29.
+leokhoa/nomie: Nomie - Mood + Life Tracker - GitHub, https://github.com/leokhoa/nomie 30. shub39/Grit: A Simple todo
+list and habit tracker for Android - GitHub, https://github.com/shub39/Grit 31. GitHub - p32929/let: Offline-first habit
+and life-event tracker for, https://github.com/p32929/let 32. How to export your Daylio backup - PrivacyNotes,
+https://privacynotes.app/help/import/daylio 33. Tutorials – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/tutorials/ 34. mhabit/PRIVACY.md at main - GitHub,
+https://github.com/FriesI23/mhabit/blob/main/PRIVACY.md 35. Weekly repeating tasks emacs org-mode - Stack Overflow,
+https://stackoverflow.com/questions/8751287/weekly-repeating-tasks-emacs-org -mode 36. CSV Format (and process) for
+import to Diarium?, https://forum.diariumapp.com/d/5718-csv-format-and-process-for-import-to-dia rium 37. How to manage
+dates in Android sqLite database when I care only,
+https://stackoverflow.com/questions/32215979/how-to-manage-dates-in-android
+-sqlite-database-when-i-care-only-about-the-date 38. Switching from Daylio? Import your mood history - Happiness Today,
+https://happinesstodayapp.com/import/daylio/ 39. Activity and Mood Statistics - Daylio FAQ,
+https://daylio.net/faq/docs/daylio-faq/about/activity-and-mood-statistics/ 40. Measure a duration across midnight in
+SQLite - SQLDeveloper.in, https://sqldeveloper.in/guides/sqlite-measure-a-duration-across-midnight 41. Stop Rebuilding
+Habit Apps. Use This Production-Ready Starter |,
+https://medium.com/lets-code-future/stop-rebuilding-habit-apps-use-this-produ ction-ready-starter-daf2b88a3039 42. Habit
+Tracker Loop - App Store, https://apps.apple.com/nz/app/habit-tracker-loop/id6478388488 43. Loop Habit - Habit Tracker,
+Goals, Daily Habits - Galaxy Store, https://galaxystore.samsung.com/detail/com.habits.todolist.plan.wish?cntyCd=GB R
+
+--- PDF page 15 ---
+44. Loop: Habit Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.loophabittracker.app&hl=en 45. Praktik terbaik untuk performa SQLite |
+App quality, https://developer.android.com/topic/performance/sqlite-performance-best-pract ices?hl=id 46. SQLite - Expo
+documentation, https://docs.expo.dev/versions/latest/sdk/sqlite/

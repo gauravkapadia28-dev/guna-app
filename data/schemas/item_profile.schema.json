@@ -370,6 +370,59 @@
               }
             }
           }
+        },
+        "guna_action": {
+          "description": "Informational only (#376): the guṇa action of mahagunas.json that names this item, with that file's source. Nothing reads it yet.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/provenance"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "acts_on"
+          ],
+          "unevaluatedProperties": false,
+          "properties": {
+            "source": true,
+            "mapping": true,
+            "action": {
+              "type": "string",
+              "minLength": 1
+            },
+            "acts_on": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "sattva": {
+                  "enum": [
+                    "increase",
+                    "decrease"
+                  ]
+                },
+                "rajas": {
+                  "enum": [
+                    "increase",
+                    "decrease"
+                  ]
+                },
+                "tamas": {
+                  "enum": [
+                    "increase",
+                    "decrease"
+                  ]
+                }
+              }
+            },
+            "acts_on_mapping": {
+              "$ref": "#/$defs/mapping"
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     },
@@ -629,8 +682,17 @@
             "properties": {
               "properties": {
                 "not": {
-                  "required": [
-                    "dosha_action"
+                  "anyOf": [
+                    {
+                      "required": [
+                        "dosha_action"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guna_action"
+                      ]
+                    }
                   ]
                 }
               }

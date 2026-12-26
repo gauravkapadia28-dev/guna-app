@@ -1,0 +1,231 @@
+U02b Android Tracker Quick-Entry Patterns.pdf
+
+--- PDF page 1 ---
+Quick Entry Surfaces, Privacy Trade-offs, and Lapses in Android Trackers For a private Android diary built for days when
+even a few taps feel difficult, no single entry surface simultaneously maximizes speed, predictable placement, access to
+rare actions, and protection against exposing sensitive labels in public. Across Android trackers and platform
+documentation, documented practice shows a consistent split: one-tap home-screen widgets and actionable notifications
+reduce taps at the cost of passive screen visibility or background-kill fragility, while locked in-app flows protect
+sensitive labels at the cost of extra taps 1 . By inference , Guna can best manage this tension through layered entry
+surfaces—pairing a small, fixed set of generically labeled quick triggers with a locked in-app space for rare
+actions—and by treating weeks-long gaps as normal, zero-penalty pauses 1 . This brief compares documented quick-entry
+patterns across eleven Android trackers (grouped into ten rows below) and core Android platform primitives, examines the
+trade-offs among placement, speed, rare actions, and public exposure, and grounds lapse-recovery design in
+human-computer interaction (HCI) research and OS constraints. Evidence is uneven: official Android documentation
+specifies platform limits precisely, whereas several tracker vendors provide sparse public documentation on Android
+widgets, app shortcuts, or ordering rules 9 . Throughout, documented practice is separated from inference, and
+gamification, medical guidance, sensor acquisition, and analysis methods are excluded from recommendations. Comparison
+of Android Trackers and Entry Surfaces Most Android mood and habit trackers rely on home-screen widgets, reminder
+notifications, or minimal in-app flows; very few document Android app shortcuts or Quick Settings tiles. The table below
+summarizes documented capabilities and explicit evidence gaps. Tracker Quick Entry & Widgets Shortcuts & Changing
+Favourites Privacy / Public Exposure Gap / Return Handling Direct Source Links Daylio Two-tap mood + activity entry
+in-app; separate Manual reordering of goals and custom moods (Reorder); Local storage; optional Google Drive backup
+Manual backfill via + > calendar icon on Android (user-repor FAQ 12 , Moods 13 , Play 14 , APKMirror 15 , Routinery 16
+
+--- PDF page 2 ---
+Goals list can be ticked without a full entry. Widgets exist (APK changelog v1.44.1), though official FAQ does not
+specify direct-log vs. launch-only behavior on Android. custom moods live behind a three-dot menu under 5 default
+categories. No dynamic shortcut docs found. (provider-e ncrypted, not app-level end-to-end encryption per third-party
+reviews). PIN/fingerpr int lock offered (flagged as Premium by third-party reviews). ted workflow); unused moods can be
+archived or merged. (Includes streaks/goal s, outside Guna's scope.) Bearable Customisab le home screen and daily
+check-in; Play Store release note confirms an Android Mood Entry widget exists (crash fix). Users can customise tracked
+items and hide potentially triggering categories (e.g., weight/calo ries). No shortcut or auto-favour ite docs found.
+Account-ba sed with server-side encryption (UK company); in-app PIN lock. Play Data safety discloses Location, Personal
+info, and 2 others may be shared. Community comment on official walkthroug h video flags overwhelm from full feature
+capacity and asks for clarity that tracking everything is optional. Official 17 , Privacy 18 , Play 19 , Widget fix 20 ,
+Guide 21 Loop Habit Tracker Direct logging from home-scre en widgets without No app shortcut, Quick Settings tile, or
+dynamic-fa Offline, open source (GPLv3), no account or ads; Flexible schedules (e.g., 3×/week); past-day follow-up
+GitHub 22 , Play 4
+
+--- PDF page 3 ---
+opening the app; check, dismiss, or snooze directly from per-habit notification s. Tasker support. vourite mechanism
+documente d. CSV/SQLite export. No app lock documente d. noted in user reviews. (Also displays habit score, streaks, and
+confetti, outside Guna's scope.) TimeJot Home-scre en widgets (light/dark) allow adding entries directly from the
+widget. Tasker and MacroDroid integration. Event categories; sorts events by last entry, event name, or creation date .
+Adaptive reminders adjust to last entry. Offline, ad-free, requires no internet permission. No app lock or shortcut docs
+found. Adaptive reminders shift with the last recorded entry rather than a static schedule. Official 23 Track & Graph
+Home-scre en widget available on long press; GitHub issue #6 documents user demand for app shortcuts to log directly. No
+dynamic shortcuts or auto-favour ites documente d. Open source (GPL-3.0), offline, no third-party data recording; manual
+backup. Not documente d in available sources. GitHub 24 , Issue #6 25 Nomos Google Play snippet Specific shortcut or
+Privacy/lock implementa Gap/return handling Play 10
+
+--- PDF page 4 ---
+advertises home-scre en widgets, app shortcuts , and a Quick Settings tile (plus Daylio CSV/backu p import). favourite
+ordering rules unavailable (full Play listing could not be retrieved). tion unavailable. unavailable. Pixels Third-party
+Play roundup (Nov 2026) reports daily mood widgets added on Android. Not documente d. Local storage; app password lock;
+export available. Play listing indicates ads. Not documente d. Roundup 9 eMoods Daily extremes log (does not log
+multiple moods/sym ptoms per day). No Android widget, shortcut, or tile documente d. Not documente d. No cloud storage
+or APIs; Play Data safety states "No data collected." Not documente d. Play 26 How We Feel In-app check-in; Nov 2026 Not
+documente d. On-device unless user sends Not documente d. Play 27 , Roundup 9
+
+--- PDF page 5 ---
+Play roundup notes no mention of widget, lock, backup, or export. elsewhere; Play Data safety discloses Location may be
+shared. User review flags non-toggle able haptic vibration. Habitlog / Streak Both support direct one-tap widget and
+notification logging; Streak offers 7 home-scre en widgets and PIN/fingerpr int lock. Manual widget selection;
+categories and archive (Habitlog Pro). Habitlog shows ads and discloses Location, app activity, and ID sharing; Streak
+is offline/open source with app lock. Habitlog offers "skip/rest days"; Streak offers "vacation mode" to pause items.
+(Both feature streaks/hea tmaps, outside Guna's scope.) Habitlog 28 , Streak 29 Surface Trade-offs: Placement, Speed,
+Rare Actions, and Exposure Android's platform primitives impose hard technical constraints that govern how fast an entry
+feels, whether controls stay where muscle memory expects them, and what leaks visually to anyone glancing at the phone.
+Surface Speed (Documented Mechanics) Predictable Placement vs. Changing Favourites Rare Actions Public Label / Metadata
+Exposure
+
+--- PDF page 6 ---
+Static / Pinned App Shortcuts Launches directly into a specific intent from launcher long-press or a home-screen icon 1
+. Most launchers display ≤4 shortcuts (static + dynamic combined); getMaxShortc utCountPerAct ivity() checks device
+limits 1 . Pinned shortcuts stay user-placed with no count limit, but apps cannot remove them—only disable them 1 . Poor
+fit for many rare actions given the 4-slot cap and 10-character short / 25-character long label guidelines 30 .
+Documented risk: Other apps cannot read shortcut metadata, but the launcher can —Android docs instruct apps to conceal
+sensitive user info in shortcut metadata 1 . Dynamic Shortcuts (Recency / Rank) Fast when frequent actions surface first
+via setRank() and reportShortcut Used() 32 . Trades away spatial stability: dynamic updates move items. Lost on restore
+to a new device unless re-published on launch 32 . In Direct Share (communicatio n apps), conversations inactive for 30
+days are treated as stale 33 . Rotating rare items in or out risks unexpected disappearance after breaks 32 . Same
+launcher metadata exposure risk; setLongLived(t rue) allows system services to cache unpublished shortcuts 1 .
+Home-Screen Widgets Fastest when interactive (direct save High spatial predictability once Constrained by grid cell size
+(30 dp × 50 dp Always visible on the unlocked
+
+--- PDF page 7 ---
+without opening the app, as in Loop, TimeJot, Habitlog, and Streak) 4 . Launch-only widgets add a transition step.
+user-placed. updatePeriod Millis caps system-driven refreshes at once every 30 minutes (more frequent updates need
+WorkManager) 34 . per cell) 35 ; extra controls increase visual and cognitive load. home screen to anyone nearby unless
+labels are neutral or obscured. System caches rendered views without waking the app 36 . Quick Settings Tiles
+(TileService) Accessible with a swipe from anywhere, including over the lock screen depending on device settings.
+Android docs recommend a maximum of 2 tiles per app 6 . Once placed by the user, position stays stable. Against platform
+guidelines: Android docs advise against using tiles to launch an app or for one-time actions 6 . Visible in the system
+shade, potentially accessible without unlocking. Actionable Notifications One-tap logging or snooze directly from the
+shade (Loop, Habitlog, Streak) 4 . Reliable only if delivered; OEM battery managers routinely restrict alarms and
+background tasks for infrequently used apps 5 . Too intrusive and ephemeral for rare actions; Android docs suggest
+shortcuts for one-time tasks 6 . VISIBILITY_PRIV ATE shows only basic info (app icon and content title) on the lock
+screen, hiding full content 2 . In-App Screens (Behind Lock) Slowest (open app, authenticate if locked, select action).
+Highest predictability; manual ordering (Daylio) or progressive disclosure (custom Best suited for rare, complex, or
+triggering items (e.g., Bearable's hideable categories) 17 . Strongest privacy: FLAG_SECURE blocks screenshots,
+background snapshots, and non-secure
+
+--- PDF page 8 ---
+moods behind a three-dot menu) keeps primary targets stable 13 . displays (reliable on ~70% of Android 11/API 30 and
+lower devices); HIDE_OVERLAY _WINDOWS (Android 12+) blocks third-party overlays 3 . In documented practice , additional
+platform and hardware layers affect exposure beyond app UI. Samsung's support documentation describes a
+hardware-integrated per-app Privacy display on the Galaxy S26 Ultra that narrows side viewing angles and partially
+obscures notification pop-ups 40 , while community discussions report native Android app lock entering beta testing in
+Android 17 QPR3 41 . By inference , on a low-energy day, predictable placement generally outweighs dynamic speed .
+Automatically re-sorting items by recency (as TimeJot supports 23 ) or rotating dynamic shortcuts disrupts spatial
+muscle memory, forcing visual scanning when even a few taps feel hard. Conversely, keeping rare or sensitive options
+inside a locked secondary sheet (mirroring Daylio's overflow pattern for custom moods 13 ) preserves fast primary
+targets without exposing private labels on the home screen or to launcher metadata. Returning After Weeks Away
+Documented HCI research shows that intermittent use is normal rather than exceptional. In Epstein et al.'s Lived
+Informatics Model (UbiComp 2015), people lapse in four distinct ways: forgetting to track , difficulty managing upkeep ,
+intentionally skipping entries , and suspending tracking 42 . Short lapses (such as a weekend trip) often lead to quick
+resumption, whereas longer lapses spanning months frequently end without resuming collection 43 . In Beyond Abandonment
+(CHI 2016; 193 surveyed former trackers and 12 interviews), Epstein et al. found that lapses commonly provoke guilt and
+self-blame —including after disruptions like illness—and flagged an open design question: whether and how to display
+pre-lapse history upon return 7 . Documented practice in apps and Android OS highlights both helpful patterns and silent
+decay: 1. Gap-tolerant entry mechanics: Daylio supports manual past-day editing via a calendar picker 44 , Habitlog
+provides "skip/rest days" 28 , and Streak includes a "vacation mode" to pause items 29 . In an independent developer
+essay, Steadyline proposes concrete gap rules: keep blank days distinct from neutral moods, allow resuming today without
+filling yesterday, never require fabricated entries, and preserve records on both sides of a gap 8 .
+
+--- PDF page 9 ---
+Separately, a secondary summary in Routinery's blog cites a 246-participant, 28-day depression-symptom study showing
+monthly recall skews higher than averaged daily entries, underscoring why retroactive reconstruction can distort records
+16 . 2. Return overwhelm: A viewer comment on Bearable's official walkthrough video illustrates that returning users can
+feel overwhelmed by full tracking capacity unless reminded that recording everything is optional 21 . 3. OS decay during
+inactivity: According to DontKillMyApp , Samsung's battery manager (documented there for Android Pie and 10) puts apps
+unused for 3 days to sleep by default, halting background tasks and alarms, and may re-sleep them even after manual wake
+5 . Motorola's Adaptive Battery similarly targets "infrequently used apps" 38 . Dynamic shortcuts also disappear when
+restoring onto a new device 32 , and Direct Share treats shortcuts unused for 30 days as stale 33 . By inference , a
+user returning to Guna after weeks away may encounter silenced reminders, missing dynamic shortcuts, stale home-screen
+widgets, and self-blame triggered by blank stretches. Quiet re-entry matters more than aggressive recovery: opening the
+app after an absence should re-publish any dynamic shortcuts 32 , leave gaps visually neutral with zero backfill
+pressure, and present a single optional entry point rather than asking the user to catch up or reconfigure categories.
+Limitations and Evidence Gaps Several evidence boundaries constrain these conclusions: ● Sparse vendor documentation on
+Android surfaces: Daylio's official FAQ tutorial index contains no guides for widgets, shortcuts, or Quick Settings
+tiles 11 , and Nomos's full Google Play page could not be retrieved beyond its snippet 10 . Several apps' widget
+behaviors are verified only via release notes or user reviews rather than primary technical specs. ● Cross-platform
+confusion in third-party reviews: Independent mood-tracker roundups sometimes conflate iOS and Android—for instance, one
+vendor blog reports that Bearable has no iOS widgets 45 , while Bearable's Android Play listing references a Mood Entry
+widget crash fix 20 . ● Absence of empirical quick-entry benchmarks: No independent study in the available sources
+compares completion times, public-exposure incidents, or abandonment rates across widgets, app shortcuts, Quick Settings
+tiles, and notification actions for private diaries. ● Study generalizability: Epstein et al. studied physical activity,
+finance, and location trackers 7 , not low-energy private diaries. The recall-bias finding cited via Routinery is a
+secondary summary of a depression-symptom study rather than general journaling 16 . ● OS and OEM fragmentation:
+App-level FLAG_SECURE reliability varies on older devices (~70% on Android 11 and lower) 3 , native Pixel app lock was
+still reported as beta (Android 17 QPR3) in community threads 41 , and OEM background restrictions differ substantially
+by manufacturer and OS version 5 .
+
+--- PDF page 10 ---
+Implications for Optional Recording in Guna Separating documented platform constraints from design inference yields five
+practical rules for Guna: 1. Keep quick-entry labels generic by default (Documented rule + Inference): Conceal sensitive
+vocabulary in Android shortcut metadata, widget labels, and notification titles (VISIBILITY_PRIVATE), because launchers
+can read shortcut metadata and home screens are visible in public 1 . Use neutral wording (e.g., "Add note" or "Check
+in") and keep specific or sensitive labels inside the locked app. 2. Favor predictable static placement over dynamic
+reordering (Inference): Publish up to four stable, fixed-order static shortcuts 31 and avoid automatically rotating
+positions by recency unless a user explicitly enables dynamic sorting (as TimeJot allows 23 ). Offer pinned shortcuts
+only on user request, with stable IDs and graceful handling when disabled, since apps cannot remove them 1 . 3. Avoid
+Quick Settings tiles for launch-only logging (Documented guideline): Follow Android's TileService guidance by avoiding
+tiles that merely launch the app or handle one-time actions 6 . Reserve optional direct logging for a compact,
+user-placed widget or a silent, redacted notification action. 4. Provide layered, toggleable in-app privacy and sensory
+controls (Documented API + Inference): Pair an optional in-app PIN or biometric lock with a user-toggleable FLAG_SECURE
+setting (as Android 14 docs recommend for transparency 46 ) to keep diary screens out of screenshots and background
+snapshots 3 , and enable HIDE_OVERLAY_WINDOWS 3 to block third-party overlays. Make haptics and motion optional—users
+explicitly criticize forced vibration on tap in tracker reviews 27 . 5. Design for zero-penalty optionality after weeks
+away (Research + Inference): Do not rely on recurring background reminders surviving OEM sleep policies during
+inactivity 5 . On launch after any gap, quietly re-publish dynamic shortcuts if used 32 , keep blank days strictly blank
+rather than prompting retroactive guesswork 8 , and allow hiding unused or overwhelming categories (as Bearable
+demonstrates 17 ) so returning takes only a single optional tap. Works cited 1. App shortcuts overview | Jetpack Compose
+- Android Developers, https://developer.android.com/develop/ui/compose/system/shortcuts 2. Create a notification |
+Jetpack Compose - Android Developers, https://developer.android.com/develop/ui/compose/notifications/create-notificati
+on 3. Secure sensitive activities | Fraud prevention - Android Developers,
+https://developer.android.com/security/fraud-prevention/activities 4. Loop Habit Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=org.isoron.uhabits&hl=en_IN 5. Samsung | Don't kill my app!,
+https://dontkillmyapp.com/samsung
+
+--- PDF page 11 ---
+6. Create custom Quick Settings tiles for your app - Android Developers,
+https://developer.android.com/develop/ui/views/quicksettings-tiles 7. Understanding and Designing for Life after
+Personal Informatics, https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_T ool_Use 8. Mood Tracker Streaks: Why Missed
+Days Should Not Feel Like Failure, https://steadyline.app/blog/why-i-dont-gamify-mental-health 9. The best mood tracker
+apps for Android (2026) - Happiness Today, https://happinesstodayapp.com/blog/mood-tracker-android/ 10. Smerio Nomos:
+Mood & Habits - Apps on Google Play, https://play.google.com/store/apps/details?id=io.smer.nomos 11.
+https://daylio.net/faq/docs/daylio-faq/tutorials/ 12. Data security – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/about/how-secure-is-my-data/ 13. Create and manage moods - Daylio FAQ,
+https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/ 14. Daylio Journal - Mood Tracker - Apps on
+Google Play, https://play.google.com/store/apps/details?id=net.daylio 15. Daylio Journal - Mood Tracker 1.44.1 APK
+Download by Habitics, https://www.apkmirror.com/apk/habitics/daylio-diary-journal-mood-tracker/daylio
+-diary-journal-mood-tracker-1-44-1-release/ 16. Daylio Alternatives for Checking Off Activities as You Go (2026),
+https://www.routinery.app/blog/daylio-checking-off-activities-as-you-go-alternat ives 17. Bearable Symptom Tracker App |
+Track Pain, Mood & Medication, https://bearable.app/ 18. Privacy Policy - Bearable Symptom Tracker App,
+https://bearable.app/privacy-policy/ 19. Symptom, Mood & Period Tracker - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.bearable 20. Bearable - ADHD Tracker - Google Play वरील अ ◌ॅ प्स,
+https://play.google.com/store/apps/details?id=com.bearable&listing=adhd-sympt om-tracker-app&hl=mr 21. A Complete Guide
+To Using The Bearable App in 2025 - YouTube, https://www.youtube.com/watch?v=C6LpL-xPYI8 22. GitHub - iSoron/uhabits:
+Loop Habit Tracker, a mobile app for, https://github.com/isoron/uhabits 23. TimeJot, https://timejot.app/ 24. GitHub -
+SamAmco/track-and-graph: An android app for tracking, https://github.com/SamAmco/track-and-graph 25. Tasker plugin #6 -
+SamAmco/track-and-graph - GitHub, https://github.com/SamAmco/track-and-graph/issues/6 26. eMoods Bipolar Mood Tracker –
+Apps on Google Play, https://play.google.com/store/apps/details?id=my.tracker&hl=en_IN
+
+--- PDF page 12 ---
+27. How We Feel - Apps on Google Play, https://play.google.com/store/apps/details?id=org.howwefeel.moodmeter 28.
+Habitlog: Habit Tracker Widget - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.theyourlist.habitlog 29. InlitX/streak: Minimal, private, ad-free
+habit tracker built with Flutter, https://github.com/InlitX/streak 30. Create shortcuts | Jetpack Compose - Android
+Developers, https://developer.android.com/develop/ui/compose/system/shortcuts/creating-sh ortcuts 31. Manage shortcuts |
+Jetpack Compose - Android Developers, https://developer.android.com/develop/ui/compose/system/shortcuts/managing-s
+hortcuts 32. Create shortcuts | Jetpack Compose - Android Developers,
+https://developer.android.com/develop/ui/compose/system/shortcuts/best-practi ces 33. Provide Direct Share targets |
+Jetpack Compose - Android Developers, https://developer.android.com/develop/ui/compose/sharing/direct-share-targets 34.
+Manage and update GlanceAppWidget | Jetpack Compose,
+https://developer.android.com/develop/ui/compose/glance/glance-app-widget 35. Create an app widget with Glance | Jetpack
+Compose, https://developer.android.com/develop/ui/compose/glance/create-app-widget 36. Provide flexible widget layouts |
+Views - Android Developers, https://developer.android.com/develop/ui/views/appwidgets/layouts 37. General | Don't kill
+my app!, https://dontkillmyapp.com/general 38. Motorola | Don't kill my app!, https://dontkillmyapp.com/motorola 39. Set
+up and track goals in Daylio – Knowledge Base, https://daylio.net/faq/docs/daylio-faq/tutorials/setting-up-goals/ 40.
+Use Privacy display on your Galaxy S26 Ultra - Samsung, https://www.samsung.com/us/support/answer/ANS10010349/ 41.
+finally Android have native Apps Lock : r/pixel_phones - Reddit,
+https://www.reddit.com/r/pixel_phones/comments/1vqru0t/finally_android_have_n ative_apps_lock/ 42. A Lived Informatics
+Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 43. Lived Informatics in
+Self-Tracking | PDF | Motivation - Scribd, https://www.scribd.com/document/932129388/Epstein-Et-Al-A-Lived-Informatics
+-Model-of-Personal-Informatics-2015 44. Editing missed days? : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/ao55mn/editing_missed_days/ 45. Best iPhone Mood Tracker Widgets in 2026 (Home
+& Lock Screen), https://moodkit.co/blog/best-mood-tracker-widgets/ 46. Detect when users take device screenshots -
+Android Developers, https://developer.android.com/about/versions/14/features/screenshot-detection

@@ -8,21 +8,57 @@
       "english": "depletion",
       "classical_treatment": {
         "text": "Nourishing oil, warmth and diet",
-        "source": "Caraka, Cikitsāsthāna 28.75–82",
-        "mapping": "classical"
+        "source": "Caraka, Cikitsāsthāna 28.75–82 (treatment of pure, unobstructed vāta; 28.59 names depletion as one of vāta's two causes)",
+        "mapping": "classical",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Vatavyadhi Chikitsa), verses 59–99 read, checked 2026-12-14"
       },
       "signs": [
-        {"id": "fear", "english": "fear", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
-        {"id": "weakness", "english": "weakness", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
-        {"id": "brooding", "english": "brooding", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
-        {"id": "dryness", "english": "dryness", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
-        {"id": "dejection", "english": "dejection", "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)", "mapping": "ours"},
-        {"id": "tired_but_wired", "english": "tired but wired", "source": null, "mapping": "ours"}
+        {
+          "id": "fear",
+          "english": "fear",
+          "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)",
+          "mapping": "ours"
+        },
+        {
+          "id": "weakness",
+          "english": "weakness",
+          "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)",
+          "mapping": "ours"
+        },
+        {
+          "id": "brooding",
+          "english": "brooding",
+          "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)",
+          "mapping": "ours"
+        },
+        {
+          "id": "dryness",
+          "english": "dryness",
+          "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)",
+          "mapping": "ours"
+        },
+        {
+          "id": "dejection",
+          "english": "dejection",
+          "source": "Caraka, Sūtrasthāna 17.73 (signs of ojas depletion)",
+          "mapping": "ours"
+        },
+        {
+          "id": "tired_but_wired",
+          "english": "tired but wired",
+          "source": null,
+          "mapping": "ours"
+        }
       ],
       "correction_class": {
         "id": "nourish_rest",
         "english": "Nourish and rest",
-        "items": ["oil", "heavy warm food", "rest", "permission to indulge"],
+        "items": [
+          "oil",
+          "heavy warm food",
+          "rest",
+          "permission to indulge"
+        ],
         "mapping": "ours"
       },
       "misread_cost": "Stimulation deepens it"
@@ -32,20 +68,51 @@
       "sanskrit": "āvaraṇa",
       "english": "obstruction",
       "classical_treatment": {
-        "text": "Clear the blockage and move Vāta downward",
-        "source": "Caraka, Cikitsāsthāna 28.85",
-        "mapping": "classical"
+        "text": "Move vāta downward when blocked channels obstruct it",
+        "source": "Caraka, Cikitsāsthāna 28.85 (food that is too unctuous, sour, salty and hot fills the channels with waste, which obstructs vāta; so move it downward). The āvaraṇa section proper starts at 28.61 (vāta covered by pitta, kapha, the tissues and the wastes).",
+        "mapping": "classical",
+        "checked_against": "Sanskrit with translation on carakasamhitaonline.com (Vatavyadhi Chikitsa), verses 59–99 read, checked 2026-12-14",
+        "caution": {
+          "text": "Clearing the covering must not dry out or provoke vāta: lighten and move it without drying.",
+          "source": "Caraka, Cikitsāsthāna 28.88 (vāta disorders are always treated with unctuous food); applying it to the obstruction low is our reading. The treatment verses for covered vāta come after 28.99 and are not yet checked.",
+          "mapping": "ours"
+        }
       },
       "signs": [
-        {"id": "heaviness", "english": "heaviness", "source": null, "mapping": "ours"},
-        {"id": "fog", "english": "mental fog", "source": null, "mapping": "ours"},
-        {"id": "oversleeping", "english": "oversleeping", "source": null, "mapping": "ours"},
-        {"id": "slow_start", "english": "a slow start to the day", "source": null, "mapping": "ours"}
+        {
+          "id": "heaviness",
+          "english": "heaviness",
+          "source": null,
+          "mapping": "ours"
+        },
+        {
+          "id": "fog",
+          "english": "mental fog",
+          "source": null,
+          "mapping": "ours"
+        },
+        {
+          "id": "oversleeping",
+          "english": "oversleeping",
+          "source": null,
+          "mapping": "ours"
+        },
+        {
+          "id": "slow_start",
+          "english": "a slow start to the day",
+          "source": null,
+          "mapping": "ours"
+        }
       ],
       "correction_class": {
         "id": "lighten_stimulate",
         "english": "Lighten and stimulate",
-        "items": ["bright light", "movement", "lighter food", "no day sleep"],
+        "items": [
+          "bright light",
+          "movement",
+          "lighter food",
+          "no day sleep"
+        ],
         "mapping": "ours"
       },
       "misread_cost": "Rest and heavy food deepen it"

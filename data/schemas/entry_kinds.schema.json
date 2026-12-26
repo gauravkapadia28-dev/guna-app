@@ -22,8 +22,20 @@
             "uniqueItems": true,
             "items": {"enum": ["health_connect", "delivery_notification"]}
           },
-          "min_fields": {"type": "integer", "minimum": 0, "maximum": 1},
+          "min_fields": {"type": "integer", "minimum": 0, "maximum": 2},
+          "manual": {
+            "description": "What a manual entry may leave out, and how many fields it still needs.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["optional", "min_fields"],
+            "properties": {
+              "optional": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+              "min_fields": {"type": "integer", "minimum": 0, "maximum": 2}
+            }
+          },
           "interval": {"type": "boolean"},
+          "span_modes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["holds", "typical"]}},
+          "span_amount_field": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9_]*$"},
           "fields": {
             "type": "array",
             "items": {
@@ -32,12 +44,21 @@
               "required": ["name", "type", "required"],
               "properties": {
                 "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-                "type": {"enum": ["int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref"]},
+                "type": {"enum": ["int", "number", "bool", "enum", "enum_list", "string", "string_list", "entry_ref", "interval_list", "date", "variations", "set_list"]},
                 "required": {"type": "boolean"},
                 "min": {"type": "number"},
                 "max": {"type": "number"},
+                "max_items": {"type": "integer", "minimum": 1},
+                "ref_kinds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+                "min_days_after": {"type": "integer"},
+                "max_days_after": {"type": "integer"},
                 "values": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
-                "help": {"type": "string", "minLength": 1}
+                "help": {"type": "string", "minLength": 1},
+                "local_only": {"description": "Never offered to AI intake.", "type": "boolean"},
+                "dimensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+                "comparisons": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+                "absolutes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+                "scopes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["item", "meal"]}}
               },
               "allOf": [
                 {
@@ -47,6 +68,14 @@
                 {
                   "if": {"properties": {"type": {"enum": ["enum", "enum_list"]}}, "required": ["type"]},
                   "then": {"required": ["values"]}
+                },
+                {
+                  "if": {"properties": {"type": {"enum": ["variations"]}}, "required": ["type"]},
+                  "then": {"required": ["dimensions", "comparisons", "absolutes", "scopes", "max_items"]}
+                },
+                {
+                  "if": {"properties": {"type": {"enum": ["set_list"]}}, "required": ["type"]},
+                  "then": {"required": ["max_items"]}
                 }
               ]
             }

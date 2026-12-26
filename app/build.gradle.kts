@@ -15,8 +15,8 @@ android {
         applicationId = "app.guna.tracker"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "1.1.0"
         ndk {
             // The target phone is arm64.
             abiFilters += listOf("arm64-v8a")
@@ -24,7 +24,7 @@ android {
     }
 
     // One fixed debug key, so each CI build installs over the previous one and keeps its data.
-    // A debug key is not a secret; see docs/queue.md.
+    // It is public, so releases are signed with a private key instead (tools/sign-release.sh).
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
@@ -84,6 +84,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.health.connect:connect-client:1.1.0-alpha10")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
@@ -97,17 +99,49 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }
 
-// Hard rule 1: the app never declares INTERNET. Fail the build if the merged manifest does.
+// Robolectric would fetch its Android image itself while the tests run, with no retry and no
+// cache, so one refused download failed a whole class of tests. Gradle fetches it instead and
+// the tests run offline. The version belongs to Robolectric 4.14.1 and `@Config(sdk = [34])`.
+// It opens two images: the one the tests name and the newest it knows. They are versions of one
+// module, so each needs its own configuration, or Gradle would keep only the newer.
+val robolectricImage: Configuration by configurations.creating { isTransitive = false }
+val robolectricNewestImage: Configuration by configurations.creating { isTransitive = false }
+dependencies {
+    robolectricImage("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7@jar")
+    robolectricNewestImage("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7@jar")
+}
+val robolectricDir = layout.buildDirectory.dir("robolectric")
+val copyRobolectricImage by tasks.registering(Sync::class) {
+    from(robolectricImage, robolectricNewestImage)
+    into(robolectricDir)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricImage)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.path)
+    // The build log is all that can be read from CI, so a failure says what went wrong.
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+}
+
+// Hard rule 1: the app never declares INTERNET, and no dependency (WorkManager included) may
+// leave ACCESS_NETWORK_STATE in the merged manifest. Fail the build if either is requested.
 abstract class CheckNoInternet : DefaultTask() {
     @get:InputFile
     abstract val manifest: RegularFileProperty
 
     @TaskAction
     fun check() {
-        if (manifest.get().asFile.readText().contains("android.permission.INTERNET")) {
-            throw GradleException(
-                "The merged manifest declares android.permission.INTERNET (hard rule 1 forbids it)."
-            )
+        val text = manifest.get().asFile.readText()
+        val forbidden = listOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+        )
+        for (permission in forbidden) {
+            if (text.contains(permission)) {
+                throw GradleException(
+                    "The merged manifest declares $permission (hard rule 1 forbids it)."
+                )
+            }
         }
     }
 }

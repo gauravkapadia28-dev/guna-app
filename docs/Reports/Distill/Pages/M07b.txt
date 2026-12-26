@@ -1,0 +1,346 @@
+M07b Private Adult Intimacy Logging Comparison.pdf
+
+--- PDF page 1 ---
+Optional Private Intimacy Logging: Comparative Review for Guna No reviewed app combines ultra-low-tap optional entry,
+assumption-free logging across what happened , duration , how it felt , and afterwards , zero partner identification,
+and layered shared-space protections on Android. Commercial cycle trackers anchor sexual-activity tags to reproductive
+framing and do not publish complete current field lists in the reviewed public documentation; dedicated intimacy diaries
+document optionality, solo-versus-partnered context, and duration, yet lack open-source repositories or independent
+privacy audits in public sources and sometimes advertise partner sync; open-source privacy trackers provide local-only
+storage (with several offering discreet Android concealment) but document minimal intimacy schemas; general mood diaries
+cut tap friction behind neutral app identities, while paper and audio diaries preserve expressive freedom at the cost of
+manual organization and physical or platform-processing exposure. Across every reviewed app, structured,
+non-prescriptive afterwards logging—covering emotional settling, delayed drop, or separate debriefing—is absent from
+public documentation despite featuring prominently in practitioner and qualitative accounts. This brief compares
+optional adult intimacy logging as of December 21, 2026 (earlier vintages labeled inline), strictly separating
+documented practice and verifiable limitations (Sections 1–2) from design inference for Guna, a private Android diary
+for days when even a few taps feel difficult (Section 3). Gamification, medical advice, sensor acquisition, and analysis
+methods are intentionally excluded from scope. 1. Documented Practice Across Apps and Diary Formats The table compares
+ten digital apps and one non-app format class (paper and audio diaries), linking directly to official documentation,
+store listings, repositories, or primary studies wherever available. App / Format & Category Documente d Intimacy Fields
+(What / Duration / Feeling / Afterwards ) Minimal Entry & Framing Assumptio ns Partner ID / Sharing Privacy & Shared-Sp
+ace Controls Evidence Basis & Vintage Clue (Cycle app; What: Earlier Multi-step tap flow Optional Clue Secondary reviews
+cite Official docs (2025–2026
+
+--- PDF page 2 ---
+Android, iOS) 1 peer-review ed study lists 4 Sex options: unprotected sex , protected sex , withdrawal sex , high sex
+drive 2. Clue Plus (2025) advertises 200+ tracking options, unlimited custom tags, Daily Notes, and 14 mood options;
+full current Sex option list is not publicly listed 1. Duration / Afterwards: Not documente d. (open → Track/doubl e-tap
+date → scroll → select → Save); over 40 categories can be hidden/reor dered 3. Clue Tracking mode omits bleeding yet
+still frames around hormonal cycles, and support urges logging "as much as possible" 4. Connect shares cycle info with a
+trusted person; no partner-ID field documente d in Sex logs 6. Berlin/GDP R and granular consent controls; manual dark
+mode documente d 6. US App Store label (Dec 14, 2026, competitor review): identifiers used to track; email, name, coarse
+location linked 9. Mozilla Jul 2026 score: 8/10 10. No decoy PIN or disguise mode documente d. ), PMC72508 28 (citing
+2019 Clue docs via ResearchG ate ) 2, secondary privacy reviews 8. Flo (Cycle app; Android, iOS) 12 Specific adult
+intimacy options ( what / duration / feeling / afterwards ) are not Account- and reproductiv e-lifecycle-o riented
+(cycle, ovulation, pregnancy, perimenopa Account-ba sed Flo for Partners blocks partner access to past/future calendar,
+personal 2021 FTC settlement; Aug 2025 jury verdict finding Meta liable (2016–2019 tools; Flo settled Official help
+article, privacy/lega l reporting, secondary Mozilla score summaries 8 .
+
+--- PDF page 3 ---
+documente d in reviewed official help pages. Mentions personal notes, logged symptoms/e vents, and Secret Chats 12. use
+per reviews); offers open-sourc ed Anonymous Mode 7. notes, logged symptoms/e vents, and Secret Chats 12. pre-verdict
+without admitting wrongdoing ) 9. US App Store label (Dec 14, 2026, competitor review): purchases, location,
+identifiers, usage data used to track 9. Mozilla Jul 2026 score: 7/10 10. Euki (Nonprofit FOSS reproductiv e tracker;
+Android, iOS) 14 Logs "sexual activity," bleeding, emotions, body symptoms, appointmen ts, and longer notes 14. Exact
+sub-options ( solo/partne red, duration, afterwards ) are not documente d in reviewed pages. No account, email, phone,
+ads, or paid tier 14. User review notes minimal interface; another user requests customizabl e slots under headers 14.
+Single-devic e; no partner sync or account linking documente d 14. Local-only ("No Data Collection"); PIN passcode ;
+fake PIN showing a "technical difficulties" screen ( Lifehacker ) 14; instant deletion and scheduled sweeps 14. Mozilla
+Jul 2026 score: 10/10 10. Forgotten PIN Official Play listing (Dec 18, 2026), eukiapp.org , press review, secondary
+Mozilla summaries 1 0.
+
+--- PDF page 4 ---
+unrecovera ble (per competitor review citing Mozilla) 9. drip (FOSS cycle tracker; Android, iOS repo) 17 Lists "sex,"
+bleeding, mood, pain, and daily notes ( GitHub ) 17. Exact sex sub-fields ( duration, feeling, solo/partner , afterwards
+) are not documente d. Explicit "Track what you like" optionality and gender-incl usive framing ("Not another cute, pink
+app") 18. No account; volunteer-m aintained 20. No cloud account or partner sharing 9. Local-only ("No data collected"
+on Play); password protection; manual import/expo rt, no automatic backup or sync (per Dec 2026 review) 9. GPL-3.0-onl y
+( F-Droid ) 21. No decoy PIN or icon disguise documente d. Official Play listing (Oct 24, 2026), dripapp.org , FAQ ,
+user reviews (Nov–Dec 2026) 18. Mooneva Cycle (FOSS offline tracker; Android, iOS, web) 22 README confirms "Sex and
+Libido" fields alongside mood, symptoms, medications , and custom symptoms/ Offline-first, 14 languages (12 in earlier
+Aug 2026 blog), Persian (Jalaali) calendar, RTL layout; imports from drip, No account, cloud, analytics, or partner sync
+22. Zero internet permission ; PBKDF2 + AES-GCM encryption (developer blog specifies 256-bit backups, 250,000 Developer
+README & blog (Aug–Dec 2026); 63–76 stars ( gitskim Dec 4, 2026); no independe nt audit 22.
+
+--- PDF page 5 ---
+moods ; exact sex sub-fields ( duration, feeling, afterwards ) are not documente d 22. Flo, Clue 22. iterations) ( blog
+); Kid mode hides Sex & Libido everywher e including PDFs ; Disguise mode (icon/name) ; PIN timeout; push-less local
+alerts; optional daily local backup 22. NER Cycle App (FOSS F-Droid beta; Android) 26 Daily entry of "sexual intercourse
+" (narrow phrasing), notes, and custom diary categories preserved in exports/PD Fs. Duration / feeling / afterwards: Not
+documente d 26. "What to track" toggle hides unneeded sections including sex . Imports drip CSV; beta warns data loss is
+possible 26. No cloud, no analytics, no network permission , no partner sync 26. Local-only; Apache-2.0; backup reminder
+showing interval and last export date. No PIN, disguise, or decoy screen documente d 26. IzzyOnDroi d / F-Droid Main
+listing v0.3.0 (Oct 22, 2026); beta, no audit 26. Intimacy Tracker & Sex Diary (Dedicated Documents date & time, partner
+or Explicitly states "Every field is Distinguishe s partner or solo as an entry Claims "stays on your phone," no
+Official Play Store snippet only; no
+
+--- PDF page 6 ---
+intimacy app; Android) 27 solo, duration, intensity (listing excerpt truncates after "intensity") 27 . Emotional quality
+/ afterwards: Unconfirme d. optional" 27. Retains overt "sex diary" branding and mentions "cycle" in Play summary 27.
+attribute; no partner sync documente d in excerpt 27. ads, PIN lock 27. No open-sourc e repo, disguise mode, decoy PIN,
+backup encryption, or FLAG_SEC URE disclosure found. source repo or independe nt privacy audit found 27. intilog
+(Dedicated intimacy app; Android, iOS) 28 Documents sex, masturbati on, duration, timing, mood, energy, body changes ,
+periods, and relationship patterns 28. Afterwards: Not documente d. Covers solo ( masturbati on ) and partnered
+activity; overt "Sex Life Tracker" identity 28. Optionality of individual fields unconfirme d. Advertises PARTNER SYNC
+("Private Diary & Partner Sync" on App Store cross-listing ) 28. Whether sync is optional or hides solo logs is
+unconfirme d. Encryption, local-only vs. server storage, PIN/disguis e, and Play Data Safety details not confirmed in
+reviewed excerpts. Play Store & App Store cross-listing excerpts only; no source repo or independe nt privacy audit
+found 28. Daylio (Mood & activity diary; Android, iOS) 30 No built-in intimacy schema; custom moods, activities/ta gs,
+icons, notes, Zero-word, two-tap entry (mood + activity tag); dark mode for nighttime No partner sync or partner fields
+30. Local-only app storage (no developer journal server); optional Google Official site & FAQs (2024–2026 ) plus
+third-party privacy/imp ort guides 32.
+
+--- PDF page 7 ---
+photos, voice memos allow user-chose n neutral wording 30. use 30. No reproductiv e or intimacy assumption s.
+Drive/iCloud backup ( Security FAQ ); PIN/fingerpr int lock (tier conflict noted in Sec. 2); neutral diary identity 31.
+Standard Notes (Encrypted notes; Android, desktop) 37 Unstructure d blank-canva s encrypted notes; accommoda tes any
+phrasing for what / duration / feeling / afterwards with zero preset schema 37. No structured intimacy quick-select
+schema described in reviewed Play listing; free-form writing. No partner features or partner-ID schema 37. Encrypted
+cross-devic e sync; neutral general-not es app identity 37. Lock, timeout, and Android screen-capt ure settings
+unconfirme d in reviewed listing. Official Google Play listing snippet only 37. Paper & Audio Diaries (Non-app; Epstein
+et al. 2017 , HealthCentr al ) 38 Open-ende d: can record what, duration/lag , feeling, solo reflection, and aftercare
+with no preset Paper offers total flexibility; audio diaries reduce physical effort when writing or fine motor skills
+are difficult 38. No partner account; note assisted dictation (e.g., via a careworker) introduces interperson al
+boundaries 3 9. No digital-cloud exposure on paper, though physically discoverabl e in shared spaces 38; password-p
+rotected audio apps CHI 2017 summary 38 and consumer health journalism quoting practitioners 39.
+
+--- PDF page 8 ---
+fields 38. (e.g., Jornify, Murmur cited) vary, while built-in Siri/Google dictation may involve platform processing
+unless verified offline 39. Five additional cross-category benchmarks highlight adjacent design patterns. Bearable lets
+users track custom user-defined factors alongside mood, sleep, energy, pain, and exportable records ( 2022 clinic manual
+; Bearable's 2026 blog ), without publicly documented built-in intimacy fields or disguise locks 7. Do? (Apple App Store
+listing; no Android listing retrieved) pairs duration with "partner — or by Solo" and user-renamed labels/locations 43.
+Nene (Apple App Store listing; self-reported by vendor Tegribas, Dec 14, 2026) documents a free privacy bundle combining
+app lock, disguised icon, panic hide , delete-all, encrypted local DB, CSV export, and password-protected encrypted
+backup 9. Steadyline (vendor blog) models selective sharing via expiring (24 h / 72 h / 7 d), password-protected
+encrypted server links letting users choose both date range and which fields to include 33. Periodical (GPL-3.0-or-later
+21; F-Droid mirror v1.65 dated Feb 5, 2021) is praised in privacy guides for local-only storage 13, though its listing
+requests shared-storage read/write permission for memory-card backup and documents no intimacy sub-fields 44. Describing
+What Happened, Duration, and Feeling Documented vocabularies for what happened narrow sharply in cycle trackers. The
+peer-reviewed Clue study ( PMC7250828 ) listed four Sex options— unprotected sex , protected sex , withdrawal sex , and
+high sex drive —centering conception risk and drive rather than variety, comfort, or solo intimacy 2. NER Cycle App
+labels the section "sexual intercourse"26. Outside apps, an institutional repository excerpt critiques Western scripts
+that reduce sex to an "active/insertive" versus "passive/receptive" binary ( OSU repository ), university
+sexual-wellbeing guides span non-penetrative acts, toys, and varied barriers ( GWU ), and a peer-reviewed abstract
+distinguishes orgasms from sexual satisfaction across partnered and solo contexts ( PMC13597633 ) 45. Only the dedicated
+intimacy apps (Intimacy Tracker & Sex Diary, intilog, Do?) publicly document duration alongside solo/partner
+distinction, with Intimacy Tracker adding intensity 27. Feeling is generally logged via separate mood/energy tags
+(Clue's 14 moods, Daylio's editable moods, intilog's mood/energy) rather than attached specifically to the
+
+--- PDF page 9 ---
+intimate event 1. Afterwards and Solo Parity None of the ten reviewed digital apps document dedicated structured fields
+for afterwards or aftercare . By contrast, practitioner, kink-community, and qualitative accounts treat what follows
+intimacy as integral to the experience. A peer-reviewed qualitative study of 24 cisgender gay men who fist-fuck (
+Martin, Journal of Positive Sexuality , Oct 2025 ) describes aftercare as a continuation of play rather than a separate
+event—one participant noting a scene is not finished until people feel grounded 48. Practitioner writings converge on
+five structural nuances absent from app schemas. First, solo parity : solo sessions warrant grounding and reflection
+just as much as partnered ones ( Hello Nancy ; My Temple ; HealthCentral ; Passionfruit Shop ) 39. Second, aftercare is
+distinct from debriefing : immediate regulation and later deliberate conversation do not need to happen together (
+Lilith Foxx ) 52. Third, needs are non-universal and state-dependent : touch, cuddling, dim lights, or verbal check-ins
+may ground one person and overwhelm another depending on stress, sleep, pain, or sensory load, and remote care relies on
+calls or messages rather than physical touch 51. Fourth, emotional states can be ambivalent : crying does not
+necessarily signal distress, and stillness without agenda, laughter, mundane talk, rest, or unexpected shame/guilt all
+appear as valid aftermath experiences 49. Fifth, temporal lag and delayed drop : emotional shifts ("drop") affect people
+across all roles—immediately, 24–48 hours later , or several days afterward—and chronic-sex-diary prompts explicitly ask
+about onset lag and before versus after comparisons ( G&STC ; Hello Nancy ; My Temple ; HealthCentral ) 39. Recording
+Very Little and Avoiding Unwanted Assumptions Documented low-burden patterns rely on four mechanisms: omissible fields
+(Intimacy Tracker's "Every field is optional" 27), hideable categories (NER Cycle App's "What to track" toggle hiding
+sex 26; Clue hiding/reordering categories1), zero-prose quick entry (Daylio's two-tap mood/activity selection plus
+optional voice memo 30), and alternative modalities (audio diaries or dictation for fatigue or fine-motor limits 39).
+Recent digital-health research citing Ancker et al. similarly critiques tracking burden amid changing life circumstances
+and flags low-burden, intermittent interaction models ( Frontiers in Digital Health, 2026 ; arXiv 2610.23259v1 ) 54. In
+Epstein et al. (CHI 2017), participants who stayed on paper diaries preferred the flexibility and privacy associated
+with paper ( NCBI Bookshelf ), and the paper also addresses gender and sexual minorities ( PDF excerpt ) 38. Revisiting
+Records in Shared Spaces and Threat Context On Android, official developer documentation specifies FLAG_SECURE to block
+system screenshots, exclude content from non-secure external/cast displays, and mitigate remote screen-sharing capture,
+paired with Android 12+'s HIDE_OVERLAY_WINDOWS permission against third-party overlays 57. Android 14 adds a
+privacy-preserving screenshot-detection API and extends FLAG_SECURE to single-app MediaProjection sharing 58. Security
+engineering guides ( Ostorlab ; PTKD ) confirm FLAG_SECURE blanks the Recents (Overview) thumbnail and blocks screen
+recording, but operates per window —every Activity, Dialog, Compose
+
+--- PDF page 10 ---
+bottom sheet, and popup needs the flag individually 59. At the app layer, Euki pairs PIN lock, a fake-PIN error screen,
+instant deletion, and scheduled sweeps 14; Mooneva Cycle adds Disguise mode, Kid mode (suppressing Sex/Libido in UI and
+exported PDFs), push-less local notifications, and zero internet permission 22; Nene adds panic hide 9; Flo for Partners
+hides notes/logs/calendar from a partner account12; and Steadyline offers expiring selective-field links 33. Navigating
+past records also affects shared-space exposure: a Nov 10, 2026 drip user review flags difficulty revisiting old data by
+swiping rather than jumping to a specific cycle or date 18. In the broader privacy context, US consumer tracking apps
+generally sit outside HIPAA, with state laws such as Washington's My Health My Data Act (enacted 2023, effective 2024)
+closing only part of that gap ( DHI ; AllAboutCookies ) 10. Mozilla's Lucy Purdon noted (Sep 17, 2025) that cloud
+storage blurs "selling" and "sharing" because cloud hosts touch the data ( Mozilla blog ) 61. Proximate-adversary
+research—such as Freed et al. (2018) on how intimate-partner abusers exploit everyday technology (cited via ResearchGate
+) and smart-home IPV threat work ( USENIX Security 2023 )—underscores why menstrual and intimate-app concealment remains
+a recognized concern ( JDR 2022 ) 40. 2. Limitations of the Evidence, Products, and Platform Controls Evidence and
+documentation gaps. Current intimacy sub-fields remain undocumented in public material for Clue (2025–2026), Flo, Euki,
+drip, Mooneva Cycle, Bearable, and Periodical. Intimacy Tracker & Sex Diary's Play Store excerpt stops at "intensity"
+27, and intilog omits optionality and security disclosures 28; neither displays an open-source repo or independent
+privacy audit in public sources. Mozilla's July 2026 ratings (Stardust 2/10, Spot On 5/10, Period Calendar 6/10, Flo
+7/10, Clue 8/10, Euki 10/10) are cited via secondary press and competitor blogs 7, and Lifehacker frames the findings on
+the five non-Euki apps far more harshly than commercial roundups do 15. Several sources (Bearable, Tegribas/Nene,
+Steadyline, Mooneva dev blog) are vendor- or developer-authored. Aftercare sources consist largely of wellness,
+kink-practitioner, and retailer blogs—sometimes citing studies secondarily (e.g., My Temple summarizing Muise's
+101-couple study 50)—alongside one small, niche qualitative study (Martin 2025, n=24 cisgender gay men) with unverified
+transferability to broader adult intimacy 48. Foundational works (Freed et al. 2018, Ancker et al. 2015, Pichon et al.
+2022 in NBK565608 , PMC13597633, Epstein et al. 2017) were available only as summaries, citations, or short excerpts 38.
+Outside the US and EU/GDPR, legal frameworks are not covered in the reviewed material. Product and operational
+trade-offs. Local-only privacy creates a durability risk: losing a device without a manual backup destroys local records
+in drip, Euki, and Mooneva, while forgotten PINs lock users out permanently in Euki (per competitor review citing
+Mozilla) and unbacked-up Daylio 9. Conversely, loose backup practices erode app locks: Daylio's transfer FAQ recommends
+emailing .daylio attachments 35, a competitor review found no separate password layer on its cloud backups (relying on
+Google/Apple 2FA) 33, and a third-party importer
+
+--- PDF page 11 ---
+warns backups made right after logging can miss the latest entry until restart while CSV exports drop photos, voice
+memos, and mood groups 36. Daylio's docs also conflict on PIN availability/tiering ( Premium FAQ lists "PIN lock (iOS)"
+while the PIN FAQ describes Android PIN/fingerprint 32; Steadyline notes backup-tier disagreement33). Small open-source
+tools carry maintenance fragility: drip relies on volunteer bandwidth and had a brief Dec 2026 touch-button update
+regression 18, while NER Cycle App flags beta data-loss risk26. In Clue, deleting a custom tag permanently erases its
+tracking history 4. Platform and physical threat limits. Android's FLAG_SECURE cannot block a second-device camera , a
+rooted OS, or a patched build 59. Official Android guidance warns that on Android 11 (API 30) and lower, FLAG_SECURE
+works reliably on roughly 70% of devices (keyboard taps can be recorded on some devices) and screen-recording detection
+is not always reliable 57. Per-window scoping risks accidental leaks if even one dialog or bottom sheet omits the flag
+59. OS keyboard or dictation services may also handle typed or spoken words outside an offline app unless explicitly
+verified offline 39. 3. Inference and Design Implications for Guna All recommendations below are design inferences drawn
+from Sections 1–2; none have been empirically tested or validated with Guna's users. Design Area Inferred Option for
+Guna (Android, Low-Effort) Grounding in Documented Practice Key Trade-Off / Failure Mode Recording very little (hard
+days) Provide one optional check-in marker (bare timestamp/dot or single neutral tag) with every field skippable and
+unset by default . Allow retroactive edits days later with zero missing-day prompts or nudges. Draws on Intimacy
+Tracker's all-optional fields 27, Daylio's two-tap zero-prose entry 30, and low-burden intermittent interaction framing
+55; avoids Clue's "as much as possible" nudge 4. Bare markers can feel cryptic months later without optional shorthand.
+Describing "what happened" (no assumptions) Keep the module off/hidden until enabled with user-renameable neutral
+headers Responds to narrow/binary framing (PMC7250828, NER, OSU) 2, Long preset lists add cognitive load on fatigued
+days; keep defaults minimal inside an
+
+--- PDF page 12 ---
+(never "intercourse" or "fertility"). Use optional multi-select tags covering solo, shared, non-penetrative,
+remote/digital, or "unspecified", plus custom tags. Deleting a tag archives/retains past text rather than wiping
+history. solo/partner variety (PMC13597633, GWU) 45, NER's hideable section 26, Mooneva/Clue custom tags 1, and Clue's
+irreversible tag-deletion risk 4. expandable drawer. Duration (no stopwatch friction) Offer optional coarse qualitative
+bands (e.g., brief / unhurried / extended / lost track) alongside optional rough free-text minutes—not a live start/stop
+timer by default. Adapts Intimacy Tracker and Do? duration fields 27 to Guna's low-tap constraint without demanding
+mid-moment phone use. Bands sacrifice precision for users who want exact minutes; free-text mitigates this. How it felt
+(multi-valent) Use optional multi-select neutral descriptors permitting contradictory states at once (e.g., calm,
+intense, tender, awkward, drained, disconnected, neutral, unsure) rather than a happy–sad slider or orgasm checkbox.
+Permit zero Infers from PMC13597633 separating orgasm from satisfaction 45 and aftercare accounts noting crying ≠
+distress and mixed vulnerability/comfort 49. Any preset vocabulary nudges interpretation; allow renaming, custom
+entries, and clearing defaults.
+
+--- PDF page 13 ---
+selection and optional brief note. Afterwards (decoupled lag window) Treat afterwards as an optional, separately
+timestamped follow-up loosely linked to an entry (or standalone), openable hours or days later. Keep prompts symmetrical
+for solo and shared experiences, separating immediate settling , what felt unwelcome/overwh elming , and later debrief .
+Infers from aftercare literature distinguishing settling vs. debriefing, solo parity, non-universal sensory needs, and
+24–48 h / multi-day drop (Martin 2025, Lilith Foxx, G&STC, HealthCentral) 39. Linked follow-ups add UI complexity; keep
+entry flat (one "add follow-up" action) without reminder pressure. Zero partner identification Omit partner pickers,
+contact imports, names, partner accounts, shared views, and partner sync from the schema. Restrict structured context to
+non-identifying tokens ( solo , shared , remote ). Add one brief note reminding users that names, photos, or voice clips
+raise exposure in shared spaces. Avoids intilog's partner-sync exposure surface 28 and reflects proximate-adversar y
+threat models 62. Users distinguishing multiple experiences may invent coded initials in free text, still creating
+discoverability risk if unencrypted.
+
+--- PDF page 14 ---
+Revisiting in shared spaces (Android) Layer controls: neutral diary shell + optional icon/name disguise; zero network
+permission (if offline-only) and push-less local notifications containing zero intimacy text; FLAG_SECURE via a shared
+base helper across every Activity, Dialog, bottom sheet, and preview plus HIDE_OVERLAY_ WINDOWS; collapsed/masked cards
+in the main timeline, excluded by default from plain exports and independently purgeable; password-encrypt ed local
+backup archive (no email-transfer guidance) with clear PIN-lockout notice; and fast date-jump once unlocked so users do
+not linger scrolling. Synthesizes Mooneva (zero network, disguise, Kid mode, PBKDF2/AES-GCM local backup, push-less
+alerts) 22, Euki (instant delete/sweeps) 14, Android FLAG_SECURE / HIDE_OVERLAY_ WINDOWS 57, Daylio backup anti-pattern
+avoidance 33, and drip's date-navigation complaint 18. Coercion & usability tension: fake-PIN "technical difficulties"
+errors (Euki) may arouse suspicion if an adversary expects working entries, and a hidden settings toggle still hints
+something is hidden . No Android UI stops forced unlocking or a camera photo 59. Two overarching judgments stand out.
+Keeping intimacy optional inside a neutral general diary offers far lower social friction and stronger plausible cover
+than a standalone "sex diary" shell, and naturally fits low-energy days when users log nothing about intimacy at all.
+Equally, low-friction extras deserve skepticism under an offline-first threat model: platform dictation for fatigued
+days or email-based backup shortcuts weaken privacy guarantees unless kept strictly
+
+--- PDF page 15 ---
+local or omitted with plain disclosure. Desk comparison can map schema options and Android controls, but settling
+default language, weighing whether disguise or decoy modes help or endanger users under coercion, and confirming
+low-effort usability require participatory testing with people navigating chronic fatigue, shared devices, and diverse
+intimate contexts. Works cited 1. How to Use Clue Plus for Accurate Cycle Tracking,
+https://helloclue.com/articles/how-to-use-clue/how-to-use-clue-plus 2. Characterizing physiological and symptomatic
+variation in menstrual, https://pmc.ncbi.nlm.nih.gov/articles/PMC7250828/ 3. How do I track cycle-related experiences? -
+Clue Support, https://support.helloclue.com/hc/en-us/articles/214408646-How-do-I-track-cycle-re lated-experiences 4.
+Tracking - Clue Support, https://support.helloclue.com/hc/en-us/sections/4417167065620-Tracking 5. Tracking without a
+period - Clue Support, https://support.helloclue.com/hc/en-us/sections/23179760178589-Tracking-without -a-period 6.
+Common Questions - Clue Support, https://support.helloclue.com/hc/en-us/sections/4417167079188-Common-Questio ns 7. The
+6 Best Period Tracker Apps of 2026 - Reviewed & Rated, https://bearable.app/the-best-period-tracker-apps-of-2026/ 8.
+Best Period Tracker App: 10 Compared by Who They Fit (2026) - Otty, https://ottyapp.com/blog/best-period-tracker-app/ 9.
+What Is the Most Private Period Tracker App? (2026 Comparison),
+https://tegribas.com/blog/most-private-period-tracker-app 10. Mozilla report reveals wide privacy gaps among popular
+period, https://dhinsights.org/news/mozilla-report-reveals-wide-privacy-gaps-among-popul ar-period-tracking-apps 11.
+Characterizing physiological and symptomatic variation in menstrual,
+https://www.researchgate.net/publication/336055923_Characterizing_physiologica
+l_and_symptomatic_variation_in_menstrual_cycles_using_self-tracked_mobile_he alth_data 12. Can my partner edit my data,
+or see my symptoms and personal, https://help.flo.health/hc/en-us/articles/19872024107284-Can-my-partner-edit-my-
+data-or-see-my-symptoms-and-personal-notes 13. The Best Period Tracking Apps for Data Privacy in 2026,
+https://allaboutcookies.org/safe-period-tracking-apps 14. Euki Period & Cycle Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.kollectivemobile.euki&hl=en_IN 15. This Period-Tracking App Actually
+Keeps Your Data Private, https://lifehacker.com/health/euki-period-tracking-app 16. Euki | Free, Private Period Tracker
+App, https://eukiapp.org/
+
+--- PDF page 16 ---
+17. GitHub - bloodyhealth/drip, https://github.com/bloodyhealth/drip 18. drip period & cycle tracker – Apps on Google
+Play, https://play.google.com/store/apps/details?id=com.drip&hl=en_IN 19. drip | Secure & Open-Source Menstrual Cycle
+Tracking, https://dripapp.org/ 20. FAQ - Drip, https://dripapp.org/faq.html 21. menstrual - F-Droid Search,
+https://search.f-droid.org/?q=menstrual 22. aradar46/Mooneva-Cycle-Private-Period-Tracker: Period tracking app,
+https://github.com/aradar46/Mooneva-Cycle-Private-Period-Tracker 23. Why I Built an Open-Source, Zero-Cloud Period
+Tracker with React, https://www.ghost-coder.dev/blogs/4469016 24. health-app · GitHub Topics,
+https://github.com/topics/health-app 25. aradar46/Mooneva-Cycle-Private-Period-Tracker - gitskim,
+https://www.gitskim.com/project/aradar46/Mooneva-Cycle-Private-Period-Tracker 26. NER Cycle App - F-Droid Main
+Repository, https://apt.izzysoft.de/fdroid/index/apk/io.github.benediktburger.cycleapp?repo=ma in 27. Intimacy Tracker &
+Sex Diary – Apps on Google Play, https://play.google.com/store/apps/details?id=com.augustsoftwares.intimacydiary&
+hl=en_IN 28. intilog - Sex Life Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.zhiji.record&hl=en_IN 29. 亲 密 记 - 亲 密 生 活 记 录 与 统 计 - You Might Also
+Like - App Store, https://apps.apple.com/uy/app/6756122135?see-all=customers-also-bought-apps &platform=mac 30. Daylio -
+Journal, Diary and Mood Tracker, https://daylio.net/ 31. Data security – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/about/how-secure-is-my-data/ 32. Forgotten PIN code – Knowledge Base - Daylio
+FAQ, https://daylio.net/faq/docs/daylio-faq/issues/forgotten-pin-code/ 33. Daylio Privacy: Where Your Entries Live
+(2026) - Steadyline, https://steadyline.app/blog/daylio-privacy-where-entries-live 34. Daylio Premium Features –
+Knowledge Base, https://daylio.net/faq/docs/daylio-faq/about/daylio-premium-features/ 35. Move backup between iOS and
+Android – Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/backup/move-backup-between-ios-and-andro id/
+36. How to export your Daylio backup - PrivacyNotes, https://privacynotes.app/help/import/daylio 37. Standard Notes:
+Secure Notepad - Apps on Google Play, https://play.google.com/store/apps/details?id=com.standardnotes&hl=en 38.
+Monitoring Menses: Design-Based Investigations of Menstrual, https://www.ncbi.nlm.nih.gov/books/NBK565608/ 39. How to
+Keep a Chronic Sex Diary - HealthCentral, https://www.healthcentral.com/article/how-to-keep-a-chronic-sex-diary 40.
+Delving into menstrual experiences of women in the public space,
+
+--- PDF page 17 ---
+https://www.inderscienceonline.com/doi/pdf/10.1504/JDR.2022.125873 41. Bearable App Review 2026: Pros & Cons, Cost, &
+Who It's Right For, https://www.choosingtherapy.com/bearable-app-review/ 42. TAPMI Pain U Manual,
+https://tapmipain.ca/PainU%20Virtual%20Manual%20September%202022.pdf 43. Do? - Sex Tracker & Period Log - App Store -
+Apple, https://apps.apple.com/cn/app/do-sex-intimacy-tracker/id6757778324?l=en-GB&pl atform=tv 44. Periodical | F-Droid
+- Free and Open Source Android App Repository,
+https://huftis.gitlab.io/fdroid-website/en/packages/de.arnowelzel.android.periodical/ 45. Sexual Satisfaction and Orgasm
+Experiences During Partnered and, https://pmc.ncbi.nlm.nih.gov/articles/PMC13597633 46. Sexual Wellbeing | Division for
+Student Affairs, https://students.gwu.edu/sexual-wellbeing 47. ancient sex - Knowledge Bank,
+https://kb.osu.edu/server/api/core/bitstreams/3c6fee4d-8748-50d9-bfa2-9bf46513 9348/content 48. Phases of (After)Care: A
+Reflexive Thematic Analysis of How Fist,
+https://journalofpositivesexuality.org/wp-content/uploads/2025/10/10.51681.1.1124
+_phases-of-aftercare-a-reflexive-thematic-analysis-of-how-fist-fuckers-understand- aftercare_Martin.pdf 49. 25 Aftercare
+Ideas: Physical & Emotional Care After Sex (and Why,
+https://hellonancy.com/en-ph/blogs/articles/25-aftercare-ideas-physical-emotional-
+care-after-sex-and-why-youve-been-skipping-the-most-important-part 50. What is aftercare? Sexual aftercare after sex and
+kink, explained, https://my-temple.com/journal/sexual-aftercare 51. Aftercare After Sex: Why It Matters and How to Do It
+– Passionfruit, https://www.passionfruitshop.com.au/blogs/blog/reassurance-aftercare-post-sexua l-activity 52. BDSM
+Aftercare Kit: Essentials for Post-Scene Care, https://lilithfoxx.com/bdsm-aftercare-kit/ 53. How Aftercare Can Improve
+Your Sex Life Today — G&STC, https://www.gstherapycenter.com/blog/2019/10/10/how-aftercare-can-improve-you
+r-sex-life-today 54. Patients' Experience of Breakdowns in the Data-Interpretation-Action,
+https://arxiv.org/html/2610.23259v1 55. Implementation and real-world feasibility of a digital psoriasis self,
+https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1859 965/full 56. 3025453.3025635.pdf -
+Menstrual Cycle - Scribd, https://www.scribd.com/document/1099551451/3025453-3025635-pdf 57. Secure sensitive activities
+| Fraud prevention - Android Developers, https://developer.android.com/security/fraud-prevention/activities 58. Detect
+when users take device screenshots - Android Developers,
+https://developer.android.com/about/versions/14/features/screenshot-detection
+
+--- PDF page 18 ---
+59. FLAG_SECURE on Android: Block Screenshots and Recording,
+https://blog.ostorlab.co/understanding-android-flag-secure-screen-security.html 60. Preventing Screenshots with
+FLAG_SECURE on Android ... - PTKD, https://ptkd.com/journal/android-flag-secure-prevent-screenshots 61. Young people are
+outsmarting period tracking apps - The Mozilla Blog, https://blog.mozilla.org/en/internet-culture/period-tracking-apps/
+62. Threat Modeling Intimate Partner Violence: Tech Abuse as a,
+https://www.researchgate.net/publication/393935093_Threat_Modeling_Intimate_
+Partner_Violence_Tech_Abuse_as_a_Cybersecurity_Challenge_in_the_Internet_ of_Things 63. The Ecosystem of Intimate
+Partner Surveillance with Covert Devices, https://www.usenix.org/system/files/usenixsecurity23-ceccio.pdf

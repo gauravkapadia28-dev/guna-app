@@ -1,0 +1,421 @@
+C03b Food Distinctions in Charaka Samhita.pdf
+
+--- PDF page 1 ---
+Reading the Serving: Food Qualities, Preparation, Relative Intensity, and Epistemic Boundaries in the Charaka Samhita
+For a private diary devoted to close observation of food and eating, the Charaka Samhita ( Carakasa ṃ hitā ) offers a
+disciplined analytical vocabulary—provided its textual layers are kept cleanly separate. Rather than treating a meal as
+a static list of ingredients, the treatise disaggregates any particular serving across eight interacting determinants (
+aṣ ṭ a āhāravidhiviśeṣāyatana ) in Vimānasthāna 1.21–22 : the food's innate nature ( prak ṛ ti ), its culinary
+modification ( kara ṇ a or sa ṃ skāra ), its combinations ( sa ṃ yoga ), its total and ingredient-level quantities (
+rāśi ), its geographic origin ( deśa ), its seasonal or situational timing ( kāla ), its rules of consumption (
+upayogasa ṃ sthā ), and the individual consumer ( upayokt ṛ ) 1 . It then pairs those structural variables with ten
+immediate circumstances of the serving in Vimānasthāna 1.24–25 —including serving warmth, pace, distraction, and
+personal self-appraisal ( ātmānam abhisamīkṣya )—several of which explicitly govern whether the eater's own sensory
+perception remains reliable 2 . Three textual findings matter most for personal note-taking. First, although the Charaka
+Samhita contains no literal rubric for a relative culinary judgment such as "spicier than usual," it furnishes the
+conceptual machinery for it through ingredient-level quantity ( parigraha rāśi ), comparative and superlative degrees of
+taste that expand 63 formal taste groups into an innumerable continuum, secondary after-tastes ( anurasa ), and acquired
+personal baselines ( okasātmya and ātmasātmya ) 2 . Second, the treatise draws a formal epistemic line between direct
+sensory perception ( pratyakṣa )—principally taste on initial tongue contact ( nipāta ) and sensible warmth or
+texture—and inferred properties ( anumāna ) such as digestive fire ( agni ), post-digestive transformation ( vipāka ),
+systemic potency ( vīrya ), and inexplicable specific action ( prabhāva ) 5 . Paradoxically, what is most immediately
+accessible to the tongue sits at the bottom of the text's own hierarchy of explanatory strength 5 . Third, Cakrapā ṇ
+idatta's eleventh-century Āyurvedadīpikā commentary states plainly that individual suitability ( ātmasātmya ) is known
+only person by person through self-observation, never from scriptural rules 3 . This study separates primary text,
+classical commentary, and modern interpretation throughout, flags every textual and verification uncertainty, and offers
+no diagnostic or treatment advice. Textual Provenance, Reference Editions, and Interpretive Strata Keeping a
+philologically honest notebook requires tracking which historical voice is speaking at each step. The Charaka Samhita is
+a composite Sanskrit medical treatise attributed to the
+
+--- PDF page 2 ---
+disciple Agniveśa, redacted by Caraka—commonly dated by modern Indological scholarship between the beginning of the
+Common Era and roughly 300 CE (with some studies proposing narrower redaction dates such as ca. 78 CE, alongside much
+earlier traditional estimates) 8 —and later revised or supplemented in parts by D ṛḍ habala 11 . Modern scholarship
+generally takes Vaidya Jadavji Trikamji Acharya's printed edition with Cakrapā ṇ idatta's eleventh-century
+Āyurvedadīpikā commentary (often dated around 1060 CE in historical literature) as its textual baseline 12 . To verify
+section, chapter, and verse across open digital portals, five complementary resources are linked directly in this study:
+Resource Content Scope Textual Layer Direct Link NIIMH e-Caraka Samhita Digitized Sanskrit primary text with Cakrapā ṇ
+idatta's Sanskrit commentary ( Āyurvedadīpikā ) 18 Primary text + Classical commentary NIIMH e-Caraka GRETIL Archive
+Electronic Sanskrit text (selected parts) with Āyurvedadīpikā 20 Primary text + Classical commentary GRETIL Caraka
+Caraka Samhita New Edition Online Sanskrit, IAST transliteration, English translation (partially adapted from P. V.
+Sharma), plus contemporary commentary 12 Primary text + Modern scholarly & clinical glosses Caraka Samhita Online Wisdom
+Library ( Charaka Samhita ) Full English translation reproduced from the Gulabkunwarba Ayurveda Society edition 18
+Modern English translation (20th century) Wisdom Library Index Transliteral.org ( Vimānasthāna ) Partial Sanskrit text
+and Āyurvedadīpikā Primary text + Classical Transliteral Vimāna 1.25
+
+--- PDF page 3 ---
+for Vimānasthāna 1.25 3 commentary (partial) Two editorial caveats apply throughout. First, prose passages in
+Vimānasthāna and Sūtrasthāna exhibit minor numbering shifts across printings: the eight dietary factors appear as
+Vimānasthāna 1.21–22 in the Jadavji Trikamji / Wisdom Library numbering 2 , as sub-sections 1.21/1–1.21/8 in
+Hindi-commentary printings such as Kashinath Shastry's 13 , and occasionally as 1.27 in non-critical secondary citations
+23 . Second, wherever exact Sanskrit verses or Cakrapā ṇ idatta's commentary lines could not be verified directly from
+open digital pages—such as the inaccessible GRETIL archive file or truncated English extracts of Sūtrasthāna 26.50–54
+and 26.76–79 5 —those boundaries are flagged explicitly rather than silently reconstructed. Anatomy of a Particular
+Serving: Qualities, Preparation, and Circumstances In the Charaka Samhita , a food item's baseline nature never
+determines the reality of a particular serving in isolation. Instead, Vimānasthāna Chapter 1 ( Rasa Vimāna ) and
+Vimānasthāna Chapter 2 ( Trividhakukṣīya Vimāna ) construct a layered analytical model separating what a substance is
+inherently, how culinary work modifies it, how it is combined and proportioned, and under what physical and mental
+circumstances it is consumed 1 .
+
+--- PDF page 4 ---
+Primary Text ( Mūla ) In Vimānasthāna 1.21–22 , Ātreya enumerates eight domains ( aṣ ṭ a āhāravidhiviśeṣāyatana ) that
+jointly govern every serving, emphasizing in 1.23 that all eight interact to shape outcomes 2 . Earlier, in Sūtrasthāna
+25.35 ( Yajja ḥ puruṣīya Adhyāya ), Ātreya notes that dietary factors such as measure ( mātrā ) admit of manifold
+variations ( teṣā ṃ hi bahuvidhavikalpā bhavanti ), explaining why the treatise classifies dietary rules by defining
+characteristics ( lakṣa ṇ ata ḥ ) and constituent aspects ( avayavata ḥ ) rather than attempting an exhaustive list of
+meals 25 . Factor (Vimānasthāna 1.21–22) Analytical Domain Primary Text Scope & Verified Examples 1. Prak ṛ ti (Natural
+quality) Inherent properties of the raw substance Innate heaviness in black gram and pork vs. lightness in green gram
+and venison ( Vimānasthāna 1.22-(1)) 1 2. Kara ṇ a / Sa ṃ skāra Intentional alteration of Defined verbatim in
+Vimānasthāna 1.22 as
+
+--- PDF page 5 ---
+(Preparation) inherent qualities imparting altered qualities via water contact, fire/heat, cleansing, churning, place,
+time/maturing, flavoring, impregnation, preservation, and vessel material 2 3. Sa ṃ yoga (Combination) Emergent
+properties from mixing substances Combining two or more substances yields properties absent in each constituent alone,
+e.g., equal parts honey and ghee, or honey, fish, and milk ( Vimānasthāna 1.22-(3)) 2 4. Rāśi (Quantum / Measure)
+Whole-meal vs. single-ingredient volume Split into sarvagraha (total quantity of the meal) and parigraha (quantity of
+each individual component) ( Vimānasthāna 1.22-(4)) 2 5. Deśa (Habitat / Place) Geographic origin and acclimatization
+Soil, climate, regional variation in food qualities, and local usage ( Vimānasthāna 1.22-(5)) 1 6. Kāla (Time) Seasonal
+and conditional temporality Twofold: general/seasonal wholesomeness and situational stage of condition ( Vimānasthāna
+1.22-(6); termed nityaga and āvasthika in secondary Ayurvedic expositions) 1 7. Upayogasa ṃ sthā (Rules of use)
+Procedural conditions of eating Dietetic rules conditioned on signs of digestion ( Vimānasthāna 1.22-(7)) 1 8. Upayokt ṛ
+(Consumer) The individual person eating The locus upon which personal habituation ( sātmya ) depends
+
+--- PDF page 6 ---
+( Vimānasthāna 1.22) 1 The text's definition of preparation ( kara ṇ a ) in Vimānasthāna 1.22 is remarkably direct in
+Sanskrit: करणं पुनः स्वाभा वकानां द्रव्याणामिभसंस्कारः। संस्कारो  ह गुणान्तराधानमुच्यते। ते गुणास्तोया  न स न्नकष  शौच
+मन्थन देश... ( kara ṇ a ṃ puna ḥ svābhāvikānā ṃ dravyā ṇ ām abhisa ṃ skāra ḥ | sa ṃ skāro hi gu ṇ āntarādhānam ucyate |
+te gu ṇ ās toyāgnisannikarṣaśaucamanthanadeśa... ) 22 Literally, kara ṇ a is the thorough processing ( abhisa ṃ skāra )
+of natural substances, and sa ṃ skāra means "the instilling of other/altered qualities" ( gu ṇ āntarādhāna ) through
+water and fire contact, cleansing, churning, place, time, flavoring, impregnation, preservation, and the material of the
+receptacle 2 . In Sūtrasthāna Chapter 27 ( Annapānavidhi Adhyāya ) —particularly the cooked-foods section ( K ṛ tānna ,
+27.250–267 ) and the culinary-adjuvants section ( Āhārayogi , 27.286–305 )—the treatise illustrates how thoroughly
+preparation alters raw prak ṛ ti . Cooked rice ( Sūtrasthāna 27.257–258) that is well cleansed, drained of boiling
+water, softened by steam, and served warm is classified as light, whereas uncleansed, undrained, under-softened rice
+eaten cold becomes heavy 30 . Similarly, green long pepper ( Sūtrasthāna 27.297) is sweet, heavy, and unctuous, whereas
+drying transforms the same fruit into a pungent and hot substance 31 . Moving from preparation to the moment of
+consumption, Vimānasthāna 1.24–25 enumerates ten situational circumstances of a particular serving ( āhāravidhividhāna
+): the food being warm ( uṣ ṇ am ), unctuous ( snigdham ), in due measure ( mātrāvat ), taken after the previous meal
+has digested ( jīr ṇ e ), non-antagonistic in potency ( vīryāviruddham ), eaten in a congenial place with suitable
+accessories ( iṣ ṭ e deśe iṣ ṭ asarvopakara ṇ am ), neither too hurriedly ( nātidrutam ) nor too leisurely (
+nātivilambitam ), without talking or laughing and with focused mind ( ajalpann ahasan tanmanā ), and after properly
+appraising oneself ( ātmānam abhisamīkṣya ) 2 . The verified Sanskrit of the final four clauses in Vimānasthāna 1.25
+shows that the Charaka Samhita treats pace and attention as conditions of perceptual accuracy , not merely social
+decorum: ना तद्रुतमश्नीयात् अ तद्रुतं  ह भुञ्जानस्योत्स्नेहनमवसादनं भोजनस्याप्र तष्ठानं च भोज्यदोषसाद्गुण्योपल  धश् च न
+ नयता तस्मान्ना तद्रुतम् अश्नीयात् । ( nātidrutam aśnīyāt | atidruta ṃ hi bhuñjānasyotsnehanam avasādana ṃ
+bhojanasyāpratiṣ ṭ hāna ṃ ca bhojyadoṣasādgu ṇ yopalabdhiś ca na niyatā tasmān nātidrutam aśnīyāt | ) 3 Eating too
+hurriedly makes the perception ( upalabdhi ) of both defects in the food ( bhojyadoṣa ) and its good qualities ( sādgu ṇ
+ya ) unreliable ( na niyatā )—and the next clause states that talking, laughing, or eating with a distracted mind (
+anyamanasā ) brings about the very same flaws 3 . Conversely, eating too slowly ( nātivilambitam ) allows the food to
+grow cold ( śītībhavaty āhārajātam ), prevents satiety, leads to eating excessively, and causes uneven digestion (
+viṣama ṃ ca pacyate ) 3 . The final clause grounds the act in first-person empirical evaluation: आत्मानम् अिभसमीक्ष्य
+भुञ्जीत सम्यग् इदं ममोपशेते इदं नोपशेत इत्येवं  व दतं ह्य् अस्यात्मन आत्मसात्म्यं भव त तस्मादात्मानमिभसमीक्ष्य भुञ्जीत
+सम्यिग त ॥३-१.२५॥ ( ātmānam abhisamīkṣya bhuñjīta samyag ida ṃ mamopaśete ida ṃ nopaśeta ityeva ṃ vidita ṃ hy asyātmana
+ātmasātmya ṃ bhavati tasmād ātmānam abhisamīkṣya bhuñjīta samyag iti ) 3 Knowing "this agrees with me ( ida ṃ mamopaśete
+), this does not agree with me ( ida ṃ
+
+--- PDF page 7 ---
+nopaśeta )" defines one's personal suitability ( ātmasātmya ) 3 . Vimānasthāna 2.3–9 adds two further circumstantial
+frames. First, it conceptualizes stomach capacity ( trividhakukṣi , 2.3) in thirds—one part for solids, one for liquids,
+and one left free for internal movement—while immediately cautioning (2.4) that measure alone cannot yield the full
+result because all eight dietary factors participate jointly 24 . Second, Vimānasthāna 2.8–9 brings emotional and
+behavioral circumstances squarely into the serving: even food conforming strictly to measure fails to digest properly
+when eaten amid anxiety, grief, fear, anger, pain, sedentary habits, or keeping awake at night 24 . Classical Commentary
+( Āyurvedadīpikā ) Cakrapā ṇ idatta's commentary on the closing portion of Vimānasthāna 1.25 sharpens the primary text
+in three ways directly relevant to personal observation. On rapid eating ( nātidrutam ), he glosses bhojyadoṣa (defects
+in the food) concretely as physical contaminants such as hair ( keśādīnām ) and sādgu ṇ ya (good qualities) as
+palatability and relish ( svādutvāde ḥ ), explaining that failing to notice defects results in eating defective food (
+sadoṣasyaiva bhakṣa ṇ am ), whereas failing to register good qualities deprives the eater of enjoyment ( prītyabhāva ḥ )
+3 . He also clarifies the accompanying physical terms: utsnehana as going down the wrong passage ( unmārgagamanam ),
+avasādana as sinking or depression ( avasāda ḥ ), and apratiṣ ṭ hāna as food lodging at the chest/heart region rather
+than entering the stomach properly ( h ṛ dayasthatvena koṣ ṭ hāpraveśa ḥ ) 3 . On overly slow eating ( nātivilambitam ),
+Cakrapā ṇ idatta attributes uneven digestion ( viṣama ṃ ca pacyate ) to irregular, drawn-out contact between incoming
+food and digestive fire ( cirakālabhojanenāgnisambandhasya vaiṣamyāt ) 3 . Most strikingly, glossing the word ātmana ḥ
+("of oneself") in the final rule ( ātmānam abhisamīkṣya ), he draws an explicit boundary around textual authority: आत्मन
+इ त पदेनात्मनैवात्मसात्म्यं प्र तपुरुषं ज्ञायते न शास्त्रोपदेशेने त दश य त ॥२॥ ( ātmana iti padenātmanaivātmasātmya ṃ
+pratipuruṣa ṃ jñāyate na śāstropadeśeneti darś य त ) 3 He thus insists that personal suitability ( ātmasātmya ) is known
+only by the individual themselves, person by person ( pratipuruṣam ), and not through textual or scriptural instruction
+( na śāstropadeśena ) , and explicitly links this reflective evaluation to acquired habituation ( okasātmya ) 3 .
+Verification caveat : While Cakrapā ṇ idatta's Sanskrit commentary for the latter half of Vimānasthāna 1.25 is directly
+verified above, his exact Sanskrit glosses on Vimānasthāna 1.21–24 and the opening clauses of 1.25 ( uṣ ṇ am , snigdham
+, etc.) were not retrievable verbatim from the open digital primary portals and are therefore not paraphrased here 3 .
+Modern Interpretation Twentieth- and twenty-first-century translations and Ayurvedic review articles frequently render
+kara ṇ a / sa ṃ skāra using modern chemical or industrial vocabulary—for example, glossing heat application as
+"vaporization, distillation, sublimation" or sa ṃ yoga as producing "new chemical properties" 2 . While handy as
+heuristic analogies, those modern labels go well beyond the Sanskrit primary text, which speaks in qualitative terms (
+gu ṇ āntarādhāna —imparting altered qualities) 22 . For a private diary, the enduring methodological lesson of
+Vimānasthāna
+
+--- PDF page 8 ---
+1.21–25 is structural: the treatise separates material state (raw ingredient and culinary modification) from measurement
+(whole meal and single component) and observational conditions (serving warmth, pace, mood, and undivided attention). By
+the text's own standards, a diary note about how a dish tasted or sat is incomplete if haste, cooling, or emotional
+distress went unrecorded 3 . Textual Basis for Relative Differences (Such as "Spicier Than Usual") The Charaka Samhita
+never uses a literal phrase equivalent to "spicier than usual," nor does it frame an explicit rubric for day-to-day
+recipe variation in a domestic kitchen. Yet reading Sūtrasthāna Chapter 26 ( Ātreyabhadrakāpyīya Adhyāya ) , Sūtrasthāna
+Chapter 6 ( Tasyāśitīya Adhyāya ) , Sūtrasthāna Chapter 27 , and Vimānasthāna Chapter 1 together reveals four
+interlocking textual mechanisms that account for both relative intensity ("spicier") and departure from an individual
+norm ("than usual").
+
+--- PDF page 9 ---
+Primary Text ( Mūla ) The first mechanism is the text's explicit acknowledgment that formal taste categories overflow
+into infinite relative gradations. In Sūtrasthāna 26.14–24 , Ātreya explains that variations of substance, place, and
+time yield 63 formal combinations of the six tastes—6 single, 15 binary, 20 trinary, 15 quaternary, 6 quinary, and 1
+containing all six (6 + 15 + 20 + 15 + 6 + 1 = 63, or 57 combined groups plus 6 singles) 5 . Yet 26.22–23 immediately
+states that this 63-fold count swells beyond computation once after-tastes ( anurasa ) and comparative and
+
+--- PDF page 10 ---
+superlative degrees of tastes are taken into account 5 . ( Verification caveat : While Wisdom Library's translation
+clearly documents after-tastes and comparative/superlative degrees in 26.22–23 5 , and modern Ayurvedic teaching often
+refers to comparative gradation as tāratamya 33 , the exact Sanskrit wording of verses 26.22–23 was not directly
+verifiable in the accessible primary-text portals.) Verse 26.28 then defines the boundary between primary and secondary
+taste verbatim in Sūtrasthāna 26.28 : व्यक्तः शुष्कस्य चादौ च रसो द्रव्यस्य लक्ष्यते|  वपय येणानुरसो रसो ना स्त  ह
+सप्तमः||२८|| ( vyakta ḥ śuṣkasya cādau ca raso dravyasya lakṣyate | viparyaye ṇ ānuraso raso nāsti hi saptama ḥ ||28|| )
+32 The manifest taste perceptible initially in a dry substance is rasa ; its opposite (unmanifest or faint) is anurasa ;
+and there is no seventh taste 5 . The second mechanism is an explicit three-tier comparative scale applied to both
+qualities and culinary preparations. Rather than treating attributes as binary flags, Sūtrasthāna 26.55–56½ ranks tastes
+along highest, moderate, and lowest degrees : for lightness ( laghu , 26.56–56½), bitter ( tikta ) holds the highest
+degree, pungent ( ka ṭ u ) the moderate degree, and sour ( amla ) the lowest (noting a variant school that places salt
+lowest), while verse 26.55 closes a parallel ranking of heaviness ( guru ) with astringent as moderate and salt as
+lowest 5 . ( Verification caveat : Verses 26.50–54 and the opening of 26.55, which cover comparative rankings of
+dryness, unctuousness, heat, and coldness, were omitted in the accessible Wisdom Library excerpt 5 .) Verse 26.63
+extends the same minimum–moderate–maximum scale to post-digestive characteristics ( vipāka ) 5 . In Sūtrasthāna 27.262 ,
+comparative ordering is applied directly to cooked dishes: unseasoned versus well-seasoned soup, thin versus thick meat
+juices, and unsour versus sour broths are declared progressively heavier in the order stated 30 . The third mechanism is
+fine internal differentiation among pungent culinary ingredients themselves. Within the single category of pungent
+spices in Sūtrasthāna 27.296–299 , ginger is described as hot, slightly unctuous, and sweet after digestion; dried long
+pepper is pungent and hot (whereas green long pepper is sweet, heavy, and unctuous); black pepper (27.298) is explicitly
+qualified as "not very hot," light, and desiccant; and asafoetida (27.299) is pungent, hot, and light 31 . Likewise,
+Vimānasthāna 1.16 qualifies long pepper as "neither excessively unctuous nor excessively hot" 2 . The fourth mechanism
+pairs component-level measurement with a personal baseline—precisely what is needed to express "more than usual ."
+Vimānasthāna 1.22-(4) splits rāśi (quantity) into sarvagraha (total quantity of the meal) and parigraha (quantity of
+each individual constituent) 2 . A meal that is "spicier than usual" while keeping the same total portion size
+corresponds to an upward shift in the parigraha of pungent ingredients (or a change in kara ṇ a / sa ṃ yoga ) with
+sarvagraha held constant. The personal norm itself is defined in Sūtrasthāna 6.49 as okasātmya —suitability acquired
+through regular, habitual use 4 —and elaborated in Vimānasthāna 1.19–20 , which grades sātmya
+(homologation/agreeability) into best (agreeability to all six tastes), medium, and poorest (agreeability to only a
+single taste), while observing that abrupt shifts away from an ingrained habit provoke stronger reactions than gradual
+withdrawal 2 . Alongside this, Vimānasthāna 1.15–18 singles out three culinary agents—long pepper, alkali, and common
+salt—to illustrate atisevana (excessive habitual use),
+
+--- PDF page 11 ---
+contrasting their benign immediate action in proper dose and combination against cumulative adverse effects when
+overused 2 . Classical Commentary ( Āyurvedadīpikā ) and Later Tradition According to the scholarly summary in Caraka
+Samhita Online's Rasa monograph , Cakrapā ṇ idatta interprets the rasa / anurasa distinction in Sūtrasthāna 26.28
+strictly through manifestation : rasa is manifest in all states (including dried material), whereas anurasa remains
+faint or unmanifest and is known only by faint perception or inference from its action 34 . By contrast, the later
+classical compiler Vāgbha ṭ a reframed anurasa sequentially as the taste experienced at the end after the initial
+taste—a temporal interpretation that became widespread in later Ayurvedic teaching 34 . On the baseline side, Cakrapā ṇ
+idatta's verified gloss on Vimānasthāna 1.25 explicitly links the eater's reflective judgment ("this agrees with me /
+does not agree with me") back to okasātmya (acquired habituation) 3 . Modern Interpretation and Historical Caution
+Applying the modern English word "spicier" to the Charaka Samhita requires a sharp historical caveat. In the treatise's
+own culinary-adjuvants chapter ( Sūtrasthāna 27.290, 27.296–299), the everyday agents of pungency ( ka ṭ u ) are Old
+World ingredients such as ginger, long pepper, black pepper, white rapeseed, and asafoetida 31 . As food historian K. T.
+Achaya documents in A Historical Dictionary of Indian Food , New World food plants only entered India centuries later
+via Portuguese and Spanish agency 36 . Projecting modern chili-centered pungency back onto early-CE ka ṭ u is therefore
+historically anachronistic (though the available excerpts of Achaya discuss New World introductions generally rather
+than preserving a standalone chili entry verbatim). Even conceptually, modern English "spicy" conflates three dimensions
+the Charaka Samhita separates cleanly: (1) aromatic flavoring (one of the processing modes under kara ṇ a in
+Vimānasthāna 1.22) 2 , (2) gustatory pungency ( ka ṭ u rasa , Sūtrasthāna 26) 5 , and (3) thermal or systemic heat ( uṣ
+ṇ a , which differs between sensible serving warmth and systemic potency) 2 . Distinguishing Sensory Description (
+Pratyakṣa ) from Inferred Properties ( Anumāna ) The most rigorous methodological tool the Charaka Samhita lends to a
+private food diary is its epistemic fence between what the senses directly register ( pratyakṣa ) and what the intellect
+infers from downstream signs ( anumāna ) or receives from authoritative tradition ( āptopadeśa ).
+
+--- PDF page 12 ---
+
+
+--- PDF page 13 ---
+Primary Text ( Mūla ) In Vimānasthāna Chapter 4 ( Trividharogaviśeṣavijñānīya Vimāna ) , Ātreya establishes three
+instruments of knowledge ( pramā ṇ a ): authoritative instruction ( āptopadeśa ), direct perception ( pratyakṣa ), and
+inference ( anumāna ) 6 . Direct observation (4.4-(2)) is defined as that which is apprehended directly by one's own
+senses and mind—reflecting the broader Charaka cognitive framework requiring conjunction of self ( ātman ), sense organ
+( indriya ), mind ( manas ), and sense object ( artha ), as summarized in Ayurvedic secondary literature 6 . Inference
+(4.4) is defined tersely in Sanskrit as: अनुमानं खलु तका  युक्त्यपेक्षः ( anumāna ṃ khalu tarko yuktyapekṣa ḥ ) 40
+—reasoning operating upon premises and logic 6 . When Vimānasthāna 4.7–8 applies this distinction to bodily examination,
+sounds, visual appearance, odors, and tactile feel ( sparśa ) fall under direct observation, whereas digestive fire (
+agni ) (assessed from the power of digestion), suitability ( sātmya ) (assessed from signs of agreement), and mental or
+emotional states fall strictly under inference ( anumāna ) 6 . Even taste ( rasa ) carries an epistemic boundary in
+clinical assessment (4.7-(3)): the physician is forbidden to taste a patient's bodily secretions directly and must infer
+taste indirectly from behavioral or environmental signs (such as flies congregating or lice departing) or by questioning
+the patient about the taste in their own mouth 6 . When the object of observation is a food or substance rather than a
+patient's body, the decisive epistemic verse is Sūtrasthāna 26.66 : रसो  नपाते द्रव्याणां  वपाकः कम  नष्ठया । वीय 
+यावद धवासात्  नपाताच्चोपलभ्यते ॥६६॥ ( raso nipāte dravyā ṇ ā ṃ vipāka ḥ karmaniṣ ṭ hayā | vīrya ṃ yāvad adhivāsān
+nipātāc copalabhyate ||66|| ) 7 As rendered in Wisdom Library's translation of 26.66 , taste ( rasa ) is perceived upon
+initial contact ( nipāta ) with the tongue; post-digestive transformation ( vipāka ) is known only at the culmination of
+digestive action ( karmaniṣ ṭ hayā ); and potency ( vīrya ) is observed from initial entrance throughout its stay (
+yāvad adhivāsāt ) in the body 5 . This single verse separates what an eater can observe during a bite ( rasa ) from what
+can only be inferred after digestion completes ( vipāka ) 5 . Crucially, Sūtrasthāna 26.48–50 blocks any mechanical
+shortcut from tasted rasa to inferred potency or action through explicit counterexamples: मधुरं  क ञ्चदुष्णं स्यात्
+कषायं  तक्तमेव च| यथा महत्पञ्चमूलं यथाऽब्जानूपमािमषम्||४८|| लवणं सैन्धवं नोष्णमम्लमामलकं तथा| अका गुरुगुडूचीनां
+ तक्तानामुष्णमुच्यते||४९|| ( madhura ṃ kiñcid uṣ ṇ a ṃ syāt kaṣāya ṃ tiktam eva ca | yathā mahatpañcamūla ṃ
+yathā'bjānūpam āmiṣam ||48|| lava ṇ a ṃ saindhava ṃ noṣ ṇ am amlam āmalaka ṃ tathā | arkāgurugu ḍ ūcīnā ṃ tiktānām uṣ ṇ
+am ucyate ||49|| ) 32 Some sweet, astringent, or bitter substances (such as mahatpañcamūla or aquatic and marshy meats)
+are hot in potency; rock salt ( saindhava ) is salty yet not hot; āmalaka is sour yet not hot (and breaking/laxative,
+whereas sour kapittha is binding, 26.50); and bitter arka , aguru , and gu ḍ ūcī are hot in potency 32 . Pushing the
+limits of inference further still, Sūtrasthāna 26.67–70 introduces specific action ( prabhāva ) : when two substances
+share identical rasa , vīrya , and vipāka yet act differently (such as white-flowered leadwort versus red physic nut in
+26.68), that
+
+--- PDF page 14 ---
+special divergence is attributed to prabhāva and declared inexplicable 5 . In 26.72–72½ , when balanced in strength, the
+text ranks explanatory strength in strict ascending order: rasa < vipāka < vīrya < prabhāva 5 . A related epistemic trap
+lies in the double register of the Sanskrit term uṣ ṇ a ("warm/hot") and the ontology of qualities ( gu ṇ a ). In
+Vimānasthāna 1.25-(1) ( uṣ ṇ am aśnīyāt ), uṣ ṇ a denotes sensible thermal warmth —a direct tactile perception
+contrasted later in 1.25 with food turning cold ( śītībhavati ) if eaten too slowly 2 . In Sūtrasthāna 26.48–49 and
+26.64–65 , however, uṣ ṇ a denotes systemic potency ( vīrya ) —part of either a two-fold ( śīta / uṣ ṇ a ) or eight-fold
+( guru, snigdha, hima, m ṛ du, laghu, rūkṣa, uṣ ṇ a, tīkṣ ṇ a ) classification defining the power by which action occurs
+5 . Likewise, Sūtrasthāna 26.36 enforces a strict substance-property rule: गुणा गुणाश्रया नोक्तास्तस्माद्रसगुणान् िभषक्|
+ वद्याद्द्रव्यगुणान् ( gu ṇ ā gu ṇ āśrayā noktās tasmād rasagu ṇ ān bhiṣak | vidyād dravyagu ṇ ān )—qualities cannot
+inhere in other qualities, so attributes informally called "qualities of a taste" actually reside in the substance (
+dravya ) itself 32 . At the close of the taste discussion, the treatise characterizes tastes through immediate oral
+sensations ( pratyakṣa ). In Wisdom Library's translation of Sūtrasthāna 26.73–75 , sweet ( madhura , 26.73–74) is
+recognized by unctuousness, satisfaction, pleasure, softness, and a feeling as if the mouth were coated ( vaktram
+anulimpati ), while sour ( amla , 26.75) sets the teeth on edge and causes salivation, sweating, gustatory stimulation,
+and burning in the mouth and throat 5 . Verification caveat : The accessible Wisdom Library extract truncates
+immediately after verse 26.75, omitting verses 26.76–79 for salty, pungent, bitter, and astringent tastes 5 .
+Peer-reviewed modern rasanirdhāra ṇ a (taste-assessment) studies compiling classical sensory markers across Charaka ,
+Suśruta , and Vāgbha ṭ a report the immediate oral signs of pungent ( ka ṭ u ) taste as irritating the tip of the tongue
+( udvejayati jihvāgram ), producing tingling ( cimicimā ), and inducing eye watering ( srāvayati akṣi ), nasal discharge
+( nāsām ), and salivation ( mukham ) 44 . Because these secondary papers cite varying verse numbers (e.g., 26.40 or
+26.42) and synthesize across multiple sa ṃ hitās 45 , those ka ṭ u oral sensations are recorded here as attested via
+secondary rasanirdhāra ṇ a literature rather than verified verbatim from a primary Charaka edition. Finally,
+Vimānasthāna 2.6–9 illustrates the exact same sensory-versus-inferred divide after a meal. The signs of measured eating
+in 2.6—absence of abdominal distress, absence of chest discomfort, non-distension of the flanks, freedom from excessive
+stomach heaviness, gratification of the senses, and subsidence of hunger and thirst—are directly felt by the eater 24 .
+By contrast, attributing post-meal discomfort to simultaneous compression of vāta , pitta , and kapha in the stomach
+(2.7-(2)) or to vipāka -mediated effects on urine, feces, and semen ( Sūtrasthāna 26.61) moves from direct bodily
+sensation into classical physiological inference 5 . Classical Commentary and Philosophical Grounding Indological
+scholarship observes that the Charaka Samhita incorporates ontological categories aligned with Ka ṇ āda's Vaiśeṣika
+school—visible directly in Sūtrasthāna 26.36's rule that qualities ( gu ṇ a ) reside only in substances ( dravya )—and
+that Cakrapā ṇ idatta, writing in an eleventh-century intellectual milieu steeped in Nyāya-Vaiśeṣika, systematically
+organizes those categories (including a tripartite classification of gu ṇ as ) 16 . As summarized in Caraka Samhita
+
+--- PDF page 15 ---
+Online's Rasa monograph , the commentarial tradition treats taste as apprehended primarily via direct contact (
+pratyakṣa at nipāta ) and secondarily via inference ( anumāna ) from consequent oral reflexes such as salivation 34 .
+Verification caveat : Cakrapā ṇ idatta's exact Sanskrit commentary lines on Sūtrasthāna 26.66 and Vimānasthāna 4.4–8
+were not directly accessible in open digital primary files and are therefore not quoted verbatim 20 . Modern
+Interpretation Contemporary biomedical glosses often map the treatise's inferential constructs onto modern molecular
+concepts. For example, the keywords on Caraka Samhita Online's Sūtrasthāna 26 page describe vīrya as "energy or potency
+of active drug molecule" and vipāka as "metabolite" 32 , while modern epistemology papers compare pratyakṣa to empirical
+knowledge and anumāna to logical deduction 50 . In a disciplined personal diary, these equations should be flagged as
+modern interpretive bridges rather than literal readings of the Sanskrit: in Sūtrasthāna 26.57–66, vipāka is a
+three-fold qualitative transformation ( madhura , amla , ka ṭ u ) inferred from whole-body excretory and systemic
+outcomes, not a chemically isolated metabolite 5 . Diary Epistemology: A Non-Prescriptive Observational Schema Bringing
+together the Charaka Samhita 's serving taxonomy ( Vimānasthāna 1.21–25, 2.3–9), its epistemic boundaries ( Sūtrasthāna
+26.66–72, Vimānasthāna 4.4–8), and Cakrapā ṇ idatta's insistence that personal suitability is known only through
+first-person observation ( ātmanaivātmasātmya ṃ pratipuruṣa ṃ jñāyate , Vimānasthāna 1.25) 3 produces a clean
+descriptive structure for a personal notebook. This schema is strictly analytical and philological; it neither diagnoses
+bodily states nor recommends dietary interventions. Diary Field What to Record (Plain Observation) Epistemic Status
+Classical Textual Parallel What to Avoid Conflating Substance & Preparation Core ingredients, cooking medium, heat/water
+method, fresh vs. dried state, combinations Direct observable / factual record Prak ṛ ti , Kara ṇ a / Sa ṃ skā ra , Sa ṃ
+yoga ( Vi. 1.22; Sū. 27.257–258, 27.297) 2 Assuming raw ingredient qualities remain unchanged after cooking or drying
+Whole vs. Component Overall serving size vs. relative Relative factual record against Sarvagraha vs. Parigraha rāśi
+Equating post-Columbia
+
+--- PDF page 16 ---
+Shift increase/decre ase of a single component (e.g., extra pepper, salt, or seasoning) personal habit ( Vi. 1.22-(4));
+Okasātmya ( Sū. 6.49) 2 n New World pungency with early-CE ka ṭ u ( Piper /ginger) 31 Immediate Oral & Tactile Sensation
+First-contact taste, faint lingering taste, sensible serving warmth, oiliness/drynes s, mouth sting/tingle, salivation
+Direct perception ( Pratyakṣa ) Rasa at nipāta & anurasa ( Sū. 26.28, 26.66, 26.73–75); uṣ ṇ a / snigdha ( Vi. 1.25) 2
+Jumping from sensible warmth or pungent sting directly to systemic uṣ ṇ a vīrya ( Sū. 26.48–49) 32 Serving Circumstance
+s & Attention Eating pace (rushed vs. prolonged cooling), conversation/di straction, setting, prior hunger/fullness ,
+mood or sleeplessness First-person situational record Āhāravidhividh āna ( Vi. 1.24–25) & emotional factors ( Vi. 2.8–9)
+2 Blaming a dish's ingredients when haste or distress compromised perception ( Vi. 1.25) 3 Post-Meal Somatic Notes
+Subjective comfort, abdominal ease or heaviness, thirst/hunger resolution, clarity vs. sluggishness First-person felt
+sign (raw input for later reflection, not causal proof) Signs of measured intake ( Vi. 2.6) & ātmānam abhisamīkṣya ( Vi.
+1.25) 3 Labeling a single meal as doṣa -vitiating or vipāka -driven without longitudinal pattern ( Vi. 4.8; Sū.
+26.66–72) 5 Audit of Textual Uncertainties and Verification Gaps For transparency within a personal reference diary, the
+table below records the exact
+
+--- PDF page 17 ---
+verification boundary for every major textual point cited above. Passage / Topic Verification Status Exact Nature of
+Uncertainty Vimānasthāna 1.21–24 & start of 1.25 English structure verified via Wisdom Library and Caraka Samhita Online
+1 ; Sanskrit verified verbatim for the kara ṇ a / sa ṃ skāra opening in 1.22 22 and the final four clauses of 1.25 3
+Prose sub-numbering shifts across editions (1.21–22 vs. 1.21/1–8 vs. secondary 1.27) 2 ; full Sanskrit primary text and
+Cakrapā ṇ idatta's Āyurvedadīpikā for 1.21–24 and early 1.25 were not directly retrievable in open digital extracts 3 .
+Sūtrasthāna 26.22–23 (innumerable tastes via anurasa & comparative degrees) Verified in Wisdom Library (Gulabkunwarba
+English translation) 5 Exact Sanskrit wording (including whether the term tāratamya appears verbatim in those verses)
+could not be directly verified from GRETIL or NIIMH 20 . Sūtrasthāna 26.48–56½ (exceptions & comparative quality scales)
+Verbatim Sanskrit verified for 26.48–50 32 ; English verified for end of 26.55 and 26.56–56½ 5 Verses 26.50–54 and the
+start of 26.55 (comparative rankings of dryness, unctuousness, heat, and coldness) were missing from the accessible
+Wisdom Library excerpt 5 . Sūtrasthāna 26.76–79 (mouth sensory signs of salt, pungent, bitter, astringent) Sweet
+(26.73–74) and sour (26.75) verified directly in Wisdom Library 5 ; pungent ( ka ṭ u ) signs attested via peer-reviewed
+rasanirdhāra ṇ a studies 44 The Wisdom Library extract truncates after 26.75 5 ; secondary rasanirdhāra ṇ a studies
+synthesize across Charaka , Suśruta , and Vāgbha ṭ a with inconsistent verse citations 45 . Cakrapā ṇ idatta's
+Āyurvedadīpikā on Summary of Cakrapā ṇ idatta on 26.28 ( anurasa ) attested Exact Sanskrit commentary lines on
+Sūtrasthāna 26.28,
+
+--- PDF page 18 ---
+Sūtrasthāna 26.28, 26.66 & Vimānasthāna 4.4–8 via Caraka Samhita Online monograph 34 26.66, and Vimānasthāna 4.4–8
+require direct consultation of the NIIMH e-Caraka or the printed Jadavji Trikamji edition 15 . Works cited 1. Rasa
+Vimana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Rasa_Vimana 2.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc73000 8.html 3.
+https://www.transliteral.org/pages/z110909152607/view 4. Tasyashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tasyashiteeya_Adhyaya 5.
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627536. html 6. Chapter 4 - The Three methods of
+investigation (trividha-vimana), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc730011. html 7.
+Atreyabhadrakapyiya Adhyaya - Charak Samhita, https://charakasamhitauptodate.com/index.php?title=Atreyabhadrakapyiya 8.
+Rasa Analysis of Sthūla-Paśyantī id est Non-Lyrical Non,
+https://sanskrit.uohyd.ac.in/research/sajagdata/Rasa%20Analysis%20of%20Sth%
+C5%ABla-Pa%C5%9Byant%C4%AB%20etc_thesis_Abirlal%20Gangopadhyay_Uo H_2022.pdf 9. Journal of the Pali Text Society,
+https://palitextsociety.org/wp-content/uploads/2022/12/JPTS_2015_XXXII.pdf 10. MASTERARBEIT / MASTER'S THESIS -
+Universität Wien, https://phaidra.univie.ac.at/api/object//o:1363927/download 11. INTERNATIONAL AYURVEDIC MEDICAL
+JOURNAL, https://www.wisdomlib.org/uploads/journals/iamj/2018-issue-ii-february/274_282. pdf 12. Charak Samhita New
+Edition, https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_ %28Wiki%29_Project 13. VOLUME- 3 |
+ISSUE- 12 december 2020 - ACS Publisher, https://www.acspublisher.com/journals/index.php/irjay/article/download/16081/14
+460/25662 14. SOME NOTES ON BRAHMADEVA'S ACTIVITY AS A COMMENTATOR,
+https://pdfs.semanticscholar.org/ffc3/fd782328fc00c4116712f39e03222375e75e.p df 15. Basic Ayurvedic Concepts in
+Veterinary Texts, https://www.wisdomlib.org/hinduism/book/journal-of-the-european-ayurvedic-s ociety/d/doc1474805.html
+
+--- PDF page 19 ---
+16. Ayurveda - Wikipedia - Index of /,
+https://static.hlt.bme.hu/semantics/external/pages/Rta/en.wikipedia.org/wiki/Ayurv eda.html 17. Electronic Bibliography
+on Discourse Analysis | Antecedent 1946, http://www.discourse-analysis.com/pages/india/india.html 18. Charak Samhita
+Online Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 19. List of
+Sanskrit Ayurveda Resources, https://hub.sanskrit.today/info/shastra/ayurveda/list/ 20. Agnivesa: Carakasamhita -
+GRETIL, https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 21. Charaka Samhita (English
+translation), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english 22. च. व.१.२२ -  व कपुस्तका न - Wikibooks,
+https://sa.wikibooks.org/wiki/%E0%A4%9A.%E0%A4%B5%E0%A4%BF.%E0%A5% A7.%E0%A5%A8%E0%A5%A8 23. संस्कार - Rites,
+https://saintsrdgurukul.com/%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8 D%E0%A4%95%E0%A4%BE%E0%A4%B0-rites 24. The Measure of
+the Stomach Capacity (kukshi-vimana) [Chapter 2],
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc73000 9.html 25. Yajjah Purushiya Adhyaya - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php/Yajjah_Purushiya_Adhyaya 26. Caraka Samhita Vimana.qxd - Vedic
+Reserve, https://vedicreserve.miu.edu/charaka/charaka_vimana.pdf 27. Charaka Rasa Vimana: 1st Chapter - Easy Ayurveda,
+https://www.easyayurveda.com/charaka-rasa-vimana-1st-chapter/ 28. CRITICAL REVIEW OF ASHTA AHARA VIDHI VISHESH AYATANA,
+https://www.wjpmr.com/download/article/123062024/1719664124.pdf 29. WORLD JOURNAL OF PHARMACEUTICAL RESEARCH - AWS,
+https://wjpr.s3.ap-south-1.amazonaws.com/article_issue/7cdf675964739addfd69b 060a6f6b1e3.pdf 30. Chapter 27k - The group
+of Cooked foods (Kritanna), https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627548 .html 31. The
+section on the articles used in cooked foods (Aharayogi),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627549. html 32. Atreyabhadrakapyiya Adhyaya -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Atreyabhadrakapyiya_Adhyaya 33. Presentation - Applied
+aspects of vipaka.pptx, https://www.slideshare.net/slideshow/presentation-applied-aspects-of-vipakappt x/254680391 34.
+Rasa - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Rasa
+
+--- PDF page 20 ---
+35. Okasatmya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Okasatmya 36. Historical Dictionary of
+Indian Food | PDF - Scribd, https://www.scribd.com/document/892844045/A-Historical-Dictionary-of-Indian-
+Food-K-T-Achaya-Delhi-New-York 37. A critical review of buddhi, smriti, medha, manas and intelligence,
+https://iamj.in/public/article/38406298-ae80-4fe4-8be6-d37560eddf42/pdf 38. Padartha Vijnana Paper-1 Combined Notes |
+PDF | Ayurveda - Scribd, https://www.scribd.com/document/1057806764/Padartha-Vijnana-Paper-1-Comb ined-Notes 39.
+Clinical Applications of Paradi Guna | PDF | Ayurveda | Eastern,
+https://id.scribd.com/document/896995336/Paradi-Gunaa-Converted 40. Sloka Parayana | PDF - Scribd,
+https://www.scribd.com/document/992914948/SLOKA-PARAYANA 41. Vimana Sthana | PDF - Scribd,
+https://www.scribd.com/document/976184176/Vimana-Sthana 42. Important Slokas From P.V | PDF - Scribd,
+https://www.scribd.com/document/938018608/Important-Slokas-from-P-V 43. ShreeAyu Classes - Googleapis.com,
+https://teachmint.storage.googleapis.com/public/1272096896/StudyMaterial/dc6e eaa9-6bee-4c01-9e14-31423df1d2c7.pdf 44.
+CISSUS LATIFOLIA LAM. Sreebala G1*, Jollykutty Eapen2, MS,
+https://ijapr.in/index.php/ijapr/article/download/2061/1447/4701 45. (PDF) Rasanirdharana (Taste Determination) Of
+Solanum Torvum Sw., https://www.researchgate.net/publication/411417202_Rasanirdharana_Taste_Deter
+mination_Of_Solanum_Torvum_Sw_-An_Unexplored_Bruhati_Bheda_A_Preliminar y_Study 46. Rasanirdharana (Taste Determination)
+Of Solanum Torvum Sw., https://www.healthinformaticsjournal.com/index.php/IJMI/article/download/2980/ 3026/6055 47. Rasa
+Nirdhāran.a (assessment of taste) of Leonotis nepetifolia (L.) R,
+https://www.researchgate.net/profile/Reshmi_Pushpan/publication/270003789_R
+asa_Nirdharana_assessment_of_taste_of_Leonotis_nepetifolia_L_R_Br_A_prelimin
+ary_study_in_healthy_volunteers/links/5755018f08ae02ac128118e0/Rasa-Nirdhara
+na-assessment-of-taste-of-Leonotis-nepetifolia-L-R-Br-A-preliminary-study-in- healthy-volunteers.pdf 48. Ancient Bengali
+Sanskrit Literature Insights | PDF | Vajrayana - Scribd,
+https://www.scribd.com/document/961983526/Chap-17-Sanskrit-Literature 49. Charaka Samhita, Tridosha & Charak Shapath |
+Bhakti Arohan, https://www.bhaktiarohan.com/en/rishi/charaka 50. Review on comparability of 'classical' and
+'contemporary' research, https://pmc.ncbi.nlm.nih.gov/articles/PMC7772492/

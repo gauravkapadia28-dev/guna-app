@@ -62,11 +62,11 @@ def test_tastes_have_required_keys_and_unique_ids(tastes: dict[str, Any]) -> Non
     assert len(ids) == len(set(ids)) == 6
     assert set(ids) == TASTE_IDS
     for row in rows:
-        for key in ("english", "sanskrit", "lowers", "raises_in_excess", "notes", "source"):
+        for key in ("english", "sanskrit", "lowers", "raises", "notes", "source"):
             assert key in row, (row["id"], key)
         assert isinstance(row["lowers"], list)
         assert set(row["lowers"]) <= DOSHAS
-        assert set(row["raises_in_excess"]) <= DOSHAS
+        assert set(row["raises"]) <= DOSHAS
         assert row["source"].strip(), row["id"]
 
 
@@ -111,3 +111,16 @@ def test_dosha_tastes_exist_in_tastes_table(
             if quality["taste"] is not None:
                 assert quality["taste"] in taste_ids, quality["sanskrit"]
                 assert quality["axis"] is None, quality["sanskrit"]
+
+
+def test_tastes_agree_with_the_engine_taste_rules(tastes: dict[str, Any]) -> None:
+    """tastes.json must say what the engine's taste_dosha rules say (Ca. Vi. 1.6)."""
+    rules = load(CLASSICAL / "rules_dosha_mapping.json")["rules"]
+    pushes = {
+        r["value"]: {(p["dosha"], p["direction"]) for p in r["pushes"]}
+        for r in rules
+        if r["kind"] == "taste_dosha"
+    }
+    for row in tastes["tastes"]:
+        stated = {(d, "lowers") for d in row["lowers"]} | {(d, "raises") for d in row["raises"]}
+        assert stated == pushes[row["id"]], row["id"]

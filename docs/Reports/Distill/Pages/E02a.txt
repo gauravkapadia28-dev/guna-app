@@ -1,0 +1,218 @@
+E02a Strength Journal Comparison for Guna.pdf
+
+--- PDF page 1 ---
+Designing Optional Recording for Guna: A Comparison of Strength-Training Journals Documented strength-training journals
+differ sharply in how they separate a plan from a performed session , how they treat repeated work, and how gracefully
+they tolerate incomplete entry. Commercial template-first apps like Hevy and Strong center on structured routines and
+automated rest timers, but their end-of-workout prompts and edit rules assume users want to keep templates synchronized
+with reality. Date-first Android journals like FitNotes and open-source tools like wger, openGym, and Liftosaur expose
+more forgiving mechanics—blank or skippable predefined sets, selective copying, explicit target-versus-actual fields,
+and standalone subjective session ratings—that better fit days when even a few taps feel difficult. Throughout this
+report, documented practice refers strictly to behavior verified in official help centers, release notes, and public
+API/repository documentation (with forum threads explicitly labeled as anecdotal). Inference marks analytical synthesis
+and design implications for Guna—a private Android diary built for low-effort, optional recording. Comparison of
+Documented Strength-Training Journals The table below compares documented practice across six software journals and
+paper-style logs on the four requested recording dimensions. Journal (Platform / Privacy Model) Different Exercises &
+Structure Repeated Work Rest Handling Adjustmen ts & History Direct Sources Hevy (iOS/Androi d/Web; account-ba sed, CSV
+export) Separates Routine (plan) from Workout (log); supports empty workouts, folders, custom exercises (type Copy past
+workout; supersets/gi ant sets (color-code d, optional auto-scroll); set types: Warm-up (W), Drop (D), Failure (F).
+Failure Default rest timer applies only to exercises never given a manual timer; +15/-15 edits only the active
+countdown; silent mode "Update Routine" vs "Keep Original Routine" prompt triggers only for structural edits (add/remov
+e/reorder Workouts vs Routines 1 , Log Guide 2 , Routines & Set Types 3 , Supersets 4 , Rest Timer 5 , Update Routine 6
+, Previous
+
+--- PDF page 2 ---
+cannot be edited after creation), and 3 note scopes (Routine, Workout, Pinned). Free tier caps routines (4) and custom
+exercises (7). sets cannot log 0 reps. via Timer Volume Off; timer skips before dropsets; duration exercises use
+count-up stopwatch. exercises or sets), not weight/rep edits. Previous values scoped to Any workout or Same Routine .
+Values 7 , Notes 8 , Custom Exercises 9 , CSV Export 10 Strong (iOS/Androi d; account-ba sed, CSV export) Separates
+Template (uncomplet able sets, no timer, no date) from Workout . Free tier caps at 3 templates. Notes cover Workout
+(duplicated from template), Exercise (in history), and Pinned (sticky only, excluded from history). Supersets/ci rcuits
+grouped with vertical line (UI differs across iOS/Android ); optional tags for Warm-up, Drop Set, and Failure (allows 0
+reps tagged as Failure). Auto-starts on set completion (default 2:00); separate defaults for Warm-up vs Working sets;
+manual Skip in expanded view. End-of-wor kout options: Update Template (red if destructive) , Update Values Only ,
+Update Template and Values , or Keep Original Template (prompt hideable in Settings). Past workouts editable anytime;
+manual date/start/e nd time Templates 11 , Update Template 12 , Set Tags 13 , Rest Timer 14 , Supersets 15 , Notes 16 ,
+Adjust Date 17 , Edit Past 18
+
+--- PDF page 3 ---
+allowed. FitNotes (Android only; free, no ads, optional Drive backup/CS V) Date-first Home Screen (swipe days).
+Exercises organized in customizabl e muscle-gro up categories; routines split into Days/Sectio ns. Repeated sets stored
+as individual rows; drag to reorder. Predefined routine sets may hold fixed values, remain blank to copy last workout,
+or be skipped to log on-the-fly. Copy Workout lets users pick specific exercises/se ts via checkboxes . Remembers last
+timer or uses per-exercis e default (in Exercise Notes); sound/vibra te/volume slider; optional auto-start on saving or
+completing a set. Optional Mark Sets Complete checkbox mode (otherwise saving creates a completed set). Backfill
+start/end times or move workouts between dates directly. Past sets editable individually or in bulk. FitNotes Home 19 ,
+Workout Tracking 20 , Routines 21 , Home Screen 22 , Workout Tools 23 , Settings 24 , v1.23 Notes 25 Liftosaur
+(iOS/Androi d/Web; text-based Liftoscript + UI) Program editor (grid, per-day UI, or plain-text Liftoscript). Ad-Hoc
+workouts bypass programs and can later be Supersets auto-advan ce; timed sets (duration|re st with optional auto);
+warmup, AMRAP, and unilateral sets. Precedence rule: per-set > Superset > Warmup/W orkout default; empty or 0 disables
+timer. Counts past target when Mid-worko ut swaps, additions, and removals apply to this workout only (leaving program
+intact). Editing a Liftosaur 26 , Changing a Workout 27 , Program Editor 28 , Rest Timer 29 , Workout History 30 , Lock
+Screen 31 , Import/Exp
+
+--- PDF page 4 ---
+saved as a program day. Remembers last 5 swapped exercises per slot. exceeded; -15s/+15s and cancel. past workout
+replaces that record without re-running program progression s. CSV stores both Required and Completed columns. ort 32
+wger (Self-hoste d open-sourc e; REST API/mobile) Reworked Workoutses sion supports multiple sessions per day and
+sessions spanning midnight (default 5-hour cap via WGER_MA X_SESSION _LENGTH_H OURS). Implicit session opened if a set
+log names none. Routine days hold slots and per-iteratio n configs (sets/reps/w eight/rir/rest ); need_logs_t o_advance
+holds plan until sets are logged. Per-iteratio n rest config and logged rest / rest_target fields on each set log. Logs
+store target fields alongside actuals (reps_targe t, weight_targ et, rest_target) . Session stores subjective impression
+(bad, neutral, good). Body-weigh t entries remember the unit originally entered. wger Releases 33 , wger MCP Server Docs
+34 openGym (Self-hoste Weekly routine Supersets (with Rest timer supports Finish summary openGym Repo 35 ,
+
+--- PDF page 5 ---
+d or sideloaded local Android APK; no account) plans, custom exercises, and multiple routines allowed on one date.
+Standalone Android APK keeps data on-device. optional breather between exercises), warm-ups, cardio, rest-pause sets,
+and rep-hold guides (hold 5 s). skip and +15 s across phone/watc h, and pause on the phone holds the watch timer. lists
+every change when going off-script so users tick which updates apply to the routine. Supports logging forgotten workouts
+on any past day. openGym Releases 36 Paper / Minimal Logs (e.g., printables, Paper Gym) Freeform page or black-and-
+white notebook screen with user-writte n exercises, sets × reps, weight, rest, notes, and optional energy scale. Written
+linearly per session; repeated sets copied manually or denoted in shorthand. Optional handwritten target/actu al rest or
+basic timer tick-off (Paper Gym). Zero schema enforceme nt: blank lines, crossed-ou t sets, and prose explanation s
+coexist without mutating a template. Paper Gym (Play Store) 37 , Printable Log Example 38 , Digital PDF Log 39
+Inference: Across these tools, recording friction correlates with how tightly a session instance is coupled to a
+reusable template . FitNotes and paper logs treat the day as the primary container and make templates strictly optional
+21 . Hevy, Strong, Liftosaur, and openGym treat the plan/routine as primary and invest substantial UI surface into
+reconciling deviations after the fact 6 . What Distinguishes Two Sessions of the Same Type Documented practice: Even
+when two sessions instantiate the same routine or day name, existing journals differentiate them along structural,
+temporal, and contextual lines. Strong explicitly forbids completing sets, running timers, or storing completion dates
+on a Template 11 ,
+
+--- PDF page 6 ---
+and Hevy separates a Routine from a Workout 1 . Liftosaur CSV exports carry Required (prescribed) columns alongside
+Completed (performed) values 32 , paralleling wger's *_target versus actual fields on each logged set 34 . Beyond
+plan-versus-actual pairs, FitNotes and Strong distinguish sessions by calendar date plus optional manual start and end
+times 17 , while wger and openGym explicitly allow multiple sessions or routines on the same date—with wger further
+supporting sessions spanning midnight 33 . Inside a session, two nominally identical workouts diverge through structural
+edits (reordering, swapping, adding, or dropping exercises and sets) 6 , set-level qualifiers (warm-up, drop, failure,
+or rest-pause tags) 3 , and rest behavior—such as nudging a running countdown by +15/-15 seconds without changing the
+saved default 5 . Context and reference frames also differ: Hevy lets users scope "previous values" to Any workout or
+only the Same Routine 7 ; Hevy and Strong both separate session-specific workout/exercise notes (stored in history) from
+sticky pinned notes (excluded from history), though Strong duplicates template Workout Notes into every new session 8 .
+Notably, wger records unit history on body-weight entries so profile unit switches do not silently reinterpret older
+entries 33 , and adds a qualitative session impression (bad, neutral, good), described in its MCP documentation as "the
+trainee's own verdict, which no aggregate over the logs can reconstruct" 34 . Inference: For a personal diary like Guna,
+a nominal session type (such as "Push Day") is a weak key for identity. Two sessions sharing the same exercise list can
+differ substantially in pacing, mid-session swaps, notes, or subjective feel. Decoupling session-local context
+(timestamp, actual edits, optional note, optional qualitative verdict) from any reusable plan prevents silent rewriting
+of past logs or future templates. When Only Part of a Workout Is Recalled Documented practice: Journals vary widely in
+how they treat partial memory or unfinished work. FitNotes handles partial recall flexibly: Copy Workout lets users tick
+only specific exercises or sets to carry forward, predefined routine sets may stay blank or be skipped entirely, and
+disabling Mark Sets Complete lets users save only the sets they actually enter 20 . wger opens a Workoutsession
+implicitly even when a single set is logged with no routine metadata 34 . Liftosaur visually distinguishes partial work
+from completed and failed items (orange for partial, green for done, red for failed, gray for still to do) and supports
+reminders for unfinished workouts 31 . Strong, FitNotes, and openGym all support backfilling workouts on past dates 17 ,
+and Liftosaur explicitly guarantees that saving edits to a past workout replaces that single record without re-running
+program progressions 30 . Conversely, stricter validation and end-of-session dialogs create friction around omissions.
+Hevy forbids entering 0 reps on a failure set—users must log 1 or omit the set and write a note 3 —whereas Strong allows
+0 reps tagged as Failure 13 . Anecdotal user reports on Reddit (r/strongapp) describe finishing a template workout with
+unchecked sets as triggering multi-step dialogs ( "Discard Unfinished Sets" vs. "Complete Unfinished Sets" , followed by
+template-update prompts) and confusion over whether discarding unchecked sets also reverts edited weights on completed
+sets 40 . Similarly, an anecdotal post on r/jefit reports having to zero
+
+--- PDF page 7 ---
+out and skip rest timers exercise by exercise to turn them off 43 . Because these forum posts are anecdotal reports
+rather than official documentation or controlled studies, they illustrate perceived friction rather than verified
+behavior across all app versions. Inference: Template-first trackers largely treat omission as an error state that must
+be reconciled before saving. When someone recalls only part of a workout—or stops recording midway on a difficult
+day—forcing them to clean up untouched rows converts partial recall into administrative work and risks recording
+fabricated entries. True partial-recall support leaves untouched items simply unrecorded rather than falsely marked
+completed or failed. Limitations of Existing Apps and Available Evidence From Guna's perspective, existing commercial
+tools carry structural trade-offs. Hevy and Strong rely on user accounts and enforce free-tier caps on routines and
+custom exercises 11 , while prompting users to reconcile structural deviations against templates at the end of a session
+6 . Hevy also prohibits editing an exercise's type after creation and disallows 0-rep failure entries 3 . FitNotes
+removes account requirements and template-reconciliation dialogs on Android 19 , though its core model still centers on
+structured set rows. Self-hosted open-source tools like wger provide strong data ownership and explicit session
+semantics 33 at the cost of server maintenance, whereas openGym offers a standalone Android APK without an account 35 .
+The evidence base itself is constrained. No independent empirical benchmark comparing tap counts, cognitive load, or
+error rates across these apps was found in the available public sources. Findings rely primarily on vendor help centers,
+release notes, and public API/MCP documentation—which describe intended functionality rather than observed behavior
+under low-energy use. Reported edge-case friction (Strong's unfinished-set modals and JEFIT's rest-timer suppression)
+comes from anecdotal Reddit threads 40 , and documentation for several tools—including JEFIT and Liftosaur's exact
+storage of unlogged past sets—is incomplete in public pages. Implications for Optional Recording in Guna The design
+principles below are inferences drawn from the documented practices above for a private, low-tap Android diary: Design
+Principle Rationale from Documented Practice Low-Tap Behavior for Guna Make the day/session primary, templates optional
+Date-first (FitNotes) and ad-hoc-first (Liftosaur, wger) flows avoid forcing plan setup before recording 22 . Allow
+starting an empty entry, typing a quick note, or optionally pulling from a past entry—never require building a routine
+first. Treat missing data as Strong's anecdotal modal Save immediately on any
+
+--- PDF page 8 ---
+unrecorded , not failed friction and Hevy's 0-rep constraint show how strict completion rules distort partial logs 3 .
+single input. Avoid "Complete/Discard Unfinished Sets" prompts, and allow 0 reps, blank weights, or exercise-only
+entries. Separate plan , actual , and note cleanly Liftosaur and wger keep targets distinct from actuals and isolate
+past edits from future plans 30 . Copy a previous entry only as an editable draft; never auto-overwrite templates or
+trigger end-of-session reconciliation dialogs. Keep rest timing strictly optional and non-intrusive Hevy's split between
+per-exercise defaults and active +15/-15 tweaks—and JEFIT's anecdotal skip friction—show timers easily interrupt entry 5
+. Default rest timer to off or passive; allow a single tap to ignore or dismiss without blocking logging or altering
+saved defaults. Allow standalone qualitative verdicts wger explicitly captures impression (bad/neutral/good) because
+numbers cannot reconstruct subjective experience 34 . Support a one-tap note or simple qualitative mark even when zero
+exercises, sets, or reps are remembered. Store local-first with clear unit fidelity FitNotes and openGym's standalone
+APK demonstrate no-account Android persistence 24 ; wger preserves units on body-weight entries 33 . Keep entries
+on-device with plain export (CSV/JSON), store explicit units per entry, and allow effortless date backfilling without
+clock enforcement. On days when even a few taps feel difficult, the central lesson from strength-training journals is
+restraint: a dependable diary preserves what the person chose to record —whether a full session, two remembered sets, or
+a single honest note—without punishing omission or asking them to maintain a template. Works cited 1. Workouts vs
+Routines in Hevy: What They Mean and How to Use,
+
+--- PDF page 9 ---
+https://help.hevyapp.com/hc/en-us/articles/33703513582871-Workouts-vs-Routin
+es-in-Hevy-What-They-Mean-and-How-to-Use-Them 2. How to Log a Workout in the Hevy App (Step-by-Step Guide),
+https://help.hevyapp.com/hc/en-us/articles/35361530647959-How-to-Log-a-Wor kout-in-the-Hevy-App-Step-by-Step-Guide 3.
+Build a Workout Program: Create & Organize Routines - Hevy Help,
+https://help.hevyapp.com/hc/en-us/articles/34953606698903-Build-a-Workout-Pr ogram-Create-Organize-Routines 4. The
+Complete Guide to Supersets and Smart Superset Scrolling,
+https://help.hevyapp.com/hc/en-us/articles/35650286563095-The-Complete-Gui de-to-Supersets-and-Smart-Superset-Scrolling
+5. Rest Timer & Default Rest Timer: How to Add, Adjust Volume, and,
+https://help.hevyapp.com/hc/en-us/articles/35385404949143-Rest-Timer-Default
+-Rest-Timer-How-to-Add-Adjust-Volume-and-Sound 6. Update Routine vs Keep Original Routine - Hevy Help,
+https://help.hevyapp.com/hc/en-us/articles/38387296276375-Update-Routine-vs- Keep-Original-Routine 7. Previous Workout
+Values Vs. Routine Values: How to Adjust in, https://help.hevyapp.com/hc/en-us/articles/34105442929943-Previous-Workout-
+Values-Vs-Routine-Values-How-to-Adjust-in-Settings 8. How do the exercise notes (routine and workout notes) work?,
+https://help.hevyapp.com/hc/en-us/articles/36011779117591-How-do-the-exercis e-notes-routine-and-workout-notes-work 9.
+How to Create, Edit, and Duplicate Custom Exercises in Hevy,
+https://help.hevyapp.com/hc/en-us/articles/34264544382615-How-to-Create-Edit -and-Duplicate-Custom-Exercises-in-Hevy 10.
+How to Import Strong App CSV Files and Export Your Data in Hevy,
+https://help.hevyapp.com/hc/en-us/articles/38001424401943-How-to-Import-Str
+ong-App-CSV-Files-and-Export-Your-Data-in-Hevy 11. What is a Template and how do I use them? - Strong Help Center,
+https://help.strongapp.io/article/105-about-templates 12. Save a Workout as a Template / Update a ... - Strong Help
+Center, https://help.strongapp.io/article/177-update-template 13. About Warm-up, Drop Sets and Failure Sets - Strong
+Help Center, https://help.strongapp.io/article/166-set-tags 14. About Rest Timer - Strong Help Center,
+https://help.strongapp.io/article/231-rest-timer 15. About Supersets / Circuits - Strong Help Center,
+https://help.strongapp.io/article/98-supersets-and-circuits 16. About Workout and Exercise Notes - Strong Help Center,
+https://help.strongapp.io/article/134-about-notes 17. How do I Adjust the Date of a Workout / Log a Past Workout?,
+https://help.strongapp.io/article/167-adjust-workout-date 18. How do I edit a past workout? - Strong Help Center,
+https://help.strongapp.io/article/249-how-do-i-edit-a-past-workout
+
+--- PDF page 10 ---
+19. FitNotes - Gym Workout Log App - FitNotes, http://www.fitnotesapp.com/ 20. Workout Tracking - FitNotes,
+http://www.fitnotesapp.com/workout_tracking/ 21. Routines - FitNotes, http://www.fitnotesapp.com/routines/ 22. Home
+Screen - FitNotes, http://www.fitnotesapp.com/home_screen/ 23. Workout Tools - FitNotes,
+http://www.fitnotesapp.com/workout_tools/ 24. Settings - FitNotes, http://www.fitnotesapp.com/settings/ 25. Version 1.23
+- FitNotes, http://www.fitnotesapp.com/release_1_23/ 26. Liftosaur - Free Workout Tracker & Gym Planner App
+(iOS/Android), https://www.liftosaur.com/ 27. Changing Today's Workout - Liftosaur Features,
+https://www.liftosaur.com/features/changing-a-workout 28. Program Editor - Liftosaur Features,
+https://www.liftosaur.com/features/program-editor 29. Rest Timer - Liftosaur Features,
+https://www.liftosaur.com/features/rest-timer 30. History and Calendar - Liftosaur Features,
+https://www.liftosaur.com/features/workout-history 31. Lock Screen, Notifications and Audio - Liftosaur Features,
+https://www.liftosaur.com/features/lock-screen-and-notifications 32. Import and Export - Liftosaur Features,
+https://www.liftosaur.com/features/import-export 33. Releases · wger-project/wger - GitHub,
+https://github.com/wger-project/wger/releases 34. mcp-server - wger-project - GitHub,
+https://github.com/wger-project/mcp-server 35. GitHub - prof-ramos/opengym: Self-hosted gym & body-weight,
+https://github.com/prof-ramos/opengym 36. Releases · DuarteSantos8/openGym - GitHub,
+https://github.com/DuarteSantos8/openGym/releases 37. Paper Gym: Workout Notebook – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.brothapps.papergym&hl=en_I N 38. Workout Log Printable for Strength
+Training, Lifting PR Tracker ... - Etsy, https://www.etsy.com/listing/4591430589/strength-training-log-printable-workou
+t 39. Buy Digital Gym Log Hyperlinked PDF, 12 Week Workout Log for,
+https://www.etsy.com/in-en/listing/4633428897/digital-gym-log-hyperlinked-pdf- 12-week 40. The New Update Broke My
+Tracking Flow; Anyone Else? : r/strongapp, https://www.reddit.com/r/strongapp/comments/1kuue9e/the_new_update_broke_
+my_tracking_flow_anyone_else/ 41. Update template options after finishing workout : r/strongapp - Reddit,
+https://www.reddit.com/r/strongapp/comments/1kn6psc/update_template_option s_after_finishing_workout/ 42. How to get rid
+of this? : r/strongapp - Reddit, https://www.reddit.com/r/strongapp/comments/1mfxm96/how_to_get_rid_of_this/
+
+--- PDF page 11 ---
+43. Turning Rest Timer off altogether : r/jefit - Reddit,
+https://www.reddit.com/r/jefit/comments/1m54r19/turning_rest_timer_off_altoget her/ 44. Everything You Need to Know
+About the Hevy App (2026 Features, https://help.hevyapp.com/hc/en-us/articles/33106320824727-Everything-You-Nee
+d-to-Know-About-the-Hevy-App-2026-Features-Guide

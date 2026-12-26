@@ -137,3 +137,29 @@ def test_naive_now_is_refused():
             record_pair_claims(store, datetime(2030, 1, 1))
     finally:
         store.close()
+
+
+def test_measure_span_rows_are_dropped_and_reported():
+    start = datetime(2030, 3, 1, tzinfo=UTC)  # span days start at local midnight
+    store = Store(":memory:", clock=lambda: start + timedelta(days=30))
+    try:
+        store.record(
+            "measure_log",
+            {
+                "measure_id": "abhyanga",
+                "status": "done",
+                "span": {"mode": "typical", "days_off": 2},
+            },
+            (start, start + timedelta(days=7)),
+            "day_span",
+            "manual",
+            "UTC",
+        )
+        found = pair_effects(store, start + timedelta(days=30))
+    finally:
+        store.close()
+    assert any(
+        m.signal == "exposures" and m.reason == "span_no_time" and m.unknown_hours == 24.0 * 7
+        for m in found["input_report"].missing
+    )
+    assert all(r["source"] != "measure" for r in found["results"])

@@ -1,0 +1,363 @@
+R03a Provenance Patterns in Health Interfaces.pdf
+
+--- PDF page 1 ---
+Epistemic Distinctions, Provenance, and Disagreement in Personal Health and Knowledge Interfaces Personal health
+interfaces rarely separate all five epistemic layers—first-person observations, source records, traditional claims,
+editorial mappings, and personal evidence—within a single product. Consumer platforms such as Apple Health and Android
+Health Connect separate source records through origin metadata and priority lists 1 , yet they lack native interface
+conventions for traditional claims or lossy editorial mappings. Mature mechanisms for keeping divergent frameworks
+legible without adjudicating truth come largely from adjacent domains: regulatory herbal monographs (European Medicines
+Agency, Health Canada), international morbidity classifications (WHO ICD-11 Chapter 26), Indigenous cultural heritage
+repositories (Mukurtu CMS, Local Contexts), structured knowledge graphs (Wikidata), encyclopedic governance (Wikipedia),
+textual scholarship (TEI P5), and web annotation standards (W3C Web Annotation) 4 . Across these domains, two opposing
+interface paradigms govern how users encounter disagreement. Priority-merging systems (Apple Health, Android Health
+Connect) resolve conflicting entries silently by displaying the highest-ranked source in summaries, burying divergence
+behind drill-down screens 1 . Parallel-provenance systems (Mukurtu Community Records, Wikidata statements, WHO ICD-11
+dual coding, TEI Critical Apparatus) retain conflicting or differently framed statements side-by-side under explicit
+attribution, relying on reversible view ordering rather than erasure 9 . For Guna —a private Android diary for days when
+even a few taps feel difficult—this report explicitly separates Documented Practice (Sections 1–3) from Design
+Inferences (Section 4), focusing strictly on provenance, disagreement visibility, source preferences, and optional
+recording while excluding truth assessment, gamification, medical advice, sensor acquisition, and analysis methods. 1.
+Documented Practice: Distinguishing the Five Statement Types No single consumer health app documents clean separation
+across all five epistemic categories. Instead, each category has established interface conventions across clinical
+portals, regulatory frameworks, cultural heritage platforms, and knowledge standards. Epistemic Category Documented
+Interface Mechanisms Representative Systems & Direct Source Links First-person observations Dedicated manual entry
+flows; human-figure icons Apple Health Support 1 ; Epic MyChart ePRO Flowsheets
+
+--- PDF page 2 ---
+distinguishing patient-entered outcomes from staff entries (blue rectangle) in EHR flowsheets; pre-visit patient text
+auto-populated into clinical notes with explicit three-way author self-identification (patient, assisted patient, or
+non-patient care partner); optional free-text notes, photos, and body-map marks attached to symptom entries. (Oct 2025)
+15 ; Adapted OurNotes (PMC 2024) 16 ; Guava Symptom Guide (vendor doc) 17 ; Patient EHR Collections (JMIR Human Factors
+2025) 18 Source records Per-record origin identifiers (DataOrigin, Synthetic Package Name + system displayName);
+segregated clinical record sections browsable by healthcare organization; external-organization icons on linked portal
+entries; HL7 FHIR "last-hop" provenance separating author (plus onBehalfOf organization) from transmitter (intermediary
+HIE/payer) and entity (originating document). Android Health Connect DataOrigin 2 ; Health Connect Device Sources 19 ;
+Apple Health Records Guide 20 ; MyChart Quick Start Guide 21 ; HL7 FHIR US Core Basic Provenance 22 Traditional claims
+Two-column regulatory separation ( Well-established use vs. Traditional use ) with mandatory "exclusively based upon
+long-standing use" text; required system-of-origin qualifiers EMA EU Herbal Monographs 5 ; EMA Hypericum Monograph 23 ;
+Health Canada NHP Claims Guidance 6 ; WHO ICD-11 Traditional Medicine FAQ 10 ; MSKCC About Herbs 24 ; Local Contexts TK
+Labels 4
+
+--- PDF page 3 ---
+( "traditionally used in Ayurveda..." ); separate optional classification chapter (WHO ICD-11 Ch. 26 TM1/TM2) for dual
+coding without endorsing validity; separate Purported Uses vs. Clinical Summary headings; unalterable cultural
+provenance and protocol labels (TK A, TK CV, TK V/NV). Editorial mappings Side-by-side display of national vs.
+international traditional codes treated as non-replacing suggestions; Wikidata properties separating disputed
+equivalence (P460 said to be the same as, requiring a source and non-transitive) from explicit non-equivalence (P1889
+different from) and shared multi-topic external IDs (P4070); W3C Web Annotation overlays (Body + Target + Motivation);
+TEI Critical Apparatus separating editorial base text (lem) from attested readings (rdg) and witnesses (wit). ICD-11 TM2
+& NAMASTE Guide (secondary blog) 25 ; PatientsLikeMe Folksonomy (AMIA/PMC 2008) 26 ; Wikidata P460 Talk 27 ; Wikidata
+P1889 Talk 28 ; W3C Web Annotation Model 8 ; TEI P5 Critical Apparatus 9 Personal evidence Three-layer display framing
+separating raw measurements, longitudinal summaries, and labeled estimates while keeping missing data distinct from
+Metric Dashboard Guide (vendor doc) 29 ; Guava AuDHD Guide (vendor doc) 30 ; Bearable Mental Health Guide (vendor doc)
+31 ; Patient EHR
+
+--- PDF page 4 ---
+low values; problem-based patient collections grouping clinical records with personal notes by purpose and priority;
+date-range exclusions so inactive logging stretches do not distort summaries; explicit reminders that sparse logs yield
+inconclusive summaries. Collections (JMIR Human Factors 2025) 18 ; Goal-Directed N-of-1 Tracking (Frontiers 2020) 32
+Three documented patterns stand out across these implementations. First, first-person authorship requires explicit voice
+boundaries when other actors touch the record : in geriatric clinics deploying OurNotes, patients and families
+co-designed a three-option self-identification prompt— "I am the patient, and I am completing this form myself" , "I am
+the patient, and someone else is helping me complete this form" , or "I am not the patient" —so clinician documentation
+would not blur patient and care-partner agendas 16 . In an earlier OurNotes pilot across primary care sites, clinicians
+likewise requested that auto-inserted patient notes appear inside quotation marks to keep patient voice visually
+distinct inside the chart 33 . Second, traditional claims are isolated through structural framing rather than validity
+verdicts . EMA herbal monographs split every clinical section into side-by-side Well-established use and Traditional use
+columns, permitting different preparations of the same plant (such as Hypericum perforatum ) to occupy different columns
+without conflation 5 . Health Canada requires naming the specific healing tradition (e.g., Ayurveda vs. Herbal Medicine)
+so modern and multi-tradition claims can coexist clearly on one label 6 , while WHO ICD-11 restricts Traditional
+Medicine Modules 1 and 2 (covering East Asian traditions and Ayurveda, Siddha, and Unani) to optional dual coding for
+morbidity reporting without judging or endorsing scientific validity 10 . Local Contexts generalizes this principle
+beyond pharmacology by pairing unalterable visual icons with community-authored descriptions and distinguishing
+community-issued Labels from institution- or researcher-issued Notices 35 . Third, editorial mappings and personal
+evidence remain the least rigorously separated layers in consumer health apps . Vendor documentation shows that Guava
+provides clinician-compiled adjective tags alongside user-created entries 17 and Bearable lets users customize or hide
+predefined symptom groups 31 , but available documentation does not show whether either interface visually flags
+system-curated taxonomies differently from user-coined phrases after logging. By contrast, W3C Web Annotation encodes
+any classification or link as a standalone Annotation resource carrying its own Motivation and provenance pointing to an
+unmodified Target 8 , and TEI Critical Apparatus keeps the editorial lemma (lem) formally separate from attested source
+witnesses (wit) 9 . On the personal-evidence layer, a vendor guide
+
+--- PDF page 5 ---
+from Metric explicitly advises separating raw measurements, history summaries, and interpretive estimates so incomplete
+records are not misread as low values 29 . 2. Documented Practice: Basis Inspection, Disagreement, and Source
+Preferences Whether a user can locate the basis of a statement or recognise disagreement turns on two architectural
+choices: whether provenance is visible inline or buried in settings menus, and whether source preferences silently merge
+conflicts or reorder parallel views without erasure . System / Standard Finding the Basis of a Statement Recognising
+Disagreement Source Preferences & Controls Direct Source Links Apple Health (and Metric viewer) Drill-down: Browse >
+Category > Subcategory > Show All Data or Data Sources & Access lists contributing apps/devices; Concealed in summaries:
+conflicting entries resolve silently via priority order; a vendor guide from Metric notes that daily scores Default
+priority: (1) manual entry, (2) Apple devices, (3) third-party apps/Bluetooth 1 . Per subcategory, users Apple Manage
+Health Data ; Apple Health Records ; Metric Guide (vendor doc)
+
+--- PDF page 6 ---
+clinical records are browsable by healthcare organization 1 . compress inputs and can conceal disagreement among them 1
+. drag-to-reord er priority or disable third-party sources 1 . Android Health Connect Drill-down: Data and Access >
+Category > See all entries shows the writing app; DataOrigin and the May 2026 Synthetic Package Name (getDeviceDat
+aSources) expose source displayName metadata 2 . Concealed in merged totals: overlapping writes resolve by app priority
+3 . Reader apps may also bypass Health Connect's merged totals and combine raw entries independently, creating cross-app
+discrepancies 13 . Per category, users drag-to-reord er App sources (with accessibility move controls) and remove apps
+from totals while allowing writes to continue 3 . Priority reordering is unavailable for medical records 3 . Health
+Connect Manage Data ; Health Connect Troubleshoot ; Device Data Sources Epic MyChart / Care Everywhere & ePROs Inline
+visual markers: linked external-organi zation entries carry a distinct icon 21 ; clinician flowsheets mark
+patient-entere d ePROs with a human icon vs. staff blue rectangle (and a dash for staff-complete d missed External
+records display alongside local records without overwriting them, but patients cannot directly edit chart inaccuracies
+and are instructed to contact Medical Records / Patients opt into linking external accounts (Happy Together) and
+authorizing cross-organiza tion sharing (Care Everywhere / Share Everywhere) 21 . MyChart Quick Start ; MyChart FAQ ;
+ePRO Flowsheet Fig.
+
+--- PDF page 7 ---
+items) 15 ; Who's Accessed My Record? logs chart views 42 . HIM 21 . HL7 FHIR US Core Basic Provenance Queryable linked
+Provenance resource (_revinclude=P rovenance:targ et) recording target, timestamp, author (onBehalfOf), transmitter, and
+optional entity 22 . Tracks "last-hop" authorship: unchanged HIE redistribution preserves the original author, whereas
+clinical reconciliation updates author to the reconciling clinician and organization 22 . Data-exchang e standard only;
+no end-user UI preference controls are specified in US Core 22 . US Core Basic Provenance ; US Core Provenance Profile
+OpenNotes / OurNotes Full visit notes provide a persistent clinical reference; adapted OurNotes prepends an explicit
+author-role choice (patient vs. assisted vs. care partner) 16 . A piloted 9-item "My Feedback" link at the end of visit
+notes enabled patients to flag perceived inaccuracies or omissions 44 ; however, secondary literature notes clinicians
+judged some patient-report ed errors not to be errors 46 . Patients choose whether to submit pre-visit OurNotes and
+select up to three priorities for the appointment 16 . OpenNotes Feedback Inquiry ; OurNotes Evaluation ; Adapted
+OurNotes EMA & Health Canada Inline structural Non-collapsin g coexistence: ICD-11 Chapter 26 is optional EMA Monographs
+;
+
+--- PDF page 8 ---
+Monographs; WHO ICD-11 TM1/TM2 cues: EMA splits every section into two columns with an explicit long-standing- use
+clause 5 ; Health Canada requires in-text tradition qualifiers 6 ; a clinical-coding blog notes ICD-11 TM2 codes start
+with SK–ST and end with (TM2) 25 . EMA places different preparations of one herb in separate columns 5 ; Health Canada
+allows modern and multi-tradition claims on one label 6 ; WHO ICD-11 dual coding records TM codes alongside conventional
+morbidity codes without replacing them 10 . for morbidity reporting and excluded from mortality coding 10 . Regulatory
+monographs do not expose user-configura ble UI preferences. Health Canada Traditional Pathway ; WHO ICD-11 TM FAQ
+Mukurtu CMS & Local Contexts Each Community Tab attributes displayed metadata directly to its originating community on a
+shared media item 11 ; Local Contexts embeds unalterable icons, codes (TK A), and customizable descriptions 35 .
+Explicit pluralism: Community Records intentionally reject a singular canonical record, enabling multiple communities to
+attach differing metadata without editing or erasing prior contributions 11 . Stewards configure community record
+display order 48 , cultural protocol sharing (Any vs. All) 49 , and selective export of original vs. specific community
+records 50 . Mukurtu Community Records ; Configure Community Records ; Local Contexts About Labels Wikidata & Wikidata
+Wikidata Wikidata Wikidata
+
+--- PDF page 9 ---
+Wikipedia attaches structured References and Qualifiers (date, method) to every property-value statement 12 ; Wikipedia
+mandates inline citations plus in-text prose attribution for opinions and seriously contested claims 7 . retains
+conflicting statements side-by-side via tri-valued ranks (preferred, normal, deprecated) and rank-reason qualifiers
+(P7452, P2241) 14 ; Wikipedia bars "wikivoice" on contested claims and applies NPOV dispute tags 7 . queries default to
+BestRank (preferred, else normal; deprecated excluded unless requested), and users can customize rank colors via local
+CSS 14 . Statements ; Wikidata Ranking ; Wikipedia NPOV ; Wikipedia NPOV Dispute TEI P5 Critical Apparatus & W3C Web
+Annotation TEI binds each reading (rdg/lem) to witness pointers (wit) and witDetail notes 9 ; W3C Web Annotation links
+Body to Target (or SpecificResour ce) with independent provenance and oa:Motivation 8 . TEI groups variant readings
+inside <app> and marks fragmentary witnesses and lacunae (lacunaStart/la cunaEnd) 9 ; W3C supports multiple annotations
+with distinct motivations (e.g., questioning, commenting, highlighting disagreement) on one target 8 . TEI decouples
+witness encoding from display, letting an interface select a base lemma (lem) or parallel view without altering
+underlying witnesses 9 . TEI P5 Critical Apparatus ; W3C Web Annotation (2015 WD) ; W3C Recommendati on
+
+--- PDF page 10 ---
+Android Health Connect highlights a telling structural boundary: users can drag-to-reorder priority for lifestyle
+categories (and exclude an app from totals without blocking writes), yet priority reordering is explicitly disabled for
+medical records 3 . Consumer wellness trackers tolerate "pick one winner" merging, whereas clinical records, traditional
+frameworks, and cultural heritage repositories preserve every attributed source intact. Separately, Bearable documents
+protective hiding as a user preference—letting people hide potentially distressing categories (such as weight or
+calories) entirely from their daily interface 38 . 3. Documented Limitations Across Health and Knowledge Interfaces
+Empirical HCI studies, informatics evaluations, and technical specifications document four recurring limitations that
+constrain provenance interfaces and optional recording. Lossy Editorial Mappings and Concept Collapse Mapping
+first-person descriptions into standardized clinical or traditional vocabularies routinely drops nuance or fails to find
+a match. In an evaluation of patient-submitted symptom terms on PatientsLikeMe against the UMLS Metathesaurus (2007AC),
+Smith and Wicks (2008) found that only 43% matched (24% exact matches, 19% synonymous matches), leaving 57% (209 terms)
+unmatched 26 . Crucially, non-matches rarely resulted from typos or slang; they were overwhelmingly natural multi-word
+phrases, compound expressions combining two or more concepts, and temporal qualifiers—precisely the form of first-person
+diary entries 26 . A similar compression appears in cross-tradition coding: according to a secondary clinical-coding
+guide comparing India's NAMASTE Ayurveda table with WHO ICD-11 TM2, four distinct subtypes of āmavāta (EC-6.1–EC-6.4,
+differentiated by vāta , pitta , kapha , and stage) lack individual TM2 codes and collapse under a single SP11 code 25 .
+Even automated clinical concept normalization exhibits persistent ambiguity requiring expert review 56 .
+
+--- PDF page 11 ---
+Provenance Comprehension, Trust Heuristics, and Cognitive Load Surfacing provenance does not automatically produce
+calibrated understanding, and poor visual placement increases mental effort. An eye-tracking study comparing four
+commercial source-attribution layouts observed a 16-fold range in time to first fixation; participants preferred neither
+the fastest-found nor the longest-viewed layout, and prolonged gaze on citations frequently reflected claim-to-source
+mapping cost rather than deeper engagement 57 . Credibility research cited in that study indicates that under time or
+energy pressure, users rarely inspect references thoroughly and instead treat attribution cues as heuristic trust badges
+57 . Provenance displays can also backfire when metadata are partial or ambiguous. In an online experiment with 595 UK
+and US participants evaluating provenance-enabled media, showing incomplete or invalid provenance lowered accuracy
+perceptions and sometimes led participants to disbelieve honest content—revealing that laypeople confuse provenance
+completeness with content credibility 58 . Similarly, experiments manipulating disclosed authorship labels (Human
+Professional vs. AI) on identical online health text demonstrated that labels independently shift user trust under
+uncertainty 59 . Conversely, a randomized UI vignette experiment among older adults (aged 60+) found that a structured
+safety bundle including source attributions raised cue recognition and modestly reduced uncritical trust (mean 5.20 vs.
+
+--- PDF page 12 ---
+5.39; adjusted β = −0.199, 95% CI −0.382 to −0.016; p = .03) without increasing cognitive load or hurting readability,
+though participants evaluated static vignettes rather than live interactive workflows 60 . In live clinical interfaces,
+a structural equation model across 35 medical specialties linked excessive navigation steps ("click burden") and visual
+clutter to heightened cognitive load, with system usability partially mediating that strain (β = −0.571, p < .05) 61 .
+Hidden Discrepancies and Organization Workload Silent reconciliation and priority merging obscure disagreement. In HL7
+FHIR US Core Basic Provenance, implementers selected a "last-hop" model to avoid overwhelming end users with full
+provenance chains, meaning clinical reconciliation replaces earlier authorship on reconciled lists 22 . Even where
+OpenNotes invites patient feedback, institutional asymmetry remains: a Finnish patient-portal study (My Kanta) notes
+that perceived EHR errors could negatively affect usability assessments and cites Bell et al. (2020) showing clinicians
+sometimes judged patient-reported important errors not to be errors 46 . Meanwhile, a 2025 JMIR Human Factors study of
+patient-assembled EHR collections found that manually grouping clinical records with personal notes imposes high
+workload, while typical patients lack clinical training to know which records belong together—risking misconstrued
+narratives and prompting hesitation about overburdening physicians with verification questions 18 . Tracking Burden,
+Moral Framing, and Fluctuating Capacity Personal health informatics literature shows that systems designed around
+continuous, energetic input fail users living with fatigue or chronic conditions. Ancker et al. (2015) documented that
+personal health logs carry heavy emotional and moral weight—prompting reactions such as "You get reminded you're a sick
+person" and "I'm not a good patient" —while record-keeping breaks down precisely during flares ( "Sometimes if you're
+sick with... pain, the memory don't work the same" ) 62 . Epstein et al.'s Lived Informatics model (2015) identified
+four routine modes of lapsing— forgetting , upkeep difficulty , intentionally skipping entries , and suspending tracking
+64 —and their 2016 study on life after tracking found that users who stopped tracking frequently felt either guilt
+(reported by 16.2% of former activity trackers and 8.9% of finance trackers) or freedom at shedding a cumbersome habit
+65 . Studies of Long COVID and chronic fatigue syndrome (Homewood, 2023; Paymal & Homewood, 2024) emphasize that
+symptoms fluctuate across "good days" and "bad days" (with some ME/CFS community-forum commenters noting that their own
+baselines swing mostly between "bad days" and "worse days"), underscoring the need for tools that adapt to changing
+interoceptive bodies and reduce screen demands 66 . Data-first designs that maximize capture volume often trigger
+abandonment when lower-burden, intermittent, or break-tolerant recording would better serve the user 32 . Documented
+Evidence Gaps Two evidence gaps remain in the reviewed sources. First, while Wikidata's Help:Statements details
+statement, qualifier, reference, and ranking semantics, the retrieved documentation does not specify the exact UI toggle
+controls for collapsing or expanding reference lists 12 . Second, while vendor guides for Guava and Bearable document
+custom versus predefined symptom structures 17 , no independent usability study was found measuring how accurately
+
+--- PDF page 13 ---
+patients distinguish system-curated tags, imported records, and self-authored observations inside consumer symptom
+diaries. 4. Design Inferences for Optional Recording in Guna The following recommendations are design inferences drawn
+from the documented practices and limitations above, tailored specifically for Guna as a private Android diary used on
+days when even a few taps feel difficult. Design Area Documented Precedent Design Inference for Guna (Optional Recording
+on Low-Energy Days) Unlogged days & sparse entries TEI lacunaStart/lacunaEnd 9 ; Guava Exclude a Date Range 30 ; Metric
+separating missing data from low values 29 ; Epstein et al. four lapse modes 64 . Model silence as a neutral lacuna,
+never as "none" or failure. Unlike vendor tips advising users to log "none" on quiet days 31 , Guna can default unlogged
+days to Unrecorded with zero taps and visually separate unrecorded gaps from an explicit "Checked in: none" note.
+Returning after a lapse should open quietly to today with no missed-day prompts or completion cues 62 . Five epistemic
+containers EMA two-column monographs 5 ; Health Canada tradition qualifiers 6 ; MyChart/ePRO role icons 15 ; Local
+Contexts Labels vs. Notices 35 . Assign five calm, non-judgmental origin labels. Tag every stored item internally and
+subtly on screen as: My note (first-person), Imported record (source record retaining Android DataOrigin or file
+origin), Traditional reference (naming the specific tradition, e.g., Ayurveda, with no truth or validity claim),
+Suggested link / tag
+
+--- PDF page 14 ---
+(editorial mapping), or My summary (personal evidence grouped from prior entries). Verbatim first-person primacy
+PatientsLikeMe 57% UMLS non-match 26 ; NAMASTE/TM2 "code is a label, not a replacement" 25 ; W3C Web Annotation
+Body/Target 8 . Attach editorial mappings as optional, removable overlays. Allow one-tap capture of a single word or
+fragment with zero mandatory categorization. Any clinical code, curated tag, or traditional concept attached later
+should sit as a separate annotation pointing to the untouched original phrasing, identifying what proposed the link and
+allowing one-tap detachment. Disagreement without erasure Mukurtu Community Tabs 11 ; Wikidata coexisting statements &
+ranks 12 ; WHO ICD-11 optional dual coding 10 ; OpenNotes patient-clinician mismatch 46 . Never silently merge
+conflicting records. If Guna optionally surfaces Android Health Connect entries (DataOrigin) or imported clinic
+documents alongside diary notes, display divergences side-by-side in parallel cards or tabs instead of choosing one
+winner. Allow a lightweight private annotation (e.g., "My memory differs" )—analogous to W3C questioning
+annotations—without modifying the imported record.
+
+--- PDF page 15 ---
+Basis inspection under fatigue Eye-tracking claim-source mapping cost 57 ; EHR click burden 61 ; Older adults safety UI
+cues 60 ; Provenance-enabled media disbelief risk 58 . Use two-tier progressive disclosure: quiet inline badge, one-tap
+basis sheet. Keep the primary diary view uncluttered with a brief origin label (e.g., My note , Clinic PDF , Traditional
+— Unani , Auto-grouped ). One tap opens a single bottom sheet showing creator, timestamp, and source metadata—using
+neutral phrasing when metadata are absent (e.g., "No source attached" rather than a warning icon, reducing the risk that
+users misread missing provenance as falsehood 58 ). Source preferences as energy filters Health Connect per-category
+priority & medical-record lock 3 ; Bearable hiding triggering categories 38 ; Wikidata BestRank display default 14 .
+Treat preferences as reversible view filters with zero-config defaults. Let users optionally pick which layer sits first
+in combined views (a reversible Preferred View akin to Wikidata ranking rather than destructive merging) and hide entire
+categories or frameworks (such as imported records or traditional references) on exhausting days, while preserving
+Health Connect's boundary of never priority-merging clinical records 3 . Practical Synthesis for Guna's Low-Tap
+Architecture Read together, documented practices across personal health, regulatory monographs, cultural heritage
+repositories, and knowledge standards point to one central architectural inference for
+
+--- PDF page 16 ---
+Guna: decouple low-effort capture from epistemic structure . On a difficult day, recording should require no more than
+an untouched first-person phrase—or nothing at all, preserved cleanly as an unjudged lacuna 9 . Heavier provenance
+structures—source-record origins, named traditional references, detachable editorial mappings, and personal-evidence
+groupings—belong in non-erasing parallel layers one tap beneath a calm inline label 8 . Users then retain full access to
+statement basis and visible disagreement on days they have the energy to inspect them, without incurring navigation
+friction or emotional burden on days they do not 57 . Works cited 1. Manage Health data on your iPhone, iPad or Apple
+Watch, https://support.apple.com/en-in/108779 2. DataOrigin | API reference - Android Developers,
+https://developer.android.com/reference/android/health/connect/datatypes/Data Origin 3. Manage your Health Connect data
+- Android Help, https://support.google.com/android/answer/12990553?hl=en 4. TK Labels - Local Contexts,
+https://localcontexts.org/labels/traditional-knowledge-labels/ 5. European Union monographs and list entries,
+https://www.ema.europa.eu/en/human-regulatory-overview/herbal-medicinal-pro ducts/european-union-monographs-list-entries
+6. Pathway for Licensing Natural Health Products Making Modern,
+https://www.canada.ca/content/dam/hc-sc/migration/hc-sc/dhp-mps/alt_formats/
+pdf/prodnatur/legislation/docs/modern-eng.pdf 7. Wikipedia:Neutral point of view,
+https://en.wikipedia.org/wiki/Wikipedia:Neutral_point_of_view 8. Web Annotation Data Model - W3C,
+https://www.w3.org/TR/2015/WD-annotation-model-20151015/ 9. 13 Critical Apparatus - The TEI Guidelines - Text Encoding
+Initiative, https://www.tei-c.org/release/doc/tei-p5-doc/en/html/TC.html 10. Traditional medicine - World Health
+Organization (WHO), https://www.who.int/standards/classifications/frequently-asked-questions/traditio nal-medicine 11.
+Understanding Community Records - Mukurtu User Manual,
+https://docs.mukurtu.org/digital-heritage-items/UnderstandCommunityRecords/ 12.
+https://www.wikidata.org/wiki/Help:Statements 13. Troubleshoot Health Connect & send feedback - Android Help,
+https://support.google.com/android/answer/13770384?hl=en 14. Help:Ranking - Wikidata,
+https://www.wikidata.org/wiki/Help:Ranking 15. Electronic health record-integrated electronic patient-reported,
+https://www.researchgate.net/figure/Electronic-health-record-integrated-electro
+nic-patient-reported-outcome-ePRO_fig2_396965128
+
+--- PDF page 17 ---
+16. Embedding Authorship Identity into a Portal-Based Agenda Setting, https://pmc.ncbi.nlm.nih.gov/articles/PMC11618549/
+17. Tracking and Visualizing Symptoms in Guava,
+https://guavahealth.com/article/tracking-and-visualizing-symptoms-in-guava 18.
+https://humanfactors.jmir.org/2025/1/e50331/PDF 19. Device data sources | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/device-data-so urces 20. View health records in Health
+on iPhone - Apple Support, https://support.apple.com/en-in/guide/iphone/iph2b3a37ddd/ios 21. MyChart Patient Quick Start
+Guide, https://www.potawatomi.org/wp-content/uploads/CPN-MyChart-Patient-Quick-S tart-Guide.pdf 22. Basic Provenance -
+US Core Implementation Guide v9.0.0, https://www.hl7.org/fhir/us/core/basic-provenance.html 23.
+final-european-union-herbal-monograph-hypericum-perforatum-l,
+https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-un
+ion-herbal-monograph-hypericum-perforatum-l-herba-revision-1_en.pdf 24. Gotu Kola | Memorial Sloan Kettering Cancer
+Center, https://www.mskcc.org/cancer-care/integrative-medicine/herbs/gotu-kola?msk_t ools_print=pdf 25. ICD-11 TM2 and
+NAMASTE Codes for Ayurveda Clinics - Medixar, https://medixar.ai/blog/icd-11-tm2-namaste-codes-ayurveda/ 26.
+PatientsLikeMe: Consumer Health Vocabulary as a Folksonomy - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC2656083/ 27.
+Property talk:P460 - Wikidata, https://www.wikidata.org/wiki/Property_talk:P460 28. Property talk:P1889 - Wikidata,
+https://www.wikidata.org/wiki/Property_talk:P1889 29. Best Apple Health Dashboard Apps for iPhone: Compared,
+https://www.joinmetric.com/journal/best-apple-health-dashboard-apps-iphone 30. How to Manage AuDHD (Autism + ADHD) with
+Guava, https://guavahealth.com/article/how-to-use-guava-to-manage-audhd 31. Track your mental health | Tips from
+Bearable users, https://bearable.app/support/tips/track-your-mental-health/ 32. The Importance of Starting With Goals in
+N-of-1 Studies - Frontiers, https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2020.00 003/full
+33. Patients Contributing to Visit Notes: Mixed Methods Evaluation of, https://pmc.ncbi.nlm.nih.gov/articles/PMC8663611/
+34. World Health Summit - High-level Plenary on Traditional Medicine,
+https://www.who.int/southeastasia/news/speeches/detail/world-health-summit-hi
+gh-level-plenary-on-traditional-medicine-new-delhi-india 35. Labels - Local Contexts,
+https://localcontexts.org/labels/about-the-labels/ 36. Local Contexts – Grounding Indigenous Rights,
+https://localcontexts.org/ 37. The Ultimate Guide to Using Guava, https://guavahealth.com/article/guava-ultimate-guide
+
+--- PDF page 18 ---
+38. Bearable Symptom Tracker App | Track Pain, Mood & Medication, https://bearable.app/ 39. Web Annotation Data Model -
+W3C, https://www.w3.org/TR/2014/WD-annotation-model-20141211/ 40. Manage Health data on your iPhone, iPad, or Apple
+Watch, https://support.apple.com/en-gw/108779 41. MyChart Patient Quick Start Guide | UNLV Health,
+https://www.unlvhealth.org/sites/main/files/file-attachments/mychart_patient_qui ck_start_guide.pdf?1769704230 42. Login
+Page - MyChart, https://mychart.trinity-health.org/mychart/Authentication/Login?mode=stdfile&op tion=faq 43. US Core
+Provenance Profile - US Core Implementation Guide v9.0.0,
+https://www.hl7.org/fhir/us/core/StructureDefinition-us-core-provenance.html 44. (PDF) What Patients Value About Reading
+Visit Notes: A Qualitative, https://www.researchgate.net/publication/318439012_What_Patients_Value_Abou
+t_Reading_Visit_Notes_A_Qualitative_Inquiry_of_Patient_Experiences_With_Their_ Health_Information 45. DigitalCommons@TMC
+- Texas Medical Center, https://digitalcommons.library.tmc.edu/cgi/viewcontent.cgi?article=1451&context= uthmed_docs 46.
+Perceived Errors in Electronic Health Records: A Survey Study,
+https://aaltodoc.aalto.fi/server/api/core/bitstreams/57792f3a-e5e6-41c0-88ac-b9 d11296a713/content 47. Guidance
+document: Labelling of natural health products - Canada.ca,
+https://www.canada.ca/en/health-canada/services/drugs-health-products/natural
+-non-prescription/legislation-guidelines/guidance-documents/labelling.html 48. Community Record Settings - Mukurtu User
+Manual, https://docs.mukurtu.org/content-settings/ConfigureCommunityRecords/ 49. Create Place Records - Mukurtu User
+Manual, https://docs.mukurtu.org/place-records/CreatePlaceRecord/ 50. Using Export Lists - Mukurtu User Manual,
+https://docs.mukurtu.org/roundtrip/UsingExportLists/ 51. Wikipedia:Attribution/FAQ,
+https://en.wikipedia.org/wiki/Wikipedia:Attribution/FAQ 52. Merge Without Measure Entity Resolution and Deduplication in
+Six, https://arxiv.org/html/2612.15556v1 53. Help: ラ ン ク 付 け - Wikidata, https://www.wikidata.org/wiki/Help:Ranking/ja
+54. Wikipedia:NPOV dispute, https://en.wikipedia.org/wiki/Wikipedia:NPOV_dispute 55. 19 Critical Apparatus - Text
+Encoding Initiative, https://www.tei-c.org/Vault/P4/doc/html/TC.html 56. Ambiguity in medical concept normalization: An
+analysis of types, https://www.researchgate.net/publication/347837265_Ambiguity_in_medical_con
+cept_normalization_An_analysis_of_types_and_coverage_in_electronic_health_re cord_datasets 57. An Eye-Tracking Study of
+Four AI Chatbot Layouts - MDPI,
+
+--- PDF page 19 ---
+https://www.mdpi.com/1995-8692/19/4/89 58. Examining the Impact of Provenance-Enabled Media on Trust and,
+https://www.researchgate.net/publication/369449901_Examining_the_Impact_of_
+Provenance-Enabled_Media_on_Trust_and_Accuracy_Perceptions 59. Understanding trust toward human versus AI-generated
+health, https://research-portal.uu.nl/ws/files/281911970/1-s2.0-S1071581925002691-main. pdf 60. Effects of a Safety User
+Interface Bundle on Verification Intentions in, https://www.jmir.org/2026/1/e94140 61. When better data meets better
+design: How EHR data usability and, https://pmc.ncbi.nlm.nih.gov/articles/PMC12864774/ 62. Personal Data Tracking and
+Patients With Multiple Chronic Conditions, https://pmc.ncbi.nlm.nih.gov/articles/PMC4642375/ 63. Qualitative Interview
+Study Among Patients and Providers, https://www.jmir.org/2015/6/e137/ 64. A Lived Informatics Model of Personal
+Informatics - Daniel Epstein, https://depstein.net/assets/pubs/depstein_ubi15.pdf 65. Understanding and Designing for
+Life after Personal Informatics, https://www.smunson.com/portfolio/projects/lifelogs/life_after_tracking_chi16.pdf 66.
+(PDF) Self-Tracking to Do Less: An Autoethnography of Long COVID,
+https://www.researchgate.net/publication/370203007_Self-Tracking_to_Do_Less_
+An_Autoethnography_of_Long_COVID_That_Informs_the_Design_of_Pacing_Tech nologies 67. Good Days, Bad Days Understanding
+the Trajectories of Technology, https://s4me.info/threads/good-days-bad-days-understanding-the-trajectories-
+of-technology-use-during-chronic-fatigue-syndrome-2024-paymal-and-homew ood.38535/ 68. The Importance of Starting With
+Goals in N-of-1 Studies - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7889002/ 69. Digital Health Interventions to
+Support Chronic Disease Management, https://pmc.ncbi.nlm.nih.gov/articles/PMC12803440/

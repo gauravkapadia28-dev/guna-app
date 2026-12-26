@@ -1,0 +1,380 @@
+M02a Longitudinal Mood Diaries and States.pdf
+
+--- PDF page 1 ---
+Longitudinal Mood Diaries and Prolonged Changes in State: Evidence Comparison and Optional Recording Implications for
+Guna Longitudinal mood diaries across personal informatics, clinical psychology, and phenomenology consistently run into
+a structural mismatch: most tools treat subjective experience as discrete daily scores or repeated momentary prompts,
+whereas prolonged shifts in state unfold as diffuse, overlapping background phases with unclear beginnings and
+fluctuating capacity 1. For Guna—a private Android diary designed for days when even a few taps feel difficult—empirical
+studies show that high entry friction, forced single-label scales, and visually prominent gaps lead people to skip
+recording low states or abandon tracking out of guilt 5. First-person accounts extending well beyond psychiatric
+diagnoses—including occupational burnout, bereavement and non-bereavement grief, chronic caregiving vigilance,
+post-viral fatigue, and analog visual diaries—demonstrate that people often recognize prolonged changes only in
+hindsight, experience opposite-valence feelings simultaneously, and reach for personal metaphors rather than
+standardized vocabularies 8. To keep empirical evidence distinct from product speculation, this report separates
+documented practice and first-person findings (Sections 1–3) from design inference for Guna (Section 4). In line with
+Guna's boundaries, this synthesis avoids diagnostic labeling, change prediction, gamification, medical advice, passive
+sensor acquisition, and computational analysis methods. Documented Practice: Momentary Feelings, Day Ratings, and
+Ongoing Phases Research across affective science, intensive longitudinal assessment, and philosophy of mind documents
+three distinct temporal scales of subjective experience that commercial mood apps routinely collapse into a single input
+2. Each scale relies on a different memory process, imposes a different reporting burden, and breaks down differently
+when energy is scarce.
+
+--- PDF page 2 ---
+In affective science, momentary feelings (usually framed as discrete emotions or in-the-moment core affect) are
+documented as short-lived—lasting seconds, minutes, or up to several hours—and linked to identifiable events or
+appraisals 14. Longitudinal studies capture them through Ecological Momentary Assessment (EMA), which prompts people in
+real time to draw on working memory and reduce recall distortion ( Shiffman, Stone, & Hufford, 2008 18; Schneider et al.
+2). While EMA limits retrospective bias, Stone, Schneider, & Smyth (2023) note that random momentary signals routinely
+miss infrequent but consequential events, impose notable daily burden, and remain shaped by shifting comparison
+standards (such as judging oneself against peers versus past baselines) 20. Non-verbal tools like the Photographic
+Affect Meter ( Pollak, Adams, & Gay, 2011 21) and the character-based Pick-A-Mood pictorial scale ( Desmet et al. 14)
+were built to ease the cognitive load of translating fleeting states into words; in one mobile widget design preprint (
+arXiv, 2022 ), low-arousal terms ( Calm 18%, Peaceful 13%, Tired 12%) appeared far more often than intense states like
+Euphoric (0.65%) or Angry (1.63%) 22. A day rating draws on a distinct mechanism: end-of-day (EOD) episodic recall
+summarizing a 24-hour span, or episode-by-episode reconstruction via the Day Reconstruction Method (DRM; Kahneman et
+al., 2004 23). In an observational comparison by Schneider et al., the DRM showed high correspondence with EMA and EOD
+diaries for average positive affect, negative affect, and mixed emotions (ρ = 0.74–0.80), but only moderate
+correspondence for emotional variability (ρ = 0.38–0.54) and low-to-moderate correspondence (ρ = 0.19–0.41) on
+additional dynamic measures 2. Crucially, Neubauer, Scott, Sliwinski, & Smyth (2020) identified an asymmetric
+memory-experience gap : retrospective EOD ratings of negative affect averaged 3.05 scale
+
+--- PDF page 3 ---
+points higher than aggregated momentary ratings (b = 3.052, p < .001), with significant inter-individual differences in
+that gap (χ²(2) = 20.56, p < .001), whereas positive affect showed no significant mean gap (b = 0.406, p = .285) 24.
+Prior hybrid studies reviewed by Neubauer et al. (2020) similarly reported average within-person daily correlations of
+0.66 for positive affect and 0.68 for negative affect, but wide individual dispersion reaching as low as −0.23 24. In a
+continuous affect-drawing study ( KU Leuven preprint ), recalled negative affect trajectories diverged from momentary
+ratings by an average absolute difference of 11.88 points (SD = 13.19) on a 0–100 scale 25. A day rating is therefore
+not a low-resolution average of moments; it is a separate evaluative judgment weighted toward peak and recent
+experiences 19. An ongoing phase is phenomenologically different from both acute spikes and daily summaries. Beedie,
+Terry, & Lane (2005) showed that academics and laypeople generally distinguish moods from emotions by longer duration,
+diffuse causation, slower rise and dissipation, and broader global tone—yet from the inside, the two can feel
+indistinguishable and everyday labels remain slippery 15. Looking deeper than everyday "mood," philosopher Matthew
+Ratcliffe (2012) describes prolonged background shifts as existential feelings —pre-intentional ways of finding oneself
+in the world and with others that alter the entire horizon of felt possibilities (such as whether tasks feel doable,
+whether rest restores energy, or whether the social world feels accessible) prior to any specific emotion 1. In Grief
+Worlds (2022), drawing on 265 open-ended testimonies, Ratcliffe documents a "two-sided" structure: acute momentary
+feelings (anger, love, gratitude, despair) still come and go on the surface while an enveloping alteration of one's
+world persists underneath 13. Dimension Momentary Feelings Day Rating Ongoing Phase Documented Temporal Scale &
+Mechanism Seconds to several hours; acute, event-linked, captured via working memory 14. 24-hour retrospective summary
+via episodic memory; weighted toward peak and recent states 19. Days, weeks, months, or years; diffuse background
+orientation shaping felt possibilities and capacity 1. Documented Recording Practices Multi-prompt EMA ( Shiffman et
+al., 2008 ); 1-tap photo or pictorial scales ( Pollak et al., 2011 ; Pick-A-Mood ); optional multi-log apps ( Feels.ai )
+14. EOD sliders ( Schneider et al. ); episode-based DRM ( Kahneman et al., 2004 ); analog Year in Pixels grids ( Abtahi
+et al., 2020 ) 2. Largely unsupported in commercial mood apps ( Caldeira et al., 2018 ); documented primarily in
+narrative diaries, visual
+
+--- PDF page 4 ---
+memoirs ( Lupi, 2023/2024 ), and qualitative accounts 16. Documented Failure Modes on Low-Capacity Days Repeated nudges
+create burden and attrition; random prompts miss infrequent pivotal events 3. Forces volatile or mixed days into one
+box/score; missed squares read as visible "failure"; EOD negative affect skews higher than momentary average 7. Gradual
+onset goes unlogged in real time; no lightweight place to hold an unchanged background without re-entering identical
+daily scores 3. Documented Phenomenology: Onset, Transitions, Overlap, and Personal Terms Looking beyond clinical
+mood-disorder cohorts—into occupational burnout, bereavement and non-bereavement grief, chronic family caregiving,
+palliative care, infant-care disruption, and post-viral or invisible chronic fatigue—surfaces four recurring
+experiential properties that conventional diary designs struggle to capture. Uncertain Onset and Retrospective
+Recognition Prolonged changes in state seldom start on a discrete date. In a qualitative study of the period preceding
+burnout, Ekstedt & Fagerberg (2005) documented an "ambiguous struggle" with "fuzzy borders" in which people overrode
+basic bodily cues to eat, rest, and sleep under a sense of unlimited responsibility, mistrusted their own physical
+symptoms as imagined, and recognized the depth of their exhaustion only in hindsight ( "And what I've since realised is
+that I was so tired..." ) 11. Similarly, a qualitative study of postgraduate medical trainees and supervisors (
+PMC10086955 ) found that early burnout frequently appeared as overexertion and quiet "pruning" of hobbies and
+self-care—and that "feeling overwhelmed" was raised universally by supervisors and colleagues even when trainees
+themselves did not name it 35. Longitudinal qualitative research grounded in sensemaking theory reinforces that people
+routinely revise the meaning and boundaries of a difficult stretch retrospectively as subsequent events reframe earlier
+signals ( longitudinal coach well-being study, 2026 36; sensemaking overview37). Non-Linear Transitions and Oscillation
+First-person accounts consistently describe prolonged state changes as erratic rather than linear. Even when a sharp
+break occurs—such as a Long COVID participant likening a sudden drop in capacity to "falling off a cliff" ( PMC10575511
+38) or parents of infants with persistent regulatory problems experiencing an "existential rupture" dismantling everyday
+predictability ( KU Leuven qualitative study 39)—what follows is uneven. Long COVID and ME/CFS narratives
+
+--- PDF page 5 ---
+describe "rollercoaster" unpredictability and symptoms moving "like ping pong all over my body" ( PMC10938753 10),
+non-normative temporal rhythms termed "crip time" (HAL ME/CFS technology study 40), and self-tracking repurposed for
+pacing —doing less to protect limited energy rather than optimizing output ( 18-month Long COVID autoethnography 41). In
+bereavement, Stroebe and Schut's Dual Process Model replaced linear stages with continual oscillation between
+loss-oriented and restoration-oriented stressors alongside overload 42; in a 2024 participatory study of bereaved adults
+2–6 years post-loss ( Death Studies , 2024 ), participants described oscillation gradually shifting from involuntary to
+more manageable, while rejecting the model's assumption that bereaved people can take clean "time off" from grief 12.
+Multi-year occupational cohorts show comparable individual movement hidden behind stable averages: among 490 Swedish
+teachers followed over 2–3 years, overall high-burnout prevalence barely changed (14% to 15%), yet nearly half (48%)
+fluctuated across burnout levels, with 28% worsening and 24% improving or recovering ( longitudinal teacher burnout
+study 43). Overlapping and Co-Occurring Experiences Most mood trackers impose a single bad-to-good axis or single daily
+tag, despite substantial evidence that opposite-valence feelings and parallel life processes coexist. Experimental work
+by Larsen, McGraw, & Cacioppo (2001) , Larsen & McGraw (2011) , and Larsen & Green (2013) found that happiness and
+sadness genuinely co-occur in bittersweet contexts—rising from 10% before a tragicomic film to 44% afterward—and ruled
+out simple rapid vacillation or response acquiescence through continuous dual-button and brief-moment cueing designs 8.
+Qualitative accounts of prolonged states echo this layered simultaneity: parents supporting adult children with
+substance use disorders described "walking a tightrope" holding love alongside fear and hope alongside dread ( Nursing
+Reports , 2025 9); bereaved participants reported that loss- and restoration-oriented coping overlapped heavily early on
+before separating over years ( Death Studies , 2024 12); and informal bullet-journal forum discussions
+(non-peer-reviewed user commentary) repeatedly cite abandoning single-color daily grids because "I have too many
+emotions for one tiny box to hold," improvising multi-slice daily boxes instead ( r/bulletjournal discussion 33).
+Personal Terms, Metaphors, and Expressive Idioms Predefined emotion taxonomies often break down at both ends of
+self-expression: when people are depleted, naming feelings at all can feel out of reach, whereas when they do describe
+prolonged states, they rely on vivid, situated idioms rather than clinical nouns. In a qualitative study of young adults
+considering mental wellness self-tracking ( PMC10589825 ), one participant explained, "most of the time I can't quite
+identify what I'm feeling other than 'bad' or 'can't do anything'" 48. Across first-person corpora, people articulate
+prolonged background states through world-relational phrases ( "detached," "dislodged," "out of sorts," "not oneself,"
+"empty," "at home in the world" in Ratcliffe, 2012 1; "in a grief bubble looking out at normality" and "the world has
+shifted on its axis" in Ratcliffe, 2022 , where 29 of 265 respondents volunteered grief accounts over involuntary
+childlessness rather than bereavement 13), chronic vigilance idioms ( "living on edge," "never switching off,"
+"developing a second nervous system,"
+
+--- PDF page 6 ---
+"worn thin," "hollow" in Nursing Reports , 2025 9; "pressure accumulation," "consumes the mind," and "you cannot cry"
+among palliative clinicians in a Research Square preprint 50), and energy metaphors ( "brain fog," "toasted" in
+PMC10575511 38; "an old Nokia phone you have in the back of your drawer... lucky to get 20%" after overnight charging in
+PMC10938753 10; and Christine Miserandino's "spoons" metaphor for finite energy in CHI 2019 ME/CFS study 51 and Samuels,
+2026 52). Notably, disability philosophy cautions that non-disabled co-option of spoon theory can flatten disabled
+experience ( Journal of the American Philosophical Association 53), underscoring why personal metaphors belong to the
+user rather than an app's default vocabulary. Human-computer interaction scholarship reinforces this idiographic turn.
+Boehner, DePaula, Dourish, & Sengers (2007) argued that affective technologies should treat emotion as an interpretive,
+interactional experience rather than a fixed unit to be decoded into preset buckets 54. In lived practice, paper bullet
+journals (Ayobi et al., CHI 201855), customizable pictorial apps like Trackly ( Ayobi, Marshall, & Cox, CHI 2020 56),
+and Giorgia Lupi's Data Humanism visual memoir 1,374 Days: My Life With Long Covid ( Design Observer interview 57; Data
+Humanism characterization 31) illustrate how imperfect, user-shaped visual records preserve "the colors in between" and
+act as personal memory anchors rather than reductive scores. Concise Comparison of Documented Diary Practices and
+First-Person Accounts Domain & Direct Source Study Context & Scope Documented Practice or Experiential Finding
+Documented Limitations / Gaps Commercial Mood Apps — Schueller, Neary, Lai, & Epstein (2021) Semi-structured interviews
++ card sorting (n = 22 real-world app users) 6. Stressful life events or reflection goals prompted use; users preferred
+simpler entry screens with customizable fields; some avoided logging negative moods; sparse logs weakened trust in trend
+views 3. Small self-selected sample; users lacked clear ways to relate sparse daily entries to untracked moments 3. App
+Feature & Review Audits — 32 app store listings (19 Android, 13 Uneven support for custom words and App-store reviews
+skew toward vocal
+
+--- PDF page 7 ---
+Caldeira et al. (2018) ; Widnall et al. (2020) iOS, with cross-platform overlap) 16; 1,803 public user reviews 58.
+non-verbal input 16; reviews prioritized accessibility, flexibility, and capturing complex fluctuating moods, while data
+loss and inflexible reminders drew complaints 58. positive or negative extremes and omit silent dropouts 60. Lived
+Informatics & Lapsing — Rooksby et al. (2014) ; Epstein et al. (2016) Everyday tracking interviews 61; survey (n = 193)
++ interviews (n = 12) of former trackers 5. Identified documentary tracking (recording without behavior-change goals)
+61; stopping elicited guilt (16.2% activity, 8.9% finance), frustration, or relief from logging/gamification burden;
+illness and life shifts halted tracking 5. Focused on activity, finance, and location tools rather than private mood
+diaries 5. Fluctuating Energy in Depression — Kornfield et al. (2020) Qualitative CHI study of fluctuating symptoms and
+self-management 4. Energy behaves as an intermittent, finite resource; users prepare or customize tools during
+higher-energy windows to carry them through depleted periods 4. Focused on depression self-management rather than
+broader non-clinical low-energy states 4. Paper Bullet Journals & Analog Grids — Ayobi et al. (2018) ; Abtahi et al.
+(2020) Public bullet-journal corpus 7; survey (n = 404) + interviews (n = 18) 7. High personal agency, expressive
+freedom, and evolving schemas 7; yet Year in Pixels blanks provoked Hard to review over long horizons; physically bulky
+or easily misplaced 7.
+
+--- PDF page 8 ---
+self-criticism ( "physical record of my failure" ) 7 and manual setup demanded high effort 55. Burnout Onset & Course —
+Ekstedt & Fagerberg (2005) ; Trainees (PMC10086955) ; Teachers (d-nb.info) Phenomenological interviews 11; medical
+trainee/supervisor focus groups 35; 2–3 year cohort (N = 490) 43. Fuzzy, gradual onset often realized only in hindsight
+11; early overexertion and hobby "pruning" 35; nearly half (48%) shifted burnout levels over time 43. Retrospective
+narratives are shaped by later realization; burnout lacks one universal operational definition 62. Grief Worlds &
+Oscillation — Ratcliffe (2022) ; DPM Study (2024) Open-ended survey (n = 265, incl. 29 non-bereavement) 49 ;
+participatory bereaved group (2–6 yrs post-loss) 12. Enveloping world-change coexists with varied moments 13; loss and
+restoration processes overlap early on; no clean "time off" or tidy endpoint 12. Survey skewed heavily female (240
+female vs. 25 male) 63; DPM group covered only 2–6 years post-loss 12. Caregiving Vigilance & Fatigue — Parents of Adult
+Children with SUD (2025) ; Long COVID (PMC10575511) ; Long COVID (PMC10938753) Qualitative interviews with Greek parents
+(n = 8) 9 and adults living with Long COVID 10. Chronic hypervigilance ( "living on edge" ), paradoxical emotions,
+cognitive depletion ( "even composing an email is exhausting" ), and vivid energy analogies ( "20% Nokia battery" ) 9.
+Small qualitative cohorts; culturally and contextually situated narratives rather than prevalence estimates 9. Ambiguity
+as Design Resource — Gaver, Beaver, & HCI design theory 66 and design workshops on Lowered data resolution (gradients,
+ranges) 2025 workshops focused on wearable
+
+--- PDF page 9 ---
+Benford (2003) ; Di Lodovico et al. (2025) self-tracking representations 67. and visibly preserved missing-data gaps
+invite personal reflection instead of false exactitude 66. self-tracking representations rather than manual low-capacity
+diaries 67. Documented Limitations of Mood Diaries and the Evidence Base What real-world mood-diary users ask for sits
+in direct tension with how most apps operate. In Widnall et al.'s (2020) content analysis of 1,803 public user reviews
+of mood-monitoring apps, practical accessibility (34.05%), flexibility (20.52%), and faithfully recording or
+representing complex moods (17.86%) far outranked notifications/reminders (7.21%) and recommendations (6.37%), with
+privacy, security, and transparency also surfacing as a distinct concern (5.66%) 58. In everyday practice, four
+documented limitations repeatedly undermine longitudinal mood
+
+--- PDF page 10 ---
+diaries. First, selective omission skews the record : users frequently skip logging when they feel worst because
+entering data feels taxing or because confronting a negative state without relief intensifies distress ( Schueller et
+al., 2021 3; PMC1058982548). Second, guilt, self-criticism, and emotional reactivity can turn a supportive diary into an
+additional burden: missed squares, lapsed habits, and downward trends trigger shame or perceived failure even in simple
+paper grids like Year in Pixels ( Kelley, Lee, & Wilcox, 2017 69; Epstein et al., 20165; Abtahi et al., 2020 7), while
+the emotional effects of repeated self-monitoring itself remain under-assessed ( Feels.ai feasibility study, PMC13723291
+30) and some diary users quit to avoid dwelling on intense feelings ( r/bulletjournal 33). Third, customization collides
+with low-energy usability : open-ended bullet journals and highly configurable systems like OmniTrack fit idiosyncratic
+lives well, yet require upfront and ongoing setup effort that breaks down during exhaustion ( Ayobi et al., 2018 55;
+OmniTrack study70), whereas sparse single-tap logs leave users doubting whether their history is representative (
+Schueller et al., 2021 3). Fourth, logging alone does not guarantee symptom improvement : although short-term
+mixed-methods studies have observed reductions in momentary negative affect or impulsivity alongside clinical care (
+youth mood-monitoring study, Frontiers in Psychiatry , 2021 71), a commercial mood-tracking editorial guide ( MoodFlow ,
+a non-primary vendor blog) cites a 2026 review of eight randomized trials (n = 1,230) reporting no robust evidence that
+mood monitoring alone improved depression or bipolar symptoms, alongside documented burdens for some participants 72.
+The underlying evidence base carries its own structural limits. Academic EMA protocols commonly last only days to a few
+weeks, rely on paid or run-in-screened cohorts, and achieve 70%–85% compliance rates that do not translate to voluntary,
+uncompensated multi-year diary use ( Stone et al., 2023 20; Feels.ai30). Meanwhile, a decade-long review of 139 HCI
+affective-health papers ( Sanches et al., CHI 2019 ) found heavy skew toward diagnosis (23.7%) and self-tracking
+(20.1%), with only 48 papers explicitly addressing ethical issues and 16 conducting clinical studies 73; first-person
+phenomenological corpora similarly reflect small samples or demographic skews (such as 240 women versus 25 men in
+Ratcliffe's grief survey 63). Crucially, no peer-reviewed longitudinal study in the available literature directly tested
+a private, zero-gamification, multi-timescale diary designed specifically for optional recording on days when even a few
+taps feel difficult . Accordingly, the design implications below are explicitly framed as inferences drawn from adjacent
+empirical and phenomenological evidence. Inference for Guna: Design Implications for Optional, Low-Capacity Recording
+Every recommendation in this section is design inference synthesized from the documented findings above rather than a
+clinically or empirically validated product outcome. Each implication stays strictly within Guna's non-diagnostic,
+non-predictive, non-gamified, sensor-free, and analysis-free scope.
+
+--- PDF page 11 ---
+Documented Practice / Evidence (Source) Inferred Tension on Low-Capacity Days Optional Recording Implication for Guna
+(Inference) Three distinct temporal layers: Acute momentary spikes, EOD summaries (with a +3.05 scale-point
+negative-affect memory-experience gap), and ongoing background orientations differ structurally ( Neubauer et al., 2020
+; Ratcliffe, 2012 ) 1. Asking users to re-log an unchanged background phase every day creates repetitive friction, while
+a single daily rating obscures acute moments or lingering background shifts. Decouple three optional layers: Allow a
+user to leave a momentary mark , an optional day impression , or an ongoing phase marker independently—never requiring
+all three. An ongoing phase can stay open ("continuing") until edited, costing zero daily taps. Uncertain onset &
+retrospective sensemaking: Prolonged shifts like burnout have fuzzy beginnings often recognized only in hindsight (
+Ekstedt & Fagerberg, 2005 ; 2026 longitudinal study ) 11. Requiring an exact start date or real-time categorization
+forces false precision when a person only realizes weeks later that something shifted. Support fuzzy boundaries and
+retrospective framing: Let ongoing phases hold approximate temporal edges (e.g., "roughly since mid-October," "uncertain
+start," "still shifting" ) and let users attach retrospective notes to past stretches without overwriting earlier
+entries. Simultaneous mixed states & overlap: Opposite-valence feelings co-occur ( Larsen & McGraw, 2011 ); coping
+processes and life phases overlap ( Death Studies , 2024 ) 8. Single bipolar sliders (1–5) or one-color-per-day pixels
+force users to average away bittersweet, paradoxical, or shifting days. Allow co-presence without forcing one score:
+Permit multiple tones, words, or overlapping ongoing phases on the same day or span—or a simple "mixed / hard to
+separate" option—instead of collapsing experience onto one good-to-bad scale.
+
+--- PDF page 12 ---
+Personal terms vs. naming fatigue: People use vivid personal idioms ( fog, hollow, 20% battery ) 9, yet when depleted
+can barely name states beyond "bad" or "can't do anything" ( PMC10589825 ); higher-energy windows enable customization (
+Kornfield et al., 2020 ) 4. Free-text writing feels exhausting on hard days, while fixed preset labels feel alienating
+or overly clinical. Two-speed personal vocabulary: Let users (optionally, on higher-capacity days) save a compact set of
+their own words, metaphors, or muted swatches, while always keeping an ultra-low-effort one-tap fallback on depleted
+days (e.g., "foggy," "heavy," "hard to name," or an unlabeled presence mark). Lapses, guilt, and documentary tracking:
+Missed entries provoke guilt and "physical record of failure" ( Epstein et al., 2016 ; Abtahi et al., 2020 ); users
+avoid recording low states ( Schueller et al., 2021 ) 5. Streaks, completion scores, empty calendar boxes, and
+escalating nudges punish absence precisely when a person needs rest most. Keep silence visually neutral and re-entry
+frictionless: Omit streaks, adherence rates, and repeated reminders. Render unlogged days as quiet space rather than
+"missed" holes, allow an optional low-tap marker such as "away / low capacity," and treat pausing or stopping as normal
+documentary use. Ambiguity as a design resource & Data Humanism: Imprecision and honest gaps invite personal sensemaking
+without false authority ( Gaver et al., 2003 ; Di Lodovico et al., 2025 ; Lupi ) 57. Smooth charts built from sparse
+logs look artificially exact and erode trust in one's own record 3. Preserve roughness in review: Present longitudinal
+history as a quiet, user-read timeline or layered archive where sparse marks, rough impressions, overlapping phases, and
+unlogged stretches stay honestly visible—leaving all meaning-making solely to the person who lived it. Taken together,
+the documented research points toward a distinct inferred posture for Guna: shifting the mental model of a mood diary
+from continuous self-measurement to optional, hospitable witnessing . On a day when even a few taps feel difficult, the
+diary succeeds not by
+
+--- PDF page 13 ---
+extracting a complete dataset, but by holding quiet space for a single imprecise mark, an already-open ongoing phase, or
+unjudged silence—without asking the user to score, justify, optimize, or diagnose their state before they have the
+capacity to do so. Works cited 1. The Phenomenology of Existential Feeling Matthew Ratcliffe,
+https://philosophyofdepression.wordpress.com/wp-content/uploads/2012/02/existe ntial-feelings.pdf 2. Comparability of
+Emotion Dynamics Derived From Ecological, https://pmc.ncbi.nlm.nih.gov/articles/PMC7545330/ 3. Understanding People's
+Use of and Perspectives on Mood-Tracking, https://pmc.ncbi.nlm.nih.gov/articles/PMC8387890/ 4. “Energy is a Finite
+Resource”: Designing Technology to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7877799/ 5. Understanding and
+Designing for Life after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 6. (PDF)
+Understanding People's Use of and Perspectives on Mood,
+https://www.researchgate.net/publication/352725524_Understanding_People's_Us
+e_of_and_Perspectives_on_Mood-Tracking_Apps_Interview_Study 7. 115 Understanding Physical Practices and the Role of
+Technology, https://shape.stanford.edu/research/ManualSelfTracking/Self_Tracking_Practices. pdf 8. Further Evidence for
+Mixed Emotions - Ovid, https://www.ovid.com/journals/jpspy/pdf/10.1037/a0021846~further-evidence-for- mixed-emotions 9.
+Between Love and Exhaustion: A Qualitative Study of Greek Parents, https://www.mdpi.com/2039-4403/15/8/306 10. An
+exploration of the experiences and self-generated strategies, https://pmc.ncbi.nlm.nih.gov/articles/PMC10938753/ 11.
+(PDF) Lived experiences of the preceding burnout - ResearchGate,
+https://www.researchgate.net/publication/8120538_Lived_experiences_of_the_pre ceding_burnout 12. Full article: Lived
+experience and the dual process model of coping, https://www.tandfonline.com/doi/full/10.1080/07481187.2024.2355244 13.
+Grief Worlds : A Study of Emotional Experience / Matthew Ratcliffe,
+https://direct.mit.edu/books/oa-monograph/5524/bookpreview-pdf/2237073 14. Mood measurement with Pick-A-Mood - Pure,
+https://pure.tue.nl/ws/files/42094497/DesmetFinalVersion.pdf 15. (PDF) Distinctions between Emotion and Mood -
+ResearchGate, https://www.researchgate.net/publication/32116456_Distinctions_between_Emotio n_and_Mood 16. Mobile apps
+for mood tracking: an analysis of features and user, https://pmc.ncbi.nlm.nih.gov/articles/PMC5977660/ 17.
+Distinguishing Mood and Emotion: Implications for High ... - PMC - NIH,
+
+--- PDF page 14 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12938459/ 18. Ecological momentary assessment - PubMed,
+https://pubmed.ncbi.nlm.nih.gov/18509902/ 19. (PDF) Comparability of Emotion Dynamics Derived From Ecological,
+https://www.researchgate.net/publication/344384194_Comparability_of_Emotion_
+Dynamics_Derived_From_Ecological_Momentary_Assessments_Daily_Diaries_a
+nd_the_Day_Reconstruction_Method_Observational_Study 20. Evaluation of Pressing Issues in Ecological Momentary
+Assessment, https://www.annualreviews.org/content/journals/10.1146/annurev-clinpsy-080921-
+083128?crawler=true&mimetype=application/pdf 21. PAM: A Photographic Affect Meter for frequent, in situ measurement,
+https://www.researchgate.net/publication/221517025_PAM_A_Photographic_Affec
+t_Meter_for_frequent_in_situ_measurement_of_affect 22. Self-assess Momentary Mood in Mobile Devices - arXiv,
+https://arxiv.org/html/2211.01015v2 23. A survey method for characterizing daily life experience - PubMed,
+https://pubmed.ncbi.nlm.nih.gov/15576620/ 24. How was your day? Convergence of aggregated momentary and,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6842033/ 25. Assessing peak-end effects in continuous affect measures,
+https://ppw.kuleuven.be/okp/_pdf/CloosInPressRABMA.pdf 26. (PDF) A comparison of academic and non-academic distinctions,
+https://www.researchgate.net/publication/283651835_A_comparison_of_academic
+_and_non-academic_distinctions_between_emotion_and_mood 27. Mood | Emotivity, https://emotivity.my/mood 28. (PDF) The
+Phenomenology of Mood and the Meaning of Life, https://www.researchgate.net/publication/290583995_The_Phenomenology_of_M
+ood_and_the_Meaning_of_Life 29. 2 The Structure of Grief - MIT Press Direct,
+https://direct.mit.edu/books/oa-monograph/chapter-pdf/2237096/c000500_978026 2372619.pdf 30. Longitudinal Mood
+Monitoring and Classification of Self-Reported, https://pmc.ncbi.nlm.nih.gov/articles/PMC13723291/ 31. Data Humanism
+Decoded: A Characterization of its Principles to,
+https://www.researchgate.net/publication/395214639_Data_Humanism_Decoded_
+A_Characterization_of_its_Principles_to_Bridge_Data_Visualization_Researchers _and_Practitioners 32. '1,374 Days: My
+Life With Long Covid' - Pentagram, https://www.pentagram.com/work/1-374-days-my-life-with-long-covid 33. Something has
+always bugged me about mood trackers... - Reddit,
+https://www.reddit.com/r/bulletjournal/comments/10u38jc/something_has_always_ bugged_me_about_mood_trackers/ 34. Lived
+experiences of the time preceding burnout - PubMed, https://pubmed.ncbi.nlm.nih.gov/15610382/ 35. Burnout, wellbeing and
+how they relate: A qualitative study in ... - PMC,
+
+--- PDF page 15 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10086955/ 36. Using photo-elicitation to enrich sensemaking of football
+coaches, https://www.tandfonline.com/doi/full/10.1080/2159676X.2026.2618642 37. Entrepreneurial Sensemaking of Resource
+Acquisition - arno, http://arno.uvt.nl/show.cgi?fid=185499 38. A qualitative study of mental health, quality of life,
+and coping - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10575511/ 39. BMC Psychology - Article in Press - Lirias,
+https://lirias.kuleuven.be/retrieve/63a2ca6d-6a03-4abd-8bdc-3fc6579e899d 40. Understanding the Trajectories of
+Technology Use During Chronic, https://hal.science/hal-04933033v1/document 41. (PDF) Self-Tracking to Do Less: An
+Autoethnography of Long COVID, https://www.researchgate.net/publication/370203007_Self-Tracking_to_Do_Less_
+An_Autoethnography_of_Long_COVID_That_Informs_the_Design_of_Pacing_Tec hnologies 42. Dual Process Model of Grief:
+Evidence - Psych Dictionary, https://www.psychdictionary.com/concepts/dual-process-model-of-grief 43. Burnout among
+school teachers: quantitative and qualitative results, https://d-nb.info/120106791X/34 44. The Case for Mixed Emotions -
+University of Colorado Boulder, https://leeds-faculty.colorado.edu/mcgrawp/pdf/larsen.mcgraw.2014.pdf 45. (PDF) Further
+Evidence for Mixed Emotions - ResearchGate, https://www.researchgate.net/publication/49740697_Further_Evidence_for_Mixed
+_Emotions 46. Evidence for mixed feelings of happiness and sadness from brief,
+https://www.researchgate.net/publication/236738277_Evidence_for_mixed_feeling
+s_of_happiness_and_sadness_from_brief_moments_in_time 47. Can People Feel Happy and Sad at the Same Time?,
+https://affectandemotionlab.weebly.com/uploads/9/0/9/6/90962030/larsen_mcgraw _cacioppo_2001.pdf 48. Mental Health
+Self-Tracking Preferences of Young Adults With, https://pmc.ncbi.nlm.nih.gov/articles/PMC10589825/ 49. Grief Worlds: In
+Conversation With Philosopher Matthew Ratcliffe, https://readwise.io/reader/shared/01gx7m81ewsm2bfh966ekn2n5w/ 50.
+emotional labour and professional composure among palliative care,
+https://assets-eu.researchsquare.com/files/rs-10413522/v1/3e6a8fae-b6b2-4777-8 2aa-551d2344d58a.pdf 51. Patient
+Perspectives on Self-Management Technologies for Chronic,
+https://www.researchgate.net/publication/332745217_Patient_Perspectives_on_S
+elf-Management_Technologies_for_Chronic_Fatigue_Syndrome 52. The Liminal Space of Invisible Disability: An Educator and
+Doctoral, https://digitalcommons.georgiasouthern.edu/cgi/viewcontent.cgi?article=1270&con text=gerjournal 53. 'I Know
+What It's Like': Epistemic Arrogance, Disability, and Race,
+https://www.cambridge.org/core/journals/journal-of-the-american-philosophical-ass
+
+--- PDF page 16 ---
+ociation/article/i-know-what-its-like-epistemic-arrogance-disability-and-race/BB957 6579ADF5CE6AB24987D63019E95 54. How
+Emotion is Made and Measured - Cornell: Computer Science,
+https://www.cs.cornell.edu/people/sengers/Teaching/INFO651/Papers/boehner-de
+paula-dourish-sengers.emotion-made-and-measured.ijhcs.pdf 55. Flexible and Mindful Self-Tracking: Design Implications
+from Paper, https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-T
+racking_Design_Implications_from_Paper_Bullet_Journals 56. A Customisable and Pictorial Self-Tracking App to Support
+Agency, https://research-information.bris.ac.uk/en/publications/trackly-a-customisable-and-
+pictorial-self-tracking-app-to-support/ 57. Bonus Episode: Design As Recovery with Pentagram's Giorgia Lupi,
+https://designobserver.com/bonus-design-as-recovery/ 58. User Perspectives of Mood-Monitoring Apps Available to Young,
+https://mhealth.jmir.org/2020/10/e18140/ 59. Mobile apps for mood tracking: an analysis of features and user,
+https://www.semanticscholar.org/paper/Mobile-apps-for-mood-tracking%3A-an-an
+alysis-of-and-Caldeira-Chen/085ff1f4e09338d613a2146288fa072dff915fc0 60. Understanding People's Use of and Perspectives
+on Mood-Tracking, https://mental.jmir.org/2021/8/e29368 61. Personal Tracking as Lived Informatics - John Rooksby,
+https://johnrooksby.org/papers/livedinformatics.pdf 62. A Qualitative Study of Burnout in Graduate Students Enrolled in,
+https://digitalcommons.pcom.edu/cgi/viewcontent.cgi?article=1560&context=psych ology_dissertations 63. Experiences of
+Grief: A Phenomenological Survey, 2020 - ReShare, https://reshare.ukdataservice.ac.uk/856067/ 64. Grief Worlds - The
+Philosopher, https://www.thephilosopher1923.org/post/grief-worlds 65. (PDF) Between Love and Exhaustion: A Qualitative
+Study of Greek, https://www.researchgate.net/publication/394756720_Between_Love_and_Exhau
+stion_A_Qualitative_Study_of_Greek_Parents'_Lived_Experiences_Supporting_A dult_Children_with_Substance_Use_Disorders
+66. (PDF) Ambiguity as a resource for design - ResearchGate,
+https://www.researchgate.net/publication/314390255_Ambiguity_as_a_resource_f or_design 67. How to Design with Ambiguity:
+Insights from Self-tracking Wearables, https://re.public.polimi.it/retrieve/7a8ffbf9-ea7e-4bd3-8956-ffa04469b2ab/2025_Di
+%20Lodovico%20et%20al.%20-%20How%20to%20Design%20with%20Ambiguity -%20Insights%20from%20self-tracking%20wearables.pdf
+68. How to Design with Ambiguity: Insights from Self-tracking Wearables,
+https://www.researchgate.net/publication/391239630_How_to_Design_with_Ambi guity_Insights_from_Self-tracking_Wearables
+69. Self-tracking for Mental Wellness: Understanding Expert ... - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5600512/
+
+--- PDF page 17 ---
+70. (PDF) OmniTrack: A Flexible Self-Tracking Approach Leveraging,
+https://www.researchgate.net/publication/318587773_OmniTrack_A_Flexible_Self-
+Tracking_Approach_Leveraging_Semi-Automated_Tracking 71. The Clinical Impacts of Mobile Mood-Monitoring in Young People,
+https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2021.687270/f ull 72. How to Keep a Mood Journal:
+A Daily Template and Free PDF, https://moodflow.co/blog/mood-tracker-journal-template 73. (PDF) HCI and Affective
+Health: Taking stock of a decade of studies,
+https://www.researchgate.net/publication/331714698_HCI_and_Affective_Health_
+Taking_stock_of_a_decade_of_studies_and_charting_future_research_directions

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher long-press shortcuts. Each one only opens an entry form (EXTRA_OPEN_KIND);
+     tapping one saves nothing. Public everyday kinds only: no private kinds, medicines or
+     substances (hard rule 2, and the widget allow-list in GunaWidgetState.kt). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_food"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_food">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.guna.tracker"
+            android:targetClass="app.guna.tracker.MainActivity">
+            <extra android:name="app.guna.tracker.EXTRA_OPEN_KIND" android:value="food" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_sleep"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_sleep">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.guna.tracker"
+            android:targetClass="app.guna.tracker.MainActivity">
+            <extra android:name="app.guna.tracker.EXTRA_OPEN_KIND" android:value="sleep" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_note"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_note">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.guna.tracker"
+            android:targetClass="app.guna.tracker.MainActivity">
+            <extra android:name="app.guna.tracker.EXTRA_OPEN_KIND" android:value="note" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_mood"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_mood">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.guna.tracker"
+            android:targetClass="app.guna.tracker.MainActivity">
+            <extra android:name="app.guna.tracker.EXTRA_OPEN_KIND" android:value="mood_moment" />
+        </intent>
+    </shortcut>
+</shortcuts>

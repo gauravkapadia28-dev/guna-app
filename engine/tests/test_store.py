@@ -2,12 +2,13 @@
 
 import re
 import sqlite3
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 import guna_engine.store as store_pkg
+from guna_engine.kinds import PayloadError
 from guna_engine.store import (
     SCHEMA_VERSION,
     ConflictError,
@@ -283,3 +284,473 @@ def test_live_by_external_ref(db: Store, clock: FakeClock) -> None:
     clock.set(t(12))
     db.retract(d.entry_id)
     assert db.live_by_external_ref("hc:sleep:9") is None
+
+
+@pytest.mark.parametrize("source", ["manual", "draft", "import", "passive"])
+def test_m02a_rejects_empty_food_and_missing_meal_ref_for_all_sources(
+    db: Store, source: str
+) -> None:
+    with pytest.raises(PayloadError) as food_err:
+        db.record("food", {}, t(1), "exact", source, "UTC")
+    assert food_err.value.field in {"items", "source"}
+    assert db.current("food") == []
+    assert db.drafts() == []
+
+    with pytest.raises(PayloadError) as after_err:
+        db.record(
+            "food_after", {"meal": "missing-id", "effects": ["light"]}, t(2), "exact", source, "UTC"
+        )
+    assert after_err.value.field in {"meal", "source"}
+    assert db.current("food_after") == []
+    assert db.drafts() == []
+
+
+def test_m02a_rejects_fully_populated_passive_food_and_food_after(db: Store) -> None:
+    valid_food = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1), "exact", "manual", "UTC"
+    )
+    with pytest.raises(PayloadError) as food_err:
+        db.record("food", {"items": ["B"], "portion": "usual"}, t(2), "exact", "passive", "UTC")
+    assert food_err.value.field == "source"
+    with pytest.raises(PayloadError) as after_err:
+        db.record(
+            "food_after",
+            {"meal": valid_food.entry_id, "effects": ["light"]},
+            t(3),
+            "exact",
+            "passive",
+            "UTC",
+        )
+    assert after_err.value.field == "source"
+    assert [e.entry_id for e in db.current("food")] == [valid_food.entry_id]
+    assert db.current("food_after") == []
+
+    # Valid controls stay accepted: import food, unconfirmed draft, passive sensor.
+    imported = db.record(
+        "food", {"items": ["C"], "portion": "small"}, t(4), "exact", "import", "UTC"
+    )
+    draft = db.record("food", {"items": ["D"], "portion": "small"}, t(5), "exact", "draft", "UTC")
+    status, sensor = db.record_passive(
+        "heart_rate",
+        {"bpm_min": 55, "bpm_avg": 60, "bpm_max": 66},
+        (t(6), t(6) + timedelta(minutes=15)),
+        "hc:hr:m02a",
+        t(7),
+        "UTC",
+    )
+    assert imported.confirmed is True
+    assert draft.confirmed is False
+    assert status == "added" and sensor.source == "passive"
+
+
+def test_m02a_legacy_passive_food_blocks_edits_and_preserves_history_and_retract(
+    db: Store, clock: FakeClock
+) -> None:
+    legacy_id = "legacy-passive-food"
+    db._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            legacy_id,
+            1,
+            "food",
+            "{}",
+            "2026-03-08T12:00:00.000000Z",
+            "2026-03-08T12:00:00.000000Z",
+            "exact",
+            "UTC",
+            "2026-03-08T12:00:00.000000Z",
+            None,
+            0,
+            "passive",
+            1,
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+    db._conn.commit()
+    clock.set(t(10))
+
+    with pytest.raises(PayloadError) as time_err:
+        db.edit(legacy_id, {"occurred": t(2)}, expected_version=1)
+    assert time_err.value.field == "source"
+    with pytest.raises(PayloadError) as payload_err:
+        db.edit(legacy_id, {"payload": {"items": ["A"], "portion": "small"}}, expected_version=1)
+    assert payload_err.value.field == "source"
+    assert len(db.history(legacy_id)) == 1
+
+    retracted = db.retract(legacy_id, expected_version=1)
+    assert retracted.retracted is True
+    assert len(db.history(legacy_id)) == 2
+    assert db.current("food") == []
+
+
+def _seed_entry_v1(
+    db: Store,
+    entry_id: str,
+    kind: str,
+    payload: dict,
+    when: datetime,
+    *,
+    source: str = "manual",
+    confirmed: bool = True,
+    precision: str = "exact",
+) -> None:
+    import json
+
+    ts = when.strftime("%Y-%m-%dT%H:%M:%S.000000Z")
+    db._conn.execute(
+        "INSERT INTO entry_versions ("
+        "entry_id, version, kind, payload, occurred_start, occurred_end, precision, tz, "
+        "logged_at, supersedes, retracted, source, confirmed, backfilled, external_ref, "
+        "source_modified_at, source_origin, draft_incomplete, retract_reason"
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            entry_id,
+            1,
+            kind,
+            json.dumps(payload, sort_keys=True, separators=(",", ":")),
+            ts,
+            ts,
+            precision,
+            "Etc/UTC",
+            ts,
+            None,
+            0,
+            source,
+            int(confirmed),
+            0,
+            None,
+            None,
+            None,
+            0,
+            None,
+        ),
+    )
+    db._conn.commit()
+
+
+def test_restore_version_refuses_retracted_changed_meal_ref(db: Store, clock: FakeClock) -> None:
+    meal_a = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    meal_b = db.record(
+        "food", {"items": ["B"], "portion": "small"}, t(1, 12), "exact", "manual", "Etc/UTC"
+    )
+    followup = db.record(
+        "food_after",
+        {"meal": meal_a.entry_id, "effects": ["light"]},
+        t(1, 13),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    clock.set(t(11))
+    moved = db.edit(
+        followup.entry_id,
+        {"payload": {"meal": meal_b.entry_id, "effects": ["light"]}},
+        expected_version=1,
+    )
+    clock.set(t(12))
+    db.retract(meal_a.entry_id)
+
+    clock.set(t(13))
+    with pytest.raises(PayloadError, match="retracted") as err:
+        db.restore_version(followup.entry_id, to_version=1, expected_version=moved.version)
+    assert err.value.field == "meal"
+    assert len(db.history(followup.entry_id)) == 2
+    assert db.current("food_after")[0].payload["meal"] == meal_b.entry_id
+
+
+@pytest.mark.parametrize("case", ["draft", "day_span", "wrong_kind", "missing"])
+def test_restore_version_refuses_invalid_changed_meal_ref(
+    db: Store, clock: FakeClock, case: str
+) -> None:
+    meal_b = db.record(
+        "food", {"items": ["B"], "portion": "small"}, t(1, 12), "exact", "manual", "Etc/UTC"
+    )
+    if case == "draft":
+        target = db.record(
+            "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "draft", "Etc/UTC"
+        )
+        bad_meal_id = target.entry_id
+        expected_match = "unconfirmed draft"
+    elif case == "day_span":
+        target = db.record(
+            "food",
+            {"items": ["A"], "portion": "usual", "span": {"mode": "typical"}},
+            (t(1, 0), t(3, 0)),
+            "day_span",
+            "manual",
+            "Etc/UTC",
+        )
+        bad_meal_id = target.entry_id
+        expected_match = "day_span"
+    elif case == "wrong_kind":
+        target = db.record(
+            "sleep",
+            {"quality": 4},
+            (t(1, 0), t(1, 7)),
+            "exact",
+            "manual",
+            "Etc/UTC",
+        )
+        bad_meal_id = target.entry_id
+        expected_match = "kind"
+    else:
+        bad_meal_id = "missing-meal-id"
+        expected_match = "no existing entry"
+
+    followup_id = f"legacy-followup-{case}"
+    _seed_entry_v1(
+        db,
+        followup_id,
+        "food_after",
+        {"meal": bad_meal_id, "effects": ["heavy"]},
+        t(1, 13),
+    )
+    clock.set(t(11))
+    moved = db.edit(
+        followup_id,
+        {"payload": {"meal": meal_b.entry_id, "effects": ["light"]}},
+        expected_version=1,
+    )
+    clock.set(t(12))
+    with pytest.raises(PayloadError, match=expected_match) as err:
+        db.restore_version(followup_id, to_version=1, expected_version=moved.version)
+    assert err.value.field == "meal"
+    assert len(db.history(followup_id)) == 2
+    assert db.current("food_after")[0].payload["meal"] == meal_b.entry_id
+
+
+def test_restore_version_allows_unchanged_retracted_meal_ref(db: Store, clock: FakeClock) -> None:
+    meal_a = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    followup = db.record(
+        "food_after",
+        {"meal": meal_a.entry_id, "effects": ["light"]},
+        t(1, 10),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    clock.set(t(11))
+    edited = db.edit(
+        followup.entry_id,
+        {"payload": {"meal": meal_a.entry_id, "effects": ["heavy"]}},
+        expected_version=1,
+    )
+    clock.set(t(12))
+    db.retract(meal_a.entry_id)
+
+    clock.set(t(13))
+    restored = db.restore_version(followup.entry_id, to_version=1, expected_version=edited.version)
+    assert restored.version == 3
+    assert restored.payload == {"meal": meal_a.entry_id, "effects": ["light"]}
+    assert db.current("food_after")[0] == restored
+
+
+def test_restore_version_allows_live_changed_meal_ref(db: Store, clock: FakeClock) -> None:
+    meal_a = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    meal_b = db.record(
+        "food", {"items": ["B"], "portion": "small"}, t(1, 12), "exact", "manual", "Etc/UTC"
+    )
+    followup = db.record(
+        "food_after",
+        {"meal": meal_a.entry_id, "effects": ["light"]},
+        t(1, 13),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    clock.set(t(11))
+    moved = db.edit(
+        followup.entry_id,
+        {"payload": {"meal": meal_b.entry_id, "effects": ["light"]}},
+        expected_version=1,
+    )
+    clock.set(t(12))
+    restored = db.restore_version(followup.entry_id, to_version=1, expected_version=moved.version)
+    assert restored.version == 3
+    assert restored.payload == {"meal": meal_a.entry_id, "effects": ["light"]}
+    assert db.current("food_after")[0] == restored
+
+
+_MALFORMED_MEAL_CASES = [
+    pytest.param({"items": [None], "portion": "bogus"}, "manual", "invalid food", id="null-bogus"),
+    pytest.param({"items": ["shali_rice"]}, "manual", "invalid food", id="omitted-portion"),
+    pytest.param({}, "manual", "invalid food", id="empty"),
+    pytest.param(
+        {"items": ["shali_rice"], "portion": "small"},
+        "passive",
+        "passive",
+        id="passive-source",
+    ),
+]
+
+
+@pytest.mark.parametrize(("payload", "source", "match"), _MALFORMED_MEAL_CASES)
+def test_record_food_after_refuses_malformed_meal_target(
+    db: Store, payload: dict, source: str, match: str
+) -> None:
+    bad_id = f"malformed-{source}-{len(payload)}"
+    _seed_entry_v1(db, bad_id, "food", payload, t(1, 8), source=source)
+
+    with pytest.raises(PayloadError, match=match) as err:
+        db.record(
+            "food_after",
+            {"meal": bad_id, "effects": ["light"]},
+            t(1, 10),
+            "exact",
+            "manual",
+            "Etc/UTC",
+        )
+    assert err.value.field == "meal"
+    assert db.current("food_after") == []
+
+
+@pytest.mark.parametrize(("payload", "source", "match"), _MALFORMED_MEAL_CASES)
+def test_edit_food_after_refuses_changing_meal_to_malformed_target(
+    db: Store, clock: FakeClock, payload: dict, source: str, match: str
+) -> None:
+    valid_meal = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    bad_id = f"malformed-edit-{source}-{len(payload)}"
+    _seed_entry_v1(db, bad_id, "food", payload, t(1, 9), source=source)
+    followup = db.record(
+        "food_after",
+        {"meal": valid_meal.entry_id, "effects": ["light"]},
+        t(1, 10),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+
+    clock.set(t(11))
+    with pytest.raises(PayloadError, match=match) as err:
+        db.edit(
+            followup.entry_id,
+            {"payload": {"meal": bad_id, "effects": ["heavy"]}},
+            expected_version=1,
+        )
+    assert err.value.field == "meal"
+    assert len(db.history(followup.entry_id)) == 1
+    assert db.current("food_after")[0].payload["meal"] == valid_meal.entry_id
+
+
+@pytest.mark.parametrize(("payload", "source", "match"), _MALFORMED_MEAL_CASES)
+def test_restore_version_refuses_malformed_changed_meal_target(
+    db: Store, clock: FakeClock, payload: dict, source: str, match: str
+) -> None:
+    meal_b = db.record(
+        "food", {"items": ["B"], "portion": "small"}, t(1, 12), "exact", "manual", "Etc/UTC"
+    )
+    bad_id = f"malformed-undo-{source}-{len(payload)}"
+    _seed_entry_v1(db, bad_id, "food", payload, t(1, 8), source=source)
+    followup_id = f"followup-undo-{source}-{len(payload)}"
+    _seed_entry_v1(db, followup_id, "food_after", {"meal": bad_id, "effects": ["heavy"]}, t(1, 13))
+    clock.set(t(11))
+    moved = db.edit(
+        followup_id,
+        {"payload": {"meal": meal_b.entry_id, "effects": ["light"]}},
+        expected_version=1,
+    )
+
+    clock.set(t(12))
+    with pytest.raises(PayloadError, match=match) as err:
+        db.restore_version(followup_id, to_version=1, expected_version=moved.version)
+    assert err.value.field == "meal"
+    assert len(db.history(followup_id)) == 2
+    assert db.current("food_after")[0].payload["meal"] == meal_b.entry_id
+
+
+def test_edit_allows_unchanged_retracted_meal_ref_and_guards_other_fields(
+    db: Store, clock: FakeClock
+) -> None:
+    meal_a = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    followup = db.record(
+        "food_after",
+        {"meal": meal_a.entry_id, "effects": ["light"]},
+        t(1, 10),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    clock.set(t(11))
+    db.retract(meal_a.entry_id)
+
+    clock.set(t(12))
+    edited = db.edit(
+        followup.entry_id,
+        {"payload": {"meal": meal_a.entry_id, "effects": ["heavy"]}},
+        expected_version=1,
+    )
+    assert edited.version == 2
+    assert edited.payload == {"meal": meal_a.entry_id, "effects": ["heavy"]}
+    assert db.current("food") == []
+    assert db.latest_entry(meal_a.entry_id).retracted is True
+
+    # Invalid effects remain rejected.
+    with pytest.raises(PayloadError) as eff_err:
+        db.edit(
+            followup.entry_id,
+            {"payload": {"meal": meal_a.entry_id, "effects": ["not_an_effect"]}},
+            expected_version=2,
+        )
+    assert eff_err.value.field == "effects"
+    assert len(db.history(followup.entry_id)) == 2
+
+    # Stale expected_version still raises ConflictError.
+    with pytest.raises(ConflictError):
+        db.edit(
+            followup.entry_id,
+            {"payload": {"meal": meal_a.entry_id, "effects": ["fine"]}},
+            expected_version=1,
+        )
+    assert len(db.history(followup.entry_id)) == 2
+
+
+def test_edit_refuses_changing_meal_from_retracted_to_other_retracted(
+    db: Store, clock: FakeClock
+) -> None:
+    meal_a = db.record(
+        "food", {"items": ["A"], "portion": "small"}, t(1, 8), "exact", "manual", "Etc/UTC"
+    )
+    meal_b = db.record(
+        "food", {"items": ["B"], "portion": "small"}, t(1, 12), "exact", "manual", "Etc/UTC"
+    )
+    followup = db.record(
+        "food_after",
+        {"meal": meal_a.entry_id, "effects": ["light"]},
+        t(1, 13),
+        "exact",
+        "manual",
+        "Etc/UTC",
+    )
+    clock.set(t(11))
+    db.retract(meal_a.entry_id)
+    db.retract(meal_b.entry_id)
+
+    clock.set(t(12))
+    with pytest.raises(PayloadError, match="retracted") as err:
+        db.edit(
+            followup.entry_id,
+            {"payload": {"meal": meal_b.entry_id, "effects": ["heavy"]}},
+            expected_version=1,
+        )
+    assert err.value.field == "meal"
+    assert len(db.history(followup.entry_id)) == 1
+    assert db.current("food_after")[0].payload["meal"] == meal_a.entry_id

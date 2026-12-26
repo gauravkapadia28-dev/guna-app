@@ -1,5 +1,7 @@
 """Which data exists, and what a result rested on (ADR-003 §3-4; engine/docs/coverage.md).
 
+With ``include_spans``, days covered by day-span entries are known, with ``precision``
+``"day_span"`` (ADR-008 §5).
 Absence is derived when read; nothing here writes to the store.
 
 Standard library only: this module must not import numpy (ADR-001 §3).
@@ -10,9 +12,10 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from itertools import pairwise
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from .kinds import PASSIVE_KINDS
 from .store.store import Heartbeat, StoreView
@@ -26,12 +29,14 @@ REASONS = ("app_not_running", "source_off", "no_data", "not_logged")
 
 @dataclass(frozen=True)
 class Interval:
-    """A half-open stretch ``[start, end)`` in UTC. ``reason`` is None when known."""
+    """A half-open stretch ``[start, end)`` in UTC. ``reason`` is None when known.
+    ``precision`` is ``"day_span"`` when the interval comes from a day-span entry."""
 
     start: datetime
     end: datetime
     status: str
     reason: str | None = None
+    precision: str | None = None
 
 
 def _utc(moment: datetime) -> datetime:
@@ -85,10 +90,14 @@ def coverage(
     start: datetime,
     end: datetime,
     heartbeats: Sequence[Heartbeat],
+    *,
+    include_spans: bool = False,
 ) -> list[Interval]:
     """Tile ``[start, end)`` with known and unknown intervals for one entry kind.
 
     Known means inside the occurred range of a live, confirmed entry of that kind.
+    When ``include_spans`` is true, days covered by ``day_span`` entries (and not in
+    their ``except_days``) are also known and carry ``precision == "day_span"``.
     ``heartbeats`` only matter for passive kinds; include those from at least
     ``HEARTBEAT_SPAN`` before ``start``.
     """
@@ -106,6 +115,90 @@ def coverage(
     beats = sorted(heartbeats, key=lambda b: b.at) if passive else []
     lookup = _Beats(signal, beats)
 
+    if include_spans:
+        span_day_entries = view.current(signal, start, end, include_spans=True)
+        span_intervals: list[tuple[datetime, datetime]] = []
+        for e in span_day_entries:
+            if e.precision != "day_span":
+                continue
+            span_obj = e.payload.get("span")
+            if not span_obj:
+                continue
+            zone = ZoneInfo(e.tz)
+            first_local = e.occurred_start.astimezone(zone).date()
+            last_local = e.occurred_end.astimezone(zone).date() - timedelta(days=1)
+            except_set = set(span_obj.get("except_days", []))
+            d = first_local
+            while d <= last_local:
+                if d.isoformat() not in except_set:
+                    day_start = datetime.combine(d, time.min, tzinfo=zone).astimezone(UTC)
+                    day_end = (day_start + timedelta(days=1)).astimezone(UTC)
+                    a = max(day_start, start)
+                    b = min(day_end, end)
+                    if a < b:
+                        span_intervals.append((a, b))
+                d += timedelta(days=1)
+
+        def _covered_ranges(spans_list, start, end):
+            if not spans_list:
+                return []
+            cuts = {start, end}
+            for s in spans_list:
+                cuts.update((s[0], s[1]))
+            edges = sorted(cuts)
+            by_start = sorted(spans_list)
+            reach = start
+            nxt = 0
+            found = []
+            for a, b in pairwise(edges):
+                while nxt < len(by_start) and by_start[nxt][0] <= a:
+                    reach = max(reach, by_start[nxt][1])
+                    nxt += 1
+                if reach > a:
+                    found.append((a, b))
+            return found
+
+        entry_covered = _covered_ranges(spans, start, end)
+        span_covered = _covered_ranges(span_intervals, start, end)
+        all_cuts = {start, end}
+        for iv in entry_covered + span_covered:
+            all_cuts.update((iv[0], iv[1]))
+        for beat in beats:
+            all_cuts.update(m for m in (beat.at, beat.at + HEARTBEAT_SPAN) if start < m < end)
+        edges = sorted(all_cuts)
+        entry_list = sorted(entry_covered, key=lambda x: x[0])
+        span_list = sorted(span_covered, key=lambda x: x[0])
+        entry_reach = start
+        span_reach = start
+        ei = 0
+        si = 0
+        found: list[Interval] = []
+        for a, b in pairwise(edges):
+            while ei < len(entry_list) and entry_list[ei][0] <= a:
+                entry_reach = max(entry_reach, entry_list[ei][1])
+                ei += 1
+            while si < len(span_list) and span_list[si][0] <= a:
+                span_reach = max(span_reach, span_list[si][1])
+                si += 1
+            if entry_reach > a:
+                status, reason, precision = "known", None, None
+            elif span_reach > a:
+                status, reason, precision = "known", None, "day_span"
+            else:
+                status = "unknown"
+                reason = _reason(a, lookup) if passive else "not_logged"
+                precision = None
+            if found and (found[-1].status, found[-1].reason, found[-1].precision) == (
+                status,
+                reason,
+                precision,
+            ):
+                found[-1] = Interval(found[-1].start, b, status, reason, precision)
+            else:
+                found.append(Interval(a, b, status, reason, precision))
+        return found
+
+    # -- original logic when include_spans is False -----------------------------------
     cuts = {start, end}
     cuts.update(moment for span in spans for moment in span)
     for beat in beats:
@@ -122,14 +215,15 @@ def coverage(
             reach = max(reach, by_start[nxt][1])
             nxt += 1
         if reach > a:
-            status, reason = "known", None
+            status, reason, precision = "known", None, None
         else:
             status = "unknown"
             reason = _reason(a, lookup) if passive else "not_logged"
+            precision = None
         if found and (found[-1].status, found[-1].reason) == (status, reason):
-            found[-1] = Interval(found[-1].start, b, status, reason)
+            found[-1] = Interval(found[-1].start, b, status, reason, precision)
         else:
-            found.append(Interval(a, b, status, reason))
+            found.append(Interval(a, b, status, reason, precision))
     return found
 
 

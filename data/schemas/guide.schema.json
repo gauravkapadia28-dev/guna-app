@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "guide.schema.json",
+  "title": "Bundled offline recording guide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["guide_version", "map_version", "catalogue_version", "source", "intents", "pages"],
+  "properties": {
+    "guide_version": {"const": 1},
+    "map_version": {"type": "integer", "minimum": 1},
+    "catalogue_version": {"type": "integer", "minimum": 1},
+    "source": {"type": "string", "minLength": 1},
+    "intents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "words"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "words": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "title", "intents", "destination", "destination_label", "tap_path",
+          "minimum_answers", "example", "gets_saved", "stays_unknown", "how_to_repair",
+          "retention", "privacy_notes", "related_fields", "related_permissions", "screenshots"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "title": {"type": "string", "minLength": 1},
+          "intents": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "destination": {"type": "string", "minLength": 1},
+          "destination_label": {"type": "string", "minLength": 1},
+          "tap_path": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "minimum_answers": {"type": "string", "minLength": 1},
+          "example": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "payload"],
+            "properties": {
+              "kind": {"type": "string", "minLength": 1},
+              "payload": {"type": "object"}
+            }
+          },
+          "gets_saved": {"type": "string", "minLength": 1},
+          "stays_unknown": {"type": "string", "minLength": 1},
+          "how_to_repair": {"type": "string", "minLength": 1},
+          "retention": {"type": "string", "minLength": 1},
+          "privacy_notes": {"type": "string", "minLength": 1},
+          "related_fields": {"type": "array", "items": {"type": "string", "minLength": 3}},
+          "related_permissions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "screenshots": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    }
+  }
+}

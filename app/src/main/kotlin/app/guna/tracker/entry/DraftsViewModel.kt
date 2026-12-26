@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineResult
+import app.guna.tracker.sleep.parseBouts
+import app.guna.tracker.sleep.WAKE_BOUTS_KEY
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -12,19 +14,36 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** Effort choices asked once when confirming an exercise draft (G-MIG-1). */
+val EXERCISE_EFFORTS: List<Pair<String, String>> = listOf(
+    "light" to "Light",
+    "moderate" to "Moderate",
+    "vigorous" to "Vigorous",
+)
+
 private val editFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-private fun zoneOf(entry: EntryVersion): ZoneId =
+fun zoneOfDraft(entry: EntryVersion): ZoneId =
     runCatching { ZoneId.of(entry.occurred.tz) }.getOrDefault(ZoneId.of("UTC"))
 
 /** A start or end time as the inbox shows it for editing. */
-fun editText(entry: EntryVersion, at: Instant): String = editFormat.format(at.atZone(zoneOf(entry)))
+fun editText(entry: EntryVersion, at: Instant): String = editFormat.format(at.atZone(zoneOfDraft(entry)))
 
-data class Duplicate(val entryId: String, val description: String)
+/** Parses draft start/end text in [entry]'s own zone; unchanged text preserves exact recorded seconds. */
+fun parseDraftTime(entry: EntryVersion, text: String?, recorded: Instant): Instant? {
+    if (text == null || text.trim() == editText(entry, recorded)) return recorded
+    return runCatching {
+        LocalDateTime.parse(text.trim(), editFormat).atZone(zoneOfDraft(entry)).toInstant()
+    }.getOrNull()
+}
+
+data class Duplicate(val entryId: String, val version: Int, val description: String)
 
 data class DraftRow(
     val entry: EntryVersion,
@@ -36,6 +55,12 @@ data class DraftsState(
     val loading: Boolean = true,
     val rows: List<DraftRow> = emptyList(),
     val error: String? = null,
+    /** Entry whose version check failed with `conflict`; user edits stay on screen until reviewed. */
+    val conflictEntryId: String? = null,
+    /** Brief status confirmation after a successful write. */
+    val message: String? = null,
+    /** Incremented only when the user explicitly loads updated records, never on conflict. */
+    val reviewGeneration: Int = 0,
 )
 
 /** The drafts inbox (ADR-001 section 5): nothing here counts until he confirms it. */
@@ -51,76 +76,222 @@ class DraftsViewModel(
         viewModelScope.launch { mutableState.value = load() }
     }
 
-    /** Confirms a draft, first moving it if [start] or [end] were changed. */
-    fun confirm(entry: EntryVersion, start: String? = null, end: String? = null) {
-        val from = time(entry, start, entry.occurred.start)
-        val to = time(entry, end, entry.occurred.end)
-        if (from == null || to == null || to < from || to > clock()) {
-            mutableState.value = mutableState.value.copy(
-                error = "Enter a past start and end as yyyy-MM-dd HH:mm, the end not before the start",
-            )
-            return
-        }
-        val id = idArgs(entry.entryId)
-        act {
-            if (from != entry.occurred.start || to != entry.occurred.end) {
-                val moved = engine.call(
-                    "store.edit",
-                    buildJsonObject {
-                        put("entry_id", entry.entryId)
-                        put(
-                            "changes",
-                            buildJsonObject {
-                                put(
-                                    "occurred",
-                                    buildJsonObject {
-                                        put("start", from.toString())
-                                        put("end", to.toString())
-                                    },
-                                )
-                            },
-                        )
-                    },
-                )
-                if (moved is EngineResult.Err) return@act moved
-            }
-            engine.call("store.confirm_draft", id)
+    /** Explicitly reloads latest drafts after a conflict, replacing the stale displayed copy. */
+    fun reviewUpdatedRecord() {
+        viewModelScope.launch {
+            val nextGen = mutableState.value.reviewGeneration + 1
+            mutableState.value = load().copy(reviewGeneration = nextGen)
         }
     }
 
-    fun dismiss(draftId: String) = act { engine.call("store.retract", idArgs(draftId)) }
+    /**
+     * Saves edits to a draft via a single version-guarded `store.edit` call.
+     * Never confirms the draft (`confirmed` stays `false`).
+     */
+    fun saveDraftChanges(
+        entry: EntryVersion,
+        start: String? = null,
+        end: String? = null,
+        precision: String? = null,
+        tz: String? = null,
+        payload: JsonObject? = null,
+    ) {
+        val (from, to) = validatedRange(entry, start, end) ?: return
+        val nextPrecision = precision ?: entry.occurred.precision
+        val nextTz = tz ?: entry.occurred.tz
+        val effectivePayload = payload ?: entry.payload
+        if (!checkSleepWakeBouts(entry, from, to, effectivePayload)) return
+        val timeChanged = from != entry.occurred.start ||
+            to != entry.occurred.end ||
+            nextPrecision != entry.occurred.precision ||
+            nextTz != entry.occurred.tz
+        val payloadChanged = payload != null && payload != entry.payload
+        if (!timeChanged && !payloadChanged) return
 
-    /** Adds what the draft knows and his entry lacks; his values stay. */
-    fun merge(draftId: String, entryId: String) = act {
+        val changes = buildJsonObject {
+            if (timeChanged) {
+                put(
+                    "occurred",
+                    buildJsonObject {
+                        put("start", from.toString())
+                        put("end", to.toString())
+                        put("precision", nextPrecision)
+                        put("tz", nextTz)
+                    },
+                )
+            }
+            if (payload != null && payload != entry.payload) {
+                put("payload", payload)
+            }
+        }
+        val args = buildJsonObject {
+            put("entry_id", entry.entryId)
+            put("expected_version", entry.version)
+            put("changes", changes)
+        }
+        act(entry.entryId, successMessage = "Draft changes saved") {
+            engine.call("store.edit", args)
+        }
+    }
+
+    /**
+     * Confirms a draft in one atomic, version-guarded `store.confirm_draft` transaction.
+     * Optional time/precision/tz/payload updates are committed together with confirmation.
+     * An incomplete exercise draft needs [effort] chosen once here; a legacy placeholder is
+     * never confirmed as effort on its own (G-MIG-1).
+     */
+    fun confirm(
+        entry: EntryVersion,
+        start: String? = null,
+        end: String? = null,
+        effort: String? = null,
+        precision: String? = null,
+        tz: String? = null,
+        payload: JsonObject? = null,
+    ) {
+        val (from, to) = validatedRange(entry, start, end) ?: return
+        if (entry.draftIncomplete && entry.kind == "exercise" && effort == null) {
+            mutableState.value = mutableState.value.copy(
+                error = "Choose the effort before confirming.",
+                message = null,
+            )
+            return
+        }
+        val nextPrecision = precision ?: entry.occurred.precision
+        val nextTz = tz ?: entry.occurred.tz
+        val effectivePayload = when {
+            entry.draftIncomplete && entry.kind == "exercise" ->
+                JsonObject((payload ?: entry.payload) + ("intensity" to JsonPrimitive(effort)))
+            else -> payload
+        }
+        if (!checkSleepWakeBouts(entry, from, to, effectivePayload ?: entry.payload)) return
+
+        val timeChanged = from != entry.occurred.start ||
+            to != entry.occurred.end ||
+            nextPrecision != entry.occurred.precision ||
+            nextTz != entry.occurred.tz
+
+        val confirmArgs = buildJsonObject {
+            put("entry_id", entry.entryId)
+            put("expected_version", entry.version)
+            if (timeChanged) {
+                put(
+                    "occurred",
+                    buildJsonObject {
+                        put("start", from.toString())
+                        put("end", to.toString())
+                        put("precision", nextPrecision)
+                        put("tz", nextTz)
+                    },
+                )
+            }
+            if (effectivePayload != null) {
+                put("payload", effectivePayload)
+            }
+        }
+        val successMsg = if (entry.kind == SLEEP_KIND) "Sleep confirmed" else "Confirmed"
+        act(entry.entryId, successMessage = successMsg) {
+            engine.call("store.confirm_draft", confirmArgs)
+        }
+    }
+
+    /** Dismisses a draft with a version-guarded `store.retract` call. */
+    fun dismiss(draftId: String, expectedVersion: Int) = act(
+        targetEntryId = draftId,
+        successMessage = "Draft dismissed",
+    ) {
+        engine.call(
+            "store.retract",
+            buildJsonObject {
+                put("entry_id", draftId)
+                put("expected_version", expectedVersion)
+            },
+        )
+    }
+
+    /** Adds what the draft knows and his entry lacks; his values stay. Version-guarded. */
+    fun merge(
+        draftId: String,
+        entryId: String,
+        expectedDraftVersion: Int,
+        expectedEntryVersion: Int,
+    ) = act(
+        targetEntryId = draftId,
+        successMessage = "Draft merged",
+    ) {
         engine.call(
             "store.merge_draft",
             buildJsonObject {
                 put("draft_id", draftId)
                 put("entry_id", entryId)
+                put("expected_draft_version", expectedDraftVersion)
+                put("expected_entry_version", expectedEntryVersion)
             },
         )
     }
 
-    // Unchanged text keeps the recorded instant, seconds and all.
-    private fun time(entry: EntryVersion, text: String?, recorded: Instant): Instant? {
-        if (text == null || text.trim() == editText(entry, recorded)) return recorded
-        return runCatching {
-            LocalDateTime.parse(text.trim(), editFormat).atZone(zoneOf(entry)).toInstant()
-        }.getOrNull()
+    private fun validatedRange(
+        entry: EntryVersion,
+        start: String?,
+        end: String?,
+    ): Pair<Instant, Instant>? {
+        val from = parseDraftTime(entry, start, entry.occurred.start)
+        val to = parseDraftTime(entry, end, entry.occurred.end)
+        if (from == null || to == null || to < from || to > clock()) {
+            mutableState.value = mutableState.value.copy(
+                error = "Enter a past start and end as yyyy-MM-dd HH:mm, the end not before the start",
+                message = null,
+            )
+            return null
+        }
+        return from to to
     }
 
-    private fun idArgs(id: String): JsonObject = buildJsonObject { put("entry_id", id) }
+    private fun checkSleepWakeBouts(
+        entry: EntryVersion,
+        from: Instant,
+        to: Instant,
+        payload: JsonObject,
+    ): Boolean {
+        if (entry.kind != SLEEP_KIND) return true
+        val rawBouts = payload[WAKE_BOUTS_KEY] as? JsonArray ?: return true
+        val bouts = parseBouts(rawBouts)
+        val problem = sleepBoutsValidationError(from, to, bouts, zoneOfDraft(entry)) ?: return true
+        mutableState.value = mutableState.value.copy(
+            error = "Cannot save yet: $problem",
+            message = null,
+        )
+        return false
+    }
 
-    private fun act(call: suspend () -> EngineResult) {
+    private fun act(
+        targetEntryId: String,
+        successMessage: String? = null,
+        call: suspend () -> EngineResult,
+    ) {
         if (busy) return
         busy = true
         viewModelScope.launch {
             val answer = call()
-            val loaded = load()
             mutableState.value = if (answer is EngineResult.Err) {
-                loaded.copy(error = "Not saved: ${answer.message}")
+                // Keep displayed rows and user's edited inputs intact on error or conflict.
+                val isConflict = answer.code == "conflict"
+                mutableState.value.copy(
+                    error = if (isConflict) {
+                        "This record changed since you opened it. Your edits are kept below."
+                    } else {
+                        "Not saved: ${answer.message}"
+                    },
+                    conflictEntryId = if (isConflict) targetEntryId else null,
+                    message = null,
+                )
             } else {
-                loaded
+                val loaded = load()
+                loaded.copy(
+                    conflictEntryId = null,
+                    message = successMessage,
+                    reviewGeneration = mutableState.value.reviewGeneration + 1,
+                )
             }
             busy = false
         }
@@ -140,7 +311,7 @@ class DraftsViewModel(
             DraftRow(
                 draft,
                 labels[draft.kind] ?: draft.kind,
-                found.map { Duplicate(it.entryId, describeOccurred(it.occurred)) },
+                found.map { Duplicate(it.entryId, it.version, describeOccurred(it.occurred, it.kind)) },
             )
         }
         return DraftsState(loading = false, rows = rows)

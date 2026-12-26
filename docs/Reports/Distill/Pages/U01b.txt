@@ -1,0 +1,216 @@
+U01b Private Android Diary Comparison.pdf
+
+--- PDF page 1 ---
+State, Recovery, and Confirmation Semantics for a Low-Friction Android Diary No published specification or app named
+Guna appears in the available Android listings or open-source repositories; references to "guna" in diary store listings
+reflect the Malay/Indonesian word for "use" 1. This report therefore evaluates Guna as a target design problem—a
+private, low-effort Android diary—by comparing documented practices from official platform docs, database docs, app help
+pages, changelogs, and community reports against explicit design inferences for Guna. Across the reviewed systems, three
+patterns consistently determine whether a low-effort diary survives interruptions without losing trust or duplicating
+data. First, recovery separates transient UI pointers (Android saved state) from durable, atomic disk writes (SQLite WAL
+or local drafts) 4. Second, timestamps break down whenever apps collapse when something happened , when writing began ,
+and when the file was last touched into a single clock value 7. Third, unfinished writing and detected events awaiting
+confirmation are distinct state machines: drafts are user-owned, partial records saved to prevent loss, whereas
+tentative events are staged proposals that remain non-committal and deduplicated until explicitly confirmed 10. Every
+claim below separates Documented practice (with direct source links) from Inference (a derived recommendation for Guna).
+No gamification mechanics, medical advice, or sensor acquisition and analysis methods are included. Core Scenario
+Comparison Scenario Dimension Documented Practice & Direct Sources Inference for Guna Interrupting an entry (screen
+lock, app switch, OS process death, or crash) Recovery & persistence Android's Save UI states and Compose state saving
+reserve SavedStateHandle and rememberSaveable for small primitives/IDs across process death, directing Persist draft
+text atomically in a local database (not solely in memory or SavedStateHandle) and store only the active draft_id and
+cursor position in SavedStateHandle. Avoid requiring a manual Save tap or
+
+--- PDF page 2 ---
+larger data to local persistent storage 5. SQLite atomic commit and WAL docs guarantee all-or-nothing writes via
+append-only WAL frames or rollback journals 6. Markor autosaves when leaving the app or document rather than every few
+seconds, specifically to avoid unwanted modification timestamps 7. Journiv implements draft autosave and local draft
+recovery 4. a "Discard?" dialog on exit. Returning tomorrow (resuming after midnight or the next day) Timestamps & date
+anchoring Apple Journal settings separate entry date from suggested event date via an Always Use Moment Date toggle 8.
+Drafts forum guidance distinguishes createdAt from modifiedAt (though bulk Markdown imports reset them to today unless
+using native JSON) 9. Journey's timeline docs display date, time, Anchor a resumed draft to its original local date and
+timezone offset by default, labeling yesterday's date subtly rather than silently moving it to today. If the user
+intends a new entry for today, offer a single low-effort "Start fresh for today" split without destroying the draft.
+
+--- PDF page 3 ---
+and timezone per entry 16. Markor discussions use ISO timestamps with explicit timezone offsets (yyyy-MM-dd'T'HH:
+mm:ssXXX) 17. Adding details to a previously saved fact (late elaboration or correction) Edits, timestamps & history
+Joplin Note History and its history spec save periodic diff-based revisions (every 10 minutes of edits, or on
+modification after 7 days without one) and restore older versions into a separate "Restored Notes" folder without
+overwriting the current note 18. A community guide notes that Obsidian File Recovery keeps local snapshots every 5
+minutes for 7 days by default 20; official Obsidian Sync settings confirm those snapshots never sync 21. Diarium's
+changelog notes that changing an entry's date/time previously broke cross-entry links 22. Keep the saved fact's
+immutable entry_id and original occurred_at date intact. Record late detail as an appended addendum or revision with its
+own updated_at timestamp, preserving original wording and preventing link breakage. Recovery, Timestamps, Duplicates,
+and Confirmation
+
+--- PDF page 4 ---
+States Recovery Layers and the Timestamp Trap Documented practice: Android distinguishes configuration changes and
+system-initiated process death from user-initiated dismissal (swiping from Recents, force-quitting, or rebooting) 5.
+Holding full draft text only in ViewModel fails on process death, while putting large objects into a Bundle via
+SavedStateHandle exceeds its intended limits 5. At the storage layer, SQLite WAL mode allows fast sequential writes
+while readers stay unblocked, though PRAGMA synchronous = NORMAL trades away durability following a power loss or hard
+reboot in exchange for fewer disk syncs; FULL forces a WAL sync on every commit 6. Meanwhile, Markor's maintainer
+rejected interval-based autosave because rewriting the file every 10 seconds pollutes file modification timestamps 7.
+Official Obsidian backup docs emphasize that syncing is not a backup 24, while Diary Pro's Play Store listing describes
+keeping 7 daily local backup versions with restore-by-replace or restore-by-add options 2. Inference for Guna: Separate
+the background autosave timestamp (draft_saved_at) from user-meaningful timestamps (occurred_at for when the fact
+happened, created_at for when writing started, and updated_at for user-driven edits). That prevents silent background
+writes from distorting chronological order. Durable local commits should fire automatically on typing pause, focus loss,
+and lifecycle stop—never waiting for a Save button. While a single-file QuickNote-style scratchpad minimizes starting
+taps, without per-entry IDs and dates it quickly blurs separate days together 25. Accidental Duplicates and Conflict
+Behavior Documented sources reveal four distinct pathways to accidental duplicates, each with different implications for
+a low-effort diary: Duplicate Pathway Documented Practice & Direct Sources Inference for Guna Interrupted uploads & sync
+merges Diarium v3.3.1 fixed a sync bug where cancelling an upload could duplicate text on the next sync 22. Obsidian
+Sync defaults to automatic merging with diff-match-patch, noting it "may sometimes create duplicate text or formatting
+problems," and offers a conflict-file mode named original-note-name (Conflicted copy Avoid asking low-energy users to
+diff conflicted copies on the spot. Assign client-generated UUIDs and never auto-merge prose in ways that silently
+duplicate sentences; quarantine any future conflict in a calm, non-blocking review queue preserving both versions.
+
+--- PDF page 5 ---
+device-name YYYYMMDDHHMM).md 26. Joplin moves the local version to a Conflict notebook and replaces it with the remote
+copy 27. A community Standard Notes fork guide and a Bitwarden forum report likewise describe conflicted copies
+duplicated for manual review and trashing 28. Manual duplication defaults Diarium's changelog notes that duplicating an
+entry resets its timestamp to the current date and time 22. Journey places "Duplicate entry" directly alongside "Edit
+entry" on the timeline preview 16. Keep "Duplicate" tucked away from primary touch targets and clearly distinguish
+copying an entry from adding detail to an existing fact. Retried writes & confirmation races Community engineering
+discussions note rejecting duplicates at the database level before creating drafts 11 and binding an approval to the
+specific viewed state version so a retry yields a stale-approval no-op instead of a duplicate 30. Enforce idempotent
+commits keyed on (entry_id, version) or candidate_id so double-taps, retries, or interrupted saves update the same
+record rather than inserting a second copy. Multi-entry migration Diarium's changelog documents both skipped extra
+same-day entries during Diarly import and shifted dates/times during Journey import 22. Preserve original IDs,
+timestamps, and timezone offsets on import/export so re-imports recognize already-present records without shifting
+dates. Unfinished Writing vs. Detected Event Awaiting Confirmation Documented practice: The two states carry different
+ownership and commitment rules. Apple Journal keeps Journaling Suggestions outside the diary until the user reviews and
+selects or
+
+--- PDF page 6 ---
+deselects attachments to start an entry 10, and allows disabling suggestions altogether8. Calendar interfaces such as
+AgentMail and Oracle Calendar Server docs explicitly separate TENTATIVE from CONFIRMED and CANCELLED 12. The UX4G
+Timeline component separates dated, completed items from Pending items using accessible text labels and ARIA semantics
+rather than color alone 32. An n8n community architecture post advocates keeping an explicit staging queue before
+committing records 11. Finally, a user report on r/ouraring illustrates a trust failure when an auto-detected activity
+that a user confirmed later vanished from their list 33. Property Unfinished Writing (Draft) Detected Event Awaiting
+Confirmation Origin (Inference grounded in [22, 79, 98]) User typed, dictated, or started adding a note. External or
+automated candidate staged for optional review. Commitment level Already belongs to the user; must be preserved on exit.
+Non-committal proposal (tentative / pending); safe to ignore or dismiss without loss 12. Date anchor Anchored to
+created_at date unless explicitly moved. Candidate occurred_at window; becomes an entry date only if confirmed
+(analogous to Apple's Moment Date setting 8). Visual / accessibility distinction Editable open note labeled "Unfinished
+note" with restored cursor. Separate quiet staging tray labeled Pending confirmation / Tentative—never mixed into
+confirmed prose, and never signaled by color alone 32. Empty / dismissal rule Empty drafts clean up cleanly (comparable
+to Journiv's empty-moment cleanup on deletion 4). Dismissing declines the candidate silently without creating a blank
+entry or prompting an explanation. Post-confirmation durability Transitions draft → saved under the same stable ID.
+Promotes to confirmed once, bound to the viewed candidate version to
+
+--- PDF page 7 ---
+prevent duplicate insertion on retry 30, and must not vanish silently later 33. Worked Interruption Walkthrough The
+following walkthrough is an illustrative design trace (inference) applying the documented mechanics above to a two-day
+sequence in Guna. All times are local (UTC+05:30). Step Time User Action Internal State & Timestamps (Inference)
+Recovery & UX Outcome 1 Day 1, 22:14 User opens Guna and writes: "Power cut during evening call. Felt drained after—"
+Creates entry_id = e-019, origin = user_draft, state = draft, created_at = 2026-12-19T22 :14:08+05:30, occurred_at =
+2026-12-19, draft_saved_at = 2026-12-19T22 :14:19+05:30. SavedStateHa ndle holds only active_entry_id = e-019. Draft
+commits atomically via SQLite WAL 6. No Save tap is needed to protect the text. 2 Day 1, 22:15 Phone call arrives;
+Android backgrounds Guna and later kills the process for memory. ViewModel is destroyed. SavedStateHa ndle retains e-019
+5. SQLite WAL already holds the committed draft text 6. Zero data loss. No crash dialog or unsaved-chang es prompt
+appears.
+
+--- PDF page 8 ---
+3 Day 1, 23:05 Separately, a staged candidate event (cand_id = c-402) arrives awaiting optional confirmation for an
+earlier evening block. Stored in staging table with origin = candidate, state = tentative, candidate_at = 2026-12-19T20
+:30+05:30. Does not modify e-019 or appear as user prose 10. No notification demands attention overnight. 4 Day 2, 09:40
+User reopens Guna the next morning. Reads active_entry_id = e-019 (or queries latest state = draft) from local DB. Today
+is 2026-12-20, while e-019 displays 19 Dec (Unfinished). c-402 sits quietly below as Pending confirmation. Clear
+distinction between last night's unfinished writing and a tentative event awaiting review. 5 Day 2, 09:41 User finishes
+e-019 with "Slept poorly after." and double-taps Done (or exits). First tap commits draft → saved keyed on (e-019,
+version = 2). Second tap is a stale-version no-op 30. occurred_at stays No duplicate entry is created. The entry remains
+anchored to Day 1.
+
+--- PDF page 9 ---
+2026-12-19; updated_at = 2026-12-20T09 :41:12+05:30. 6 Day 2, 18:10 User adds a detail to the saved fact: "Call was
+about moving Tuesday's deadline." Appends an addendum linked to e-019 (leaving original text and occurred_at =
+2026-12-19 intact) with addendum_cre ated_at = 2026-12-20T18 :10:03+05:30. Both original record and late detail are
+preserved without breaking links to e-019 18. 7 Day 2, 18:11 User confirms c-402 (or leaves it alone). Confirming
+promotes c-402 once via idempotent key c-402, preserving 2026-12-19T20 :30. Ignoring keeps c-402 out of the diary.
+Optional recording stays strictly optional with no blank row left behind 4. Beyond These Examples Documented failure
+modes in diary and note tools highlight edge cases beyond the three core scenarios. A GSoC 2026 proposal on Joplin's
+forum flags plaintext revision history and lock-transition leakage as risks when notes are duplicated or versioned
+without encryption at rest 34. For Guna, draft caches, WAL files, and revision snapshots should share the same
+encryption boundary as saved entries, and deleting an entry should purge its revisions and orphaned attachments (as
+tracked in Joplin's CLI changelog and attachments docs ) 35. App updates and time-zone changes pose quiet durability
+risks. Journiv's release notes call out "safer update handling when unsaved drafts exist" and advise full database
+backups before upgrading 4; on Android, store updates restart the app process mid-draft, making durable draft
+
+--- PDF page 10 ---
+tables essential before schema migrations. Similarly, Diarium fixed duplicate "On this day" notifications after
+time-zone switches and broken cross-entry links after date/time edits 22. Storing UTC instants alongside the original
+local offset (ISO-8601 style, as discussed in Markor 17) and binding cross-references to immutable entry_id keys avoids
+both failures. Finally, feedback and accidental-deletion recovery matter even when saving is automatic. A brief excerpt
+from Daily You issue #220 notes that switching to autosave disrupted a user's muscle memory of tapping a save button 37,
+suggesting a quiet confirmation cue (such as "Saved locally" ) helps users disengage calmly. Likewise, the Sync Witness
+plugin docs illustrate how hard it is to separate accidental rollback or truncation from deliberate editing 38; keeping
+a short, encrypted local undo/snapshot window protects tired users from accidental select-all deletion without
+cluttering the timeline. Limitations Several gaps constrain what can be stated strictly from the available sources. No
+primary specification, repository, or store listing for a Guna diary app exists in the reviewed material 1, so all
+Guna-specific rules are inferences from comparable tools. Full access to Daily You issue #220 was unavailable beyond a
+short excerpt 37, preventing verification of maintainer responses or exact autosave timing. Commercial diary apps
+(Daylio, Diarium, Journey) publish FAQs, changelogs, and help pages rather than storage schemas or conflict algorithms
+16. Several UX analogies come from non-Android environments— Apple Journal on iOS 8 and desktop-only Sync Witness
+38—requiring adaptation to Android's process lifecycle. Finally, community reports such as the missing confirmed
+activity on r/ouraring document user-facing symptoms rather than verified engineering root causes 33. Implications for
+Optional Recording When recording is optional—built for days when even a few taps feel difficult— silence, interruption,
+and partialness must be valid first-class states rather than errors to nag away. Absent days should leave no empty
+placeholder rows, forced titles, or cleanup work. Staged candidate events must stay outside confirmed diary prose in a
+dismissible layer mirroring tentative/pending conventions 12, so ignoring them costs zero taps. Deferring detail must
+remain lossless: separating occurred_at from updated_at and storing late elaborations as append-only addenda lets a user
+jot three words on a hard night and finish the thought later without shifting chronology or risking duplicates. Above
+all, trust rests on quiet, encrypted durability: idempotent local persistence ensures anything started or confirmed
+stays intact tomorrow without asking the user to manage save buttons, backups, or conflict merges 2. Works cited 1.
+Custom Journal: Diari & Jurnal - Aplikasi di Google Play,
+https://play.google.com/store/apps/details?id=com.jerrysha.custommorningjournal &hl=id 2. Diary Pro - Diari, Jurnal Mood
+- Apl di Google Play, https://play.google.com/store/apps/details?id=biz.cloudex.android.diary_pro&hl=m
+
+--- PDF page 11 ---
+s 3. Diari Berkunci: Jurnal Harian - Apl di Google Play,
+https://play.google.com/store/apps/details?id=com.adpog.diary&hl=ms 4. Releases · journiv/journiv-app - GitHub,
+https://github.com/journiv/journiv-app/releases 5. Save UI states | App architecture - Android Developers,
+https://developer.android.com/topic/libraries/architecture/saving-states 6. Write-Ahead Logging - SQLite,
+https://www.sqlite.org/wal.html 7. auto save · gsantner markor · Discussion #1686 - GitHub,
+https://github.com/gsantner/markor/discussions/1686 8. Change your Journal settings on iPhone - Apple Support,
+https://support.apple.com/guide/iphone/change-journal-settings-iphf965002cf/ios 9. How to preserve create time and
+modification time while importing?, https://forums.getdrafts.com/t/how-to-preserve-create-time-and-modification-time-
+while-importing/6782 10. Write in your journal on iPhone - Apple Support,
+https://support.apple.com/guide/iphone/write-in-your-journal-iph9824e83ce/ios 11. Headless Scripts, SQLite Deduping, and
+Human-in-the-Loop Dispatch, https://community.n8n.io/t/building-a-safety-first-outbound-engine-headless-scripts
+-sqlite-deduping-and-human-in-the-loop-dispatch/315499?tl=de 12. Managing Events | AgentMail | Documentation,
+https://docs.agentmail.to/calendar-events 13. Save UI state in Compose - Android Developers,
+https://developer.android.com/develop/ui/compose/state-saving 14. Atomic Commit In SQLite,
+https://www.sqlite.org/atomiccommit.html 15. Temporary Files Used By SQLite, https://www.sqlite.org/tempfiles.html 16.
+Timeline Interface in Journey, https://support.journey.cloud/en/categories/app-interface-functionalities/articles/tim
+eline-interface-in-journey 17. ShareInto: Add timestamp placeholder to ShareIntoPrefix #2094,
+https://github.com/gsantner/markor/discussions/2094 18. Note History - Joplin,
+https://joplinapp.org/help/apps/note_history/ 19. Note history | Joplin, https://joplinapp.org/help/dev/spec/history/
+20. Obsidian Search Beyond the Basics - Version History, CLI, Mobile,
+https://www.dsebastien.net/obsidian-search-beyond-the-basics-version-history-cli- mobile-and-performance/ 21. Sync
+settings and selective syncing - Obsidian Help, https://obsidian.md/help/sync/settings 22. Changelog - Diarium
+Community, https://forum.diariumapp.com/d/29-changelog 23. Save UI states (Views) - Android Developers,
+https://developer.android.com/topic/libraries/architecture/views/saving-states-view s 24. Back up your Obsidian files,
+https://obsidian.md/help/backup 25. philosophy behind quick note being a file · gsantner markor - GitHub,
+https://github.com/gsantner/markor/discussions/2291
+
+--- PDF page 12 ---
+26. Troubleshoot Obsidian Sync - Obsidian Help, https://obsidian.md/help/sync/troubleshoot 27. What is a conflict? -
+Joplin, https://joplinapp.org/help/apps/conflict/ 28. standard-red-notes/docs/app-guide.md at main - supermarsx -
+GitHub, https://github.com/supermarsx/standard-red-notes/blob/main/docs/app-guide.md 29. Offline Editing (management of
+writeable vault items) - Page 9, https://community.bitwarden.com/t/offline-editing-management-of-writeable-vault-it
+ems/107?page=9 30. Stop giving your AI agent full access on day one. Here's the order I,
+https://www.reddit.com/r/AI_Agents/comments/1yaw7py/stop_giving_your_ai_age nt_full_access_on_day_one/ 31. Oracle
+Communications Calendar Server System Administrator's,
+https://docs.oracle.com/cd/E65000_01/doc/calsvr_704_admin_guide.pdf 32. Journey Timeline | UX4G Design System 3.0,
+https://ux4g.gov.in/components/timeline 33. Oura auto detected activity but now its gone? : r/ouraring - Reddit,
+https://www.reddit.com/r/ouraring/comments/perd8o/oura_auto_detected_activity_ but_now_its_gone/ 34. GSoC 2026 Proposal
+Draft – Idea 7: Support for encrypted notes,
+https://discourse.joplinapp.org/t/gsoc-2026-proposal-draft-idea-7-support-for-encry
+pted-notes-and-notebooks-moazhashem/49289 35. Joplin Terminal App Changelog,
+https://joplinapp.org/help/about/changelog/cli/ 36. Attachments - Joplin, https://joplinapp.org/help/apps/attachments/
+37. Suggestion: Remove Ability to Delete Logs from Edit Menu · Issue, https://github.com/Demizo/Daily_You/issues/220 38.
+Sync Witness - Obsidian Plugin, https://community.obsidian.md/plugins/sync-witness 39. Are my data backed up? –
+Knowledge Base - Daylio, https://daylio.net/faq/docs/daylio-faq/backup/are-my-data-backed-up/

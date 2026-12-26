@@ -1,0 +1,375 @@
+F05 Food, Appetite, GI Diary Comparison.pdf
+
+--- PDF page 1 ---
+Comparing Food, Appetite, and Digestive Symptom Diaries for Optional, Low-Effort Recording No single documented diary
+format captures experiences before, during, between, and after meals while staying effortless on days when even a few
+taps feel hard. Existing paradigms trade temporal detail directly against effort, recall drift, and privacy: real-time
+gastrointestinal (GI) experience sampling preserves within-day sequence yet achieved 62.2%–71% mean completion across up
+to 10 random daily prompts (after excluding participants below a one-third threshold) 1 ; nightly clinical diaries
+compress a day into one summary (median 1 min 35 s in one usability test) and reached 90% adherence in a separate
+digital trial 3 while pulling ratings upward above daily averages 1 ; food and bowel sheets document intake, timing, and
+stool form (and sometimes sleep, stress, or medicines) yet omit hunger and intra-meal fullness 5 ; preset checklists
+miss substantial numbers of patient-reported symptoms 8 ; and a 2022 review of 109 commercial GI apps found that only 11
+(10.1%) ensured secure data transfer and none had an evidence base 10 . No public documentation for a private,
+low-effort Android diary named "Guna" appeared in the sources reviewed (public matches for guna refer to unrelated
+terms, including a Malay verb, an Indian city, and a plant-identification app) 11 . This brief therefore compares ten
+documented diary categories—clinical outcome tools, nutrition instruments, human-computer interaction (HCI) prototypes,
+local-first open-source Android apps, and commercial trackers—covering hunger, prior digestion, evolving reactions, late
+reports, multiple candidate meals, out-of-list reactions, and overlooked behavioral and privacy trade-offs. Throughout,
+documented practice is separated from inference for optional recording , with no dietary advice, medical advice,
+gamification, sensor acquisition, or analysis methods. Starting From Hunger, Prior Digestion, and a Reaction That
+Changes Over Time Documented practice. Appetite research divides an eating episode into three phases under the "Satiety
+Cascade" ( Blundell et al., 2010 ): pre-meal hunger , intra-meal satiation (processes that end eating and shape meal
+size), and inter-meal/post-ingestive satiety (fullness and inhibition of further eating afterward) 14 . It also
+separates hedonic liking (pleasantness while tasting) from wanting (desire to eat), noting that sensory cues, food phase
+(liquid versus solid, per a satiety review adapting Blundell et al.), and learned expectations from past meals shape
+appetite alongside stomach fullness 14 . In free-living ecological momentary assessment (EMA) ( PMC4302437 ), 0–100
+grand-mean scores dropped from before to after meals—hunger/fullness (with fullness reverse-scored) from 62.5 to 25.7,
+cravings from 40.0 to 18.3, and total appetite from 49.0 to 21.3—and varied far more within individuals than between
+them (fullness: 710.7 versus 54.6, about 13×; hunger: 666.4 versus 99.3, about 6.7×) 17 . Nausea
+
+--- PDF page 2 ---
+behaved differently : its within-person variance (151.5) nearly matched its between-person variance (135.8), reflecting
+a more persistent background state 17 . Mood and stress also shifted appetite independently of meal timing, and in
+opposite directions across studies: depression and anxiety lowered hunger/fullness, cravings, and total appetite—and
+psychological stress lowered cravings (−0.18, p=0.004)—in PMC4302437 17 , whereas daily stressors increased momentary
+food craving in a 10-day community EMA study of 123 adults ( Dicker-Oren, 2024 ) 18 . An earlier EMA meta-analysis
+(2011) likewise found higher hunger before regular eating episodes, whereas lower hunger preceded episodes experienced
+as binges 19 . Prior digestion likewise carries across meals. In gastroparesis concept-elicitation interviews (
+PMC6292831 ), participants reported continuous fullness ( "even if I'd only taken a bite or two" ) and "low level of
+nausea all day" 20 . Stool diaries using the seven-type Bristol Stool Form Scale (BSFS, Lewis & Heaton, 1997 ;
+PMC9791448 ) reflect prior colonic transit rather than the most recent meal and often diverge from stool frequency—in
+one cirrhosis outpatient cohort (N=112), form and frequency agreed only 46% of the time (r=0.27, p=0.005) ( PMC8816826 )
+21 . Public patient leaflets remind readers that symptoms may stem from food eaten earlier that day or the day before (
+NHS Lothian ; Crohn's & Colitis UK ) 6 , and a secondary commercial guide ( BellyBliss ) citing a Leicester NHS leaflet
+notes delays up to 48 hours as an illustrative, non-universal range 25 . Reactions also shift over time rather than
+arriving as single snapshots. Among 25 interviewed gastroparesis patients, 20 (80%) reported day-to-day symptom changes
+8 , and irritable bowel syndrome (IBS) episodes have been reported to last several hours on average 26 . Yet nightly
+diaries collapse that trajectory: the Functional Dyspepsia Symptom Diary (FDSD) asks for each symptom "at its worst"
+over 24 hours 27 , and comparative studies find end-of-day ratings sit significantly above momentary daily averages—by
+0.33–1.03 points on an 11-point (0–10) scale in functional dyspepsia (FD, N=35) 2 and by 0.79–1.76 scale points in IBS
+(N=230; scale range not specified in the cited excerpts) 1 —while remaining below daily peak ratings on most tested
+symptoms in FD and an earlier IBS pilot 2 . Inference for optional recording. Treating eating as a tidy "meal →
+reaction" pair breaks down when baseline hunger, carryover digestion, and shifting symptoms overlap. Recording pre-meal
+state, eating moments, bowel events, and unfolding bodily sensations as separate, timestamped entries on one timeline
+preserves order without forcing users to decide where one digestive event ends and another begins. Concise Comparison
+Across Meal Phases Legend: ✓ captured directly by default; ◐ indirect, partial, or optional; — absent by default. Every
+validated clinical tool below was designed for a specific study or diagnosed population, not unprompted everyday use.
+Diary Categor y & Before Meal During Meal Between Meals After Meal Recall & Effort (Docume Key Limitatio ns
+
+--- PDF page 3 ---
+Direct Source nted) (Docume nted) Appetite VAS ( Flint 2000 , Blundell 2010 , NCI ADOPT ) ✓ Hunger, desire to eat,
+prospecti ve intake ◐ Satiation/ meal-end concept; liking ✓ Repeated line ratings ✓ Fullness, satiety decline Momenta ry
+(100–150 mm line or digital equivalen t); repeated pre/post intervals 14 Built for test-meal studies; omits GI symptom
+s, bowel transit, and foods eaten; healthy-a dult lab findings may not generaliz e 14 Free-Livi ng Appetite EMA ( PMC430
+2437 , Dicker-O ren 2024 ) ✓ Hunger, cravings, mood/str ess — Usually outside prompt windows ✓ Momenta ry urges, thirst,
+stress ✓ Fullness drop; optional nausea item Momenta ry; schedule d prompts (e.g., 3×/day for 10 days in [163]) 17 Omits
+food contents, bowel transit, and broad GI symptom s; fixed prompt schedule s do not align with meal boundari es 17
+Structur ed Food Records ( NCI Primer , — ◐ Timing, location, concurre nt activity ◐ Snacks, drinks, suppleme nts —
+Concurre nt open-en ded record; High reactivity; quality drops over
+
+--- PDF page 4 ---
+PMC4663 113 , PMC8338 737 ) >20 min; 3–4 days standard 7 longer runs; favors literate, motivate d users; omits hunger &
+GI symptom s 7 Lightwei ght Photo / Hybrid Food Diaries ( Cordeiro 2015 , Foodprint 2019 ) — ✓ Photo taken before/du
+ring eating ◐ Optional short manual notes ◐ Foodprint pairs QoL-imp act symptom note Low-effo rt photo + optional notes;
+IBS group logged 6 days; healthy-e ating group 3–4 wk 35 Photos miss unpicture d details (e.g., sauces, sweetene rs,
+exact amounts) ; still needs active capture before eating 6 NHS / Charity Food & Bowel Sheets ( Royal Berkshire Apr 2026
+, Crohn's & Colitis UK Dec 2026 , BSFS ) — ◐ Free-text time & rough portion ✓ Day slots; [82] adds meds, sleep, stress,
+cycle ✓ Symptom time/0–1 0 impact & BSFS 1–7 stools Paper/PD F; 5 days to 2–4 wk; note soon after eating 5 No hunger/in
+tra-meal fullness fields; backfillin g risk 38 ; BSFS self-ratin gs match stool water moderate ly and are
+
+--- PDF page 5 ---
+least consisten t on middle types 2, 3, 5, 6 39 Validate d 24-h GI PRO Diaries ( ANMS GCSI-DD , FDSD , LPDS ) ◐ Core
+items omit loss of appetite ✓ Early satiety (inability to finish) ◐ Daily summary of backgrou nd nausea/p ain ✓
+Fullness, bloating, burning, vomiting count Nightly 24-h recall; 3–5 core items (8–11 total incl. extras); FDSD median 1
+min 35 s (44 s–6 min 43 s) 3 Narrow symptom lists; 24-h summary (FDSD: "worst") hides intra-day timing; no foods logged;
+2023 COSMIN review flagged missing cross-cul tural invarianc e & error data for LPDS 27 Multi-We ek / Broad GI Scales (
+Wang 2023 COSMIN , SAGIS , GISSI ) — — — Aggregat es window (no meal-pha se split) — 1–24 wk recall (GSRS 1–4 wk,
+PAGI-SY M 2 wk; SAGIS recall unstated in reviewed sources); Strong recall bias; only 7 of 24 FD scales covered core +
+additional Rome IV symptom s; only 5 of 24
+
+--- PDF page 6 ---
+5–40 items (SAGIS: 22 GI + extra-inte stinal) 46 reported fill time 43 Real-Tim e GI ESM-PR OM ( FD 2021 , IBS 2024 ,
+Pilot 2015 ) ◐ Only if random beep precedes meal ◐ Only if random beep hits meal ✓ Momenta ry GI, mood, defecatio n &
+context ✓ Captures fluctuatio n over hours Momenta ry; up to 10 random prompts/ day (10-min window); 2015 pilot 4–5
+min/beep ; 62.2%–71 % mean completi on 1 High prompt burden; lower completi on than 90% in one digital end-of-d ay FD
+trial 4 ; random beeps are unsynchr onized with meal starts Event-Dr iven Electroni c Diaries (EDeDs) ( EDeD Best
+Practices ) — Unless defined as an event ◐ User-initi ated discrete event ✓ Bowel moveme nts, parallel events ✓
+Start/end duration if closed promptly Event-tri ggered; burden scales with per-even t fields 49 Requires remembe ring to
+open and close events; duration hard to recall on prior days; distinct from baseline EMA 49
+
+--- PDF page 7 ---
+Local-Fir st FOSS & Commer cial Android Apps ( F-Droid , JMIR 2022 , mySympt oms Play , Privacy Policy ) ◐ Custom
+notes/tag s or timeline ◐ Food search, barcode, or 1-tap note ✓ Timelines: sleep, stress, meds, BSFS (varies by app) ✓
+Intensity, duration, quick tags (varies by app) Continuo us/ad-ho c; FOSS one-bit or plain-text logs minimize taps 50
+0/109 GI apps had an evidence base & 10.1% secured data transfer (2022) 10 ; commerc ial ad/analyti cs SDKs 54 ; FOSS
+apps lack usability trials & some age slowly (e.g., Tickmate last listed build Jan 2022) 56 Two adjacent tools
+underscore gaps inside digestive diaries. In oncology and palliative care, the Edmonton Symptom Assessment
+System–Revised ( ESAS-r ) uses 0–10 "NOW" items that separate tiredness (lack of energy) from drowsiness (sleepiness) 57
+, while PRO-CTCAE write-in studies measure symptoms missed by fixed lists 9 . Separately, a commercial tracker guide (
+Juno blog , vendor source) highlights an important conceptual line between food reference lists ( "what is in a food" )
+and diaries ( "what happened after eating it" ) 59 . Late Reports, Multiple Candidate Meals, and Reactions Outside
+Preset Labels Late Reports, Backfilling, and Changing Memory Documented practice. In an NCI-sponsored,
+invivodata-supported chronic-pain trial summarized in a ResearchGate review of Stone et al. (2002, BMJ ) , participants
+reported 90% compliance with paper diaries, yet paper booklets rigged to detect opening times recorded only 11% timely
+completion (95% CI: 8%–14%): on 32% of study days the booklet was never opened, and 79% of entries were backfilled in
+batches ("parking lot compliance"); more than
+
+--- PDF page 8 ---
+98% of subjects (and more than 80% of controls) preferred the electronic diary over paper 38 . Its digital equivalent is
+data hoarding —putting off meal logs and entering them in bulk later 37 —when details like sauces or timing fade 6 .
+There is important counter-evidence to blanket pessimism: a 9-day paper-diary feasibility study in 17 motivated IBS
+patients reported 100% completion without logging fatigability ( Zia et al., 2016/2017 ) 61 , and a digital end-of-day
+FD trial achieved 90% adherence ( JMIR Form Res 2021 ) 4 . Even so, longer recall windows systematically inflate GI
+scores: besides the end-of-day shift noted above, rescaled scores on the NDI (standard 2-week recall 46 , administered
+at day 7 28 ) exceeded momentary FD ESM averages substantially (e.g., fullness 4.66 versus 2.88; nausea 3.25 versus
+1.35) 2 . Standards and diary studies treat timing explicitly. The FDA defines recall period as an integral property of
+patient-reported outcomes ( FDA PRO/MDDT PDF ; secondary regulatory guidance blog noting FDA 2009 warns against altering
+recall 62 ) and recommends electronic timestamps 63 . During FDSD cognitive interviews, participants preferred seeing
+the recall window at the beginning of each question ( PMC5770596 ) 3 . EDeD guidance recommends showing recent logged
+entries on opening a catch-up diary to cut duplicates, and questions whether duration can be recalled accurately for
+prior days 49 . In clinical trials, C-Path eCOA recommendations preserve an audit trail when participants correct
+mistaken entries rather than silently overwriting source data 65 . On missed days, the LPDS scores a 7-day window
+whenever at least half of days are present 66 . Finally, in one controlled healthy-adult feeding trial ( PMC6561307 ),
+letting participants see prior appetite ratings did not change later ratings or lunch intake (484 ± 50 kcal versus 500 ±
+53 kcal, nonsignificant)—though whether that holds for symptomatic users is untested 16 . Inference for optional
+recording. Store occurred_at (exact time, coarse slot such as "earlier today" or "yesterday" , or "unsure" ) separately
+from logged_at (recorded silently). Place the time cue at the front of the prompt, allow late entries neutrally without
+demanding duration or portion details for prior days, retain edit history on revisions, and display missed days visibly
+blank rather than interpreting silence as symptom-free. Several Possible Meals and Ambiguous Attribution Documented
+practice. Clinical sheets partition a day into breakfast, mid-morning, lunch, mid-afternoon, dinner, evening snacks, and
+night ( Royal Berkshire Apr 2026 ) 5 , while Crohn's & Colitis UK stresses small overlapping items—coffee, alcohol,
+fizzy drinks, sauces, sugar-free sweets, and chewing gum 6 . Because GI discomfort can follow meals by hours, the next
+day, or (illustratively, per a secondary blog) up to 48 hours 6 —commercial apps such as mySymptoms align meals against
+symptoms across 6-, 24-, or 72-hour windows 51 —several meals routinely precede a single episode. Non-food states (poor
+sleep, stress, menstrual cycle, illness, medicines, antibiotics, supplements) coincide in the same span 6 . EDeD
+guidance therefore advises not blocking parallel events 49 . Equally telling, when eight experienced clinicians reviewed
+the same 17 paper food-and-symptom journals in Schroeder et al. (2017) , their recommendations were inconsistent across
+reviewers and reflected individual biases toward favored suspects 68 .
+
+--- PDF page 9 ---
+Inference for optional recording. Avoid forcing users to pin a symptom to one meal; forced linking encourages premature
+blame onto the most recent plate. Keep meals, small extras/drinks, medicines, contextual notes, and symptoms as
+independent sibling records on one chronological stream, with any "possible / unsure" link strictly optional and
+defaulting to unlinked . Reactions Outside Preset Labels Documented practice. Fixed symptom menus routinely omit
+experiences patients bring up on their own. In ANMS GCSI-DD concept-elicitation interviews (N=25; ResearchGate PDF ),
+patients spontaneously reported bloating (44%) , irregular bowel movements (36%), acid reflux/regurgitation (24%), gas
+(16%), stomach discomfort (16%), diarrhea (12%), stomach cramps (12%), and loss of appetite (12%) —all outside the final
+five-item core score (bloating appears separately) 8 . In FDSD development , 45 participants spontaneously described 19
+symptom concepts , of which 7 entered the eight-item diary (burping/belching occupies 2 items) 27 . During Rome IV LPDS
+validation ( PMC12780899 ), focus groups flagged fatigue , meal-related nausea, and meal-related epigastric pain, yet
+all three were excluded from the core construct due to low factor loading or poor model fit 44 . Broad questionnaires
+like SAGIS respond by spanning 22 GI symptoms plus extra-intestinal items 47 . The sharpest empirical count comes from
+oncology PRO-CTCAE free-text write-ins ( UNC PDF ): even beside 78 preset symptomatic terms , 12%–37% of participants
+across three trials (N=152, 666, 940) submitted unstructured free text 9 . Of 1,357 free-text items, 87.5% (1,187)
+described genuine symptomatic events—and 67.6% (803 of 1,187) did not map to any preset term, capturing nuances such as
+frequent non-watery stools distinct from diarrhea, specific body locations, feeling cold, tremor, mucus, and decreased
+oral intake 9 . Free text brings its own costs: categorizing those entries took 62 combined coding hours across two
+coders 9 , and a qualitative thesis noted some patients hesitate to enter free text at all 70 —so an empty text box does
+not confirm unlisted sensations were absent. Inference for optional recording. Keep any preset tap list small and
+optional, placing a verbatim "own words / something else" field at equal prominence (not hidden under "Other"). Letting
+users optionally save recurring personal phrases for future single-tap reuse—echoing customizable trackers on F-Droid 50
+—keeps personal vocabulary intact without translating sensations into clinical labels. Beyond These Examples: Five
+Overlooked Dimensions Emotional weight, moral valence, and "illness work." Interviews with people managing multiple
+chronic conditions ( Ancker et al., 2015 ) show tracking is effortful "illness work" competing with everyday life and
+can feel intrusive ( "you get reminded you're a sick person" ) 71 . Both patients and clinicians attach moral labels to
+numbers and diligence ( "cheated," "bad patient," "lazy," or conversely "obsessive" for very detailed logs) 71 . Even
+commercial shorthand like "good / flare" 59 turns bodily observation into a verdict. Lapses, evolving goals, and
+shifting baselines. The Lived Informatics Model ( Epstein et al., 2015 ) treats lapses and resumption as normal parts of
+everyday tracking rather than failure 73 ;
+
+--- PDF page 10 ---
+tools that overlook setbacks deepen guilt, frustration, and eroded self-efficacy ( Taylor & Francis 2026 ) 75 . Many
+users log out of curiosity or to keep a record rather than to alter behavior, and single-goal apps strand past entries
+in silos when priorities change ( PMC11774256 ; Rebite arXiv preprint ) 76 . In migraine tracking ( Schroeder et al.,
+2019 ), effort scaled by goal—from low-effort infrequent monitoring to high-effort daily prediction—and lightweight
+records countered shifting internal baselines ( "the new horrible becomes just the same horrible" ) 78 . Reactivity
+versus selective bad-day logging. Food records carry high potential for reactivity —simplifying meals to ease logging or
+altering choices for desirability 7 —while logging exclusively on bad days omits quieter baseline days (noted in the
+BellyBliss guide ) 25 . By contrast, short-term appetite VAS showed no reactive intake shift in healthy adults 16 .
+Mandating daily completeness to fix bad-day skew defeats low-effort design; leaving gaps visibly unmarked keeps
+selective logging transparent. Measurement dimension mismatch. Diaries mix distinct concepts: peak severity (FDSD
+"worst" ) 27 , momentary state (ESM; ESAS-r "NOW" ) 2 , activity interference (LPDS 0–4; Crohn's & Colitis UK 0–10;
+Foodprint QoL framing) 6 , and observable counts or practical impact (vomiting episodes 41 , BSFS form 21 , or needing
+help reaching a toilet, noted in a non-clinical UK benefits-diary guide alongside "on a busy day a tally is enough" ) 80
+. Self-rated BSFS illustrates imprecision: a secondary explainer ( RedoxBox ) summarizes an IBS trial where roughly 3 in
+4 types 1–2 truly had low water content and only half of types 6–7 held enough water to count as diarrhoea (consistent
+with peer-reviewed work cited inside PMC11686500 ), while a BMJ Education & Practice review notes types 2, 3, 5, and 6
+are classified less reliably than extremes 1 and 7 39 . Privacy reality versus store claims. Personal-informatics
+reviews frequently neglect privacy and ethics ( Epstein et al., 2020 ) 82 . In the 2022 JMIR review of 109 GI apps ,
+mean MARS quality was 2.90/5 (SD 0.52), 0% had an evidence base, 49.5% (54) displayed a privacy policy, 14.7% (16)
+requested active consent, 10.1% (11) ensured secure data transfer, and 8.2% (9) had no privacy or security features 10 .
+Store messaging can also diverge from third-party disclosures: mySymptoms highlights anonymous accounts and "never share
+or sell your personal data" on Google Play 51 , yet its privacy policy discloses Google Adsense (advertising/device
+IDs), Google Analytics, IP/device telemetry, and aggregated anonymized research datasets; Play Data Safety lists
+third-party sharing of App activity and App info and performance ; and a third-party APK mirror for Android v6.2.5
+(April 2026, Aptoide ) lists ACCESS_ADSERVICES_AD_ID, ACCESS_ADSERVICES_ATTRIBUTION, and ACCESS_ADSERVICES_TOPICS
+permissions 52 . None of these disclosures prove diary content is sold, and policies may differ across versions or
+platforms (e.g., iOS v7 versus Android v6.2.5 51 ), yet they differ markedly from strict local-only isolation. By
+contrast, open-source Android apps on F-Droid —including IBD Journal (local-only storage), Daylight (offline, no
+account, no tracking), PlaneTxt (plain Markdown files), Tickmate (one-bit taps), and Pain Diary (PFA) ( F-Droid listing
+), alongside Diary (org.billthefarmer.diary, noted in a Hacker News comment as daily Markdown files)—illustrate genuine
+offline, local-first designs, albeit without empirical usability trials 50 .
+
+--- PDF page 11 ---
+Implications for Optional Recording in Guna The table separates documented precedent from design inference for a
+private, local-only Android diary used on depleted days. Every field remains strictly optional. Recording Choice
+Hard-Day Floor (0–2 Taps or Skip) Optional Extra Detail (When Able) Documented Precedent Design Inference for Guna
+Before meal Skip, or 1 tap: hungry / neutral / not hungry / already uncomfortable Mood/stress cue or prior-day carryover
+note Satiety Cascade 14 ; nausea baseline variance 17 ; continuous fullness 20 Separates starting state from what
+follows so baseline discomfort is not misread as meal-caused During meal Skip, quick photo, or 1-word label Stopped
+early / usual , liquid vs. solid, rough context Photo capture cuts hoarding 37 ; early satiety wording 41 ; liquid/solid
+phase 15 Zero mid-meal prompts; optional quick capture before or while eating Between meals & prior digestion Leave
+blank (blank ≠ none) Standalone bowel note (BSFS or tally), sleep/meds/cy cle Transit lag 21 ; busy-day tally 80 ;
+non-food context 6 ; LPDS missing-day rule 67 Decouple bowel and background notes from meal records After meal /
+evolving reaction 1 tap ( something shifted ) or skip Append "still present / changed / eased" ; activity-impact anchor
+EDeD open events 49 ; peak/EOD gap 1 ; interference scales 6 Favor append-only timeline updates over one nightly peak
+score
+
+--- PDF page 12 ---
+Late reports Log freely; auto logged_at + optional coarse occurred_at ( earlier / yesterday / unsure ) Exact time, rough
+duration, recent-entry preview Stone 2002 backfilling 38 ; EDeD catch-up & duration caution 49 ; C-Path audit trail 65 ;
+FDSD front-loaded recall 3 Lead with the time cue; keep edit history; never block or guilt-tag late notes Multiple
+candidate meals Unlinked chronological entries Optional "drink / sauce / extra" or "unsure which meal" note
+Hours-to-48-h delays 6 ; hidden extras 6 ; reviewer disagreement 6 8 Avoid forced meal-to-sympt om linking so ambiguity
+remains explicit Outside preset labels Equal-promine nce verbatim free text beside a tiny optional tag list Save custom
+phrase for future 1-tap reuse PRO-CTCAE 67.6% unmapped 9 ; omitted FDSD/LPDS items 44 ; custom FOSS trackers 50 Preserve
+own words verbatim; never treat unselected tags as "absent" Pauses & resumption Silence allowed; optional neutral "hard
+day — skipped" marker Adjust visible fields to current personal goal Lived-informati cs lapses 73 ; illness work & moral
+terms 71 ; evolving goals 77 Omit mandatory/nag ging reminders, completion meters, and evaluative labels Privacy &
+ownership Local-only storage, no account, no analytics/ad SDKs User-initiated plain-text/Mark down/CSV export 10.1%
+transfer security 10 ; commercial disclosures 52 ; F-Droid local-first Eliminate third-party leakage and keep exports
+open and user-controlle
+
+--- PDF page 13 ---
+apps 50 ; silo critique 77 d Cross-cutting limitations. Available evidence draws heavily from literate, predominantly
+female Western clinical cohorts—IBS (e.g., 80% female, mean age 41.2 in PMC12043265 ; 14/17 female in Zia et al. ), FD
+(71.4% female in PMC8519073 ), gastroparesis (76% female, 76% white in PubMed 30547386 ), and oncology—or healthy lab
+volunteers 1 , leaving unprompted, optional logging during severe fatigue largely unstudied. Gaps also remain inside
+established instruments (such as missing cross-cultural invariance and measurement-error evidence for LPDS noted in the
+2023 COSMIN review 45 , and unspecified SAGIS recall periods across the reviewed sources 47 ), while privacy-first FOSS
+Android diaries lack formal usability evaluations. The inferences above are therefore grounded design hypotheses for
+keeping recording optional and light—not validated clinical specifications. Works cited 1. Results From a Psychometric
+Validation Study: Patients With Irritable, https://pmc.ncbi.nlm.nih.gov/articles/PMC12043265/ 2. Psychometric evaluation
+of an experience sampling method–based, https://pmc.ncbi.nlm.nih.gov/articles/PMC8519073/ 3. The Functional Dyspepsia
+Symptom Diary (FDSD) - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5770596/ 4. Comparison of End-of-Day Diaries
+Versus the Experience Sampling, https://formative.jmir.org/2021/11/e31678/PDF 5. Five day food and bowel diary - Royal
+Berkshire Hospital, https://www.royalberkshire.nhs.uk/media/ieqlndbz/five-day-food-and-bowel-diar y_apr26.pdf 6.
+Printable Food and Symptom Diary for IBD - Crohn's UK, https://crohns.org.uk/tools/food-and-symptom-diary/ 7. Food
+Record at a Glance | EGRP/DCCPS/NCI/NIH, https://epi.grants.cancer.gov/dietary-assessment-primer/profiles/record/ 8.
+(PDF) The content validity of the ANMS GCSI-DD in patients with,
+https://www.researchgate.net/publication/329633673_The_content_validity_of_the
+_ANMS_GCSI-DD_in_patients_with_idiopathic_or_diabetic_gastroparesis 9. Patient free text reporting of symptomatic
+adverse events in cancer, https://cdr.lib.unc.edu/downloads/k0698k09t 10. Mobile Apps for the Management of
+Gastrointestinal Diseases, https://www.jmir.org/2022/10/e37497/ 11. nuri // food & symptoms diary - Apl di Google Play,
+https://play.google.com/store/apps/details?id=app.getnuri&hl=ms 12. AyurScan: Plant ID & Doctor – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.prashant.AyurScan&hl=en_ZA 13. Eat Smarter: Nutritionists in
+Raghogarh, Guna | Justdial, https://www.justdial.com/Guna/Nutritionists-in-Raghogarh/nct-11575568
+
+--- PDF page 14 ---
+14. Appetite control: methodological aspects of the evaluation of,
+https://www.farm.ucl.ac.be/Full-texts-FARM/Blundell-2010-1.pdf 15. SATIETY,
+https://assets.ctfassets.net/63r33pyisfdd/UzMEwaeRFJRx0qmQdz95t/8caf1cd72b
+69db3c32f644562d322a7f/Article_satiety_V4_final_3011 16. Novel Methodological Considerations Regarding the Use of
+Visual, https://pmc.ncbi.nlm.nih.gov/articles/PMC6561307/ 17. Development of an ecological momentary assessment scale
+for, https://pmc.ncbi.nlm.nih.gov/articles/PMC4302437/ 18. (PDF) Momentary stress‐induced food craving: An ecological,
+https://www.researchgate.net/publication/379925843_Momentary_stress-induce
+d_food_craving_An_ecological_momentary_assessment_study_comparing_perc
+eived_interpersonal_and_non-interpersonal_stressors 19. A Meta-Analysis of Studies using Ecological Momentary
+Assessment, https://www.researchgate.net/publication/51715397_Hunger_and_Binge_Eating_A
+_Meta-Analysis_of_Studies_using_Ecological_Momentary_Assessment 20. The content validity of the ANMS GCSI-DD in patients
+with idiopathic, https://pmc.ncbi.nlm.nih.gov/articles/PMC6292831/ 21. Development of a new version of the Bristol Stool
+Form Scale - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9791448/ 22. Stool form scale as a useful guide to intestinal
+transit time - PubMed, https://pubmed.ncbi.nlm.nih.gov/9299672/ 23. Bristol Stool Scale as a Determinant of Hepatic
+Encephalopathy, https://pmc.ncbi.nlm.nih.gov/articles/PMC8816826/ 24. Irritable bowel syndrome and diet - NHS Lothian |
+Apps, https://apps.nhslothian.scot/files/sites/2/NICE-BDA-IBS-advice-leaflet-1.pdf 25. IBS food and symptom diary: what
+to record + template, https://bellybliss.online/en/blog/ibs-food-and-symptom-diary.html 26. The Experience Sampling
+Method - a new digital tool for momentary, https://www.ovid.com/journals/negmot/pdf/10.1111/nmo.12624~the-experience-sa
+mpling-method---a-new-digital-tool-for 27. Functional Dyspepsia Symptom Diary (FDSD) - FDA,
+https://www.fda.gov/media/125024/download 28. (PDF) Psychometric evaluation of an experience sampling method,
+https://www.researchgate.net/publication/351285076_Psychometric_evaluation_o
+f_an_experience_sampling_method-based_patient-reported_outcome_measure _in_functional_dyspepsia 29. Results From a
+Psychometric Validation Study - Maastricht University, https://cris.maastrichtuniversity.nl/ws/files/225554208 30.
+Reproducibility, power and validity of visual analogue scales in, https://pubmed.ncbi.nlm.nih.gov/10702749/ 31. Hunger
+and Satiety Visual Analog Scales, https://cancercontrol.cancer.gov/brp/research/group-evaluated-measures/adopt/
+hunger-and-satiety 32. Appetite Study Design: VAS, Preloads & Intake - Food Research Lab,
+
+--- PDF page 15 ---
+https://www.foodresearchlab.com/insights/what-science-can-do/appetite-study- design-vas-preload-meals-energy-intake/ 33.
+The National Cancer Institute's Dietary Assessment Primer - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4663113/ 34.
+Overview of Dietary Assessment Methods for Measuring Intakes of, https://pmc.ncbi.nlm.nih.gov/articles/PMC8338737/ 35.
+Patient-Provider Collaboration Using Lightweight Food Diaries in, https://www.qiaosiwang.me/Publications/Chung-2019.pdf
+36. Identifying and Planning for Individualized Change: Patient-Provider,
+https://www.researchgate.net/publication/332163563_Identifying_and_Planning_f
+or_Individualized_Change_Patient-Provider_Collaboration_Using_Lightweight_Fo
+od_Diaries_in_Healthy_Eating_and_Irritable_Bowel_Syndrome 37. (PDF) Rethinking the Mobile Food Journal: Exploring
+Opportunities, https://www.researchgate.net/publication/271386945_Rethinking_the_Mobile_Foo
+d_Journal_Exploring_Opportunities_for_Lightweight_Photo-Based_Capture 38. Paper vs. electronic diaries: Compliance and
+subject evaluations, https://www.researchgate.net/publication/284666042_Paper_vs_electronic_diarie
+s_Compliance_and_subject_evaluations 39. The Bristol Stool Scale: what the seven stool types mean | RedoxBox,
+https://redoxbox.com/pages/learn-entry/understanding-stool-form-the-bristol-st ool-scale 40. How to use the Bristol
+Stool Chart in childhood constipation, https://ep.bmj.com/content/edpract/108/5/335.full.pdf 41. User Manual for the
+ANMS GCSI-DD - FDA, https://www.fda.gov/media/125038/download 42.
+letter-support-leuven-postprandial-distress-scale-lpds-pro ... - EMA,
+https://www.ema.europa.eu/en/documents/other/letter-support-leuven-postpran
+dial-distress-scale-lpds-pro-postprandial-distress-syndrome-pds_en.pdf 43. Validation of the Leuven Epigastric Pain
+Syndrome Scale in Patients, https://lirias.kuleuven.be/retrieve/287ea5fa-b504-4bab-bc76-43825547c0af 44. Validation of
+the Leuven Postprandial Distress Scale According to, https://pmc.ncbi.nlm.nih.gov/articles/PMC12780899/ 45.
+Patient-reported outcome measures in functional dyspepsia - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10507973/ 46.
+(PDF) Patient-reported outcome measures in functional dyspepsia,
+https://www.researchgate.net/publication/374028233_Patient-reported_outcome
+_measures_in_functional_dyspepsia_a_systematic_review_and_COSMIN_analysis 47. (PDF) Multi-Dimensional Gastrointestinal
+Symptom Severity Index, https://www.researchgate.net/publication/274513196_Multi-Dimensional_Gastroin
+testinal_Symptom_Severity_Index_Validation_of_a_Brief_GI_Symptom_Assessmen t_Tool 48. Functional gastrointestinal and
+somatoform symptoms five months, https://pmc.ncbi.nlm.nih.gov/articles/PMC8209890/ 49. Best practice recommendations and
+considerations for designing, https://www.researchgate.net/publication/398696018_Best_practice_recommend
+
+--- PDF page 16 ---
+ations_and_considerations_for_designing_and_electronically_implementing_even t-driven_diaries_in_clinical_trials 50.
+journal - F-Droid Search, https://search.f-droid.org/?q=journal&lang=en 51. Track Your Food and Symptoms: Gut Health
+Insights, https://www.mysymptoms.net/ 52. mySymptoms Food Diary – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.sglabs.mysymptoms&hl=en_IN 53. Lifelogging, an Inevitability (2007) -
+Hacker News, https://news.ycombinator.com/item?id=35587797 54. mySymptoms Privacy Policy and Notice,
+https://www.mysymptoms.net/privacy/ 55. APK Download for Android | Aptoide - mySymptoms Food Diary,
+https://skygazer-labs-ltd-mysymptoms.en.aptoide.com/app 56. Tickmate Reproducibility Status - verification . f - droid,
+https://verification.f-droid.org/packages/de.smasi.tickmate/ 57. Edmonton Symptom Assessment System Revised (ESAS-r),
+https://www.fredhutch.org/content/dam/www/clinical-pdf/integrative-medicine/E
+dmonton%20Symptom%20Assessment%20System%20Revised.pdf 58. Edmonton Symptom Assessment System (ESAS-r),
+https://src.healthpei.ca/sites/src.healthpei.ca/files/Palliative%20Care/Edmonton_S ymptom_Assessment_System.pdf 59. Best
+Food and Symptom Tracker Apps (2026), https://junocompanion.com/blog/food-reactions/best-food-symptom-tracker-ap ps 60.
+The Evolution of PRO Collection: From Paper Diaries to ePRO,
+https://cod-research.com/the-evolution-of-pro-collection-from-paper-diaries-to -epro-systems/ 61. The feasibility,
+usability, and clinical utility of traditional paper food, https://pubmed.ncbi.nlm.nih.gov/27619957/ 62. EClinCloud eCOA
+Change Control: What a Protocol Amendment, https://trialendpoints.com/blog/eclincloud-ecoa-protocol-amendment-change-c
+ontrol 63. Reported Outcome Instruments for Use in Medical Device Evaluation, https://www.fda.gov/media/141565/download
+64. Assessing COVID-19-Related Symptoms in Outpatient Adult ... - FDA, https://www.fda.gov/media/142143/download 65.
+(PDF) Best Practice Recommendations for Electronic Clinical,
+https://www.researchgate.net/publication/376555931_Best_Practice_Recommend
+ations_for_Electronic_Clinical_Outcome_Assessment_Data_Changes 66. (PDF) Validation of the Leuven Postprandial Distress
+Scale, https://www.researchgate.net/publication/400253889_Validation_of_the_Leuven_
+Postprandial_Distress_Scale_According_to_the_Rome_IV_Criteria_for_Functional_ Dyspepsia 67. Validation of the Leuven
+Postprandial Distress Scale, a ... - Ovid, https://www.ovid.com/00001716-201610000-00008 68. Supporting Patient-Provider
+Collaboration to Identify Individual,
+
+--- PDF page 17 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5432206/ 69. The Functional Dyspepsia Symptom Diary (FDSD) - ResearchGate,
+https://www.researchgate.net/publication/319914889_Development_of_a_Sympto
+m-Focused_Patient-Reported_Outcome_Measure_for_Functional_Dyspepsia_The _Functional_Dyspepsia_Symptom_Diary_FDSD 70. An
+electronic, patient-reported platform for capturing adverse event,
+https://espace.library.uq.edu.au/view/UQ:3c7e5a4/s4068096_mphil_thesis.pdf 71. Personal Data Tracking and Patients With
+Multiple Chronic Conditions, https://www.jmir.org/2015/8/e202/ 72. Personal Data Tracking and Patients With Multiple
+Chronic Conditions, https://www.researchgate.net/publication/281195637_You_Get_Reminded_You're_
+a_Sick_Person_Personal_Data_Tracking_and_Patients_With_Multiple_Chronic_Con ditions 73. A Lived Informatics Model of
+Personal Informatics | Request PDF, https://www.researchgate.net/publication/280082213_A_Lived_Informatics_Mode
+l_of_Personal_Informatics 74. Boundary)Negotiating)Artifacts)in)Personal)Informatics,
+https://homes.cs.washington.edu/~jfogarty/publications/cscw2016.pdf 75. Full article: 'It meant something about who I
+am': what the lived, https://www.tandfonline.com/doi/full/10.1080/0144929X.2026.2711023 76. Supporting The Many Lives of
+Personal Data with Rebite - arXiv, https://arxiv.org/html/2608.21289v1 77. Rethinking Assumptions in the Design of
+Health and Wellness, https://pmc.ncbi.nlm.nih.gov/articles/PMC11774256 78. Examining Opportunities for Goal-Directed
+Self-Tracking to Support, https://par.nsf.gov/servlets/purl/10123952 79. Functional Dyspepsia: Validation of the Leuven
+Postprandial, https://clinicaltrials.gov/study/NCT04464369 80. Free Bowel Diary and Food Symptom Diary PDF (UK) -
+PIPexpert, https://www.pipexpert.co.uk/bowel-diary.html 81. Long-term, automated stool monitoring using a novel smart
+toilet, https://pmc.ncbi.nlm.nih.gov/articles/PMC11686500/ 82. Mapping and Taking Stock of the Personal Informatics
+Literature, https://depstein.net/assets/pubs/depstein_imwut20.pdf 83. pdf - F-Droid Search,
+https://search.f-droid.org/?q=pdf&page=4&lang=zh_Hans 84. The content validity of the ANMS GCSI-DD in patients with
+idiopathic, https://pubmed.ncbi.nlm.nih.gov/30547386/

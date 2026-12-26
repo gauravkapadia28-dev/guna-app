@@ -72,6 +72,11 @@ jobs:
       - name: Build and test app
         run: |
           set -o pipefail
+          # Maven Central sometimes answers 429 (too many requests) for this 100 MB file.
+          for wait in 20 40 80 160 0; do
+            gradle --no-daemon -q :app:copyRobolectricImage 2>&1 | tee ci.log && break
+            sleep "$wait"
+          done
           gradle --no-daemon :app:assembleDebug :app:testDebugUnitTest 2>&1 | tee ci.log
       - name: Check signing key and permissions
         run: |
@@ -92,11 +97,27 @@ jobs:
               echo "FAIL: the APK requests android.permission.INTERNET (hard rule 1)."
               exit 1
             fi
+            if grep -q 'android.permission.ACCESS_NETWORK_STATE' <<<"$perms"; then
+              echo "FAIL: the APK requests android.permission.ACCESS_NETWORK_STATE (hard rule 1; #314)."
+              exit 1
+            fi
             if grep -q 'android.permission.FOREGROUND_SERVICE' <<<"$perms"; then
               echo "FAIL: the APK requests a foreground-service permission (ADR-004 section 5)."
               exit 1
             fi
             echo "signing key and permissions OK"
+          } 2>&1 | tee -a ci.log
+      # Proves the release build and its signing script with a throwaway key.
+      - name: Release build and signing
+        run: |
+          set -o pipefail
+          {
+            gradle --no-daemon -q :app:assembleRelease
+            export GUNA_KEYSTORE="$RUNNER_TEMP/throwaway.p12" GUNA_KEYSTORE_PASSWORD=throwaway-ci GUNA_KEY_ALIAS=guna-release
+            keytool -genkeypair -keystore "$GUNA_KEYSTORE" -storetype PKCS12 -storepass "$GUNA_KEYSTORE_PASSWORD" \
+              -alias "$GUNA_KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 9000 -dname CN=throwaway
+            tools/sign-release.sh app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/signed.apk"
+            TAG="v$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)" tools/check-release-apk.sh "$RUNNER_TEMP/signed.apk"
           } 2>&1 | tee -a ci.log
       # The APK upload never decides the result: a full artifact store must not
       # turn a passing build red. PR APKs are kept 2 days, main's 14 days,

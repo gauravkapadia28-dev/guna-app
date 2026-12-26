@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_food">Food</string>
+    <string name="shortcut_sleep">Sleep</string>
+    <string name="shortcut_note">Note</string>
+    <string name="shortcut_mood">Mood</string>
+</resources>

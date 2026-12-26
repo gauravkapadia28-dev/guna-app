@@ -1,0 +1,323 @@
+T04a Personal Health Record Display Patterns.pdf
+
+--- PDF page 1 ---
+Displaying Self-Reports Alongside Received Records: A Comparison for Guna Personal health apps rarely treat a person’s
+own entry and already received phone or wearable records as equal, independent accounts. Across the platforms, companion
+apps, diaries, and multi-source viewers compared below, documented practice clusters into five display patterns:
+priority-based arbitration (Apple Health, Google Health, Health Connect) 1, single-source lockout or activity overwrite
+(Exist.io, WHOOP’s imported-activity rule) 4, single-timeline editing with constraints (Oura, Garmin Connect, Samsung
+Health, Sleep as Android) 7, coexistence with separated provenance (Bearable, Guava, Alloop, Biomon) 12, and closed or
+view-only logs (Visible’s free app, Daylio, Android Clock with Digital Wellbeing) 16. For Guna—a private Android diary
+for days when even a few taps feel difficult—this comparison points to a central design hazard (an inference ): forcing
+a tired user to arbitrate disagreements, or mutating past records behind vague confirmation buttons, creates clerical
+work when doing nothing should remain safe. Throughout this brief, documented practice (official developer and support
+pages, peer-reviewed research, and explicitly flagged community or competitor reports) is separated from inference (UX
+interpretations and design implications for Guna). Device capabilities, data-collection setup, sensor acquisition,
+analysis methods, gamification, and medical advice are excluded; where public documentation omits display behavior or
+relies on non-primary reports, those gaps are stated explicitly. Comparison of Documented Display Practices The table
+below reports documented practice from sources retrieved through December 2026 (publication or update dates are noted
+where shown in the source; community and competitor reports are labeled in column one). Analytical inferences appear in
+the sections that follow. App / Platform (Evidence Tier) Source Names & Placement Gap States Disagreem ents & Precedenc
+e What Confirmati on / Editing Implies Direct Source Link(s) Health Connect (Official Android docs, 2025 beta blog +
+Defines four recording methods (manualEntr y, activelyRec Developer forum reports recordingM ethod returning Overlapping
+writes merge; inconsisten cies resolve to the Reordering changes which source feeds totals when Metadata docs · Beta
+blog · Manage data · Conflicts ·
+
+--- PDF page 2 ---
+package docs + forum) orded, autoRecord ed, unknownRe cordingMet hod) 20; Flutter health plugin logs package IDs as
+source_na me (e.g., com.google. android.app s.fitness) 22. Priority lives under Manage data > Data sources and priority
+3. unknown across live data 23. Removed sources stop counting toward totals even though they keep writing 3.
+higher-priori ty app (reordering is unavailable for medical records) 3. inconsisten cies occur; removing a source
+excludes it from totals without stopping writes 3. Package docs · r/androidde v Google Health (Official docs + legacy
+Fitbit user report) Sleep API separates raw overlapping list results from deduplicate d reconcile output (mainSleep =
+true) and tracks manuallyEdi ted 25. Legacy Fitbit Android v4.18 forum report: no sleep shown, yet manual entry fails
+with "A sleep has already been logged in this time period." 26 Priority: manual in-app > Health Connect or Apple Health
+> Web API 2. Summing raw overlapping logs can double-cou nt duration 25. Setting manuallyEdi ted = true populates
+fall-asleep/a fter-wake-u p fields (auto-logs default fall-asleep to "0") and re-derives efficiency and stage partitions
+inside the new window 25. Sleep API · Priority help · r/fitbit report
+
+--- PDF page 3 ---
+Apple Health (Official docs + package docs + secondary blog) Flutter health docs note HealthKit’s boolean hkmetadata
+keywasuser entered 22. Data Sources & Access lists only contributing sources per type; Show All Data exposes individual
+records 1. Secondary May 2025 tech blog reports iOS 18 ended phone-only Time in Bed/sleep records for users without an
+Apple Watch 27. Default priority: manual entry > iPhone/iPa d/Watch > apps & Bluetooth . New sources appear above
+existing apps and devices 1. Reordering or unchecking third-party sources changes priority; manually added entries can
+be deleted individually via Show All Data 1. Apple Support · Package docs · macReports Android Clock / Digital Wellbeing
+(Official docs + Play review) Recent bedtime activity shows which apps were used during scheduled bedtime 16; Digital
+Wellbeing lists screen time, unlocks, and notifications 29. Shows "Didn't use phone." when unused; shows "No data in the
+chart" when schedule or access is inactive 16. No self-report override documente d. One Play Store review flags
+split-screen double-cou nting when two apps run side by side (anecdotal) 3 0. View-only history with erase controls
+under Manage data ; no disagreeme nt annotation documente d 16. Bedtime help · Digital Wellbeing · Google blog · Play
+listing Oura (Official docs, May 2025–Dec Unified views (Today, Sleep, Partial loss keeps time-in-bed bounds with Open
+iOS issues: duplicate display (8 hr Edits require ≥3 hr bounds 7. Naps can Edit bedtime · Naps · Gaps ·
+
+--- PDF page 4 ---
+2026) Vitals) plus tags 8; open issues show homepage timeline vs. Vitals tab mismatches 32. explanation; total loss
+clears all fields; <3 hr sleep omits morning display unless a ≥3 hr later block replaces it 33. Sleep Debt (iOS) shifts
+"Not enough data" → "Calibratin g" 34. Android bug (Jan 2026): persistent "Waiting for Sleep" even when sleep exists 32.
+shown as 16 hr) and meditation logged as awake time (workaroun d: edit bedtime) 32. be deleted, not manually adjusted 8.
+Rest Mode prompts a daily card asking if selected tags still apply ; deleting tags removes Rest Mode’s effect 31. Known
+issues · Rest Mode · Sleep Debt WHOOP (Official docs, Dec 2026 & 2026 blog + forums) Single timeline with + / Edit
+controls 35; My Memory holds separate editable context 36. <85% captured sleep omits the recovery summary 35. Aug 2025
+forum post: daytime gap shows error "taking a nap" 37. Overlapping imported Apple Health activities overwrite
+auto-detect ed ones (bounds + type) 6. Awake >50 min splits into a Nap 35. "Process Now" finalizes tentative wake-up
+early (or logs an activity with 0 strain) 35. Save confirms edits 40; imported activities Detection docs · Apple Health
+· App nav · 2026 updates · Forum · r/whoop (nap) · r/whoop (5 yr)
+
+--- PDF page 5 ---
+Forums: overlap error citing a deleted nap (~7 mo ago) 38; older post (~5 yr ago) flags uneditable Time Asleep 39. stay
+editable for 30 days 6. June 2026 chat edits cover activities 36. Garmin Connect (Official US + device-spec ific DK FAQ)
+Single sleep timeline; manually added entries omit stage/score detail 11. Manually added sleep provides duration only
+—no sleep data or sleep score 11. One device-spec ific Danish FAQ states a nap >3 hr overwrites that day’s sleep details
+41. Existing sleep times can only be edited, not deleted. Time added outside detected sleep displays as "light sleep."
+Edits >24 hr old skip sleep-coach updates 11. Garmin Sleep FAQ · Nap FAQ (DK) Samsung Health (Official dev blog +
+community forums) Inserted Health Connect sleep appears "just like any other sleep session, such as those Users report
+adding a manual record separately does not pull metrics for the rest of the night (Reddit, ~2 Community reports (UK 2–4
+yr ago; recent US thread where a moderator acknowledg ed the request) state Manual entries remain editable; users report
+deleting a watch session removes the whole night rather Dev blog · US forum · UK forum · r/samsung
+
+--- PDF page 6 ---
+tracked on a Galaxy Watch" ; UTC storage renders in local time 42. yr ago) 43. watch-recor ded start/end times cannot be
+edited directly 9. than trimming one edge 9. Sleep as Android (Official docs) Dedicated graph with two-way Health
+Connect sync labeled BETA 45. Keeps pauses and delayed tracking start distinct from estimated awakes 10. Docs anticipate
+phone conflict: "The graph shows I was awake, but I was sleeping!" 10 Edit mode lets users Delete awake (all estimated
+awakes except pauses/dela yed start, or a highlighted span) or Add awake , recalculatin g sleep duration 10. Awake
+detection · Graph edit · Health Connect Guava (Vendor docs) Displays self-reports alongside named integrations (Health
+Connect, Apple Health, wearables) 1 4; assistant cites sources 47. Notes Health Connect limits initial history to 30
+days 48. FAQ confirms users can exclude a forgotten-l og period from insights 14. Explicitly states "You can also always
+view what the original record was." 14 Grouped one-tap symptom sets capture multiple items quickly 47; originals stay
+viewable after additions or corrections 1 4. Ultimate guide · Symptom tracker · 30-day limit Bearable Places Docs
+Changing Unit-change Sync guide
+
+--- PDF page 7 ---
+(Vendor docs, incl. Dec 2024 sync guide) synced items in Health Measurem ents 13; sleep separates "Sync sleep from your
+device" from manual entry 49. reviewed do not specify custom gap labels beyond sync troubleshoo ting 13. weight or
+temperature units converts previous auto-synce d entries only, not prior manual entries 50. behavior documents distinct
+treatment of manual vs. auto-synced entries 50. · Change units · Enter data Exist.io (Vendor docs, Apr–Oct 2024 + App
+Store 2025) Synced metrics sit "right next to manual data points" (scales, quick tags) 51. Flags account vs. device
+time-zone mismatch 52. On iOS, blocks enabling sync if no Apple Health data appeared in 60 days 53. Toggle (Dec 2025)
+ignores short sleep awakenings 54. One source per Health Connect attribute (no multi-source merge) 5; falls back only
+when top source has no data 4. Ignores Clue menstrual flow from Apple Health 52. Nightly reminder (Nov 2025) opens
+Review tab to the matching date (yesterday if opened next morning) 54. Enabling Health Connect locks that attribute to
+it 5. Home · Health Connect KB · Preferred source · Clue/timezo ne · 60-day check · App Store Visible (Vendor blogs,
+2022–2025 + competitor pages) Vendor 2025 blog: "You shouldn't have to think about your illness a second Public sources
+reviewed do not specify multi-source gap labels. Nov 2022 beta blog notes no general Apple Health/Gar min import 17;
+Closed self-report base model avoids cross-app conflict UI 17. 2025 blog · 2022 beta blog · Bearable comp. · Elara comp.
+
+--- PDF page 8 ---
+more than you have to." 55 Competitor Bearable calls it an app where "doing less is the goal." 56 competitor pages
+(Bearable, Elara) describe free base app without general wearable merging 56. Daylio (Vendor policy + App Store +
+3rd-party listing) Third-party listing describes local-storag e micro-journ al (optional notes/voice/ photos) 58. Opt-in
+Apple Health data exports to PDF 18. No Android Health Connect integration documente d in reviewed public sources.
+Backups stay in user’s private Google Drive or iCloud without vendor access 19; no conflict UI documente d. No public
+documentati on specifies how imported Apple Health data interacts with manual edits. Privacy policy · App Store ·
+3rd-party listing Alloop & Biomon (Official guides; Biomon Dec 2026) Surface source names in daily views : Biomon lets
+users tap the source name to compare time asleep; Alloop toggles Summary vs. single data Alloop warns pre-midnigh t
+sleep can sit under an unexpected date 15. Alloop notes combined views can show another device’s record and lets users
+inspect one source when a number looks off 15. Switching sources changes the displayed chart; Alloop keeps manual +
+imported entries across phones (Health Connect permissions stay Biomon guides · Alloop guide
+
+--- PDF page 9 ---
+source 12. phone-local ) 12. Cross-Cutting Patterns: Documented Practice vs. Inference Source Names and Provenance
+Documented practice. Android’s Health Connect metadata guide 20 distinguishes four recording methods (manual, active,
+automatic, unknown), offering finer provenance than HealthKit’s boolean user-entered flag as summarized in the Flutter
+health package docs 22. Yet an Android developer forum thread 23 reports encountering unknown across live records. Most
+consumer apps tuck source lists inside settings (Data Sources & Access, Manage data) 1 or isolate synced records inside
+a separate section (Health Measurements in Bearable ) 13. Only Biomon12 and Alloop 15 document day-level source
+switching, whereas Samsung Health’s developer blog42 shows inserted Health Connect sleep styled like native Galaxy Watch
+sessions, and Exist.io 52 silently ignores Clue menstrual flow data from Apple Health. Inference. Labeling a record
+merely "Health Connect" masks its true origin (a phone screen timer, another diary, or a watch), and styling external
+records identically to native entries makes estimates look firsthand. Conversely, surfacing raw package IDs (such as
+com.google.android.apps.fitness) inside a daily diary adds clutter without aiding memory. Gaps and Silence Documented
+practice. Only a few reviewed apps label why space is empty. Android Clock 16 prints "Didn't use phone." separately from
+"No data in the chart"; Oura 32 separates partial from total loss, shows "Not enough data" → "Calibrating" for Sleep
+Debt (iOS), and documents an Android bug leaving "Waiting for Sleep" stuck on the home screen; Guava 14 notes Health
+Connect’s 30-day initial limit and lets users exclude forgotten-log periods; WHOOP 35 omits recovery summaries below 85%
+capture; and Exist.io 53 blocks iOS syncing for attributes absent for 60 days. In research, lived-informatics
+scholarship (Rooksby et al. and Epstein et al., reviewed in arXiv preprint 2610.23276 ) 59 frames tracking as nonlinear
+and routinely interrupted, while Yli-Kauhaluoma and Pantzar ( Digital Health , 2018) 60 describe "connective gaps"
+between lived experience and recorded data. Inference. Undifferentiated blank space forces users to guess whether
+nothing happened, an external record never arrived, a threshold suppressed it, a window clipped it, or they chose not to
+write. On low-energy days, an empty diary slot beside a populated phone log can feel like a missed obligation unless
+silence is explicitly framed as neutral. Disagreements and Resolution Documented practice. Empirical research treats
+disagreement between self-report and received records as routine. An observational cohort study in JMIR Mental Health
+(2025) 61 found no significant difference in wearable-estimated sleep structure across perceived insomnia-severity
+groups, and the no-insomnia group exhibited longer total awake times and
+
+--- PDF page 10 ---
+lower wearable-estimated sleep quality. In CHI 2017 63, one Fitbit One participant quoted in the study contrasted a
+restless night logged with minimal wake time against a better night recorded as 3¼ hours asleep. In a CHI 2026 interview
+study 64 (n = 23), participants averaged four tools, moved dynamically between tracking goals as circumstances shifted,
+and described tracking as double-edged—sometimes empowering, sometimes frustrating or self-blaming. A TU Delft / ACM
+paper 65 examining psychiatric self-management argues automated data can carry disproportionate epistemic weight and
+increase user workload, and a MIS Quarterly (2020) review 66 (citing Selvan et al., 2017) notes manual override
+interfaces may still be required alongside automated capture. Yet apps resolve disagreement through rigid mechanisms:
+priority rules ( Google Health 2, Apple Health1), overwrites (WHOOP overlapping activities6, Garmin >3 hr nap FAQ 41),
+single-source lockout (Exist.io5, legacy Fitbit overlap block26), constrained edits ( Oura delete-only naps 8, Garmin
+no-delete sleep11, Samsung Health forum reports9), or preserved originals ( Guava 14, Biomon12, Alloop15). Inference.
+Silent overwrites erase the very tension that can explain why a day felt off; single-source lockouts mute self-report;
+delete-only rules pressure people to discard useful context to remove one faulty piece. Treating disagreement as
+coexistence rather than an error to fix lowers cognitive load. What Confirmation Implies Documented practice. Action
+labels such as Save, Edit, or Process Now trigger very different backend effects. In Google Health’s Sleep API 25,
+manuallyEdited = true changes record semantics—populating fall-asleep/after-wake-up fields (instead of defaulting
+fall-asleep to "0") and re-deriving efficiency and stage partitions inside the new window. In Garmin Connect 11,
+extending sleep bounds past detected sleep displays added spans as "light sleep." In WHOOP 35, "Process Now" finalizes
+tentative wake-up early (or logs an activity with 0 strain). Oura Rest Mode 31 repeats a daily card asking whether
+selected tags still apply. In Bearable50, unit changes convert auto-synced entries only, leaving prior manual entries
+untouched. Separately, arXiv preprint 2610.23276 59 cautions that compressed system summaries can push users from
+interpreting data toward relying on system judgments ("cognitive disengagement"). Inference. A single "Confirm" control
+often conflates three separate acts: acknowledging receipt , endorsing accuracy , and authorizing mutation of derived
+fields. Garmin’s "light sleep" rule illustrates how editing can even invent stage precision nobody reported. Bearable’s
+unit-conversion split suggests keeping manual and auto-synced entries as separate underlying classes prevents unintended
+cross-edits. On foggy or exhausting days, non-response should never imply endorsement. Conflict Example: Phone
+Interaction vs. Remembered Sleep Consider an illustrative morning disagreement: a user remembers sleeping roughly
+23:30–07:00 without prolonged wakefulness, while a phone record logs activity from 02:14–02:32 (for instance, checking
+the clock, dismissing an alert, leaving the screen unlocked, or someone else using the phone).
+
+--- PDF page 11 ---
+Documented behavior. Under Sleep as Android’s 10 "Awake when using phone" rule, screen-on events lasting longer than the
+system display sleep timeout trigger an awake block (at higher sensitivity settings, additional phone-position cues can
+also trigger it), subtracting that duration from total sleep. Its FAQ directly anticipates the conflict— “The graph
+shows I was awake, but I was sleeping!” —and shifts repair onto the user through edit mode (Delete awake, reverting all
+estimated awakes except pauses/delayed start, or dragging across a segment) 10. Alongside it, Android Clock’s Recent
+bedtime activity 16 lists apps used during scheduled bedtime rather than "Didn't use phone.", with no documented way to
+add a contradicting note. Inference for Guna. Rather than subtracting sleep time or requiring a timeline drag, Guna can
+display separate, non-overwriting lines for the same night and leave any response optional: ● Your note: "Remembered
+sleeping through (optional)" — or blank, with no warning or follow-up prompt. ● Received · Sleep as Android:
+"02:14–02:32 marked awake (screen-on event); total reduced by 18 min." ● Received · Android Clock: "App use logged
+during bedtime window" (kept distinct from "slept" or "awake"). Leaving both entries untouched is not confirmation that
+the user lay awake for 18 minutes. If the user has energy for one optional tap, a neutral tag such as "Disagrees with
+memory" records skepticism without deleting the imported event or inventing replacement sleep stages. Limitations
+Evidence limitations. Vendor documentation seldom publishes exact Android provenance labels, conflict banners, or
+confirmation dialogs. Several documented friction points—Health Connect returning unknown 23, legacy Fitbit v4.18’s
+hidden-overlap error26, WHOOP’s "taking a nap" gap error 37 and deleted-nap overlap error38, Samsung Health’s
+non-editable watch bounds 9, and Digital Wellbeing split-screen double-counting30—come from anecdotal forum or store
+reviews that cannot establish prevalence. Some sources are dated or secondary: Bearable’s and Exist.io’s Health Connect
+guides date to 2024 4, Visible’s beta blog to November 2022 17, the r/whoop Time Asleep post is ~5 years old39, the
+Samsung UK thread is 2–4 years old 44, Apple’s iOS 18 phone-only sleep change traces to a secondary blog27, and
+Visible’s closed-model descriptions lean partly on competitor comparison pages 56. No Android Health Connect
+documentation was found for Daylio, the cognitive-disengagement analysis is a preprint 59, the Fitbit One mismatch quote
+in CHI 2017 reflects one participant63, and qualitative HCI samples are small ( SleepTight n = 22 69; CHI 2026 n =
+2364). No live device testing was conducted. Ecosystem limitations. Health Connect’s mandatory recording-method rules
+only entered beta in 2025 20, leaving mixed legacy records in circulation; Alloop15 notes phone-local permissions reset
+on new devices and pre-midnight sleep can land on an unexpected date. Chronic-care research also flags tools with
+unstated, inflexible goals that leave users overwhelmed ( PMC7351123 , n = 14 patients and 5 providers) 70 and notes
+some people remain "memory trackers" who rely solely on recall without digital tools ( PMC7785405 ) 71.
+
+--- PDF page 12 ---
+Implications for Optional Recording in Guna (Inference) Every default below is an inference translating documented
+practice into a low-friction diary posture where recording stays optional. Design Dimension Observed Pattern / Risk
+Proposed Default for Guna Tap Cost on a Hard Day Role of self-report Single-source lockout ( Exist.io ) 5 or blank-slot
+guilt Notes sit alongside received records; an empty note leaves imports marked "Unreviewed," never endorsed 0 taps
+Source naming Collapsing everything to "Health Connect" or mimicking native styling ( Samsung Health ) 42 Plain two-tier
+label: "Your note" vs. "From [App]" (or "Origin not provided" when metadata is unknown 20); package ID behind a detail
+tap 0 taps (1 to inspect) Gap vocabulary Blurring "Didn't use phone." 16, 30-day history limits 48, and skipped diary
+days Distinguish four neutral states: no note recorded , nothing received , history/window limit , and period excluded
+(adapted from Guava ) 14 0 taps (1 to exclude) Disagreements Overwrites ( WHOOP activities ) 6, hidden-record blocks (
+Fitbit Keep both accounts visible unchanged (drawing on Guava / Biomon ) 12 with explicit date spans 0 taps to leave
+as-is
+
+--- PDF page 13 ---
+report ) 26, delete-only rules ( Oura naps ) 8 (e.g., "Night of Dec 19 → 20") 15 Confirmation semantics Edits inventing
+"light sleep" ( Garmin ) 11 or daily tag re-prompts ( Oura ) 31 Separate dismiss , flag mismatch , and add own note ;
+never fabricate unrecorded sub-intervals or re-ask daily 1 tap max, optional Low-friction capture Deep menus or
+wrong-day drafts after midnight Offer an optional home-screen widget (informed by SleepTight , n = 22, where widgets
+raised diary entries from 73% to 92%—cited strictly as friction evidence, not a target) 69, grouped one-tap presets (
+Guava ) 47, and date-matched drafts ( Exist.io ) 54 1–2 taps if desired Durability & privacy Cross-class unit drift (
+Bearable ) 50 and vendor-loss/abando nware risk ( TU Delft / ACM ) 65 Store user notes independently from imported
+copies so updating or removing an import never alters diary entries; provide local, user-controlled backup/export (as in
+Daylio ) 19 0 daily taps Treating received phone and wearable records as contextual neighbors rather than referees keeps
+a private diary usable on hard days. When someone has zero spare taps, doing nothing leaves the record
+honest—distinguishing what arrived, what was absent, and what went
+
+--- PDF page 14 ---
+unreviewed—while keeping the user’s own account intact whenever they choose to write it. Works cited 1. Manage Health
+data on your iPhone, iPad or Apple Watch, https://support.apple.com/en-in/108779 2. Track your nutrition and hydration
+with the Google Health app, https://support.google.com/googlehealth/answer/14237210?hl=en 3. Manage your Health Connect
+data - Android Help, https://support.google.com/android/answer/12990553?hl=en 4. How do I set my preferred data source
+in Health Connect?, https://kb.exist.io/article/125-how-do-i-set-my-preferred-data-source-in-health-con nect 5. How do I
+connect Health Connect? - Exist Knowledge Base, https://kb.exist.io/article/121-how-do-i-connect-health-connect 6. Apple
+Health Integration - Whoop Support, https://support.whoop.com/s/article/Apple-Health-Integration 7. Edit Bedtime and
+Wake-Up Time | Oura Member Care, https://support.ouraring.com/hc/en-us/articles/360025445994-Edit-Bedtime-and-W
+ake-Up-Time 8. Nap Detection - Oura Member Care,
+https://support.ouraring.com/hc/en-us/articles/1500009653181-Nap-Detection 9. Edit sleep time after it's recorded |
+Samsung US Community, https://community.samsung.com/us/conversations/galaxy-watch/edit-sleep-time-aft
+er-its-recorded/6b0c466461137cfcc20511c4 10. Awake detection • Sleep as Android Docs,
+https://sleep.urbandroid.org/docs/sleep/awake_detection.html 11. Garmin Sleep Tracking | Garmin Customer Support,
+https://support.garmin.com/en-US/?faq=mBRMf4ks7XAQ03qtsbI8J6 12. Guides to wearables and health apps - Biomon,
+https://biomon.io/guides/ 13. Sync with Google Fit or Apple Health - Bearable app,
+https://bearable.app/support/howto/sync-with-google-health-connect-apple-health/ 14. The Ultimate Guide to Using Guava,
+https://guavahealth.com/article/guava-ultimate-guide 15. Health Connect App Missing Watch Data? 4-Step Fix | Alloop,
+https://alloop.ai/blog/health-connect-not-syncing-watch-data 16. Set a bedtime schedule - Android Help,
+https://support.google.com/android/answer/9887159?hl=en 17. Our first week with the beta app,
+https://www.makevisible.com/blog/our-first-week-with-the-beta-app 18. Daylio Journal - Mood Tracker ெசயலி - App Store,
+https://apps.apple.com/in/app/daylio-journal-mood-tracker/id1194023242?l=ta 19. Privacy Policy – Knowledge Base -
+Daylio, https://daylio.net/faq/privacy-policy/ 20. Metadata requirements | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/metadata
+
+--- PDF page 15 ---
+21. Health Connect Jetpack SDK is now in beta and new feature updates,
+https://android-developers.googleblog.com/2025/03/health-connect-jetpack-sdk-no w-in-beta.html 22. health - Dart API
+docs - Pub.dev, https://pub.dev/documentation/health/latest/ 23. Health Connect | Recording Method Unknown for all data
+- Reddit, https://www.reddit.com/r/androiddev/comments/1ixy9qg/health_connect_recording _method_unknown_for_all/ 24.
+Troubleshoot Health Connect & send feedback - Android Help, https://support.google.com/android/answer/13770384?hl=en 25.
+Develop sleep experiences with Google Health API, https://developers.google.com/health/data-types/sleep 26. Sleep won't
+capture; can't manually log sleep : r/fitbit - Reddit,
+https://www.reddit.com/r/fitbit/comments/1d9ii9a/sleep_wont_capture_cant_manua lly_log_sleep/ 27. iPhone Health App
+Stopped Tracking Sleep? Here's What You, https://macreports.com/iphone-health-app-stopped-tracking-sleep-heres-what-you
+-should-know/ 28. Bedtime tools to help improve your sleep - Google Blog,
+https://blog.google/company-news/outreach-and-initiatives/digital-wellbeing/improv e-your-sleep/ 29. Manage how you
+spend time on your Android phone with Digital, https://support.google.com/android/answer/9346420?hl=en 30. Digital
+Wellbeing – Apps on Google Play, https://play.google.com/store/apps/details?id=com.google.android.apps.wellbeing
+&hl=en_IN 31. Rest Mode | Oura Member Care, https://support.ouraring.com/hc/en-us/articles/360057065433-Rest-Mode 32.
+Known Issues | Oura Member Care, https://support.ouraring.com/hc/en-us/articles/360037714493-Known-Issues 33.
+Troubleshooting Gaps in Sleep Data - Oura Member Care,
+https://support.ouraring.com/hc/articles/39695406607507-Troubleshooting-Gaps-i n-Sleep-Data 34. Sleep Debt - Oura Member
+Care, https://support.ouraring.com/hc/en-us/articles/46233324892691-Sleep-Debt 35. Activity and Sleep Detection - Whoop
+Support, https://support.whoop.com/s/article/Automatic-and-Manual-Activity-Detection 36. 2026 What's New at WHOOP,
+https://www.whoop.com/us/en/thelocker/2026-whats-new/ 37. Missing data error - General - WHOOP Community,
+https://www.community.whoop.com/t/missing-data-error/7129 38. How to stop this... : r/whoop - Reddit,
+https://www.reddit.com/r/whoop/comments/1toks7q/how_to_stop_this/ 39. I can't seem to edit sleep? Anyone see what I'm
+missing? : r/whoop, https://www.reddit.com/r/whoop/comments/twz8et/i_cant_seem_to_edit_sleep_an yone_see_what_im/
+
+--- PDF page 16 ---
+40. Navigating the WHOOP Mobile and Web App, https://support.whoop.com/s/article/Navigating-the-WHOOP-Mobile-App 41.
+Frequently Asked Questions About Tracking Naps | Venu® 3,
+https://support.garmin.com/da-DK/?productID=873008&faq=2icqqZFq3YAX5K9V GU2CQ9&tab= 42. Managing Sleep Data with Samsung
+Health and Health Connect, https://developer.samsung.com/health/blog/en/managing-sleep-data-with-samsun
+g-health-and-health-connect 43. Is there really no way to edit your sleep time on Samsung health?,
+https://www.reddit.com/r/samsung/comments/1gb4zwr/is_there_really_no_way_to _edit_your_sleep_time_on/ 44. Sleep editing
+on Samsung health, https://community.samsung.com/uk/conversations/other-galaxy-s-series/sleep-editi
+ng-on-samsung-health/eu_6725265 45. Health Connect • Sleep as Android Docs,
+https://sleep.urbandroid.org/docs/services/health_connect.html 46. Editing graphs • Sleep as Android Docs,
+https://sleep.urbandroid.org/docs/sleep/graph_edit.html 47. Symptom Tracker App: Log, Track, and Find Triggers - Guava
+Health, https://guavahealth.com/symptom-tracker 48. How to Get Your Samsung Health Data into Guava,
+https://guavahealth.com/article/how-to-connect-to-samsung-health 49. Configure and Enter data into Bearable,
+https://bearable.app/support/howto/configure-and-enter-data-into-bearable/ 50. Change units of measurement (e.g. Weight
+and Temperature), https://bearable.app/support/howto/change-units-of-measurement-e-g-weight-and- temperature/ 51.
+Exist.io, https://exist.io/ 52. More Apple Health attributes and calendar syncing - Exist.io,
+https://exist.io/blog/new-apple-health/ 53. Why isn't my Apple Health data syncing to my Exist account?,
+https://kb.exist.io/article/45-why-isnt-my-ios-data-syncing-to-my-exist-account 54. Exist - App Store - Apple,
+https://apps.apple.com/us/app/exist/id986201088 55. Visible: what's happening in 2025,
+https://www.makevisible.com/blog/visible-whats-happening-in-2025 56. The 6 Best Chronic Illness Apps of 2026 | Reviewed
+& Rated, https://bearable.app/the-best-chronic-illness-apps-of-2026/ 57. Pacing App Comparison 2026: 6 Apps for ME/CFS |
+Elara Health, https://www.elarahealth.org/pacing-app-vergleich 58. Daylio - Mood tracking and journaling -
+IntuitionLabs.ai, https://intuitionlabs.ai/software/telepsychiatry-digital-mental-health/mood-tracking-
+and-journaling/daylio 59. A Long-Term Tracking Study on the Use of Diabetes Computing, https://arxiv.org/pdf/2610.23276
+60. Dr. Sari Yli-Kauhaluoma | Researcher - SciProfiles,
+
+--- PDF page 17 ---
+https://sciprofiles.com/profile/3100415?utm_source=mdpi.com&utm_medium=web site&utm_campaign=avatar_name 61. Exploring
+the Psychological and Physiological Insights ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/39869900/ 62. Download PDF -
+JMIR Mental Health, https://mental.jmir.org/2025/1/e67478/PDF 63. Making Sense of Sleep Sensors - UW Faculty Web Server,
+http://faculty.washington.edu/jkientz/papers/Ravichandran-SleepSensors-CHI2017 .pdf 64. Understanding Self-Tracking
+Practices in Enigmatic Disease, https://www.rubengouveia.com/papers/chi26c-sub4388-cam-i16.pdf 65. Digital Phenotyping
+and the Cumulative Burden of Self, https://research.tudelft.nl/files/310760526/3786579.3804919.pdf 66. IT-Enabled
+Self-Monitoring for Chronic Disease Self-Management,
+https://misq.umn.edu/misq/article/44/1/451/172/IT-Enabled-Self-Monitoring-for-Chr onic-Disease 67. A Long-Term Tracking
+Study on the Use of Diabetes Computing, https://arxiv.org/html/2610.23276v1 68. How to - Support - Bearable app,
+https://bearable.app/support/category/howto/ 69. (PDF) SleepTight: low-burden, self-monitoring technology for,
+https://www.researchgate.net/publication/282253815_SleepTight_low-burden_self-
+monitoring_technology_for_capturing_and_reflecting_on_sleep_behaviors 70. Examining Opportunities for Goal-Directed
+Self-Tracking to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7351123/ 71. Interrelationships Between Patients'
+Data Tracking Practices ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7785405/

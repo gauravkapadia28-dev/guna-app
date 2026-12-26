@@ -1,0 +1,388 @@
+C07a Charaka Samhita Land and Habituation.pdf
+
+--- PDF page 1 ---
+Land, Home, and Habituation in the Charaka Samhita: A Philological Guide for Personal Diary Taxonomy In the Charaka
+Samhita , "place" ( deśa ) and "habituation" ( sātmya ) are neither simple geographic labels nor fixed constitutional
+traits; they operate as a relational framework linking ecological landscapes ( bhūmideśa ), the embodied subject (
+āturadeśa ), local customs, and acquired familiarity ( okasātmya ) 1 . Crucially for personal journaling, the classical
+treatise does not divide spatial experience into a simple binary of "home" versus "away." Instead, it separates where a
+person was born ( jāta ḥ ), where they grew up ( sa ṃ v ṛ ddha ḥ ), and where they fell ill ( vyādhito vā ) 4 , while
+independently distinguishing macro-ecological land classifications ( jāṅgala , ānūpa , sādhāra ṇ a ) from the immediate
+psychological comfort of a dining room or micro-setting ( iṣ ṭ e deśe ) 5 . Because these dimensions vary independently,
+a compact diary tag such as "Away (land type)" is structurally ambiguous. It compresses four distinct axes recognized
+across the classical text—biographical relationship to a place, duration and stage of adaptation, outdoor ecological
+scale versus indoor sensory setting, and the accompanying shift in food, water, and daily routine—into a single
+parenthetical label, while leaving "Home" unannotated during local environmental disruptions. Treating "Away" as a
+uniform state makes it impossible in retrospective reading to tell whether an entry reflects a brief transit shock, a
+multi-week stay in which acquired habituation ( abhyāsasātmya ) is consolidating, or a visit to an ecologically similar
+region whose immediate surroundings feel unfamiliar. This reference guide traces land classification and habituation
+strictly as a philological and taxonomic exercise for designing a private diary. Throughout, primary Sanskrit text (
+mūla ) , classical commentary ( ṭ īkā ) , and modern interpretation are kept strictly separate. Verifiable section,
+chapter, and verse citations are linked directly to open digital repositories and scholarly resources, textual and
+chronological uncertainties are flagged explicitly, and no clinical, dietary, or treatment advice is offered. Sources,
+Textual Stratification, and Verifiable Citations Reading the Charaka Samhita carefully requires noting that the
+surviving Sanskrit text is historically composite rather than single-authored. Framed as the teachings of Punarvasu
+Ātreya recorded by his disciple Agniveśa, the core compendium was redacted by Caraka; as summarized from G. Jan
+Meulenbeld's History of Indian Medical Literature , the treatise dates broadly between the 4th century BCE and the 2nd
+century CE, with Caraka's redaction likely falling between 100 BCE and 200 CE 7 . Centuries later—placed around the 6th
+century CE in the same summary of Meulenbeld—the later redactor D ṛḍ habala (whose native place is given as
+Pañcanadapura in Siddhisthāna 12.39 9 ) supplied seventeen missing chapters of the Cikitsāsthāna along with the entirety
+of the Kalpasthāna and Siddhisthāna 8 . This textual stratification matters directly for our topic: while the
+foundational definitions of sātmya ,
+
+--- PDF page 2 ---
+okasātmya , and bhūmideśa examination appear in the earlier Sūtrasthāna and Vimānasthāna strata, the canonical threefold
+landscape taxonomy ( Kalpasthāna 1.8) belongs to D ṛḍ habala's later completion, and passages in the Cikitsāsthāna (such
+as the regional habituation survey in Cikitsāsthāna 30.315–319) fall within a section partly completed by D ṛḍ habala 6
+. For primary Sanskrit verification, modern scholarship relies on Vaidya Jadavaji Trikamji Acharya's critical edition
+incorporating Cakrapā ṇ idatta's Āyurvedadīpikā commentary, digitized in the NIIMH e-Caraka portal and the GRETIL
+Carakasamhita Unicode e-text 12 . An earlier 1922 Nirnaya Sagar Press edition with Cakrapā ṇ i's commentary is preserved
+on the Internet Archive 15 . Major scholarly English translations surveyed in recent bibliographic literature include P.
+V. Sharma (1981–1994), R. K. Sharma and Bhagwan Dash (incorporating Cakrapā ṇ idatta's Āyurvedadīpikā ), the
+Gulabkunwarba Ayurvedic Society (1949), Premavati Tiwari (2018), Avinash Chunder Kaviratna (1896–1913), Bargale and
+Shashirekha (2017), and Dominik Wujastyk's selected translations in The Roots of Ayurveda (1998/2003) 13 . Verse-level
+online references appear on Caraka.net (using P. V. Sharma's translation) and the collaborative Charak Samhita Online
+wiki 12 . Section, Chapter & Verse Redaction Layer Core Concept Direct Digital Link Verification Status & Caveats
+Sūtrasthāna 6.3, 6.50 ( Tasyāśitīya ) Caraka ( mūla ) Ṛ tusātmya (6.3), deśasātmya (6.50), and okasātmya (discussed in
+ch. 6) Charak Samhita Online — Sū. 6 ; Satmya Portal 6.3 and 6.50 verified by citation; exact verbatim Sanskrit and
+verse number for okasātmya in ch. 6 are absent from the online extract and require checking in NIIMH e-Caraka 2 .
+Sūtrasthāna 7.36–38 ( Navegāndhāra ṇ īya ) Caraka ( mūla ) Pādā ṃ śika krama (gradual quarter-by-qu arter habit shift)
+Caraka.net — Sū. 7.36–37 ; Caraka.net — Sū. 7.38 Verse 7.38 Sanskrit verified verbatim; 7.36–37 topic
+
+--- PDF page 3 ---
+and P. V. Sharma attribution verified 18 . Sūtrasthāna 15.5 ( Ṭ īkā ) Cakrapā ṇ i ( ṭ īkā ) Six axes of sātmya variation
+( deśa, kāla, vyādhi, prak ṛ ti, svabhāva, abhyāsa ) NIIMH e-Caraka ; Satmya Portal Secondary summaries confirm Cakrapā
+ṇ i's list on Sū. 15.5; check printed or NIIMH Sanskrit for verbatim wording 1 . Sūtrasthāna 26.14; 27.209–212 Caraka (
+mūla ) Geographic variation in fruit taste and river water qualities PMC4492020 Survey Verified via peer-reviewed
+medical-geogr aphy survey 9 . Vimānasthāna 1.3, 1.17–18, 1.20–25 ( Rasavimāna ) Caraka ( mūla ) Sātmya = upaśaya (1.20);
+limits of regional excess (1.17–18); deśa & upayokt ṛ /okasā tmya (1.21–22); iṣ ṭ e deśe (1.24–25) Charak Samhita Online
+— Vi. 1 Numbering of the eight dietary factors ( aṣ ṭ a-āhāravid hi-viśeṣāyatan a ) varies between 1.21 and 1.22 across
+editions 2 . Vimānasthāna 3 ( Janapadoddh va ṃ sanīya ) Caraka ( mūla ) Collective corruption of air, water, land ( deśa
+), and season ( kāla ) EasyAyurveda — Vi. 3 ; Vimana Overview Verified for verses 3.5–23 and 3.36 25 . Vimānasthāna
+Caraka ( mūla ) Bhūmideśa vs. Caraka.net — 8.118 Sanskrit
+
+--- PDF page 4 ---
+8.92–93, 8.118 ( Rogabhiṣagjitī ya ) āturadeśa and born/raised/ill inquiry (~8.92–93); sātmya & oka prefix (8.118) Vi.
+8.118 ; Charak Samhita Online — Vi. 8 ; EasyAyurveda — Vi. 8 verified verbatim; biographical bhūmideśa Sanskrit verified
+verbatim, though exact prose-section numbering (~8.92–93) should be cross-checked in NIIMH 2 . Śārīrasthāna 1.70–74 (
+Katidhāpuruṣī ya ) Caraka ( mūla ) Deśāntaragam ana (relocation/mig ration; Pā ṭ aliputra example) PMC4492020 Survey
+Verified via peer-reviewed survey 9 . Cikitsāsthāna 30.315–319 ( Yonivyāpat ) Mūla (section partly completed by D ṛḍ
+habala) Regional deśasātmya across South and Central Asia Charak Samhita Online — Ci. 30 ; PMC4492020 Survey Verified
+across peer-reviewed survey and secondary portals; verse range cited as 315–318 or 315–319 2 . Kalpasthāna 1.7–10 (
+Madanakalpa ) D ṛḍ habala ( mūla ) Threefold deśa ( jāṅgala, ānūpa, sādhāra ṇ a ) and medicinal plant habitat
+VaidyaGenie — Ka. 1.7–8 ; Charak Samhita Online — Ka. 1 ; EasyAyurveda — Ka. 1 Core Sanskrit clauses of 1.7 and 1.8
+verified verbatim; full prose translation verified 6 . Land Classifications ( Deśa and Bhūmideśa ) Primary Text ( Mūla )
+
+--- PDF page 5 ---
+In the Charaka Samhita , deśa ("place," "region," or "site") functions on nested structural levels. Within the tenfold
+examination framework ( daśavidha-parīkṣā-bhāva ) of Vimānasthāna 8 (~8.92–93), the text bifurcates deśa into bhūmideśa
+(geographic land or ecological habitat) and āturadeśa (also called dehadeśa or kāryadeśa , the body of the patient where
+clinical observation and action occur) 3 . Both stand apart from a third, micro-spatial sense in Vimānasthāna 1.24–25,
+where iṣ ṭ e deśe denotes a congenial, pleasant immediate setting for eating so that an unpleasant atmosphere does not
+depress the mind 5 . The canonical ecological classification of bhūmideśa appears not in a chapter on travel or
+geography, but in a pharmaceutical chapter on harvesting and formulating Madanaphala — Kalpasthāna 1.7–8, composed by D
+ṛḍ habala 6 . Verse 1.7 establishes that medicinal substances become most efficacious through the excellence of place (
+deśa ), time ( kāla ), qualities ( gu ṇ a ), and vessel ( bhājana ) ( tāni tu dravyā ṇ i deśa-kāla-gu ṇ
+a-bhājana-sampadvīryabalādhānāt kriyāsamarthatamāni bhavanti ) 6 . Immediately afterward, Kalpasthāna 1.8 states:
+trividha ḥ khalu deśa ḥ —jāṅgala ḥ , ānūpa ḥ , sādhāra ṇ aśceti ("There are indeed three kinds of country/place: jāṅgala
+, ānūpa , and sādhāra ṇ a .") 6 The prose of Kalpasthāna 1.8 defines each land class as an integrated sensory bundle
+combining sky, terrain, water, wind, indicator plants, indicator birds, and inhabitant traits 6 . Two features of
+Kalpasthāna 1.8 stand out when the three habitats are compared. Classical jāṅgala is characterized by abundant open sky
+( paryākāśabhūyiṣ ṭ ha ḥ ), predominance of ākāśa mahābhūta , thin dry sand and gravel producing mirages, dry woodland
+species ( khadira , kadara , śamī , śallakī , dhava , āmalakī , va ṭ a , aśvattha ), ground birds ( lāva , tittiri ,
+cakora ), and inhabitants described as predominantly sturdy and hardy ( sthiraka ṭ hinamanuṣyaprāyo jñeya ḥ ) with a
+vāta–pitta tendency 6 . By contrast, ānūpa denotes water-rich, marshy, riverbank, and
+
+--- PDF page 6 ---
+coastal country with ponds, cool winds, dense blossoming forests, creepers, palms, and plantains ( hintāla , tamāla ,
+nārikela , kadalī ), waterbirds ( ha ṃ sa , cakravāka , balāka , kokila ), and inhabitants described as delicate (
+sukumārapuruṣa ḥ ) with a vāta–kapha predominance ( pavanakaphaprāyo jñeya ḥ ) 6 . Sādhāra ṇ a blends traits of both
+landscapes and is associated with inhabitants possessing balanced strength, tenderness, complexion, and compactness 9 .
+Elsewhere in the mūla , place acts as a direct modifier of ingested substances and collective health. In Vimānasthāna
+1.21–22 (under aṣ ṭ a-āhāravidhi-viśeṣāyatana , the eight factors governing diet), deśa indicates both a substance's
+habitat of origin—plants and animals from arid lands tending toward lightness, those from marshy lands toward
+heaviness—and its suitability to a locality 2 . Sūtrasthāna 26.14 notes that grapes and pomegranates grow sweet in the
+Himalayas but sour elsewhere, while Sūtrasthāna 27.209–212 differentiates the qualities of river waters by mountain
+origin (Himalaya, Malaya, Vindhya, Sahya, and Pāriyātra) 9 . At the population level, Vimānasthāna 3 ( Janapadoddhva ṃ
+sanīya ) examines how shared environmental derangement across air ( vāyu ), water ( jala ), land/locality ( deśa ), and
+season ( kāla ) can afflict an entire community simultaneously, overriding individual differences in constitution, diet,
+strength, and sātmya 25 . Finally, Sūtrasthāna 6.50 articulates the classical principle of deśasātmya : diet and
+lifestyle carrying qualities opposite to those characterizing a region are considered conducive to preserving
+equilibrium for its residents 2 . Classical Commentary ( Ṭ īkā ) Classical commentators applied Caraka's landscape triad
+to qualify general statements rather than letting rules stand uniformly across regions. Cakrapā ṇ idatta (whose native
+region is noted as Gau ḍ a Deśa in Siddhisthāna 12.42–45 9 ) explicitly restricts certain regimens by land
+type—commenting, for example, that Caraka's postpartum ( sūtika ) oleation regimen applies specifically to women of
+jāṅgala deśa rather than ānūpa deśa , where kapha predominates 38 . Collateral classical texts and later Ayurvedic
+compilations add further ecological granularity: Suśrutasa ṃ hitā ( Sūtrasthāna 36.12, 14) correlates six soil colors,
+smells, and tastes with the six rasas of local flora 6 , while later syntheses describe transitional sub-types such as
+jāṅgala-sādhāra ṇ a (predominantly arid with minor marshy features) 36 . In the Vimānasthāna 8 commentarial tradition,
+Cakrapā ṇ i maintains that bhūmideśa and āturadeśa must be weighed together: external habitat clarifies regional context
+and etiology, while the individual body remains the site of actual observation 3 . Modern Interpretation and Scholarly
+Debate Modern Indology highlights how easily contemporary readers misread jāṅgala and ānūpa . In The Jungle and the
+Aroma of Meats: An Ecological Theme in Hindu Medicine (1987), French anthropologist Francis Zimmermann showed that
+classical Sanskrit jāṅgala denoted open, dry, sunlit savannah, pseudo-steppe, and sparse woodland—reversing the modern
+English word "jungle" (dense wet rainforest), which aligns far closer to ānūpa 40 . Working from a French structuralist
+framework, Zimmermann proposed that classical Indian medicine elevated the jāṅgala–ānūpa opposition into a pervasive
+cultural and medical taxonomy linking jāṅgala with dryness, health, and civilized settlement, ānūpa with unhealthy
+marshy margins, and sādhāra ṇ a with a mediating middle ground 41 .
+
+--- PDF page 7 ---
+In a widely cited review in The Journal of Religion (1991), anthropologist Gananath Obeyesekere commended Zimmermann's
+scholarship as path-breaking while sharply contesting its structuralist thesis 40 . Obeyesekere argued that elevating
+jāṅgala versus ānūpa into the cornerstone of Ayurveda imposes a rigid binary onto a more fluid combinatorial doctrine
+governed by the five elements ( pañcamahābhūta ) and three doṣas , which operate across meats, plants, minerals, and
+climates alike 41 . He also cautioned that Zimmermann shuttles uncritically between ancient medical taxonomies and
+modern ecological maps 41 . For a personal diarist, Obeyesekere's critique carries an immediate practical lesson:
+classical bhūmideśa labels are qualitative, humoral-botanical typologies rooted in ancient South Asian landscapes, not
+plug-and-play meteorological codes for modern global cities. Habituation ( Sātmya , Okasātmya , and Gradual Adaptation)
+Primary Text ( Mūla ) In the Charaka Samhita , sātmya names the compatibility between an individual body and the foods,
+climates, or practices it regularly encounters. (A secondary educational review on Veda Roots Ayurveda counts 83
+occurrences of the term in the mūla verses and 64 in Cakrapā ṇ i's commentary, though those tallies have not been
+verified here against an independent critical concordance 1 .) The treatise defines sātmya twice in the Vimānasthāna .
+First, in Vimānasthāna 1.20, sātmya is defined as that which agrees with the self ( ātman ) and is explicitly equated
+with upaśaya (wholesome support) 1 ; within the same chapter, sātmya is graded threefold—superior ( pravara ), middling
+( madhya ), and inferior ( avara )—and sevenfold by taste compatibility, ranging from habituation to all six tastes (
+sarvarasa-sātmya , considered superior) down to single-taste habituation ( ekarasa-sātmya ) 5 . Second, in Vimānasthāna
+8.118 ( Caraka.net — Vi. 8.118 ), the text links sātmya directly to continuous repetition: sātmya ṃ nāma tadyat
+sātatyenopasevyamānamupaśete ("That which, being continuously resorted to, proves wholesome/agreeable is called sātmya
+.") 2 At this same locus, the prefix oka is attached to denote habituation acquired through spontaneous, repeated
+exposure ( okasātmya ) 1 . In Vimānasthāna 1.21–22, under upayokt ṛ (the consumer—the eighth of the aṣ ṭ
+a-āhāravidhi-viśeṣāyatana ), dietary wholesomeness ( pathya ) or unwholesomeness ( apathya ) is anchored in the
+individual's okasātmya , meaning that a substance's abstract properties cannot be evaluated independently of what the
+consumer is habituated to 23 . Sūtrasthāna 6 ( Tasyāśitīya ) extends adaptation across seasons ( ṛ tusātmya , 6.3) and
+regions ( deśasātmya , 6.50), and explains that through okasātmya even ordinarily unsuitable or harmful foods and habits
+can be tolerated without immediate ill effect when encountered continuously in small increments 2 . (The exact verbatim
+Sanskrit and verse number for the okasātmya passage in Sūtrasthāna 6 are absent from the online chapter extract
+consulted and should be checked directly in NIIMH e-Caraka 20 .) Crucially, the primary text places clear limits on
+habituation and warns against abrupt
+
+--- PDF page 8 ---
+disruption. In Sūtrasthāna 7.36–38 ( Navegāndhāra ṇ īya ), when transitioning away from an ingrained unwholesome habit
+toward a wholesome one, the text outlines pādā ṃ śika krama —a quarter-by-quarter ( pādā ṃ śa ) gradual withdrawal
+paired with gradual adoption ( Caraka.net — Sū. 7.36–37 ) 18 . Verse 7.38 ( Caraka.net — Sū. 7.38 ) states the
+underlying principle verbatim: krame ṇ āpacitā doṣā ḥ krame ṇ opacitā gu ṇ ā ḥ | santo yāntyapunarbhāvamaprakampyā
+bhavanti ca (Literally: faults/ doṣas diminished gradually reach non-return, and good qualities built up gradually
+become unshakable.) 19 A second boundary emerges when comparing regional habituation in Cikitsāsthāna 30.315–319 with
+chronic excess in Vimānasthāna 1.17–18. Cikitsāsthāna 30.315–319 surveys collective deśasātmya across South and Central
+Asia: peoples of Bāhlīka , Pahlava , Cīna , Śūlika , Yavana , and Śaka are habituated to meat ( mā ṃ sa ), wheat (
+godhūma ), mādhvīka wine, surgery ( śastra ), and cautery ( vaiśvānara ); easterners ( Prācya ) to fish ( matsya );
+Sindhu residents to milk ( kṣīra ); Aśmaka and Avantika inhabitants to oil and sour foods; Malaya residents to roots,
+tubers, and fruits; southerners ( Dakṣi ṇ a ) to thin gruel ( peyā ); northwesterners ( Uttara–Paścima ) to mantha
+drinks; and central inhabitants ( Madhyadeśa ) to barley, wheat, and milk products 2 . Yet Vimānasthāna 1.17–18 sharply
+qualifies such regional adaptation: populations in the east and Cīna who continuously consume excessive alkali ( kṣāra
+), and residents of Bāhlīka , Saurāṣ ṭ ra , Sindhu , and Sauvīra who overuse salt ( lava ṇ a ), still develop chronic
+conditions including blindness, impotency, premature greying, baldness, and constricting cardiac pain 5 . In the mūla ,
+habituation blunts acute incompatibility, not cumulative excess. Sanskrit Lexicography: Why Oka Links "Habituation" to
+"Home" Lexicographical sources illuminate why okasātmya sits directly at the bridge between "home" and "habit." In
+Monier-Williams' Sanskrit-English Dictionary and V. S. Apte's Practical Sanskrit-English Dictionary ( GRETIL Apte ), the
+neuter noun okas (alongside oka , derived from the verbal root √ uc , "to be pleased with, to be accustomed to") carries
+two interwoven meanings: (1) abode, dwelling-place, house, residence, or night's lodging (seen in compounds such as
+an-okas-hā , "not leaving the house," gav-okas , "abode of cattle," and divaukas , "having heaven as a dwelling"); and
+(2) in Vedic usage such as tad-okas , "rejoicing in" or "accustomed to" 44 . Etymologically, okasātmya therefore encodes
+a spatial metaphor: repeated exposure turns an external diet, environment, or practice into an okas —a familiar
+"dwelling" in which the body settles comfortably, even when that pattern began as foreign or potentially injurious 1 .
+Classical Commentary ( Ṭ īkā ) Classical commentators systematized Caraka's remarks on sātmya and debated its
+operational timelines. Commenting on Sūtrasthāna 15.5, Cakrapā ṇ idatta notes that sātmya varies across six factors:
+region ( deśa ), season/time ( kāla ), disease ( vyādhi ), natural constitution ( prak ṛ ti ), inherent nature (
+svabhāva ), and repeated practice ( abhyāsa ) 1 . Cakrapā ṇ i further explains that okasātmya becomes so integrated into
+the body's nature that even otherwise harmful factors stop causing immediate harm, contrasting acquired adaptation with
+sahaja-sātmya —the innate, harmonious coexistence of mutually opposite doṣas within the body, analogous to venom not
+
+--- PDF page 9 ---
+harming the snake that carries it 24 . Later commentators refine these distinctions further: Gaṅgādhara equates
+abhyāsasātmya directly with okasātmya 42 ; Ḍ alha ṇ a (on Suśruta Sūtrasthāna 35.40) defines sātmya concisely as
+anything producing comfort ( sukha ) and extends deśasātmya to anatomical sites or organs (such as cakṣuṣya , suitable
+for the eyes) 1 ; and Aru ṇ adatta (on Aṣ ṭ āṅgah ṛ daya ) splits sātmya into congenital suitability ( ātmasātmya ) and
+suitability acquired through brief or repeated practice ( svalpakālābhyāsa ) 42 . Significantly, commentators diverge on
+the duration of pādā ṃ śika krama ( Sūtrasthāna 7.36–38), because the mūla specifies quarter-steps ( pādā ṃ śa ) and
+intervals ( antara ) without fixing an unambiguous calendar. As documented in a comparative commentarial study, Cakrapā
+ṇ i works out a 15-day progression, whereas Gaṅgādhara and Yogīndranātha Sen calculate a 10-day cycle, alongside a 7-day
+reckoning also discussed in the tradition 50 . This divergence confirms that precise adaptation timelines are
+commentarial constructions rather than constants stated in the primary Sanskrit text. Modern Interpretation Contemporary
+Ayurvedic textbooks and web portals organize Caraka's dispersed passages into neat hierarchical schemes—typically
+dividing sātmya into prak ṛ tisātmya ( ājanmasātmya , innate from birth) versus abhyāsasātmya (acquired), and
+subdividing acquired suitability into vyādhisātmya , deśasātmya , okasātmya , and ṛ tusātmya 2 . Modern writers also
+propose empirical analogies outside the classical tradition: a secondary Ayurvedic essay on Veda Roots Ayurveda compares
+okasātmya to behavioral habit automaticity (citing Lally et al.'s study finding an average of 66 days, range 18–254
+days, to reach automaticity) 1 ; contemporary Ayurvedic journals analogize pādā ṃ śika krama and okasātmya to
+pharmacological tolerance and gradual tapering 21 ; and both an informal blog essay and a review article connect
+regional deśa and okasātmya to shifts in gut microbiota following relocation 3 . While useful as modern conceptual
+bridges, none of these mechanisms appear in the Sanskrit mūla or classical ṭ īkā . Home, Temporary Stays, Familiarity,
+and Changes of Place Mapping everyday biographical mobility—living at home, visiting temporarily, feeling familiar or
+disoriented, and relocating—onto the Charaka Samhita yields five grounded textual findings. First, the text splits
+"home" into three biographical checkpoints rather than a single status. In the bhūmideśa examination of Vimānasthāna 8
+(~8.92–93), the physician asks: tadyathā—aya ṃ kasmin bhūmideśe jāta ḥ sa ṃ v ṛ ddho vyādhito vā; tasmi ṃ śca bhūmideśe
+manuṣyā ṇ āmidamāhārajātam, ida ṃ vihārajātam, idamācārajātam, etāvacca balam 4 This single question separates
+birthplace ( jāta ḥ ), place of upbringing and growth ( sa ṃ v ṛ ddha ḥ ), and place where illness occurred ( vyādhito
+vā ) 4 . Someone born in a marshy coastal zone ( ānūpa ), raised on an arid plateau ( jāṅgala ), and currently living in
+an intermediate river plain ( sādhāra ṇ a ) carries layered, potentially conflicting baselines. Neither birthplace nor
+current residence alone defines their relationship to place. Second, relocation is explicitly recognized, but short-term
+stays lack a textual duration threshold. The treatise acknowledges geographic mobility directly: Śārīrasthāna 1.70–74
+uses
+
+--- PDF page 10 ---
+Pā ṭ aliputra to illustrate deśāntaragamana (relocation or travel to another land), trade networks such as the
+Uttarapatha route link eastern India through Gandhāra to Bāhlīka , and the text stages conferences across multiple
+landscapes—the Himalayas, Mount Kailāsa, Kampilya on the Gaṅgā, and Pañcagaṅgā 9 . Crucially, however, no passage in the
+mūla fixes how many days, weeks, or seasons a temporary visitor must remain in a new bhūmideśa before shifting from
+"unadapted visitor" to "habituated resident" ( deśasātmya ). At most, the text provides the qualitative principles that
+habituation grows through continuous repetition ( sātatyenopasevyamāna , Vi. 8.118 2 ) and that gradual transitions
+stabilize better than abrupt shifts ( Sū. 7.36–38 19 ). Third, changing place in the classical worldview bundles
+ecological shift with cultural and dietary shift. Immediately after asking where a person was born, raised, or became
+ill, Vimānasthāna 8 ties that bhūmideśa to three collective patterns of its inhabitants: local foods ( āhārajāta ),
+daily activities and lifestyle ( vihārajāta ), and customs or conduct ( ācārajāta ), alongside baseline strength ( bala
+) 4 . Traveling to another region therefore alters not only climate and terrain, but also water source ( Sū.
+27.209–212), local produce qualities ( Sū. 26.14; Vi. 1.21–22), staple dishes ( Ci. 30.315–319), and daily rhythms 2 .
+Modern travel frequently uncouples these variables: a traveler can fly to an opposite climate while eating familiar
+imported foods inside climate-controlled buildings. Fourth, climatic familiarity ( deśasātmya ) is distinct from
+immediate psychological and sensory ease ( iṣ ṭ e deśe ). In Vimānasthāna 1.24–25, the dietary rules specify iṣ ṭ e deśe
+iṣ ṭ asarvopakara ṇ am aśnīyāt —eating in a congenial, agreeable immediate setting equipped with suitable accessories so
+that an unpleasant environment does not cause mental depression 5 . In personal experience, "feeling at home" can point
+to this immediate sensory comfort ( iṣ ṭ e deśe ), to ingrained personal routines ( okasātmya ), or to long-term
+climatic acclimation ( deśasātmya ). A person can feel acutely unsettled in an unfamiliar room inside their own
+hometown, or deeply at ease in a familiar guest house located in a foreign climate. Fifth, a home environment can become
+acutely abnormal without changing its underlying land classification. Vimānasthāna 3 ( Janapadoddhva ṃ sanīya )
+illustrates how a normally habitable locality ( deśa ) can undergo collective environmental corruption—abnormal winds,
+polluted water, unseasonal weather, or ecological disruption 25 . In a diary, a severe heatwave, flood, or air-pollution
+episode at home transforms lived environmental exposure even though the geographic label still reads "Home." Evaluating
+Ambiguity in the Diary Label “Away (Land Type)” A compact personal diary tag such as "Away (land type)" (for example,
+"Away (Anupa)" or "Away (Arid)") looks tidy on the page, yet it silently collapses four independent axes distinguished
+in the Charaka Samhita while omitting a fifth structural blind spot regarding environmental anomalies at home.
+
+--- PDF page 11 ---
+
+
+--- PDF page 12 ---
+Unpacking these four axes alongside the unannotated "Home" baseline reveals five concrete ambiguities when revisiting
+entries months or years later: 1. Ambiguity of "Away" (Which Baseline Is Absent?): "Away" presumes a single stable home.
+Under Vimānasthāna 8's tripartite inquiry ( jāta ḥ , sa ṃ v ṛ ddha ḥ , vyādhito vā ) 4 , returning to a childhood
+hometown after years living elsewhere might be logged as "Away" (from current address) even though its climate,
+foodways, and childhood okasātmya are deeply familiar. Conversely, moving permanently to a new city might be tagged
+"Home" in week two even though deśasātmya has not yet developed. 2. Ambiguity of Duration and Adaptation Phase: The
+label strips out time. Day 1 of an abrupt trip—before gradual habituation ( sātmīkara ṇ a / pādā ṃ śika transition 19 )
+has occurred—and Week 6 of a slow stay in which local foods and routines are settling into okasātmya 1 receive the
+identical tag. 3. Ambiguity of "(Land Type)" in Built Environments and Weather Shifts: Classical bhūmideśa ( jāṅgala ,
+ānūpa , sādhāra ṇ a 6 ) describes pre-modern outdoor ecological systems anchored in flora, water tables, wind, and sky 9
+. A modern traveler visiting a humid coastal city ( ānūpa analog) who spends nearly all day inside dehumidified or
+heated rooms does not undergo classical ānūpa exposure. Diarists also routinely blur bhūmideśa (stable geography) with
+kāla (season or transient weather), such as tagging an arid plateau "marshy" during a brief rainstorm. 4. Conflation of
+Outdoor Climate, Micro-Setting Comfort, and Local Customs: Writing "Away (Jangala)" leaves unclear whether the notable
+shift was dry outdoor terrain ( Kalpasthāna 1.8 6 ), a change in local food, water, and daily schedule ( āhārajāta ,
+vihārajāta , ācārajāta in Vimānasthāna 8 4 ; Cikitsāsthāna 30.315–319 9 ), or simply staying in an uncomfortable, noisy,
+or unfamiliar room ( iṣ ṭ e deśe in Vimānasthāna 1.24–25 5 ). 5. Blindness to Local Environmental Anomalies at Home:
+Because "Away (land type)" attaches environmental metadata only to travel, it leaves "Home" blank—obscuring acute shifts
+in air quality, water, or unseasonal weather comparable to the collective environmental variables discussed in
+Vimānasthāna 3 25 . A Disambiguated Personal Diary Schema (Non-Clinical) To preserve clarity in a private diary without
+treating ancient medical categories as clinical diagnostics, the four classical axes can be unpacked into five compact
+descriptive fields—splitting the spatial-scale axis into outdoor ecological setting versus immediate indoor familiarity,
+and applying those fields equally whether at home or traveling: Diary Field What It Captures Classical Conceptual
+Parallel (Descriptive Only) Example Diary Entry 1. Biographical Relation to current Jāta ḥ / sa ṃ v ṛ ddha ḥ Transit
+(non-native)
+
+--- PDF page 13 ---
+Relation residence, childhood home, or unfamiliar locale / vyādhito vā ( Vi. 8 ~92–93 4 ) vs. Childhood region
+(visiting) vs. Primary residence 2. Duration & Continuity Length of continuous stay in current location Continuous
+exposure ( sātatyenopasevya māna , Vi. 8.118 2 ); gradual shift ( Sū. 7.36–38 19 ) Day 2 of 5 or Week 8 (relocated) 3.
+Outdoor Ecological Setting Broad regional climate/terrain plus season, weather anomaly, and indoor-vs.-outdoor exposure
+Bhūmideśa ( Ka. 1.8 6 ) separated from kāla (season) and local anomaly ( Vi. 3 25 ) Coastal humid (≈ Ānūpa analog),
+winter; mostly indoor A/C 4. Immediate Setting Familiarity Sensory and psychological ease of the room or immediate space
+Iṣ ṭ e deśe ( Vi. 1.24–25 5 ) Unfamiliar hotel room vs. Familiar relative's home 5. Routine & Diet Continuity Whether
+meals, water, and daily schedule match personal habits Okasātmya ( Vi. 1.21–22 24 ); āhāra / vihāra / ācārajāta ( Vi. 8
+4 ) Local diet & shifted schedule vs. Usual routine maintained Summary of Textual Uncertainties and Verification Limits
+To maintain philological accuracy in a private reference log, five explicit uncertainties should remain flagged
+alongside these notes: ● Redaction Stratification: The canonical threefold landscape classification ( Kalpasthāna 1.8)
+belongs to D ṛḍ habala's later completion (~6th century CE) rather than Caraka's earlier redaction (~100 BCE–200 CE),
+and Cikitsāsthāna 30.315–319 sits within a section where seventeen chapters were supplied by D ṛḍ habala 8 . Treating
+all sections as a single historical layer flattens centuries of textual evolution. ● Edition-Dependent Verse Numbering
+and Partial Online Extracts: Prose numbering varies slightly across printed and digital editions—for example, aṣ ṭ
+a-āhāravidhi-viśeṣāyatana is cited as Vimānasthāna 1.21 in some editions and 1.22 in
+
+--- PDF page 14 ---
+others, and the regional habituation survey is cited as Cikitsāsthāna 30.315–318 or 30.315–319 2 . Additionally,
+verbatim Sanskrit lines and exact verse boundaries for the okasātmya passage in Sūtrasthāna 6 and the biographical
+bhūmideśa inquiry in Vimānasthāna 8 (~8.92–93) were not reproduced in full in the web-portal extracts consulted and
+should be checked directly in the printed Jadavaji Trikamji edition or NIIMH e-Caraka 3 . ● No Primary-Text Day Count
+for Geographic Acclimatization: Although commentators propose 7-, 10-, or 15-day schedules for pādā ṃ śika krama habit
+transitions 50 , the mūla sets no numeric threshold for when a temporary stay in a new bhūmideśa consolidates into
+deśasātmya . ● Ecological Translation Limits: As the Zimmermann–Obeyesekere debate underscores, jāṅgala , ānūpa , and
+sādhāra ṇ a are classical South Asian humoral-botanical typologies tied to specific flora and fauna 9 . Applying them
+outside South Asia—or inside climate-controlled urban architecture—is always a loose modern analogy rather than a direct
+textual correspondence. ● Strict Scope Boundary: All classical descriptions linking deśa , doṣa , and sātmya are
+presented solely as historical, philological, and taxonomic notes for personal journaling; nothing in this guide
+constitutes clinical evaluation or treatment advice. Works cited 1. Habits in Ayurveda: Okasatmya and Changing a Habit
+Slowly, https://www.vedarootsayurveda.com/learn/habits 2. Satmya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Satmya 3. (PDF) ROLE OF DESHA IN DECIDING DIET AND LIFESTYLE,
+https://www.researchgate.net/publication/378016515_ROLE_OF_DESHA_IN_DECI DING_DIET_AND_LIFESTYLE 4. Rogabhisagjitiyam
+Vimana: Charaka Samhita Vimana Sthana 8th, https://www.easyayurveda.com/charaka-rogabhisagjitiyam-vimana-8th-chapter/ 5.
+Rasa Vimana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Rasa_Vimana 6. Making ready a drug – BAMS
+notes Bhaishajya Kalpana, https://vaidyagenie.antatah.com/topics/pharm-formulation 7. (PDF) Anukta Vyadhi Nidana through
+the Principles of Charaka's, https://www.researchgate.net/publication/384434898_Anukta_Vyadhi_Nidana_thr
+ough_the_Principles_of_Charaka's_Nidana_Sthana 8. Charaka Samhita - Wikipedia,
+https://en.wikipedia.org/wiki/Charaka_Samhita 9. Medical geography in Charaka Samhita - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4492020/ 10. Reconceptualizing puruṣa within the Sā ṃ khya-kārikā,
+https://etheses.whiterose.ac.uk/id/eprint/36480/1/Reconceptualizing%20puru%E1
+%B9%A3a%20within%20the%20S%C4%81%E1%B9%83khya-k%C4%81rik%C4%8 1.pdf
+
+--- PDF page 15 ---
+11. Ayurveda in the New Millennium, https://api.pageplace.de/preview/DT0400.9781000204889_A39991134/preview-9
+781000204889_A39991134.pdf 12. Charak Samhita New Edition,
+https://www.carakasamhitaonline.com/index.php/Charak_Samhita_New_Edition_ %28Wiki%29_Project 13. Charak Samhita Online
+Edition- A step towards globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 14. Agnivesa:
+Carakasamhita - GRETIL, https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 15. Charaka
+Samhita ( Sanskrit) With Ayurveda Dipika Commentary Of,
+https://archive.org/details/LXpJ_charaka-samhita-sanskrit-with-ayurveda-dipika- commentary-of-chakra-pani-dutta-by 16.
+seventeenth century: despite periodic warnings about its poisonous,
+https://www.cambridge.org/core/services/aop-cambridge-core/content/view/32E
+D1506C9F121AAEFB05177A69DA2C7/S0025727300067624a.pdf/dominik_wujasty
+k_the_roots_of_ayurveda_selections_from_sanskrit_medical_writings_new_delhi_
+penguin_books_india_1998_pp_xvi_389_rs_250_0140436804.pdf 17. A Historical Inquiry into Disease and Healing in Ancient
+Indian, https://socialresearchfoundation.com/new/publish-journal.php?editID=13606 18. Caraka Sa ṃ hitā 1.7.36-37 —
+navegāndhāra ṇ īya, https://www.caraka.net/v/1/7/36-37 19. Caraka Sa ṃ hitā 1.7.38 — navegāndhāra ṇ īya,
+https://www.caraka.net/v/1/7/38 20. Tasyashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Tasyashiteeya_Adhyaya 21. CONCEPT OF SATMYA IN AYURVEDA: A CLASSICAL ... -
+IJNRD, https://www.ijnrd.org/papers/IJNRD2511242.pdf 22. Role of Life Style in Aetiopathogenesis and Management of
+Asthma, https://www.ijaas.org.in/Download/Journals/Vol%201%20No%201%202015/Kumar %20Jitendra.pdf 23. Uditi M. Dhaygude
+et al: Role of Aahar Vidhi Visheshayatana in, https://iamj.in/public/article/d02dfa0a-571e-4f4a-af4e-a3a75864bd4f/pdf
+24. Satmya | PDF - Scribd, https://www.scribd.com/document/896537879/Satmya 25. Vimana Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Vimana_Sthana 26. Charaka Janapadoddhvamsaniyam Vimana: 3rd Chapter:
+Epidemic, https://www.easyayurveda.com/charaka-janapadoddhvamsaniyam-vimana-3rd-c hapter/ 27. Caraka Sa ṃ hitā 1.11.4 —
+tisraiṣa ṇ īya, https://www.caraka.net/v/1/11/4 28. Caraka Sa ṃ hitā 3.8.118 — rogabhiṣagjitīyavimāna,
+https://www.caraka.net/v/3/8/118 29. Madanakalpa Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Madanakalpa_Adhyaya 30. Chapter 22 - Pharmacy,
+https://www.wisdomlib.org/hinduism/book/history-of-indian-medicine-and-ayurv
+
+--- PDF page 16 ---
+eda/d/doc627461.html 31. Charaka Kalpa Sthana 1st Chapter Madanakalpam - Easy Ayurveda,
+https://www.easyayurveda.com/madanakalpam/ 32. ISSN: 2320-5407 Int. J. Adv. Res. 12(01), 692-696,
+https://www.journalijar.com/uploads/2024/01/65c0907172735_IJAR-45687.pdf 33. Jyoti Devangamath & Sumi Shaji: Dashavidha
+Parikṣya Bhava, https://iamj.in/public/article/eda7a2cc-795d-442f-81ca-2ffda3d9e2e8/pdf 34. Uditi M. Dhaygude et al:
+Role of Aahar Vidhi Visheshayatana in, https://www.wisdomlib.org/uploads/journals/iamj/2023-issue-08-august/1980_19
+88.pdf 35. Basic Ayurvedic Concepts in Veterinary Texts,
+https://www.wisdomlib.org/hinduism/book/journal-of-the-european-ayurvedic-s ociety/d/doc1474805.html 36. Chiranjit
+Biswas et al: Influence Of The Geographical Environment,
+https://iamj.in/public/article/3944f71c-daf7-4c57-989e-35f0e988785a/pdf?downl oad=1 37. Telangana Nipah Virus Outbreak:
+7 Cases Confirmed, https://panaceayur.com/news/telangana-nipah-virus-outbreak-seven-confirmed- cases/ 38. (PDF) Sutika
+Swasthavrittamwith Critical Review of Comprehensive,
+https://www.researchgate.net/publication/346796512_Sutika_Swasthavrittamwith
+_Critical_Review_of_Comprehensive_Approaches_through_Various_Samhitas 39. [Pavithra S et al:A Glimpse On Clinical
+Perspective Of Satmya], https://www.ijaar.in/index.php/journal/article/download/105/87 40. Ayurveda and the
+Structuralist Beef - Samvriti, https://www.samvriti.com/2013/09/30/ayurveda-and-the-structuralist-beef/ 41. Critical
+Review of Hindu Medicine's Ecology | PDF | Ayurveda - Scribd,
+https://www.scribd.com/document/903371724/Hindu-Medicine-and-the-Aroma- of-Structuralism-Gananath-Obeyesekere 42.
+AYUSHDHARA, https://ayushdhara.in/index.php/ayushdhara/article/download/193/145/508 43. The Classical Foundations ·
+Āyurveda - Ana Seahawk, https://anaseahawk.com/Ayurveda/the-classical-foundations.html 44. Monier-Williams -
+Buddhism-dict.net, http://buddhism-dict.net/ddb/monier-williams/mw-14.html 45. Függelék:Sanskrit-English/o – Wikiszótár,
+https://hu.wiktionary.org/wiki/F%C3%BCggel%C3%A9k:Sanskrit-English/o 46. A practical grammar of the Sanskrit language -
+Wikimedia Commons, https://upload.wikimedia.org/wikipedia/commons/b/b5/A_practical_grammar_of_t
+he_Sanskrit_language_-_arranged_with_reference_to_the_classical_languages_of
+_Europe%2C_for_the_use_of_English_students_%28IA_cu31924023200748%29.p df 47. Apte: The Practical Sanskrit-English
+Dictionary, https://gretil.sub.uni-goettingen.de/gretil/6_sres/2_dict/aptese_u.htm 48. Monier-Williams Sanskrit-English
+Dictionary -- t - tuninst.net,
+
+--- PDF page 17 ---
+http://www.tuninst.net/SED-MW/download-prem/t.htm 49. Full text of "A Sanskrit reader : with vocabulary and notes",
+https://archive.org/stream/sanskritreaderwi00lanmiala/sanskritreaderwi00lanmial a_djvu.txt 50. International Ayurvedic
+Medical Journal | PDF - Scribd, https://www.scribd.com/document/700283035/3662-3666 51. Study to Evaluate the
+Comparative Efficacy of Medhya Rasayana, https://www.researchprotocols.org/2024/1/e51833/PDF 52. Satmya | Request PDF -
+ResearchGate, https://www.researchgate.net/publication/345968197_Satmya 53. Does Ayurveda Not Recommend Fermented Foods?
+— The Answer, https://note.com/chica_kanazawa/n/ne44d553c52b3?hl=en

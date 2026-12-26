@@ -1,0 +1,251 @@
+P02b Participant Diary Action State Comparison.pdf
+
+--- PDF page 1 ---
+Recording Action States Without Implied Endorsement, Adherence, or Safety Across participant diaries, clinical data
+standards, and personal tracking apps, no single consumer diary cleanly distinguishes whether an action was suggested,
+assigned in a comparison, declined, partially completed, deviated from, or done independently without leaking normative
+pressure. Many self-comparison diaries center on compliance tracking, while common habit and health trackers frame
+omissions around missed targets or moralized diligence 1. Separating what was proposed from what happened —and
+separating choosing not to act from not recording —requires combining data-modeling primitives from healthcare standards
+(HL7 FHIR, CDISC SDTM/CDASH) with low-friction human state vocabularies from structured clinical worksheets (DBT Diary
+Cards) and open-source mobile trackers (Loop Habit Tracker, Zwyka) 4. For Guna , a private Android diary for days when
+even a few taps feel difficult, the core takeaway is that neutrality is a record-schema property before it is a wording
+choice. When a diary decouples an action's origin (independent, suggested, or comparison option) from its execution
+state (unrecorded, declined, partial, adapted, or done), it can preserve partial attempts, deviations, and opt-outs
+without implying that any action was endorsed, required, or safe. Throughout this report, Documented Practice
+(mechanisms observed in published specifications, peer-reviewed papers, and open-source repositories) is explicitly
+separated from Design Inference (synthesized implications for optional, low-tap recording in Guna). Comparative
+Landscape of Participant Diaries and Standards Looking beyond self-comparison apps alone, Documented Practice spans four
+domains: healthcare interoperability and clinical-trial standards (HL7 FHIR, CDISC SDTM/CDASH), behavioral and
+ecological diaries (DBT Diary Cards, m-Path, eCOA guidance), individual-comparison diaries (Self-E, TummyTrials,
+StudyU/StudyMe, Trialist), and personal mobile trackers and chronic-illness prototypes (Loop Habit Tracker, Zwyka, Apple
+Health, MedTrack, Trackly, and a low-burden migraine diary prototype).
+
+--- PDF page 2 ---
+As the matrix shows, Documented Practice divides cleanly by domain priorities. Interoperability and clinical-data
+standards invest heavily in separating origin , authority , and absence of a report , whereas behavioral worksheets and
+open-source mobile apps focus on gradations of human effort and low-tap non-completion 4. The table below summarizes the
+documented primitives, neutrality tensions, and direct sources across the broader set of reviewed systems.
+
+--- PDF page 3 ---
+System or Standard (Direct Source) Documented Origin States (Suggested / Assigned / Independent) Documented Declined,
+Partial, Deviation & Unrecorded Primitives Documented Framing & Neutrality Tension HL7 FHIR Workflow ( RequestIntent ,
+Procedure , QI-Core Ballot ) Separates Request from Event. intent distinguishes proposal (suggestion without
+authorization), option (conditional component in a request group), plan, directive, and order 8. Events can omit basedOn
+(0..*) 5. QI-Core ballot uses Task.status = rejected + reason for declined proposals 12. Event status separates
+completed, stopped (terminated before completion), not-done, and unknown; basedOn references requests fulfilled "in
+whole or in part" 5. Strips authority from proposal and option, though multi-resource workflow patterns add structural
+complexity if exposed directly 5. CDISC SDTM / CDASH ( SDTMIG v3.3 , CDASHIG v2.0 , SDTMIG v3.4 PDF ) --PRESP = Y marks
+pre-specified/solicit ed items; null marks spontaneously reported items 15. ECMOOD separates SCHEDULED (planned) from
+PERFORMED (actual) rows 9. --OCCUR = N (did not happen) is distinct from --STAT = NOT DONE (unanswered) + --REASND
+(e.g., SUBJECT REFUSED) 9. EC records actual amounts; --ADJ and ECREASOC record reasons for adjustments or occurrence
+values 9. Cleanly separates non-occurrence from missing reports, but relies on strict regulatory conditional-nullabilit
+y rules 9. DBT Diary Card ( UW BRTC Instructions ) Lists taught skills and weekly homework alongside an 0–7 scale
+distinguishes 0 (not thought of), 1 (thought of, didn't Explicitly instructs a non-judgmental stance on sensitive
+behaviors, yet
+
+--- PDF page 4 ---
+optional custom column, freeform notes, and PRN / Over-the-Counter (as-needed) fields 6. want to), 2 (wanted to, not
+used), 3 (tried, couldn't use), 4/5 (tried, used), and 6/7 (didn't try, used) 6. Line-outs mark bulk zeros; "ditto"
+avoids repetition 6. bundles perceived helpfulness (helped vs didn't help) into states 4–7 6. Self-E ( CHI 2021 Paper )
+Pre-configured menu or user-customized options; displays daily assigned comparison condition on the home screen 22. Asks
+which of the two conditions the user actually performed (recognizing schedule non-compliance); no dedicated UI states
+documented for declined, partial, or independent actions 22. Preconceived beliefs about how "healthy" a listed option is
+affected following directions and trust; frequent prompts caused tracking fatigue 22. TummyTrials ( PMC5432136 ) Assigns
+daily breakfast conditions across a 12-day structured diary with instructions and reminders 1. Logs daily "breakfast
+compliance" and notes when a participant deviated on a given morning; full UI schema for partial, declined, or
+independent entries was not accessible 1. Framed around "compliance" and "adherence," highlighting friction when
+structured protocols meet everyday life 1. StudyU & StudyMe ( StudyU JMIR , StudyMe Trials ) StudyU separates
+researcher-publishe d study definitions from participant daily tasks; StudyMe lets users define single- or Displays
+daily task checklists and study progress bars; detailed schema handling for declined, partial, or unprompted entries
+Progress bars and task checklists anchor participation around completion and adherence 23.
+
+--- PDF page 5 ---
+two-option comparison tasks 23. was not accessible 23. Trialist ( PREEMPT Qualitative , Protocol ) Patient and clinician
+jointly select two options from a menu for daily comparison tracking 27. Daily reminders and symptom/side-effect diary
+entries; no documented non-binary declined, partial, or independent action states 27. In qualitative interviews,
+clinician explanation was cited as the "most influential factor" in decisions, reflecting strong clinical framing 29.
+m-Path & eCOA ( m-Path Guide , SCDM eCOA 2025 ) m-Path separates system-timed prompts (signal-contingent) from
+user-initiated logs (event-contingent button/applet) 30. SCDM eCOA mandates direct, unamended participant reporting and
+low-burden usability; neither source specifies coding rules for optional partial or declined items 31. m-Path's guide
+notes empty event-contingent logs are ambiguous (no event vs. unreported event) and demanding during distress 31. Loop
+Habit Tracker ( GitHub Repo , Entry Values , Skip Thread ) User-defined routines only; no suggested or
+comparison-assigne d origin states 7. 5-value Entry model: UNKNOWN (-1), NO (0), YES_AUTO (1) (not expected), YES_MANUAL
+(2), SKIP (3) ("not applicable") 7. Filter distinguishes entered (non-UNKNOWN) from completed 35. SKIP emerged so users
+wouldn't feel pressured to misreport during illness or disruptions 36; users also requested "done sub-optimally" 37.
+Retains "good habits" framing 33. Zwyka (Alpha) ( GitHub Repo ) User-defined habits (including habits to avoid); no
+suggested or comparison origin states 4. Single-tap partial marks: · started, \ 25%, | 50%, / 75%, X 100%, ▣ >100%, plus
+— skipped, long-press to clear, Compact low-tap partiality and bulk-skip controls, though it retains daily completion
+percentages and
+
+--- PDF page 6 ---
+and one-tap day-wide skip for unmarked items 4. avoidance-day counts 4. Apple Health, MedTrack & Chronic-Illness
+Prototypes ( Apple Support , MedTrack , Migraine Prototype , Trackly ) Apple Support documents scheduled logs
+(Taken/Skipped) 38; MedTrack (vendor app listing) adds separate As-Needed logs 39; Trackly and the migraine prototype
+let users define custom indicators and goals 40. MedTrack offers one-tap Taken/Skipped, clear/undo, and time edits 39.
+The migraine prototype adds quick trackers for bare presence cues during difficult episodes and an explicit lapsing page
+for breaks 40. MedTrack labels unlogged scheduled items "missed" 39. Flexible, user-authored diaries (Trackly, migraine
+quick cues/lapsing) support agency and lower episode burden 40. How Records Distinguish Action States Without Implied
+Endorsement, Adherence, or Safety Avoiding implied endorsement, adherence, or safety requires resolving four distinct
+semantic ambiguities in diary data structures. Below, Documented Practice from specifications and studies is paired
+directly with Design Inference for neutral recording. Origin Versus Authority: Avoiding Implied Endorsement and Safety
+Documented Practice: Clinical workflow standards prevent implied endorsement by encoding the authority level of an
+action's origin rather than assuming every prompt is a directive. HL7 FHIR's RequestIntent code system defines proposal
+as "a suggestion made by someone/something that does not have an intention to ensure it occurs and without providing an
+authorization to act ," and defines option as a conditional component or alternative within a grouped set of
+requests—both explicitly distinct from plan, directive, and order 8. In parallel, CDISC SDTM flags whether an item was
+pre-specified on a form (--PRESP = Y) versus reported spontaneously (--PRESP = null), and uses ECMOOD to store SCHEDULED
+rows separately from PERFORMED rows 9. Conversely, user studies of Self-E and Trialist illustrate what happens when
+origin and authority blur: Self-E participants brought preconceived assumptions about how healthy listed options were,
+affecting whether they followed directions 22, while Trialist participants leaned heavily on clinician explanation when
+interpreting menu-based comparisons 29. Design Inference: A private diary avoids implying endorsement or safety by
+recording provenance (where an option originated) as neutral metadata rather than a recommendation. An action drawn from
+an external idea list can be stored as a non-authoritative suggested origin, an action surfaced in a self-comparison as
+a comparison_option, and an unprompted entry as
+
+--- PDF page 7 ---
+independent with no parent reference. None of these provenance tags assert clinical validity, safety, or obligation, and
+interface labels should reflect that distinction ("Saved idea," "Comparison option," "Added by me") rather than
+"Recommended" or "Assigned task." Non-Execution Versus Non-Recording: Avoiding Implied Adherence Documented Practice:
+Collapsing "I did not do X" into "I did not log today" is a primary source of adherence pressure. Three documented
+models separate these states explicitly: Loop Habit Tracker distinguishes UNKNOWN (-1) (unentered) from NO (0) and SKIP
+(3) ("not applicable"), switching its filter from "completed" to "entered" (any non-UNKNOWN value) when skips or
+question marks are enabled 7; CDISC separates --OCCUR = N (did not happen) from --STAT = NOT DONE (question unanswered,
+paired with --REASND such as SUBJECT REFUSED) 9; and HL7 FHIR separates not-done and Task.status = rejected from unknown
+5. DBT Diary Cards add motivational granularity, separating 0 (not thought about), 1 (thought about, not used, didn't
+want to), and 2 (thought about, not used, wanted to) 6. Qualitative chronic-illness and personal-informatics studies
+explain the human cost when apps erase this boundary: patients describe health tracking in moralized terms ("good/bad
+patient," "cheated," "lazy") 2, and daily tracking expectations can trigger guilt, stress, and intentional distancing
+from tracking 3. Design Inference: In an optional diary, silence must remain unrecorded indefinitely—never rolling over
+into "missed," "non-adherent," or "declined" at day's end. Recording a decline ("Not today") should be an optional,
+peer-level factual state equivalent to "Did," never a penalty state. While DBT's split between 1 (didn't want to) and 2
+(wanted to, did not use) captures useful nuance, surfacing that split as a required tap adds friction on hard days; a
+single neutral declined / not today state with an optional note preserves both agency and low effort. Partial Execution
+and Deviations: Avoiding Binary Pass/Fail Distortion Documented Practice: Binary checkboxes force users to either
+over-report partial effort or feel penalized for realistic adaptations—a tension documented in Loop Habit Tracker
+discussions, where users asked for both a SKIP state (to avoid lying during illness) and a "done sub-optimally" marker
+36. Across documented models, partiality and deviation are captured in four distinct ways. HL7 FHIR links events via
+basedOn to requests "fulfilled in whole or in part " and provides status = stopped for actions halted before completion
+5. CDISC separates actual collected amounts in EC from scheduled doses and pairs modifications with reason qualifiers
+(--ADJ, e.g., NON-MEDICAL REASON; ECREASOC) 9. DBT Diary Cards include state 3 ("tried but couldn't use them") alongside
+freeform notes and medication-change fields 6. Finally, the open-source alpha tracker Zwyka uses single-tap proportional
+symbols (· started, \ 25%, | 50%, / 75%, X 100%, ▣ >100%) to capture partial progress without typing 4. Design
+Inference: Rather than adopting percentage thresholds (which still imply a 100% benchmark) or DBT's outcome-bundled
+ratings ("helped" vs. "didn't help"), a neutral low-burden diary can capture partiality and deviation through two flat
+execution states— Did part / stopped and Adapted / did differently —paired with an optional, deferrable note. Because
+neither state is graded against a target, starting an action briefly or substituting a gentler variant is recorded
+accurately as a plain observation rather than a protocol deviation or "sub-optimal" pass. Independent Actions:
+First-Class Unprompted Entries
+
+--- PDF page 8 ---
+Documented Practice: Systems that support independent actions decouple logging from schedules and prompts. HL7 FHIR
+makes basedOn optional (0..*) 5; CDISC marks spontaneous items with --PRESP = null 15; m-Path provides user-initiated
+event-contingent buttons/applets30; DBT includes an open custom column, PRN / Over-the-Counter fields, and codes 6/7 for
+unprompted skill use without deliberately trying beforehand 6; and consumer trackers such as MedTrack (vendor app
+listing) separate scheduled entries from As-Needed logs 39. Design Inference: Treating independent actions as
+first-class records—sharing the exact same execution states (did, did part, adapted) without requiring a parent schedule
+or prompt—ensures self-directed actions on difficult days sit on equal footing with prompted items rather than being
+hidden in a secondary notes drawer.
+
+--- PDF page 9 ---
+Documented Limitations and Evidence Gaps Across the reviewed literature and open-source repositories, two behavioral
+limitations persist even in thoughtfully designed diaries. First, normative framing leaks easily into interfaces : apps
+built for flexible tracking still reintroduce adherence pressure through labels such as "compliance," "adherence," "good
+habits," or "missed," alongside completion percentages and progress indicators 1, which chronic-illness studies link to
+moral self-judgment ("bad patient," "lazy"), guilt, and tracking avoidance 2. Second, perceived endorsement extends
+beyond
+
+--- PDF page 10 ---
+wording : Self-E showed that users' own assumptions about whether a listed behavior is "healthy" influenced how they
+reacted to prompts 22, while Trialist showed how clinician-associated menus carry strong perceived authority 29. Neutral
+state names reduce—but do not eliminate—the assumption that any pre-populated option is endorsed or safe. Two structural
+trade-offs further constrain optional diaries. Silence is inherently ambiguous : as m-Path's methodological guide notes
+for participant-initiated logs, an empty record cannot distinguish "no event occurred" from "an event occurred and was
+too demanding to log" 31, and a 2026 JMIR Formative Research study similarly noted that missing prompt-delivery
+timestamps prevent distinguishing skipped prompts from undelivered ones 44. Optional recording deliberately accepts this
+ambiguity to avoid pressuring users on difficult days. Simultaneously, precision trades off against tap burden : HL7
+FHIR and CDISC achieve clean state separation via multi-resource graphs and strict conditional rules that would
+overwhelm a fatigued user 5, whereas compact scales like DBT's 0–7 code conflate attempt, execution, and perceived
+helpfulness into a single number 6, and frequent daily prompts in Self-E produced tracking fatigue 22. Finally, evidence
+gaps in the accessible documentation bound several comparisons. Full UI schemas for declined, partial, or unprompted
+entries in TummyTrials, StudyU, and Apple Health were not accessible in the reviewed pages 1, and SCDM's 2025 eCOA
+public-review chapter does not specify coding conventions for optional partial or declined individual items 32. In
+addition, while CDISC SDTMIG v3.4 documented EC (ECMOOD, --STAT, --REASND), concomitant-medication and adjustment-reason
+rules (CM, --PRESP, --ADJ, ECREASOC) were drawn from CDISC SDTMIG v3.2–3.3 and CDASHIG v2.0–2.1 9. MedTrack's documented
+states come from a consumer App Store listing rather than peer-reviewed evaluation 39, and Zwyka is an alpha-stage
+open-source project 4. Implications for Optional Recording in Guna The following design guidelines are Design Inferences
+synthesized from the documented practices and limitations above, scoped for a private Android diary on days when even a
+few taps feel difficult: 1. Keep Unrecorded as the silent, zero-tap default: Adopt Loop Habit Tracker's UNKNOWN and
+FHIR's unknown separation so unopened days remain quietly blank 5. Never convert unentered prompts into "Missed" (as
+MedTrack does 39), and exclude progress bars, completion percentages, and overdue badges. 2. Store origin and execution
+as separate, nullable fields: Keep origin (independent | suggested | comparison_option) structurally decoupled from
+execution (unrecorded | declined | part | adapted | done), with an optional parent reference (mirroring FHIR's 0..*
+basedOn and CDISC's --PRESP / ECMOOD) 5. Omit adherence, endorsement, or target-met flags from the local schema
+entirely. 3. Make partiality, decline, and bulk pauses one-tap actions: Combine Zwyka's single-tap partiality and
+day-wide skip 4, DBT's bulk line-out shorthand6, and the migraine prototype's quick-cue and explicit lapsing break 40.
+One tap should suffice to record Did
+
+--- PDF page 11 ---
+part, Not today, or Pause prompts, with deviation notes strictly optional and deferrable. 4. Separate factual execution
+from helpfulness or safety: Unlike DBT's 0–7 scale—which bundles execution with "helped / didn't help" 6—keep Guna's
+action states strictly descriptive of what happened . Store any later reflection as a separate, optional diary note so
+the action record never implies safety or efficacy. 5. Preserve user-authored wording and visible non-authority:
+Following eCOA's principle of unamended participant voice 32 and FHIR's non-authoritative proposal definition 8, let
+users write or edit their own labels for suggestions and comparison options, label provenance plainly ("From my saved
+list," "Comparison option"), and render independent and adapted entries identically to planned items in the diary
+timeline. Works cited 1. TummyTrials: A Feasibility Study of Using Self-Experimentation to,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5432136/ 2. Personal Data Tracking and Patients With Multiple Chronic
+Conditions, https://www.jmir.org/2015/8/e202/ 3. Perceived usefulness of digital self-tracking among people with,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11301736/ 4. GitHub - lyskouski/app-tracker: Zwyka - open source code platform,
+https://github.com/lyskouski/app-tracker 5. Procedure - FHIR v4.3.0, https://hl7.org/fhir/R4B/procedure.html 6.
+https://depts.washington.edu/uwbrtc/wp-content/uploads/NIMH4-S-DBT-Diary-Car ds-with-Instructions.pdf 7. Checkmarks.csv,
+meanings of the values in the 2nd Column · iSoron, https://github.com/iSoron/uhabits/discussions/1157 8.
+Codesystem-request-intent - FHIR v5.0.0 - HL7.org, https://hl7.org/fhir/codesystem-request-intent.html 9.
+https://sastricks.com/cdisc/SDTMIG%20v3.4-FINAL_2022-07-21.pdf 10. Codesystem-request-intent - FHIR v4.0.1 - HL7.org,
+https://www.hl7.org/fhir/R4/codesystem-request-intent.html 11. Valueset-care-plan-intent - FHIR v6.0.0-snapshot1,
+https://build.fhir.org/valueset-care-plan-intent.html 12. Quality Data Model (QDM)v5.6 to QI-Core R8 Mapping,
+https://build.fhir.org/ig/HL7/fhir-qi-core/qdm-to-qicore.html 13. Quality Data Model (QDM) v5.6 to US Quality Core
+v0.5.0 mapping, https://build.fhir.org/ig/FHIR/us-quality-core//en/qdm-to-us-quality-core.html 14.
+Medicationadministration.profile.json - FHIR v5.0.0-snapshot3,
+https://hl7.org/fhir/5.0.0-snapshot3/medicationadministration.profile.json.html 15. SDTMIG v3.3 | CDISC,
+https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-3/html 16. CDASHIG v2.1 - CDISC,
+https://www.cdisc.org/standards/foundational/cdashig-v2-1 17. SDTM 3 - GitHub Gist,
+https://gist.github.com/mcrayne/de9a52087947b72a0f26
+
+--- PDF page 12 ---
+18. FDA Validator Rules v1.6, https://www.fda.gov/media/103587/download 19. CDASHIG v2.0 - CDISC,
+https://www.cdisc.org/standards/foundational/cdash/cdashig-v2-0 20. SDTMIG v3.2 - CDISC,
+https://www.cdisc.org/standards/foundational/sdtmig/sdtmig-v3-2 21. SDTM IG 3.2 and 3.3 Validation Rules - Scribd,
+https://www.scribd.com/document/474909973/SDTM-and-SDTMIG-Conformance- Rules-v1-1 22. Self-E: Smartphone-Supported
+Guidance for Customizable Self, https://jeffhuang.com/papers/SelfE_CHI21.pdf 23. StudyU: A Platform for Designing and
+Conducting Innovative Digital, https://www.jmir.org/2022/7/e35884/ 24. (PDF) StudyMe: a new mobile app for user-centric
+N-of-1 trials, https://www.researchgate.net/publication/366598585_StudyMe_a_new_mobile_ap
+p_for_user-centric_N-of-1_trials 25. StudyU - Journal of Medical Internet Research,
+https://www.jmir.org/2022/7/e35884/PDF 26. StudyU: A Platform for Designing and Conducting Innovative Digital,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9297132/ 27. The PREEMPT study - evaluating smartphone-assisted n-of-1 trials,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4367894/ 28. (PDF) The PREEMPT study - evaluating smartphone-assisted n-of-1,
+https://www.researchgate.net/publication/273701877_The_PREEMPT_study_-_ev
+aluating_smartphone-assisted_n-of-1_trials_in_patients_with_chronic_pain_Study
+_protocol_for_a_randomized_controlled_trial 29. Patient Perceptions of Their Own Data in mHealth Technology,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6231865/ 30. (PDF) m-Path: an easy-to-use and highly tailorable platform for,
+https://www.researchgate.net/publication/374820978_m-Path_an_easy-to-use_an
+d_highly_tailorable_platform_for_ecological_momentary_assessment_and_interve
+ntion_in_behavioral_research_and_clinical_practice 31. Sampling schemes in ESM or EMA: Pros, Cons and When to Use,
+https://m-path.io/learn/esm-and-ema-sampling-schemes/ 32.
+https://scdm.org/wp-content/uploads/2025/02/eCOA-Chapter-Public-Review-Final. pdf 33. GitHub - iSoron/uhabits: Loop
+Habit Tracker, a mobile app for, https://github.com/isoron/uhabits 34. cashes11/Loop-Habits-IOS: Attempting to make Loop
+Habits tracker, https://github.com/cashes11/Loop-Habits-IOS 35. What exactly is meant by "entered" in the filters? #2404
+- GitHub, https://github.com/iSoron/uhabits/discussions/2404 36. Allow user to skip days without breaking streak #88 -
+GitHub, https://github.com/iSoron/uhabits/discussions/88 37. Two levels of achievement · iSoron uhabits · Discussion
+#1007, https://github.com/iSoron/uhabits/discussions/1007
+
+--- PDF page 13 ---
+38. Track your medications in Health on iPhone - Apple Support (IN),
+https://support.apple.com/en-in/guide/iphone/iph811670c81/ios 39. MedTrack - App Store - Apple,
+https://apps.apple.com/us/app/medtrack/id6812911967 40. Examining Opportunities for Goal-Directed Self-Tracking to
+Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7351123/ 41. A Customisable and Pictorial Self-Tracking App to Support
+Agency, https://research-information.bris.ac.uk/en/publications/trackly-a-customisable-and-
+pictorial-self-tracking-app-to-support/ 42. Patient Data Work with Consumer Self-tracking Exploring Affective,
+https://curis.ku.dk/ws/files/411755974/Patient_Data_Work_with_Consumer_Self_T rackin.pdf 43. Lapses as a Design
+Opportunity in Personal Informatics, https://depstein.net/assets/pubs/depstein_ubi16.pdf 44. Mobile App–Based Tracking
+of Daily Explicit and Implicit Sense of, https://formative.jmir.org/2026/1/e77607

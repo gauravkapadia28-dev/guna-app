@@ -1,0 +1,302 @@
+S06 Experience Diary Follow-Up Survey.pdf
+
+--- PDF page 1 ---
+Experience Diaries Beyond Strength and Wearing Off: Survey and Optional-Recording Implications for Guna Experience
+diaries that revisit a change after food, medication, exertion, a psychoactive substance, or contemplative practice—plus
+adjacent diaries for sleep, asthma and environmental triggers, menstrual cycles, chronic enigmatic illness,
+micro-phenomenology, and offline Android journaling—consistently report far more than mind/body strength and wearing
+off. Across these domains, people log qualitative shifts in bodily sensation, cognition, perception, and emotion;
+everyday functional impacts; delayed onset spanning hours to days; coexisting welcome, unwanted, and neutral effects;
+repeated observations against drifting baselines; and persistent causal uncertainty 1 . Just as consequential for Guna,
+the reviewed literature shows tracking is double-edged: it can offer grounding agency while also inviting frustration,
+self-blame, or avoidance—and it often breaks down on the worst, lowest-energy days 1 . This report separates documented
+practice (what published templates, archives, and peer-reviewed studies report, with direct links and evidence limits)
+from inference (design implications for optional, low-effort recording in Guna). In line with Guna’s constraints, the
+implications exclude gamification, medical advice, sensor acquisition, and analysis methods; where surveyed tools or
+guides include wearables, peak-flow meters, streaks, or automated calculations, those elements are noted only to mark
+what is excluded. Documented Practice: Concise Cross-Domain Comparison Evidence strength varies substantially across
+domains. Peer-reviewed human-computer interaction (HCI) and clinical literature anchors food photo-tracking, sleep,
+menstrual cycles, migraine, chronic enigmatic disease, and quantitative visual analysis of substance reports 5 , while
+food templates, pacing handouts, respiratory grids, and community substance archives rely mainly on patient-education
+PDFs, commercial material, or crowd-sourced records 2 . Medication titration diaries and contemplative-challenge
+literature have the thinnest source coverage, noted explicitly in the table and limitations. Domain & Direct Source
+Links Revisit Timing & Format Reported Beyond Strength & Wearing Off Repetition, Valence & Causal Uncertainty Documented
+Limitations / Friction
+
+--- PDF page 2 ---
+Food & Reintroductio n — GoGo Microbiome , IBS Diets , Psychiatric Wellness PDF , FoodPrint IgG Guidebook , Ardent
+Workshop , Space to Breathe PDF , Integrative Asheville PDF , Foodprint App (PMC) , TummyTrials (PMC) In-moment meal
+entry plus delayed revisit: hours or days after eating 14 , 1–3 h optional prompts and retroactive photo annotation 7 ,
+3-day escalating portions or weekly 10-min summary 10 , 3-day reintroduction check 16 , or 5-day watch 11 . Stool form
+(Bristol 1–7), ease of passage, urgency, hard/loose passage 10 ; headache, tiredness, brain fog/concentrat ion 1 ;
+sleep, stress, illness, meds 1 ; quality-of-life symptom framing 7 ; impacts on eating, work, socialising, emotional
+wellbeing 1 . Logs "good"/sympto m-free days, "better or worse" changes, rotation, and dose thresholds 10 ; asks if food
+occurred without symptoms or symptoms without food 1 . Notes temporary elimination "withdrawal" worsening 11 . Ardent
+withholds verdicts below 3 logged meals ("Not enough data yet"; "Ask about this one first", never "trigger") 18 .
+Inverted scales across templates (0–10 worse vs. 1–10 great) 10 ; unaligned lists on paper 18 ; fear of eating, skipping
+meals, checking, or shrinking "safe" lists 1 . FoodPrint IgG guidebook is commercial test-vendor material 11 ; Ardent is
+a commercial template 18 . Medication & Titration — NIHR Trial Diary , NCT03521635 , FDA Review , MDS PD Paper , Inner
+Compass Taper Daily dose logs (tablet size/count), waking off-time totals, down-titration checks, and latency-to-ons
+et/duration diaries (e.g., 11 min onset reported for Actual dose taken vs. scheduled, missed doses and reasons ,
+tolerability stop-points 19 . Peer tapering hub catalogues A-to-Z Trial diary instructs recording side effects "even if
+you think they are very mild or unrelated to the study" 19 . Nuanced welcome changes are FDA notes diary compliance
+limits 23 . Narrow clinical focus on onset, duration, and off-time 20 . Named ADHD, headache, or psychiatric
+
+--- PDF page 3 ---
+intranasal apomorphine 4.1 mg) 19 . withdrawal symptoms and coping techniques (diary template fields not accessible) 22
+. largely absent from these clinical excerpts beyond reduced off-time 20 . titration diaries and full Inner Compass
+worksheets were not available in the reviewed public sources 19 . Exertion & Activity (ME/CFS, Long COVID) — BHC Pacing
+2023 , BHC PEM 2026 , BHC ME/CFS , PLRC Pacing PDF , PLRC Web Guide , Dialogues for ME/CFS , Action for ME
+Activity/sympt om logs revisiting 12–48 h (up to 72 h) after exertion; prolonged recovery over days, weeks, or longer;
+pre-emptive "radical rest" before planned events 2 . Cognitive slowing, word-finding and sentence-form ing difficulty;
+flu-like malaise, lymph tenderness; temperature dysregulation; orthostatic symptoms (lightheadedne ss, tremors, nausea);
+sensory sensitivity; new sensitivities to previously tolerated foods/odors/m eds; unrefreshing sleep; social, family,
+and sexual demands 2 . Fluctuating individual thresholds—on ce-tolerated activities later provoke post-exertiona l
+malaise (PEM); disproportiona te severity 2 . Triggers span physical, cognitive, sensory, emotional, hormonal, and
+environmental domains; "no trigger can be controlled all of the time," so pacing aims to minimize crashes and balance
+rest 24 . Severe illness limits logging (PLRC guide states 25% of people with ME are housebound or bedbound; clinic
+visits may require days of prior and recovery bedrest) 27 ; crash rumination risk 25 ; NICE (2021) requires discussing
+pacing benefits and risks 28 . Guides reference wearables/HR pacing (excluded here) 25 . Psychoactive Substances —
+Erowid Retrospective narrative report PsychonautWi ki SEI separates Erowid states it welcomes positive, Self-selected,
+unverified reports with
+
+--- PDF page 4 ---
+Overview , Noah et al. (PMC) , PW Experience Index , PW Subjective Effect Index , SEI (Wikipedia) , EffectIndex , PW LSD
+, PW Proofreading , Dose.wiki documenting substance, dose, route, set, setting, demographics, and experience level,
+separating effects from activities 12 . enhancements , depressions, suppressions, distortions, alterations, and
+novel/psycholo gical/transpers onal states—e.g., gustatory alteration, déjà vu, language depression, thought loops,
+simultaneous emotions, time compression/di lation/atempor ality, bodily heaviness/light ness, personal meaning
+intensification 3 . Kins's EffectIndex lists 233 effects (52 visual), per Wikipedia/ Naut ilus (2023) 31 . negative, and
+neutral accounts 4 . Reports span coexisting/shift ing valence ( "pleasant adventure with a harsh body load" ; "both
+fear and that I love" ; "was actually quite pleasant" ; "Psychedelia Turned Into Stimulant Psychosis" ), repeated
+exposures ( "on separate days" ), stacked substances, amnesia, and tentative links ( "Zopiclone hppd?" ) 12 . Noah et
+al. analyzed Erowid text (1995–2023; 103 substances, median 217 reports), showing reliable cross-substan ce variation in
+visual-effect descriptions 9 . uncertain street purity/dose (why Erowid runs EcstasyData, ~3,000 samples per
+PsychonautWi ki) 4 . Kins notes cognitive/emot ional effects "elude categorization" relative to visuals 31 . Dose.wiki
+stresses reports are single accounts, not guidance 33 . Erowid figures come via a secondary wiki 4 .
+
+--- PDF page 5 ---
+Contemplativ e Practice — MBSR Calendar PDF , CAOT Exercise , Mindful Ecotherapy Diary , Lindahl et al. 2017 Noticing an
+ordinary event while occurring, then revisiting later on a weekly calendar (alternating pleasant and unpleasant weeks)
+34 ; or logging planned pleasant events alongside worry-release (0–5) and pleasantness (0–100) 35 . Whether awareness
+was present during the event; detailed bodily sensations, moods, feelings, and thoughts then contrasted with "What
+[thoughts] are in your mind now as you write this down?" 34 . Requires noticing both pleasant and unpleasant everyday
+occurrences (e.g., wind on face, eating) 34 . Lindahl et al. (2017) is a peer-reviewed mixed-method s study examining
+meditation-rel ated challenges in Western Buddhists 37 . Full challenge domains and frequencies from Lindahl et al.
+(2017) were not accessible (citation metadata only) 37 . Calendar PDFs are instructional course exercises, not
+longitudinal outcome logs 34 . Beyond: Sleep — Consensus Sleep Diary (PMC) Morning revisit of prior night (past tense,
+second person); Core (1 landscape page, from 16 diaries) and Expanded (front/back with optional items); experts split on
+evening entry (50% yes, 33% no, 17% daytime-only) 5 . Beyond duration and global sleep quality: restfulness, daytime
+functioning (naps, energy, mood), and expert-sugges ted adherence items (school/work/tr eatment) 5 . Built-in
+instructions target response errors; optional Expanded sheet adds individualized items 5 . Focus groups (good sleepers,
+insomnia, apnea) said structured fields "limited their ability to adequately convey the entirety of their sleep
+experience." Exact item wording and substance/com ment prompts were unavailable 5 . Beyond: Daily 31-day Sleep
+Non-allergic Co-occurring
+
+--- PDF page 6 ---
+Asthma & Environment — UM Asthma Diary , BC Children's Diary , SA Allergy Diary , Asthma Canada Guide , National Asthma
+Council AU , Walgreens Guide tick grids noting day/night timing and suspected triggers 13 . problems, day vs. night
+cough, missed school/daycare /work, doctor/ER visits, hospital admissions, reliever use 13 ; involuntary exposures
+(pollen, thunderstorm asthma, weather shifts, cold air, smog, mold, odors, viruses, emotions, hormones) 40 . irritants
+overlap continuously and take extended effort to separate from allergies or viral colds 42 . Records unwanted flares
+rather than welcome states 13 . exposures resist single-cause attribution 42 ; several templates mix subjective logs
+with peak-flow readings (excluded here) 13 . Beyond: Menstrual Cycle — Epstein et al. CHI 2017 ( ResearchGate ),
+Workshop Paper , Fox & Epstein 2020 Six methods: dedicated apps, digital calendars, paper diaries, birth-control cues,
+noticing bodily signs, or memory alone (from 2,000 reviews, survey n=687, 12 interviews) 43 . Tracks bodily experiences
+rather than chosen behaviors; spans life stages (young adulthood, pregnancy, menopause) and interpersonal/i dentity
+contexts 43 . Clinical "normal" 24–38 day range excludes ~10% of people; regularity shifts by days or weeks 43 . Users
+want show/hide controls as goals shift 44 . Rigid assumptions fail irregular cycles; pink/heteronor mative aesthetics
+felt insulting or exclusionary; users sought discreet designs 43 . Authors note their online sample likely exaggerates
+app use 46 . Beyond: Chronic Enigmatic Shifts between daily tracking, flare-driven Empowerment /control vs. frustration,
+Revisiting counters negative recall Worst days cause skipped entries (P12) 6 ;
+
+--- PDF page 7 ---
+Illness & Migraine — Gouveia CHI '26 , Schroeder et al. UbiComp 2020 , PMC6398612 logs, lower-effort long-term logs, and
+"documentary" tracking with no preset question 6 . self-blame, and negative views of tracked activities; deciding when
+to take meds (P1) or intervene on bowel gaps (P8); sharing lived state with others 6 . bias (P23: "I actually did have
+more good days!" ) and shifting baselines (migraine provider P3: 50% lower severity masked because "the new horrible
+becomes just the same horrible" ) 6 . Attribution called "detective work... sometimes there's no link" 6 . avg. 4
+fragmented tools 6 ; 7 stopped diagnostic tracking after diagnosis 6 ; "illusion of control" distress (P21: "If I just
+try hard enough, I can figure something out and fix it" ) 6 . Beyond: Micro-Pheno menology — Interview Method , PubMed
+2023 Guided or self-interview retrospective evocation of one singular experience situated in space and time 48 .
+Diachronic unfolding over time plus synchronic sensory, cognitive, attentional, and emotional texture 48 . Separates raw
+description from "satellite dimensions" (explanations, theories, judgments) 48 . Too intensive for low-energy mobile
+logging; reliability depends on avoiding leading prompts 48 . Beyond: Offline Open-Source Android Diaries — Daily You ,
+Daylight , OSS Roundup Offline-first, zero-account quick taps (Daily You notification mood buttons & widget; Daylight
+Mood Cairns custom scales (happiness, anxiety, stress, boredom, pain + custom) and no network access per Daylight frames
+self-experimen ts modestly when data are sparse or inside usual ups and Daily You allows optional sync 49 . Blog notes
+purism vs. DIY setup burden (Track & Graph) and maintenance
+
+--- PDF page 8 ---
+Blog tap-a-mood) plus optional Markdown/not es, tags, attachments, custom scales, or turning points 49 . roundup blog 51
+; Daylight adds discreet lock, no screenshots while locked, neutral reminder copy, CSV export 50 . downs 50 . Note:
+Daylight's awards, Health Connect, and forecasts—and SoulSync's correlations—a re excluded from Guna's scope 50 . churn
+(MyMood last updated 2025; Mini Moods unmaintained since 2021); blog author built SoulSync (disclosed bias) 51 . Key
+Synthesis Across Documented Practices What People Report Beyond Strength and Wearing Off Flattening a revisited change
+into intensity and wearing-off duration loses four recurring dimensions documented across these diaries. First is
+experiential texture : food, PEM, and substance records capture cognitive slowing, word-finding difficulty, brain fog,
+sensory sensitivity, flu-like malaise, temperature dysregulation, stool form, altered taste, time distortion,
+simultaneous emotions, and bodily heaviness or lightness—states that cannot be inferred from a severity digit 2 . Second
+is functional life impact , shifting focus from how bad something felt to what it disrupted: quality-of-life impact in
+IBS 7 , missed work or school and sleep disturbance in asthma 13 , and effects on eating confidence, socialising, and
+emotional wellbeing in food tracking 1 . Third is temporal shape , stretching from delayed PEM (12–48 h, up to 72 h,
+with multi-week recovery) 2 to transient elimination worsening 11 and the contrast between experience at the time versus
+thoughts now as you write 34 . Fourth is process and context , such as missed doses and their reasons 19 , whether
+awareness stayed present during an event 34 , and non-voluntary background conditions like weather, viruses, or hormones
+41 . Repeated Observations, Shifting Baselines, and Recall Single episodes mislead in two directions: exaggerating
+coincidence and obscuring gradual change. Food protocols space challenges across 3–5 days, urge logging "good" days, and
+ask whether a suspect food was eaten without symptoms on other occasions 1 . Ardent Workshop's commercial template
+avoids verdicts below three exposures and compares against a user's baseline 18 . At the same time, baselines move :
+previously tolerated activities begin triggering PEM 24 , food tolerances show threshold effects 16 , and roughly 10% of
+menstrual cycles fall outside the 24–38 day clinical "normal" range 43 . Repeated logs also offset negative recall bias
+: revisiting past entries showed CHI '26 participant P23 that "I actually did have more good days!" 6 , while migraine
+provider participant P3 described a 50% severity drop going unnoticed because "the new horrible becomes just the same
+horrible" 8 . Welcome, Unwanted, and Mixed Valence—Including Tracking Itself Whereas clinical tick grids (asthma, PD
+off-time) concentrate on unwanted flares 13 , broader experience diaries treat valence as plural and unstable. Erowid
+explicitly invites positive,
+
+--- PDF page 9 ---
+negative, and neutral reports 4 ; PsychonautWiki accounts depict simultaneous pleasant and harsh effects, surprise
+comfort, and mid-episode reversals 12 ; MBSR alternates pleasant and unpleasant weeks across mundane moments 34 .
+Crucially, the act of tracking shares this mixed valence . CHI '26 participant P11 valued simply making an effort to
+understand their illness, and P14 used tracking to direct limited energy 6 ; yet Space to Breathe warns food diaries can
+foster fear of eating, skipped meals, and shrinking "safe" lists 1 , BHC cautions against crash rumination 25 , and P21
+described an "illusion of control" that turns unexplainable flares into self-blame 6 . Uncertainty About the Cause
+Real-life exposures overlap continuously—pollen, smog, cold air, viruses, stress, hormones, odors 41 ; physical,
+cognitive, sensory, and emotional exertion 24 ; stacked substances of uncertain purity 4 . Diaries that stay honest
+about uncertainty separate noticing from blaming : NIHR asks for mild or seemingly unrelated events 19 ; Space to
+Breathe uses timing specifically "to prevent the most recent food from automatically being blamed" and asks what else
+changed that day 1 ; micro-phenomenology separates raw description from "satellite" explanations and judgments 48 ;
+Ardent avoids the word "trigger" 18 ; Dose.wiki stresses each report is a single account, not guidance 33 ; and CHI '26
+participants describe attribution as "detective work... sometimes there's no link" 6 . Limitations: Diary Friction and
+Evidence Gaps Documented limits of diary-keeping directly shape what low-energy users can sustain. CHI '26 participant
+P12 articulated the bad-day paradox: "the worst days are usually the ones where I fail to" track 6 . FDA review flags
+patient-diary compliance limits 23 , fragmented ecosystems spread records across four tools on average in the CHI '26
+sample 6 , and goals lapse or end naturally (seven stopped diagnostic tracking after diagnosis) 6 . Structured forms
+also compress experience—as sleep-diary focus groups reported 5 and Kins noted for cognitive/emotional effects 31 —while
+conflicting scale polarities 10 , exclusionary or insulting aesthetics 44 , and open-source app abandonment (e.g., Mini
+Moods stalled since 2021 per the roundup blog) 51 create further friction. Key evidence gaps bound this survey: ●
+Medication and tapering diaries: First-person patient templates for ADHD, headache, or psychiatric titration—and Inner
+Compass's actual journal pages—were not publicly accessible among reviewed sources 19 . ● Incomplete primary
+instruments: Exact item wording for the Core/Expanded Consensus Sleep Diary 5 and challenge domains/frequencies from
+Lindahl et al. (2017) 37 were unavailable (citation metadata only for the latter). ● Source independence and selection
+bias: FoodPrint IgG's guidebook 11 and Ardent Workshop 18 are commercial resources; Erowid's counts and EcstasyData
+figures appear via a secondary wiki 4 ; the 2026 Android tracker blog author discloses building SoulSync 51 ; Epstein et
+al. caution their online sample likely exaggerates app adoption 46 ; and
+
+--- PDF page 10 ---
+PsychonautWiki/Erowid entries are self-selected with unverified doses 4 . ● Out-of-scope features in reviewed sources:
+Heart-rate biofeedback/wearables 25 , peak-flow meters 13 , Health Connect imports, streaks/awards, automated
+correlations, and forecasts 50 appear in surveyed material but are excluded from Guna's design implications. Inference:
+Implications for Optional Recording in Guna Everything in this section is design inference synthesized from the
+documented practices above—not tested claims for Guna, and free of gamification, medical advice, sensor acquisition, or
+analysis methods. For days when even a few taps feel hard, the strongest inference is a two-tier, skip-safe diary : a
+near-zero-effort anchor in the moment (or nothing at all, without penalty), paired with an optional, revisitable
+reflection whenever capacity returns. This combines Foodprint's deferred annotation 7 , Daily You's offline quick entry
+49 , the Consensus Sleep Diary's Core/Expanded flexibility 5 , MBSR's then-vs.-now split 34 , and micro-phenomenology's
+separation of description from explanation 48 . Documented Pattern (Source) Inferred Optional Choice for Guna
+Minimal-Tap Tier vs. Optional Revisit Failure Mode Avoided Worst days go unlogged; tracking includes goal-free
+"documentary" logs 6 . Non-daily, zero-penalty logging with no required goal or completion rule. Minimal: 1-tap blank
+timestamp, "hard day" marker, notification button 49 , or skip. Guilt from blank days; abandonment after gaps. Deferred
+detail eases burden 7 ; MBSR separates then from now 34 . Dual timestamps separating when a change happened from when
+the note was written. Minimal: tag event ( food / med / exertion / substance / practice / other ). Revisit: optional
+note on then vs. now . Forcing prose during flares; conflating memory with later appraisal. Delays span minutes to 12–72
+h or weeks 2 . Open, user-revisitable entries with no fixed expiration or Revisit: attach follow-up note to an earlier
+entry anytime, or log a Missing delayed shifts (e.g., next-day crashes) or closing entries
+
+--- PDF page 11 ---
+wearing-off clock. standalone state. too early. Intensity misses texture, function, restfulness, and process 1 .
+Optional modular facets + free text ; never force numbers. Revisit (all skippable): plain prompts for
+body/thinking/perce ption shifts, daily life impact, restfulness, tolerability, or blank text. Compressing lived
+experience into rigid scales 5 . Mixed, welcome, unwanted, neutral, and shifting states coexist 4 . Non-exclusive
+valence chips , welcoming ordinary and tolerable moments too. Optional multi-select: welcome , unwanted , mixed ,
+neutral/unsure , shifted over time —plus optional "what shifted". Hiding coexisting pros/cons; skewing the diary
+strictly negative. Overlapping causes; satellite explanations bias memory 1 . Separate observation from guesswork ,
+allowing other context and unrelated / unknown . Revisit: optional "what else was going on" (sleep, stress, illness,
+weather, missed dose + reason) and separate "uncertain guess". Blaming the most recent meal/dose; mixing theory with raw
+memory. Single events mislead; baselines drift; recall hides good days 6 . Tentative copy & chronological browsing —no
+verdicts, scoring, or "trigger" labels. Revisit: optional "seen before?" note ( first / similar before / happened
+without discomfort ) and manual "turning point" note (without analytics or awards) 50 . Turning one rough evening into a
+permanent rule; losing sight of quiet good days. Tracking can trigger fear, rumination, Offline-first, discreet,
+pausable Defaults: no internet permission Hypervigilance, social exposure on
+
+--- PDF page 12 ---
+self-blame 1 ; privacy matters 44 . design with portable open export. or accounts 50 , neutral non-clinical look 44 ,
+app lock / screenshot block / content-free reminder copy 50 , pause option, portable export (e.g., CSV, JSON, or open
+text) 49 . a shared phone, vendor/app abandonment lock-in. Four deliberate exclusions reinforce Guna’s brief. First, no
+mandatory numeric severity scales or fixed polarity , preventing both the 0–10/1–10 confusion found across templates 10
+and forced reduction of complex states 5 . Second, no "trigger" or "safe/unsafe" labels , preserving the humility of
+NIHR's unrelated-event prompt 19 , Ardent's non-verdict wording 18 , and Dose.wiki's single-account disclaimer 33 .
+Third, no gamification or streak pressure , dropping Daylight-style awards 50 and "don't skip" nudges 10 so blank days
+remain normal. Fourth, no sensors, medical advice, or automated analysis , keeping Guna strictly a private, portable
+personal notebook where people can simply reread their own words when they choose—including occasionally noticing, like
+P23, that there were more tolerable or welcome days than memory suggested 6 . Works cited 1. Food Diary and Symptom
+Tracking, https://cdn.prod.website-files.com/68fa025ca764fe10ab7211cb/6a9f0bb91816b8e
+5358c504e_Food_Diary_and_Symptom_Tracking.pdf 2. Post-Exertional Malaise - Bateman Horne Center,
+https://batemanhornecenter.org/wp-content/uploads/2026/03/CWC-3_2026.pdf 3. Subjective effect index - PsychonautWiki,
+https://psychonautwiki.org/wiki/Subjective_effect_index 4. Erowid (website) - PsychonautWiki,
+https://psychonautwiki.org/wiki/Erowid_(website) 5. The Consensus Sleep Diary: Standardizing Prospective Sleep Self,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3250369/ 6. Understanding Self-Tracking Practices in Enigmatic Disease,
+https://www.rubengouveia.com/papers/chi26c-sub4388-cam-i16.pdf 7. Identifying and Planning for Individualized Change:
+Patient-Provider, https://pmc.ncbi.nlm.nih.gov/articles/PMC6504841/ 8. Examining Opportunities for Goal-Directed
+Self-Tracking to Support, https://www.smunson.com/portfolio/projects/opentools/schroeder-goaldirecteds elftracking.pdf
+9. A novel method for quantitative analysis of subjective experience,
+
+--- PDF page 13 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11663017/ 10. Food Diary Templates - GOGOmicrobiome,
+https://gogomicrobiome.com/food-diary-templates/ 11. FoodPrint-Patient-Guidebook.pdf - Thyrocare,
+https://blob.thyrocare.com/tcblob/FoodPrint-Patient-Guidebook.pdf 12. Experience index - PsychonautWiki,
+https://psychonautwiki.org/wiki/Experience_index 13. ASTHMA DIARY - PCM UM,
+https://pcm.um.edu.my/D.%20Asthma%20Diary.pdf 14. Free Printable IBS Food & Symptom Diary (PDF & Excel Template),
+https://www.ibsdiets.org/ibs/ibs-food-and-symptom-diary/ 15. Elimination Diet Comprehensive Guide,
+https://cdn.integrativeasheville.org/wp-content/uploads/2017/03/Elimination_Diet- Comprehensive_Guide.pdf 16.
+elimination diet - Psychiatric Wellness, https://psychiatricwellness.org/wp-content/uploads/2022/06/Complete-Guide-to
+-the-Elimination-Diet.pdf 17. TummyTrials: A Feasibility Study of Using Self-Experimentation to,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5432136/ 18. Food & Symptom Journal for Excel & Sheets | Ardent Workshop,
+https://www.ardentworkshop.com/products/food-and-symptom-elimination-diet -journal/ 19. PAX BD Study- Participant Diary
+Version1.1 21/12/2018, https://journalslibrary.nihr.ac.uk/sites/journalslibrary/files/journal_data/HBFC1953/1
+6-154-01-supp3.pdf 20. CLINICAL TRIAL PROTOCOL, https://cdn.clinicaltrials.gov/large-docs/35/NCT03521635/Prot_000.pdf
+21. Management of Parkinson's disease: An evidence-based review,
+https://www.movementdisorders.org/MDS-Files1/PDFs/EBM-Papers/management ofPD.pdf 22. ICI's Companion Guide to
+Psychiatric Drug Withdrawal Part 2: Taper, https://www.theinnercompass.org/taper 23. 203312Orig1s000 -
+accessdata.fda.gov, https://www.accessdata.fda.gov/drugsatfda_docs/nda/2015/203312Orig1s000Me dR.pdf 24. Pacing and
+Management Guide for ME/CFS and Long COVID,
+https://patientresearchcovid19.com/storage/2023/02/Pacing-Guide-for-Clincians. pdf 25. ME/CFS Patient Education -
+Bateman Horne Center, https://batemanhornecenter.org/education/me-cfs/ 26. Activity and Energy Management - Pacing -
+Dialogues, https://www.dialogues-mecfs.co.uk/films/pacing/ 27. Clinician's Pacing and Management Guide for ME/CFS and
+Long, https://patientresearchcovid19.com/clinicians-pacing-and-management-guide-fo r-me-cfs-and-long-covid/ 28. Pacing
+and energy management - Action for ME,
+
+--- PDF page 14 ---
+https://www.actionforme.org.uk/supporting-you/pacing-and-energy-manageme nt/ 29. Pacing for PEM-PESE - Bateman Horne
+Center, https://batemanhornecenter.org/wp-content/uploads/2023/05/Pacing-for-PEM-P ESE-05_2023.pdf 30.
+User:Oskykins/Proofreading experience reports - PsychonautWiki,
+https://psychonautwiki.org/wiki/User:Oskykins/Proofreading_experience_reports 31. Subjective Effect Index - Wikipedia,
+https://en.wikipedia.org/wiki/Subjective_Effect_Index 32. LSD - PsychonautWiki, https://psychonautwiki.org/wiki/LSD 33.
+Experience Reports Index - dose.wiki, https://dose.wiki/reports 34. Awareness of Pleasant or Unpleasant Events Calendar,
+https://www.breathinginchrist.com/wp-content/uploads/Pleasant-or-Unpleasant- Events-Calendar.pdf 35.
+10-Pleasant-Events-Diary.pdf - Mindful Ecotherapy Center,
+https://mindfulecotherapycenter.com/wp-content/uploads/2017/01/10-Pleasant-E vents-Diary.pdf 36. Exercise for
+cultivating awareness “Everyday mindfulness” Lunch,
+http://caot.in1touch.org/uploaded/web/education/90for90/L&L_Dec_10_Pleasant_ events_calendar_exercise.pdf 37. Download
+Citation - PLOS One, https://journals.plos.org/plosone/article/citation?id=10.1371/journal.pone.0176239 38. MY ASTHMA
+DIARY - BC Children's Hospital, https://www.bcchildrens.ca/sites/g/files/qpdaav156/files/2024-12/my-asthma-diar y.pdf
+39. ASTHMA DIARY, https://www.allergyfoundation.co.za/pdf/40-asthma-diary.pdf 40. Pollen triggers my asthma and
+allergies, https://files.nationalasthma.org.au/resources/Pollen-triggers-my-asthma-and-alle rgies_Factsheet.pdf.pdf 41.
+Allergies and asthma | Walgreens, https://www.walgreens.com/images/adaptive/pdf/008423_Patient_Guide_Allergy_
+Asthma_1C.pdf 42. TRIGGERS - Asthma Canada, https://asthma.ca/wp-content/uploads/2020/06/BreatheEasy-Triggers_optimized_
+EN.pdf 43. Examining Menstrual Tracking to Inform the Design of Personal,
+https://depstein.net/assets/pubs/depstein_chi17.pdf 44. Exploring New Design Directions for Menstrual Tracking
+Technology, https://jesscs.github.io/pubs/pdfs/hwh17.pdf 45. Design-Based Investigations of Menstrual Tracking
+Applications, https://www.researchgate.net/publication/374446056_Monitoring_Menses_Desig
+n-Based_Investigations_of_Menstrual_Tracking_Applications 46. Examining Menstrual Tracking to Inform the Design of
+Personal, https://www.researchgate.net/publication/312040636_Examining_Menstrual_Trac
+king_to_Inform_the_Design_of_Personal_Informatics_Tools
+
+--- PDF page 15 ---
+47. A Patient-Centered Proposal for Bayesian Analysis of Self ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC6398612/ 48. Interview | microphenomenology,
+https://www.microphenomenology.com/interview 49. GitHub - Demizo/Daily_You: Private diary & mood journal,
+https://github.com/demizo/daily_you 50. GitHub - Jurgler95/daylight: Offline mood journal for Android,
+https://github.com/Jurgler95/daylight 51. The Best Open-Source Mood Trackers for Android (2026),
+https://raeduslabs.com/blog/best-open-source-mood-trackers-2026

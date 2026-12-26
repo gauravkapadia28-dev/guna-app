@@ -8,6 +8,7 @@ import pytest
 
 from guna_engine import bridge, export
 from guna_engine.store import Store
+from guna_engine.store.schema import LOCAL_ONLY_TABLES
 
 AT = datetime(2030, 1, 2, 8, 0, tzinfo=UTC)
 
@@ -52,7 +53,16 @@ def test_dump_has_every_version_and_every_table(store: Store) -> None:
         for r in store._conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
         if not r[0].startswith("sqlite_")
     }
-    assert set(tables) == on_disk >= {"entry_versions", "profile_items", "heartbeats"}
+    assert (
+        set(tables)
+        == on_disk - LOCAL_ONLY_TABLES
+        >= {
+            "entry_versions",
+            "profile_items",
+            "heartbeats",
+        }
+    )
+    assert not (set(tables) & LOCAL_ONLY_TABLES)
 
     mine = [r for r in tables["entry_versions"] if r["entry_id"] == entry_id]
     assert [(r["version"], r["retracted"]) for r in mine] == [(1, 0), (2, 0), (3, 1)]
@@ -67,6 +77,19 @@ def test_dump_includes_a_table_added_later(store: Store) -> None:
     store._conn.execute("INSERT INTO safety_events VALUES ('synthetic')")
 
     assert export.dump(store, {})["tables"]["safety_events"] == [{"what": "synthetic"}]
+
+
+def test_dump_excludes_intake_receipts_and_legacy_profile_receipts(store: Store) -> None:
+    store.connection.execute(
+        "INSERT INTO intake_actions (action_id, fingerprint, result, logged_at)"
+        " VALUES ('a1', 'mac', '{\"count\":1}', '2030-01-02T08:00:00Z')"
+    )
+    store.put_profile_item("intake_actions", "legacy-1", {"action_id": "legacy-1", "count": 1})
+    store.put_profile_item("dishes", "d1", {"id": "d1", "name": "Dal"})
+    dumped = export.dump(store, {})
+    assert "intake_actions" not in dumped["tables"]
+    assert "local_state" not in dumped["tables"]
+    assert [row["section"] for row in dumped["tables"]["profile_items"]] == ["dishes"]
 
 
 def test_export_op_carries_engine_info(tmp_path: Path) -> None:

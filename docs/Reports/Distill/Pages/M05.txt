@@ -1,0 +1,474 @@
+M05 Recording Desire Beyond Opposite Labels.pdf
+
+--- PDF page 1 ---
+Guna: Lived Accounts of Wanting Beyond Opposite Labels Comparing personal accounts across food, substances, movement,
+social contact, and everyday domains beyond them shows that wanting rarely sits cleanly between two opposite labels.
+People describe simultaneous pull and push 1 , shifts spanning minutes to life stages 4 , flat absence of desire 6 , and
+unacted urges reflecting fading 9 , postponement 10 , practical incapacity 11 , or everyday non-enactment rather than
+willpower alone 12 . Forcing those states onto a single line between want and don't want , move and rest , or social and
+alone conflates ambivalence with indifference, strips sensory and contextual meaning, and can steer attention toward the
+prompt's own labels 6 . For Guna —treated here strictly as the stated concept of a private Android diary for days when
+even a few taps feel difficult, since the reviewed Play Store and web listings as of December 2026 showed no diary app
+named "Guna" (Malay listings using guna ["use"] and Vedic Guna Milan astrology apps surfaced instead) 17 —the evidence
+supports optional, zero-debt, non-bipolar recording , though no reviewed study tests that exact design on low-energy
+days. Throughout this report, documented findings and existing app practices are kept distinct from design inferences ,
+with gamification, medical advice, sensor acquisition, and analysis methods excluded. Cross-domain comparison of lived
+accounts The table compares documented personal accounts and empirical findings across the four requested domains plus
+three domains beyond them. It is descriptive synthesis, not clinical guidance; most qualitative quotes come from bounded
+cohorts rather than unselected general populations. Domain Document ed wanting textures Changing desires Non-action /
+unacted occasions Lost on an opposite-l abel axis Direct sources Food Sensory imagery ("feel like you can taste it, you
+feel like you can smell it"); nostalgic/or igin dishes; Brief pleasurable imagery turning into deficit awareness and
+worsening mood (theoretical "It's a craving so it goes away"; children devising ways not to eat disliked items
+(sometimes permitted); Social/conte xtual overrides ("I'd rather eat vegetables than be with people I don't like");
+cultural PMC45047 58 9 ; PMC777438 3 4 ; PMC100134 81 21 ; PMC99248 48 22 ; PMC913269 5 23 (also 3 )
+
+--- PDF page 2 ---
+internal hunger vs. boredom, mood, or visual temptation; obligation or fear; joy and guilt together; atypical urges
+(soil/geoph agy despite risk concerns). model); illness turning fried/saucy foods aversive while sparking fruit craving
+despite low appetite; snacking shifting from positive emotions (children) to negative (young adults). restrained eaters
+with higher inhibitory control resisting unhealthy desires more often; thought-su ppression rebound when monitoring
+forbidden topics. non-univers ality of "craving"; coexisting joy and guilt; bodily vs. hedonic/em otional drivers.
+Substance s (caffeine, nicotine/va pes, alcohol, opioids) Multi-part wanting: taste, aroma, oral fixation, ritual
+(morning coffee + cigarette), conviviality/ toasting, conformity without liking taste , stress/bore dom relief,
+paradoxical calm from coffee, or avoiding physical Peer/fun initiation shifting to coping or necessity ("it's not that I
+want to get high; it's that I have to"); illness prompting moderation ("sick quitter"); quiet urge returning in
+recovery; short-term vs. long-term Post-quit urges held daily via counting/br eathing; cutting to one caffeinated cup
+then decaf; craving without access subsiding after disappoint ment (review account); urge surfing/distr Ambivalenc e ("I
+hate the stuff" / "don't want to do anymore... calms me down"); hiding/stig ma (avoiding church); relative priority
+("least of my problems"); indifference ("just irrelevant"); necessity PMC242373 3 28 ; PMC815876 7 1 ; PMC101658 82 29 ;
+PMC135888 83 30 ; PMC128493 77 2 (also 31 )
+
+--- PDF page 3 ---
+withdrawal. frame clash. action; simple refusal vs. excuses ("I am on a medication" ). vs. pleasure . Movement & rest
+Separate Move and Rest wants/dis-w ants: craving a hard workout, "jolty, anxiety movement," moving without heavy
+exertion, irresistible leg/body restlessnes s, craving "just sitting!" or "not move," and autistic stimming (rocking/spi
+nning/pacin g) for focus, calm, joy, or "time machine" relief. Rapid shifts (minutes to months); focus-grou p talk alone
+raised right-now Move (mean 28.9 → 35.3, p = .006) while Rest trended down (17.3 → 11.9, p = .057, non-signific ant);
+exercise deprivation sparking craving; satiation via naps/worko uts; stress both inhibiting and instigating . Total lack
+of desire (apathy, sleep, meditation); stopping exercise reframed as listening ("it's okay to stop. It's not giving
+up"); mobility limits halting outings; wanting to move without wanting heavy exertion. Incomplete opposition
+(pre-intervi ew Move/Rest correlated r = −.66, not −1.00; high-both or low-both possible); identical stimming triggered
+by happiness, deep thought, anger, or overload; involuntary vs. chosen urge; grounding ("so that I know it is me").
+PMC100714 36 6 ; Frontiers 2023 35 ; PMC128542 15 36 ; PMC118610 62 37 ; PMC115751 01 38 (also 39 ) Social Specific
+Breakup Non-disclos Aloneness ≠ PMC734744
+
+--- PDF page 4 ---
+contact & solitude roles (unhurried listener , doer , low-pressur e friend on deck ), chosen solitude ("oneliness,"
+negative/po sitive freedom), exclusion inside a group, rare restorative solitude for mothers even during a baby's nap,
+and flat indifference . yearning returning "in waves" after others move on; oscillation between wanting closeness and
+fearing judgment; active withdrawal easing depressive pain yet feeling trapped; post-retire ment loss bringing
+emptiness. ure from fear of being judged or sidelined; having "no one to talk to"; chosen solitude without distress; "I
+didn't want anything at all" (depressed adolescent) ; "not feeling glad... not feeling sad" (older adult). loneliness;
+protective retreat vs. painful isolation; autonomy/p rivacy; wanting one listener vs. generic socializing; practical/sol
+itary activity ≠ hidden loneliness. 2 8 ; PMC84964 66 7 ; PMC110179 56 42 ; PMC127098 54 11 ; PMC761873 9 43 (also 44 )
+Digital media & attention (beyond) Bedtime scrolling as "the only time that feels like it's just for me"; passive
+browsing (10/11 adolescents preferred scrolling to posting); boredom pushing unspecific Mood-liftin g humor/art flipping
+into comparison , social fatigue, and "don't even want to look anymore"; media urges peaking in evenings; divided
+attention Disengagin g from feeds due to weariness or feeling unaccompli shed; goal reminders associated with less
+successful resistance for media/work urges (OR = Habit/rest vs. compulsion ; coexistence of boredom and curiosity;
+simultaneo us closeness vs. disconnecti on and inspiration vs. distress; rejection of PMC107184 21 48 ; PMC98602 22 49 ;
+PMC83065 52 50 ; PMC116690 60 51 ; PMC115323 34 52 (also 10 )
+
+--- PDF page 5 ---
+exploration vs. curiosity pulling specific info; "habit... not addicted" (mukbang); idle anxiety. intensifying boredom
+rather than easing it. .53 and .25) vs. more for leisure (OR = 2.58). addiction self-labels. Sensory environme nt &
+micro-com fort (beyond) "Quiet, no people"; "I don't have the radio on, it's just quiet"; "just the right amount of
+light"; shower warmth and lotion; cold humid walk; deep-press ure safety (weighted blanket); autistic touch spanning
+painful , supportive firm , or pleasurable . Compoundi ng everyday stimuli (e.g., five office radios) building into
+overload; weighted-bl anket settling shifting evening hyperactivit y into calm; shifting across moments and people.
+Weighted blanket settling children enough to notice thirst yet "ignore it and drink in the morning instead"; avoiding
+light touch or noisy spaces; quiet breaks replacing background audio. Identical stimulus holding opposite valence by
+intensity, person, and context; freedom from input vs. seeking comfort; quietness as active preference rather than mere
+absence. PMC132947 25 53 ; PMC118233 47 54 ; PMC719191 1 55 ; PMC99436 03 56 Daily life, spending, sleep & longing
+(beyond) Occasional impulse buying ("just 'felt like' it") and loot-box "Boom-and -bust" overdoing followed by two-week
+exhaustion; Unconflicte d, unacted desires; deferring via "promises Fulfilled vs. involuntary unfulfilled longing;
+wanting a day to end PMC815317 4 57 ; PMC119794 77 58 ; PMC136198 76 59 ;
+
+--- PDF page 6 ---
+exclusion fear; sleep/rest (most frequent ESM desire, n = 535); wanting "the day to end" without tiredness (5 p.m.
+bedtime case); longing for nature, music, aesthetics; "just enough" (OT1 observation ); owning one's time. resentment of
+rigid sameness; unfulfilled longing shifting from inner resource to suffering in frail older adults; weekly/circ adian
+desire cycles. to give in later"; rarely using zero resistance strategies for sleep (suggesting felt obligation to stay
+awake). ≠ wanting sleep; autonomy ("it feels good to say no and to own your time"); enough vs. maximize/fa il. PMC107249
+16 5 ; ResearchG ate longing 60 (also 10 ) Across all seven rows, surface actions do not identify the wanting behind
+them . Pacing may express anxious waiting, focus, joy, or overload 37 ; staying home may be restorative autonomy,
+protective retreat, physical limitation, or painful isolation 7 ; drinking may serve taste, social manners, escape, or
+avoiding withdrawal 2 ; eating may serve hunger, texture, memory, guilt-tinged comfort, or companionship 3 .
+Philosophical analyses clarify why flat object labels miss this structure: desires target specific states of affairs
+(possessing tea vs. drinking it, now vs. someday) 62 , mental objects need not exist or be resolved 63 , and whether the
+same sensation of touch brings pleasure or distress depends on mood, history, and social context 64 . What gets lost
+between opposite labels Measurement research shows why bipolar axes distort lived wanting. Cacioppo, Gardner, and
+Berntson (1997) note that physical heat/cold is truly bipolar (cold is the absence of heat), whereas psychological
+positivity and negativity involve separable evaluative processes capable of reciprocal, non-reciprocal, or independent
+activation 14 . Building on Kaplan (1972) 65 and echoed in a narrative review advocating bivariate unipolar scales 66 ,
+five consumer-attitude studies found that a bipolar midpoint conflates indifference (low positive, low negative)
+
+--- PDF page 7 ---
+with ambivalence (high positive, high negative) 13 . Removing that midpoint to force an even-numbered choice generated
+task-related negative emotion among ambivalent respondents and shifted answers predictably toward dominant attributes,
+lower risk, or the status quo rather than clearer truth 13 . Related format choices introduce quieter distortions. A
+preprint comparing Likert and pairwise forced-choice image ratings notes that forced choice strips out absolute baseline
+shifts and can inflate or shrink differences, while question direction biases judgment 69 . Scale reviews note that
+vertical layouts draw more extreme responses than horizontal ones, vague "Neutral" labels diverge from explicit
+"Neither…" wording, and excessive options induce fatigue 67 —with personality-scale reliability gains stopping past six
+options (0–1,000 visual analog scales offered no added benefit) 70 . Diary methodology papers add that closed pre-coded
+categories push writers toward generic phrasing 15 and warn of potential habituation and entrainment (steering attention
+toward prompted cues while dulling awareness of unmeasured feelings, though evidence on diary reactance itself remains
+limited) 16 . In real-world mood-app interviews (n = 22), 8 participants valued gradients because "you don't always feel
+completely stressed or completely relaxed. Sometimes you feel like a little bit of both or in between," yet even a
+gradient between opposites remains single-axis—unlike independent unipolar inputs—and another participant cautioned, "I
+don't think any app can realistically capture the human feelings" 71 . Opposite-label pair What collapses or disappears
+Documented example Want / Don't want Ambivalence; flat zero-desire; wanting without liking; necessity to stop
+discomfort; timing/state precision. High chocolate-cravers felt both more joyful and more guilty than low-cravers 3 ;
+opioid account: "I hate the stuff…" yet "it's that I have to" 33 ; "not feeling glad. You're not feeling sad" 8 . Crave
+/ Resist Unconflicted wants (53.2% of everyday reports); culturally non-matching words; harmless habits; short- vs.
+long-term frame tension; lack of opportunity. A doctoral dissertation found "craving" lacked direct lexicalization in a
+majority of foreign languages 72 (echoed by an MPhil thesis on translation limits 73 ); "habit… not addicted" 50 ;
+five-minute vs. lifespan clash 31 .
+
+--- PDF page 8 ---
+Move / Rest Separable systems (high-both, low-both, dis-wanting both); quality of movement (anxious jolt vs. joyful
+sweat vs. stim); stopping as care. "I want to [move] but… don't really want to heavily exert myself" 6 ; "it's okay to
+stop. It's not giving up" 36 . Social / Alone Loneliness inside crowds; restorative chosen solitude; rare restorative
+aloneness while caring for others; protective withdrawal vs. trapped isolation; specific roles. "I may feel alone, but
+that doesn't mean that I have a craving to have somebody with me…" 8 ; mothers' solitude during naps remaining
+non-restorative 47 ; friend on deck 42 . Good / Bad Heterogeneous sensory valence; same behavior helping now and
+draining later; wanting "just enough." Light touch painful vs. firm touch okay 53 ; scrolling lifting mood then causing
+comparison/weariness 48 ; OT1 noting "quietly proud" of "just enough" 59 . Acted / Failed Unacted urges that faded, were
+postponed, substituted, lacked opportunity, or met exhaustion/incapacity; blank days as valid rest. One caffeinated cup
+then decaf 28 ; ignoring thirst under a weighted blanket 56 ; leg pain limiting outings 11 . Changing desires and
+non-action Personal accounts capture desires shifting across every timescale. Over minutes , talking about exercise
+during university focus groups raised right-now Move desire (28.9 → 35.3, p = .006) while Rest showed a non-significant
+downward trend (17.3 → 11.9, p = .057) 6 . Over hours and weeks , experience sampling (7,827 reports from 205 adults)
+mapped coffee urges clustering in mornings and alcohol, media, and social contact rising in evenings 61 . Across
+episodic cycles , deprivation turned missed training into workout craving 6 , Elaborated Intrusion theory modeled brief
+pleasure turning into deficit distress 24 , and breakup yearning returned "in waves" 42 . Across illness and lifespan ,
+COVID-19 altered food aversions and fruit cravings 22 , older adults valued familiar dishes and time sovereignty ( "it
+feels good to say no and to own your time" ) 4 , and prolonged substance use shifted from peer belonging to mood
+management and avoiding
+
+--- PDF page 9 ---
+withdrawal 30 . Non-action is common and cannot be reduced to successful willpower. In Hofmann et al. (2012), 53.2% of
+everyday desires involved zero goal conflict, active resistance occurred on 42% of occasions, and enactment occurred on
+48% —leaving 52% unenacted 12 . Because resistance and enactment can overlap (resisted urges that still get enacted), at
+least 10% of reports went unenacted without active resistance, and likely more. A subsequent experience-sampling
+preprint/paper added opportunity to separate refusal from blocked access, finding at least one resistance strategy used
+89% of the time (more than one, 25% ), often "promises to give in later" 10 ; Wilkowski et al. found initial desire–goal
+conflict predicted later subjective fatigue 76 . Five distinct kinds of non-action appear in the accounts: 1.
+Dissipated, surfed, or blocked by access: food cravings fading on their own 9 , urges passing via distraction or urge
+surfing 34 , cravings subsiding after lack of access produces disappointment (review account) 31 , or holding post-quit
+smoking urges by counting 1 . 2. Settled or superseded by comfort: weighted-blanket calm letting children notice thirst
+yet "ignore it and drink in the morning instead" 56 . 3. Bounded, delayed, or substituted: capping caffeine at one cup
+then decaf 28 , stopping exercise deliberately 36 , postponing until later 10 , declining alcohol plainly or with an
+excuse 2 , or avoiding disliked foods 21 . 4. Prevented by incapacity, missing world, or stigma: physical weakness or
+pain halting outings 11 , having "no one to talk to" 11 , involuntary unfulfilled longing 60 , or silence from fear of
+judgment 5 . 5. Absent desire and deliberate non-entry: wanting "nothing at all" 6 , going to bed at 5 p.m. wanting the
+day to end without tiredness 58 , or leaving a diary screen blank when effort exceeds capacity 58 . Documented practice
+versus inference for optional recording The table separates documented evidence or existing app behavior from design
+inferences for Guna , excluding gamification, medical advice, sensor acquisition, and analysis methods. Design dimension
+Documented practice / empirical finding Inference for Guna (private, low-tap, optional) Key trade-off Blank days &
+lapsing In a CHI 2026 study, 146/149 participants (97.9%) reported ≥1 goal disruption in two days, with
+emotional/cognitive Treat zero taps as a complete day. No backfill prompts, completion cues, or reminders demanding
+entries. Blankness preserves no detail later; retrospective recall blurs intensity, onset, and duration 81 .
+
+--- PDF page 10 ---
+ones recurring daily 79 . Lapsing/resuming are normal in lived informatics 77 . EmoFlow allowed skipping 4/14 days 80 ;
+a qualitative thesis found skipping EMA items lowered burden 78 ; sparse logs are common 71 . Optionally offer one quiet
+mark (e.g., "blank" or "hard day" ), never required. Non-bipolar input Bivariate unipolar items separate positive and
+negative evaluation 14 ; bipolar midpoints hide ambivalence 13 ; WANT separates Move and Rest 6 . In mood-app
+interviews, 8/22 favored gradients while others prized brief 1-tap picks 71 . Use independent optional chips that can
+co-occur—e.g., "pulled toward," "pushed away," "mixed," "flat / nothing," "unsure" —requiring 0–2 taps and never forcing
+one pole. Separate unipolar options add visual clutter; too many choices fatigue low-energy users 67 . Entry friction &
+own words Diari Berkunci encourages writing just one sentence offline 19 ; Diary Pro offers local storage, no login, and
+undo 17 . Optional skippable text boxes lowered assessment burden 58 . Open diaries preserve Open to a calm screen
+offering optional chips or a single optional line of free text (editable later on an easier day), with easy undo and
+zero required fields to save. Free text takes more thumb effort on hard days; preset chips risk generic phrasing 15 .
+
+--- PDF page 11 ---
+personal phrasing better than closed codes 15 . Neutral vocabulary & editing "Craving" and "addiction" vary across
+languages and identities 50 . Prompts can entrain attention toward fixed categories 16 . Customization builds fit but
+takes effort 71 . Fixed color-mood links confused users 82 . Offer a small, non-moral starter set users can hide,
+ignore, or rename later —no clinical or good/bad binaries and no forced color metaphors. Keep setup optional and out of
+onboarding. Neutral labels may feel flat until edited; customization is often skipped when effortful 71 . Shifting
+states & non-action Wants shift within minutes 6 ; 52% of ESM desire reports went unenacted 12 ; opportunity differs
+from refusal 10 ; longing "goes in waves" 42 . Allow optionally appending a brief later note or neutral tag ( "faded,"
+"shifted," "postponed," "no chance," "didn't act," "did differently" ), keeping non-action purely descriptive. Appending
+still takes taps, and neutral framing omits accountability cues some users expect. Agency & context Same stimulus flips
+valence across people and settings 53 ; chosen solitude ≠ loneliness 8 ; company overrides food liking 21 ; specific
+support roles matter 42 . Keep optional, user-defined context tags (e.g., chosen / stuck , quiet / loud , alone / with ,
+texture ) so agency and environment stay distinct from the urge itself. Every extra tag risks resembling a questionnaire
+and eroding low-tap quietness 16 . Privacy & Mood records carry Store entries strictly Device-only
+
+--- PDF page 12 ---
+emotional distance strong privacy concerns 82 ; intrusiveness matters on bad days 84 . Diary Pro stores locally without
+an account (declaring no third-party sharing, though optional app/photo/perform ance data collection) 17 ; Diari
+Berkunci has a PIN lock yet declares possible third-party sharing of location, app activity, and two other data types 19
+. Heart-patient tracker users practiced "distancing" to avoid negative loops 85 . on-device with no account, optional
+PIN lock, plain-text export, no third-party sharing, and an easy option to hide or close past hard entries without
+rereading. storage risks data loss without user-initiated backup; hiding limits later revisiting. Deliberate omissions
+Some Schueller et al. users felt raw logs offered only "confirmation that I am feeling shitty" and wished for guidance
+71 . First impressions diverge from sustained actual use 86 . Omit gamification, clinical guidance, background sensing,
+and built-in scoring, charts, or AI summaries. State plainly that Guna is a quiet container, not a coach or tracker.
+Users wanting pattern feedback or recommendations will likely find Guna insufficient 71 . One analog norm is also worth
+flagging strictly as inference : paper bullet-journaling research notes that ordinary blank notebooks impose "no 'right'
+way" to keep pages and rely on migration —periodically asking whether a practice helps or causes frustration 87 .
+Translating that norm digitally treats an empty week as acceptable evidence that life took priority, though
+
+--- PDF page 13 ---
+whether digital screens carry the same forgiving feel as paper remains untested. Limitations and evidence gaps First,
+product identity : none of the reviewed Play Store or web records verified an Android diary named "Guna"; Malay listings
+using guna ("use") and Vedic Guna Milan apps dominated matches 17 . Implications therefore evaluate the stated concept
+rather than an existing app build or user base. Second, population and domain skew : peer-reviewed first-person quotes
+cluster heavily in clinical, vulnerable, or narrowly bounded groups—depressed adolescents 7 , hospitalized patients
+using opioids or alcohol 33 , autistic adults 37 , older adults in senior housing, home care, or meal-delivery programs
+4 , people living with HIV 30 , young adults with severe mental illness 36 , people diagnosed with BPD 59 , and
+university students/athletes 6 . Low-stakes, mundane adult urges that pass quietly without clinical relevance are
+underrepresented, limiting transferability to broad everyday use. Third, source-type, recall, and excerpt bounds :
+several cited items are theoretical reviews, preprints, dissertations, or pedagogical guides rather than peer-reviewed
+primary transcripts 10 . Hofmann et al. 12 and the subsequent experience-sampling study 10 rely on closed items rather
+than open-ended narratives, and self-report/recall biases affect food and diary accounts 25 . Additionally, the
+accessible excerpt of Schueller et al. (2021) ended before sections covering gamification, blank entries, and
+author-reported limitations 71 , and non-Western, non-English everyday vocabularies for wanting remain thin despite
+evidence that terms like "craving" do not translate uniformly 72 . Finally, evidence-to-inference gap : no reviewed
+study validates optional, unipolar, non-analytic desire logging on hard days, and user preferences conflict
+directly—minimal taps versus expressive nuance, and quiet non-judgmental keeping versus wanting actionable help 71 .
+Direct source links Source ID Source type Direct link 1 App listing (Google Play, Diary Pro)
+https://play.google.com/stor e/apps/details?id=biz.cloud ex.android.diary_pro&hl=ms 2 App listing (Google Play, Hindu
+Calendar) https://play.google.com/stor e/apps/details?id=com.alok mandavgane.hinducalendar &hl=en 3 App listing (Google
+Play, Diari Berkunci) https://play.google.com/stor e/apps/details?id=com.adp
+
+--- PDF page 14 ---
+og.diary&hl=ms 4 App directory listing (AppBrain, Jyotish AI) https://www.appbrain.com/ app/jyotish-ai-kundli-panch
+ang/io.astrovedic.astrovedi c 12 Philosophy encyclopedia (SEP, Pleasure) https://plato.stanford.edu/ar
+chives/fall2014/entries/pleas ure/ 13 Research paper (EI Theory, ResearchGate) https://www.researchgate.n
+et/publication/244988523_E laborated_Intrusion_Theory _A_Cognitive-Emotional_Th eory_of_Food_Craving 17 Peer-reviewed
+qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC8621930/ 19 Peer-reviewed qualitative meta-synthesis
+(PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC7444250/ 20 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC8496466/ 21 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC12709854/ 22 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11362312/ 27
+Philosophy encyclopedia (SEP, Desire) https://plato.stanford.edu/e ntries/desire/ 31 Philosophy encyclopedia (SEP,
+Intentionality) https://plato.stanford.edu/ar chives/fall2010/entries/inten tionality/
+
+--- PDF page 15 ---
+36 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC8158767/ 37 Peer-reviewed qualitative
+study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC10165882/ 39 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC13588883/ 46 Research paper (ResearchGate, neutral-point studies)
+https://www.researchgate.n et/publication/2812068_Indi fference_versus_Ambivalen ce_The_Effect_of_a_Neutral
+_Point_on_Consumer_Attitu de_and_Preference_Measu rement 47 Peer-reviewed narrative review (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC12554967/ 51 Peer-reviewed paper (PDF, Cacioppo et al. 1997)
+https://pdodds.w3.uvm.edu/ files/papers/others/1997/cac ioppo1997a.pdf 53 Peer-reviewed paper (PLOS One, citing Kaplan
+1972) https://journals.plos.org/plo sone/article?id=10.1371/jour nal.pone.0244697 66 Peer-reviewed qualitative study
+(PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC7774383/ 67 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC10013481/ 70 Peer-reviewed review (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC9132695/ 73 Peer-reviewed survey study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC10855362/
+
+--- PDF page 16 ---
+77 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC2423733/ 78 Peer-reviewed theoretical
+review (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC5800557/ 79 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC12321063/ 80 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC12849377/ 82 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC10724916/ 83
+Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC5331007/ 85 Peer-reviewed qualitative
+study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC7347442/ 87 Peer-reviewed qualitative longitudinal study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC13605662/ 88 Peer-reviewed conceptual review (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC7618739/ 91 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC12783874/ 95
+Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC12854215/ 97, 184 Peer-reviewed
+mixed-methods study (PMC, CRAVE/WANT) https://pmc.ncbi.nlm.nih.go v/articles/PMC10071436/ 103 Peer-reviewed review
+https://pmc.ncbi.nlm.nih.go
+
+--- PDF page 17 ---
+(PMC) v/articles/PMC10151587/ 104 Peer-reviewed review (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC13061842/ 105
+Peer-reviewed review (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11532334/ 109 Peer-reviewed conceptual review (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC11669060/ 111 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC9860222/ 112 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC10718421/ 113 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC8306552/ 123
+Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11861062/ 124 Peer-reviewed qualitative
+blog study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11575101/ 125 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC10465631/ 126 Peer-reviewed qualitative synthesis (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC13294725/ 132 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC8153174/ 138 Peer-reviewed HCI study (SMU repository PDF)
+https://ink.library.smu.edu.s g/cgi/viewcontent.cgi?articl e=8998&context=sis_resear
+
+--- PDF page 18 ---
+ch 141 Peer-reviewed HCI paper (ITU repository PDF) https://researcher.itu.dk/ws/ files/102489144/Pervasive_ Health_22_-
+AI_and_Affect_ v17_2 .pdf 147 Conference paper (CHI 2026, CityU PDF) https://scholars.cityu.edu.hk
+/files/489509000/48663421 0.pdf 149 Conference/journal paper (IMWUT 2023 PDF) https://torkamaan.de/public
+ation/conference-paper/20 23_imwut/torkamaan_2023 _mood.pdf 150 Conference paper (DRS PDF) https://dl.designresearchso
+ciety.org/cgi/viewcontent.c gi?article=2963&context=dr s-conference-papers 156 Peer-reviewed ESM study (ResearchGate)
+https://www.researchgate.n et/publication/51859926_Ev eryday_temptations_An_ex perience_sampling_study_o
+f_desire_conflict_and_self- control 157 Peer-reviewed ESM study (UMN PDF, Hofmann et al. 2012)
+https://carlsonschool.umn.e du/sites/carlsonschool.umn. edu/files/2026-01/vohs-et- al-2012-desire-conflict-self
+-control.pdf 159 Peer-reviewed ESM study (SciSpace PDF, Psych. Sci. 2012) https://scispace.com/pdf/w
+hat-people-desire-feel-con flicted-about-and-try-to-re sist-4zcr2y121x.pdf
+
+--- PDF page 19 ---
+160 Experience-sampling paper (author site PDF) https://michael-inzlicht.squa respace.com/s/Self-control
+-in-daily-life.pdf 161 Experience-sampling preprint (Dundee PDF) https://discovery.dundee.ac. uk/ws/files/54200093/ESM_
+preprint.pdf 162 Peer-reviewed ESM study (UWyo PDF, Wilkowski et al.) https://www.uwyo.edu/psyc
+hology/_files/docs/ben-wilk owski-docs/wilkowskietal20 18.pdf 163 Peer-reviewed ESM study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC3784634/ 164 Peer-reviewed study (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC12522354/ 165 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11017956/
+166 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC9924848/ 168 Peer-reviewed
+qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC10898522/ 174 Research paper/preprint (ResearchGate)
+https://www.researchgate.n et/publication/398142707_C omparing_Likert_and_force d-choice_formats_in_affect
+ive_image_evaluation 176 Peer-reviewed review (MDPI) https://www.mdpi.com/2673 -8392/5/1/18 180 University teaching
+guide (Baylor) https://atl.web.baylor.edu/te aching-guides/researching-
+
+--- PDF page 20 ---
+teaching-and-learning/attit udinal-questions-and-likert -scales 183 Peer-reviewed paper (Frontiers PDF)
+https://www.frontiersin.org/j ournals/psychology/articles/ 10.3389/fpsyg.2021.637547/ pdf 185 Peer-reviewed
+mixed-methods study (Frontiers, CRAVE/WANT) https://www.frontiersin.org/j ournals/sports-and-active-li
+ving/articles/10.3389/fspor.2 023.1033619/full 186 Peer-reviewed qualitative study (ResearchGate)
+https://www.researchgate.n et/publication/347424854_E xperiences_of_longing_in_d aily_life_and_associations_t
+o_well-being_among_frail_ older_adults_receiving_hom e_care_a_qualitative_study 188 Peer-reviewed qualitative study
+(PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC13619876/ 196 Research database (Personal Informatics)
+https://personal-informatics .depstein.net/ 197 Peer-reviewed HCI/health paper (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC7351123/ 201 Conference paper (CHI 2026 PDF, Agapie et al.) http://eagapie.com/pubs/chi
+2026-disruptions-to-goals. pdf 203 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go
+v/articles/PMC7617831/ 205 Peer-reviewed case/design https://pmc.ncbi.nlm.nih.go
+
+--- PDF page 21 ---
+paper (PMC) v/articles/PMC11979477/ 206 Methodological paper (ResearchGate) https://www.researchgate.n
+et/publication/221541469_U sing_diaries_in_group_base d_information_behavior_res earch-_A_methodological_ study 207
+Peer-reviewed review (Annual Review of Psychology) https://www.ovid.com/journ als/anrp/fulltext/00000689-
+200300000-00023~diary- methods-capturing-life-as- it-is-lived 209 Thesis / qualitative EMA study (DiVA PDF)
+https://www.diva-portal.org /smash/get/diva2:1673298/F ULLTEXT01.pdf 214 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC4504758/ 216 Doctoral dissertation (UPenn repository)
+https://repository.upenn.ed u/bitstreams/a08dde8d-99 db-40a0-a6c7-dd7acb236 dd7/download 219 Peer-reviewed study
+(Appetite, ResearchGate) https://www.researchgate.n et/publication/51702639_Ex perimental_effects_of_choc
+olate_deprivation_on_cravi ngs_mood_and_consumpti on_in_high_and_low_chocol ate-cravers 221 MPhil thesis (Sheffield
+Hallam PDF) https://shura.shu.ac.uk/3714 2/1/Kleanthous_2026_MPhil _FoodCravingGender.pdf
+
+--- PDF page 22 ---
+224 Conference paper (CHI 2020, ResearchGate) https://www.researchgate.n et/publication/341689457_C
+rafting_Personal_Informatio n_-_Resistance_Imperfectio n_and_Self-Creation_in_Bull et_Journaling 226 Peer-reviewed
+article (Hypothesis PDF) https://journals.indianapolis. iu.edu/index.php/hypothesi s/article/download/28774/26 137/60762
+233 Peer-reviewed qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC11823347/ 239 Peer-reviewed
+qualitative study (PMC) https://pmc.ncbi.nlm.nih.go v/articles/PMC9943603/ 241 Peer-reviewed qualitative study (PMC)
+https://pmc.ncbi.nlm.nih.go v/articles/PMC7191911/ 243 Peer-reviewed qualitative study (JMIR Mental Health PDF)
+https://mental.jmir.org/2021/ 8/e29368/PDF Works cited 1. A Qualitative Study of the Impact of COVID-19 on Smoking
+Behavior, https://pmc.ncbi.nlm.nih.gov/articles/PMC8158767/ 2. Exploring the motives for drinking less alcohol and
+attitudes towards, https://pmc.ncbi.nlm.nih.gov/articles/PMC12849377/ 3. Experimental effects of chocolate deprivation
+on cravings, mood, https://www.researchgate.net/publication/51702639_Experimental_effects_of_cho
+colate_deprivation_on_cravings_mood_and_consumption_in_high_and_low_choc olate-cravers 4. Perceptions of What Is
+Important for Appetite—An Interview Study, https://pmc.ncbi.nlm.nih.gov/articles/PMC7774383/ 5. 'Ageing with an alcohol
+problem is not what I envision': reclaiming, https://pmc.ncbi.nlm.nih.gov/articles/PMC10724916/ 6. Qualitative and
+quantitative evidence of motivation states for ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10071436/
+
+--- PDF page 23 ---
+7. Social isolation as a core feature of adolescent depression - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8496466/
+8. Qualitative Study of Loneliness in a Senior Housing Community - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7347442/ 9. Low-Income Women's Conceptualizations of Food Craving and,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4504758/ 10. Prevalence and effectiveness of diverse self‐control strategies,
+https://michael-inzlicht.squarespace.com/s/Self-control-in-daily-life.pdf 11. The experience of social isolation among
+community-dwelling older, https://pmc.ncbi.nlm.nih.gov/articles/PMC12709854/ 12. An Experience Sampling Study of Desire,
+Conflict, and Self-Control, https://carlsonschool.umn.edu/sites/carlsonschool.umn.edu/files/2026-01/vohs-et
+-al-2012-desire-conflict-self-control.pdf 13. Indifference versus Ambivalence: The Effect of a Neutral Point on,
+https://www.researchgate.net/publication/2812068_Indifference_versus_Ambivale
+nce_The_Effect_of_a_Neutral_Point_on_Consumer_Attitude_and_Preference_Mea surement 14. The Case of Attitudes and
+Evaluative Space. - Peter Sheridan Dodds, https://pdodds.w3.uvm.edu/files/papers/others/1997/cacioppo1997a.pdf 15. (PDF)
+Using diaries in group based information behavior research,
+https://www.researchgate.net/publication/221541469_Using_diaries_in_group_bas
+ed_information_behavior_research-_A_methodological_study 16. Diary Methods : Annual Review of Psychology - Ovid,
+https://www.ovid.com/journals/anrp/fulltext/00000689-200300000-00023~diar y-methods-capturing-life-as-it-is-lived 17.
+Diary Pro - Diari, Jurnal Mood - Apl di Google Play,
+https://play.google.com/store/apps/details?id=biz.cloudex.android.diary_pro&hl=m s 18. Hindu Calendar: Panchang - Apps
+on Google Play, https://play.google.com/store/apps/details?id=com.alokmandavgane.hinducalend ar&hl=en 19. Diari
+Berkunci: Jurnal Harian - Apl di Google Play, https://play.google.com/store/apps/details?id=com.adpog.diary&hl=ms 20.
+Jyotish AI: Kundli & Panchang for Android - Free App - AppBrain,
+https://www.appbrain.com/app/jyotish-ai-kundli-panchang/io.astrovedic.astroved ic 21. The relationship between
+subjective well-being and food - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC10013481/ 22. A qualitative study
+of Covid-19 effects on nutrition associated ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9924848/ 23.
+Relationship between Emotional Eating, Consumption of ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC9132695/ 24.
+(PDF) Elaborated Intrusion Theory: A Cognitive-Emotional Theory of,
+https://www.researchgate.net/publication/244988523_Elaborated_Intrusion_Theor
+y_A_Cognitive-Emotional_Theory_of_Food_Craving
+
+--- PDF page 24 ---
+25. Sensing the Snacking Experience: Bodily Sensations Linked ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10855362/ 26. Dieting and the self-control of eating in everyday environments -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC3784634/ 27. Research on feeding and eating disorders in India: A
+narrative review, https://pmc.ncbi.nlm.nih.gov/articles/PMC10898522/ 28. Use of Legal Drugs by Psychiatric Outpatients -
+PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC2423733/ 29. Qualitative Exploration of Longer versus Shorter Quit
+Attempts, https://pmc.ncbi.nlm.nih.gov/articles/PMC10165882/ 30. A qualitative investigation of tobacco use and
+cessation experiences, https://pmc.ncbi.nlm.nih.gov/articles/PMC13588883/ 31. Do addicts have free will? An empirical
+approach to a vexing question, https://pmc.ncbi.nlm.nih.gov/articles/PMC5800557/ 32. Alcohol use as a modifiable risk
+factor in cardiology - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12321063/ 33. A Qualitative Study of
+Hospitalized Patients with Substance Use, https://pmc.ncbi.nlm.nih.gov/articles/PMC5331007/ 34. GamblingLess:
+In-The-Moment: a mixed-methods acceptability and, https://pmc.ncbi.nlm.nih.gov/articles/PMC12522354/ 35. Qualitative and
+quantitative evidence of motivation states for,
+https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspo r.2023.1033619/full 36. “It's like
+I'm getting my body back” - a qualitative study of the ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12854215/ 37.
+“I Wish They'd Just Let Us Be.” Experiences of Indian Autistic ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11861062/ 38. The meaning of autistic movements - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11575101/ 39. Motivation states to move, be physically active and sedentary
+vary, https://pmc.ncbi.nlm.nih.gov/articles/PMC10151587/ 40. Everyday life experiences of family members of individuals
+with, https://pmc.ncbi.nlm.nih.gov/articles/PMC13061842/ 41. 'If I don't Do It, I'm Out of Rhythm and I Can't Focus As
+Well': Positive, https://pmc.ncbi.nlm.nih.gov/articles/PMC10465631/ 42. A qualitative analysis and evaluation of social
+support received after, https://pmc.ncbi.nlm.nih.gov/articles/PMC11017956/ 43. Solitude as a Positive Experience:
+Empowerment and Agency - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7618739/ 44. Tell Me about Loneliness: Interviews
+with Young People ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC8621930/ 45. Understanding the Sociocultural
+Dynamics of Loneliness in ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11362312/ 46. Unnamed Loneliness,
+Masculinities, Intimacy, and Mental Health, https://pmc.ncbi.nlm.nih.gov/articles/PMC13605662/
+
+--- PDF page 25 ---
+47. “I got all sorts of solitude, but that solitude wasn't mine”: A ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12783874/ 48. Flux and management of women's emotions in social media - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10718421/ 49. The beauty and the beast of social media - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9860222/ 50. Can Watching Online Videos Be Addictive? A Qualitative ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8306552/ 51. Boredom and curiosity: the hunger and the appetite for
+information, https://pmc.ncbi.nlm.nih.gov/articles/PMC11669060/ 52. People are increasingly bored in our digital age -
+PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC11532334/ 53. Self-Report of Restricted Repetitive Behaviors in
+Autistic Adults - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC13294725/ 54. A qualitative exploration of change
+processes relevant to ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11823347/ 55. Women's lived experience of
+well-being in everyday life when ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7191911/ 56. Experiences of Using
+Weighted Blankets among Children with, https://pmc.ncbi.nlm.nih.gov/articles/PMC9943603/ 57. “It's the Attraction of
+Winning That Draws You in”—A Qualitative, https://pmc.ncbi.nlm.nih.gov/articles/PMC8153174/ 58. Developing a qualitative
+and quantitative ambulatory assessment, https://pmc.ncbi.nlm.nih.gov/articles/PMC11979477/ 59. A qualitative description
+of the daily living functioning of people, https://pmc.ncbi.nlm.nih.gov/articles/PMC13619876/ 60. Experiences of longing
+in daily life and associations to well-being,
+https://www.researchgate.net/publication/347424854_Experiences_of_longing_in
+_daily_life_and_associations_to_well-being_among_frail_older_adults_receiving_h ome_care_a_qualitative_study 61. What
+People Desire, Feel Conflicted About, and Try to Resist in,
+https://scispace.com/pdf/what-people-desire-feel-conflicted-about-and-try-to-r esist-4zcr2y121x.pdf 62. Desire -
+Stanford Encyclopedia of Philosophy, https://plato.stanford.edu/entries/desire/ 63. Intentionality (Stanford
+Encyclopedia of Philosophy/Fall 2010 Edition), https://plato.stanford.edu/archives/fall2010/entries/intentionality/ 64.
+Pleasure (Stanford Encyclopedia of Philosophy/Fall 2014 Edition),
+https://plato.stanford.edu/archives/fall2014/entries/pleasure/ 65. Neutral ratings on bipolar measures mask ambivalence
+in attitudes, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0244697 66. Beyond the bipolar: allowing
+satisfaction and dissatisfaction to coexist, https://pmc.ncbi.nlm.nih.gov/articles/PMC12554967/ 67. Likert-Type Scale -
+MDPI, https://www.mdpi.com/2673-8392/5/1/18 68. Attitudinal Questions and Likert Scales,
+
+--- PDF page 26 ---
+https://atl.web.baylor.edu/teaching-guides/researching-teaching-and-learning/atti tudinal-questions-and-likert-scales
+69. (PDF) Comparing Likert and forced-choice formats in affective image,
+https://www.researchgate.net/publication/398142707_Comparing_Likert_and_for
+ced-choice_formats_in_affective_image_evaluation 70. A Review of Key Likert Scale Development Advances: 1995–2019,
+https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.63754 7/pdf 71.
+https://mental.jmir.org/2021/8/e29368/PDF 72. TOWARDS A SOCIO-CULTURAL MODEL OF FOOD CRAVINGS,
+https://repository.upenn.edu/bitstreams/a08dde8d-99db-40a0-a6c7-dd7acb236 dd7/download 73. A Sheffield Hallam University
+thesis, https://shura.shu.ac.uk/37142/1/Kleanthous_2026_MPhil_FoodCravingGender.pdf 74. An Experience Sampling Study of
+Desire, Conflict, and Self-Control, https://www.researchgate.net/publication/51859926_Everyday_temptations_An_e
+xperience_sampling_study_of_desire_conflict_and_self-control 75. University of Dundee Self-control in daily life
+Milyavskaya, Marina, https://discovery.dundee.ac.uk/ws/files/54200093/ESM_preprint.pdf 76. (How) Does Initial
+Self-Control Undermine ... - University of Wyoming,
+https://www.uwyo.edu/psychology/_files/docs/ben-wilkowski-docs/wilkowskietal2 018.pdf 77. Examining Opportunities for
+Goal-Directed Self-Tracking to Support, https://pmc.ncbi.nlm.nih.gov/articles/PMC7351123/ 78. Identifying Causes of
+Burden in Ecological Momentary Assessment, https://www.diva-portal.org/smash/get/diva2:1673298/FULLTEXT01.pdf 79.
+Everyday Disruptions to Goals: Implications for Wellbeing Technology,
+http://eagapie.com/pubs/chi2026-disruptions-to-goals.pdf 80. EmoFlow From Tracking to Sense-Making of Emotions Through,
+https://scholars.cityu.edu.hk/files/489509000/486634210.pdf 81. Personal informatics in chronic illness management -
+InK@SMU, https://ink.library.smu.edu.sg/cgi/viewcontent.cgi?article=8998&context=sis_resea rch 82. Investigating the
+design opportunities for mood self-tracking and,
+https://dl.designresearchsociety.org/cgi/viewcontent.cgi?article=2963&context=dr s-conference-papers 83. Paper Browser -
+Daniel Epstein, https://personal-informatics.depstein.net/ 84. Qualitative digital diary methods: participant-led values
+for ethical, https://pmc.ncbi.nlm.nih.gov/articles/PMC7617831/ 85. Patient Data Work with Consumer Self-Tracking:
+Exploring Affective, https://researcher.itu.dk/ws/files/102489144/Pervasive_Health_22_-_AI_and_Affec t_v17_2_.pdf 86.
+Mood Measurement on Smartphones - Helma Torkamaan,
+https://torkamaan.de/publication/conference-paper/2023_imwut/torkamaan_202 3_mood.pdf
+
+--- PDF page 27 ---
+87. Resistance, Imperfection, and Self-Creation in Bullet Journaling,
+https://www.researchgate.net/publication/341689457_Crafting_Personal_Informati
+on_-_Resistance_Imperfection_and_Self-Creation_in_Bullet_Journaling 88. Using an “Intentionality Toolkit” to Achieve
+Your Goals and Mitigate, https://journals.indianapolis.iu.edu/index.php/hypothesis/article/download/28774/2 6137/60762
+89. The experience of loneliness among young people with depression, https://pmc.ncbi.nlm.nih.gov/articles/PMC7444250/

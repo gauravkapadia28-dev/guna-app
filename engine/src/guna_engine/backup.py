@@ -19,13 +19,21 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
 from . import __version__
 from .store import Store
-from .store.schema import SCHEMA_VERSION, SchemaTooNewError, migrate
+from .store.schema import (
+    LEGACY_RECEIPT_SECTION,
+    LOCAL_ONLY_TABLES,
+    SCHEMA_VERSION,
+    SchemaTooNewError,
+    migrate,
+)
+from .store.time_shape import read_date_only
 
 _SIDE_FILES = ("", "-wal", "-shm", "-journal")
 
@@ -49,16 +57,84 @@ def _remove(path: str) -> None:
             os.remove(path + suffix)
 
 
-def _copy(source: sqlite3.Connection, path: str) -> None:
-    """Write ``source`` to a new single-file database at ``path``."""
+def _clear_local_only(conn: sqlite3.Connection) -> None:
+    """Remove rows of local-only tables on a *copy* (never called on the live DB).
+
+    Drops and restores any append-only DELETE trigger on those tables on the copy, resets
+    their ``sqlite_sequence`` entry, removes legacy intake receipts stored in
+    ``profile_items``, and runs ``VACUUM`` so removed receipt bytes do not linger in
+    freelist pages (C5-2).
+    """
+    existing = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    tables = sorted(name for name in existing if name in LOCAL_ONLY_TABLES)
+    removed = False
+    for name in tables:
+        quoted = _quote(name)
+        count = conn.execute(f"SELECT COUNT(*) FROM {quoted}").fetchone()[0]
+        if count == 0:
+            continue
+        removed = True
+        triggers = conn.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+            (name,),
+        ).fetchall()
+        for trig_name, _ in triggers:
+            conn.execute(f"DROP TRIGGER {_quote(trig_name)}")
+        conn.execute(f"DELETE FROM {quoted}")
+        has_seq = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
+        ).fetchone()
+        if has_seq is not None:
+            conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (name,))
+        for _, trig_sql in triggers:
+            if trig_sql:
+                conn.execute(trig_sql)
+    if "profile_items" in existing:
+        legacy = conn.execute(
+            "SELECT COUNT(*) FROM profile_items WHERE section = ?", (LEGACY_RECEIPT_SECTION,)
+        ).fetchone()[0]
+        if legacy:
+            removed = True
+            triggers = conn.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type = 'trigger'"
+                " AND tbl_name = 'profile_items'"
+            ).fetchall()
+            for trig_name, _ in triggers:
+                conn.execute(f"DROP TRIGGER {_quote(trig_name)}")
+            conn.execute("DELETE FROM profile_items WHERE section = ?", (LEGACY_RECEIPT_SECTION,))
+            for _, trig_sql in triggers:
+                if trig_sql:
+                    conn.execute(trig_sql)
+    if removed:
+        conn.execute("VACUUM")
+
+
+def _copy(source: sqlite3.Connection, path: str, *, sanitize: bool = False) -> None:
+    """Write ``source`` to a new single-file database at ``path``.
+
+    When ``sanitize`` is set, device-local operational tables (``intake_actions``,
+    ``local_state``) are emptied and vacuumed on the new file; ``source`` is never altered.
+    """
     _remove(path)
     try:
         with _connect(path) as target:
             source.backup(target)
             target.execute("PRAGMA journal_mode = DELETE")
+            if sanitize:
+                _clear_local_only(target)
     except BaseException:
         _remove(path)
         raise
+
+
+def _check_source_version(conn: sqlite3.Connection) -> None:
+    """Refuse a source database written by a newer engine before touching the destination."""
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version > SCHEMA_VERSION:
+        raise SchemaTooNewError(
+            f"the database has schema {version}, newer than this engine ({SCHEMA_VERSION}); "
+            "update the app first"
+        )
 
 
 def snapshot(path: str, store: Store | None = None, source: str | None = None) -> dict[str, Any]:
@@ -66,7 +142,8 @@ def snapshot(path: str, store: Store | None = None, source: str | None = None) -
 
     Give the open ``store``, or ``source``, the path of a database that is not open.
     ``source`` is copied as it is, without migrating it, so a copy can be taken
-    before an update changes the schema.
+    before an update changes the schema. A source newer than ``SCHEMA_VERSION`` is
+    refused with ``SchemaTooNewError`` before ``path`` is created or replaced.
     """
     if (store is None) == (source is None):
         raise ValueError("give either the open store or a source path")
@@ -74,12 +151,14 @@ def snapshot(path: str, store: Store | None = None, source: str | None = None) -
     if _same_file(path, live):
         raise ValueError("a snapshot cannot replace the database it copies")
     if store is not None:
-        _copy(store.connection, path)
+        _check_source_version(store.connection)
+        _copy(store.connection, path, sanitize=True)
     else:
         if not os.path.isfile(source):
             raise ValueError("there is no database to copy")
         with _connect(source) as conn:
-            _copy(conn, path)
+            _check_source_version(conn)
+            _copy(conn, path, sanitize=True)
     with _connect(path) as conn:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
     return {"schema_version": version, "engine": __version__}
@@ -112,7 +191,9 @@ def inspect(path: str) -> dict[str, Any]:
 
     ``entries`` are his confirmed, non-retracted entries, ``signals`` the passive
     rows, ``drafts`` the unconfirmed drafts and ``versions`` every stored version.
-    ``newest_entry`` is the latest occurred time among ``entries``, or None.
+    ``newest_entry`` is the latest occurred time among entries that have one, or None.
+    ``newest_date`` is the latest calendar date among date-only meals, or None: their
+    lookup envelope is never reported as a time (ADR-014).
     """
     if not os.path.isfile(path):
         raise ValueError("there is no snapshot at that path")
@@ -122,10 +203,19 @@ def inspect(path: str) -> dict[str, Any]:
             "FROM entry_versions v WHERE retracted = 0 AND version ="
             " (SELECT MAX(version) FROM entry_versions WHERE entry_id = v.entry_id)"
         )
-        entries, newest = conn.execute(
-            f"SELECT COUNT(*), MAX(occurred_start) {latest}"
-            " AND confirmed = 1 AND source != 'passive'"
-        ).fetchone()
+        his = f"{latest} AND confirmed = 1 AND source != 'passive'"
+        shaped = any(
+            r[1] == "time_shape" for r in conn.execute("PRAGMA table_info(entry_versions)")
+        )
+        timed = " AND time_shape = 'instant'" if shaped else ""
+        entries = conn.execute(f"SELECT COUNT(*) {his}").fetchone()[0]
+        newest = conn.execute(f"SELECT MAX(occurred_start) {his}{timed}").fetchone()[0]
+        metas = (
+            conn.execute(f"SELECT time_meta {his} AND time_shape = 'date_only'").fetchall()
+            if shaped
+            else []
+        )
+        dates = [found.local_date for (meta,) in metas if (found := read_date_only(meta))]
         signals = conn.execute(f"SELECT COUNT(*) {latest} AND source = 'passive'").fetchone()[0]
         drafts = conn.execute(f"SELECT COUNT(*) {latest} AND confirmed = 0").fetchone()[0]
         versions = conn.execute("SELECT COUNT(*) FROM entry_versions").fetchone()[0]
@@ -136,6 +226,7 @@ def inspect(path: str) -> dict[str, Any]:
         "drafts": drafts,
         "versions": versions,
         "newest_entry": newest,
+        "newest_date": max(dates).isoformat() if dates else None,
     }
 
 
@@ -176,6 +267,13 @@ def restore(store: Store, path: str) -> dict[str, Any]:
         with _connect(work) as prepared:
             migrate(prepared)
             marked = mark_stale(prepared)
+            _clear_local_only(prepared)
+            # Every restore starts a fresh opaque database instance id so local cursors and
+            # provenance caches rebuild, and pending intake actions require fresh review.
+            prepared.execute(
+                "INSERT OR REPLACE INTO local_state (key, value) VALUES ('db_id', ?)",
+                (uuid.uuid4().hex,),
+            )
             prepared.backup(store.connection)
     finally:
         _remove(work)

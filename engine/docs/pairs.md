@@ -34,8 +34,11 @@ own flag column.
 
 ## Claims
 
-`record_pair_claims` is for the monthly check (#173). It registers learned food pairs (no
-direction), splits sittings at each claim's registration, and writes a new version.
+`pair_claim_evidence` gives the monthly check (`monthly.md`, #173) each food pair claim's
+evidence: it registers learned food pairs (no direction) and splits sittings at each claim's
+registration. Each part carries a two-sided `p` from its 80% interval (`interval_p`), for the
+check's BH step. `record_pair_claims` writes those versions on their own.
 `pair` rules and taste clashes carry the direction "worsens". Measure pairs are reported by
 `pair_effects` but not written as claims: one claim id has no single outcome among the three
-sign targets. Nothing here warns anyone; severity pairs stay cautions.
+sign targets. Nothing here warns anyone; severity pairs stay cautions, and learned warnings
+are the monthly check's.

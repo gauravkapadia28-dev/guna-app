@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.guna.tracker.GunaApp
 import app.guna.tracker.analysis.lastAnalysisReport
+import app.guna.tracker.analysis.lastTriggerRuns
 
 /**
  * The last crash, engine versions and the latest entries; a blocking error screen if the
@@ -39,7 +40,12 @@ fun DebugScreen() {
     val model: DebugViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                DebugViewModel(app.engine, { lastAnalysisReport(app) }, app.crashLog) {
+                DebugViewModel(
+                    app.engine,
+                    { lastAnalysisReport(app) },
+                    app.crashLog,
+                    triggerRuns = { lastTriggerRuns(app) },
+                ) {
                     app.startup.await()
                 }
             }
@@ -100,6 +106,14 @@ private fun Details(state: DebugState.Ready) {
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(state.analysis ?: "No analysis run yet")
+            Text(state.backlogByPriority ?: "Backlog by priority: unknown")
+            Text(
+                "Triggers",
+                Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            if (state.triggers.isEmpty()) Text("No trigger runs yet")
+            state.triggers.forEach { Text(it) }
             Text(
                 "Latest entries",
                 Modifier.padding(top = 16.dp),

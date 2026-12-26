@@ -1,0 +1,456 @@
+S01 Sleep Diaries and Optional Recording.pdf
+
+--- PDF page 1 ---
+Optional Sleep Recording for Low-Effort Days: Comparing Diaries, Consumer Logs, and Adjacent Evidence Standardized
+clinical and research sleep diaries assume a user who can recall and enter a sequence of estimated clock times each
+morning—and sometimes daytime context again at night—whereas privacy-oriented, tap-based Android logs prioritize
+seconds-long local entries with minimal permissions, even as other consumer apps rely on accounts, cloud servers, ad
+SDKs, or broad permission sets 1. Across documented instruments, personal impressions and reported clock times serve
+distinct purposes, yet most sleep forms still treat clock times as the structural spine of a row. For Guna—where even a
+few taps can feel difficult—evidence from diary-adherence studies, microinteraction prompting, and chronic-illness
+tracking points toward separating optional layers so that a single impression, a partial anchor, or an explicit "can't
+remember" entry stands on its own without guilt or invented precision 6. This report compares the Consensus Sleep Diary
+(CSD), related sleep diaries, and consumer or open-source Android logs, explicitly separating documented practice (what
+instruments and studies actually specify) from inference (optional-recording implications for Guna). Missing primary
+text, source-quality limits, and vintage gaps are flagged directly—most notably, the verbatim tabular layout of CSD-E is
+not reproduced in the reviewed text 1, and several Android app details come from vendor blogs, forums, or app-store
+disclosures rather than independent audits. In keeping with Guna's scope, gamification (streaks, badges, stickers,
+scores), medical advice, sensor acquisition, and analysis methods are excluded from all design recommendations. 1.
+Concise Comparison: Sleep Diaries and Consumer Logs Sleep diaries vary less in which sleep moments they cover than in
+how they distribute timing, input burden, and subjective description. Table 1 compares peer-reviewed research diaries,
+clinical adaptations, and 2026 general-education printables. Instrument & Direct Source Link Timing & Layout Reported
+Times & Counts Personal Impression s & Qualifiers Missing / Estimate Guidance Source Standing & Gaps CSD (Core, CSD-M,
+CSD-E) — Core : 1-page landscape, Bedtime; try-to-sleep time; SOL; 5-pt sleep quality (Very "Leave the diary blank for
+that day" Peer-review ed consensus
+
+--- PDF page 2 ---
+Carney et al. 2012 (PMC) ; CSD PDF ; CSD-M PDF 9 essential items, morning (within 1 hr of rising). CSD-M : morning-onl y
+expanded. CSD-E : same items split across morning + evening sides. Past tense, 2nd person 1. awakening count; summed
+WASO; final wake; rise time. CSD-M adds post-final-w ake time in bed, early-wake flag + mins, total sleep estimate,
+naps/dozing (count + duration), alcohol/caff eine count + last time, sleep meds/dose/t ime 13. poor–Very good); CSD-M
+adds 5-pt rested/refre shed on waking (Not at all–Very well) + open comments 15 . if missed; "do not watch the clock";
+"N/A" if no nap; no math required for total sleep estimate 13. + 6 focus groups (reported total n = 47; subgroup counts
+sum to 46) 1. Gap : verbatim CSD-E Figure 3 table not in reviewed text 1. CSD Clinical Adaptation s — Penn Core ;
+National Jewish ; Minden ; CBT Nightmares (rev. 2022/2024) Morning table, 1–2 pages; reordered items and condition-sp
+ecific add-ons 16. Same core timing; CBT Nightmares adds nightmare count + optional dream-rehe arsal count/mins; Penn
+asks "earlier than you desired" 18. Quality & restedness Likert items; CBT Nightmares adds 0–4 nightmare severity +
+therapist-as signed 0–100 distress (SUDS) 16. Same blank/estim ate rules 17. Illustrates clinical drift: National Jewish
+Q4 erroneously points latency to Q2 ( got into bed ) rather than Q3 ( trying to sleep ) after inserting naps as Q1 17;
+Penn PDF numbers
+
+--- PDF page 3 ---
+quality/com ments differently on p. 1 vs. p. 2 19. Pittsburgh Sleep Diary (PSD) — Electronic PSD study (PMC) ; cited in
+Carney 2012 Daily morning electronic completion in reviewed adaptation 20 . Bedtime, sleep attempt, SOL, awakening
+count, WASO, final wake, risetime, naps 20. Four bipolar 0–100 VAS sliders covering perceived sleep quality (very
+bad–very good) and mood (very tense–very calm) 20. Instructed to complete each morning upon awakening 2 0. Gap :
+original Monk et al. (1994) full item table not directly reviewed; entries reflect the PMC95237 34 adaptation (anchors
+for 2 of the 4 VAS sliders unstated) 20. Karolinska Sleep Diary (KSD) — Åkerstedt et al. 1994 (PubMed) ; PMC11318 281 ;
+PMC59270 97 Daily morning diary; select items frequently adapted in pain and shift studies 21. Subjective sleep length,
+sleep onset, awakening count (derived WASO) 23. Likert items: sleep quality, calmness, ease of falling asleep, sleeping
+through allotted time, ease of waking, feeling refreshed/re sted, dreaming 21. Not detailed in reviewed text.
+Peer-review ed; rich experiential coverage. Gap : exact original 1994 anchor wording unavailable in reviewed text 24.
+St. Mary's Hospital 14 items covering the Time settled down for Sleep depth (Very Prompted to "try and Peer-review ed;
+tested in
+
+--- PDF page 4 ---
+Sleep Questionn aire (SMH) — Ellis et al. 1981 (OUP PDF) ; Appendix past 24 hours , repeatable morning sheet for
+hospital patients 26. the night, sleep duration, latency (hrs/mins), categorical awakenings ("Not at all" to "More than
+six times") 27. light–Very deep), how well slept, clear-heade d vs. "still very drowsy," satisfaction, early waking
+unable to return (No/Yes), difficulty falling asleep (4-pt: None/very little–Extre me) 27. answer every question" 27.
+surgical, medical, and psychiatric inpatients + volunteers (n = 93) 27. Gap : several middle-item wordings (incl. Q4,
+Q9, Q11) unexcerpte d 27. AASM Two-Week Sleep Diary — sleepeducat ion.org PDF ; JFP adaptation Visual timeline shading
+grid across 2 weeks 31. Date, weekday, day type (Work/Scho ol/Day Off/Vacation ); | or ↓ at bedtime; shaded boxes for
+sleep & naps; codes C (caffeine), M (meds), A (alcohol), E (exercise) 31. None in reviewed instructions 3 1. Shade when
+you think you fell asleep 31. Professiona l-society printable; pattern-first visual grid, but omits quality/reste dness
+ratings 31. NHLBI Sleep Diary (Jan 2019) — 1-page printable, morning + evening Bedtime, out-of-bed/ wake time, hours in
+Morning alertness (MedlinePlu s: 1 Wide Example column models entries; no US government handout; compact,
+
+--- PDF page 5 ---
+Overview ; 508 PDF ; MedlinePlus copy split with sample column 33. bed (or slept in MedlinePlus copy), awakening count +
+total awake, latency, meds; evening caffeine/alc ohol/exercis e + naptimes and lengths 34. awake–3 Sleepy); daytime
+sleepiness (1 Struggled to stay awake–4 Alert/Wide awake) 34. blank-entry instruction visible in reviewed text 34.
+though NHLBI 508 PDF and MedlinePlus wording diverge slightly 34. NHS OUH & ESHT Templates — OUH PDF ; ESHT PDF OUH :
+morning weekly grid. ESHT : completed throughout the day for sleep studies 36. OUH: bed, lights out, latency, awakening
+count, per-waking duration , last wake, out of bed. ESHT: actual nap times, drinks (T/C/CD/ED ), device use in bed &
+during night wakings, (alarm?) , watch-off times 36. OUH: 0–8 overall (0=very sound; 8=very restless) + 0–8 waking
+(0=refreshe d; upper label unshown). ESHT: 1=Poor, 2=Average (normal for me), 3=Good 36. OUH: warns not to record or try
+to remember awakening counts during the night 36. UK hospital templates; ESHT watch-remo val field is study-specif ic
+(excluded from Guna scope), while (alarm?) and "normal for me" are concise anchors 37. RUH Paediatric Activity, rest,
+and Categories separating Energy-stat e taxonomy Not shown in reviewed NHS paediatric
+
+--- PDF page 6 ---
+CFS/ME Diary — RUH Bath PDF sleep grid 38. High Energy Activity, Low Energy Activity, Rest/Chill out time , and Sleep
+38. rather than sleep/wake binary 38. text. fatigue handout; only the category taxonomy is verified in reviewed text 38.
+2026 General-Ed ucation Printables — Everyday Sleep Guide PDF & Guide (Oct 2026) ; Psychology. com (rev. Sep 2026) 7-day
+/ 14-day rows; Everyday Sleep Guide printable is offline, no account 6. Everyday: bed, tried to sleep, latency,
+awakening count + mins, final wake, out of bed, optional notes. Psychology. com: bed, wake, hrs slept, awakenings ,
+notes 6. Everyday places Rested on waking (1–5 PDF; 1–10 online option) first ; Psychology. com uses 0–10 quality 6.
+Everyday: "Leave anything you cannot remember blank," "missing entry is not a failed week," "you can pause" if
+stressful. Psychology. com: mark missed entries, avoid false precision, keep naps separate 6. Non-peer-r eviewed
+educational resources; useful wording benchmarks , not validated instruments 6. Two structural tensions run across Table
+1. First, sleep experts remain split on completion timing : during CSD development, 50% supported optional evening
+completion for select items, 33% opposed an evening option, and 17% favored restricting evening entries strictly to
+daytime functioning (naps, energy, mood) 1. Second, tabular text forms dominate clinical practice despite user
+preference for visuals : CSD focus-group participants requested clock faces, timelines, simpler single-day or electronic
+options, and more experiential phrasing 1, whereas visual grids like AASM and RUH supply pattern layouts at the cost of
+omitting subjective sleep impressions 31. Table 2 compares clinician-companion, consumer, and open-source Android logs
+strictly on manual capture, local storage, and privacy posture (excluding sensor tracking, analytics/insights, and
+gamification).
+
+--- PDF page 7 ---
+App & Direct Source Link Account & Data Location Backup / Sync & Privacy Caveat Low-Effort Input Pattern Source Standing
+& Trade-offs CBT-i Coach — VA public page ; Brochure ; Google Play (Jun 2026) ; HeyPsych (Oct 2026) No account, no ads;
+entries stay on device. HIPAA applies only if shared with a provider 41. Brochure notes automatic backup to device's
+cloud account 43. Play Data Safety lists App activity & Device IDs and "Data can't be deleted" (unlike HeyPsych's "Yes"
+grade—potenti ally telemetry vs. local entries, unverified) 42. Survey-based diary with customizable habits and
+calculator-form at export 45. Official VA/DoD + third-party review. Built to augment clinician-led CBT-I; a PMC app
+review noted Android diary-logging bugs 41. Daylio — Privacy policy ; Security FAQ ; Reddit thread ; PrivacyNotes ;
+Steadyline No account; private local storage, no central journal server 3. Optional Drive/iCloud backup uses
+provider-held encryption keys (no separate user-password E2E layer found; iCloud E2E requires opt-in Advanced Data
+Protection) 48. A community commenter notes manual Zero-typing tap mood and activity logging 52. Official policy +
+forum/competit or blog (Steadyline notes PIN lock is Premium; CSV export is Premium per PrivacyNotes) 4 8. Phone loss
+without backup erases history 48.
+
+--- PDF page 8 ---
+.daylio export appears unencrypted 50; backup immediately after entry can omit it until restart 51. eMoods Classic —
+Official help ; IntuitionLabs Completely offline, local storage (per IntuitionLabs directory); no auto-sync with eMoods
+Insights 53. Manual full-backup or CSV export (or email report) recommended regularly to avoid phone-damage loss 53.
+Brief daily mood/routine log (distinct from Play's eMoods Wellness Tracker listing) 53. Official help + third-party
+directory; minimal server exposure, high user burden for manual backups 53. Mood Cairns — RaedusLabs (Jul 2026) GPL-3.0,
+F-Droid; no network permission at all 4. Fully offline; nothing can leave the device over a network 4. Built-in scales
+(happiness, anxiety, stress, boredom, pain) + custom scales 4. Secondary blog (author discloses building competing
+SoulSync); mood-only, not structured for sleep 4. Daily You / moreDays — RaedusLabs (Jul 2026) GPL-3.0, offline-first,
+no accounts/ads/l ocked features 4. Local-first; backup-encrypt ion details not reported in reviewed text 4. Daily You:
+mood + markdown + photos. moreDays: mood + journaling + sleep/weight 4. Secondary blog; exact sleep fields undocumented
+in reviewed text 4. Daylight — r/foss post GPLv3; no internet permission , zero trackers Android cloud backup disabled ;
+manual CSV Few-second tap + optional notes/custom scales 56. Developer forum post (author notes code largely
+
+--- PDF page 9 ---
+(per author's Exodus report), no Google account 56. export 56. written by an AI coding agent). Optional Health Connect
+excluded 56. Moodiary — GitHub ; Fossdroid ; APKPro v2.10.1 (Dec 2026) AGPL-3.0, offline-first, biometric app lock 57.
+User-controlle d E2E encrypted sync (WebDAV/S3/L AN); Markdown/Wor d/PDF export 57. Rich text, timeline, calendar,
+categories 57. Repo + APK catalog metadata. Broad optional features expand permissions (internet, mic, camera, location,
+storage) 59. Dawnli — Maker's blog (Oct 2026) First name only; local SQLite, no account/sync 60. Android Auto Backup
+deliberately off so entries never silently reach Google; notes OEM battery killers swallow reminders 60. 5 named states,
+tags, 333-char note cap , backdating up to 7 days 60. Vendor blog; free on Android at publication; mentions optional
+Drive backup planned 60. Bearable — Privacy policy ; r/BearableApp Requires account (email) for cloud health storage 2.
+Encrypted on Google Cloud/Firebase (server-held keys, not E2E ); devs noted local-only mode is not imminent 61.
+Multi-factor mood, symptom, sleep-quality, and meds logging 2. Official policy + developer Reddit comments;
+server/account model contrasts with strict local privacy 2.
+
+--- PDF page 10 ---
+Sleep as Android / Sleep Cycle — Urbandroid policy (Sep 2020) ; Sleep Cycle policy Optional Drive/Dropbox zip backup
+(Urbandroid, excl. sound files) or Google Cloud server backup (Sleep Cycle) 62. Urbandroid: personalized ads via Device
+Ad ID (opt-out), analytics (opt-out), allows sharing non-PII for marketing. Sleep Cycle: retains unsubscribed backup up
+to 1 yr; optional pseudonymize d data (hashed ID) to Amplitude/AW S up to 3 yrs or until consent withdrawn, whichever is
+longer 62. Manual logs bundled with automated tracking (sensor features excluded) 62. Official policies (Urbandroid
+dated 2020 ; Sleep Cycle undated in reviewed text); illustrate third-party exposure absent in zero-network builds 62.
+Moodly — Google Play (Nov 2026) "No account, works fully offline" text—yet Play Data Safety lists sharing App activity,
+performance & Device IDs; unencrypted 5. Contains ads/IAPs despite local-only entry language 5. Notification-s hade
+Quick Log bar (silent, no buzz, 5 faces, toggleable) 5. Store listing. Includes streaks and 28 collectible stickers (
+excluded from Guna recommendati ons as gamification) 5. The Android landscape highlights a stark
+privacy-versus-durability trade-off . Zero-internet builds (Mood Cairns, Daylight) and deliberately disabled Android
+Auto Backup (Dawnli, Daylight) provide verifiable protection against silent leakage, unlike ad-supported or
+server-synced apps—yet they place all device-loss protection on manual exports that users must remember to run and
+safeguard 4. Store marketing alone is unreliable: Moodly's Data Safety section discloses third-party device-ID sharing
+alongside "offline" copy 5, and Moodiary's rich optional feature set widens Android's permission surface far beyond a
+quiet notebook 59.
+
+--- PDF page 11 ---
+2. Five Sleep Domains: What People Can Describe Documented diaries slice the sleep episode at different resolutions.
+Table 3 separates documented clock/count fields and experiential qualifiers from inferred low-effort fragments for Guna.
+Domain Clock Times & Counts (Documented Practice) Personal Impressions & Qualifiers (Documented Practice) Optional
+Low-Effort Fragment (Inference for Guna) Trying to sleep Time got into bed vs. tried to sleep (CSD, OUH, Everyday Sleep
+Guide); settle down time (SMH); estimated minutes to fall asleep / SOL (CSD, PSD, KSD, SMH, NHLBI, OUH); pre-bed
+reading/phone/TV (ESHT) 6. Ease of falling asleep (KSD); difficulty getting off to sleep —None/very little, Some, A lot,
+Extreme (SMH); anxious at bedtime , 1–5 (Öster et al. shift-work diary, PMC11393759; instrument name unstated in
+reviewed text) 21. Optional tap tag ( settled quickly / took a while / hard to drift off / mind busy ) + optional in bed
+before trying flag—no bedtime or latency minutes required. Interrupted rest Count of awakenings before final wake (CSD,
+PSD, KSD, NHLBI; categorical 0 to >6 in SMH); total summed duration (CSD, PSD, NHLBI) vs. per-waking duration (OUH);
+nightmare count (CBT Nightmares); devices used during night wakings Calmness of sleep (KSD); ability to sleep throughout
+allotted time (KSD); depth —Very light to Very deep (SMH); very sound vs. very restless , 0–8 (OUH); reported dreaming
+(KSD); nightmare severity, 0–4 (CBT Nightmares); disturbance Single continuity qualifier ( unbroken / broken / restless
+/ vivid dreams or nightmare ) + optional disturbance tag; no required counting or minute-summing.
+
+--- PDF page 12 ---
+(ESHT) 20. notes—illness, cold, sounds, safety checks, kids (CSD adaptations) 22. Naps & non-sleep rest Count + total
+duration combining intentional naps and unintentional dozing (CSD-M); actual nap clock times (ESHT, NHLBI); visual
+shading on main timeline (AASM) vs. kept separate from main sleep (Psychology.com); N/A if none (CSD) 15. Taxonomy
+separating High Energy Activity, Low Energy Activity, Rest/Chill out time, and Sleep (RUH CFS/ME diary) 38. Separate
+quick log distinguishing did not rest / rested awake / dozed briefly / napped ; optional rough length ( brief / longer )
+instead of clock times. Waking Final awakening time vs. time got out of bed ("feet hit the floor," CSD adaptation); time
+in bed after final wake trying to sleep (CSD-M); woke earlier than planned/desired (Yes/No + mins, CSD-M / Penn); alarm?
+flag (ESHT) 15. Ease of waking / awakening (KSD); troubled by waking early and unable to get off to sleep again (No/Yes,
+SMH) 21. Two optional flags ( alarm / woke on my own ; woke earlier than wanted / stayed in bed resting ), plus easy vs.
+hard to wake kept separate from quality. The next morning Morning entry date (CSD, defining "day" as chosen/required
+awake period and "bed" as usual Sleep quality / satisfaction (CSD 5-pt, PSD 0–100 VAS, SMH, ESHT 1=Poor, 2=Average
+(normal for me), Optional 1-tap primary impression ( rested / drained / groggy / tense / calm / normal for me ),
+separating
+
+--- PDF page 13 ---
+sleep place) 13. (Daytime caffeine, alcohol, meds, and exercise appear in CSD-M/E, NHLBI, AASM, ESHT 15.) 3=Good,
+Psychology.com 0–10); rested/refreshed (CSD-M 5-pt, KSD, OUH 0–8, Everyday 1–5 PDF / 1–10 online); clear-headed vs.
+still very drowsy (SMH); alertness/sleepine ss (NHLBI); mood —very tense to very calm (PSD VAS) 6. morning feeling from
+how the night felt —either usable alone. (Additional citations supporting Table 3: ESHT reading/phone/TV & watch context
+37; CSD nightmare adaptation & safety/dog/kids disturbances 18; OUH morning feeling scale36; Psychology.com 0–10 quality
+40; KSD refreshed after awakening23; CSD-M 5-pt quality/rested labels 16; SMH clear-headed/drowsy29.) Empirical findings
+explain why compressing these domains into a single "sleep score" loses lived meaning. A factor analysis of SMH
+responses from 222 hospitalized rheumatic patients identified two distinct primary dimensions of perceived sleep: the
+process of going to sleep and the quality of sleep 65. Collapsing both obscures nights where falling asleep felt
+grueling yet rest afterward felt calm, or the reverse. Morning adjectives also behave differently from one another. In
+Åkerstedt et al.'s original KSD intra-individual study, most subjective ratings covaried around sleep continuity—except
+ease of awakening, which deviated and correlated with poor sleep quality , while reported dreaming correlated with
+awakenings 24. Similarly, a 10-senior bedtime-shift study using post-sleep questionnaire (PSQ) 0–100 ratings (distinct
+from the Pittsburgh Sleep Diary, with reduced sample size on some PSQ items; d.f. = 2, 14) found "slept as much as
+needed?" (p = 0.035) and "slept soundly?" (p = 0.009) differed significantly across bedtime conditions, whereas "well
+rested?" did not (p = 0.193) 66. Finally, the act of tracking interacts with rest itself. The OUH NHS template
+explicitly instructs users not to record or try to remember awakening counts during the night because doing so may
+interfere with sleep 36. And on low-capacity days, RUH's separation between rest/chill out time and sleep 38—paired with
+CSD's shift-friendly definitions of "bed" and "day"14—recognizes that lying quietly without sleeping is still meaningful
+rest worth logging honestly rather than treating as failed sleep. 3. Personal Impressions vs. Reported Clock Times
+
+--- PDF page 14 ---
+(and Useful Fragments) Even when a diary collects exact minutes, reported clock times remain self-reported estimates,
+not continuous physiological measurements 8. Their strengths and failure modes differ systematically from personal
+impressions. In Ellis et al.'s SMH same-day 4-hour test-retest study (n = 93 across surgical, medical, and psychiatric
+inpatients plus healthy volunteers; Kendall's tau = 0.70–0.96, p < 0.0001), discrete clock-time items (Q1, "settle down
+for the night," and Q4, spanning 04.43–10.00 hr, exact wording unexcerpted) showed the highest short-interval
+reliability, while the most subjective items (Q9 and Q11, wording unexcerpted) showed the lowest 27. Over longer or
+rougher nights, however, timing estimates suffer from clock-watching, backfilling, and AM/PM or midnight-date confusion
+36. Personal impressions preserve experiential dimensions clock times cannot represent—CSD focus groups specifically
+asked for richer descriptions of restfulness and daytime impact 1—yet they remain sensitive to global cognitive framing.
+In the electronic PSD study (average 8.9 nights, SD 4.6), unhelpful beliefs about sleep (DBAS-16) shaped perceived sleep
+quality and appeared to make individuals less attuned to nightly shifts in reported sleep length, consistent with a
+global impression of poor sleep 20. Keeping impressions and clock times visibly separate avoids treating a feeling
+("felt awful") as proof of a duration, or assuming a remembered duration explains how someone felt. When clock times are
+forgotten—common on exhausted days—Table 4 lists fragments that retain descriptive value without fabricating precision.
+(Voice-first offline apps like Trovera offer low-typing capture 70, but are omitted from Guna's fragment options because
+microphone permissions invite confusion with passive audio or sensor monitoring.) Fragment Type Example Entry Why It
+Remains Useful Status: Documented vs. Inference Single anchored time Required alarm rise time entered; sleep-onset left
+blank 8. Keeps the usable observation instead of discarding the entry or inventing onset 8. Documented in a
+non-peer-reviewed sleep-data guide (a.web.pk) 8; inference to make every time field independently nullable. Count
+without duration 2 nightmares or "woke several times"; awake minutes blank 8. Preserves remembered interruption without
+forced arithmetic 8. Documented in a.web.pk 8 & CBT Nightmares 18; inference to offer
+
+--- PDF page 15 ---
+verbal count buckets ( none / once / a few / many ). Impressions only Quality Poor ; rested Slightly ; waking drowsy ;
+sleep restless 16. Captures the lived night when all timestamps slipped away 1. Documented items across CSD/KSD/SMH/OU
+H/Everyday 6; inference to accept them alone as a finished entry. Binary or rough state tags Napped / dozed ; rest only,
+not sleep ; alarm? ; woke early? ; normal for me 15. Distinguishes intentional naps, accidental dozing, and non-sleep
+rest in one tap 15. Documented wording roots 15; inference as standalone clock-free tags. Context markers Day type (
+work / off / vacation ); unusual event ( illness, noise, stress ) 14. Clarifies why rest felt atypical without numeric
+timestamps 14. Documented in AASM & CSD 14; inference for optional tags + brief note (e.g., Dawnli's 333-char cap 60).
+Explicit blank / unknown states Can't remember , Unlogged , or N/A (no nap) —never stored as 0 6. Prevents confusing
+"forgot" with "slept straight through" or "no nap" 8. Documented in CSD (N/A, blank) & a.web.pk (blank ≠ 0) 8; inference
+to provide a neutral can't remember tap state. 4. Beyond Sleep Diaries: Burden, Microinteractions, and Moral Valence
+Evidence outside standard sleep-diary manuals clarifies why brief logs break down on low-energy days. In a 2025 PLOS One
+randomized comparison between a usual sleep diary (USD, 325 distributed) and a slightly expanded light/sleep diary (LSD,
+324 distributed), only 295 (45.5%) were returned overall (48.6% USD vs. 42.3% LSD), and correctly completed diaries
+dropped from 25.2% (USD) to 20.4% (LSD) —failing the −10% non-inferiority threshold (difference −4.86%, lower bound
+−10.25%) 9. Patient-experienced difficulty predicted lower
+
+--- PDF page 16 ---
+completion quality (OR = 0.99, 95% CI [0.979–0.998]), while insomniac participants returned more diaries (p < 0.0001),
+suggesting perceived personal relevance offsets some friction 9. Timely completion is also frequently overstated, and
+split-day routines erode faster at night. In a covertly timestamped binder study of 31 university students instructed to
+log within 30 minutes of bed and wake, participants self-reported 97.9% adherence while actual timely completion was
+37.1% ; more than half backfilled entries, and three (9.7%) submitted entries completely mismatched to actual completion
+times 67. On mobile, the 90-day Sleep Revolution study (n = 45 healthy adults; mean age 50.3, range 23–74, 56% female)
+saw compliance decline over time (p < 0.001) and found morning and evening entries tightly correlated (r = 0.932, p <
+0.001), yet morning logs outnumbered evening logs by 4.1 days on average (M = 60.2 vs. 56.1, 95% CI [1.7, 6.6], p <
+0.001), while AM/PM entry format likely drove severe time deviations in a small subset 68. Data-cleaning protocols show
+how rigid validation collides with real illness days. The SHUTi digital-diary protocol (PMC11009686) automatically adds
+24 hours for >24-hour entries with bed or sleep times between 00:00 and 03:00 (date errors) and subtracts 12 hours for
+presumed PM wake/rise typos—yet explicitly warns that atypical logs (such as a 5:00 PM bedtime and 6:00 PM rise the next
+day) remain plausible when someone is bedridden from injury or illness 69. Hard blocks that reject unusual hours
+silently erase hard days. Microinteraction prompting research offers a low-friction model for optional taps. In Ponnada
+et al.'s 2021 smartwatch μ EMA pilot (n = 17, 72 single-question prompts/day for 1 week), answers averaged 5.4 s (SD 1.5
+s) , yielding 87.01% completion (5,226/6,006 delivered) and 74.00% compliance (5,226/7,062 scheduled) 7. Earlier 4-week
+testing (Intille et al., 2016; n = 33 analyzed after 4 EMA and 1 μ EMA early dropouts) sustained ≈90% completion,
+finding prompts slightly more interrupting but less distracting than multi-question phone EMA; participants still
+reported accidental taps from sensitive touch surfaces and bothersome repetition 71. Crucially, μ EMA makes dismissing
+roughly equal in effort to answering 72, and a 2025 conference presentation slide reports 79% completion (SD 22.2%) at 6
+months across 81 participants 73. Separately, a 2025 longitudinal multiburst intensive EMA study ( JMIR Mhealth Uhealth
+; not labeled μ EMA in the reviewed abstract) reported 77% mean completion (SD 13%), with lower odds among employed
+versus unemployed participants (OR = 0.75, 95% CI [0.61–0.92], p < 0.01) and Hispanic versus non-Hispanic participants
+(OR = 0.79, 95% CI [0.63–0.99], p = 0.04) 74. (Transferability caveat: all these protocols rely on research-prompted
+daytime sampling—often on smartwatches—not self-initiated Android sleep logging during exhausted mornings.) Finally,
+qualitative and cross-sectional chronic-illness research explains why tracking feels heavy even before opening an app.
+In Ancker et al.'s 2015 interviews with chronic-illness patients and providers, numbers felt emotionally charged
+("depressing," "scary") and tracking itself carried moral valence: patients called themselves "bad" or "lazy" when
+skipping logs, while clinicians sometimes framed dense logs as "obsessive" and urged neutral wording even when slipping
+into "good/bad" labels 10. In Hardman et al.'s 2022 cross-sectional survey (n = 183, 78% female, mean age 60, 94%
+multimorbid, 51% reporting high treatment burden), psychosocial capacity —younger age, material deprivation, low
+self-efficacy, and usual activity
+
+--- PDF page 17 ---
+limitation—accounted for 50.7% of variance in high perceived burden, whereas disease burden and specific diagnoses did
+not correlate 75. One tempering counterpoint: an abstract by Tollånes & Nielsen suggests one week of sleep diaries in
+healthy individuals is unlikely to substantially alter global PSQI scores 76. 5. Limitations of Evidence and Diary
+Practice Several source and evidence gaps constrain firm conclusions. First, verbatim primary layouts are unavailable in
+the reviewed text for CSD-E's Figure 3 1, Monk et al.'s original 1994 PSD20, Åkerstedt et al.'s original 1994 KSD
+anchors 24, two of the four electronic PSD VAS anchors20, the upper anchor of OUH's morning-feeling item 36, and exact
+SMH wording for Q4, Q9, and Q11 27. Second, minor internal discrepancies appear in CSD publications: reported
+focus-group enrollment is 47 while subgroup counts (14 + 18 + 14) total 46, and reading-level summaries list Core
+instructions at a 6th-grade level (Core items: 3rd-grade) alongside a 4th-grade mean for CSD-M instructions (mean 12.3
+words/sentence, Lexile 702) 1. Third, many quantitative studies involve small, specific, or observational samples (n =
+10 seniors 66, n = 17 watch users7, n = 31 students 67, n = 45 healthy adults68, cross-sectional burden survey75), and
+Intille's 6-month 79% figure comes from a presentation slide rather than a full peer-reviewed paper in the reviewed text
+73. Fourth, Android privacy evidence mixes uneven vintages (Urbandroid's policy dated September 2020 62 vs. 2026 Play
+Store and blog updates5) with non-independent sources—vendor or competitor blogs (Steadyline 48, Dawnli60, Trovera70,
+RaedusLabs4), forum posts (Daylight 56, Daylio49, Bearable61), and non-peer-reviewed printables/guides (Everyday Sleep
+Guide 6, Psychology.com40, a.web.pk8). Standardized diaries also carry inherent instrument and platform limits . Carney
+et al. characterize the CSD as a "living document" needing ongoing validation: genuine night-to-night variability
+violates conventional test-retest stability assumptions, and heterogeneous items (such as bedtime vs. awakening count)
+render Cronbach's alpha inapplicable 1. Clinical practice continues to contend with recall bias, backfilling 67, AM/PM
+and midnight-date errors68, clock-watching reactivity 36, and copy-drift across clinic adaptations17. On Android, strict
+local-only privacy eliminates server exposure but introduces single-device loss risk, silent OS cloud-backup leaks
+unless disabled 43, unencrypted manual exports50, and aggressive OEM battery rules that suppress optional reminders 60.
+6. Implications for Optional Recording in Guna Table 5 maps documented bases separately to design inferences for
+optional recording in Guna , excluding gamification, medical advice, sensors, and analysis methods. Design Area
+Documented Basis (Source) Design Inference for Guna (Optional Recording) Trade-off / Caution
+
+--- PDF page 18 ---
+Tiered, glanceable entry CSD Core kept to 9 items 12; added fields cut valid completion (25.2% vs. 20.4%) 9; μ EMA
+single taps average ~5.4 s with dismiss ≈ answer effort 7; Moodly shows a silent, toggleable notification-shade bar 5.
+Open to zero-typing, single-tap impressions (optionally via a silent, disableable shade bar). Place optional clock
+times, nap/rest logs, and brief notes inside collapsed drawers—never blocking "Save." Fewer prompts mean sparser logs on
+good days; add an undo cue to prevent accidental taps 71. Separate impressions from clock times SMH discrete vs.
+subjective reliability split & 2-factor structure 30; KSD ease-of-awakening divergence 24; PSD global-belief framing 20;
+OUH no-clock-watching warning 36. Store and display lived impressions (trying to sleep, continuity, waking, morning
+feeling) independently from optional clock times—never asking for night-time checks or deriving one from the other.
+Impressions alone do not record duration if a user later wants exact hours; optional clock slots stay quietly reachable.
+Blank-safe missingness & explicit unknowns CSD "leave blank" / N/A 14; a.web.pk blank ≠ 0 & partial usability 8;
+Everyday Sleep Guide "not a failed week" 6; Psychology.com "avoid false precision" 40. Treat unset (blank) , can't
+remember , and none / N/A (e.g., no nap) as distinct states—never defaulting blank fields to 0 or showing red
+"incomplete" flags. Extra states add labels; keep terms terse so options stay calm and scannable. Non-sleep rest &
+hard-day framing RUH CFS/ME Rest/Chill out vs. Sleep 38; CSD flexible "bed"/"day" Offer rested without sleeping
+alongside dozed and napped ; avoid assuming Looser schedules require clear rest-date labeling rather than hidden
+
+--- PDF page 19 ---
+definitions 14; SHUTi bedridden caveat 69; Hardman psychosocial capacity 75. sleep occurs only at night in bed, and
+accept daytime or unusually long intervals without rejection errors. midnight cutoffs. Single-moment default; honest
+backdating CSD 50%/33%/17% evening split 1; Sleep Revolution morning > evening by 4.1 days 68; Zhou backfilling (37.1%
+timely) 67; Dawnli 7-day backdating 60. Default to one optional after-waking check-in , with anytime daytime nap/rest
+taps—never nudging split morning/evening completion. Quietly stamp entry time separately from sleep/day date purely for
+record honesty. Backdated entries carry recall blur 67; separate metadata preserves honesty without judging late entry.
+Clock-error prevention without hard blocks CSD formatting aids (AM/PM, mins/hrs) 1; Everyday Sleep Guide AM/PM or 24-hr
+tip 6; Sleep Revolution AM/PM errors 68; SHUTi 00:00–03:00 date errors 69. For optional times, offer 24-hour default
+(with an unambiguous AM/PM toggle), tie bedtime cleanly to the chosen rest date across midnight, and use soft
+confirmation ("~18 hr interval—keep?") instead of blocking save. 24-hour format feels unfamiliar to some users; explicit
+morning/night chips and user toggle ease adoption. Plain, neutral, pause-friendly copy CSD Lexile: 3rd-grade items,
+4th–6th-grade Use short, concrete, past-tense, morally neutral copy—zero Zero reminders omit prompts for users who want
+them;
+
+--- PDF page 20 ---
+instructions, past tense 1; Ancker moral valence 10; Everyday Sleep Guide "pause if stressful" 6; μ EMA repetition
+fatigue 71. good/bad/failed/mis sed , targets, or grading. Provide one quiet "pause reminders" switch and never nag
+after skipped days. keep quiet reminders strictly opt-in (noting OEM battery limits 60). Verifiable Android privacy &
+backup clarity Zero internet permission (Mood Cairns, Daylight) 4; Auto Backup off (Dawnli, Daylight) 56; Moodiary E2E
+export 57; Daylio cloud-key / unencrypted .daylio caveats & immediate-backup omission 49; CBT-i Coach backup/telemetry
+ambiguity 42. Request no internet permission , no ad/telemetry SDKs, no account, and disable Android Auto Backup ; flush
+pending writes before export. Offer user-password encrypted manual export/import (warning plainly before any plaintext
+CSV export) and state clearly that unexported local data is lost with the device. No cloud recovery trades convenience
+for verifiable privacy; calm one-time onboarding sets expectations. Taken together, the documented evidence and cautious
+inference converge on a restrained blueprint for Guna: a quiet, zero-network Android notebook where an unlogged day
+stays simply blank, a hard day takes one optional neutral tap, and clock times remain an optional add-on rather than the
+price of admission. That simplicity protects privacy, reduces the moral weight of skipping, and preserves the honesty of
+whatever small fragment a person has the energy to leave behind 6. Works cited 1. The Consensus Sleep Diary:
+Standardizing Prospective Sleep Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC3250369/ 2. Privacy Policy - Bearable
+Symptom Tracker App, https://bearable.app/privacy-policy/ 3. Privacy Policy – Knowledge Base - Daylio,
+https://daylio.net/faq/privacy-policy/ 4. The Best Open-Source Mood Trackers for Android (2026),
+
+--- PDF page 21 ---
+https://raeduslabs.com/blog/best-open-source-mood-trackers-2026 5. Mood Tracker Journal – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.textsdev.moodly&hl=en_IN 6. Seven Day Sleep Diary - Squarespace,
+https://static1.squarespace.com/static/6ad49e80bc897f01983145b3/t/6ad4abf4a9
+52022196230d94/1792322548140/everyday-sleep-guide-seven-day-diary.pdf 7. Measuring Criterion Validity of
+Microinteraction Ecological ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/33688843/ 8. Sleep Diary Missing Data: Weekly
+Averages, Partial Entries and, https://a.web.pk/sleep-diary-missing-data-calculating-weekly-averages/ 9. How do people
+feel about sleep diaries? Factors influencing sleep,
+https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0317788 10. Personal Data Tracking and Patients With
+Multiple Chronic Conditions, https://www.jmir.org/2015/8/e202/ 11. Comprehensive Overview of Sleep Disorders in Patients
+with ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7911845/ 12. Commonly encountered symptoms and their management
+in ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11602333/ 13. Consensus Sleep Diary (CSD) - CBTIweb,
+https://cbtiweb.org/ResourceFiles/Consensus%20Sleep%20Diary%20(CSD)%20( 1).pdf 14. The Consensus Sleep Diary:
+Standardizing Prospective Sleep Self, https://drcolleencarney.com/wp-content/uploads/2013/05/CSD.pdf 15. Consensus Sleep
+Diary with all optional items - Dr. Colleen Carney,
+https://drcolleencarney.com/wp-content/uploads/2013/10/Final-CSD-Morning-only- with-instructions.pdf 16. Consensus Sleep
+Diary - Minden Medical Center, https://mindenmedicalcenter.com/wp-content/uploads/2021/11/Sleep-Diary.pdf 17. SLE 018
+(09/20) Sleep Diary Instructions - National Jewish Health,
+https://www.nationaljewish.org/NJH/media/Forms/SLE-018-Sleep-Diary-and-Instru ctions.pdf 18. Consensus Sleep Diary with
+all optional items - CBT for Nightmares, https://www.cbtnightmares.org/ResourceFiles/SleepDiaryandNightmareRelaxation
+Log_Fillable_7.18.2024.pdf 19. consensus-sleep-diary.pdf,
+https://www.med.upenn.edu/snaplab/assets/user-content/documents/consensus-sl eep-diary.pdf 20. The role of beliefs about
+sleep in nightly perceptions of sleep quality, https://pmc.ncbi.nlm.nih.gov/articles/PMC9523734/ 21. Relationships Among
+Nightly Sleep Quality, Daily Stress, and ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC5927097/ 22. Sleep in
+everyday life – relationship to mood and performance in, https://pmc.ncbi.nlm.nih.gov/articles/PMC10701737/ 23.
+Characterization of sleep disturbance in established rheumatoid, https://pmc.ncbi.nlm.nih.gov/articles/PMC11318281/
+
+--- PDF page 22 ---
+24. The subjective meaning of good sleep, an intraindividual ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/7991323/ 25.
+Prevalence and Determinants of Bad Sleep Perception among, https://pmc.ncbi.nlm.nih.gov/articles/PMC7765082/ 26. The St.
+Mary's Hospital sleep questionnaire: a study of reliability, https://pubmed.ncbi.nlm.nih.gov/7232974/ 27. The St. Mary's
+Hospital Sleep Questionnaire: A Study of Reliability,
+https://academic.oup.com/sleep/article-pdf/4/1/93/13676339/040108.pdf 28. St. Mary's Hospital Sleep Questionnaire -
+ResearchGate, https://www.researchgate.net/publication/302500615_St_Mary's_Hospital_Sleep_ Questionnaire 29. Appendix 1.
+Questions and scores of SMH SMH, St. Mary's Hospital, https://ffhdj.com/index.php/ffhd/article/download/1493/4516/11420
+30. The St. Mary's Hospital Sleep Questionnaire: A Study of Reliability,
+https://www.researchgate.net/publication/313373542_The_St_Mary's_Hospital_Sl eep_Questionnaire_A_Study_of_Reliability
+31. Sleep Diary AASM, https://sleepeducation.org/docs/default-document-library/sleep-diary.pdf 32. the cause, relief,
+https://cdn.mdedge.com/files/s3fs-public/JFP06604216.PDF 33. Sleep Diary | NHLBI, NIH,
+https://www.nhlbi.nih.gov/resources/sleep-diary 34. Sleep Diary - nhlbi, nih,
+https://www.nhlbi.nih.gov/sites/default/files/publications/Sleep_Diary_508.pdf 35. Sample Sleep Diary - NIH MedlinePlus
+Magazine, https://magazine.medlineplus.gov/pdf/SleepDiary.pdf 36. Sleep Diary,
+https://www.ouh.nhs.uk/media/dqrpr4p4/sleepdiary.pdf 37. Sleep studies sleep diary,
+https://www.esht.nhs.uk/wp-content/uploads/2022/08/Sleep-studies-sleep-diary.pd f 38. Activity, Rest and Sleep Diary -
+Royal United Hospitals Bath, https://www.ruh.nhs.uk/patients/services/clinical_depts/paediatric_cfs_me/docume
+nts/CFSActivityRestSleepdiary.pdf 39. How to Use a Sleep Diary - Squarespace,
+https://static1.squarespace.com/static/6ad49e80bc897f01983145b3/t/6b0243bb54
+0a6b5223b3bd96/1795310523701/how-to-use-a-sleep-diary-1-to-10.pdf 40. Sleep Diary. Psychology.com,
+https://psychology.com/tools/pdf/sleep-diary.pdf 41. Mobile App: CBT-i Coach - PTSD: National Center for PTSD,
+https://www.ptsd.va.gov/appvid/mobile/cbticoach_app_public.asp 42. CBT-i Coach: Free Insomnia App from VA | HeyPsych,
+https://heypsych.com/tools/cbt-i-coach 43. NCPTSD CBT-i Coach Mobile App Brochure,
+https://pueblo.gpo.gov/PTSD/pdf/PTSD96.pdf 44. CBT-i Coach - Apps on Google Play,
+https://play.google.com/store/apps/details?id=gov.va.mobilehealth.ncptsd.cbti 45. Mobile App: CBT-i Coach for Providers
+- PTSD: National Center for, https://www.ptsd.va.gov/appvid/mobile/cbticoach_app_pro.asp
+
+--- PDF page 23 ---
+46. A Review of Digital Cognitive Behavioral Therapy for Insomnia (CBT,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7999422/ 47. Data security – Knowledge Base - Daylio,
+https://daylio.net/faq/docs/daylio-faq/about/how-secure-is-my-data/ 48. Daylio Privacy: Where Your Entries Live (2026) -
+Steadyline, https://steadyline.app/blog/daylio-privacy-where-entries-live 49. Unencrypted Cloud Backups & Lack of User
+Control : r/Daylio - Reddit, https://www.reddit.com/r/Daylio/comments/1ls703m/urgent_privacy_concern_unen
+crypted_cloud_backups/ 50. How secure is the data really? Who will see it and how is it stored?,
+https://www.reddit.com/r/Daylio/comments/jr6ys7/how_secure_is_the_data_really_ who_will_see_it_and/ 51. How to export
+your Daylio backup - PrivacyNotes, https://privacynotes.app/help/import/daylio 52. Daylio Journal - Mood Tracker - Apps
+on Google Play, https://play.google.com/store/apps/details?id=net.daylio&hl=en 53. Your Data and eMoods,
+https://help.emoodtracker.com/article/18-your-data-and-emoods 54. eMoods - Mood tracking and journaling Software |
+IntuitionLabs.ai, https://intuitionlabs.ai/software/telepsychiatry-digital-mental-health/mood-tracking-
+and-journaling/emoods 55. eMoods Wellness Tracker – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.emoodtracker.wellness&hl=en_ IN 56. Daylight: a free and private GPLv3
+mood journal for Android with no, https://www.reddit.com/r/foss/comments/1y9whzw/daylight_a_free_and_private_g
+plv3_mood_journal/ 57. Moodiary - Open source mood diary - Fossdroid, https://fossdroid.com/a/moodiary.html 58.
+ZhuJHua/moodiary: A fully open source cross-platform diary app, https://github.com/ZhuJHua/moodiary 59. Moodiary for
+Android — Version & F-Droid Source - APKPro, https://apkpro.com/open-source/cn.yooss.moodiary 60. The Best Offline Mood
+Tracker for Android - Dawnli, https://www.dawnli.app/blog/best-offline-mood-tracker-android 61. Privacy? : r/BearableApp
+- Reddit, https://www.reddit.com/r/BearableApp/comments/1i1a4fi/privacy/ 62. Privacy Policy - Sleep as Android -
+Urbandroid Team, https://sleep.urbandroid.org/privacy-policy/ 63. Privacy Policy - Sleep Cycle,
+https://sleepcycle.com/privacy-policy 64. Quick returns, sleep, sleepiness and stress – An intra-individual field,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11393759/ 65. Factor analysis of the St. Mary's Hospital Sleep Questionnaire,
+https://pubmed.ncbi.nlm.nih.gov/3227225/ 66. EFFECTS OF A TWO-HOUR CHANGE IN BEDTIME ON THE SLEEP,
+
+--- PDF page 24 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2811036/ 67. Real, misreported, and backfilled adherence with paper sleep
+diaries, https://pubmed.ncbi.nlm.nih.gov/37116434/ 68. Insights from a 90-Day Study Using a Digital Sleep Diary - MDPI,
+https://www.mdpi.com/2075-4418/13/18/2883 69. Online sleep diaries: considerations for system development ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11009686/ 70. Best Offline Journal App for Android — Works Without Internet
+(2026), https://gettrovera.com/blog/best-offline-journal-app-android 71. Microinteraction-based Ecological Momentary
+Assessment (EMA, https://adityaponnadablog.wordpress.com/wp-content/uploads/2020/12/ubicomp_ 2016.pdf 72. Measuring
+Criterion Validity of Microinteraction Ecological, https://mhealth.jmir.org/2021/3/e23391 73. Methods for Integrating
+with Ecological Momentary Methods, https://www.rccn-aging.org/assets/uploads/default/Intille-RCCN-Presentation-2025 .pdf
+74. Results From 12 Months of Burst Sampling in the TIME Study, https://mhealth.jmir.org/2025/1/e67117 75. Exploring the
+ability of self-report measures to identify risk of high, https://pmc.ncbi.nlm.nih.gov/articles/PMC8785389/ 76. Does
+Keeping a Sleep Diary Alter the Perception of Sleep Quality,
+https://www.semanticscholar.org/paper/Does-Keeping-a-Sleep-Diary-Alter-the-Per
+ception-of-Toll%C3%A5nes-Nielsen/1bd4839e1ff8a740f7f9dabe1162806a1d17e2f 7

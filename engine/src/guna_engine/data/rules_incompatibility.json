@@ -411,10 +411,9 @@
       },
       "mapping": "classical",
       "inputs_required": [
-        "food.place",
-        "food.company"
+        "eating_conduct"
       ],
-      "note": "App reading (ours) from the place and company fields; see also the rules of eating, Ca. Vi. 1.24–25."
+      "note": "Entries don't record how he ate, so the result is always unknown. Where he ate and with whom don't show it. See also the rules of eating, Ca. Vi. 1.24–25."
     },
     {
       "id": "pair_fish_milk",

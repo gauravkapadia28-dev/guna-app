@@ -1,0 +1,180 @@
+E03b Low-Effort Daylight And Outdoor Diaries.pdf
+
+--- PDF page 1 ---
+Optional Diaries of Daylight, Time Outdoors, and Fresh Air: Evidence Comparison for Guna No existing standardized diary
+combines daylight, time outdoors, and fresh air into a low-effort format suited for days when even a few taps feel
+difficult. Documented instruments split these experiences into separate frames—hourly light-source grids, 24-hour
+activity recalls, and start/stop window logs—that lose brief episodes, distort uncertain durations, and penalize
+incomplete days 1 . For Guna, a private Android diary with no new sensors, no gamification, and no medical guidance,
+published practice points toward treating each experience as an optional, discrete, presence-first note where blank days
+and uncertain durations remain valid records rather than gaps to be filled in. Throughout this comparison, documented
+practice refers strictly to what published questionnaires, diaries, and self-tracking studies record and where they
+break down. Inference refers to design implications extrapolated from that literature for Guna's low-burden optional
+recording. Comparison of Existing Diary Approaches The table below compares documented self-report approaches across
+daylight, time outdoors, fresh air/window opening, and adjacent diary traditions that directly inform low-burden
+recording. Peer-reviewed/institutional sources are distinguished from practical web guides and handouts. Domain & Direct
+Source Links Recorded Attributes Time Structure & Granularity Short Bouts & Uncertainty Documented Limitations Daylight
+/ Light Exposure Harvard Light Exposure Assessment (H-LEA): PMC3340010 , CDC Stacks 7 light-source categories, including
+indoor natural light and sunlight/outdo or natural light alongside artificial sources and darkness 2 . Paper-based,
+self-administer ed log recorded hourly (or in 30–60 min intervals) across 24 h for 7 days 2 . Periodic block
+classification does not explicitly record brief transitions or sunglasses 2 . Relies on self-reported memory per hour;
+cohort limited to female nurses (Nurses' Health Study II); high logging burden over 7 days 2 .
+
+--- PDF page 2 ---
+Light-Behavio r Questionnaire (Contrast) Light Exposure Behaviour Assessment (LEBA): Siraji et al. 2023 , JTSM 2026 ,
+PMC10394000 5 factors (23 items in final form; 18-item short form): blue-light filters, time outdoors, device use in
+bed, pre-bed light control, morning/dayti me light use 5 . Retrospective 5-point scale ( Never to Always ) over the past
+4 weeks / last month 5 . Mentally aggregates habits; cannot capture day-to-day variation, multiple bouts, or uncertain
+duration 5 . Not a daily diary; reflects broad monthly propensity rather than specific episodes on a hard day 5 . Time
+Outdoors & Activity NHAPS: OSTI , ResearchGate ; CHAPS 2: MDPI ; Time-use: CAPTURE-24 Beginning and ending times per
+microenvironm ent (location + activity; 91 activity codes in NHAPS), separating indoors, vehicles, and outdoors 7 .
+24-hour recall diary of the previous day; travel diaries often use 15–30 min intervals 8 . Lower burden than real-time
+logs, but fewer brief activities remembered; prone to round-off error 10 . Recall bias and duration overestimation (one
+cited comparison found travel diaries overestimated time at home by over 28%); strong seasonal differences 9 . Nature
+Contact Surveys PMC8069863 , Frontiers 2022 Frequency, duration buckets (e.g., <15 min, 15–30 min, 31 min–1 h, >1 h),
+setting type, and perceived quality 3 . Weekly recall or per-outing summary; some studies use 24 h recall diaries 3 .
+Coarse duration buckets avoid exact minutes, though very brief moments collapse into <15 min or go unrecorded 12 . No
+standardized metric; confounds "outdoors" with "nature"; ignores seasonality, interaction type, and selection bias
+toward nature-oriente d respondents 3 .
+
+--- PDF page 3 ---
+Fresh Air / Window Opening Window log sheet: eSim 2018 ; Residential studies: OSTI 883796 , Frontiers 2022 ,
+ResearchGate Date, time, which window, and reason for adjustment (e.g., fresh air, odor, cooking, cleaning, temperature,
+privacy, condensation) 1 . Event-driven start/stop paper log near the window, or seasonal household survey 1 . Users
+often logged only opening ("Window open 10:30am-?"); researchers assumed missing close times lasted an "instant" 1 .
+High omission rate, forgetfulness, relocated logs, declining motivation over time, timing mismatches; self-reports
+capture habits and barriers rather than actual indoor air contaminants 1 . Beyond These Examples: Sleep Diaries
+Consensus Sleep Diary (CSD): PMC3250369 , Carney PDF ; Non-peer-revi ewed practical guides: Yourise , WhySleep ,
+LifeByLogic Core CSD covers 12 sleep/wake timing, awakening, nap, and quality items (no daylight or fresh-air fields) 17
+. Once daily (morning/eveni ng), single sheet; local-only browser storage model described in the WhySleep tool guide 17
+. CSD permits leaving missed days blank and estimating 17 . Practical guides recommend "twice, duration unknown",
+keeping uncertainty visible, and forbidding clock-watchin g 19 . Full 12-item format still adds daily friction;
+subjective duration differs from objective sleep measures 18 . Beyond These Examples: Capture Timing EMA vs. EOD vs.
+DRM: PubMed Momentary snapshots (EMA), once-daily summary (EOD), or retrospective episode EMA: repeated prompts/day;
+EOD: 1/day; DRM: 1 session reconstructing episodes 24 . EMA limits recall loss but adds burden; EOD drops brief or
+low-salience acts; DRM loses fine Moment selection bias in EMA (missed when busy, tired, or in noisy/social settings)
+vs. recall bias in
+
+--- PDF page 4 ---
+33974776 , PMC13095234 , JMIR 2020 , ResearchGate sequence (DRM) 23 . moment-to-m oment shifts 4 . EOD for short bouts 4
+. Beyond These Examples: Lived Informatics Epstein et al. 2016 , Abandonment Study , PMC10589825 Lived patterns of
+everyday self-tracking, lapsing, intermittent use, and checklists vs. open journaling 27 . Non-linear, intermittent,
+optional resumption over time 29 . Discrete wanted behaviors feel easier on overwhelming days than open-ended journaling
+or unanchored rating scales 27 . Lapsing triggers guilt and self-blame; "return to tracking" prompts feel presumptive to
+burdened users; sparse timelines look barren 28 . Examining Four Everyday Events Although people often mention opening a
+window , going outside , taking a walk , and experiencing morning light together, documented literature separates them
+across different spatial boundaries, temporal shapes, and recording failure modes. Event Primary Construct Captured
+Spatial Boundary Typical Temporal Shape Main Diary Ambiguity / Failure Mode Opening a window Ventilation, airflow, or
+sensory fresh air (a cited residential study attributed openings to cooking 27%, cleaning 40%, and getting fresh air
+33%) 14 Indoor (building envelope opened) State change with a salient start and easily forgotten end 1 Missing closing
+time (10:30am-?); does not confirm whether the person stayed near the window or received outdoor light 1 . Going outside
+Outdoor Outdoor One or more Conflates
+
+--- PDF page 5 ---
+presence / microenvironm ent shift (stationary or moving) 3 bounded episodes (often brief) sitting outside, errands,
+transit, and nature contact; brief outings are easily forgotten in 24 h recall 3 . Taking a walk Physical activity /
+movement (often outdoors, occasionally indoors) 13 Usually outdoor (not guaranteed) More salient episode with clearer
+start and end Bundles movement with environment; does not distinguish shaded, evening, indoor, or daylight walks 3 .
+Experiencing morning light Timed natural light exposure (distinct from afternoon/even ing light) 5 Indoor or outdoor
+(H-LEA splits indoor natural vs. outdoor sunlight ) 2 Time-window ed exposure (may be passive, e.g., opening curtains or
+stepping out, per a therapist sleep-hygiene handout) 32 Easy to conflate sitting by a bright window with outdoor
+sunlight ; subjective brightness lacks a shared reference point 2 . Merging these four into a single "got outside /
+fresh air" checkbox loses distinctions that research instruments intentionally keep separate. Opening a window alters
+air exchange and odors without moving a person outdoors or guaranteeing daylight 2 . Going outside separates the
+microenvironment from indoor space without specifying movement, light, or nature quality 3 . Taking a walk is generally
+more memorable than passive moments—making it less prone to recall loss—yet it blends physical exertion with setting 4 .
+Morning light is defined by time of day and source (window/indoor vs. outdoor sunlight) rather than ventilation or
+movement 2 . Multiple Short Periods and Uncertain Duration Two patterns that occur frequently on low-energy days—
+multiple short periods and
+
+--- PDF page 6 ---
+uncertain duration —directly strain conventional diary designs. In end-of-day (EOD) recall diaries, brief, concurrent,
+or low-salience activities are systematically under-remembered 4 . Repeated Ecological Momentary Assessment (EMA)
+prompts reduce recall decay, but they introduce moment selection bias precisely when someone is tired, busy, or
+overwhelmed 4 . Meanwhile, hourly grids such as H-LEA force mixed, brief exposures into periodic 30- or 60-minute blocks
+2 . Uncertain duration creates a parallel failure mode when a diary expects paired timestamps. In residential
+window-opening studies, occupants routinely recorded opening actions while omitting closing times ("Window open
+10:30am-?"), and researchers processing those logs assumed unclosed entries lasted only an "instant"—erasing actual
+duration 1 . By contrast, the Consensus Sleep Diary explicitly permits leaving missed days blank and entering best
+estimates 17 , and practical non-peer-reviewed sleep-diary guides recommend separating clock times from rough estimates,
+forbidding clock-watching, and recording honest uncertainty such as "twice, duration unknown" so later review does not
+mistake guesses for precision 19 . Documented Practice vs. Inference for Optional Recording in Guna Because no published
+instrument has been validated for combining daylight, outdoor presence, and fresh air in a minimal diary for difficult
+days, evidence and design extrapolation should stay explicitly separated. Documented Practice (What the Evidence Shows)
+1. Discrete, clearly bounded actions are easier to self-track on overwhelming days than open-ended journaling or
+unanchored numeric rating scales 27 . 2. Paired start/stop logging breaks down in everyday life: occupants omit closing
+times, move log sheets away from action sites, and lose motivation over time 1 . 3. Domain boundaries differ in
+published instruments: light logs separate indoor natural light from outdoor sunlight and morning/daytime timing 2 ;
+activity diaries track outdoor microenvironments 7 ; window logs record why a window was opened (fresh air, odor,
+cooking, cleaning, temperature, privacy) 1 . 4. Honest blanks and rough estimates are established diary practice in
+prospective sleep self-monitoring 17 . 5. Lapsing and intermittent use are normal in personal informatics;
+return-to-tracking nudges feel presumptive to burdened users, and sparse daily timelines look barren, whereas
+higher-level aggregations over available entries remain meaningful 28 . Implications for Optional Recording in Guna
+(Inference) 1. Keep the four concepts separate, optional, and one-tap: Offer independent, plain-language presence
+tags—such as Opened a window , Went outside , Took a walk , and Morning light —rather than one merged toggle. On
+difficult days, recording simply that it happened is a complete entry. 2. Never require closing times or exact minutes:
+Log opening a window or stepping out as an optional check-off rather than a mandatory start/stop timer, and avoid
+defaulting
+
+--- PDF page 7 ---
+an omitted end time to zero or an "instant." 3. Treat multiplicity and uncertainty as optional first-class choices: When
+a user wants to add detail, offer coarse modifiers instead of clocks—for example, Once vs. A few short times , and Brief
+/ Longer / Duration unsure (adapted from "twice, duration unknown" 20 ). For Morning light , allow an optional split
+between Indoors by window and Outdoors . 4. Keep context optional and non-narrative: Because window opening is
+frequently tied to household cues or discomfort (cooking, odors, stuffiness, temperature, privacy) 14 , an optional
+quick tag can preserve context without requiring prose journaling, which users report dropping when short on time or
+energy 27 . 5. Design for zero-guilt gaps and local privacy: Follow local-only storage principles where entries remain
+strictly on-device with no external API 19 . Treat skipped days as neutral—no streaks, no "missed day" reminders, no
+competitive displays, and no barren daily calendars highlighting emptiness 29 . If summaries are shown at all, aggregate
+gently over recorded notes rather than plotting blank days as zeros 29 . 6. Avoid high-burden capture cadences: Do not
+adapt monthly retrospective surveys (such as LEBA) into daily checklists, and avoid repeated, unprompted EMA pings on
+hard days when burden and moment selection bias peak 4 . Works cited 1. Summertime window use behaviour in
+air-conditioned condominiums, https://publications.ibpsa.org/proceedings/esim/2018/papers/esim2018_2-3-B-1.p df 2. THE
+HARVARD LIGHT EXPOSURE ASSESSMENT QUESTIONNAIRE, https://pmc.ncbi.nlm.nih.gov/articles/PMC3340010/ 3.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8069863/ 4. Comparing Ecological Momentary Assessments and Time Diary,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13095234/ 5. Adaptation of the Light Exposure Behavior Assessment into Turkish,
+https://jtsm.org/article/10.4274/jtsm.galenos.2026.13741 6. Light exposure behaviors predict mood, memory and sleep
+quality, https://pmc.ncbi.nlm.nih.gov/articles/PMC10394000/ 7. The National Human Activity Pattern Survey (NHAPS) -
+ResearchGate, https://www.researchgate.net/publication/252988142_The_National_Human_Activi
+ty_Pattern_Survey_NHAPS_A_Resource_for_Assessing_Exposure_to_Environment al_Pollutants 8. The National Human Activity
+Pattern Survey (NHAPS) - OSTI.GOV, https://www.osti.gov/servlets/purl/785282 9. Effects of Age, Season, Gender and
+Urban-Rural Status on Time, https://www.mdpi.com/1660-4601/11/2/2108 10. A brief review of methods for determining
+time-activity patterns in, https://www.tandfonline.com/doi/full/10.1080/10962247.2025.2455119 11. The Canadian Human
+Activity Pattern Survey: Report of Methods, https://epe.bac-lac.gc.ca/100/202/301/chronic_diseases_canada/html/2009/v29n
+
+--- PDF page 8 ---
+02/publicat/cdic-mcc/17-3/d_e.html 12. Time Outdoors in Nature to Improve Staff Well-Being - Frontiers,
+https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.86912 2/full 13. (PDF) Measuring Nature
+Contact: A Narrative Review - ResearchGate, https://www.researchgate.net/publication/350868763_Measuring_Nature_Contac
+t_A_Narrative_Review 14. Occupant behavior regarding the manual control of windows in,
+https://www.researchgate.net/publication/303775831_Occupant_behavior_regard
+ing_the_manual_control_of_windows_in_residential_buildings 15. Psychological Antecedents of the Intention to Open the
+Windows at, https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.87262 6/full 16. Ventilation
+Behavior and Household Characteristics in New, https://www.osti.gov/servlets/purl/883796 17. Consensus Sleep Diary with
+all optional items - Dr. Colleen Carney, https://drcolleencarney.com/wp-content/uploads/2013/10/Final-CSD-Morning-onl
+y-with-instructions.pdf 18. Core (CSD) – SMAAT Item Library - Consensus Sleep Diary, https://smaat.eu/library/scales/csd
+19. Sleep Diary: Free 14-Day Tracker - WhySleep.ai, https://www.whysleep.ai/sleep-diary/ 20. How to Keep a Sleep Diary
+With a Free 7-Day Template - YouRise, https://www.yourise.me/how-to-keep-a-sleep-diary/ 21. Sleep Diary Template: What
+to Record, With an Example - LifeByLogic, https://lifebylogic.com/learn/sleep-diary-template/ 22. Evaluation of the
+Consensus Sleep Diary in a community sample, https://pmc.ncbi.nlm.nih.gov/articles/PMC8314633/ 23. Ecological Momentary
+Assessment Versus End-of-Day Diary, https://pubmed.ncbi.nlm.nih.gov/33974776/ 24. Comparability of Emotion Dynamics
+Derived From Ecological, https://www.jmir.org/2020/9/e19201/ 25. Comparison of ecological momentary assessments,
+end-of-day, https://www.researchgate.net/figure/Comparison-of-ecological-momentary-ass
+essments-end-of-day-diaries-and-day_tbl1_344384194 26. Systematic comparison between ecological momentary assessment,
+https://www.researchgate.net/publication/231223381_Systematic_comparison_be
+tween_ecological_momentary_assessment_and_day_reconstruction_method_for _fatigue_and_mood_states_in_healthy_adults 27.
+Mental Health Self-Tracking Preferences of Young Adults With, https://pmc.ncbi.nlm.nih.gov/articles/PMC10589825/ 28.
+Understanding and Designing for Life after Personal Informatics,
+https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_T ool_Use
+
+--- PDF page 9 ---
+29. Lapses as a Design Opportunity in Personal Informatics, https://depstein.net/assets/pubs/depstein_ubi16.pdf 30.
+Speculating on Technology's Role in Goal Setting with Social Circles, https://www.rubengouveia.com/papers/imwut26.pdf
+31. Agreement Between Diary Records of Time Spent Outdoors ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC3966551/
+32. Sleep Hygiene PDF: Printable Client Handout and Sleep Diary,
+https://tranqbay.health/blog/for-therapists/sleep-hygiene-handout 33. (PDF) Afternoon to early evening bright light
+exposure reduces later, https://www.researchgate.net/publication/393191949_Afternoon_to_early_evening
+_bright_light_exposure_reduces_later_melatonin_production_in_adolescents 34. (PDF) Experience with the use of a digital
+sleep diary in symptom, https://www.researchgate.net/publication/375652415_Experience_with_the_use_o
+f_a_digital_sleep_diary_in_symptom_management_by_individuals_with_insomnia_ -a_pilot_mixed_method_study

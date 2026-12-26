@@ -9,7 +9,7 @@ import pytest
 
 from guna_engine import __version__, backup, bridge
 from guna_engine.store import SCHEMA_VERSION, SchemaTooNewError, Store
-from guna_engine.store.schema import MIGRATIONS
+from guna_engine.store.schema import LOCAL_ONLY_TABLES, MIGRATIONS
 
 AT = datetime(2030, 1, 2, 8, 0, tzinfo=UTC)
 LATER = datetime(2030, 1, 3, 8, 0, tzinfo=UTC)
@@ -50,7 +50,8 @@ def derived(path: str) -> None:
 
 def test_snapshot_then_restore_gives_everything_back(store: Store, tmp_path: Path) -> None:
     entry_id = fill(store)
-    before = store.dump_tables()
+    before = store.dump_tables(exclude=LOCAL_ONLY_TABLES)
+    old_db_id = store.db_id
     copy = str(tmp_path / "copy.db")
 
     assert backup.snapshot(copy, store) == {"schema_version": SCHEMA_VERSION, "engine": __version__}
@@ -64,7 +65,8 @@ def test_snapshot_then_restore_gives_everything_back(store: Store, tmp_path: Pat
         "from_schema_version": SCHEMA_VERSION,
         "stale": 0,
     }
-    assert store.dump_tables() == before
+    assert store.dump_tables(exclude=LOCAL_ONLY_TABLES) == before
+    assert store.db_id != old_db_id
     assert [e.version for e in store.history(entry_id)] == [1, 2]
     assert len(store.drafts()) == 1
     assert store.connection.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
@@ -127,6 +129,82 @@ def test_a_snapshot_of_an_unopened_database_is_not_migrated(tmp_path: Path) -> N
     assert backup.inspect(copy)["versions"] == 1
 
 
+def _newer_database(path: str, version: int = SCHEMA_VERSION + 1) -> None:
+    old_database(path, SCHEMA_VERSION)
+    conn = sqlite3.connect(path, isolation_level=None)
+    try:
+        conn.execute(f"PRAGMA user_version = {version}")
+    finally:
+        conn.close()
+
+
+def test_snapshot_refuses_newer_source_without_creating_destination(tmp_path: Path) -> None:
+    newer = str(tmp_path / "newer.db")
+    _newer_database(newer)
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    copy = out_dir / "copy.db"
+
+    with pytest.raises(SchemaTooNewError):
+        backup.snapshot(str(copy), source=newer)
+
+    assert not copy.exists()
+    assert list(out_dir.iterdir()) == []
+
+
+def test_snapshot_refuses_newer_source_preserves_existing_destination(
+    store: Store, tmp_path: Path
+) -> None:
+    fill(store)
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    copy = out_dir / "copy.db"
+    backup.snapshot(str(copy), store)
+    bytes_before = copy.read_bytes()
+
+    newer = str(tmp_path / "newer.db")
+    _newer_database(newer)
+
+    with pytest.raises(SchemaTooNewError):
+        backup.snapshot(str(copy), source=newer)
+
+    assert copy.read_bytes() == bytes_before
+    assert list(out_dir.iterdir()) == [copy]
+
+
+def test_snapshot_of_v12_source_leaves_source_unmigrated(tmp_path: Path) -> None:
+    old = str(tmp_path / "old_v12.db")
+    old_database(old, 12)
+    copy = str(tmp_path / "copy_v12.db")
+
+    assert backup.snapshot(copy, source=old)["schema_version"] == 12
+    assert backup.inspect(copy)["schema_version"] == 12
+    with sqlite3.connect(old) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 12
+
+
+def test_snapshot_of_v13_source_clears_local_only_tables(tmp_path: Path) -> None:
+    live = str(tmp_path / "live_v13.db")
+    seed = Store(live)
+    fill(seed)
+    seed.connection.execute(
+        "INSERT INTO intake_actions (action_id, fingerprint, result, logged_at)"
+        " VALUES ('act-1', 'fp-1', '{\"ok\":true}', '2030-01-02T08:00:00.000000Z')"
+    )
+    seed.close()
+
+    copy = str(tmp_path / "copy_v13.db")
+    assert backup.snapshot(copy, source=live)["schema_version"] == SCHEMA_VERSION
+    assert backup.inspect(copy)["entries"] == 1
+
+    with sqlite3.connect(copy) as conn:
+        for table in sorted(LOCAL_ONLY_TABLES):
+            assert conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0
+    with sqlite3.connect(live) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM intake_actions").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM local_state").fetchone()[0] >= 1
+
+
 def test_inspect_counts(store: Store, tmp_path: Path) -> None:
     fill(store)
     copy = str(tmp_path / "copy.db")
@@ -139,6 +217,7 @@ def test_inspect_counts(store: Store, tmp_path: Path) -> None:
         "drafts": 1,
         "versions": 4,
         "newest_entry": "2030-01-02T08:00:00.000000Z",
+        "newest_date": None,
     }
 
 

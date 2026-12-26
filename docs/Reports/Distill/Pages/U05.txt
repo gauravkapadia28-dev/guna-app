@@ -1,0 +1,391 @@
+U05 Low-Effort Log Data Models.pdf
+
+--- PDF page 1 ---
+Familiar Names, Usual Versions, and Exceptions Across Personal Logging Systems Across food, exercise, and routine
+apps—and adjacent standards such as iCalendar, HL7 FHIR, Bullet Journal, and temporal data modeling—the central
+architectural fault line is whether a logged entry is an immutable snapshot copied at capture time or a live reference
+tied to a mutable definition 1. Food loggers mostly differentiate reusable recipes or meals from logged rows via either
+immutable copies or an explicit historical-update prompt 1. Exercise trackers separate reusable routines from completed
+workouts while risking destructive edits when exercise types, units, or categories change 3. Routine trackers rely on
+repeating rules that mutate past evaluations unless versioned by date 4. Where definitions stay coupled to history,
+editing a recipe, changing an exercise's type or unit, deleting a category, or adjusting a frequency can overwrite or
+delete past records—or trigger confusing overwrite prompts when saving a recipe or ending a session 3. Strict snapshot
+isolation prevents drift and removes overwrite friction, at the cost of making deliberate retroactive typo fixes harder
+2. No public Android diary app named Guna was found in the sources reviewed; search matches for guna instead return the
+Malay/Indonesian verb ("to use"), Hindi guna ("times"), Vedic Guna Milan matching, and unrelated developer libraries 16.
+This brief therefore treats Guna as the product concept stated in the prompt: a private Android diary for days when even
+a few taps feel difficult. All sections up to Limitations report documented practice (identifying non-official blogs,
+forum comments, and open pull requests inline); the final section explicitly separates inference for Guna, omitting
+gamification, medical advice, sensor acquisition, and analysis methods. Cross-Domain Comparison of Naming, Defaults,
+Exceptions, and Edits Each row below summarizes documented behavior from official help pages, open-source repositories,
+specifications, or cited user reports. System (Domain) Familiar Names & Aliases Usual Versions (Defaults) One-Off
+Exceptions Effect of Changes on Older Entries Cronometer (Food) Favorites, recents, and catalog labels tagged by Custom
+recipes & meals; Copy Yesterday's Explode recipe unpacks one logged entry into Prompted (per Support reply on Reddit ;
+"no default" per
+
+--- PDF page 2 ---
+origin (e.g., NCCDB, USDA, CRDB, Nutritionix, per a third-party blog) 21 Group duplicates a meal slot ( Support ) 23
+ingredients; edit a copy forks variants ( Support , Forum ) 23 user thread ): saving an edited recipe asks whether to
+update all historical entries 1 MacroFactor (Food) Custom foods, verified entries (per blog quoting vendor), saved
+serving-style default when creating custom foods ( Blog , NutriScan ) 21 Saved recipes; Copy to custom clones items;
+multi-paste pre-logging ( Help , Blog ) 26 User-reported explode for one-off tweaks without altering the recipe ( Reddit
+) 15 Immutable snapshot : vendor docs state editing a recipe or custom food affects future uses only and does not alter
+logged history ( Help ); sharing noted as a possible exception on Reddit 2 MyFitnessPal (Food) Tiered catalog (Best
+Match, green check, unreviewed member items, per blog); serving menu fixed at creation ( AmyFoodJour nal , NutriScan )
+21 Saved Recipes editable in place (Meals also grouped under My Meals, Recipes & Foods) ( Help ) 30 Users report
+uncertainty over editing a recipe in place vs copying as a meal for one-off swaps; no explode action found in reviewed
+docs 30 Official doc silent 30; community reports ( Reddit edit , delete ) say edits apply forward only and deletions
+leave old diary entries intact 31 MyNetDiary (Food) Short name displays the typed query in place of long catalog title;
+Custom recipes & "my meals"; "Same" copies yesterday; Copy & Customize + Remove Ingredient with a distinctive Soft
+retirement : items are retained (Retire on
+
+--- PDF page 3 ---
+My Foods auto-gathers prior items ( Short Name , Entry Help ) 33 "Recent" spans 3 days; remembers prior amounts ( Entry
+Help , iPad Help ) 34 name (replaces logging negative foods) ( Help ) 37 Android) and stay visible in past records while
+hidden from suggestions ( Retire , Delete ); reviewed pages do not specify custom recipe-edit impact on old totals 38
+Waistline (Food, OSS Android) Local food DB populated manually or downloaded from Open Food Facts/USDA; customizable
+diary category names ( FAQ ) 7 Meal expands into separate entries; Recipe logs as one composite entry ( FAQ ) 7
+Quick-add entry with optional description; archive/unarchi ve items; bulk slot move/delete requested in open Issue #768
+7 Re-importing foods with matching uniqueId overwrites the local food-list item; FAQ does not state whether past diary
+totals recompute on recipe edits 7 FitNotes (Exercise, Android & iOS) Custom exercise names/categori es; last-selected
+routine remembered ( Play Store ) 42 Android: Routine Log All adds empty sets; Copy Previous Workout ( Home ). iOS (
+Templates ): 4 modes (Copy Previous Sets, Don't Populate Sets, Use Predefined Sets, Percent Edit sets before copying;
+workout-level comment (Comment a Workout) and set notes 42 Mixed / destructive ( Android Exercises ): changing exercise
+type deletes absent fields from history; deleting a category permanently deletes its exercises and
+
+--- PDF page 4 ---
+of Training Max) 42 history; unit change asks convert vs relabel. Separate fitnotes.info doc states rename/copy leaves
+completed exercises unaffected 3 Hevy (Exercise) Library + custom exercises (7 free); vendor advises duplicating &
+qualifying gym/machine name ( Machines ) 9 Routines (plans) separate from workouts ( Section ); Previous (Any workout vs
+Same Routine) vs Update Routine Values ( Values ) 8 3 note scopes (Routine, Workout, Pinned) ( Notes ); Update Routine
+vs Keep Original on structural edits only ( Update ); Duplicate Routine shares exercise history ( Reset ) 49 Exercise
+type cannot be edited ( Custom ); duplicating creates an exercise with no prior history attached 9. Users on Reddit
+report rename/edit/de lete leaves old workouts intact; deleting a workout is permanent 49 Strong (Exercise) Exercise
+names with separate History and Records tabs (per FitMe blog citing 2021 help docs) 53 Reusable templates saved from
+workouts or history ( Help ) 10 Completion choices: Update Template, Update Values Only, Update Template and Values,
+Keep Original Template (hideable in Editing a template governs future workouts while keeping old logs intact 53; users
+report confusion over whether Update Values Only mutates
+
+--- PDF page 5 ---
+Settings) 10 template defaults vs history ( Reddit ) 14 Loop Habit Tracker (Routine, OSS Android) Flat habit names
+(category grouping implemented for v2.4) ( Disc. #495 ) 54 X times per interval; infers schedule weekdays from
+first-week checkmarks ( FAQ ) 55 Grey ? (unknown), check (done), X (fail), optional skip (leaves continuity unchanged) (
+Disc. #96 ) 55 Retroactive rule rewrite : changing frequency re-evaluates all past history under the new rule (per user
+report, increasing frequency lowers past percentages) ( Disc. #270 ); Help FAQ suggests archive-and-re create ( FAQ );
+duplicating also discussed ( Disc. #839 ). Open PR #2441 proposes ScheduleSegm ent history 4 Org-mode / org-recur
+(Routine, plain text) Brief headline recommended in org-habit (graph overwrites column text) ( Manual ) 60 Repeater
+tags: +1m (allows backlog), ++1w (skips backlog, keeps weekday), .+1m (shifts from done date); .+2d/3d window
+State-change logs (logrepeat / lognoterepeat) vs cloning subtree (C-c C-x c) 11; org-recur drops TODO requirement In
+single-node repeaters, editing mutates the live node; past completions survive as appended state-log entries if
+
+--- PDF page 6 ---
+( Repeated ) 11 (GitHub)61 logging is enabled 11 iCalendar RFC 5545 (Beyond: calendars) Shared UID ( SO ) / Nylas
+master_event_i d ( Nylas ) links series & exceptions 62 Master event with RRULE plus DTSTART timezone/wall-c lock rule (
+node-ical ) 65 RDATE (extra slot, Truto ), EXDATE (excluded slot), detached child with RECURRENC E-ID + SEQUENCE 62 3
+scopes ( kloq ): this (detach + EXDATE), following (trim & split series), all (mutate master). On master RRULE edit,
+Google keeps fitting overrides; Microsoft drops them 5 HL7 FHIR (Beyond: abstract workflow standard) Author, encounter,
+and coded/referenc ed item IDs separated ( US Core , Profile ) 67 MedicationReq uest ( intent/plan with authoredOn) ( R4
+) 67 MedicationAd ministration ( actual event ; completed/not- done + statusReason in MediRecords R4 profile) ( STU3 )
+69 Separate MedicationStat ement captures retrospective self-report outside the order-to-event chain, keeping plan,
+event, and reported belief independent 67 Bullet Journal (Beyond: analog notes) Concise rapid-log phrase + bullet (•
+task, O event, – note) ( Official ) 72 No auto-repeat; user deliberately rewrites still-relevant items (Migration) 72 >
+migrated, < scheduled, X complete, strikethrough from center = irrelevant 72 Paper append-only : prior daily logs stay
+on their original pages (only bullet status marks change); routine edits affect future
+
+--- PDF page 7 ---
+pages 72 Across these tools, four distinct policies govern older entries when a recipe, name, or routine changes: 1.
+Snapshot immutability (MacroFactor, community-reported MyFitnessPal, and MyNetDiary soft retirement): logged entries
+freeze their state at capture time; edits affect future logs, and retiring/deleting hides items from suggestions while
+leaving past records intact 2. 2. Prompted retroactive update (Cronometer recipe edits; FitNotes unit changes): saving
+presents an explicit choice between leaving history unchanged vs updating it (Cronometer) or converting vs relabeling
+existing values (FitNotes), placing historical integrity behind one modal tap 1. 3. Destructive retroactive mutation or
+cascade (FitNotes exercise-type edits and category deletion; Loop frequency edits): altering a definition's schema,
+container, or rule removes or re-evaluates past data without preserving the prior definition 3. 4. Manual or
+date-bounded versioning (manual Copy/Duplicate in Cronometer, MacroFactor, and Hevy; date-bounded splits in RFC 5545
+following, Fowler's Effectivity , and Loop's unmerged PR #2441 ): prior definitions remain tied to earlier dates while
+new definitions apply forward 5. A sharp cross-app divide separates renaming from restructuring . FitNotes
+(fitnotes.info) says renaming/copying leaves completed exercises unaffected 45, Hevy users report renaming does not
+affect history 52, and iOS app FitTrack states history follows a rename74—whereas the FitNotes and Hevy sources do not
+specify whether past rows show the old or new name. By contrast, changing an exercise's data type deletes incompatible
+history in FitNotes and is blocked outright in Hevy, forcing duplication 3. Repeated Item vs. Altered Occurrence
+Conflating a repeated item (reusing an unchanged usual version) with an altered occurrence (logging an exception) is a
+primary source of drift in personal logs. Dimension Repeated Item (Usual Version Reused) Altered Occurrence (Exception
+Instance) Core semantics "Same thing as usual happened again." "Usually X; this time modified, substituted, partial, or
+skipped." Identity & linkage References or copies an unchanged definition (e.g., Waistline recipe, iOS FitNotes Use
+Predefined Detached instance carrying both parent link and local override (RFC 5545 UID + RECURRENCE-ID, or
+
+--- PDF page 8 ---
+Sets, Hevy routine values) 7 Nylas master_event_id + original_start_time, plus EXDATE on master) 5 Mutation scope Does
+not modify the master definition; appends one occurrence 2 Scoped strictly to this instance (this vs following vs all in
+kloq ) 5 Food representation Saved composite recipe, or "Same" meal copy (which repeats yesterday verbatim, including
+any fluke) 7 Explode recipe (Cronometer/MacroFactor) 1 5, Waistline meal (separate editable rows) 7, or Copy & Customize
+with unique name (MyNetDiary) 37 Exercise representation Saved routine with prefilled defaults or Use Predefined Sets 8
+MacroFactor Workouts Skip exercises for one cycle day ( Apr 2026 ) 75, Hevy Workout Exercise Note (non-repeating) 50,
+iOS FitNotes Don't Populate Sets (blank placeholder) 44 Routine / workflow representation Expanding an unmodified RRULE
+slot 63 or logging a FHIR MedicationAdministration fulfilling a MedicationRequest 67 Loop skip 55, FHIR
+MedicationAdministration marked not-done + statusReason 69, or Bullet Journal strikethrough 72 The subtle trap sits in
+multi-scope inheritance . Hevy cleanly scopes exercise notes into three layers—Routine (repeats inside that routine),
+Workout (saved with that workout, does not carry over), and Pinned (follows the exercise everywhere)—yet its numeric
+values span separate settings (Previous vs Routine Values) that remain easy to conflate 8. In food logs, Waistline
+splits reusable groups into meals (expanded on insert for per-ingredient tweaks) and recipes (inserted as one sealed row
+for speed) 7. None of these tools automatically infer whether an edit is a one-day fluke or a permanent shift. Ambiguous
+Aliases and Accidental Carryover Familiar short names lower tapping effort at the cost of collapsing distinct realities
+behind identical labels. In MyNetDiary, typing "milk" saves "milk" as the displayed short name for Milk whole 3.25%
+milkfat; if a user later drinks 2% or skim milk, MyNetDiary explicitly advises adding
+
+--- PDF page 9 ---
+qualifiers ("whole milk", "low-fat milk") so one label does not disguise different items 33. Across food databases,
+shared words collide across incompatible record types: searching "chicken breast" mixes lab-informed generic foods, raw
+branded products, restaurant items, and personal entries ( AmyFoodJournal ) 29, while Cordeiro et al. (CHI 2015) report
+users struggling to pick "normal oatmeal" out of branded results ( PMC4755274 ) 76. Preparation state and unit mapping
+compound the ambiguity: a secondary blog ( kcalm ) reports cooking can remove 10–90% of a vegetable's water weight and
+estimates 15–30% kJ variance across crowdsourced vegetable duplicates (no peer-reviewed benchmark for that range appears
+in the reviewed sources), while another blog citing USDA SR Legacy notes 1 cup of cooked long-grain white rice maps to
+158 g—a hidden weight assumption obscured by vague "1 serving" labels 29. Search ranking can also obscure familiar
+names: one Cronometer user reported "coffee" burying a favorited cold brew logged days earlier ( Forum ), though another
+user in the same thread reported seeing frequent items surfaced first 22. The same aliasing hazard appears outside food.
+In Hevy, different gyms' cable machines use 1:1, 2:1, or 4:1 pulley ratios; putting a pin at 100 lbs can produce 100,
+50, or 25 lbs of resistance depending on whether the manufacturer adjusts labels, so identical exercise names conflate
+non-comparable loads 46. Users changing to stricter form encounter the same semantic split under one name ( Reddit ) 78.
+Display truncation and metadata loss create quieter collisions: org-habit overwrites headline text past
+org-habit-graph-column, encouraging terse titles 60, and an earlier, now-fixed bug in open-source NutriTrace (#332)
+dropped extra selected categories on foods and all categories on meals and recipes 79. Accidental carryover happens when
+state meant for one moment leaks backward into history, forward into defaults, or sideways across contexts: Carryover
+Type Documented Example or Hazard Direction of Leak & Mechanism Off-day overwrites usual template Strong ( Reddit , Help
+): skipping an exercise or dropping a set triggers a confusing Update Template prompt (moderator calls it a "known (and
+challenging) issue"); one user reports force-closing the app instead 10 Exception → Future Default (structural loss)
+Temporary light session vs stale prompt Strong ( Reddit , Thread ): one commenter notes auto-updating values during a
+lighter "deload" week Temporary State → Future Default (or frozen stale default)
+
+--- PDF page 10 ---
+would have "ruined my template"; another stalled on old weights after the prompt was off in Settings 80 Asymmetric
+prompts & cross-routine bleed Hevy ( Update , Values ): prompt fires only for reorder/add/remove, not weight/rep edits;
+Any workout pulls prior numbers across routines (and potentially different machines); Update Routine Values does not
+update when Rep Range is enabled 8 Cross-context bleed / silent non-update Mis-scoped persistent note Hevy ( Notes ):
+tagging a one-day reminder as Pinned Exercise Note rather than Workout note causes it to reappear on every future
+routine and workout (architectural risk) 50 One-off → All future sessions Variable batch rewrites history Cronometer (
+Reddit ): adjusting weekly package weight (e.g., 2 lb vs 1.8 lb chicken breast) and choosing Update on the prompt
+rewrites all past entries of that recipe 1 Present edit → Entire past Verbatim copy & linked-field editing Cronometer
+Copy Yesterday's Group 24 / MyNetDiary "Same" 34 copy yesterday's amounts verbatim (including exceptions); Waistline
+enables its proportional chain/link toggle by default when editing existing Yesterday / editor default → Today
+
+--- PDF page 11 ---
+foods 7; Fitbod (per FitMe blog ) can regenerate away pre-start edits when settings/equipment change 53 Unit relabel &
+import bugs FitNotes ( Exercises ): Just change unit turns 100.0 kg into 100.0 lbs instead of 220.46 lbs 3. NutriTrace
+(fixed bugs #333, #334, Releases ): 1,150 misread as 1.15; Lose It! 50 g oats at 185 kcal imported as 9,250 kcal;
+duplicate imports 79 Transform/import → Corrupted history Rule, sync & copy-chain drift Loop ( FAQ , Disc. #270 ):
+auto-adds unfilled checkmarks after meeting non-daily quota; applies frequency edits retroactively 4. Microsoft vs
+Google Calendar ( Nylas ): parent RRULE change drops Microsoft overrides 63. Asana ( Forum ): duplicating projects
+dropped assigners, and a user noted a third-party copy tool warns of odd effects when copying chains 82 New rule / copy
+chain → Lost or altered history Looking Beyond Food, Exercise, and Routine Apps Four adjacent fields illuminate
+primitives that consumer tracking apps often neglect. In iCalendar (RFC 5545) , separating RRULE (pattern), RDATE (added
+date), EXDATE (excluded date), and RECURRENCE-ID (detached override) cleanly keeps one exception from altering the
+series—yet implementation gaps remain sharp 62. A calendar-schema guide notes rrule.js skips DTSTART unless it matches
+the rule 66, wall-clock times must remain distinct from UTC across daylight-saving shifts 5, kloq degrades unmodeled
+rules (such as BYWEEKNO) to one occurrence rather than rendering a wrong series 5, and some ICS expanders omit
+
+--- PDF page 12 ---
+RANGE=THISANDFUTURE overrides (for example, Curiosity's library ) 83. Viewed purely as an abstract data-modeling
+standard, HL7 FHIR splits intent (MedicationRequest), provision (MedicationDispense), actual event
+(MedicationAdministration, carrying completed vs not-done and statusReason in an R4 implementation profile), and
+retrospective self-report (MedicationStatement) 67. Most low-effort diary logs resemble MedicationStatement—delayed,
+approximate recollections—rather than exact orders or witnessed events. Analog Bullet Journal practice counters
+accidental carryover with deliberate friction: rather than auto-copying unfinished items, migration forces rewriting
+only what remains worth keeping ("if an entry isn't worth the effort to rewrite, then it's probably not that important")
+and crossing out irrelevant lines with "no such thing as falling off the wagon" 72. Temporal data modeling makes time
+itself explicit. Martin Fowler separates actual/valid time (when something happened) from record/transaction time (when
+it was recorded or corrected), keeping record history append-only even when actual history is retroactively updated (
+Bitemporal History , Apr 2021; Effectivity , Mar 2004; Event Sourcing , Dec 2005) 6. Crucially, he notes that storing a
+detailed event-time trace often satisfies audit needs more simply than full bitemporal tables ( Time Narrative ) 85.
+Practical echoes appear in MyNetDiary's Timestamping (time eaten vs logged) 35, Loop's midnight refresh fix86, and an
+illustrative third-party open-source design prompt specifying an optional day-boundary rollover up to 3:00 AM 87.
+Finally, personal informatics HCI legitimizes incomplete, low-burden recording: Epstein et al. (UbiComp 2015) classify
+four normal lapse types—forgetting, upkeep, skipping, and suspending ( PDF ) 88—while Cordeiro et al. (CHI 2015)
+document how imprecise recipes, catalog clutter, and unintentional negative nudges drive omission and abandonment (
+PMC4755274 ) 76. Shortcut panels ( OmniTrack , Kim et al., IMWUT 2017) 89 and two-stage capture—logging a minimal token
+now with an optional cue to add detail later ( PMC7351123 ) 90—lower immediate effort; local-first Android diary Diary
+Pro (listing updated Dec 10, 2026) adds account-free device storage and undo-to-open-state editing 16. Limitations of
+the Evidence ● No public Guna artifact : No Android app or repository matching the described Guna diary was located in
+reviewed sources, so implications below cannot be verified against a real Guna specification or codebase 16. ● Official
+documentation gaps : MyFitnessPal's official recipe-edit page omits past-entry behavior 30, Hevy's rename-persistence
+claim relies on a Reddit reply52, Cronometer's recipe-update prompt is evidenced by a Support reply on Reddit and user
+threads rather than a formal schema doc 1, and reviewed MyNetDiary pages do not state whether editing a custom recipe
+alters past diary totals 38. ● Closed-source internals & lossy exports : Only uhabits, waistline, and nutritrace expose
+public source/issue trackers among the listed apps; internal storage models in proprietary apps are inferred from
+user-facing behavior and export side effects. Lose It!'s CSV export omits custom recipe ingredient breakdowns (per the
+Apr 19, 2026 Nutrola migration guide ) 92.
+
+--- PDF page 13 ---
+● Documentation drift & product forks : MyNetDiary's help index mentions "using a negative entry" 35, whereas its Oct
+30, 2025 page explicitly instructs "Do not log a negative food" 37. FitNotes spans three sites (fitnotesapp.com,
+fitnotes.info, getfitnotes.com) whose documented features diverge 3. Strong's help articles cited by the FitMe blog date
+from 2021 and predate UI complaints reported in v6 Reddit threads 14. ● Secondary sources, vintage & compliance bias :
+Food-variance numbers, tier summaries, and Strong/Fitbod comparisons rely in part on secondary blogs
+(amyfoodjournal.com, nutriscan.app, kcalm.app, fitmeproject.com, nutrola.app) rather than peer-reviewed audits 21.
+Comparator apps target regular, quantitative tracking rather than low-capacity optional journaling; reviewed sources
+span 2004–Dec 2026, and Loop's ScheduleSegment PR #2441 (Dec 2, 2026) is open and unmerged 12. Implications for Optional
+Recording in Guna (Inference) Every implication below is inference drawn from the documented practices and failure modes
+above—tailored to a private, low-tap Android diary without gamification, medical advice, sensor acquisition, or analysis
+methods. Design Area Documented Precedent Guna Inference (Optional, Low-Tap) Key Trade-Off Core data model MacroFactor
+snapshots 2; RFC 5545 master vs RECURRENCE-ID 5 ; Fowler event-time trace 85 Separate Definition (usual item), Alias
+(familiar display label), and Entry (immutable snapshot storing resolved text, optional source_id, and optional delta)
+Slightly more local storage; deliberate bulk typo fixes require an explicit maintenance tool instead of editing a
+template Zero-prompt defaults Strong modal confusion / force-closing 14; Cronometer overwrite prompt 1; Diary Pro
+undo-to-open 16 Editing an entry never prompts to overwrite its usual version, and editing a usual version never
+rewrites past entries; offer "Save as usual" only Updating a permanent usual item takes one deliberate extra step,
+protecting difficult days from accidental overwrites
+
+--- PDF page 14 ---
+inside a secondary menu, plus undo-to-open-state One-tap exception capture Hevy Workout vs Pinned notes 50; FHIR
+not-done + reason 69; two-stage capture 90 One tap records "usual [name]"; optional chips (different, partial, skipped)
+and optional note stay strictly scoped to that entry , with zero required amounts or reasons Entries often stay
+intentionally coarse ("breakfast — different"), trading granularity for low effort Neutral silence & gaps Loop grey ? 56
+vs auto-added unfilled checkmarks 55; Bullet Journal irrelevance 72; Epstein et al. lapses 88 Leave unlogged days
+blank/unknown —n ever auto-mark missed, never auto-fill inferred or unfilled markers, and treat skipped as optional and
+visually neutral Blank days do not distinguish forgetting from resting unless the user chooses to add a note Alias
+hygiene & recents MyNetDiary short name collision 34; Hevy machine qualifiers 46; Cronometer user-reported buried
+recents 22 Rank pinned/recent personal definitions first, bind display aliases to stable internal IDs, and show a muted
+qualifier (oats · dry, row · gym B) only when two items share a short name Slightly denser label when collisions exist;
+avoids silent conflation Safe edits & retirement MyNetDiary Retire 38; FitNotes cascading category delete & unit Never
+cascade-delete history when removing a tag, Retired names remain in archive search if inspected later; prevents
+
+--- PDF page 15 ---
+relabel 3 group, or template—soft-retir e it from suggestions while keeping old snapshots verbatim; fork a new
+definition instead of mutating type or unit in place destructive history loss Temporal honesty Fowler actual vs record
+time 6; MyNetDiary timestamping 35; midnight/rollover handling 86 Store both effective_date (with an optional
+user-chosen late-night rollover) and recorded_at silently so catching up on yesterday adds no extra prompts and
+preserves chronology One extra metadata field; accommodates delayed entries cleanly Anti-carryover & export Bullet
+Journal deliberate migration 72; Lose It! dropped recipes 92; NutriTrace idempotent imports 79 Never auto-populate today
+from yesterday; offer yesterday only via an explicit tap that copies resolved snapshots , not live links. Export
+self-contained entries with inline labels/deltas and stable IDs One extra tap to repeat a full day; stops yesterday's
+exception from masquerading as today, and keeps backups lossless and re-importable The lowest-burden mental model for
+Guna is a dated index card , not a spreadsheet formula: tapping a familiar name stamps an independent copy of today's
+usual card, tweaking it annotates that card alone, and closing the app simply leaves an empty slot 2. Versioning, alias
+disambiguation, and retroactive corrections stay off the daily path—available when energy allows, invisible when even a
+few taps feel difficult 2.
+
+--- PDF page 16 ---
+Works cited 1. If I changea recipe will it edit my prior diary entries with it? - Reddit,
+https://www.reddit.com/r/cronometer/comments/1u2dn67/if_i_changea_recipe_will _it_edit_my_prior_diary/ 2. Does Editing a
+Recipe or Custom Food Item Affect My Food Log,
+https://help.macrofactorapp.com/en/articles/240-does-editing-a-recipe-or-custom-f ood-item-affect-my-food-log-history 3.
+Exercises - FitNotes, http://www.fitnotesapp.com/exercises/ 4. Variable habit frequency · iSoron uhabits · Discussion
+#270 - GitHub, https://github.com/iSoron/uhabits/discussions/270 5. Recurrence · kloq docs - Coss UI,
+https://coss.com/kloq/docs/recurrence 6. Bitemporal History - Martin Fowler,
+https://martinfowler.com/articles/bitemporal-history.html 7. waistline/FAQ.md at master - GitHub,
+https://github.com/davidhealey/waistline/blob/master/FAQ.md 8. Previous Workout Values Vs. Routine Values: How to Adjust
+in, https://help.hevyapp.com/hc/en-us/articles/34105442929943-Previous-Workout-Va
+lues-Vs-Routine-Values-How-to-Adjust-in-Settings 9. How to Create, Edit, and Duplicate Custom Exercises in Hevy,
+https://help.hevyapp.com/hc/en-us/articles/34264544382615-How-to-Create-Edit- and-Duplicate-Custom-Exercises-in-Hevy 10.
+Save a Workout as a Template / Update a ... - Strong Help Center, https://help.strongapp.io/article/177-update-template
+11. Repeated tasks (The Org Manual), https://orgmode.org/manual/Repeated-tasks.html 12. Pull Request #2441 ·
+iSoron/uhabits - New frequency types - GitHub, https://github.com/iSoron/uhabits/pull/2441 13. Question: Editing Custom
+Meal or Custom Recipe : r/cronometer, https://www.reddit.com/r/cronometer/comments/17pbqg4/question_editing_custom
+_meal_or_custom_recipe/ 14. The thing is: I didn't actually "make changes to my original template",
+https://www.reddit.com/r/strongapp/comments/1lpef3n/the_thing_is_i_didnt_actuall y_make_changes_to_my/ 15. Question
+about deleting/editing custom food and/or recipe - Reddit,
+https://www.reddit.com/r/MacroFactor/comments/xzahm6/question_about_deleting editing_custom_food_andor/ 16. Diary Pro -
+Diari, Jurnal Mood - Apl di Google Play,
+https://play.google.com/store/apps/details?id=biz.cloudex.android.diary_pro&hl=m s 17. Hindu Calendar: Panchang - Apps
+on Google Play, https://play.google.com/store/apps/details?id=com.alokmandavgane.hinducalenda r&hl=en 18. Diari
+Berkunci: Jurnal Harian - Apl di Google Play, https://play.google.com/store/apps/details?id=com.adpog.diary&hl=ms
+
+--- PDF page 17 ---
+19. Maine ek Smart Diary App banayi hai jo aapko apna AI companion,
+https://www.reddit.com/r/digitaljournaling/comments/18a785n/i_created_a_smart_ diary_app_that_allows_you_to/?tl=hi-latn
+20. augustina55/Milk-Dairy-Management - GitHub, https://github.com/augustina55/Milk-Dairy-Management 21. Verified vs
+Community Food Data: What Changes Accuracy,
+https://nutriscan.app/blog/posts/verified-vs-community-food-entries-accuracy-2026 -044a380ccd 22. Please surface recent
+foods first - Cronometer Forums, https://forums.cronometer.com/discussion/4012/please-surface-recent-foods-first 23.
+Editing a Custom Food Recipe after Completing my Day,
+https://forums.cronometer.com/discussion/6738/editing-a-custom-food-recipe-after -completing-my-day 24. Mobile - Copy &
+Paste - Cronometer Support, https://support.cronometer.com/hc/en-us/articles/360018695932-Mobile-Copy-Pas te 25. Edit
+Diary Entries - Cronometer Support, https://support.cronometer.com/hc/en-us/articles/360018031812-Edit-Diary-Entries 26.
+New Custom Food features, answers to FAQs, and label scanning, https://macrofactor.com/mm-november-2023/ 27. Edit a
+Custom Recipe | MacroFactor, https://help.macrofactorapp.com/en/articles/9-edit-a-custom-recipe 28. Copy to custom and a
+new in-house food database - MacroFactor, https://macrofactor.com/mm-january-2022/ 29. Why the Same Food Has Different
+Calories in Different Apps, https://www.amyfoodjournal.com/blog/why-calories-differ-between-apps 30. How to edit or
+delete a recipe - MyFitnessPal Help, https://support.myfitnesspal.com/hc/en-us/articles/360032271372-How-to-edit-or-d
+elete-a-recipe 31. When to use Recipe vs Meal when changing ingredients? - Reddit,
+https://www.reddit.com/r/Myfitnesspal/comments/1m7hf9g/when_to_use_recipe_v s_meal_when_changing/ 32. Does Deleting a
+Recipe Delete that entry from a past diary entry?,
+https://www.reddit.com/r/Myfitnesspal/comments/d7vsss/does_deleting_a_recipe_ delete_that_entry_from_a/ 33. What is food
+short name? | MyNetDiary Help, https://www.mynetdiary.com/help/logging-food/what-is-food-short-name 34. Food Entry -
+MyNetDiary, https://www.mynetdiary.com/helpFoodEntry.html 35. Logging Food | MyNetDiary Help,
+https://www.mynetdiary.com/help/logging-food/ 36. Tracking Foods with MyNetDiary,
+https://www.mynetdiary.com/ipad_help_foods.html 37. Remove ingredient in the system food. Negative food - MyNetDiary,
+https://www.mynetdiary.com/help/logging-food/remove-ingredient-in-the-system-fo od-negative-food 38. Edit/delete food or
+recipe. Clear search history. | MyNetDiary Help,
+
+--- PDF page 18 ---
+https://www.mynetdiary.com/help/logging-food/edit-delete-food-or-recipe-clear-sea rch-history 39. I noticed retired
+foods in my diary! | MyNetDiary Help, https://www.mynetdiary.com/help/logging-food/i-noticed-retired-foods-in-my-diary
+40. How do I delete foods I no longer eat? | MyNetDiary Help,
+https://www.mynetdiary.com/help/account/how-do-i-delete-foods-i-no-longer-eat 41. [Feature] Option to delete or move a
+meal from the diary view #768, https://github.com/davidhealey/waistline/issues/768 42. FitNotes - Gym Workout Log – Apps
+on Google Play, https://play.google.com/store/apps/details?id=com.github.jamesgay.fitnotes&hl=en _IN 43. Home Screen -
+FitNotes, http://www.fitnotesapp.com/home_screen/ 44. Templates | FitNotes iOS Help,
+https://www.getfitnotes.com/docs/templates.html 45. Exercises - FitNotes Documentation,
+http://www.fitnotes.info/exercises/ 46. Tracking Progress on Gym Machines (And Why It Can Be Inconsistent),
+https://help.hevyapp.com/hc/en-us/articles/43651329105687-Tracking-Progress-o
+n-Gym-Machines-And-Why-It-Can-Be-Inconsistent 47. Previous Workout Values to Monitor Your Training - Hevy App,
+https://www.hevyapp.com/features/track-exercises/ 48. Routines/ Workouts/ Exercises - Hevy Help,
+https://help.hevyapp.com/hc/en-us/sections/33074440208151-Routines-Workouts- Exercises 49. Reset Data: Duplicate
+Exercise/ Routines and Manual Deletion, https://help.hevyapp.com/hc/en-us/articles/35119576252951-Reset-Data-Duplicat
+e-Exercise-Routines-and-Manual-Deletion 50. How to Write Exercise Notes in Routines and Workouts - Hevy App,
+https://www.hevyapp.com/features/exercise-notes/ 51. Update Routine vs Keep Original Routine - Hevy Help,
+https://help.hevyapp.com/hc/en-us/articles/38387296276375-Update-Routine-vs-K eep-Original-Routine 52. What happens to
+workout history when a routine is deleted? : r/Hevy,
+https://www.reddit.com/r/Hevy/comments/1nybgip/what_happens_to_workout_hist ory_when_a_routine_is/ 53. Best Workout Apps
+for Lift History and Post-Break Targets - Fitme,
+https://fitmeproject.com/blog/best-workout-apps-for-reviewing-old-lifts-and-resettin g-targets-after-a-break 54. Allow
+user to create groups of habits · iSoron uhabits - GitHub, https://github.com/iSoron/uhabits/discussions/495 55.
+Frequently Asked Questions · iSoron uhabits · Discussion #689, https://github.com/iSoron/uhabits/discussions/689 56.
+Distinguish between"not checked" and "not entered" #96 - GitHub, https://github.com/iSoron/uhabits/discussions/96 57.
+iSoron uhabits Help Faq · Discussions - GitHub, https://github.com/iSoron/uhabits/discussions/categories/help-faq 58.
+Progressive habits · iSoron uhabits · Discussion #839 - GitHub,
+
+--- PDF page 19 ---
+https://github.com/iSoron/uhabits/discussions/839 59. New frequency types by dayeggpi · Pull Request #2441 - GitHub,
+https://github.com/iSoron/uhabits/pull/2441/files 60. Tracking your habits (The Org Manual),
+https://orgmode.org/manual/Tracking-your-habits.html 61. mrcnski/org-recur: [Emacs] Simple recurring org-mode tasks. -
+GitHub, https://github.com/mrcnski/org-recur 62. RFC 5545 - Internet Calendaring and Scheduling Core Object,
+https://datatracker.ietf.org/doc/html/rfc5545 63. Recurring events and RRULE reference | Docs - Nylas Documentation,
+https://developer.nylas.com/docs/v3/calendar/recurring-events/ 64. How do you specify an exception in an iCal feed? -
+Stack Overflow, https://stackoverflow.com/questions/22669693/how-do-you-specify-an-exception-i n-an-ical-feed 65.
+node-ical - NPM, https://www.npmjs.com/package/node-ical?activeTab=readme 66. How to Design a Complete Unified Schema
+for Calendar API ... - Truto, https://truto.one/blog/how-to-create-a-complete-unified-schema-reference-for-cale
+ndar-resources/ 67. MedicationRequest - FHIR v4.0.1 - HL7.org, https://hl7.org/fhir/R4/medicationrequest.html 68. US
+Core MedicationRequest Profile - FHIR specification,
+https://build.fhir.org/ig/HL7/US-Core/StructureDefinition-us-core-medicationrequest .html 69. MR.R4.CORE\MR
+MedicationAdministration Admission - FHIR v4.0.1,
+https://fhir.medirecords.com/StructureDefinition-mr-medication-administration-adm ission.html 70.
+MedicationAdministration - FHIR v3.0.2, https://hl7.org/fhir/STU3/medicationadministration.html 71. MedicationRequest -
+FHIR v5.0.0, https://hl7.org/fhir/medicationrequest.html 72. How to Bullet Journal,
+https://bulletjournal.com/pages/how-to-bullet-journal 73. Effectivity - Martin Fowler,
+https://martinfowler.com/eaaDev/Effectivity.html 74. FitTrack: Gym Workout Log App - App Store,
+https://apps.apple.com/br/app/fittrack-gym-workout-log/id6762642020?l=en-GB&pl atform=vision 75. Recipe creation
+updates, Workouts improvements, and MacroFactor, https://macrofactor.com/mm-april-2026/ 76. Barriers and Negative
+Nudges: Exploring Challenges in Food ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4755274/ 77. Why Calorie Apps
+Overcount Vegetables (And How to Fix It) - kcalm, https://kcalm.app/blog/calorie-apps-overcount-vegetables/ 78. Is it
+possible to delete/remove past history? : r/Hevy - Reddit,
+https://www.reddit.com/r/Hevy/comments/1fkjl45/is_it_possible_to_deleteremove_ past_history/ 79. Releases ·
+TraceApps/nutritrace - GitHub, https://github.com/TraceApps/nutritrace/releases
+
+--- PDF page 20 ---
+80. Watch not showing previous weight in next workout? : r/strongapp,
+https://www.reddit.com/r/strongapp/comments/1l1qvrj/watch_not_showing_previou s_weight_in_next_workout/ 81. Update
+values only : r/strongapp - Reddit, https://www.reddit.com/r/strongapp/comments/1blvwnz/update_values_only/ 82.
+Duplicate Project / Task & Keep Comment History?,
+https://forum.asana.com/t/duplicate-project-task-keep-comment-history/45605 83. X-Ray - Recurrence - Curiosity,
+https://docs.curiosity.ai/x-ray/ics/recurrence 84. Event Sourcing - Martin Fowler,
+https://martinfowler.com/eaaDev/EventSourcing.html 85. Temporal Patterns - Martin Fowler,
+https://martinfowler.com/eaaDev/timeNarrative.html 86. Releases · iSoron/uhabits - GitHub,
+https://github.com/iSoron/uhabits/releases 87. seed-prompt.md - krishnakanthb13/habit-tracker - GitHub,
+https://github.com/krishnakanthb13/habit-tracker/blob/main/seed-prompt.md 88. A Lived Informatics Model of Personal
+Informatics - Daniel Epstein, https://depstein.net/assets/pubs/depstein_ubi15.pdf 89. OmniTrack: A Flexible
+Self-Tracking Approach Leveraging Semi, https://www.microsoft.com/en-us/research/wp-content/uploads/2017/07/OmniTrac
+k-UbiComp2017.pdf 90. Examining Opportunities for Goal-Directed Self-Tracking to Support,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7351123/ 91. Editing or modifying a recipe or "my meal" | MyNetDiary Help,
+https://www.mynetdiary.com/help/logging-food/editing-or-modifying-a-recipe-or-my -meal 92. Migrating from Lose It: How
+to Import Your Data | Nutrola, https://nutrola.app/en/blog/migrating-from-lose-it-how-to-import-data

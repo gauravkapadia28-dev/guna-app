@@ -1,0 +1,363 @@
+F04 Beverage Logging Across Diary Types.pdf
+
+--- PDF page 1 ---
+Recording Multi-Meaning Drinks Across Hydration, Food, and Substance Diaries Hydration, food, and substance diaries
+capture different meanings of the same drink because each schema privileges one primary unit at capture time—fluid
+volume, eating-occasion nutrition, or psychoactive dose—and drops or flattens the others. On days when even a few taps
+feel difficult, that split forces a user either to lose context or to repeat the same entry across incompatible tools.
+This concise comparison synthesizes documented practice (verified protocols, databases, studies, and app listings
+through December 2026) and separates it from inference (optional-recording implications extrapolated for Guna, for which
+no public documentation was found and which is treated strictly as the low-effort, private Android diary described by
+the user). Tracing one 16 oz (473 mL) brewed specialty coffee across these lenses shows the same cup recorded as 473 mL
+of fluid, a secondary blog-estimated ~378 mL hydration credit, a breakfast item, 2.0–2.7 "sleep-diary drinks," a fixed
+95 mg/cup default, or a measured dose varying more than twofold across consecutive days at the same outlet. Beyond
+single-cup logs, documented evidence reveals large discrepancies driven by uncertain quantities, prolonged sipping,
+composite mixtures, and the weak link between thirst and consumption. Key caveats apply: consumer hydration apps rarely
+publish primary multiplier formulas, several studies rely on small or older cohorts, and no primary study reviewed
+quantifies ice-melt dilution error or sequential yerba mate refill extraction. In keeping with Guna's scope, this report
+excludes gamification, medical advice, sensor acquisition, and analysis methods as design recommendations. Comparison of
+Hydration, Food, Substance, and Adjacent Diaries Documented practice: Table 1 compares representative instruments and
+apps across hydration, food, substance, and adjacent clinical or behavioral domains, highlighting what each schema
+preserves and what it discards or leaves unrecorded. Domain Document ed Instrument / App Primary Meaning Preserved
+Omitted / Collapsed Meaning Amount & Time Format Missingnes s & Access / Privacy Note Hydration (clinical) ICIQ Bladder
+Diary 1 Raw drink volume paired with voiding, urgency, No intake-row fields for caffeine/alc ohol dose, Time + drink
+label + volume (e.g., 8.00am – Text notes food water counts conceptuall y, though
+
+--- PDF page 2 ---
+and leakage add-ins, calories, or meal role two cups of coffee (total 400 ml)); 3-day paper form 1 intake instructions
+log drinks 1 Hydration (survey) Liq.In7 7-day record 3 Total fluid intake (TFI: drinking water + other beverages); photo
+container booklet 4 Caffeine mg, recipe add-ins, solid-food water, and sip duration not separated in TFI Beverage type,
+volume, where, and when across 12 daily moments (paper/onlin e) 4 In the 2016 China survey , incomplete 7-day logs and
+extremes (<0.4 L/day, >6 L/day age >14, >4 L/day age <14) were excluded 5 Hydration (consumer ) WaterMind er 6 ;
+Waterllama 7 ; Hydro Coach 8 Daily goal credit; Waterllama also logs caffeine mg and calories 7 Meal context, exact
+recipe ratios, and subjective thirst vs. habit Preset cup tap + timestamp; apps advertise beverage-a djusted weighting 7
+Primary listings omit exact multiplier formulas; Waterllama is iOS-only 7 ; Hydro Coach is Android-onl y per Healthline
+8 Food (recall/reco rd) ASA24 Food Record 10 Meal-ancho red intake using >13 million branching pathways 11 Thirst/sensa
+tion and dose motive; supplement s prompted only if module is on 10 Eating occasion, time, prep, portion image,
+additions (cream, sugar) 11 High burden: Quick List, Detail Pass, 3-h Gap Review, Final Review, Forgotten
+
+--- PDF page 3 ---
+Foods, Last Chance 10 Food (database) USDA FNDDS 2021–2023 1 3 Energy + 64 nutrients/co mponents per 100 g edible
+portion across 5,432 items (4,827 foods, 605 beverages) 1 3 Excludes milk on cereal or water in soup from WWEIA
+beverages 14 ; synthetic recipe math 13 8-digit code, portion weights, 90000 = Quantity Not Specified (QNS) 13 2019–2020
+docs warn QNS should not be assumed typical 15 Food (brief FFQ) BEVQ-15 16 Habitual g/kcal and sugar-swee tened
+beverages (SSBs); ~2 min 16 Event timestamps , meal pairing, sipping, mixed alcoholic drinks, meal replacemen t drinks
+16 Past-month frequency × typical portion 17 Updated 2020 list; 2025 Turkish adaptation added ayran and kefir 17 Food
+(consumer ) Cronomete r ( third-party API 19 ; 2025 AMA 20 ) Macro/micr onutrient totals, custom foods/recip es,
+fasting, notes 19 Qualitative drink meaning, thirst, uncertain ranges Diary groups, timestamps , serving measure IDs,
+Quick Add 19 Account-ba sed; third-party docs report a recipe-weig ht mismatch bug (see Mixtures) 19 Substance
+(retrospect ive) Timeline Followback (TLFB) 22 ; PhenX Daily alcohol/dru g counts via calendar Hydration volume, meal
+role; polysubsta Daily totals (past 7 d to 2 yr); mean 19.7 min Copyrighte d/licensed 22 ; PhenX notes
+
+--- PDF page 4 ---
+510306 23 anchors & standard-dr ink cards 23 nce tracking raises feasibility burden 23 (range 4–99) in one interviewer
+study 23 wording may be triggering 23 Substance (prospecti ve) 28-day Drinking Diary 26 Adjusted ethanol via brand/%AB
+V; multi-hour drinking sessions Hydration credit, food co-consum ption, non-alcohol fluids Up to 4 sessions/da y:
+start/end time, type, brand, oz, Finished Drink? 26 Required 30-min training and up to $175 completion incentive 26
+Substance (caffeine) CCQ-R 27 ; BMJ Open CCQ 28 Weekly/dail y mg caffeine via visual cues 27 or fixed cup defaults 28
+Hydration volume, milk/sugar energy, within-day timing Servings converted to mg (e.g., coffee = 95 mg/cup default) 28
+CCQ-R outside research/cli nical settings is flagged as needing study 27 Substance (Android app) Psychonaut Wiki Journal
+29 Discrete substance dose, timing/peak s, custom substances 30 Beverage matrix, fluid mL, milk/sugar, meal context
+User-entere d substance dose + time Declares no data collected; 2026 reviews note shift from FOSS and 3-item free cap 29
+Adjacent (sleep) Consensus Sleep Diary (CSD-M) 32 Sleep timing/quali ty plus count and last-drink time of caffeine &
+alcohol Exact mL, mg, earlier drinks, hydration, meal pairing; no energy-drin k size given 32 Coffee/tea: 1 drink = 6–8
+oz; soda = 12 oz; alcohol = 12/5/1.5 oz 32 Instructs users who miss or cannot finish a day to "leave the diary blank" 32
+
+--- PDF page 5 ---
+Adjacent (symptom) Migraine diary guidance 33 ; NHS leaflet 34 Daily regularity/c ontext (water, caffeine, alcohol,
+meals) alongside attacks Exact fluid or nutrient totals unless written freeform Daily row or attack-only option 33 A
+secondary tool distinguishe s "Not recorded" from symptom-fr ee days 35 Inference: No reviewed schema combines
+low-effort capture with multiple concurrent meanings. Research instruments maintain rigor through fixed definitions,
+multi-pass prompts, training, or incentives—the opposite of a low-energy diary—whereas consumer apps stay fast by
+collapsing a drink into a single scalar (goal credit, kcal, unit count, or mg). Tracing One Drink Across Lenses: 16 oz
+(473 mL) Brewed Coffee Documented practice (with illustrative unit conversions noted): A single 16 US fl oz (473 mL)
+morning brewed specialty coffee with milk and sugar produces conflicting records across diary domains (note that the
+cited laboratory benchmark tested brewed specialty coffees without specifying milk or sugar additions, which displace
+liquid volume inside a fixed cup size). In US adult national surveillance ( WWEIA/NHANES 2017–2018 Data Brief 31 ,
+published October 2020), beverages supplied 17% of daily energy (17% in men, 16% in women), 54% of added sugars, and
+nearly all caffeine—84% from coffee and tea, plus 10% from sweetened beverages 14 . Lens / Instrument How the 16 oz (473
+mL) Coffee Is Recorded Value / Unit Produced What Vanishes Hydration — ICIQ / Liq.In7 1 Full cup volume under hot
+beverages (top TFI source for adults in UK, Poland, Japan, and Argentina Liq.In7 surveys 3 ) 473 mL raw fluid Caffeine
+content, milk/sugar energy, meal association Hydration — Consumer weighted apps 6 WaterMinder's FAQ states coffee counts
+toward ~378 mL (illustrative: 473 × 0.80 = 378.4 mL) , or Primary documented formula,
+
+--- PDF page 6 ---
+goals while calling plain water most effective 6 ; a commercial blog cites ~80% credit for coffee and ~90% for tea 36 ;
+a competitor listing summary says Hydration Hero deducts caffeine effects 7 lower where penalized milk-to-coffee ratio,
+caffeine variance Food — USDA / ASA24 10 Attached to breakfast; additions (milk, sugar) folded into beverage entry or
+Detail Pass 1 meal item; energy + 64 nutrients per 100 g edible portion 13 Hydration framing, psychoactive motive, sip
+duration Food — BEVQ-15 17 Placed in "tea and/or coffee sweetened with sugar and/or sweetened creamer" only if
+sweetened; rolled into monthly estimate Avg daily g/mL, kcal, and SSB total 17 That specific morning and meal pairing
+Substance — Lab benchmark vs. CCQ default 28 McCusker et al. (2003) GC analysis of 16 oz brewed specialty coffees ( PDF
+) vs. BMJ Open CCQ fixed 95 mg/cup 188 mg (SD 36) Phase 1 mean (143.4–259.3 mg across 6 named outlets); 259–564 mg same
+outlet across 6 days 38 vs. 95 mg ("1 cup") or 190 mg ("2 cups") 28 Batch variance (564.4 ÷ 259.2 = 2.18×); Day 1 (564.4
+mg) exceeds 95 mg by 469.4 mg (5.94×) and 190 mg by 374.4 mg (2.97×) Substance — PsychonautWiki Discrete caffeine dose
+event + User-supplied mg + time 473 mL liquid, breakfast context,
+
+--- PDF page 7 ---
+Journal 29 timestamp milk/sugar, brew strength Adjacent — CSD-M (sleep) 32 1 coffee drink = 6–8 oz; records total daily
+count + time of last caffeinated drink 2.0–2.7 drinks (illustrative: 16 ÷ 8 = 2.0; 16 ÷ 6 = 2.67) + last-drink time
+Earlier cups, brew strength, milk/sugar, fluid volume Documented detail on decaf and outlet variance: In McCusker et al.
+(2003) , even seven coffees sold as decaffeinated contained measurable caffeine below the assay's 17.7 mg/dose cutoff,
+while Starbucks Breakfast Blend (16 oz) at the same outlet yielded 564.4 mg (Day 1), 498.2 mg (Day 2), and 259.2 mg (Day
+3) 38 . Inference: Logging that single mug across separate hydration, food, and caffeine trackers triples interaction
+effort while storing contradictory truths (473 mL vs. ~378 mL vs. "2 drinks"). Capturing one lightweight event with
+optional multi-meaning tags avoids both duplicate entry and fabricated exactness. Where Everyday Drinking Breaks Diary
+Schemas Uncertain Amounts, Leftovers, and Recall Shifts Documented practice: Beverages carry disproportionate error even
+in controlled studies. In Rumpler et al. (2008) (12 healthy lean men), beverages supplied 5% of daily energy yet
+accounted for 17% of energy reporting error 40 . ASA24 data-cleaning guidance (March 2020) flags duplicate entries
+entered in two ways, provides open-ended "other" and "match not found" text fields, and triages single-occasion
+beverages ≥0.5 US gal (~1.89 L) as outliers 41 . When a participant cannot estimate volume, FNDDS 2021–2023 supplies
+code 90000 (Quantity Not Specified) for most items 13 , though 2019–2020 documentation explicitly warns not to treat QNS
+as a typical consumed amount 15 . Retrospective recall, leftovers, and concentration add further divergence. In a
+caffeine interview vs. 7-day diary vs. saliva study (n = 79; saliva n = 55), interview and diary correlated overall (r =
+0.77; salivary r = 0.61 interview vs. r = 0.68 diary), yet high users (n = 42) reported 1,037 ± 486 mg/day in interviews
+versus 725 ± 341 mg/day in diaries (30.1% lower), reclassifying 19 of 42 (45%) 42 . In CCQ-R validation , college
+students could not accurately estimate their own caffeine intake in baseline reporting, yet averaged 83.47% accuracy (SD
+12.95, range 42.96–99.99%) on boxed items when aided by pictures and size cues 27 . To capture partial intake, the
+28-day drinking diary asks "Finished Dink?" [sic] and adjusts assumed 14 g standard drinks using brand/size %ABV 26 ;
+another field study photographs leftovers 43 . In the FISE Drinks Diary (n = 22 older care-home residents), 19 of 22
+matched reference thresholds and all 3 misclassified overestimated intake 44 . TLFB recall aids handle vague terms like
+"a lot" via personal anchor dates, min/max bounds 25 , and an exaggeration prompt ("two beers or 30 beers?" narrowing to
+12–14) 24 . No primary study in the reviewed literature quantified ice-melt
+
+--- PDF page 8 ---
+dilution bias in self-report beverage diaries, though a secondary nursing slide deck counts ice chips directly in
+hospital I&O charts 45 . Inference: Requiring exact milliliters or milligrams on low-energy days invites guesswork and
+hides genuine uncertainty. Allowing verbal bounds ("about half," "large mug," "unfinished," or blank) reflects lived
+accuracy far better than silent default constants. Repeated Sips, Long Intervals, and Refills Documented practice:
+Everyday drinking rarely behaves like a discrete click. Time-use data summarized in Mattes (2010) report that drinking
+accounted for almost 72% of secondary eating and drinking (performed alongside another activity), only 36% occurred
+concurrently with secondary eating, and 11.1% of the population drank over a mean of 8.2 hours per day ; drinking
+occasions also outnumbered eating occasions (5.7 ± 0.4 weekday / 5.3 ± 0.4 weekend vs. 4.6 ± 0.3 / 4.3 ± 0.2) 46 . In
+care-home observation ( FISE/DRIE , n = 22 observed), direct weighing recorded 11.4 drinks/day (SD 2.9, range 6–16),
+versus 8.0 cups, mugs, or glasses/day self-reported in the broader DRIE group (note that those were not same-day paired
+measures) 47 . To represent extended intake, the 28-day drinking diary groups entries into sessions with start and end
+times 26 . Refilled infusions pose an analogous problem. A peer-reviewed study of nine yerba mate samples documents
+phenolic and caffeine variation across origin and processing 48 , a commercial cold-brew guide describes 6–18 hour
+steeps diluted 1:1 or 1:2 49 , and an anecdotal forum comment mentions re-steeping oolong 4–5 times 50 . However, no
+peer-reviewed extraction curve for repeated yerba mate gourd refills was found. Inference: Tap-per-sip accounting
+clashes with hours-long background sipping and refills. An optional interval or running note ("sipped through
+afternoon," "refilled twice") captures temporal sprawl with minimal effort. Mixtures, Add-Ins, and Food–Fluid Boundaries
+Documented practice: Composite and culturally specific drinks expose brittle boundaries across taxonomies. Data Brief 31
+includes sugar and milk added to drinks inside the beverage category, excludes milk on cereal or water in soup, and
+places protein powders mixed with liquid plus smoothies under sports/energy drinks 14 . FNDDS 2021–2023 warns its
+recipe-derived profiles (including 37 9999xxxx recipe-only codes) are synthetic nutrient matches rather than exact
+product formulas, and it added three soup categories (broth-based, cream-based, Ramen/Asian broth-based) 13 . In
+consumer tools, a third-party Cronometer integration documents a recipe bug in which only weight-typed ingredient
+measures sum into total weight—collapsing a 1,802 g recipe to 446 g (24.8%) and skewing per-100 g values 19 . Meanwhile,
+BEVQ-15 dropped vegetable juice, meal replacement drinks, and mixed alcoholic drinks 16 , its Turkish adaptation added
+ayran and kefir 17 , a German study counted diluted sweetened juices as SSBs while excluding 100% juice 51 , a secondary
+MDD-W guide leaves milk-in-mixed-dishes, broth, and herbal infusions to local adaptation 52 (no masala chai coding rule
+appeared in reviewed sources), and a secondary nursing slide deck treats "anything liquid at room temperature"—including
+yogurt, jelly, and ice chips—as intake 45 . Food itself contributes roughly 19–20% of daily water intake 53 . On the
+cognitive side, experimental framing research
+
+--- PDF page 9 ---
+showed that labeling identical thin beverages as "thirst-quenching" versus a "filling snack" shifted later lunch energy
+compensation (20% vs. 35%; thick/no-info = 70%) without changing rated thirst 55 —demonstrating that perceived role
+matters independently of ingredients. In substance tracking, PhenX cautions that polysubstance capture raises respondent
+burden 23 , while TLFB has been cited in caffeinated-alcohol assessment 56 and combined drink types 24 . Inference:
+Database-first lookups fail on homemade, regional, diluted, or blended drinks—and can silently distort totals when unit
+types disagree. Freeform naming with optional short tags avoids forcing premature classification into a fixed food or
+drug code. Thirst Experience Versus Consumption Documented practice: Subjective thirst diverges sharply from actual
+drinking. Across 7 days of hourly ratings (n = 50 in hourly figures; companion n = 128 study 57 ), McKiernan, Houchins,
+& Mattes (2008) found thirst more stable than hunger across juice/applesauce/whole-apple loads (r = 0.64–0.82 vs.
+0.43–0.76), yet concluded: "Neither hunger nor thirst are reliable predictors of drinking." 53 Mattes (2010) emphasizes
+wide inter-individual baselines alongside non-homeostatic drivers such as boredom, hedonism, social custom, and
+anticipated needs 46 . In PMC11435390 , morning thirst did not predict afternoon plasma osmolality (R² = 0.019, p =
+0.246) or total water intake (R² = 0.036, p = 0.109), and explained only small variance in afternoon urine indices (UCOL
+R² = 0.074, p = 0.021; USG R² = 0.096, p = 0.008; UOSM R² = 0.056, p = 0.045) 58 . Interoception also decouples from
+fluid volume across contexts. In cortical neuroimaging work , acute noxious pressure did not change subjective thirst
+ratings even though thirst amplified pain perception 59 . Dry mouth arises independently in salivary-gland dysfunction
+and functional somatic contexts 60 ; older adults experience blunted thirst cues alongside renal, mobility, and
+medication factors ( MDPI Beverages 2025 ) 62 ; and medial temporal lobe injury impairs ingestion-related interoception
+63 . Conversely, people drink without thirst: in FISE , 59% of observed volume occurred between meals (mean 1,047 mL/day
+vs. 740 mL/day at meals, p = 0.009), and 10% (range 7–676 mL/24 h) accompanied medication 47 . Related temporal
+ambiguity appears in a secondary migraine guide citing a 53-person study: food cravings (e.g., chocolate) can precede
+intake as an early premonitory symptom rather than acting as a cause 35 . Inference: Treating "thirsty" as synonymous
+with "under-drank," or logged volume as a proxy for feeling quenched, conflates internal somatic experience with
+external behavior. A diary should store sensations (dry mouth, thirsty, parched, comforted) separately from intake
+notes. Beyond Fluid, Food, and Caffeine Documented practice: Expanding past the three canonical domains reveals both
+additional beverage meanings and how diaries fail over time. Researchers separately track tea, coffee, and yerba mate as
+polyphenol/phenolic acid sources ( PNFS 2022 64 ; PMC6860336 65 ); sleep diaries isolate timing of the last drink 32 ;
+care-home data highlight drinks as medication vehicles 47 ; hospital I&O charts fold in non-oral fluids 45 ; and
+anecdotal forum threads mention herbal teas carrying infused substances 67 .
+
+--- PDF page 10 ---
+Human–computer interaction research explains why rigid logging breaks down longitudinally. A 2026 preprint (
+arXiv:2608.21289 , Epstein, UCI) shows conventional systems fix metrics at capture time, leaving historical entries
+uninterpretable when personal goals shift 68 . Another 2026 preprint ( arXiv:2610.23276 ) characterizes post-active
+tracking as gradual partial disengagement ("behavioral retention combined with cognitive disengagement") rather than a
+clean stop 69 . Cordeiro et al. (CHI 2015) document burdens that erode food journaling's value 70 , while cited
+follow-up work notes guilt and incomplete text logs 68 . A 2015 PhD thesis describes coping tactics toward
+unsatisfactory tracked data: dismissal, procrastination, selective attention, and intentional neglect 72 . By contrast,
+Ayobi et al. (CHI 2018) highlight paper bullet journals' mindful adaptability 73 , a 2025 preprint notes
+self-compassionate framing on "bad days" 74 , and PMC12439622 observes that manual audio memos and photos capture lived
+context with lower intrusion than rigid forms 75 . Android privacy postures vary sharply behind similar "private diary"
+labels. Diary Pro (updated Dec 10, 2026) works without an account, stores entries locally with biometric/screen lock and
+ZIP/JSON export, and declares no third-party sharing , though its Play Store listing notes it may collect photos/videos,
+app activity, and app info/performance 76 . Diari Berkunci offers PIN lock and offline writing yet declares it may share
+location, app activity, and two other data types with third parties 77 . PsychonautWiki Journal (updated Dec 2, 2026)
+declares no data collected , yet 2026 reviews and a Reddit thread document its shift away from open source and a
+3-substance free cap (with the last F-Droid FOSS build noted as continuing to work) 29 . Inference: Lock screens alone
+do not guarantee local-only privacy, and business-model or licensing shifts can lock users out of past records. Keeping
+entries on-device with plain, durable export protects continuity when a user pauses logging during difficult stretches.
+Limitations Primary app documentation frequently omits internal arithmetic: the ~80% coffee and ~90% tea hydration
+credits trace to a commercial blog 36 , a −40% beer example traces to a personal blog post 78 , and Waterllama's
+comparison page was authored by a competitor 7 . Platform and licensing friction also limit direct adoption (Waterllama
+lacks Android 7 ; TLFB requires copyright licensing 22 ; PsychonautWiki Journal changed licensing and free limits 29 ).
+Several empirical benchmarks are narrow or dated: Rumpler et al. (2008) studied 12 lean healthy men 40 ; FISE/DRIE
+examined 22 older care-home residents (mean age 86.6, 12 with MMSE <27) without same-day pairing against self-report 44
+; McCusker et al. (2003) sampled 2003 US retail outlets without specifying milk/sugar additions 38 ; CCQ-R tested
+college students on boxed products rather than longitudinal daily logs 27 ; and the available excerpt for PMC11435390
+omits sample-size details 58 . Three HCI sources ( arXiv:2510.05449 , arXiv:2608.21289 , arXiv:2610.23276 ) are
+preprints, and the hospital I&O deck 45 , MDD-W slide deck 52 , and MigraineZen page 35 are secondary sources. Finally,
+no primary source reviewed establishes Guna's existing design, quantifies ice-melt dilution error, measures caffeine
+extraction across repeated yerba mate refills, or validates coding rules for masala chai .
+
+--- PDF page 11 ---
+Implications for Optional Recording in Guna Inference (extrapolated from documented practice above; no gamification,
+medical advice, sensor acquisition, or analysis methods): Recording Tension Documented Failure Optional Recording
+Implication for Guna Multi-meaning drinks Rigid single-axis tools force repeat entry or drop context 1 ; frozen metrics
+break when goals change 68 One entry, optional tags: Save a single brief note (e.g., "morning coffee" ), with optional
+non-exclusive labels ( fluid, meal, caffeine, medication, comfort ) rather than forcing one diary category. Uncertain
+amount & strength FNDDS QNS obscures unknown intake 15 ; 16 oz coffees vary >2× in caffeine 38 ; high-user recall
+diverges ~30% from diary 42 Honest vagueness: Make mL/mg optional; accept words ( "some," "big mug," "half left,"
+"range" ). Never auto-fill hidden hydration multipliers or fixed 95 mg/cup defaults. Repeated sips & refills 72% of
+secondary events are drinking; 11.1% drink across ~8.2 h/day 46 ; point logs miss refills/leftovers 26 Intervals and
+quick edits: Permit optional "sipped over…," "refilled," or "unfinished" phrases and easy editing of the same entry
+instead of tap-per-sip logging. Mixtures & food–fluid line Unit mismatches corrupt recipes 19 ; hybrid/cultural drinks
+miss fixed lists 16 Freeform naming first: Accept plain-text names ( "masala chai," "broth," "smoothie" ) with optional
+short component tags ( milk, sugar, ice, concentrated ) instead of mandatory database
+
+--- PDF page 12 ---
+searches. Thirst vs. consumption Thirst weakly predicts drinking 53 and minimal urine variance 58 ; dry mouth, habits,
+and meds decouple sensation from intake 47 Separate sensation from intake: Record thirsty, dry mouth, parched, or not
+thirsty as an independent optional note—never implying intake from thirst or vice versa. Hard days & gaps Unmarked
+blanks resemble "zero" 35 ; rigid upkeep fosters guilt, neglect, or disengagement 69 Explicit silence: Adopt CSD 32 and
+migraine guidance 35 —a blank day means "not recorded," never zero consumed. Allow 0–1 optional taps or a manual local
+text/audio note 75 . Privacy & durability Lock screens can coexist with third-party sharing 77 ; license/paywall changes
+can gate logs 29 On-device and exportable: Keep entries local with no account required and plain, human-readable export
+(JSON/ZIP/text) 76 to prevent vendor lock-in. Taken together, the documented evidence points to a single design tension:
+mandatory structure buys standardization at the cost of truthfulness and effort. On difficult days, the most resilient
+entry for Guna is a private, editable, local-first trace of whatever the user chooses to note—explicitly leaving room
+for uncertainty, silence, and shifting meaning. Works cited 1. questionnaires and bladder diary,
+https://www.ics.org/Wasabi/Documents/DocumentsDownload.aspx?DocumentID =5828 2. ICIQ Bladder Diary Overview | PDF |
+Urinary Incontinence - Scribd, https://www.scribd.com/document/740421992/ICIQ-and-Bladder-Diary-pdf 3. Harmonized
+Cross-Sectional Surveys Focused on Fluid Intake in,
+https://karger.com/anm/article/68/Suppl.%202/12/43407/Harmonized-Cross-Secti onal-Surveys-Focused-on 4. Harmonized
+Cross-Sectional Surveys Focused on Fluid Intake in,
+
+--- PDF page 13 ---
+https://www.researchgate.net/publication/303984257_Harmonized_Cross-Sectio
+nal_Surveys_Focused_on_Fluid_Intake_in_Children_Adolescents_and_Adults_The _LiqIn7_Initiative 5. (PDF) Fluid intake in
+urban China: results of the 2016 Liq.In7, https://www.researchgate.net/publication/325765475_Fluid_intake_in_urban_Chin
+a_results_of_the_2016_LiqIn7_national_cross-sectional_surveys 6. WaterMinder - best water tracker app for your hydration
+needs!, https://waterminder.com/ 7. Hydration Hero vs Waterllama: which cute water tracker fits you?,
+https://digitalsauce.io/blog/hydration-hero-vs-waterllama 8. 9 Hydration Apps to Try - Healthline,
+https://www.healthline.com/health/hydration-top-iphone-android-apps-drinking- water 9. Waterllama vs Water Reminder -
+WaterChamp, https://waterchamp.app/compare/waterllama-vs-water-reminder/ 10. ASA24® Respondent Website Methodology |
+EGRP/DCCPS/NCI/NIH, https://epi.grants.cancer.gov/asa24/respondent/methodology.html 11. asa24-overview-2020-02232021.pdf
+- National Cancer Institute, https://epi.grants.cancer.gov/asa24/resources/asa24-overview-2020-02232021.p df 12. ASA24
+Funding and Ethics Overview - National Cancer Institute,
+https://epi.grants.cancer.gov/asa24/resources/asa24-funding-and-ethics-overvie w-20240715.pdf 13. 2021-2023 Food and
+Nutrient Database for Dietary Studies, https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/fndds/2021_2023_FNDDS_ Doc.pdf
+14. Beverage Choices among Adults - USDA ARS,
+https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/DBrief/31_Beverage_adult s_1718.pdf 15. 2019-2020 Food and Nutrient
+Database for Dietary Studies, https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/fndds/2019_2020_FNDDS _Doc.pdf 16.
+Development of a brief questionnaire to assess habitual ... - PubMed, https://pubmed.ncbi.nlm.nih.gov/22709811/ 17.
+Psychometric evaluation of the Turkish version of the Beverage,
+https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1721223/fu ll 18. Journal of Urology and
+Nephrology Open Access, https://symbiosisonlinepublishing.com/urology-nephrology/urology-nephrology3 0.php 19. GitHub -
+rollecode/cronometer-mcp: Read and write your, https://github.com/rollecode/cronometer-mcp 20. Cronometer AMA with
+Eliisa - January 9th, 2025 - Reddit, https://www.reddit.com/r/cronometer/comments/1hxikym/cronometer_ama_with_
+eliisa_january_9th_2025/
+
+--- PDF page 14 ---
+21. Evaluating the Quality and Comparative Validity of Manual Food, https://pmc.ncbi.nlm.nih.gov/articles/PMC11314244/
+22. The Timeline Followback (TLFB) - Nova Southeastern University,
+https://www.nova.edu/guided-self-change/documents/timeline-followback-form s.html 23. Protocol - Patterns of Substance
+Use - Alcohol and/or Drug Use, https://www.phenxtoolkit.org/protocols/view/510306 24. Alcohol Timeline Followback Method
+| PDF - Scribd, https://www.scribd.com/document/895269415/tlfbAids 25. Assessing Sexual Risk Behavior with the Timeline
+Followback, https://pmc.ncbi.nlm.nih.gov/articles/PMC2587256/ 26. Adjustments for drink size and ethanol content: New
+results from a, https://pmc.ncbi.nlm.nih.gov/articles/PMC4293078/ 27. Development and Initial Validation of the Caffeine
+Consumption, https://www.researchgate.net/profile/Jessica-Irons-4/publication/288057267_Dev
+elopment_and_Initial_Validation_of_the_Caffeine_Consumption_Questionnaire-Re
+vised/links/5aa69f4f458515b3e5c13ca7/Development-and-Initial-Validation-of-th
+e-Caffeine-Consumption-Questionnaire-Revised.pdf 28. Prevalence and associated factors of poor sleep quality among,
+https://bmjopen.bmj.com/content/13/10/e073340 29. PsychonautWiki Journal - Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.isaakhanimann.journal 30. Current best app for recording your
+drug/medication usage? - Reddit, https://www.reddit.com/r/researchchemicals/comments/1l401uq/current_best_ap
+p_for_recording_your/ 31. Psychonautwiki app now requires premium for you to log more than,
+https://www.reddit.com/r/Drugs/comments/1n9wofp/psychonautwiki_app_now_r equires_premium_for_you/ 32. General
+Instructions What is a Sleep Diary? A sleep diary ... - CBTIweb,
+https://www.cbtiweb.org/ResourceFiles/Consensus%20SD_CSD-M_Carney%2020 12%20(1).pdf 33. Headache Journals: Tracking Your
+Migraine | AMF, https://americanmigrainefoundation.org/resource-library/headache-journals/ 34. Lifestyle advice for
+migraine sufferers, https://www.torbayandsouthdevon.nhs.uk/uploads/25395.pdf?last-updated=2024 1004 35. Free 30-Second
+Migraine Trigger Self-Test, https://migrainezen-app.com/tools/migraine-trigger-self-test/ 36. Best Apps to Track Water
+Intake in 2025 - Curex, https://getcurex.com/glp1-blog/top-apps-to-track-water-intake 37. What's the differences between
+water tracker apps? : r/AppleWatch, https://www.reddit.com/r/AppleWatch/comments/1dsihor/whats_the_differences_
+between_water_tracker_apps/ 38. (PDF) Caffeine Content of Specialty Coffees - ResearchGate,
+https://www.researchgate.net/publication/9018119_Caffeine_Content_of_Specialt
+
+--- PDF page 15 ---
+y_Coffees 39. Caffeine content of specialty coffees - SciSpace,
+https://scispace.com/pdf/caffeine-content-of-specialty-coffees-6fs0cam6uw.pdf 40. Identifying sources of reporting error
+using measured food intake, https://www.ars.usda.gov/ARSUserFiles/3122/RumplerEtAl2008.pdf 41. Reviewing and Cleaning
+ASA24 Data | EGRP/DCCPS/NCI/NIH, https://epi.grants.cancer.gov/asa24/resources/asa24-data-cleaning-2020.pdf 42.
+Methodological considerations for the quantification of self-reported, https://pmc.ncbi.nlm.nih.gov/articles/PMC2829439/
+43. An observational study on the dietary intake, nutrition practices,
+https://mro.massey.ac.nz/bitstreams/a1f256bf-18e7-43bc-8cd8-a9fcdaa05f31/do wnload 44. Drinks intake as assessed by the
+three different methods, plus the, https://www.researchgate.net/figure/Drinks-intake-as-assessed-by-the-three-dif
+ferent-methods-plus-the-European-and-US-drinks_tbl2_274348205 45. Intake and output chart | PPT - Slideshare,
+https://www.slideshare.net/slideshow/intake-and-output-chart-143733238/143733 238 46. Hunger and Thirst: Issues in
+measurement and prediction of eating, https://pmc.ncbi.nlm.nih.gov/articles/PMC2849909/ 47. Beverage Intake and Drinking
+Patterns—Clues to Support Older, https://pmc.ncbi.nlm.nih.gov/articles/PMC6412353/ 48. Yerba Mate as a Source of
+Elements and Bioactive Compounds with, https://pmc.ncbi.nlm.nih.gov/articles/PMC8868397/ 49. Yerba Mate Cold Brew: Guide
+& Recipes - Matecaps, https://matecaps.com/blogs/yerba-country/yerba-mate-cold-brew-guide-recipe s 50. When did people
+stop being drunk all the time? - Hacker News, https://news.ycombinator.com/item?id=36850113 51. Consumption of
+sugar-sweetened beverages and its association,
+https://www.cambridge.org/core/journals/british-journal-of-nutrition/article/consu
+mption-of-sugarsweetened-beverages-and-its-association-with-nutrient-intake
+s-and-diet-quality-in-german-children-and-adolescents/8CB9DC5E70C4EFE13A 44C21A7CF2A9E2 52. Minimum Dietary Diversity
+for Women Measurement Guide (002).pdf, https://www.slideshare.net/slideshow/minimum-dietary-diversity-for-women-me
+asurement-guide-002pdf/251536821 53. Relationships between human thirst, hunger, drinking, and feeding,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2467458/ 54. Water Intake and Hydration Indices in Healthy European Adults -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC4848673/ 55. Fluid or Fuel? The Context of Consuming a Beverage Is
+Important, https://pmc.ncbi.nlm.nih.gov/articles/PMC4063786/ 56. (PDF) Development and Psychometric Evaluation of the
+Caffeinated, https://www.researchgate.net/publication/341563304_Development_and_psycho
+
+--- PDF page 16 ---
+metric_evaluation_of_the_Caffeinated_Alcoholic_Beverages_Motives_Questionna ire 57. Thirst-drinking, hunger-eating;
+tight coupling? - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC2671201/ 58. Relationships between Morning Thirst
+and Later Hydration Status, https://pmc.ncbi.nlm.nih.gov/articles/PMC11435390/ 59. Unique, common, and interacting
+cortical correlates of thirst and pain, https://www.researchgate.net/publication/7313719_Unique_common_and_interact
+ing_cortical_correlates_of_thirst_and_pain 60. Functional Somatic Symptoms in Children and Adolescents,
+https://library.oapen.org/bitstream/id/a931bc1e-f68b-4658-b6a6-7c23698a5e56/2
+020_Book_FunctionalSomaticSymptomsInChi.pdf 61. (PDF) Treatment of Functional Seizures in Children and Adolescents,
+https://www.researchgate.net/publication/367252937_Treatment_of_Functional_S
+eizures_in_Children_and_Adolescents_A_Mind-Body_Manual_for_Health_Professi onals 62. Total Water Intake and Beverage
+Variety in Older Adults - MDPI, https://www.mdpi.com/2306-5710/11/5/132 63. Relationships between human thirst, hunger,
+drinking, and feeding, https://www.researchgate.net/publication/5351365_Relationships_between_huma
+n_thirst_hunger_drinking_and_feeding 64. Association of Dietary Intake of Polyphenols with an Adequate,
+https://www.pnfs.or.kr/journal/view.html?doi=10.3746/pnf.2022.27.1.20 65. Development and validation of a food frequency
+questionnaire for, https://pmc.ncbi.nlm.nih.gov/articles/PMC6860336/ 66. The Consensus Sleep Diary: Standardizing
+Prospective Sleep Self, https://drcolleencarney.com/wp-content/uploads/2013/05/CSD.pdf 67. (un)clearly infused honey |
+DMT-Nexus forum, https://forum.dmt-nexus.me/threads/un-clearly-infused-honey.371132/ 68. Supporting The Many Lives of
+Personal Data with Rebite - arXiv, https://arxiv.org/html/2608.21289v1 69. A Long-Term Tracking Study on the Use of
+Diabetes Computing, https://arxiv.org/html/2610.23276 70. (PDF) Rethinking the Mobile Food Journal - ResearchGate,
+https://www.researchgate.net/publication/300726237_Rethinking_the_Mobile_Fo od_Journal 71. Does Journaling Encourage
+Healthier Choices? Analyzing Healthy, https://arxiv.org/html/1805.01129v1 72. The Influence of Self-tracking on the User
+Experience - EconStor, https://www.econstor.eu/bitstream/10419/208953/1/cbs-phd2015-37.pdf 73. Flexible and Mindful
+Self-Tracking: Design Implications from Paper,
+https://www.researchgate.net/publication/324665514_Flexible_and_Mindful_Self-
+Tracking_Design_Implications_from_Paper_Bullet_Journals 74. Bloom: Designing for LLM-Augmented Behavior Change
+Interactions, https://arxiv.org/html/2510.05449v2
+
+--- PDF page 17 ---
+75. The Voice of Endo: Leveraging Speech for an Intelligent System, https://pmc.ncbi.nlm.nih.gov/articles/PMC12439622/
+76. Diary Pro - Diari, Jurnal Mood - Apl di Google Play,
+https://play.google.com/store/apps/details?id=biz.cloudex.android.diary_pro&hl=m s 77. Diari Berkunci: Jurnal Harian -
+Apl di Google Play, https://play.google.com/store/apps/details?id=com.adpog.diary&hl=ms 78. [App Introduction]
+"Waterllama" Review and How to Use ｜ kzk - note, https://note.com/negachicken/n/n557950f962c7?hl=en

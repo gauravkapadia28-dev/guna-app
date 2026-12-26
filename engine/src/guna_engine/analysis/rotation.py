@@ -31,7 +31,7 @@ from .. import __version__ as ENGINE_VERSION
 from ..store import MethodState, Store, StoreView
 from .methods import Method, methods
 from .stats import inflation, lag1_autocorr, t_cdf
-from .targets import TARGETS
+from .targets import ALL_TARGETS, is_effect
 
 LAMBDA = 0.98
 MIN_SCORED = 30
@@ -45,6 +45,10 @@ MIN_RECHECK_PAIRS = 4
 WEIGHT_STEP = 0.01
 BASELINES = ("climatology", "persistence")
 REFERENCE = "climatology"
+#: On the effect-check targets (ADR-010 §2) neither daily baseline serves: ``effect_baseline`` is
+#: the reference a method must beat. It starts in shadow like any method and is never retired by
+#: a comparison with itself, so it stays the yardstick.
+EFFECT_REFERENCE = "effect_baseline"
 ENSEMBLE = "ensemble"
 
 #: (origin, mode) -> log score, for one method version and target.
@@ -55,10 +59,14 @@ def scored_series(view: StoreView | Store, target: str) -> dict[tuple[str, str],
     """Each (method, version)'s latest log scores for ``target``, keyed by (origin, mode)."""
     scores = view.latest_scores()  # type: ignore[union-attr]
     found: dict[tuple[str, str], Series] = defaultdict(dict)
+    effect = is_effect(target)
     for f in view.forecasts(target=target):
         score = scores.get(f.forecast_id)
         if score is not None:
-            found[(f.method, f.method_version)][(f.origin, f.mode)] = score.log_score
+            # Several checks share one exposure origin, so an effect forecast is keyed by the
+            # instant of its check.
+            when = f.window_start if effect else f.origin
+            found[(f.method, f.method_version)][(when, f.mode)] = score.log_score
     return dict(found)
 
 
@@ -100,6 +108,9 @@ class PairedTest:
     n: int
     mean_diff: float
     confidence: float
+    #: The inflated standard error of the mean difference; ``None`` below two days or with
+    #: no spread.
+    se: float | None = None
 
 
 def paired_test(a: Mapping[object, float], b: Mapping[object, float]) -> PairedTest:
@@ -119,7 +130,7 @@ def paired_test(a: Mapping[object, float], b: Mapping[object, float]) -> PairedT
     if sd == 0:
         return PairedTest(n, mean, 1.0 if mean > 0 else 0.0 if mean < 0 else 0.5)
     se = sd / math.sqrt(n) * inflation(lag1_autocorr(diffs))
-    return PairedTest(n, mean, t_cdf(mean / se, n - 1))
+    return PairedTest(n, mean, t_cdf(mean / se, n - 1), se)
 
 
 def _capped_pairs(own: Series, reference: Series) -> tuple[int, Series, Series]:
@@ -164,9 +175,13 @@ def _decide_state(
     reference: Series,
     active_weights: Mapping[str, Mapping[datetime, float]],
     now: datetime,
+    target: str = "",
 ) -> tuple[str, str]:
     if name in BASELINES:
         return "active", "baseline: always active"
+    ref = EFFECT_REFERENCE if is_effect(target) else REFERENCE
+    if is_effect(target) and name == EFFECT_REFERENCE:
+        return "shadow", "reference for effect checks: stays in shadow as the yardstick"
     if current is None:
         return "shadow", "new method or version: starts in shadow"
     own = series.get((name, version), {})
@@ -175,7 +190,7 @@ def _decide_state(
         test = paired_test(mine, theirs)
         if count >= MIN_SCORED and test.n >= 2 and test.confidence >= CONFIDENCE:
             return "active", (
-                f"promoted: beat climatology on {test.n} days (p={_fmt_p(test.confidence)})"
+                f"promoted: beat {ref} on {test.n} days (p={_fmt_p(test.confidence)})"
             )
         return "shadow", current.reason
     if current.state == "active":
@@ -183,7 +198,7 @@ def _decide_state(
         test = paired_test(theirs, mine)
         if test.n >= MIN_SCORED and test.confidence >= CONFIDENCE:
             return "retired", (
-                f"retired: below climatology on {test.n} days (p={_fmt_p(test.confidence)})"
+                f"retired: below {ref} on {test.n} days (p={_fmt_p(test.confidence)})"
             )
         history = (
             _weight_history(active_weights, name, RETIRE_DAYS) if name in active_weights else []
@@ -198,7 +213,7 @@ def _decide_state(
         test = paired_test(since, _prospective(reference))
         if test.n >= MIN_RECHECK_PAIRS and test.mean_diff > 0:
             return "shadow", (
-                f"back in shadow: beat climatology on its {test.n} weekly forecasts since retiring"
+                f"back in shadow: beat {ref} on its {test.n} weekly forecasts since retiring"
             )
         return "retired", current.reason
     return "shadow", f"unknown state {current.state!r}: back to shadow"
@@ -215,8 +230,9 @@ def decide(
     series = scored_series(store, target)
     pool = methods() if roster is None else tuple(roster)
     serving = [m for m in pool if target in m.targets and m.name != ENSEMBLE]
+    reference_name = EFFECT_REFERENCE if is_effect(target) else REFERENCE
     reference = next(
-        (series.get((m.name, m.version), {}) for m in serving if m.name == REFERENCE), {}
+        (series.get((m.name, m.version), {}) for m in serving if m.name == reference_name), {}
     )
     # Pass 1: states, judged against the weights of the methods active before this run.
     active_before = {
@@ -234,6 +250,7 @@ def decide(
             reference,
             active_before,
             now,
+            target,
         )
         for m in serving
     }
@@ -269,11 +286,13 @@ def update(
     """
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("now must be timezone-aware")
-    chosen = list(targets) if targets is not None else [t.id for t in TARGETS]
+    chosen = list(targets) if targets is not None else [t.id for t in ALL_TARGETS]
     roster = None if roster is None else tuple(roster)
     written: list[Decision] = []
     with store.transaction():
         for target in chosen:
+            if is_effect(target) and not store.forecasts(target=target):
+                continue  # no effect check has been forecast yet: nothing to decide
             latest = {(s.method, s.method_version): s for s in store.latest_method_states(target)}
             for d in decide(store, target, now, roster):
                 old = latest.get((d.method, d.version))
@@ -312,11 +331,14 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
     """The ledger he can see: per target, each method's state, weight, counts and scores.
 
     Counts are scored forecasts by mode; the mean log score is over prospective
-    forecasts whose origin falls in the 60 days before ``now``.
+    forecasts whose origin falls in the 60 days before ``now``. ``input_report.missing``
+    lists ``{"signal": "backtests", "reason": "pending", "count": n}`` for a shadow method
+    with fewer than 15 scored backtests, ``n`` being how many it lacks.
     """
     since = now - timedelta(days=RETIRE_DAYS)
+    registered = {m.name: m.version for m in methods()}
     rows: list[dict[str, object]] = []
-    for tgt in TARGETS:
+    for tgt in ALL_TARGETS:
         series = scored_series(store, tgt.id)
         states = {(s.method, s.method_version): s for s in store.latest_method_states(tgt.id)}
         keys = sorted(set(series) | set(states))
@@ -324,6 +346,17 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
             own = series.get((method, version), {})
             recent = [ls for (o, mode), ls in own.items() if mode == "prospective" and o >= since]
             state = states.get((method, version))
+            scored_backtest = sum(1 for _, m in own if m == "backtest")
+            pending = (
+                MAX_BACKTEST - scored_backtest
+                if state is not None
+                and state.state == "shadow"
+                and method not in BASELINES
+                and not is_effect(tgt.id)  # effect forecasts are made per check: none to replay
+                and scored_backtest < MAX_BACKTEST
+                and registered.get(method) == version
+                else 0
+            )
             rows.append(
                 {
                     "target": tgt.id,
@@ -334,9 +367,18 @@ def summary(store: Store, now: datetime) -> list[dict[str, object]]:
                     else ("scored" if method == ENSEMBLE else "shadow"),
                     "weight": state.weight if state else 0.0,
                     "scored_prospective": sum(1 for _, m in own if m == "prospective"),
-                    "scored_backtest": sum(1 for _, m in own if m == "backtest"),
+                    "scored_backtest": scored_backtest,
                     "mean_log_score_60d": statistics.fmean(recent) if recent else None,
                     "reason": state.reason if state else None,
+                    # ADR-004 §5a.7: a shadow method still short of backtests says so (#341).
+                    "input_report": {
+                        "used": [],
+                        "missing": (
+                            [{"signal": "backtests", "reason": "pending", "count": pending}]
+                            if pending
+                            else []
+                        ),
+                    },
                 }
             )
     return rows

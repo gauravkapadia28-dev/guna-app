@@ -1,0 +1,337 @@
+S04b Sleep and Medication Diary Linking.pdf
+
+--- PDF page 1 ---
+Bidirectional Sleep-Aid Linking in Low-Burden Diaries Sleep diaries and medication diaries organize personal records
+around conflicting anchors: documented sleep diaries center on a retrospective sleep period and capture sleep aids as
+free text or undifferentiated markers, whereas medication diaries center on a persistent product catalog and wall-clock
+intake timestamps rather than a sleep episode 1 . Hybrid symptom apps bridge these silos only partially, and documented
+workflows show that forcing sleep aids into either structure breaks down across midnight boundaries, formulation
+differences, and uncertain product identities 5 . For Guna —a private Android diary built for days when even a few taps
+feel difficult—connecting a reported sleep aid to an existing medicine or substance record in either direction is best
+handled by keeping sleep entries and intake entries as independent, zero-prerequisite records joined by an optional,
+deferrable link layer that stores per-intake intent and sleep-episode anchors without enforcing a mandatory foreign key.
+Two scoping caveats govern this comparison. First, no peer-reviewed evaluation was found that directly tests
+bidirectional linking or cross-diary deduplication between sleep and medication diaries; this report therefore separates
+documented practice (from clinical diary instruments, HL7 FHIR specifications, FDA drug labels, Android platform
+documentation, and HCI studies) from design inference for Guna. Second, the scope is restricted strictly to manual
+recording structures, identity uncertainty, and entry burden—excluding medical or treatment advice, gamification, and
+sensor or analytical methods. Documented Practice: Sleep Diaries, Medication Diaries, and Health Schemas Across clinical
+forms, consumer mobile trackers, Android system APIs, and healthcare interoperability standards, four distinct recording
+architectures handle sleep-aid entries. None of the consumer diary models natively connects a sleep episode and a
+medication record in both directions. Diary / Schema Class (Direct Sources) Primary Record Anchor Sleep-First to
+Med/Subst ance Link Med/Subst ance-First to Sleep Link Identity & PRN Support Midnight & Multiple-Sl eep Handling
+Clinical Paper & Web Sleep Diaries : CSD-E , Nightly sleep period (morning-af ter or Free-text item (CSD Item 14: name,
+dose, time, or None; cannot originate a sleep link from a CSD free text includes prescription , OTC, and CSD redefines
+"day"/"bed" and totals naps/dozing
+
+--- PDF page 2 ---
+AASM , NHLBI , SHUTi evening + morning completion) 2 "same"; SHUTi prompt) or hourly "M" box (AASM); no master med
+record 1 medication list 1 herbals; AASM "M" captures no identity; PRN implicit 1 ; AASM shades a 24-hour band; SHUTi
+infers prior evening date within a two-date window 1 Android OS Health Store : Health Connect Sleep , Health Connect
+Medical Records Separate silos: SleepSessio nRecord (IntervalRec ord) vs. FHIR R4/R4B Medical Records 9 SleepSessio
+nRecord exposes title and free-text notes, with no documente d typed pointer to medication records 10 Stored in FHIR
+Medication, Medication Request, and Medication Statement, with no documente d pointer to SleepSessio nRecord 9 Strict
+FHIR JSON validation for medical records; SleepSessio nRecord has no substance fields 9 SleepSessio nRecord stores
+arbitrary startTime/e ndTime intervals with timezone offsets, permitting multiple sessions per day 10 Medication
+Trackers : MedTimer , Apple Health , Samsung Health guide , Medisafe , Sabr Persistent catalog item (name, form,
+strength, schedule) + timestampe d intake log 15 None; no native sleep-episo de record (open-sour ce Android tools like
+MedTimer and Sabr store offline med histories) 4 Intake log (Taken, Skipped, Extra/As Needed) only; no native link to a
+sleep window 4 Structured catalog with explicit As Needed (PRN) or extra-dose logging; poor fit for unnamed or informal
+substances 4 Wall-clock timestamps and calendar-d ay views with no documente d sleep-wind ow grouping 3 Hybrid Symptom /
+Habit Diaries : Daily timeline with separate Official Bearable support directs Logging under Medication s preserves
+Supports PRN/as-nee ded meds and custom Bearable does not permit prior-day
+
+--- PDF page 3 ---
+Bearable , Bearable Support , CareClinic , MyTherapy overview Medication s, Sleep, and Factors modules 6 post-midni ght
+sleep-impa cting items into Sleep Factors; a user forum report notes this forfeits dose-level history 5 dosage history,
+but post-midni ght entries do not attach to the prior night 5 binary/varia ble factors, forcing a split between dose
+detail and sleep-night alignment 5 entries past midnight; users rely on Sleep Factors or "yesterday" workaround s 5
+Clinical Interopera bility Standard : HL7 FHIR R4 Medication Statement , FHIR Definitions , FHIR R4 Observatio n
+Independen t event resources (Medication Statement for patient reports; Observatio n for sleep observation s) 24
+Observatio n.partOf can reference Medication Statement; derivedFro m links supporting records 25 R4 Medication
+Statement.r easonRefer ence (unified as reason in newer definitions) references Condition/ Observatio n; derivedFro m
+links provenance 24 Explicitly models imprecise memory-ba sed reports and OTC/recrea tional substances (effective[x] ,
+dosage.asN eeded[x]; newer releases separate status from adherence) 24 effective[x] supports either a single timestamp
+or an interval (effectivePe riod), avoiding forced single-date bucketing 26 These two diary families reflect opposite
+priorities. Clinical sleep diaries prioritize low-friction subjective recall of a night while actively discouraging
+overnight clock-watching: the Consensus Sleep Diary (CSD) instructs users to give their "best estimate" and leave missed
+days blank 2 , while web protocols like SHUTi orient each entry around a two-date evening-to-morning window 8 . Because
+sleep aids are secondary context in those instruments, storing them as free text (CSD Item 14) or a single "M" (AASM)
+prevents clean reuse or linking back to an existing medicine record 1 . Medication trackers prioritize regimen
+reconciliation against wall-clock time to reduce missed or accidental double doses 20 , which supports one-tap
+confirmation of scheduled or PRN tablets but leaves no container for a sleep episode 4 .
+
+--- PDF page 4 ---
+Even Android's platform layer ( Health Connect ) divides SleepSessionRecord from FHIR medical records 9 . Among
+documented standards, HL7 FHIR MedicationStatement comes closest to a personal diary's reality: unlike formal
+MedicationAdministration, it explicitly accepts patient-reported memory entries with missing product, timing, or dose
+details, covers OTC and recreational substances, and separates substance identity from reason and provenance 24 .
+Separate Examples: Melatonin, Zolpidem, and Beyond Examining melatonin and zolpidem separately—then expanding to other
+OTC, everyday, and chronic substances—demonstrates why no single rigid linking rule works across real sleep aids.
+Melatonin: Variable OTC Supplement Without Stable Clinical Identity Documented practice and product evidence: In the
+United States, melatonin is sold over the counter as a dietary supplement rather than an FDA pre-market-approved drug;
+FDA action against misbranded or adulterated dietary supplements occurs only after products reach the market 31 . Two
+peer-reviewed chemical assays document major discrepancies between labeled and measured contents. In a 2023 JAMA
+analysis of 25 US melatonin gummy brands ( Cohen et al., PMC10130950 ), measured melatonin among melatonin-containing
+products ranged from 74% to 347% of the labeled quantity; only 3 of 25 brands fell within ±10% of the label (22 of 25
+deviated beyond 10%), one product (Brand I) contained no detectable melatonin (only 31.3 mg of cannabidiol), and five
+products contained CBD (104%–118% of labeled amounts) 34 . Many tested gummies also combined melatonin with botanicals
+or nutrients (such as lemon balm, passionflower, chamomile, tart cherry, magnolia, L-theanine, and vitamins) and carried
+blended label claims including "Heartburn relief plus sleep support" , "Rest and restore muscles" , and "Sleep plus
+immune" 37 . Earlier, a 2017 Journal of Clinical Sleep Medicine analysis of 31 Canadian supplements across 16 brands in
+liquid, capsule, and chewable forms ( Erland & Saxena, PMC5263083 ) found melatonin content ranging from −83% to +478%
+of the labeled claim,
+
+--- PDF page 5 ---
+lot-to-lot variability up to 465% , over 71% outside a ±10% margin, and 26% (8 products) containing undeclared serotonin
+at 1 to 75 µg 38 . Documented usage contexts also vary beyond simple bedtime sleep support, spanning circadian-timing
+use such as jet lag ( NHLBI ) and exploratory non-sleep contexts such as reflux symptoms noted by NCCIH 41 . Linking
+inference: In a personal diary, "melatonin" behaves less like a fixed prescription SKU and more like an unstable
+consumer product. Users frequently switch gummy brands, omit supplements from formal medication lists, or log
+"melatonin" from a morning sleep screen without a pre-existing catalog record. Requiring a sleep-first mention of
+melatonin to bind to a strict milligram-coded drug entry implies precision the bottle itself may not have, while
+collapsing a melatonin-plus-CBD-plus-botanical gummy into a plain melatonin record silently erases co-ingredients.
+Zolpidem: Formulation-Specific Prescription With Recall and Midnight Risks Documented practice and product evidence:
+Zolpidem tartrate is a Schedule IV controlled prescription sedative-hypnotic whose FDA-approved DailyMed labels span
+four distinct formulations that alter how an intake maps to a sleep period. Immediate-release oral tablets (5 mg / 10
+mg; Ambien DailyMed ) and bedtime sublingual tablets (5 mg / 10 mg; Edluar DailyMed ) are labeled for sleep initiation,
+taken once immediately before bedtime with at least 7–8 hours remaining and not readministered the same night 43 .
+Extended-release tablets (6.25 mg / 12.5 mg; Zolpidem ER DailyMed ) are labeled for sleep onset and/or sleep
+maintenance, swallowed whole once before bedtime 45 . By contrast, low-dose middle-of-the-night (MOTN) sublingual
+tablets (1.75 mg / 3.5 mg; Zolpidem SL DailyMed ) are labeled as needed (PRN) specifically for a middle-of-the-night
+awakening with difficulty returning to sleep when at least 4 hours of bedtime remain 47 . For diary architecture, FDA
+prescribing information and Medication Guides also document boxed warnings for complex sleep behaviors (activities
+performed while not fully awake with no next-morning memory), alongside clinical-trial reports of memory disorders /
+anterograde amnesia and morning somnolence 45 . Notably, the FDA Medication Guide for MOTN zolpidem sublingual
+prescribes a physical self-tracking workaround: place only one pouch by the bed and leave the empty pouch visible "to
+help remind you that you already took your... dose" 49 . Linking inference: Unlike melatonin, zolpidem typically belongs
+in a structured medication catalog, yet linking a generic sleep-diary string ("zolpidem") without formulation detail
+conflates bedtime initiation/maintenance tablets (5–12.5 mg) with mid-sleep PRN sublingual rescue doses (1.75–3.5 mg).
+Moreover, MOTN doses occur inside an active sleep episode after midnight, directly breaking calendar-date grouping, and
+documented amnesia risks mean that two closely spaced entries—or a morning recollection that conflicts with a nighttime
+log—cannot safely be auto-merged as benign UI duplicates. Beyond Melatonin and Zolpidem: Dual-Purpose OTCs, Everyday
+Substances, and Chronic Meds Documented practice and product evidence: Three broader substance classes expose further
+limits in single-purpose diaries. First, dual-purpose OTC combinations such as Pain
+
+--- PDF page 6 ---
+Relief PM caplets (acetaminophen 500 mg + diphenhydramine HCl 25 mg) and Nighttime Sleep-Aid Pain Reliever liquid (1000
+mg + 50 mg per 30 mL) carry two explicit Drug Facts purposes ( Pain reliever and Nighttime sleep aid ) and warn against
+concurrent use with any other acetaminophen or diphenhydramine product 51 . Second, clinical sleep diaries and adult
+sleep-study guidelines ( AASM , CSD-E , AASM MSLT/MWT guidance , and ASA 2024 guidelines ) record non-medication
+substances—alcohol, caffeine, cannabis, and herbals—around sleep 1 ; an industry fatigue-management handbook notes that
+some shift workers use alcohol explicitly as a sleep aid (citing 8% alcohol vs. 7% OTC and 3% prescription in its
+reported breakdown) 55 . Third, sleep protocols routinely document scheduled non-sleep medications—such as
+metabolic/chronic drugs, sedating antidepressants, or daytime alerting agents—alongside sleep logs 53 . Substance Class
+(Example) Documented Product / Diary Attributes Linking Inference for Guna OTC Supplement (Melatonin gummy/tablet)
+Unregulated pre-market in US; wide measured-vs-labeled variance (74%–347% US gummies; −83% to +478% Canadian
+supplements), multi-ingredient blends, mixed claims 33 Allow loose product-level or brand-note records without enforcing
+false mg precision; distinguish blended products from single-ingredient items Prescription Hypnotic (Zolpidem IR / ER /
+MOTN SL) Four distinct DailyMed formulations/strengths; MOTN sublingual taken PRN after midnight; boxed warning for
+complex sleep behaviors and documented amnesia/memory loss 44 Preserve formulation specificity when linked; anchor MOTN
+doses to the ongoing sleep episode; never silently auto-merge near-duplicate entries Combination OTC (Acetaminophen +
+Diphenhydramine PM) Dual Drug Facts purposes ( pain reliever + nighttime sleep aid ); explicit duplicate-ingredient
+warnings for both actives 51 Permit multiple intent tags on a single intake and optional ingredient notes so logging
+under pain or sleep connects to one record Everyday / Herbal Substance (Alcohol, cannabis, herbal tea) Recorded in sleep
+diaries and sleep-study guidelines alongside sleep; sometimes Model lightweight substance records outside formal
+prescription lists so
+
+--- PDF page 7 ---
+used intentionally for sleep, sometimes socially or omitted for privacy 1 users can link them to sleep optionally
+without medicalizing them Chronic Non-Sleep Med (Sedating Rx or daytime stimulant) Scheduled daily medications
+documented in clinical sleep contexts; mixed into AASM "M" ("any medicine") or excluded by CSD "to help you sleep" 1
+Keep scheduled daily meds in the medicine log by default; allow optional linking to a sleep episode only when the user
+wants to note a connection Core Bidirectional Linking Problems Uncertain Identity Documented practice: Clinical
+interoperability models accept that patient-recalled intake records are often incomplete. HL7 FHIR MedicationStatement
+explicitly notes that time, quantity, rate, or "even medication product may be incomplete or missing or less precise"
+when drawn from memory 28 . Laboratory audits of melatonin gummies show that identity uncertainty persists even when the
+label is read directly 34 , and vendor usability guides focused on brain fog observe that users frequently forget exact
+pill counts or times after the fact 59 . Inference: Bidirectional linking should support graduated identity precision
+rather than requiring a clean catalog match at entry time. On a hard day, a user should be able to save "something for
+sleep", "blue tablet", or "melatonin (unsure strength)" as a valid standalone record and optionally resolve it to a
+catalog entry later while preserving the original verbatim text. Multiple Sleeps and Midnight Boundaries Documented
+practice: Sleep often crosses midnight or splits into multiple episodes. The CSD-E adapts to irregular schedules by
+defining "day" as chosen or required wake time and summarizing daytime naps and unintended dozing separately 2 , while
+the AASM diary shades night sleep and daytime naps on a single 24-hour grid 1 . Digital diaries struggle at midnight:
+SHUTi relies on explicit two-date inference rules (assigning late-evening bedtimes to the prior date) and AM/PM
+validation checks 8 , whereas Bearable's support documentation confirms that entries cannot be logged to the previous
+day past midnight, detaching post-midnight sleep aids from the night they belong to unless duplicated into Sleep Factors
+5 . Inference: Anchoring sleep aids to a calendar date (YYYY-MM-DD) breaks down for post-midnight bedtimes, MOTN
+zolpidem doses, night-shift daytime sleep, and biphasic or nap schedules. Linking an intake directly to a sleep episode
+ID (or leaving it unanchored with an intake timestamp until a sleep episode exists) prevents afternoon naps from
+inheriting nighttime hypnotics and lets a single intake attach cleanly to a fragmented or cross-midnight sleep window.
+Intent
+
+--- PDF page 8 ---
+Documented practice: Existing diaries bake contradictory intent assumptions into their questions. CSD Item 14 , SHUTi ,
+and SA Health's diary restrict reporting to medications taken "to help you sleep" 2 , whereas AASM marks "any medicine"
+regardless of purpose 1 . HL7 FHIR MedicationStatement decouples substance identity from intent by storing reason
+separately (reasonCode/reasonReference in R4; reason and adherence.reason in newer definitions) 24 . Inference: Intent
+belongs on the intake or link , not permanently on the medicine or substance record. The same catalog item—melatonin,
+diphenhydramine, alcohol, or a combination PM pain reliever—may be taken for sleep onset one night, return-to-sleep at
+2:30 AM, pain plus sleep another night, or a non-sleep purpose during the day. Making intent an optional link attribute
+avoids forcing duplicate catalog items just to distinguish why a substance was taken. Duplicate Entries Documented
+practice: Duplicate entries stem from three documented mechanisms: dual-silo workarounds when users log the same dose in
+both a sleep section and a medication section (reported by users in Bearable community discussions ) 5 ; accidental
+double-taps, which medication apps address via one-tap undo without creating a new record (noted in Pill Reminder &
+Tracker release notes ) 61 ; and recall uncertainty under brain fog or sedative-related memory impairment (highlighted
+by the MOTN zolpidem MedGuide and brain-fog tracker guides) 49 . Personal informatics research on multi-tool tracking (
+Epstein et al., PMC12435389 ) documents migration costs and data loss across apps, though it does not report direct
+empirical data on cross-diary deduplication 58 . Inference: Silent automatic deduplication is unsafe for sleep aids. Two
+entries of zolpidem logged 45 minutes apart—or one from the medication log and one from the morning sleep entry—could
+represent either a duplicate log of one intake or two distinct intakes (including an unintended re-dose). A low-burden
+diary should instead offer a calm, reversible inline choice when a nearby matching entry exists (Link to 11:15 PM entry
+vs. Keep separate), paired with clean one-tap undo. Empirical Constraints and Evidence Limitations Documented compliance
+and HCI studies converge on a central constraint for difficult days: every added mandatory field reduces valid
+completion. In a randomized controlled clinical study of 649 distributed sleep diaries ( PMC11922216 ), adding a single
+extra tracking dimension (light exposure) reduced diary return rates from 48.6% (158/325) to 42.3% (137/324) and cut
+correctly completed diaries from 25.2% to 20.4% (−4.86 percentage points, failing non-inferiority), with
+patient-reported difficulty significantly associated with lower filling quality (OR = 0.99 [0.979–0.998]); the authors
+explicitly recommended keeping collected data volume restricted 62 . Complementing that clinical finding, HCI studies
+show that always-optional micro-logging on phone unlock reduced perceived intrusiveness (1.77 vs. 2.22 for
+notifications) and doubled daily logging frequency (16.1 vs. 7.9 entries/day) without forcing unreliable entries on busy
+or stressful days ( PMC5553980 ) 63 , while chronic-illness informatics studies demonstrate that users frequently engage
+in fragmented or reactive tracking, skip detailed entries due to upkeep fatigue or privacy concerns, and react
+negatively when resuming a tool frames past gaps as failure ( PMC8011988 , PMC12435389 , JMIR mHealth 2026 ) 58 . Paired
+with
+
+--- PDF page 9 ---
+the label-to-content variability of OTC melatonin gummies ( PMC10130950 ), these empirical constraints argue strongly
+against rigid, high-precision required fields.
+
+--- PDF page 10 ---
+Four limitations bound how directly the documented evidence translates to Guna. First,
+
+--- PDF page 11 ---
+because no controlled usability study directly evaluates bidirectional linking or cross-diary deduplication between
+sleep and medication logs, the interaction patterns below are design inferences synthesized from documented failure
+modes rather than benchmarked UI outcomes. Second, clinical sleep diaries target different constraints : instruments
+such as the CSD and SHUTi optimize for structured insomnia research—for example, locking diary submission after two days
+to limit retrospective bias 7 —whereas low-burden HCI evidence comes mainly from chronic fatigue, migraine, diabetes,
+and general self-tracking 58 . Third, Android's medication ecosystem is fragmented : unlike iOS's system-wide Apple
+Health Medications, Samsung Health Medications is limited to Galaxy devices with regional variation 18 , and Android
+Health Connect keeps SleepSessionRecord isolated from FHIR Medical Records 9 . Fourth, source quality varies across
+domains : peer-reviewed melatonin assays sample US gummies and Canadian retail products rather than global markets 34 ,
+and several consumer medication-tracker feature comparisons come from vendor blogs and third-party review guides (
+withClaro , Juno , Caring Village , CyberGuy ) rather than audited specifications—unlike open-source Android
+repositories such as MedTimer and Sabr 4 . Implications for Optional Recording in Guna (Design Inference) Because Guna
+serves days when even a few taps feel hard, bidirectional linking should remain an optional enhancement over
+independent, valid standalone entries , never a prerequisite for saving a log. The table below translates the documented
+constraints into a concrete low-effort recording model for Guna. Design Dimension Sleep-First Direction (Sleep Entry →
+Record) Record-First Direction (Medicine/Substan ce → Sleep) Difficult-Day Fallback (Zero-Prerequisite State) Core
+Record Creation Save the sleep entry with rough times only; offer an optional 1-tap shelf of recent/PRN items or raw
+text ("melatonin", "something for sleep") Save the intake immediately with 1 tap (occurred_at or rough bucket like
+"around bedtime" / "middle of night"); never block on choosing a sleep window Allow a bare sleep entry, a bare intake
+tap, or a 1-tap "Sleep aid taken (details later)" placeholder; blank days remain valid 2 Uncertain Identity Accept
+unlinked text or coarse labels Support mixed catalog fidelity: Permit "Unsure" strength, brand, or
+
+--- PDF page 12 ---
+without requiring catalog lookup; allow deferred linking while preserving original wording as provenance (mirroring FHIR
+MedicationStateme nt) 24 exact prescription formulations (e.g., Zolpidem SL 1.75 mg vs. ER 6.25 mg) alongside coarse
+OTC/substance entries (Melatonin gummy, Pain Relief PM, Alcohol) substance without warning badges or mandatory cleanup
+queues Multiple Sleeps & Midnight Attach the link to sleep_episode_id (main sleep, shift-work daytime sleep, or nap)
+rather than a midnight-cut calendar date Offer a non-blocking chip to attach to an active, recent, or upcoming sleep
+episode so a 2:30 AM MOTN dose stays with that night's sleep Leave the intake timestamped and unlinked to any episode;
+never discard or lock late/next-day edits 8 Per-Intake Intent Default link context softly (sleep aid / return to sleep)
+only if tapped from a sleep-aid slot, keeping intent editable or blank Store optional intent tags (e.g., sleep onset ,
+return to sleep , pain + sleep , routine/other ) on the intake or link—never hard-coded onto the catalog item Omit
+intent completely; never ask "Why did you take this?" as a required prompt Duplicate Prevention When attaching a
+substance already logged nearby, surface a calm inline choice: Link to 11:15 PM entry vs. Keep as separate intake When
+logging an intake near a sleep-entry mention, offer the same reversible Link vs. Keep separate choice plus clean 1-tap
+undo 61 Never silently auto-merge closely spaced records, preserving visibility into possible repeat doses under brain
+fog or sedative-associate d amnesia 49
+
+--- PDF page 13 ---
+To keep Guna genuinely private and usable across intermittent engagement, all sleep entries, medicine/substance records,
+and links should stay local on-device with user-initiated export (such as CSV, JSON, or PDF) and store recorded_at
+internally alongside user-estimated occurred_at so late retrospective updates remain effortless without encouraging
+overnight clock-watching 2 . Equally important, returning after skipped days should open cleanly without streaks,
+completion scores, or overdue nudges that turn low-energy lapses into friction 58 . Works cited 1. Sleep Diary AASM,
+https://sleepeducation.org/docs/default-document-library/sleep-diary.pdf 2. General Instructions What is a Sleep Diary?
+A sleep diary ... - CBTIweb, https://cbtiweb.org/ResourceFiles/Consensus%20SD_CSD-E_Carney%202012%2 0%281%29.pdf 3.
+About watchOS 9 Updates - Apple Support (KE), https://support.apple.com/en-ke/117792 4. MedTimer Android app - GitHub,
+https://github.com/futsch1/medtimer 5. Sleep medication tracking suggestion / help : r/BearableApp - Reddit,
+https://www.reddit.com/r/BearableApp/comments/1bix0kv/sleep_medication_trac king_suggestion_help/ 6. Support - Page 5 of
+9 - Bearable, https://bearable.app/support-archive/page/5/ 7. The Consensus Sleep Diary: Standardizing Prospective Sleep
+Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC3250369/ 8. Online sleep diaries: considerations for system development
+... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11009686/ 9. Medical Records data format | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/medical-recor ds/data-format 10.
+SleepSessionRecord.Builder | API reference - Android Developers,
+https://developer.android.com/reference/android/health/connect/datatypes/Sleep SessionRecord.Builder 11. IntervalRecord
+| API reference - Android Developers, https://developer.android.com/reference/android/health/connect/datatypes/Interv
+alRecord 12. Develop Sleep Experiences with Health Connect,
+https://developer.android.com/health-and-fitness/health-connect/experiences/sle ep 13.         س     ا  اٮ  الس   ّٮ 
+الط       | Android health & fitness, https://developer.android.com/health-and-fitness/health-connect/medical-recor
+ds/data-format?hl=ar 14. स्वास्थ्य से जुड़ी जानकारी के डेटा का फ़ॉम ट | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/medical-recor ds/data-format?hl=hi 15. Medisafe Pill
+Reminder - App Store - Apple, https://apps.apple.com/ca/app/medisafe-pill-reminder/id573916946
+
+--- PDF page 14 ---
+16. Track your medications in Health on iPhone - Apple Support (IN),
+https://support.apple.com/en-in/guide/iphone/iph811670c81/ios 17. Best ways to track your meds on iPhone and Android -
+CyberGuy, https://cyberguy.com/tech-tips-tricks/best-ways-track-meds-iphone-android/ 18. Sabr - Danish Ali · Dev
+portfolio, https://danishali.dev/projects/sabr 19. Best Medication Tracker Apps to See What's Working | Juno,
+https://junocompanion.com/blog/treatment-doubts/best-medication-tracker-ap ps 20. Best Medication Tracker App 2026: 7
+Compared - withClaro, https://withclaro.com/blog/best-medication-tracker-apps 21. Bearable Symptom Tracker App | Track
+Pain, Mood & Medication, https://bearable.app/ 22. Medication Tracker & Reminder App: Pill Log and Refill Alerts,
+https://careclinic.io/medicine-tracker/ 23. How to record factors that can affect outcomes the day of ... - Reddit,
+https://www.reddit.com/r/BearableApp/comments/1ecquff/how_to_record_factor s_that_can_affect_outcomes/ 24.
+MedicationStatement - FHIR v4.0.1 - HL7.org, https://hl7.org/fhir/R4/medicationstatement.html 25. Observation - FHIR
+v4.0.1 - HL7.org, https://hl7.org/fhir/R4/observation.html 26. MedicationStatement - FHIR v5.0.0 - HL7.org,
+https://hl7.org/fhir/medicationstatement-definitions.html 27. MedicationStatement - FHIR v1.4.0 - HL7.org,
+https://www.hl7.org/FHIR/2016May/medicationstatement-definitions.html 28. HL7.FHIR.US.QICORE\QICoreMedicationStatement -
+Definitions, https://hl7.org/fhir/us/qicore/STU4.1.1/StructureDefinition-qicore-medicationstate ment-definitions.html
+29. The Consensus Sleep Diary: Standardizing Prospective Sleep Self,
+https://drcolleencarney.com/wp-content/uploads/2013/05/CSD.pdf 30. thank you · Issue #247 · Futsch1/medTimer - GitHub,
+https://github.com/Futsch1/medTimer/issues/247 31. Inaccurate Labeling of Melatonin Gummies Cause for Concern for,
+https://www.drugtopics.com/view/inaccurate-labeling-of-melatonin-gummies-ca use-for-concern-for-pediatric-consumption
+32. Melatonin: What You Need To Know | NCCIH, https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know 33. Using
+Dietary Supplements Wisely | NCCIH, https://www.nccih.nih.gov/health/using-dietary-supplements-wisely 34. Quantity of
+Melatonin and CBD in Melatonin Gummies Sold in the US, https://pmc.ncbi.nlm.nih.gov/articles/PMC10130950/ 35.
+Unpredictable Amounts of Melatonin, CBD Identified in Kids' Gummies,
+https://www.hcplive.com/view/unpredictable-amounts-of-melatonin-cbd-identifi ed-in-kids-gummies 36. Melatonin Gummies
+May Not Be What They Claim to Be, https://www.medpagetoday.com/neurology/sleepdisorders/104179
+
+--- PDF page 15 ---
+37. Quantity of Melatonin and CBD in Melatonin Gummies Sold in the US,
+https://www.researchgate.net/publication/370264069_Quantity_of_Melatonin_an d_CBD_in_Melatonin_Gummies_Sold_in_the_US
+38. Melatonin Natural Health Products and Supplements: Presence of, https://pmc.ncbi.nlm.nih.gov/articles/PMC5263083/
+39. Presence of Serotonin and Significant Variability of Melatonin Content, https://pubmed.ncbi.nlm.nih.gov/27855744/
+40. Study: Wide Variation of Melatonin Content in Supplements,
+https://www.pharmacytimes.com/view/study-wide-variation-of-melatonin-conte nt-in-supplements 41. Your Guide to Healthy
+Sleep - nhlbi, nih, https://www.nhlbi.nih.gov/files/docs/public/sleep/healthy_sleep.pdf 42. Gastroesophageal Reflux
+Disease (GERD) and Complementary, https://www.nccih.nih.gov/health/gastroesophageal-reflux-disease-gerd-and-co
+mplementary-health-approaches 43. Label: EDLUAR- zolpidem tartrate tablet - DailyMed - NIH,
+https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a32884d0-85b5-11de- 8a39-0800200c9a66 44. Label: AMBIEN-
+zolpidem tartrate tablet, film coated - DailyMed,
+https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=747949c5-2c91-4909- 8a07-71b6826f8e97 45. highlights of
+prescribing information - DailyMed, https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=cbda91f7-4411-
+4016-80d6-0a349931956d&type=display 46. Label: ZOLPIDEM TARTRATE tablet, extended release - DailyMed,
+https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=30c057fb-2e1b-4b9c-8 c8a-79c322151e61 47. Label: ZOLPIDEM
+TARTRATE SUBLINGUAL tablet - DailyMed, https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44b34e58-114b-4774-
+9fab-4b188dfe0228 48. zolpidem tartrate sublingual tablet - DailyMed,
+https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=44b34e58-114b-4774-9f ab-4b188dfe0228&type=pdf 49. medication
+guide - DailyMed, https://dailymed.nlm.nih.gov/dailymed/medguide.cfm?setid=0621151f-90c7-4915- bfd8-26e8447b10bd 50.
+Zolpidem Tartrate tablets - DailyMed, https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=af87b722-
+cdb7-0b17-e053-2a95a90a315b&type=display 51. Pain Relief PM (Pain Reliever & Nighttime Sleep Aid) - DailyMed,
+https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=6689bf70-1283- 4332-88d3-c74bcee89f93 52. CVS Nighttime
+Sleep-aid Pain Reliever - DailyMed, https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=333e170e-52cd-
+4218-8d15-0bf3c5c75cb9
+
+--- PDF page 16 ---
+53. Recommended protocols for the Multiple Sleep Latency Test and, https://pmc.ncbi.nlm.nih.gov/articles/PMC8726366/ 54.
+Australasian Sleep Association 2024 guidelines for sleep studies in, https://pmc.ncbi.nlm.nih.gov/articles/PMC11467053/
+55. Human-Fatigue-Risk-Management.-Improving-Safety-in ... - hsse world,
+https://hsseworld.com/wp-content/uploads/2021/11/Human-Fatigue-Risk-Manage
+ment.-Improving-Safety-in-the-Chemical-Processing-Industry.pdf 56. HCHS SUENO Data Dictionary - BioLINCC,
+https://biolincc.nhlbi.nih.gov/media/studies/hchssol/Data%20Dictionary%20-%20
+SUENO%20Ancillary%20Study.pdf?link_time=2026-10-13_12:47:23.078189 57. (PDF) Sleep-HD trial: short and long-term
+effectiveness of existing, https://www.researchgate.net/publication/345600526_Sleep-HD_trial_short_and_l
+ong-term_effectiveness_of_existing_insomnia_therapies_for_patients_undergoin g_hemodialysis 58. A Lived Informatics
+Model of Personal Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 59. Best Medication
+Reminder Apps for Brain Fog - Juno, https://junocompanion.com/blog/treatment-doubts/medication-reminder-apps-b rain-fog
+60. Sleep Diary - Pioneer Health Albany, https://pioneerhealth.com.au/wp-content/uploads/2023/10/3_-_Sleep_Diary_2017.
+pdf 61. Pill Reminder & Tracker App, https://apps.apple.com/in/app/pill-reminder-tracker-app/id6443335582 62. How do
+people feel about sleep diaries? Factors influencing ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11922216/ 63.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5553980/ 64. Functionality Review of Mobile Apps for the Tracking and Self,
+https://mhealth.jmir.org/2026/1/e84755 65. https://pmc.ncbi.nlm.nih.gov/articles/PMC8011988/ 66. 9 Best Medication
+Management Apps for Caregivers (2026), https://caringvillage.com/blog/caregiver-tech/medication-management-apps/

@@ -1,0 +1,508 @@
+F06 Bowel Diary Recording Survey.pdf
+
+--- PDF page 1 ---
+Beyond the Bristol Type: Bowel Diaries, Clinical Instruments, and Android Trackers for Guna As of December 20, 2026,
+clinical bowel diaries, specialty patient-reported outcome (PRO) instruments, and consumer Android trackers show that
+reducing a bowel record to a single Bristol Stool Form Scale (BSFS) type drops three domains central to difficult days:
+attempts without a movement , mixed or fragmented episodes , and what happens afterwards —including wiping difficulty,
+burning or soreness, bleeding, incomplete emptying, delayed leakage, containment aids, systemic uneasiness, and
+disrupted daily activity 1 . Extending the survey beyond familiar IBS, IBD, and BSFS examples into pelvic-floor
+physiotherapy, palliative care, oncology, colorectal surgery, neurogenic bowel dysfunction, opioid-induced constipation
+(OIC), and open-source Android repositories surfaces meaningful observations alongside sharp limits in how consumer apps
+handle privacy and daily effort 2 . Two caveats frame how Guna can draw on this evidence. First, commercial mobile reuse
+of major standardized instruments—including the BSFS, Pediatric BSFS, IBS-SSS, PAC-SYM, GSRS-IBS, PROMIS GI, and
+ICIQ-B—carries licensing, fee, electronic-version review, or written-permission conditions, and an open-access journal
+article license does not automatically clear commercial app reuse 3 . Second, clinical instruments are validated for
+structured trials, surgical follow-up, or retrospective recall rather than voluntary, low-capacity Android logging.
+Throughout this report, documented practice is separated from design inference for Guna, and recommendations exclude
+gamification, medical advice, sensor or camera acquisition, and automated analysis methods. Concise Comparison: Diaries,
+Clinical Instruments, and Trackers The table groups representative tools into clinical paper/PDF diaries, validated PROs
+and severity scores (spanning IBS/IBD plus palliative, surgical, pelvic-floor, oncology, OIC, and neurogenic bowel
+contexts), and consumer or open-source Android trackers. Source reliability differs sharply across tiers: peer-reviewed
+studies and official registries anchor the clinical instruments, whereas Google Play descriptions, Data Safety
+declarations, APK mirrors, and competitor blogs represent self-reported or marketing claims rather than independent
+audits. Tool / App (Direct Source) Domain & Reported Vintage Recording Beyond BSFS Recall / Burden Profile Reuse,
+Privacy & Key Limits Clinical Paper
+
+--- PDF page 2 ---
+& PDF Diaries SaTH NHS FI Bowel Diary 1 Pelvic floor / fecal incontinence (14-day PDF) Uses H/S/L (not BSFS); S/M/L
+volume; urgency; FI amount; leakage/staini ng between BMs ; antidiarrhoeals ; pad use; total daily management time ;
+pain/bloating/c ramps; daily-activity limit 14 consecutive days, daily grid No open license stated in available PDF
+text; assumes clinician review UHD NHS Bowel Habit Diary (019/22) 2 Pelvic-floor physiotherapy (Feb 2022; review due Feb
+2025) Wind/motion leakage; toilet duration; straining; pain/bleeding; meds + dose; finger/perinea l pressure ;
+difficulty wiping / excess paper ; anal itch; bloating; anxious/nervo us + reason Event + food log; explicitly permits
+blanks and missed entries No open license stated; bundles heavy food diary with bowel table Royal Berkshire NHS 5-Day
+Diary 9 GI physiology (rev. Apr 2026) Urgency; leakage + practical amount (e.g., teaspoon); 5 days, per-event + daily
+footer No open license stated; coupled to 5-day food diary
+
+--- PDF page 3 ---
+accidental wind; daily Y/N for meds, pads, and anal inserts/plugs ; meal slots incl. during night Gloucestershir e
+Hospitals NHS Diary 22 Diet & bowel (NHS PDF) Separates toilet BM, full accident, slight leakage; needed to change a pad
+or pants ; meal fibre score At least Week 1 meal + event sheet No open license stated; requires fibre-score calculation
+Alfred Health Bowel Diary (CMR 084) 23 Hospital outpatient (AU PDF) Amount scale starting at 0 = none, 1 = smear ;
+prompts for straining, activity during leak, laxatives Event-based paper chart Cites Lewis & Heaton (1997); no app
+license stated NIDDK Stool Diary 24 US federal PDF (1-week) Basic date and Y/N fields paired with BSFS text descriptors
+1 week; minimal fields Credits BSFS text "reproduced with permission... ©1997 Informa Healthcare" Bladder & Bowel
+Community (BBC006) 25 UK charity PDF Hourly food/drink/me dication (type + amount) alongside BSFS Hourly grid; high
+effort Embeds clinical glosses ( "Type 1... longest time" ; "normal... 3 or 4" ) on sheet
+
+--- PDF page 4 ---
+Validated GI, Pelvic-Floor, Palliative, Surgical & Neurogenic Instruments BSFS (Official) / Rome Card 17 Pan-GI stool
+form (1990/1997) Visual/text 7-type consistency scale only; excludes attempts, urgency, pain, and aftermath Per-event,
+<1 min 27 © 2000 Rome Foundation ; license + commercial/IT fee + e-Booklet rules 17 ; separate Pediatric BSFS 18 FDA IBS
+/ CIC Endpoints ( PEG/CIC ; Docket ; OND trial ) 28 Trial endpoints (2012 IBS guidance onward) CSBM vs SBM (spontaneous
++ complete); worst daily pain (0–10 or 0–100); daily urgency; rescue loperamide; weekly satisfactory relief; worst daily
+BSFS (docket suggestion) 30 or all BMs <5 32 Daily end-of-day + per-event; multi-week Trial-endpoint rules, not licensed
+scales; docket text is a public comment, not final guidance IBS-D Symptom Diary & Event Log 3 IBS-D trial PRO (2014)
+Elicited urgency, bloating, cramps, gas, incomplete emptying, Daily diary + event log Paper PDF is CC BY-NC-SA 3.0 (not
+commercial instrument license);
+
+--- PDF page 5 ---
+accidents, bowel sounds, rectal burning, rectal spasm, pain while wiping dropped last 4 concepts as "nonspecific"
+UC-PRO/SS / CD-PRO/SS / PRO-CD 14 Moderate–sev ere IBD (CD-PRO/SS: 2018) UC-PRO/SS splits Bowel S&S (6 items) vs
+Abdominal (3 items); PRO-CD separates total vs liquid/very soft stool count , bleeding, urgency, nausea/vomitin g, FI,
+general well-being 24-h recall daily diary FDA COA program (#000034/#00 0040); CD-PRO/SS PDF is CC BY 4.0; no commercial
+app license surfaced PROMIS GI v1.0/1.1 ( ePROVIDE ) 16 Generic adult GI (manual Nov 2025) 8 active fixed scales (Belly
+Pain 5a, FI 4a, Constipation 9a, Diarrhea 6a, Swallowing 7a, Gas/Bloating 13a v1.1, Nausea/Vomiti ng 4a, Reflux 13a); 6
+use screening skips ; focus guide covers pre-/post-def ecatory pain 40 7-day recall; no CAT available for GI 39 PHO
+written permission required for electronic use 16 ; FI 4a uses raw sum 4–20 (no T-score) 38 ; belly-map item dropped
+from API 39
+
+--- PDF page 6 ---
+BF-Diary & BFI ( Review ) 11 Opioid-induce d constipation BF-Diary (3 electronic modules, 11 items): straining,
+emptying, BM pain, inability to have a BM , lack of appetite, 24-h treatment list ; BFI: 3 items (0–100 NRS) BF-Diary:
+event + daily; BFI: clinician-admin istered, past-week recall 43 BF-Diary index scoring not validated , called too
+cumbersome 42 ; BFI requires clinician administration 1 1 Victoria BPS 4 Palliative care (2004/2006) Bipolar –4 to +4
+single score combining consistency, pattern vs individual's usual , and effort/control (pain or rushing) Point-in-time
+"best vertical fit" © Victoria Hospice Society, 2006 ; single score compresses mixed states CAS ( Items ) 4 Cancer /
+pregnancy constipation (1989) 8 items (0–16): bloating, gas change, fewer/smaller BMs, oozing liquid stool , rectal
+fullness/pressu re, rectal pain, urge + inability to pass Past week; ~2–3 min, 6th-grade reading level Reproduced with
+author permission 45 ; no diagnostic cutoff reported PAC-SYM ( CFA items ) 4 Chronic constipation (1999) 12 items (0–4):
+rectal burning during/after 14-day recall 11 (recall-bias risk) © 1999 Janssen ; license for all
+
+--- PDF page 7 ---
+BM , bleeding/teari ng during/after BM , incomplete BM, feeling had to pass but could not users, commercial fee +
+e-Booklet 19 ; MID paper PDF is CC BY-NC 4.0 46 GSRS-IBS ( Form PDF ) 21 IBS (2000/2003) Pain/discomfo rt relieved by
+bowel action , incomplete emptying after BM, fullness long after eating , urgency, loose vs hard BMs Past week; 7-point
+discomfort © AstraZeneca 2000 ; no use, copying, or distribution without permission 21 IBS-SSS 20 IBS severity (1997) 5
+items: pain, bowel dysfunction, overall well-being (VAS and numerical versions) Periodic clinical score Rome Foundation
+/ Mapi license; commercial fee, screenshot-rev iew agreement, no unauthorized translation ICIQ-B ( Form PDF ; Licences )
+15 Anal incontinence (2008/2011) Usual vs at-worst 24-h count; nighttime BMs ; staining/pads; mucus ; unpredictabili ty
+; anal Past 3 months ; 3 separate scores (no total); 20 items listed 49 vs 17 scored + 4 unscored 51 Free
+clinical/non-co mmercial; fee for commercial digital tools/platform s 15 ; ICIQ-IBD is separate 52
+
+--- PDF page 8 ---
+pain/soreness ; embarrassmen t/staying home; 0–10 bother per item CCFIS / Wexner & SMIS / Vaizey ( Critique ) 53 Fecal
+incontinence (1993/1999) Solid/liquid/gas , pad/plug, lifestyle alteration; SMIS adds constipating meds & inability to
+defer 15 min (FISI & Pescatori add mucus 53 ) 4-week recall 53 ; CCFIS 0–20 (5 items), SMIS 0–24 (7 items) Confounds
+intrinsic FI with coping (pads/meds/lif estyle) 54 ; no commercial portal surfaced CCCS / Agachan / Altomare ODS 7
+Constipation (1996) / ODS Unsuccessful attempts per 24 h (CCCS, 0–30); attempts/day + fragmented defecation +
+anal/vaginal digitation (ODS, 0–31); lavatory min; laxatives/enem as Retrospective; CCCS includes years of duration
+Years-duration item insensitive daily; secondary CCCS page has overlapping buckets (3–6 / 6–9) 58 LARS Score (
+Deconstructio n ) 5 Post-rectal surgery (2012) 5 items: flatus/liquid FI, frequency, clustering (repeat opening <1 h) ,
+urgency (broader No recall period 5 4/5 items address continence 62 ; 51.9% of general adults 50–80 y score minor/major
+61
+
+--- PDF page 9 ---
+MSKCC BFI adds consequences 5 ) NBD Score V3 ( SCIRE ) 6 Neurogenic bowel (SCI) Uneasiness, sweating, or headaches
+during/after defecation ; >30/60 min; digital evacuation; tablet vs liquid meds; peri-anal skin problems ; 0–10
+satisfaction 10 weighted items (0–47) Mixed reliability across cohorts (Turkish α = 0.547; Dutch α = 0.56/0.30; Spanish
+α = 0.897) 64 DDSS (Merged) ( Preprint ) 65 Defecation disorders (preprint / PMC) Merged 57 items from 7 PROMs → 19
+items / 5 components; keeps BM frequency vs defecation frequency separate; dropped redundant toilet-time item (r = 0.87)
+Cross-sectiona l clinical Derived on single-sex female sample (n = 127); early psychometric stage Consumer & Open-Source
+Android Trackers Poop Log FOSS Android 1-tap BSFS + Per-event, GPL-3.0-or-la
+
+--- PDF page 10 ---
+(F-Droid) 13 (v1.2.0, Oct 2026) optional quantity, urgency, blood, pain, color, notes; deduplicated CSV export/re-impo
+rt ultra-low tap ter ; zero internet permission , biometric lock; no failed-attempt, mixed, or aftermath fields listed
+Bowelle 67 IBS diary (Play, Nov 2026) Meals, stress, water, mood, notes, custom fields; PDF/CSV export (competitor blog
+67 saw 5 consistency levels , not 7) Few taps; local-first (+ optional Google backup) No account; lock is Premium; Play
+Data Safety lists Device IDs, App activity, App info/performan ce. (Jul 2026 blog 69 misstated iOS-only) Poopify 12
+Stool tracker (Play, Dec 2026) Detailed bathroom fields, backdating, 8 profiles, cycle, PDF/CSV export; individual Play
+reviews ask for graded burning & hygiene checklist Long entry form 67 ; backdating supported Claims "100% offline" , yet
+Data Safety lists Location, Personal info + 5 others; ads + mini-game Happy Poop — Casa do Zéps 70 Stool/habit app
+(Play, Dec 2026) Duration, qty, color, mood, pee, cycle, defaults for Event + habits + photo/AI option Optional local vs
+cloud; Data Safety shares Device IDs,
+
+--- PDF page 11 ---
+common entries , discreet icon/name , biometric/PIN lock collects 5 types; AI mascot, social, games, Wear OS Happy Poop
+— 모카곰소프트 71 Stool tracker (Play, Aug 2026) 2-tap BSFS + "nothing today" ; optional amount/color/s ymptoms/mem o;
+JSON/CSV export 2-tap core Claims on-device, but banner ads ; Data Safety shares/collects 4 types (incl. Location) &
+marks "Data can't be deleted" ; streaks/badge s Plop — Minerva K.K. 72 / plop — Notiis 73 Two distinct apps (Jan / Dec
+2026) Minerva: photo-only, silent shutter, auto-blur. Notiis: BSFS, urgency, duration, mucus, blood, bloating, nausea,
+pain + CSV Minerva: snap-only; Notiis: multi-field + ML Both list Data Safety items (Location/Devi ce IDs) despite local
+claims; Notiis adds Health Connect & ML Stool Tracker (CareClinic) ( Site ) 74 Multi-symptom / GI (Nov 2026) Color,
+odor, blood, mucus, undigested food, floating/sinkin g , timer; CareClinic adds "Mark Same As Last" 30-s multi-factor 74
+; offline-first + cloud Claims no ads/selling, yet Data Safety collects 9 types (incl. Location, Personal info) & shares
+3; streaks &
+
+--- PDF page 12 ---
+& "Mark As None" caregiver sharing Bowel: Gut Health Tracker 77 IBS/IBD diary (Play, Oct 2026) BSFS, blood, pain/cramps,
+hydration, meds, meals; one-time ad removal Simple date-based log Claims "no third-party analytics" , yet Data Safety
+shares/collects Location, App activity + 2 others Bearable ( Play ) / Cara Care 78 Chronic / regulated IBS (Dec 2026)
+Bearable: custom symptoms, hide triggering fields , no daily login rewards 78 . Cara: IBS/GERD therapy + diary Bearable:
+quick daily, hard brain-fog setup 78 Bearable: UK cloud; Play Data Safety shares 4 types, APK mirror lists AD_ID 80 .
+Cara: Class 1 medical device / DiGA Looking further afield confirms a clear pattern: specialty instruments outside
+standard GI diaries—including the Accidental Bowel Leakage Evaluation (ABLE) questionnaire (predictability, awareness,
+control, emptying, discomfort) 82 , Balloon's vendor review of Poop Tracker – Toilet Log (7-type BSFS plus
+"no-bowel-movement" option and discreet-name toggle behind banner ads) 67 , Fossdroid's local-first IBD Journal 83 , and
+vendor-described Trace Health (iPhone one-tap / swipe-through continuation) 84 —highlight either richer lived-experience
+vocabulary or lower tap burden, never both inside an auditable, zero-permission Android app. Poop Log proves
+zero-internet, local-only simplicity is workable on Android 13 , while the clinical instruments capture the dimensions
+difficult days actually involve. What a Person Can Meaningfully Record Beyond a Bristol Type A bowel episode rarely
+reduces to a single visual shape passed smoothly on the toilet. Across the surveyed clinical diaries and specialty PROs,
+meaningful first-person observations cluster into four categories erased by a bare BSFS picker.
+
+--- PDF page 13 ---
+Dimension Observable Elements Documented in Sources Primary Sources What BSFS-Only Logging Drops Attempts without a
+movement Unsuccessful attempts per 24 h (0, 1–3, 3–6, 6–9, >9) 57 ; urge but inability to pass stool 4 ; feeling you had
+to pass a BM but could not ("false alarm") 8 ; inability to have a BM 11 ; no-movement / "nothing today" 67 CCCS/Agachan
+58 , CAS 4 , PAC-SYM 8 , BF-Diary 11 , Happy Poop / Poop Tracker 67 Collapses three distinct states— no urge ,
+urged/tried and nothing passed , and forgot to log —into blank silence Mixed, borderline & fragmented experiences
+Borderline appearance straddling Types 2–3 or 5–6 85 ; worst daily BSFS (docket suggestion) 30 vs all BMs <5 32 vs
+separate total vs liquid/very soft count 35 ; clustering (repeat opening within 1 h) 5 / fragmented defecation 7 ;
+oozing liquid stool alongside constipation symptoms 4 ; usual vs at-worst 24-h frequency 50 ; discordant Chumpitazi 85 ,
+FDA docket 30 , PRO-CD 35 , LARS 5 , Altomare ODS 7 , CAS 4 , ICIQ-B 50 , Victoria BPS 10 Forces shifting, multi-part,
+or borderline episodes into one misleading label or average
+
+--- PDF page 14 ---
+consistency, pattern, and control 10 What happens afterwards Difficulty wiping / excess toilet paper 2 ; pain while
+wiping 3 ; rectal burning, bleeding, or tearing during/after BM 3 ; perianal itching, soreness, or skin problems 2 ;
+graded burning & hygiene-method checklist (individual Play reviews) 12 ; pain relieved by BM 21 vs post-defecatory pain
+40 ; incomplete emptying ("didn't finish") 4 ; leakage/staining between BMs 1 ; pad/pant change 22 or anal insert/plug 9
+; uneasiness, sweating, or headaches during/after defecation 6 ; daily-activity limit / staying home / embarrassment 1 ;
+total daily management time 1 UHD 2 , SaTH 1 , GHNHSFT 22 , Royal Berkshire 9 , PAC-SYM 4 , GSRS-IBS 21 , ICIQ-B 49 ,
+NBD 6 , PROMIS guide 40 , 2014 IBS-D study 3 Treats defecation as finished at the flush, hiding skin irritation,
+lingering pain, autonomic uneasiness, containment work, and recovery time During-attempt & Nighttime BMs 50 ; ICIQ-B 50
+, UHD 2 , Omits
+
+--- PDF page 15 ---
+surrounding context straining / painful effort 2 ; time per visit (<5 to >60 min) 6 ; finger/perineal/va ginal pressure
+(splinting/digitatio n) 2 ; inability to defer 15 min / urgency 9 ; mucus, blood, wind, undigested food, odor,
+float/sink 9 ; smear-only volume 23 ; unpredictability 50 ; bowel/rescue meds (tablet vs liquid, laxative vs
+antidiarrhoeal, enema/suppository) 1 ; 0–10 bother separate from frequency 50 ; anxious/nervous + reason 2 ; nausea,
+poor appetite, fullness long after eating 11 Altomare ODS 7 , NBD 6 , BF-Diary 11 , SMIS 53 , Alfred Health 23 , Stool
+Tracker 76 , dyssynergic review 87 compensatory behaviors patients rarely volunteer 87 and strips sleep, emotional, and
+upper-GI context One striking gap emerges from the 2014 IBS-D Symptom Diary qualitative study: patients explicitly
+reported rectal burning, bubbling in intestines (bowel sounds), rectal spasm, and pain while wiping , yet the developers
+excluded all four items as "secondary or nonspecific to IBS-D" 3 . Individual 2026 Poopify Play Store reviews echo the
+same lived omission, asking for graded burning intensity and a hygiene-method checklist 12 . Items dropped from drug
+trials to isolate a single syndrome are often the exact sensations that linger after a difficult bathroom visit. Two
+structural distinctions from specialty research also warrant attention. First, clinical literature reports that patients
+do not readily volunteer digital disimpaction or vaginal/perineal splinting unless asked 87 , meaning passive free-text
+notes alone tend to miss them. Second, per-visit duration 7 and total daily bowel-management time 1 capture different
+burdens
+
+--- PDF page 16 ---
+during clustered episodes—just as the DDSS study retained bowel-movement frequency and defecation frequency as distinct
+psychometric constructs while removing redundant toilet-time phrasing (r = 0.87) 65 . Separating Observations From
+Clinical Interpretations A diary remains trustworthy when it records first-person observables without disguising
+clinical interpretations as entries. Collapsing the two layers introduces classification error, confounding, and
+premature labeling—visible when BBC006 prints "Type 1 has spent the longest time in the bowel" and "normal... type 3 or
+4" directly on its tracking sheet 25 , or when consumer apps frame raw logs as identifying clinical conditions 75 .
+Direct Patient Observation (Diary Layer) Clinical Interpretation / Construct (Outside Diary) Documented Evidence & Why
+Separation Matters Appearance resembling one or two adjacent descriptions (e.g., lumpy vs cracked sausage) 85
+"Constipation", "normal", "diarrhea", or estimated transit time 25 In Chumpitazi et al., only 4 of 35 photographs
+(11.4%) reached unanimous agreement (two Type 1, two Type 7). Grouping into Rome III constipation/normal/diarrhe a
+categories dropped ICC from 0.88 inter-rater / 0.89 intra-rater to 0.75 / 0.65 , with all 13 discordant photos
+straddling Types 2–3 (n = 5) or 5–6 (n = 8) 85 Small/absent movements plus oozing liquid stool 4 Fecal impaction with
+overflow leakage 4 CAS instructs clinicians to consider impaction when item #4 is endorsed 4 ; the patient observes
+liquid oozing, not impaction Uneasiness, sweating, or headaches during/after defecation 6 Neurogenic or autonomic
+etiology Observable directly as NBD V3 item #3 6 ; attributing a physiological cause requires clinical assessment
+Prolonged straining, failed attempts, incomplete feeling, or finger/vaginal Dyssynergic defecation , ODS , or structural
+prolapse/rectocele 56 Proposed diagnostic criteria require physiological testing
+
+--- PDF page 17 ---
+pressure 7 (manometry, 50 mL balloon expulsion, or defecography) 87 ; symptoms alone do not reliably differentiate
+dyssynergic defecation from other diagnoses 91 Daily pain score, BSFS ≥6 or <5, and rescue-laxative use 28 CSBM/SBM
+responder status , Rome IV IBS subtype, or flare/remission 28 Trial responder thresholds (e.g., ≥30% pain reduction +
+≥50% fewer loose-stool days) 31 and Rome IV chronicity (≥3 mo, onset ≥6 mo) 31 are analytical criteria outside a single
+log entry Wearing a pad/anal plug , taking constipating medicine , or staying home 1 Biological sphincter impairment /
+intrinsic FI severity CCFIS and SMIS fold these items into severity totals, yet published critiques flag them as
+confounding adaptation/coping with leakage itself 53 Repeat opening within 1 h, urgency, flatus/liquid leakage 5 "Minor"
+or "major LARS" 5 A general-population survey (n = 343, ages 50–80) found 39.9% minor and 12.0% major LARS-like scores
+(51.9% total) without rectal surgery 61 Change from my usual pattern or 0–10 bother 10 Deviation from population norms (
+"once every 1–3 days" ) 25 Palliative literature emphasizes person-specific baselines and cautions that patients compare
+against perceived norms rather than their own 90 Instrument Reuse Conditions and Regulatory Boundaries
+
+--- PDF page 18 ---
+Reuse decisions require separating three distinct legal objects: underlying clinical concepts (e.g., the idea of
+recording urgency or failed attempts), copyrighted verbatim items, visuals, scoring tables, and translations , and
+open-access publication licenses (which cover the journal article rather than commercial software rights to the
+instrument). Instrument / Source Rights Holder / Distributor Commercial / Android App Reuse Status Electronic &
+Translation Rules / Special Flags BSFS ( ePROVIDE ) 17 © 2000 The Rome Foundation, Inc. (via Mapi Research Trust)
+Restricted: License agreement required for all users; user fee applies to commercial & funded academic users (incl. IT
+companies) e-Versions require BSFS e-Booklet conformance; non-approved devices/screen sizes are not certified.
+Verification flag: ePROVIDE's flattened page text lists multiple screenshot-review and e-Booklet-status template options
+without showing which is active—confirm with Mapi/Rome Foundation before use. Also note NIDDK credits 1997 text
+descriptors to ©1997 Informa Healthcare with permission 24 Pediatric BSFS ( ePROVIDE ) 18 © 2000 Rome Foundation, Inc.
+(via Mapi) Restricted: License + user fee for commercial/funded academic users; commercial users No translation without
+prior written Rome Foundation agreement; confirm
+
+--- PDF page 19 ---
+must sign a screenshot review agreement exact screenshot-review party directly with Mapi/authors IBS-SSS ( ePROVIDE ) 20
+Rome Foundation / Mapi Research Trust Restricted: License + user fee for commercial/funded academic/IT users; commercial
+screenshot review agreement required ; examination copies barred from clinical/app use No translation without prior
+written Rome Foundation agreement; e-Booklet certification rules apply PAC-SYM ( ePROVIDE ) 19 © 1999 Janssen Global
+Services, LLC (via Mapi) Restricted: License for all users; user fee for commercial & funded academic users e-Booklet
+compliance required for certification; confirm active screenshot-review tier with Mapi. (Note: MID study PDF carries CC
+BY-NC 4.0 46 ) GSRS-IBS ( PDF ; ePROVIDE ) 21 © AstraZeneca 2000 Restricted: "Should not be used, copied or distributed
+in any form without permission" 21 Requires prior written permission from AstraZeneca R&D HEOR PROMIS GI Scales (
+ePROVIDE ; Manual ) 16 © 2008–2017 PROMIS Health Organization (HealthMeasures) Electronic use restricted: Free unaltered
+print PDFs for clinicians' own patients; "any other use, including If licensed, use v1.1 Gas & Bloating 13a (v1.0
+retired for incorrect skip instruction) 38
+
+--- PDF page 20 ---
+electronic use, requires written permission of the PHO" 16 ICIQ-B ( Licences ) 15 ICIQ Group Tiered: Free for clinical
+care & non-commercial research; fees apply to "Commercial digital tool" & "Commercial digital platform" , plus large
+funded research (£1,000/module + £200/translation) 15 Confirm licensing category, fee, and translation terms directly
+with ICIQ Victoria BPS ( PDF ) 10 © Victoria Hospice Society, 2006 Copyrighted ( Medical Care of the Dying , 4th ed.);
+no open app license surfaced Clear with Victoria Hospice before reproducing wording or grid NHS & Charity PDFs ( SaTH ,
+UHD , RBFT ) 1 Individual NHS Trusts / charities Unconfirmed: No Open Government Licence or commercial-reuse clause
+appeared in reviewed PDF text Do not assume public-domain status; embedded BSFS graphics remain separately restricted
+FDA Endpoints vs openFDA ( openFDA ; COA list ) 36 US FDA Mixed: openFDA datasets are CC0 public domain 93 , which does
+not clear third-party PROs (e.g., UC-PRO/SS, CD-PRO/SS) submitted to the Counting concepts (e.g., spontaneous/compl ete)
+are non-proprietary; avoid copying submitted PRO wording
+
+--- PDF page 21 ---
+COA program CCFIS, SMIS, CCCS, Altomare ODS, LARS, NBD, CAS Original authors / journals No commercial license portal
+surfaced (CAS noted "used with permission" 45 ; Altomare table flagged "may be subject to copyright" 56 ) Verify
+publisher/author rights before verbatim inclusion; OA article licenses (e.g., CC BY 4.0 14 , CC BY-NC-SA 3.0 3 ) apply
+to papers Poop Log (F-Droid) ( Package ) 13 Thomas Passer Jensen Open source: GPL-3.0-or-later Code reuse carries
+GPL-3.0 copyleft obligations; verify BSFS asset clearance independently in any fork A separate regulatory boundary
+appears with Cara Care : delivering structured therapy (low-FODMAP guidance, audio hypnosis, tailored symptom pathways)
+places an app inside Germany's regulated Class 1 medical device / DiGA category with defined contraindications (under
+18, over 70, pregnancy) 81 . Keeping Guna strictly a passive personal diary avoids crossing into therapeutic software
+territory. Key Limitations Across the Evidence Base Fatigue timing and adherence decay challenge daily-diary
+assumptions. In a multi-cohort eDiary study (PMC12068833), adherence ranged from 93.08% (1,117/1,200) in primary Sjögren
+syndrome and 73.84% (3,367/4,560) across immune-mediated inflammatory cohorts down to 43.45% (730/1,680) across
+neurodegenerative cohorts (Parkinson's 42.7%, 410/960; Huntington's 44.4%, 320/720), while both physical and mental
+fatigue showed significant time-of-day associations, appearing higher later in the day 94 . In an IBS smartphone-diary
+RCT (n = 189), mean adherence was 87.9% (SD 9.4%) but decreased by 11% from pretreatment week 1 to treatment week 8 (p <
+.001) 95 . Notifications lifted adherence in research settings—from 70% to 95% (prompting 29.6% of entries) in the PFDN
+Bowel eDiary study of women with accidental bowel leakage 82 , and driving entry completion within 1 hour of programmed
+alarms for 47% of Crohn's (39% in 30 min, 8% in 30–60 min) and 46% of UC entries (38% + 8%) according to a Signant
+Health (eCOA vendor/CRO) blog analysis of an ECCO Congress poster 97 —yet trial populations do not generalize cleanly to
+voluntary, low-capacity personal use. Paper diaries carry their own risk: backfilling ("fake adherence") gaps up to 80%
+are cited in the literature 95 , and episodic, unpredictable incontinence events
+
+--- PDF page 22 ---
+show poor retrospective recall 98 . Psychometric and structural weaknesses limit verbatim clinical scoring. LARS has no
+recall period 5 , weights 4 of 5 items toward continence rather than evacuation 62 , and still yields high symptom rates
+among "no-LARS" surgical patients (53.3% flatus incontinence) 60 as well as 51.9% minor/major scores in general adults
+aged 50–80 61 . ICIQ-B uses a 3-month recall window 50 unsuitable for day-to-day capture and shows an item-count
+discrepancy between its summary page (20 items) 49 and validation abstract (17 scored + 4 unscored = 21 items) 51 . NBD
+V3 exhibits uneven reliability across translated cohorts (Turkish α = 0.547, n = 42; Dutch test/retest α = 0.56/0.30, n
+= 55; Spanish construct reliability α = 0.897, n = 59) 64 . The BF-Diary's index scoring is unvalidated 42 , CCCS embeds
+years of constipation duration 58 , and DDSS relies on a single-sex female sample (n = 127) 65 . Privacy marketing
+claims often diverge from platform disclosures. Several Android apps advertising "100% offline" , "no third-party
+analytics" , or "your data stays on your device" nonetheless declare collection or sharing—often Location, Device IDs,
+App activity, or Personal info—on Google Play Data Safety labels ( Poopify 12 , Happy Poop — Casa do Zéps 70 , Happy
+Poop — 모카곰소프트 71 , Plop — Minerva K.K. 72 , Bowel: Gut Health Tracker 77 , Stool Tracker 76 ). Play Data Safety
+declarations cannot verify whether diary entries themselves leave the device—ad, billing, or crash SDKs can trigger
+flags—and no independent APK or network-traffic audit was available for this survey. Similarly, Bearable's website
+states it shares no personal data without user opt-in 79 , while its Play Data Safety panel lists 4 shared data types 78
+and a third-party APK mirror (Aptoide) lists AD_ID permissions 80 . Competitor blog reviews also carry bias and
+staleness: Balloon , Triggerbites , and Trace Health are vendor-published pages 67 , illustrated by Triggerbites' July
+2026 statement that Bowelle is iOS-only despite Bowelle's live November 2026 Google Play listing 68 . Explicit evidence
+gaps: No item-level breakdown or license terms were available for KESS (named only as a constipation questionnaire 63 ),
+Flaredown 99 , Modified Longo ODS 100 , or IBD Journal 83 . Most importantly, no peer-reviewed trial evaluates
+ultra-low-tap "bad-day mode" Android bowel-diary ergonomics outside structured clinical protocols; all design choices
+below should be treated as informed inference pending user testing. Implications for Optional Recording in Guna In line
+with Guna's scope, the implications below exclude gamification (no streaks, badges, points, or mini-games), medical
+advice, sensor/camera/wearable capture, and automated analysis (no ML, trigger correlations, or composite severity
+scores). Each row separates documented practice from inference for Guna . Design Dimension Documented Practice Inference
+for Guna (Optional Capture) Key Trade-Off / Risk Blank & skipped UHD NHS explicitly Keep every detail Minimizes bad-day
+
+--- PDF page 23 ---
+fields allows leaving inapplicable columns blank and missing entries 2 ; PROMIS GI uses screening skips on 6 of 8 active
+scales 38 beyond the initial tap optional; store left blank / unrecorded distinctly from "No" burden, though sparse
+records leave gaps if a user later brings exports to a clinic Failed attempts vs absence CCCS, CAS, PAC-SYM, and
+BF-Diary log urges/attempts without passage 4 ; Poop Tracker & Happy Poop offer "no movement" / "nothing today" 67
+Provide three equal 1-tap entry states— Movement , Tried / urge, nothing passed , and optional No movement —skippin g
+form pickers for failed attempts Adds one tiny distinction upfront; prevents straining/failed visits from looking like
+zero activity Mixed & borderline episodes BSFS reliability falls at Types 2–3 and 5–6 85 ; docket comment notes worst
+daily BSFS 30 ; PRO-CD splits total vs liquid counts 35 ; LARS captures <1 h clustering 5 ; CAS captures oozing 4 Allow
+optional multi-tag / "between two forms" selection and a 1-tap "again within an hour / fragmented" flag instead of
+forcing a single type Slightly broader schema than a single integer; avoids flattening discordant flares Two-speed
+aftermath layer Clinical diaries, PAC-SYM, ICIQ-B, NBD, and 2014 IBS-D patient interviews capture wiping, burning,
+bleeding, skin problems, delayed staining, pads/plugs, uneasiness/sweatin Keep saving to 1–2 taps; offer an optional,
+collapsible "Afterwards" drawer editable later (wiping trouble, burning/soreness, bleeding, unfinished, later
+leak/stain, pad/change/plug, Delayed editing invites mild recall drift 95 , yet outperforms forcing a long bathroom form
+during peak fatigue
+
+--- PDF page 24 ---
+g/headache, pain eased vs lingering, and incomplete emptying 1 ; individual Play reviews ask for graded burning &
+hygiene tags 12 pain eased vs lingered, unwell/sweaty/head ache) Bother & coping aids kept separate ICIQ-B pairs
+symptoms with 0–10 bother 50 ; SaTH tracks activity limitation 1 ; CCFIS/SMIS conflate coping with intrinsic severity 53
+Store bother / "limited my day" and coping aids (pad, plug, medication note) as separate optional toggles—never merged
+into a single score Preserves lived burden without distorting occurrence counts Fatigue-aware setup & visibility Fatigue
+appears higher later in day 94 ; Bearable users praise no daily rewards but flag hard brain-fog setup 78 ; Bearable lets
+users hide triggering fields 79 ; CareClinic offers "Same as last" / "None" 74 Ship minimal working defaults with no
+setup maze; let users hide irrelevant chips (e.g., splinting, pad, blood) to keep bad-day screens calm; allow anytime
+entry with no mandatory evening window and no default alarms ; if adding "same as last" , require a quick visual review
+before saving Hiding fields reduces clutter, though users must rediscover settings if symptoms shift; unreviewed
+duplication risks stale entries Original plain-language wording & IP BSFS, Pediatric BSFS, IBS-SSS, PAC-SYM, Write
+original, plain-language labels (no Lacks formal psychometric validation—accepta
+
+--- PDF page 25 ---
+hygiene GSRS-IBS, PROMIS GI, and ICIQ-B restrict commercial/digital use 15 ; Cara Care illustrates medical-device status
+81 unlicensed PRO text, BSFS graphics, scoring formulas, or normal-range/transi t-time glosses) and keep the app
+strictly observational ble for a private personal diary and clear of clinical/device claims Zero-permission privacy
+architecture Poop Log ships on F-Droid with zero internet permission , biometric lock, and deduplicated CSV
+import/export 13 ; commercial Play Data Safety panels flag ad/SDK risks 12 ; Happy Poop & Poop Tracker offer discreet
+app icon/name 67 Enforce no internet permission, no account, and no ad/crash/analytics SDKs , with optional
+biometric/PIN lock, discreet launcher name/icon, and local CSV/JSON export Gives up automatic cloud sync; requires
+simple user-controlled local backup exports Overall, the surveyed record supports a restrained design posture for Guna:
+borrow the clinical breadth of pelvic-floor, IBD, palliative, surgical, and neurogenic bowel instruments as optional,
+plain-language observation concepts—never as forced questionnaires, composite scores, or unlicensed verbatim
+copies—paired with Poop Log's zero-permission privacy and UHD NHS's explicit permission to leave blanks. Works cited 1.
+Bowel diary, https://www.sath.nhs.uk/wp-content/uploads/2020/09/Bowel-diary.pdf 2. Bowel habit diary,
+https://www.uhd.nhs.uk/uploads/about/docs/our_publications/patient_information
+_leaflets/physiotherapy/bowel_habit_diary_019-22.pdf 3. (PDF) Qualitative Development of a Patient-Reported Outcome,
+https://www.researchgate.net/publication/263431620_Qualitative_Development_o
+f_a_Patient-Reported_Outcome_Symptom_Measure_in_Diarrhea-Predominant_Ir ritable_Bowel_Syndrome 4. (PDF) Assessment of
+Constipation in Patients With Cancer, https://www.researchgate.net/publication/303909834_Assessment_of_Constipati
+
+--- PDF page 26 ---
+on_in_Patients_With_Cancer 5. Assessment and management of low anterior resection syndrome,
+https://rcastoragev2.blob.core.windows.net/4fa8c1ee96d3f63ad67d993daa8c8d0 4/PMC7469998.pdf 6. NBD score – the
+Neurogenic Bowel Dysfunction score¹ - Coloplast,
+https://www.coloplast.co.uk/Global/UK/Continence/Bowel-Care/NBD%20score% 20V3.pdf 7. Obstructed Defecation Syndrome
+Score (OBSS) of Altomare et al, https://www.medicalalgorithms.com/obstructed-defecation-syndrome-score-ob
+ss-of-altomare-et-al 8. Symptoms (PAC-SYM) among Patients with Chronic Constipation!,
+https://cdn.ueg.eu/uegfolga-web/ueg-week-2014/posters/P0974.pdf 9. Five day food and bowel diary - Royal Berkshire
+Hospital, https://www.royalberkshire.nhs.uk/media/ieqlndbz/five-day-food-and-bowel-diar y_apr26.pdf 10. Bowel Management
+Guideline - Divisions of Family Practice,
+https://divisionsbc.ca/sites/default/files/Divisions/Powell%20River/19.%20Bowel%2 0Management%20Guidelines.pdf 11. (PDF)
+Opioid-Induced Bowel Dysfunction: Epidemiology,
+https://www.researchgate.net/publication/265517096_Opioid-Induced_Bowel_Dy
+sfunction_Epidemiology_Pathophysiology_Diagnosis_and_Initial_Therapeutic_App roach 12. Poopify - Bowel Tracker – Apps on
+Google Play, https://play.google.com/store/apps/details?id=com.etcho.poopify&hl=en_IN 13. Poop Log | F-Droid - Free and
+Open Source Android App Repository, https://fdroid.gitlab.io/jekyll-fdroid/en/packages/dk.tomatpasser.pooplog/ 14. (PDF)
+Development and validation of the Crohn's disease patient,
+https://www.researchgate.net/publication/325056888_Development_and_validati
+on_of_the_Crohn's_disease_patient-reported_outcomes_signs_and_symptoms_C D-PROSS_diary 15. ICIQ Licences | Questionnaire
+Use & Permissions, https://iciq.net/licences 16. PROMIS-GI | Patient-Reported Outcomes Measurement Information,
+https://eprovide.mapi-trust.org/instruments/patient-reported-outcomes-measur
+ement-information-system-gastrointestinal-symptom-scales 17. Bristol Stool Form Scale (BSFS) - ePROVIDE - Mapi Research
+Trust, https://eprovide.mapi-trust.org/instruments/bristol-stool-form-scale 18. Pediatric Bristol Stool Form Scale
+(Pediatric BSFS) - ePROVIDE, https://eprovide.mapi-trust.org/instruments/pediatric-bristol-stool-form-scale 19. Patient
+Assessment of Constipation Symptoms (PAC-SYM),
+https://eprovide.mapi-trust.org/instruments/patient-assessment-of-constipation- symptoms 20. Irritable Bowel Syndrome
+Severity Scoring System (IBS-SSS), https://eprovide.mapi-trust.org/instruments/irritable-bowel-syndrome-severity-s
+coring-system 21. GSRS-IBS - AstraZeneca,
+
+--- PDF page 27 ---
+https://www.astrazeneca.com/content/dam/az/orphan-page-files/Patient%20Rep
+orted%20Outcomes/GSRS-IBS%20-%20US-English%20watermark.pdf 22. Diet & Bowel Diary,
+https://www.gloshospitals.nhs.uk/media/documents/GHNHSFT_Y0096_04_07_dia ry.pdf 23. Bowel Diary - Alfred Health,
+https://www.alfredhealth.org.au/images/resources/patient-resources/Bowel_Diar y.pdf 24. Stool Diary,
+https://www.niddk.nih.gov/-/media/Files/Weight-Management/Stool_Diary_508.p df 25. Bowel Diary,
+https://www.bladderandbowel.org/wp-content/uploads/2017/05/BBC006_Bowel- Diary.pdf 26. Rome Foundation's Bristol Stool
+Form Scale, https://theromefoundation.org/resources/bristol-stool-form-scale/ 27. Bristol Stool Form Scale score -
+Aldebaran, https://aldebaran.care/en/resources/scores/bristol-stool-scale 28. S0457 Six-Month Efficacy of Polyethylene
+Glycol... - Browse, https://journals.lww.com/ajg/fulltext/2020/10001/s0457_six_month_efficacy_of_po
+lyethylene_glycol.458.aspx 29. Other Review(s) - accessdata.fda.gov,
+https://www.accessdata.fda.gov/drugsatfda_docs/nda/2019/211801Orig1s000Oth erR.pdf 30. Takeda - Regulations.gov,
+https://downloads.regulations.gov/FDA-2010-D-0146-0008/attachment_1.pdf 31. Ondansetron for irritable bowel syndrome
+with diarrhoea, https://journalslibrary.nihr.ac.uk/eme/YTFW7874 32. Modified Gwakjeongtang for Diarrhea-Predominant
+Irritable Bowel, https://www.tandfonline.com/doi/full/10.2147/IJGM.S447701 33. New insights for a better management of
+irritable bowel syndrome, https://ibsdays.com/wp-content/uploads/2024/06/IBS-2024-Abstract-book-16.pd f 34.
+Opioid-Induced Constipation and Bowel Dysfunction - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5914368/ 35.
+Development and content validation of patient-reported outcomes, https://pmc.ncbi.nlm.nih.gov/articles/PMC9078017/ 36.
+Clinical Outcome Assessment (COA) Qualification Program - FDA,
+https://www.fda.gov/drugs/clinical-outcome-assessment-coa-qualification-progr
+am/clinical-outcome-assessments-coa-qualification-program-submissions 37. (PDF) Development and validation of the
+Ulcerative Colitis patient, https://www.researchgate.net/publication/325458337_Development_and_validati
+on_of_the_Ulcerative_Colitis_patient-reported_outcomes_signs_and_symptoms_ UC-proSS_diary 38. GASTROINTESTINAL SYMPTOMS
+SCORING MANUAL,
+
+--- PDF page 28 ---
+https://healthmeasures.net/wp-content/uploads/2026/05/PROMIS-Gastrointestin al-Symptoms-Scoring-Manual_10Nov2025.pdf 39.
+GASTROINTESTINAL SYMPTOMS MEASURE DIFFERENCES,
+https://healthmeasures.net/wp-content/uploads/2026/05/PROMIS-Gastrointestin
+al-Symptoms-Measure-Differences_10Nov2025.pdf 40. Appendix A: Focus Group Moderator's Guide,
+https://cdn-links.lww.com/permalink/ajg/b/ajg_2019_05_23_spiegel_ajg201562_sd c1.pdf 41. Opioid-Induced Constipation:
+Considerations for Formulary Decision, https://www.pharmacytimes.com/view/opioid-induced-constipation-consideratio
+ns-for-formulary-decision-makers 42. Consensus Recommendations on Initiating Prescription Therapies,
+https://academic.oup.com/painmedicine/article/16/12/2324/2460427 43. Pharmacological and rehabilitation strategies in
+opioid-induced, https://www.frontiersin.org/journals/rehabilitation-sciences/articles/10.3389/fresc. 2026.1683677/full
+44. (PDF) Victoria bowel performance scale: a new tool and,
+https://www.researchgate.net/publication/295338048_Victoria_bowel_performan
+ce_scale_a_new_tool_and_management_strategy_in_palliative_care 45. Assessment of Constipation in Patients With Cancer -
+PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5679034/ 46. (PDF) The PAC-SYM questionnaire for chronic
+constipation: defining, https://www.researchgate.net/publication/320257840_The_PAC-SYM_questionnai
+re_for_chronic_constipation_defining_the_minimal_important_difference 47. GSRS - IBS - Irritable Bowel Syndrome
+described in, https://eprovide.mapi-trust.org/instruments/gastrointestinal-symptom-rating-scal
+e-irritable-bowel-syndrome 48. Copyright and Licensing - The Rome Foundation,
+https://theromefoundation.org/copyright-and-licensing/ 49. ICIQ-B: Bowel & Anal Incontinence Questionnaire,
+https://iciq.net/iciq-b 50. ICIQ-B (04/08) - EPICORE,
+http://www.epicore.ualberta.ca/Documents/PILUTS/Questionnaires/ICIQ-B%20(U K%20English)%200408.pdf 51. Psychometric
+evaluation of a new patient-completed questionnaire,
+https://kclpure.kcl.ac.uk/portal/en/publications/psychometric-evaluation-of-a-ne w-patient-completed-questionnaire- 52.
+ICIQ-IBD | International Consultation on Incontinence Questionnaire,
+https://eprovide.mapi-trust.org/instruments/international-consultation-on-inconti
+nence-questionnaire-inflammatory-bowel-disease 53. Metrics Used to Quantify Fecal Incontinence and Constipation - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7843947/ 54. Garg Incontinence Scores: A Paradigm Shift in Assessing Fecal,
+https://gjmpbu.org/garg-incontinence-scores-a-paradigm-shift-in-assessing-fec al-incontinence/ 55. NATIONAL INSTITUTE
+FOR HEALTH AND CARE EXCELLENCE,
+
+--- PDF page 29 ---
+https://www.nice.org.uk/guidance/htg564/documents/overview 56. The obstructed defaecation syndrome score questionnaire.,
+https://www.researchgate.net/figure/The-obstructed-defaecation-syndrome-sco re-questionnaire_tbl1_6386644 57. Wexner
+Constipation Score (WCS) - Frontiers,
+https://public-pages-files-2025.frontiersin.org/articles/1645277/file/data_sheet_1.p df/1645277_data-sheet_1/1 58.
+Wexner (Cleveland Clinic) Constipation Score - SymptomDx,
+https://www.symptomdx.com/calculators/wexner-constipation-score 59. Low Anterior Resection Syndrome Evaluation and
+Management - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12716930/ 60. Predictive Risk Factors for Low Anterior
+Resection Syndrome (LARS, https://www.mdpi.com/2077-0383/14/8/2831 61. Research article,
+https://scholar.valpo.edu/cgi/viewcontent.cgi?article=1201&context=jmms 62. Prevalence and clinical significance of
+evacuation disorders ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12399313/ 63. Patient-Reported Outcomes in
+Colorectal Surgery - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10202545/ 64. Neurogenic Bowel Dysfunction Score
+(NBD) Assessment Overview, https://scireproject.com/wp-content/uploads/2025/03/Clinician-Summary_NBD-v. 8.3.pdf 65. A
+Comprehensive Scoring System for Defecation Disorders,
+https://assets-eu.researchsquare.com/files/rs-8099163/v1/f279b024-dbee-46ae- a52c-dec6402657b5.pdf 66. A comprehensive
+scoring system for defecation disorders derived by, https://pmc.ncbi.nlm.nih.gov/articles/PMC12855219/ 67. Best Android
+Poop and Stool Tracker Apps: 2026 Comparison, https://balloonguthealth.com/blog/best-android-poop-stool-tracker-apps 68.
+Bowelle: IBS Tracker & Diary - Apps on Google Play, https://play.google.com/store/apps/details?id=com.bowelle.app 69.
+The best Bowelle alternatives in 2026 - Triggerbites, https://triggerbites.com/blog/best-bowelle-alternatives 70. Happy
+Poop: Toilet Journal Log – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.casadozeps.cocofeliz&hl=en_I N 71. Happy Poop: Bowel Tracker – Apps on
+Google Play, https://play.google.com/store/apps/details?id=dev.mochabear.happypoop&hl=en_ IN 72. Plop - Poo Tracker &
+Log – Apps on Google Play, https://play.google.com/store/apps/details?id=com.poopdiary&hl=en_IN 73. plop - poop tracker
+& analyzer – Apps on Google Play, https://play.google.com/store/apps/details?id=com.notiis.plop&hl=en_IE 74. Symptom
+Tracker - CareClinic App, https://careclinic.io/symptom-tracker/ 75. IBS Tracker – Apps on Google Play,
+
+--- PDF page 30 ---
+https://play.google.com/store/apps/details?id=stool.bowel.poop.poo.tracker.journ
+al.log.diary&listing=ibs-tracker-app&hl=en_IN 76. Bowel Tracker: Diary – Apps on Google Play,
+https://play.google.com/store/apps/details?id=stool.bowel.poop.poo.tracker.journ al.log.diary&hl=en_GB 77. Bowel: Gut
+Health Tracker – Apps on Google Play, https://play.google.com/store/apps/details?id=app.bowelcare&hl=en_ZA 78. Bearable
+- Period Tracker – Apps on Google Play, https://play.google.com/store/apps/details?id=com.bearable&listing=period-track
+er&hl=en_IN 79. Bearable Symptom Tracker App | Track Pain, Mood & Medication, https://bearable.app/ 80. APK Download for
+Android | Aptoide - Symptom & Mood Tracker, https://bearable.en.aptoide.com/app 81. Cara Care – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.gohidoc.caraeu&hl=en_IN 82. Correlation Between Mobile-Application
+Electronic Bowel Diary and, https://www.researchgate.net/publication/377333454_Correlation_Between_Mobi
+le-Application_Electronic_Bowel_Diary_and_Validated_Questionnaires_in_Women _with_Fecal_Incontinence 83. Health Manager
+- Free and open source Android apps on Fossdroid, https://fossdroid.com/c/health-manager/ 84. Best Symptom Tracker Apps
+for iPhone & Chronic Illness (October, https://www.trace.care/best-symptom-tracker-app/ 85. Bristol Stool Form Scale
+Reliability and Agreement Decreases When, https://pmc.ncbi.nlm.nih.gov/articles/PMC4760857/ 86. BOWEL INCONTINENCE AND
+URGENCY - Crohn's & Colitis UK, https://www.crohnsandcolitis.org.uk/media/iyunrxad/bowel-incontinence-ed-3a-
+2026-final-no-refs.pdf 87. Diagnosis and Treatment of Dyssynergic Defecation - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4930297/ 88. Bristol Stool Scale - KHA Quality,
+https://www.khaquality.com/wp-content/uploads/2024/01/BristolStoolScale.pdf 89. Understanding the Bristol Stool Chart -
+Digestive Nutrition Clinic, https://www.digestivenc.com/en/resources/33-bristol-stool-chart.html 90. Research
+protocol-H09-01329 “Sennosides PEG study”, https://cdn.clinicaltrials.gov/large-docs/09/NCT01189409/Prot_SAP_000.pdf 91.
+Dyssynergic Defecation: A Comprehensive Review on Diagnosis, https://pmc.ncbi.nlm.nih.gov/articles/PMC10152153/ 92.
+PROMIS Measures: Free Outcome Measures for Clinicians, https://otpotential.com/blog/promis-measures 93. Data Licensing -
+openFDA, https://open.fda.gov/license 94. Characterizing Patient-Reported Fatigue Using Electronic Diaries in,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12068833/ 95. Smart Data Collection for the Assessment of Treatment Effects in,
+
+--- PDF page 31 ---
+https://mhealth.jmir.org/2020/11/e19696/ 96. PERFORMANCE, ACCEPTABILITY AND VALIDATION OF A ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7680657/ 97. Electronic Diary Compliance in IBD Clinical Trials | Signant
+Health, https://signanthealth.com/resources/blog/ediary-compliance-in-ibd-clinical-trials 98. Diaries Better Than Recall
+For Managing Fecal Incontinence: Study, https://www.gastroendonews.com/Functional-GI-Disorders/Article/11-21/Diaries-
+Better-Than-Recall-For-Managing-Fecal-Incontinence/65120 99. Flaredown, https://app.flaredown.com/ 100. Assessment Tools
+| The Pelvic Floor Society, https://thepelvicfloorsociety.org.uk/professionals/research/assessment-tools.aspx

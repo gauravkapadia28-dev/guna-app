@@ -13,14 +13,16 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from importlib import resources
 from typing import Any
 
 from guna_engine.fade_prior import wide_default_problems
 
 STATES = ("low_depletion", "low_obstruction", "rising", "high", "sliding")
+#: The body doṣas a channel route may be keyed by (ADR-012 §6).
+CHANNELS = ("vata", "pitta", "kapha")
 SEASONS = ("hemanta", "shishira", "vasanta", "grishma", "varsha", "sharad")
 GATES = ("G0", "G1", "G2", "G3")
 OFFERABLE_GATES = ("G0", "G1")
@@ -50,7 +52,7 @@ EVIDENCE = (
     "living_tradition_only",
 )
 OPERATIONS = ("langhana", "brmhana", "ruksana", "snehana", "svedana", "stambhana", None)
-MEASURE_PROPERTIES = ("guna", "dosha_action", "prabhava")
+MEASURE_PROPERTIES = ("guna", "dosha_action", "guna_action", "prabhava")
 SOURCE_KINDS = ("classical", "other_text", "study")
 #: Words that mark a supernatural route; such items are left out at curation (#110).
 SUPERNATURAL = ("gem", "amulet", "talisman", "oblation", "offering", "astrolog", "mantra")
@@ -66,6 +68,8 @@ class Measure:
     gate: str
     offered_in: frozenset[str]
     data: Mapping[str, Any]
+    #: Channel route (ADR-012 §6): body doṣa -> the states it opens. Empty when there is none.
+    offered_via_channel: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
     @property
     def item(self) -> Mapping[str, Any]:
@@ -73,11 +77,20 @@ class Measure:
         return self.data["item"]
 
 
-def offerable(measure: Measure, state: str) -> bool:
-    """Whether a measure may appear on a menu in this state (G0 or G1, state listed)."""
+def offerable(measure: Measure, state: str, channels: Sequence[str] | None = None) -> bool:
+    """Whether a measure may appear on a menu in this state.
+
+    The gate comes first and never changes: only G0 and G1 are ever offerable. Then the
+    state must be listed in ``offered_in``, or ``channels`` (the reading's candidate body
+    doṣas, ADR-012 §6) must name one whose route in ``offered_via_channel`` lists it.
+    """
     if state not in STATES:
         raise ValueError(f"unknown state {state!r}")
-    return measure.gate in OFFERABLE_GATES and state in measure.offered_in
+    if measure.gate not in OFFERABLE_GATES:
+        return False
+    if state in measure.offered_in:
+        return True
+    return any(state in measure.offered_via_channel.get(c, ()) for c in channels or ())
 
 
 @dataclass(frozen=True)
@@ -99,6 +112,42 @@ class Catalogue:
         return tuple(m for m in self.measures if offerable(m, state))
 
 
+def resolve_channels(catalogue: Catalogue, state: str | None, channels: Sequence[str]) -> Catalogue:
+    """The catalogue as one reading sees it: channel routes folded into ``offered_in``.
+
+    Set building asks only ``offered_in``, so the channel route (ADR-012 §6, #376) is
+    applied here, once, for the state read and the reading's candidate doṣas. Only G0 and
+    G1 measures gain the one state; gates, sources and every other field stay as stored.
+    With no state, no channels or nothing to open, the catalogue comes back unchanged
+    (ADR-003: a missing route is unknown, never a widening). Nothing is written back.
+    """
+    if state is None or not channels:
+        return catalogue
+    if state not in STATES:
+        raise ValueError(f"unknown state {state!r}")
+    resolved: list[Measure] = []
+    changed = False
+    for measure in catalogue.measures:
+        routed = (
+            measure.gate in OFFERABLE_GATES
+            and state not in measure.offered_in
+            and offerable(measure, state, channels)
+        )
+        if not routed:
+            resolved.append(measure)
+            continue
+        offered = measure.offered_in | {state}
+        resolved.append(
+            replace(
+                measure,
+                offered_in=offered,
+                data={**measure.data, "offered_in": sorted(offered)},
+            )
+        )
+        changed = True
+    return Catalogue(catalogue.source, tuple(resolved)) if changed else catalogue
+
+
 def load_measures() -> Catalogue:
     """Load the packaged catalogue after checking it."""
     text = resources.files("guna_engine.data").joinpath("measures.json").read_text("utf-8")
@@ -115,6 +164,10 @@ def load_measures() -> Catalogue:
                 gate=e["gate"],
                 offered_in=frozenset(e["offered_in"]),
                 data=e,
+                offered_via_channel={
+                    channel: frozenset(states)
+                    for channel, states in e.get("offered_via_channel", {}).items()
+                },
             )
             for e in data["measures"]
         ),
@@ -158,7 +211,8 @@ def _item_problems(where: str, item: object) -> list[str]:
         problems.append(f"{where}: properties must be an object (empty when the texts give none)")
     elif extra := sorted(set(properties) - set(MEASURE_PROPERTIES)):
         problems.append(
-            f"{where}: a measure carries only guna, dosha_action or prabhava, not {', '.join(extra)}"
+            f"{where}: a measure carries only guna, dosha_action, guna_action or prabhava, "
+            f"not {', '.join(extra)}"
         )
     if item.get("dominant_property", "missing") is not None:
         problems.append(f"{where}: dominant_property is null for a measure")
@@ -188,6 +242,23 @@ def _item_problems(where: str, item: object) -> list[str]:
     return problems
 
 
+def _channel_problems(where: str, gate: object, via: object) -> list[str]:
+    """Checks on the optional channel route (ADR-012 §6); a missing route is unknown."""
+    if not isinstance(via, dict) or set(via) - set(CHANNELS):
+        return [f"{where}: offered_via_channel names vata, pitta or kapha"]
+    problems: list[str] = []
+    for channel, states in via.items():
+        if not isinstance(states, list) or not set(states) <= set(STATES):
+            problems.append(f"{where}: offered_via_channel[{channel}] must list known states")
+        elif len(set(states)) != len(states):
+            problems.append(f"{where}: offered_via_channel[{channel}] repeats a state")
+    if gate in ("G2", "G3") and any(via.values()):
+        problems.append(
+            f"{where}: a {gate} measure is never offered, so offered_via_channel stays empty"
+        )
+    return problems
+
+
 def _entry_problems(where: str, entry: Mapping[str, Any]) -> list[str]:
     problems: list[str] = []
     gate = entry.get("gate")
@@ -203,6 +274,7 @@ def _entry_problems(where: str, entry: Mapping[str, Any]) -> list[str]:
         problems.append(f"{where}: a {gate} measure is offered in at least one state")
     if gate in ("G2", "G3") and offered:
         problems.append(f"{where}: a {gate} measure is never offered, so offered_in stays empty")
+    problems += _channel_problems(where, gate, entry.get("offered_via_channel", {}))
     if (gate == "G1") != (entry.get("watch_days") == 7):
         problems.append(f"{where}: G1 measures, and only they, open a 7-day watch")
     if entry.get("mechanism") not in MECHANISMS:

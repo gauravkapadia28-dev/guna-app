@@ -1,0 +1,425 @@
+C03a Charaka Samhita Food Identification.pdf
+
+--- PDF page 1 ---
+Diary Notes on Food Names, Classifications, and Identification Uncertainty in the Carakasa ṃ hitā Personal Study Log —
+Philological and Historical Reading Notes. This entry examines textual terminology and culinary history only; it
+contains no medical, dietary, or therapeutic advice. Reading the Carakasa ṃ hitā for its food vocabulary—starting with
+Sūtrasthāna Chapter 27 ( Annapānavidhi Adhyāya )—quickly dismantles the convenient assumption that classical Sanskrit
+food names map cleanly onto present-day Indian ingredients and dishes. Across its 352 verses (following the 1941 Nirnaya
+Sagar Press numbering preserved in the SARIT digital text), Annapānavidhi Adhyāya arranges edible and potable substances
+into twelve vargas —ten material classes plus two culinary-processing classes—and characterizes them through four
+classical parameters: taste ( rasa ), potency ( vīrya ), post-digestive transformation ( vipāka ), and specific action (
+prabhāva ) 1 . Its organizing distinctions are agronomic, ecological, morphological, and culinary-functional rather than
+Linnaean: rice is partitioned into distinct functional classes ( śāli , ṣaṣ ṭ ika , vrīhi ); sesame ( tila ) sits inside
+the podded-pulse group ( śamīdhānya ); tree nuts and inedible or medicinal seeds appear inside fruits ( phala ); and raw
+salad herbs ( harita ) are separated from cooked vegetables and tubers ( śāka ) 1 . Just as striking is the epistemic
+distance between a classical Sanskrit headword and a modern kitchen item. A 2019 peer-reviewed survey of classical
+Ayurvedic materia medica archived on PubMed Central ( PMC7772482 ) estimates that across classical Ayurvedic literature
+as a whole, roughly 30% of named medicinal plants have contested botanical identities and roughly 35% are already lost,
+while 113 of 140 recorded classical commentaries ( vyākhyās ) on the three major treatises—including 55 of 64
+commentaries on the Carakasa ṃ hitā itself—no longer survive 5 . Even surviving medieval commentators such as Jejja ṭ a
+(9th century) and Cakrapā ṇ idatta (11th century) explicitly noted rival regional identifications 7 . To avoid
+anachronisms in my notes—such as equating Caraka's rājamāṣa with modern market rajma ( Phaseolus vulgaris ) or folding
+maize and oats into śūkadhānya —I keep three evidentiary layers strictly separated throughout: Primary Text ( Mūla ) ,
+Classical Commentary ( Vyākhyā ) , and Modern Interpretation 10 . Situating Sūtrasthāna 27 and Its Textual Stratigraphy
+Before logging individual food terms, I need to keep the treatise's layered history in view. The Carakasa ṃ hitā
+presents its teachings as delivered by Ātreya, codified by Agniveśa, revised by Caraka, and later supplemented and
+redacted by D ṛḍ habala 13 . As summarized from Gerrit Jan Meulenbeld's A History of Indian Medical Literature , the
+compendium's composition falls broadly between the 4th century BCE and the 2nd century CE, with Caraka's compilation
+likely between 100 BCE and 200 CE and D ṛḍ habala's completion dated to the 6th century CE (whereas some Indian
+Ayurvedic historical reviews place the Carakasa ṃ hitā 's earliest strata as early as 1000 BCE–200 CE) 5 . This
+multi-century redactional span means that food vocabulary
+
+--- PDF page 2 ---
+even within a single chapter can reflect distinct historical periods and regional ecosystems rather than a single static
+kitchen. Within the eight sections ( sthānas ) and 120 chapters of the extant work, Sūtrasthāna (30 chapters, compared
+in Ca. Ci. 30.45 to the head of the body) is arranged into seven thematic tetrads ( catuṣkas ) and a closing pair (
+saṅgrahadvaya ) 13 . Chapter 27 sits inside the seventh tetrad, the Annapāna Catuṣka (chapters 25–28), which frames food
+theoretically before cataloguing individual items 16 . Chapter 25 ( Yajja ḥ puruṣīya Adhyāya ) debates the origin of the
+human being and disease, concluding in Ca. Sū. 25.31 that wholesome food promotes growth while unwholesome food gives
+rise to disorders 16 . Chapter 26 ( Ātreyabhadrakāpyīya Adhyāya ) stages a symposium of sages proposing anywhere from
+one to innumerable rasas before Punarvasu Ātreya defines six tastes ( madhura , amla , lava ṇ a , ka ṭ u , tikta ,
+kaṣāya ) arising from combinations of the five mahābhūtas and seasonal shifts (Ca. Sū. 26.8–10, 40) 19 . Chapter 27 (
+Annapānavidhi Adhyāya ) then delivers the twelve-group catalogue of foods, beverages, dishes, and adjuncts (Ca. Sū.
+27.1–352), followed by Chapter 28 ( Vividhāśitapītīya Adhyāya ), which traces how ingested food and drink sequentially
+form bodily tissues 2 . Food terminology also recurs outside this tetrad—for instance, in the yavāgū gruel lists of
+Sūtrasthāna 2 ( Apāmārgata ṇḍ ulīya ), the dietary factors and fruit taste-groups ( skandhas ) of Vimānasthāna ( Rasa
+Vimāna Adhyāya , including Ca. Vi. 1.16), and the culinary vehicle forms ( leha , modaka , utkārikā , śaṣkulī , pūpa ,
+ṣā ḍ ava , phā ṇ ita ) listed in Kalpasthāna 1 ( Madanakalpa Adhyāya 1.28–30) 21 . Comparing digital editions
+immediately exposes a practical citation hazard: verse numbering varies across printings 2 . The SARIT TEI repository
+—indexed by verse block at AgeAyurveda Ca. Sū. 27 —follows Yādavaśarman Trivikramātmaja Ācārya's 3rd Nirnaya Sagar Press
+edition (Bombay, 1941, with Cakrapā ṇ idatta's commentary) and totals 352 verses (Ca. Sū. 27.1–352) 2 . By contrast, the
+Wisdom Library English translation (split across sub-pages 27a–27l ) closes at verse 341, and other printed editions
+cite up to verse 342 27 . For Sanskrit primary text and commentary, GRETIL's Carakasa ṃ hitā with Cakrapā ṇ idatta's
+Āyurvedadīpikā (paired with its UTF-8 edition ) preserves the mūla and 11th-century commentary side by side, while
+Charaka Samhita Online (CSRTSDC, 2020/2026, DOI 10.47468/CSNE.2020.e01.s01.029) pairs Devanagari, transliteration,
+English translation, and modern editorial notes 1 . Unless otherwise flagged, verse ranges below follow the 1941 Nirnaya
+Sagar / SARIT numbering, whose unequal allocation across topics already hints at where taxonomic uncertainty clusters.
+
+--- PDF page 3 ---
+This verse-allocation profile explains why identification problems accumulate so unevenly across Sūtrasthāna 27. Staple
+cereals and pulses ( śūkadhānya and śamīdhānya ) occupy just 27 verses (7.7% of the chapter), yet Caraka packs dozens of
+varietal names into those few lines 1 . Over half the chapter (54.0%), meanwhile, is devoted to vegetables and fruits
+(78 verses), prepared dishes and adjuncts (59 verses), and meats classified by ecological niche (53 verses)—domains
+heavily shaped by regional flora, wildlife habitats, and evolving cooking practices 2 . Food Names and Structural
+Distinctions in Sūtrasthāna 27 The Twelve-Varga Architecture (Ca. Sū. 27.5–7) After its opening formula (Ca. Sū. 27.1–2)
+and a brief statement defining wholesome food and drink as the life ( prā ṇ a ) of living creatures and fuel of
+digestive fire alongside archetypal
+
+--- PDF page 4 ---
+inherent actions (Ca. Sū. 27.3–4, such as water moistening, honey uniting, ghee imparting unctuousness, surā causing
+flabbiness, and pi ṇ yāka śāka causing exhaustion), the primary text introduces a ten-plus-two classification (Ca. Sū.
+27.5–7) 1 : paramato vargasaṅgrahe ṇ āhāradravyā ṇ y anuvyākhyāsyāma ḥ ||5|| śūkadhānyaśamīdhānyamā ṃ saśākaphalāśrayān
+| vargān haritamadyāmbugorasekṣuvikārikān ||6|| daśa dvau cāparau vargau k ṛ tānnāhārayoginām | rasavīryavipākaiśca
+prabhāvaiśca pracakṣmahe ||7|| 1 The ten-plus-two phrasing is analytically deliberate: ten classes cover raw or
+minimally processed source materials, while the final two classes ( k ṛ tānna and āhārayogin ) elevate cooked
+preparations and culinary adjuncts into independent categories of food analysis 1 . Varga Sanskrit Class (Mūla) Verified
+Verse Span (Edition Noted) Representativ e Primary-Text Terms (Mūla) Commentary Notes (Vyākhyā) & Modern Glosses (With
+Caveats) 1 Śūkadhānya (awned/bristle d grains) Within Ca. Sū. 27.8–34 (SARIT); 27.8–20+ verified in CSRTSDC 1 Raktaśāli
+, mahāśāli , kalama , śakunāh ṛ ta , tūr ṇ aka , dīrghaśūka , gaura , pā ṇḍ uka , lāṅgula , ṣaṣ ṭ ika , vrīhi , pā ṭ ala
+, varaka , cīna , koradūṣa , śyāmāka , mukunda , jhi ṇṭ i , garmū ṭ ī , varuka , śibira , utka ṭ a , jūr ṇ āhva , yava ,
+ve ṇ uyava , godhūma , madhūlī , nāndīmukhī 1 Modern: Often glossed as "monocotyledo ns" or cereals; yava (barley),
+godhūma (wheat), and ve ṇ uyava (bamboo grain) are comparatively clear, while śāli cultivars and minor śyāmāka -like
+grains resist secure modern species/cultiva r mapping 1 . Some modern pedagogical summaries anachronistical
+
+--- PDF page 5 ---
+ly add maize and oats 12 . 2 Śamīdhānya (podded grains/pulses) Within Ca. Sū. 27.8–34 (SARIT); 27.24–34 verified in
+CSRTSDC & reviews 1 Mudga , māṣa , rājamāṣa , kulattha , makuṣ ṭ haka , ca ṇ aka , masūra , kha ṇḍ ikā , hare ṇ u , tila
+, śimbī , ā ḍ hakī , avalguja , e ḍ agaja , niṣpāva , kākā ṇḍ a , ātmaguptā 1 Commentary: Jejja ṭ a and Cakrapā ṇ i
+diverge on kākā ṇḍ a (23.217 context) 9 . Modern: Includes sesame ( tila , Sesamum indicum , an oilseed outside
+Fabaceae), reflecting morphological rather than phylogenetic grouping 1 ; rājamāṣa is widely confused with market rajma
+( Phaseolus vulgaris ) 10 . 3 Mā ṃ sa (meats and eggs) Ca. Sū. 27.35–87 (SARIT) 2 Eight yonis (including prasaha ,
+bhūmiśaya , ānūpa , vāriśaya , vāricara , jāṅgala , pratuda ); goat ( aja ), sheep, fowl, partridge ( tittira ),
+peacock, beef Primary logic: Organized by ecological habitat and feeding habit rather than modern zoology; closing rules
+(27.311 and the anatomical-cut passage before 27.340
+
+--- PDF page 6 ---
+( gomā ṃ sa ), bird eggs 3 in Wisdom Library) detail unacceptable carcasses and relative heaviness of body parts 4 . 4
+Śāka (cooked greens, stalks, tubers, gourds) Within Ca. Sū. 27.88–165 (SARIT; preceding 27.125 in CSRTSDC) 1 Ta ṇḍ
+ulīyaka (27.94), kūṣmā ṇḍ a (27.113), bisa (27.116cd–117a b), kākamācī , pā ṭ hā , śa ṭ īśāka , cāṅgerī , śākulādanī ,
+gojihvā , parpa ṭ aka , vārtāka , upodikā , ma ṇḍ ūkapar ṇ ī , matsyākhyaka 1 Commentary: Cakrapā ṇ i glosses
+matsyākhyaka via regional vernacular ( macchu ) while recording a rival view ( aindrībheda ) 7 . Modern: Spans leafy,
+stalk ( nāla ), rhizome ( kanda ), and flower potherbs 1 ; many minor wild greens remain contested. 5 Phala (fruits,
+nuts, and botanical pods/seeds) Ca. Sū. 27.125–165 (CSRTSDC; within 27.88–165 SARIT) 1 M ṛ dvīkā , kharjūra , parūṣaka ,
+madhūka , āmrātaka , tālaśasya , nārikela , bhavya , āruka , pārāvata , mātuluṅga , nāgaraṅga , vātāma , Modern:
+Combines tree nuts and medicinal seeds ( bhallātaka , karañja ) with culinary fruits 1 . CSRTSDC flags five fruits (
+aiṅguda , bibhītaka ,
+
+--- PDF page 7 ---
+abhiṣuka , akṣo ṭ a , priyāla , bilva , kapittha , dā ḍ ima , āmalaka , parpa ṭ akīphala , amlavetasa , bhallātaka 1
+amlavetasa , karcūra , karañja ) as unused due to non-availability ; amlavetasa and parpa ṭ akīphala are contested 1 . 6
+Harita (fresh raw greens & aromatics) Within Ca. Sū. 27.166–216 (SARIT) 2 Fresh raw herbs and aromatics taken uncooked
+with meals, including fresh ginger ( ārdraka ) and lemon/citrus 2 Distinction: Separated from cooked śāka by preparation
+and consumption mode (raw accompanime nt vs. cooked vegetable) 4 . 7 Madya (fermented & alcoholic drinks) Within Ca. Sū.
+27.166–216 (SARIT); 27.320 refers to 84 types (Wisdom Library) 2 Surā , sīdhu , drākṣāsava , gau ḍ a 1 Modern:
+Frequently flattened to "wine" in English translations, masking distinctions among grain-fermente d, sugarcane/jag
+gery-based ( gau ḍ a , sīdhu ), and grape-ferment ed drinks 1 . 8 Ambu / Jala (waters) Within Ca. Sū. 27.166–216
+Rainwater ( āntarikṣa , 3 Primary logic: Single
+
+--- PDF page 8 ---
+(SARIT; 27.209–212 verified in PMC4492020) 2 kinds in classical notes), waters differentiated by terrain ( jāṅgala vs.
+ānūpa ) and season (e.g., śarad , grīṣma , hemanta ) 4 atmospheric origin whose qualities shift according to season and
+the soil or terrain it contacts 4 . 9 Gorasa (milk and dairy products) Within Ca. Sū. 27.217–249 (SARIT) 2 Milk by
+animal species (cow, buffalo, camel, single-hoofed ekaśapha , human strīdugdha ), boiled-down milk, curd ( dadhi ,
+mandaka ), buttermilk ( takra ), butter ( navanīta ), ghee ( gh ṛ ta ) 1 Modern: Hindi chāch / ma ṭṭ hā is widely
+equated with takra 42 , though classical texts carefully differentiate curd fermentation stages ( mandaka vs. fully set
+dadhi ) and milk reduction stages 4 . 10 Ikṣuvikāra (sugarcane derivatives & honey) Within Ca. Sū. 27.217–249 (SARIT) 2
+Sugarcane juice, treacle/jaggery ( gu ḍ a ), śarkarā ; four honeys ( madhu , including kṣaudra and pauttika ) 1
+Distinction: Caraka distinguishes 4 honey varieties (by color and type), whereas the Suśrutasa ṃ hit ā enumerates 8 4 .
+11 K ṛ tānna (cooked food Starting at Ca. Sū. 27.250 (within Ma ṇḍ a ( lājama ṇḍ a ), peyā , vilepī Commentary: Cakrapā
+ṇ i equates rasālā
+
+--- PDF page 9 ---
+preparations) 27.250–308, SARIT & CSRTSDC) 1 (27.250–252), odana , yavāgū , sūpa , vesavāra , rasālā 1 with śikhari ṇ ī
+(churned/strain ed curd with cream) 7 . Modern: Dish names often survive ( sūpa , shrikhand ), but modern recipes use
+different spice palettes and ingredients 25 . 12 Āhārayogin (culinary adjuncts & condiments) Within Ca. Sū. 27.250–308
+(SARIT) 2 Oils ( taila , including sarṣapa and era ṇḍ a ), animal fats ( vasā , majjā ), ārdraka , pippalī , marica ,
+hiṅgu , salts ( saindhava , vi ḍ a ), alkalis ( kṣāra ) 2 Modern: Core spices with unbroken living culinary use (
+ārdraka , pippalī , marica , hiṅgu ) represent the lowest-uncert ainty segment of the chapter 2 . Finer Classical
+Distinctions Flattened by Modern Translation 1. Rice Is Not One Food: Śāli, Ṣaṣ ṭ ika, and Vrīhi (Ca. Sū. 27.8–15)
+Modern translations routinely flatten śāli , ṣaṣ ṭ ika , and vrīhi into "rice," concealing the primary text's sharp
+taxonomic divisions. In Ca. Sū. 27.8–12 ( Charaka Samhita Online ), the mūla lists named śāli types— raktaśāli ,
+mahāśāli , kalama , śakunāh ṛ ta , tūr ṇ aka (read as mūr ṇ aka in some printings), dīrghaśūka , gaura , pā ṇḍ uka , and
+lāṅgula —treating raktaśāli as foremost and grouping further śāli cultivars by functional analogy (śālīnā ṃ śālaya ḥ
+kurvanty anukāra ṃ gu ṇ āgu ṇ ai ḥ , 27.12) 1 . Ṣaṣ ṭ ika (27.13–14), glossed in commentary and modern Ayurvedic
+literature as a sixty-day maturing grain (with white gaura ṣaṣ ṭ ika prioritized), stands apart from vrīhi (Ca. Sū.
+27.15), which the primary text explicitly characterizes as heavy, sour in vipāka , and pitta -increasing
+(madhuraścāmlapākaśca vrīhi ḥ pittakaro guru ḥ ), followed immediately by pā ṭ ala , described as producing abundant
+urine, feces, and heat (bahumūtrapurīṣoṣmā tridoṣastveva pā ṭ ala ḥ ) 1 . In modern historical interpretation, Ayurvedic
+authors and food historians associate these groups with seasonal cultivation regimes—for example, vrīhi ripening in the
+rainy season and
+
+--- PDF page 10 ---
+ṣaṣ ṭ ika maturing in summer ( grīṣma ), while K. T. Achaya notes śāli rice as a historical staple of Kashmir 3 . Yet
+linking individual classical śāli names—such as śakunāh ṛ ta or dīrghaśūka —to specific surviving modern Indian rice
+landraces remains speculative; the primary text provides no botanical descriptions sufficient to verify two millennia of
+varietal continuity. 2. Small Grains, Barley, Bamboo Grain, and Wheat (Ca. Sū. 27.16–20 and Following) Immediately after
+rice, the primary text characterizes koradūṣa and śyāmāka (Ca. Sū. 27.16: sakoradūṣa ḥ śyāmāka ḥ kaṣāyamadhuro laghu ḥ |
+vātala ḥ kaphapittaghna ḥ śīta ḥ saṅgrāhiśoṣa ṇ a ḥ ) and then bundles eight additional minor grains into a single verse
+solely by functional resemblance (Ca. Sū. 27.18): mukundo jhi ṇṭ igarmū ṭ ī varukā varakāstathā | śibirotka ṭ ajūr ṇ
+āhvā ḥ śyāmākasad ṛ śā gu ṇ ai ḥ 1 . Following these come barley ( yava , 27.19), bamboo grain ( ve ṇ uyava , 27.20),
+and, immediately thereafter at the close of Śūkadhānya , wheat ( godhūma ) alongside madhūlī and nāndīmukhī 1 . While
+yava ( Hordeum vulgare ) and godhūma ( Triticum spp.) maintain strong lexical continuity, bamboo grain ( ve ṇ uyava )
+has largely receded from everyday urban Indian diets, and madhūlī and nāndīmukhī illustrate interpretive drift: one
+commercial Ayurvedic website glosses them as finger millet ( Eleusine coracana ) and crowfoot grass, whereas traditional
+Hindi study guides treat them as disputed subtypes within Śūkadhānya without uniform botanical consensus 12 . 3. Podded
+Grains and Non-Linnaean Grouping (Ca. Sū. 27.24–34) Although English translations frequently label śamīdhānya
+"dicotyledons" or "pulses" 1 , the primary text places sesame ( tila , Sesamum indicum , an oilseed outside the legume
+family Fabaceae) right inside śamīdhānya alongside legumes such as mudga (green gram), māṣa (black gram, 27.24),
+rājamāṣa (27.25), kulattha (horse gram, 27.26), makuṣ ṭ haka (moth bean, 27.27), ca ṇ aka , masūra , kha ṇḍ ikā , and
+hare ṇ u (27.28), general podded śimbī varieties (27.31–32), ā ḍ hakī , avalguja , e ḍ agaja , and niṣpāva (27.33), and
+kākā ṇḍ a / ātmaguptā (27.34) 1 . The primary text's unifying logic is morphological and culinary (seeds borne in pods
+or capsules) rather than phylogenetic. Equally notable, classical treatises themselves do not always characterize the
+same pulse identically: Caraka (Ca. Sū. 27.27) describes makuṣ ṭ haka as sweet, cooling, dry, and grāhin , whereas
+modern comparative reviews point out that the Suśrutasa ṃ hitā characterizes makuṣ ṭ haka differently 1 . 4. Processing,
+Ripeness, Age, and Context as Part of Identity Reading Annapānavidhi Adhyāya alongside the eight dietary determinants (
+aṣ ṭ a āhāravidhiviśeṣāyatana ) in Vimānasthāna reveals that a Sanskrit food name alone never fixes a food's properties:
+inherent nature ( prak ṛ ti ) is immediately modified by preparation ( kara ṇ a / sa ṃ skāra ) 46 . Sūtrasthāna 27
+encodes this principle directly into its lexical distinctions. In Phala Varga (Ca. Sū. 27.125–165), unripe kapittha
+(wood apple) and unripe bilva (bael) receive starkly different descriptions from their ripe forms 32 . In Gorasa Varga
+(Ca. Sū. 27.217–249), boiling milk down to three-quarters, two-thirds, or one-half of its volume progressively shifts
+its textual heaviness, as noted in modern summaries of the chapter 2 . In K ṛ tānna Varga (Ca. Sū. 27.250–252 and
+following), water-to-grain ratio creates entirely distinct lexical items— ma ṇḍ a (including lājama ṇḍ a from roasted
+paddy), peyā (thin gruel), vilepī (thick gruel), and odana (boiled grain)—from the exact same cereal 1 . Finally, the
+closing rules (Ca. Sū. 27.309–352, SARIT)
+
+--- PDF page 11 ---
+distinguish newly harvested versus aged grain, specify carcass exclusions (27.311, Wisdom Library), classify
+post-prandial beverages ( anupāna , 27.320–321, 326 in Wisdom Library; 27.327–328 in SARIT), and trace how anatomical
+cuts of the same animal increase in heaviness from thigh to shoulder, chest, head, and organ meats (in the closing
+passage preceding 27.340 in Wisdom Library) 2 . Why Connecting Classical Names to Present-Day Indian Foods Is Uncertain
+When I look up a Sanskrit food term from Sūtrasthāna 27 in a modern translation or commercial Ayurvedic website, I
+usually find a single Latin binomial printed cleanly in parentheses. Yet Indological scholarship—especially Jan
+Meulenbeld's A History of Indian Medical Literature and transdisciplinary audits of Ayurvedic plant
+nomenclature—demonstrates that this apparent precision masks deep historical breaks 6 . Five distinct historical and
+philological mechanisms drive the uncertainty summarized above. First, experiential pedagogy produced sketchy written
+morphology . According to the 2019 transdisciplinary review ( PMC7772482 ), classical Ayurvedic literature from 1500 BCE
+to 1900 CE spans more than 200 texts (6 sa ṃ hitās , 57 nigha ṇṭ us , and 140 vyākhyās ) and over 12,000 distinct
+Sanskrit plant names, with the Carakasa ṃ hitā alone documenting 620 plants across
+
+--- PDF page 12 ---
+12,800 references 5 . Because traditional transmission relied on direct oral and field-based instruction rather than
+written morphological keys ( rūpajñāna ), etymological analysis cannot uniquely identify a species: a descriptive name
+like dīrghamūla ("long-rooted") fits several unrelated plants 5 . Once direct field lineage broke, only plants sustained
+by an unbroken living household tradition—such as haridrā , tulasī , and ārdraka —remained largely free of controversy 5
+. Second, massive commentary attrition narrowed the regional bridge . Because 55 of 64 commentaries on the Carakasa ṃ
+hitā are lost, modern readers depend heavily on two surviving witnesses separated by both geography and centuries: Jejja
+ṭ a (9th century, Nirantarapadavyākhyā , a Kashmiri scholar who cited Uttarāpatha northern flora such as bhavya ,
+pullāsa , and mācika , and noted conflicting views among earlier authorities) and Cakrapā ṇ idatta (11th century,
+Āyurvedadīpikā , active in Gau ḍ a during the reign of King Nayapāla) 5 . When Cakrapā ṇ idatta glosses a Caraka food
+name using an 11th-century vernacular (... iti loke khyāta ḥ ), he is bridging an already ancient compendium into
+eastern Indian usage—and even he records rival identifications (anye tu ... āhu ḥ ) 7 . Third, polynomial and
+property-based nomenclature breaks one-to-one mapping . Classical names frequently describe an action, habitat, or
+quality rather than a unique botanical species 5 . As Bapalal Vaidya documented, pāṣā ṇ abheda ("stone-breaker") is
+applied across regions to 10 distinct species ( Aerva lanata , Aerva javanica , Ammannia baccifera , Rotula aquatica ,
+Bergenia pacumbis , Coleus aromaticus , Bryophyllum pinnatum , Bridelia montana , Ocimum basilicum , and Homonoia
+riparia ) 5 . Conversely, a single plant can carry dozens of synonyms: śaṅkhapuṣpī accumulated 34 Sanskrit names and has
+been linked across modern ethnobotanical studies to 8 distinct species (including Convolvulus pluricaulis , Evolvulus
+alsinoides , Canscora diffusa , Clitoria ternatea , Lavandula bipinnata , Cannabis sativa , and Xanthium strumarium ), a
+dispute deepened when the 800 CE Aṣ ṭ āṅganigha ṇṭ u merged śaṅkhapuṣpī with śaṅkhinī even though the Carakasa ṃ hitā
+treats them as separate plants 5 . Shared homonyms ( akṣa , am ṛ tā ) and grammatical gender variants ( meṣaś ṛ ṅga vs.
+meṣaś ṛ ṅgī ) create further splits 6 . Fourth, chronological omissions and lexical shifts severed older lineages .
+Entire plant groups named in the early sa ṃ hitās —such as Caraka's divyauṣadhas and Suśruta's mahauṣadhis —were dropped
+in Vāgbha ṭ a's later Aṣ ṭ āṅgasa ṃ graha and Aṣ ṭ āṅgah ṛ daya , causing their identities to vanish 5 . Orthographic
+drift also occurred over time, as when kākamācī in Caraka, Suśruta, and Vāgbha ṭ a shifted to kāmacī in V ṛ nda's
+Siddhayoga 5 . Fifth, modern retrojection and culinary false friends distort contemporary reading . Modern Indian
+educational summaries and websites regularly project contemporary crops into Caraka's categories—listing maize and oats
+alongside śūkadhānya , or conflating modern market rajma ( Phaseolus vulgaris ) with rājamāṣa or tuvarī 10 . Parallel
+textual research on early Pāli monastic materia medica ( Mahāvagga VI) reaches the exact same methodological caution:
+correlations among ancient Indic plant names, vernaculars, and Linnaean species must remain provisional 49 . Following
+Meulenbeld's philological standard, careful scholars refrain from translating uncertain botanical names rather than
+substituting speculative modern labels 47 .
+
+--- PDF page 13 ---
+Case Studies Where Confident Modern Identification Is Unsupported To test how these systemic problems play out on
+specific food names, I compiled eight concrete case studies—anchored in Sūtrasthāna 27 and cross-referenced elsewhere in
+the Carakasa ṃ hitā —explicitly separating Primary Text , Classical Commentary , and Modern Interpretation . 1. Rājamāṣa
+(Ca. Sū. 27.25) and the Rajma / Cowpea False Friend In the primary text , rājamāṣa appears in Śamīdhānya Varga right
+after mudga and māṣa (Ca. Sū. 27.25: ... tatsvādur vātalo rūkṣa ḥ kaṣāyo viśado guru ḥ ||25||), characterized as sweet,
+dry, astringent, non-slimy, heavy, and vāta -aggravating, with no morphological description of the pod or seed 1 . In
+later lexical tradition , the 16th-century Bhāvaprakāśanigha ṇṭ u ( Dhānyavarga 44–45) adds synonyms ( mahāmāṣa , capala
+, bala ) and vernacular links such as varava ṭ ī (cognate with Bengali barbati ) 36 . In modern interpretation , rajma
+in contemporary Indian shops refers to the red kidney bean ( Phaseolus vulgaris ), a different species entirely; careful
+Ayurvedic glossaries explicitly warn against equating rājamāṣa with rajma , identifying it instead with cowpea ( Vigna
+unguiculata / Dolichos catjang , Hindi lobia / chawli ) 1 . Yet modern student slide decks and review articles still
+slip Phaseolus vulgaris into Śamīdhānya comparisons—one review even mislabels Tuvarī as Phaseolus vulgaris 11 . Even
+among non- rajma proposals, botanical references diverge across Vigna unguiculata , Vigna cylindrica , and Vigna
+vexillata 1 . A confident equation with modern rajma is unsupported, and even the cowpea reading spans multiple Vigna
+taxa. 2. Varaka, Cīna, and the Śyāmāka-Like Minor Grains (Ca. Sū. 27.14, 18) In the primary text , Ca. Sū. 27.14 lists
+varaka and cīna among grains slightly distinct from ṣaṣ ṭ ika
+
+--- PDF page 14 ---
+rice 31 , while Ca. Sū. 27.18 groups eight minor grains— mukunda , jhi ṇṭ i , garmū ṭ ī , varuka , varaka , śibira ,
+utka ṭ a , and jūr ṇ āhva —purely by functional resemblance to śyāmāka (śyāmākasad ṛ śā gu ṇ ai ḥ ) 1 . In modern
+interpretation , Charaka Samhita Online identifies varaka as proso millet ( Panicum miliaceum ), and Sanskrit
+dictionaries record cīnaka for proso millet, yet even a commercial grain-history overview concedes that proso millet is
+only "possibly" attested in Ayurveda 31 . For the remaining names in verse 18 ( mukunda , jhi ṇṭ i , garmū ṭ ī , śibira
+, utka ṭ a ), the primary text offers zero morphological detail, leaving confident one-to-one mapping onto standardized
+present-day market millets unsupported by the verse itself. Likewise, modern college summaries that place maize and oats
+under Śūkadhānya reflect contemporary dietary extrapolation rather than Caraka's text 12 . 3. Kākā ṇḍ a (Ca. Sū. 27.34;
+cf. 23.217) and Vāyasapīluka (23.217) In the primary text , the closing verse of Śamīdhānya Varga (Ca. Sū. 27.34) states
+kākā ṇḍ omā(lā)tmaguptānā ṃ māṣavat phalam ādiśet—even preserving an internal textual variant ( kākā ṇḍ omā / kākā ṇḍ
+olā ) in Charaka Samhita Online —equating the seed/fruit of kākā ṇḍ a / kākā ṇḍ olā and ātmaguptā with māṣa 1 . In the
+toxicology section of the Carakasa ṃ hitā (23.217), kākā ṇḍ a and vāyasapīluka appear again. In classical commentary ,
+as documented in a critical philological study published by the Austrian Academy of Sciences (austriaca.at) , Jejja ṭ
+a's remarks on 23.217 "differ entirely from those by Cakra[pā ṇ i]": Jejja ṭ a identifies kākā ṇḍ a (whose identity is
+"usually said to be unknown") with kākanandī , whereas Cakrapā ṇ idatta glosses vāyasī as kākamācī 9 . In modern
+interpretation , translators fracture without textual justification: R. K. Sharma and Bhagwan Dash leave vāyasapīluka
+untranslated while bracketing "kākamācī"; P. V. Sharma renders it as kākapīluka and assigns Diospyros montana Roxb. ("no
+one shares this view with him"); and Brahmānand Tripā ṭ hī unhesitatingly identifies it with kucilā ( Strychnos
+nux-vomica ) 9 . The Austrian Academy study's assessment sums up the broader philological lesson: "These facts make it
+clear that no consensus has been reached. Arguments for the identifications are conspicuous by their absence" 9 . 4.
+Matsyākhyaka (Ca. Sū. 27, Śākavarga and Āyurvedadīpikā) In the primary text , matsyākhyaka is enumerated among cooked
+leafy vegetables ( śāka ) in Sūtrasthāna 27 7 . In classical commentary , the GRETIL transcription of Cakrapā ṇ idatta's
+Āyurvedadīpikā records: matsyākhyako macchu iti loke khyāta ḥ anye tu aindrībheda ṃ matsyākhyakam āhu ḥ (" Matsyākhyaka
+is known in common parlance as macchu ; others, however, say matsyākhyaka is a variety of aindrī ") 7 . For modern
+interpretation , this single commentarial sentence is decisive: it demonstrates that ambiguity over a Sūtrasthāna 27
+vegetable did not begin with colonial botany—even an 11th-century commentator had to invoke a regional vernacular (
+macchu ) while openly acknowledging a competing identification ( aindrībheda ) 7 . 5. Parpa ṭ akīphala (Ca. Sū. 27,
+Phalavarga) and Śārṅgeṣ ṭ hā In the primary text , parpa ṭ akīphala appears in Phala Varga (Ca. Sū. 27.125–165)
+alongside vārtākaphala 1 . In later lexicons , medieval nigha ṇṭ us ( Śo ḍ hala , Madanapāla , and Bhāvaprakāśa )
+introduce terms such as parpa ṭ ī , cirapo ṭ ikā , and ṭ aṅkārī , linking śārṅgeṣ ṭ hā to kākamācī ( kākamācī-anukara )
+38 . In modern interpretation , a pharmacognostic review archived at
+
+--- PDF page 15 ---
+PMC5255973 notes that P. V. Sharma and Thakur Balwant Singh identify Caraka's parpa ṭ akīphala as Physalis minima Linn.
+(ground cherry, Solanaceae), inferring that Śo ḍ hala was Gujarati and borrowed the Gujarati vernacular parpa ṭ ī 38 .
+Yet other commentators equate the linked term śārṅgeṣ ṭ hā with Cardiospermum halicacabum Linn., an unrelated species 38
+. The modern identification thus rests on late-medieval regional inference rather than direct evidence in Caraka. 6.
+Amlavetasa and Unavailable Fruits (Ca. Sū. 27.125–165) In the primary text , Phala Varga enumerates amlavetasa , aiṅguda
+, bibhītaka , karcūra , and karañja 1 . In modern interpretation , the editors of Charaka Samhita Online explicitly note
+that all five of these fruit entries are not used today because of non-availability 1 . Even more revealingly, that
+online edition glosses amlavetasa as Hippophae rhamnoides subsp. salicifolia , whereas amlavetasa is a textbook
+contested plant in Bapalal Vaidya's Some Controversial Drugs in Indian Medicine and P. V. Sharma's Dravyagu ṇ a-vijñāna
+1 . Printing a single modern binomial obscures an unresolved botanical debate. 7. Ambaṣ ṭ hā, Pi ṇ yāka Śāka (Ca. Sū.
+27.4), and Nāndīmukhī / Madhūlī Three additional cases show how glosses quietly harden into false certainty across
+commentary and popular websites. For ambaṣ ṭ hā , Cakrapā ṇ idatta calls it a "variety of pā ṭ hā " ( Cissampelos
+pareira ), yet modern scholars remain divided among Cissampelos pareira , Hibiscus cannabinus , and Solanum species 6 .
+For pi ṇ yāka śāka (Ca. Sū. 27.4, pi ṇ yākaśāka ṃ glapayati), Charaka Samhita Online prudently leaves it as "green
+pinyaka ", whereas a popular Ayurvedic blog translates it without explanation as "Harita Shigru" 1 . And for nāndīmukhī
+and madhūlī at the end of Śūkadhānya , a commercial clinic site renders them confidently as finger millet ( Eleusine
+coracana ) and crowfoot grass, even while traditional Hindi study notes flag their exact subtype classification as an
+open examination point 32 . 8. Prepared Dishes in K ṛ tānna Varga (Ca. Sū. 27.250 and Following): Name Continuity vs.
+Culinary Continuity Even where a classical dish name survives into modern Indian languages, lexical survival does not
+guarantee recipe continuity. In the GRETIL Āyurvedadīpikā commentary , rasālā is glossed as śikhari ṇ ī (rasālā
+syācchikhari ṇ ī sugh ṛ ṣ ṭ a ṃ sasara ṃ dadhi iti)—churned or strained curd retaining its cream, a clear ancestor of
+modern shrikhand —yet exact fermentation, sweetening, and spicing profiles cannot be assumed identical across two
+millennia 7 . Similarly, vesavāra appears in Caraka's Sūtrasthāna 27 33 , and food historian K. T. Achaya (quoted in a
+university study of pippalī ) describes vesavāra from Suśruta's parallel account as minced meat stuffing spiced with
+long pepper ( pippalī ), black pepper ( marica ), and ginger, or sweetened with jaggery ( gu ḍ a ) and ghee 25 .
+Crucially, the classical spice palette in Sūtrasthāna 27 (27.250–308, SARIT) relies on ārdraka , pippalī , marica , and
+hiṅgu —not the chili peppers, tomatoes, or potatoes that characterize so many modern Indian sūpa (dal) and meat dishes 2
+. Summary Audit: Separating Primary Text, Commentary, and Modern Claims
+
+--- PDF page 16 ---
+Sanskrit Term & Citation Primary Text (Mūla) Classical Commentary / Lexicon Modern Claims & Unsupported Leaps
+Uncertainty Level Rājamāṣa (Ca. Sū. 27.25) 1 Pulse in Śamīdhānya ; sweet, astringent, dry, heavy, non-slimy 1
+Bhāvaprakāśa ( Dhānyavarga 44–45) adds mahāmāṣa , capala , bala ; varava ṭ ī 36 Popularly confused with market rajma (
+Phaseolus vulgaris ); botanical sources split across Vigna unguiculata , V. cylindrica , V. vexillata 10 High (market
+rajma match unsupported) Varaka , Cīna , Mukunda–Jūr ṇ āhva (Ca. Sū. 27.14, 18) 1 Śūkadhānya grains; 27.18 grouped
+solely by analogy to śyāmāka 1 Later dictionaries record cīnaka 31 Provisionally linked to proso millet ( Panicum
+miliaceum ) and minor millets; no morphological proof in mūla 31 High Kākā ṇḍ a (Ca. Sū. 27.34; 23.217) & Vāyasapīluka
+(23.217) 1 Śamīdhānya seed equated with māṣa (27.34); variant kākā ṇḍ omā/lā 1 Jejja ṭ a ( kākanandī ) and Cakrapā ṇ i (
+vāyasī = kākamācī ) diverge entirely 9 Modern translators split across kākamācī , Diospyros montana , and Strychnos
+nux-vomica without textual arguments 9 Very High (unresolved) Matsyākhyaka (Ca. Sū. 27, Śāka ) 7 Listed among cooked
+vegetables ( śāka ) 7 Cakrapā ṇ i cites vernacular macchu AND rival view ( aindrībheda ) 7 Modern glosses often pick a
+single species while overlooking High (contested since 11th c.)
+
+--- PDF page 17 ---
+Cakrapā ṇ i's own recorded disagreement 7 Parpa ṭ akīphal a (Ca. Sū. 27.125–165) 1 Listed in Phala Varga alongside
+vārtākaphala 1 Śo ḍ hala / Mada napāla link Gujarati parpa ṭ ī / cirapo ṭ ikā / śārṅgeṣ ṭ hā 38 Split between Physalis
+minima (Solanaceae) and the unrelated Cardiospermu m halicacabum 38 High Amlavetasa (Ca. Sū. 27.125–165) 1 Listed in
+Phala Varga 1 Long-standing regional divergence across dravyagu ṇ a literature 39 CSRTSDC marks unavailable and glosses
+Hippophae rhamnoides ; classic controversial drug in Bapalal Vaidya 1 Very High Ambaṣ ṭ hā (classical corpus) 6 Named in
+Carakasa ṃ hitā 6 Cakrapā ṇ i glosses it as a variety of pā ṭ hā 6 Debated among Cissampelos pareira , Hibiscus
+cannabinus , and Solanum spp. 6 High Ārdraka , Pippalī , Marica , Hiṅgu , Mudga , Māṣa , Yava , Godhūma (Ca. Sū. 27) 1
+Core grains, pulses, and spices in Sūtrasthāna 27 1 Stable lexical continuity across commentaries 5 Strongest modern
+identifications (ginger, long pepper, black pepper, asafoetida, mung, black Low (highest confidence; cultivar and
+processing nuances remain)
+
+--- PDF page 18 ---
+gram, barley, wheat) backed by unbroken living use 2 Methodological Checklist for Future Diary Entries Whenever I log
+another Sanskrit food term from the Carakasa ṃ hitā in this personal diary, I will enforce five reading rules: 1. Cite
+the edition alongside the verse: Always record whether a verse citation follows the 1941 Nirnaya Sagar Press / SARIT
+numbering (352 verses in Ca. Sū. 27), Charaka Samhita Online , or Wisdom Library , and flag textual variants such as tūr
+ṇ aka / mūr ṇ aka or kākā ṇḍ omā / kākā ṇḍ olā 1 . 2. Keep mūla , vyākhyā , and modern glosses strictly separate: Never
+treat Cakrapā ṇ idatta's 11th-century Gau ḍ a glosses, Jejja ṭ a's 9th-century Kashmiri remarks, 16th-century nigha ṇṭ u
+synonyms, or modern Latin binomials as statements originating in Agniveśa/Caraka 6 . 3. Screen for modern retrojections
+and functional homonyms: Flag any modern claim that reads contemporary market staples (such as Phaseolus vulgaris ,
+maize, or oats) back into classical vargas , or assumes a property-based name ( pāṣā ṇ abheda , dīrghamūla ) maps to one
+botanical species 5 . 4. Separate ingredient continuity from dish continuity: Even when an ingredient ( mudga , dadhi ,
+pippalī ) or dish name ( rasālā , vesavāra , sūpa ) survives into present-day India, record how processing ( kara ṇ a ),
+ripeness, age, and historical shifts in spices alter the resulting preparation 4 . 5. Adopt Meulenbeld's philological
+restraint: Where primary morphological evidence is absent and commentators disagree, keep the Sanskrit headword
+untranslated in my notes rather than repeating an unverified modern English or Linnaean identification 9 . Works cited
+1. Annapanavidhi Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Annapanavidhi_Adhyaya 2.
+Annapānavidhi Adhyāya (Charaka Samhita, Sūtrasthāna 27),
+https://nighantu.ageayurveda.com/text/charaka-samhita/sutrasthana/27/ 3. Classification Of Foods And Drinks - Charaka
+Samhita Sutrasthana 27, https://www.easyayurveda.com/classification-of-foods-and-drinks-charaka-sah mita-sutrasthana-27/
+4. Charaka Samhita Sutrasthana Chapter 27: Food & Drink,
+https://ayurvedahub.in/blogs/ayurvedic-wellness/charaka-samhita-part-27-sutras thana-chapter-27-food-drink-heavy-light
+5. Controversial identities of medicinal plants in classical literature of,
+https://www.researchgate.net/publication/339296681_Controversial_identities_of_
+medicinal_plants_in_classical_literature_of_Ayurveda
+
+--- PDF page 19 ---
+6. https://pmc.ncbi.nlm.nih.gov/articles/PMC7772482/ 7. Agniveśa: Carakasa ṃ hitā-parts with the Āyurvedadīpikā
+(GRETIL), https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_agniv
+eza-carakasaMhitA-parts-comm.htm 8. Jejjata (9th century AD) and his informations,
+https://insa.nic.in/writereaddata/UpLoadedFiles/IJHS/Vol07_2_2_PVSharma.pdf 9. A Quest for Poison Trees in Indian
+Literature, Along with Notes on, https://austriaca.at/0xc1aa500d_0x001e1d22.pdf 10. Rajamasha (Cowpea) in Ayurveda:
+Everyday Use - Swastik, https://swastik.fit/learn/herbs/rajamasha 11. Shimbi dhanya Varga and Comparison with todays
+food items, https://www.slideshare.net/slideshow/shimbi-dhanya-varga-and-comparison-wit
+h-todays-food-items-ayurveda-approach-with-guna-karma/235456165 12. SHUKA DHANYA VARGA (GROUP OF CEREALS),
+https://ijapr.in/index.php/ijapr/article/download/935/827/2681 13. Charaka Samhita - Wikipedia,
+https://en.wikipedia.org/wiki/Charaka_Samhita 14. Charaka Samhita Overview and Insights | PDF - Scribd,
+https://www.scribd.com/document/807807493/Charaka-Samhita 15. Meulenbeld A History of Indian Medical Literature Vol IA
+1999 - Scribd, https://www.scribd.com/document/506176844/Meulenbeld-a-History-of-Indian- Medical-Literature-Vol-IA-1999
+16. Sutra Sthana - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Sutra_Sthana 17. Yajjah Purushiya
+Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Yajjah_Purushiya_Adhyaya 18. Charaka Samhita,
+https://www.rkamc.org.in/images/Charaka-Samhita-Acharya-Charaka.pdf 19. Atreyabhadrakapyiya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Atreyabhadrakapyiya_Adhyaya 20. Adhyaya(chapters) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Adhyaya(chapters) 21. Madanakalpa Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Madanakalpa_Adhyaya 22. Adhyaya(chapters) - Charak Samhita,
+https://carakasamhitaonline.com/index.php?title=Talk:Adhyaya(chapters) 23. Abstracts - Sutra Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Abstracts_-_Sutra_Sthana 24. FRUITS IN CLASSICAL TEXTS OF AYURVEDA – A
+REVIEW, https://www.wjpmr.com/download/article/44022019/1551603154.pdf 25. Pippali - An Ingredient as Food and Medicine,
+https://www.tdu.edu.in/post/pippali-an-ingredient-as-food-and-medicine 26. SARIT Corpus Search,
+https://sarit.indology.info/?order=author 27. balya karma mentioned in ayurveda: a critical review - ResearchGate,
+https://www.researchgate.net/publication/331635529_BALYA_KARMA_MENTIONE D_IN_AYURVEDA_A_CRITICAL_REVIEW
+
+--- PDF page 20 ---
+28. Diet and Dietetics (Annapana-vidhi) [Chapter 27] - WisdomLib.org,
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627537. html 29. Sutrasthana (Sutra Sthana) —
+General Principles, https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627510. html 30. Agnivesa:
+Carakasamhita - GRETIL, https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 31. Proso
+Millet (Baragu, Panivaragu, Chena): History, Names & Nutrition,
+https://www.dhatuorganics.com/blogs/dhatu-blog/proso-millet-history 32. Charak Samhita - Chapter 27 (Annapanavidhi
+Adhyaya), https://www.planetayurveda.com/library/charak-samhita-sutrasthana-chapter-27 -annapanavidhi-adhyaya/ 33. चरक
+सू त्र 27 | PDF - Scribd, https://www.scribd.com/document/937059728/%E0%A4%9A%E0%A4%B0%E0%
+A4%95-%E0%A4%B8%E0%A5%82%E0%A4%A4-%E0%A4%B0-27 34. Charaka Samhita (English translation),
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english 35. UDAVARTA AND DIET,
+https://ijapr.in/index.php/ijapr/article/download/3820/3764/9671 36. Cowpeas/ Vigna catiang - Ayurvedic Properties, Uses
+& Parts Used, https://www.planetayurveda.com/library/cowpeas-chinese-beans-vigna-catiang- walp/ 37. Sariputta's Fever
+and the Lotus Stalks: Charaka on Bisa, https://ayurvedahub.in/blogs/ayurvedic-wellness/sariputta-fever-lotus-stalks-mo
+ggallana-naga-mandakini-lake-vinaya-mahavagga-charaka-sutrasthana-27-bisa- seven 38. Identity of Ṭ aṅkārī (Physalis
+Minima Linn.) in Ayurvedic Classics, https://pmc.ncbi.nlm.nih.gov/articles/PMC5255973/ 39. Amlavetasa · Drug Atlas -
+quirkykashi, https://www.quirkykashi.com/dravyaguna/atlas/d/ct_amlavetasa.html 40. Charaka Samhita Sutrasthana Chapter
+27 - Annapana Vidhi Adhyaya, https://pocketayurveda.com/charaka-samhita-sutrasthana-chapter-27-healthy-a
+yurveda-diets-and-drinks-annapana-vidhi-adhyaya 41. Medical geography in Charaka Samhita - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC4492020/ 42. Indian Journal of Ancient Medicine and Yoga - Red Flower
+Publication, https://rfppl.co.in/public/uploads/article_issue/1752727814_68788106c36d2.pdf 43. a literary survey of
+aushadha and ahara dravya vargas with special, https://www.researchgate.net/publication/378814413_A_LITERARY_SURVEY_OF_A
+USHADHA_AND_AHARA_DRAVYA_VARGAS_WITH_SPECIAL_REFERENCE_TO_BRI HATTRAYI 44. Projecr Food History | PDF | Historiography |
+Ayurveda - Scribd, https://www.scribd.com/document/995424161/projecr-food-history 45. Shimbhi Dhanya Varga: Health
+Benefits of Pulses | PDF - Scribd,
+
+--- PDF page 21 ---
+https://www.scribd.com/document/447207605/989-999-pdf 46. ASHTA AHARA VIDHI VISHESA AYATANAS - kavyashree.pptx,
+https://www.slideshare.net/slideshow/aahara-ashta-ahara-vidhi-vishesa-ayatanas -kavyashree-pptx/286156875 47. Journal of
+Indian Medical Heritage - Ovid, https://www.ovid.com/jnls/JIMH 48. Chakrapani Datta's Impact on Charak Samhita | PDF -
+Scribd, https://www.scribd.com/document/624268330/3BB-253-DRROHITSHARMA 49. medicinal plants in early buddhist india,
+https://www.ijrpa.com/myimgup/169309460IJRPA-4725.pdf 50. Vitalisation Therapy in Kalyā ṇ akāraka,
+https://hasp.ub.uni-heidelberg.de/catalog/view/815/1343/93819 51. Rajamasha, Raja-masha, Rājamāṣa, Rajan-masha: 15
+definitions, https://www.wisdomlib.org/definition/rajamasha 52. Cowpea - Vigna unguiculata (Lobia) - Qualities,
+Benefits, Research, https://www.easyayurveda.com/cow-pea-lobia/

@@ -1,0 +1,383 @@
+M03 Self-Report Diary Vocabulary Comparison.pdf
+
+--- PDF page 1 ---
+Comparing Self-Report Vocabularies for Guna No existing self-report vocabulary fits a private Android diary built for
+days when even a few taps feel difficult: formal instruments for attention, mental effort, low states, and everyday
+functioning rely on 1–47 items or multi-step pairwise weightings, whereas informal alternatives (spoons, traffic lights,
+"paralysis" subtypes) trade empirical validation for lived resonance. Across the sources reviewed, the recurring
+conceptual problem is semantic collapse—single labels such as "hyperfocus," "sluggish," "tired," "low," or "didn't do
+it" merge experiences that differ in pleasure, control, activation, environmental friction, and perceived cause. This
+concise comparison separates documented practice (definitions, wording, findings, and limitations explicitly reported in
+the cited sources, with provenance noted inline) from inference (untested design implications for optional, low-burden
+recording in Guna). Three caveats frame the evidence upfront: only the opening abstract sentence of the 2021 Frontiers
+in Psychology autistic inertia study was accessible, so its detailed participant themes and quotes could not be verified
+1 ; popular energy-pacing frameworks rest on small observational or unstudied foundations 2 ; and several cited samples
+skew White, university-educated, spoken-language, or pediatric 5 . Cross-Domain Comparison of Self-Report Vocabularies
+The table summarizes documented practice only—what each vocabulary distinguishes, its source tier and visible date,
+typical administration format, and documented wording issues or scope limits. Guna-specific inferences follow in later
+sections. Domain Vocabulary / Framework & Direct Link Source Type & Vintage Core Distinction s Document ed Format /
+Reporting Load Document ed Loaded Wording & Blind Spots Attention Flow vs. hyperfocus ( Ashinoff & Abu-Akel, 2021 7 ;
+PMC135389 10 8 ; PMC114473 Peer-review ed PMC articles (Ashinoff & Abu-Akel 2021; others undated in Deep absorption,
+narrowed attention, time distortion, intrinsic reward; ADHD Flow Short Scale: 10 items 7 ; semi-struct ured interviews
+for lived immersion 6 Traditional literature frames "flow" as optimal/pos itive and "hyperfocus " through a negative
+
+--- PDF page 2 ---
+91 6 ; Wikipedia 9 ) excerpts) research investigates both flow- and perseverati on-like facets; autism accounts link
+immersion to difficulty stopping (inertia) lens 6 ; earlier term "stimulus overselectiv ity" called "excessive and
+maladaptiv e" 10 Attention Monotropis m & "attention tunnel" (Garau et al., 2023 preprint in PMC128034 52 11 ; Autistic
+Realms 12 ; J.M. Struijk 13 ) Pre–peer-r eview OSF preprint (2023) 11 + community blogs (Jul 2023, Dec 2026); non-diagno
+stic Narrow ("torch beam") vs. diffused ("polytropic ") attention; "interest" covers worries as well as hobbies; missed
+time/interoc eption; painful disruption; links to inertia Monotropis m Questionnai re (MQ): 47-item online self-report;
+1,110 participants (756 autistic, 354 non-autistic ) 12 Strong subjective validity reported, but cited as a preprint
+rather than a peer-revie wed journal article; explicitly not a diagnostic tool 13 Attention Off-task states ( PMC10552
+942 15 ; Colab.ws index 16 ) Peer-review ed PMC article + article-inde x aggregator (undated in Distinguish es
+intentional vs. unintention al mind wandering Administrati on format not specified in accessible excerpts Accessible
+excerpts name the four constructs without detailing
+
+--- PDF page 3 ---
+excerpts) (Seli et al., 2016), external distraction, and mind-blanki ng (Ward & Wegner, 2013) everyday low-capacit y
+self-report wording Attention Cognitive Disengage ment Syndrome (CDS, formerly SCT) ( Becker et al., 2023 17 ; PMC10940
+202 5 ; Krone et al., 2023 18 ; Peace Humanistic 1 9 ) Peer-review ed consensus & studies (2023–Jul 2024) + clinician
+blog Decoupling from external context, mental fog/blankne ss, drowsiness, low energy; distinct from ADHD inattention/
+disorganiza tion; linked to sleepiness and cognitive-lo ad latency Clinical rating scales (e.g., CBCL, Barkley SCT) 5
+Per clinician blog, "sluggish" implies an unestablish ed processing deficit and is experience d as pejorative/s
+tigmatizing 1 9 ; pediatric samples dominate medical review 5 Mental effort NASA-TLX ( Manual PDF 20 ; AHRQ Toolkit 21 ;
+Wikipedia 22 ; Koji 23 ) Official NASA/gov docs (1986/1988 manual 22 ; PDF hosted Mar 2026) + UX/encyclo pedia refs 3
+demands (Mental, Physical, Temporal) vs. 3 person–tas k interactions (Effort, Frustration, Own Post-task: 6 subscales
+(0–100 in 5-pt steps 20 ; AHRQ cites 1–20 21 ) + 15 pairwise comparison s ("laborious") "Effort" blends mental &
+physical work 22 ; UX guide notes Performanc e runs perfect (low) → failure
+
+--- PDF page 4 ---
+Performanc e); dropped fatigue and merged Stress/Frust ration from 9-scale predecesso r 20 21 ; "raw TLX" drops weights
+22 (high) 23 ; Frustration mixes stress, irritation, discourage ment, insecurity 21 Mental effort Rating Scale Mental
+Effort (RSME, Zijlstra 1993) & effort paradox (cited in PMC120495 91 25 ) Peer-review ed PMC citation (undated in
+excerpt) RSME scores perceived mental effort from 0 to 220; "The effort paradox: Effort is both costly and valued" Scale
+details truncated beyond 0–220 range Accessible excerpt omits item wording and context boundaries Mental effort /
+cognition PROMIS Cognitive Function v2.0 26 Official NIH/NINDS CDE doc (updated Jun 2024) Splits self-reporte d
+cognitive weaknesse s (concerns) from cognitive abilities ("two sides of one coin") Item bank / short forms; T-scores
+(general population mean 50, SD 10 27 ) High score always means more of the domain—so higher = poorer on fatigue, better
+on physical function 26 ; digital integration requires HealthMeas ures approval 28
+
+--- PDF page 5 ---
+Low states Circumplex Model / Core Affect ( Posner, Russell & Peterson, 2005 29 ; Bower thesis 30 ) Peer-review ed PMC
+theory (2005; citing Russell, 2003) + thesis Two underlying dimensions —valence and arousal—up on which cognitive
+processes layer situational interpretati on to form specific emotions Theoretical model rather than a fixed diary
+questionnai re in cited excerpts Core affect alone excludes situational and historical context until cognitively
+interpreted 2 9 Low states MFI-20 ( PubMed 31 ; RJDNMD 32 ) & fatigue–apa thy overlap ( PMC90725 43 33 ) PubMed abstract
+(Smets et al., 1995 32 ) + peer-revie wed PMC article Multidimen sional fatigue (includes general & physical; full
+dimension list truncated); empirical overlap between behavioral apathy and reduced motivation and activity in fatigue
+MFI-20: 20 items 31 Accessible excerpts confirm behavioral- apathy overlap 33 but truncate remaining MFI-20 subscale
+labels Low states PROMIS Fatigue ( Basics 27 ; Manual, Nov 2026 28 ; Measure Official HealthMeas ures docs (2026) Mild
+tiredness to sustained exhaustion; separates experience Mostly past 7 days: short forms 4–10 items; screen-to- CAT 1–8
+Items embed causal wording (" because I am tired " /
+
+--- PDF page 6 ---
+Differences, Nov 2026 34 ; Fatigue 8a, Jun 2026 35 ) ("run-down, " "bothered") from impact ("trouble starting/fini
+shing," "push yourself") items 27 ; 7b Daily asks "since waking up" 34 " because of your fatigue ") 35 ; digital
+platform integration requires HealthMeas ures approval 28 Low states Autistic burnout, sensory overload & shutdown (
+PMC13346 148 36 ; PMC126923 41 37 ; Frontiers Neurosci, 2026 38 ; UW–Madiso n thesis 39 ) Peer-review ed PMC / Frontiers
+(2026) + thesis (others undated in excerpts) Co-occurri ng excessive sleepiness & inability to sleep (327 codes; 48.5%
+of somatic, 28.8% of all); noise/light pain/hypers ensitivity (167 codes; 24.8% somatic, 14.7% all); apathy; brain fog;
+shutdown vs. meltdown Qualitative coding of lived burnout accounts 36 "Meltdown" & "shutdown" originate in autism
+lexicon for emotional dysregulati on 38 ; informal metaphors (e.g., "screens") lack standardize d anchors 39 Low states
+Restorative solitude vs. loneliness ( PMC10637 102 40 ; PMC117055 Peer-review ed PMC qualitative & lab experiment
+(N=224; Companion ate, total, and chosen-acti vity solitude centered on Qualitative interviews 40 ; pre/post state
+affect across 10-min lab Literature cited in [96] notes solitude can be viewed as
+
+--- PDF page 7 ---
+12 41 ) undated in excerpts) quiet and freedom from scrutiny/con forming to others; 10 min alone drops high-arousa l
+affect; positive framing raises low-arousal positive affect solitude 41 inherently distressing/ pathogenic unless
+reframed Everyday functioning WHO ICF ( Springer textbook ch. 42 ; NAS 2019 Report 43 ) Textbook + National Academies
+consensus report (2019) Capacity (ability to execute a task) vs. Performan ce (what happens in current environmen t);
+Activities vs. Participatio n; environmen tal & personal factors 9 life domains; disability/w ork-ability assessment
+framework 4 2 Designed for institutional health, disability, and work-requir ement assessment rather than brief personal
+journaling 42 Everyday functioning Energy Envelope, Spoon Theory, Energy Accounting, Vendor blog, university OER,
+clinician blog, JMIR Available vs. expended energy (Envelope, Jason et al. 4 ); finite Daily diaries; vendor blog
+describes 0–100 ratings Small observation al evidence in ME/CFS 2 , limited in Long
+
+--- PDF page 8 ---
+Traffic Lights ( Welltory blog 2 ; OER Long COVID ch. 3 ; Neurodiver gent Insights 4 ; JMIR mHealth, 2026 44 ) mHealth
+(2026) daily units (Spoons, Miserandin o 2003); cost/restore balance (Accountin g); red/yellow/g reen categorizati on;
+quiet closed-eye s rest vs. TV/reading anchored to "when you were fully well" 2 COVID 3 , unstudied for neurodiverg ent
+burnout 4 ; "red" conflicts across guides ( 4 vs. 46 ) Everyday functioning / inertia Autistic inertia ( Frontiers, 2021
+1 ; PMC114473 91 6 ) & "ADHD paralysis" ( Scribd UX doc 47 ) Peer-review ed Frontiers/P MC; non-peer-r eviewed UX doc
+(Scribd) Difficulty starting and stopping tasks tied to immersion/ monotropis m 6 ; Scribd UX doc divides mental ,
+choice , and task paralysis Qualitative accounts / informal UX framing Full text of 2021 Frontiers paper inaccessible
+here; Scribd doc is unvalidated design framing containing strong neurobiolog ical assertions Core Contrasts Enjoyable
+Immersion vs. Difficulty Disengaging Documented practice. Researchers disagree on whether "flow" and "hyperfocus" name
+one state or two separable ones. Ashinoff and Abu-Akel (2021) conclude they "appear to be the same phenomena, just with
+different names and initially reported in different fields of psychology," noting that experiencing an activity as
+intrinsically rewarding may be a criterion for entering flow rather than an effect—while explicitly cautioning that more
+research is needed ( PMC7851038 7 ). Yet other ADHD literature keeps flow-like enjoyment distinct from
+perseveration-like difficulty disengaging or switching ( Wikipedia 9 ; PMC13538910 8 ), and an older
+
+--- PDF page 9 ---
+skeptical claim by Webb et al. (2005, cited via Wikipedia 48 ) dismissed ADHD "hyperfocus" as a softer term for
+perseveration (though later ADHD studies report elevated flow and hyperfocus alongside symptoms 49 ). A community blog
+summarizing the 2023 Monotropism Questionnaire preprint resolves the tension through neutral attentional pull:
+"interest" means anything commanding attention, "so a worry can hold the tunnel just as firmly as a hobby" ( J.M.
+Struijk 13 ). First-person qualitative evidence undermines any clean good-versus-bad split. In semi-structured
+interviews with 24 Autistic adults ( PMC11447391 6 ), participants described task immersion as deeply joyful—even "the
+most amazing feeling in the world"—and authentic, letting them be themselves "with no pretences," at the same time as
+missed hunger and self-care, sleep deprivation, exhaustion, neglected work or household duties, distress at unexpected
+interruptions, and difficulty stopping tied to Autistic inertia 6 . Similarly, in children with ASD and controls (
+PMC9579965 10 ), higher attentional-strength scores predicted higher perseveration/perfectionism—yet predicted item
+scores still remained below the cut-off for an OCD symptom across the observed range, illustrating why narrow focus
+should not automatically be pathologized. Inference (for Guna). Offering a single "hyperfocus" or "flow" chip forces
+users to mislabel either enjoyable immersion as a problem or distressing lock-in (e.g., worry looping or unwanted
+scrolling) as rewarding. Separating three optional facets avoids that collapse: felt tone (enjoyable/authentic vs.
+tense/stuck), switching ease (easy to pause vs. hard to stop or harshly interrupted), and body/life spillover (noticed
+needs/time vs. missed meals, sleep, or duties). Feeling Slow vs. Being Unable to Begin Documented practice. Four
+distinct vocabularies describe experiences commonly blurred into feeling slow, tired, or unmotivated. First, cognitive
+disengagement syndrome (CDS)—adopted by a 13-researcher international work group after 10 meetings, per a clinician blog
+summary of Becker et al. (2023) ( Peace Humanistic 19 ; PMC9943858 17 )—tracks mental fogginess, blankness, drowsiness,
+low energy, and decoupling from the external environment rather than disorganization alone. In pediatric medical
+reviews, CDS correlates with sleep problems and excessive daytime sleepiness ( PMC10940202 5 ); in adults with ADHD,
+Krone et al. (2023) found slower latencies and altered cognitive strategies under increased cognitive load (without
+minimal-load response-inhibition differences), noting executive-function deficits and possible emotion dysregulation
+behind higher impairment ( PMC11747905 18 ). Second, clinical fatigue instruments embed attribution directly in
+initiation wording: PROMIS Fatigue 8a asks whether someone had "trouble starting things because I am tired " and
+"trouble finishing things because of your fatigue " ( Fatigue 8a PDF 35 ). Third, Autistic inertia names difficulty
+starting and stopping tasks ( Frontiers, 2021 1 ; PMC11447391 6 ), linked in community summaries of the MQ preprint to
+decision-making difficulty ( Autistic Realms 12 ; J.M. Struijk 13 ); however, because only the opening abstract sentence
+of the 2021 Frontiers paper was accessible here, its participant quotes and exact themes differentiating inertia from
+tiredness, apathy, laziness, or wanting to act could not be verified 1 . Fourth, apathy denotes missing drive alongside
+stalled initiation—described in autistic burnout accounts as "complete apathy with no ability to start a task, no wish
+to finish it even if you can get started" ( PMC13346148 36 ) and
+
+--- PDF page 10 ---
+showing empirical overlap with fatigue-linked reduced motivation and activity ( PMC9072543 33 ). Separately, a
+non-peer-reviewed UX document on Scribd 47 divides "ADHD paralysis" into mental (sensory/emotional flood), choice
+(decision overload), and task (inability to initiate a specific action) paralysis—informative informal terminology,
+though unvalidated scientifically. Inference (for Guna). Pace/clarity ( foggy , slow to process ) and initiation ( hard
+to start , stuck between options , no pull to begin ) should remain separate, cause-neutral optional tags so users are
+not forced to blame tiredness or apathy when desire is intact, or to pick one label on days both occur. Meaningful
+Distinctions Beyond These Examples Looking beyond immersion and initiation, eight additional distinctions documented in
+the reviewed literature explain why coarse diary labels routinely misrepresent everyday states. Distinction Documented
+Practice & Evidence Why Flattening Distorts Self-Report (Inference for Guna) Valence vs. arousal (core affect)
+Circumplex theory splits pleasant–unpleasant from low–high activation before cognitive labeling ( Posner et al., 2005 29
+; Bower thesis 30 ). "Low energy" merges calm/peaceful (low-arousal positive) with flat/depleted (low-arousal negative);
+"bad" merges flat with wired/anxious . Intentional vs. unintentional drifting vs. mind-blanking Cognitive literature
+separates deliberate mind wandering, involuntary drifting (Seli et al., 2016), external distraction, and empty
+mind-blanking (Ward & Wegner, 2013) ( PMC10552942 15 ; Colab.ws 16 ). "Distracted" collapses restful daydreaming,
+intrusive thought loops, a noisy room, and blankness with no reportable thought. Task demand vs. effort vs. frustration
+vs. value NASA-TLX splits task demands (Mental, Physical, Temporal) from subjective Effort, Frustration, and
+Performance, dropping fatigue ( NASA-TLX 20 ; AHRQ 21 ); "The effort A small task can feel heavy without objective
+complexity, and high effort can feel meaningful rather than frustrating.
+
+--- PDF page 11 ---
+paradox: Effort is both costly and valued" (cited in PMC12049591 25 ). Exhaustion vs. sleepiness vs. inability to sleep
+vs. apathy Qualitative autistic burnout accounts code excessive sleepiness and inability to sleep together as "exhausted
+or can't sleep" (327 codes; 48.5% of somatic, 28.8% of all) ( PMC13346148 36 ). Behavioral apathy overlaps
+fatigue-related reduced motivation and activity ( PMC9072543 33 ). Logging "tired" alone misses
+exhausted-yet-unable-to-sl eep days and blurs low stamina with absent desire. Sensory overload vs. cognitive overload
+vs. shutdown vs. meltdown Noise (85/167) and light (60/167) sensitivities drove pain or nausea in burnout accounts (167
+codes; 24.8% somatic, 14.7% all) 36 . A weaker essay notes sensory overload can precede but differs from meltdown 50 .
+Shutdown involves withdrawal/disconnection ( PMC12692341 37 ; UW–Madison thesis 39 ); "meltdown" & "shutdown" stem from
+autism emotional-dysregulation lexicon 38 . "Overwhelmed" hides whether input is physically painful (light/noise),
+informationally dense, shutting inward, or erupting outward. Sensory hypersensitivity vs. missed interoception While
+hypersensitivity registers light/noise too intensely 36 , monotropism summaries and immersion interviews document
+internal cues (hunger, thirst, Recording only "sensory issues" misses the opposite pole: failing to notice bodily needs
+until exhaustion hits.
+
+--- PDF page 12 ---
+toilet, cold, sleep) going unnoticed during focus ( J.M. Struijk 13 ; PMC11447391 6 ). Restorative solitude vs.
+loneliness vs. depleting "rest" Solitude interviews emphasize quiet and freedom from scrutiny or conforming to others (
+PMC10637102 40 ); reframing solitude boosted low-arousal positive affect in lonely adults (N=224, PMC11705512 41 ). Long
+COVID pacing notes TV, reading, or phone calls can deplete energy, unlike quiet closed-eyes rest ( OER ch. 3 ). "Alone"
+or "resting" masks opposite experiences: restorative, unscrutinized quiet vs. isolating loneliness or stimulating screen
+use. Capacity vs. performance, invisible cost, & tracking lapses WHO ICF splits capacity from performance in one's
+environment ( ICF ch. 42 ; NAS 2019 43 ); a clinician blog notes achievement can hide heavy personal cost 19 .
+Self-tracking research finds 4 lapse types—forgetting, upkeep, skipping (too hard/known/private), and suspending
+tracking—distinct from stopping the activity itself; quitting can bring guilt (16.2% of activity-change trackers) or
+relief ("a burden was lifted off of me") (N=193 survey, 12 interviews; Epstein et al., 2015 51 ; 2016 PDF 52 ). A blank
+day can mean a good break, privacy caution, or hard upkeep—never a reliable proxy for distress. Similarly, "got it done"
+hides the cost, and "didn't do it" hides environmental barriers. Loaded Wording Audit Bottema-Beutel et al. (2021),
+writing for autism research, note that language is performative
+
+--- PDF page 13 ---
+rather than merely descriptive: "there are no 'neutral' options independent of an ideological stance" ( PMC8992888 53 ),
+and deficit-based bridging assumptions compromise both dignity and scientific accuracy ( PMC10514488 54 ). Extending
+that principle to personal diaries is an inference, reinforced by experimental data showing that brief positive framing
+of solitude shifts low-arousal positive affect ( PMC11705512 41 ). Loaded Term or Framing Documented Issue / Provenance
+Descriptive, Low-Load Alternative (Inference) "Sluggish" cognitive tempo; "character flaw" / "willpower" Per clinician
+blog, "sluggish" implies an unproven deficit and is experienced as pejorative/stigmatizing ( Peace Humanistic 19 ;
+PMC9943858 17 ); non-peer-reviewed UX doc contrasts paralysis with "character flaw" / "willpower" framing ( Scribd 47 ).
+Felt foggy , slow to process , hard to get started , needed quiet "Stimulus overselectivity" ("excessive and
+maladaptive") / negative-only "hyperfocus" Earlier autism literature labeled narrow focus "excessive and maladaptive",
+and ADHD/ASD studies often frame hyperfocus negatively ( PMC9579965 10 ; PMC11447391 6 ). Deeply absorbed , tuned
+everything out , hard to step away "High-functioning" / "low-functioning" / "Asperger's" Autistic participants (incl.
+Participant 170, Ireland) describe functioning labels as divisive and inaccurate because support needs fluctuate by day,
+week, or month ( PMC10946540 55 ). Support needs today , manageable , tough day , usual things felt hard "Noncompliant"
+/ "poor conduct" / "an excuse" Juvenile-justice advocacy report ( defendyouthrights.org, Pulled back , needed less input
+, too much at once
+
+--- PDF page 14 ---
+Nov 2026 56 ) documents trauma or sensory reactions misread as misconduct ( diagnostic overshadowing ) and invisible
+disabilities dismissed as excuses. Forced causality ("because I am tired") & "100 = fully well" PROMIS Fatigue 8a embeds
+causal attribution ( Fatigue 8a 35 ); a vendor blog defines 100 on the energy-envelope scale as "the energy you had when
+you were fully well" ( Welltory 2 ), which (inference) presupposes an acute illness-onset baseline. Separate state ( low
+stamina , foggy ) from friction ( hard to start ), or use relative anchors ( less than usual , enough for today )
+"Problematic social media use" / "deficient self-regulation" Clinicalized screen-use terms ( MDPI, 2020-era vol. 17 57 )
+capture distress/impulsivity links yet (inference) lack wording to distinguish anxious soothing from trapped scrolling.
+Stuck scrolling , couldn't switch off , resting with phone Conflicting colors & flipped scale polarity Red marks
+high-energy-cost activities in Neurodivergent Insights 4 yet marks shutdown/disconnection in ABD guide, Sep 2026 46 ; UX
+guide flags NASA-TLX Performance inverted (perfect→failure) ( Koji 23 ), and PROMIS high scores flip health meaning by
+domain ( NINDS CDE 26 ). Plain words with explicit anchors over bare colors or inverted numeric scales
+
+--- PDF page 15 ---
+Obligation & "you can't miss it" habit phrasing Behavior-change tracking breeds guilt after lapse ( Epstein et al., 2016
+PDF 52 ), and diary-keeping can create "you can't miss it" compulsion, unlike lower-pressure documentary tracking (
+Rooksby et al., 2014 58 ). Optional , skip , pausing notes , just noting Methodological, Provenance, and Transferability
+Limitations Several primary texts were inaccessible or truncated here, capping verification. Only the opening abstract
+sentence of the 2021 Frontiers in Psychology autistic inertia paper was reachable ( 1 ); older claims (Webb et al.,
+2005; Murray et al., 2005; Zijlstra, 1993) appear via secondary references 13 ; MFI-20 subscale listings are cut off 31
+; and a truncated ADHD hyperfocus snippet mentioning an inverse flow relation lacked its preceding variable and was
+excluded from directional claims. Source authority also spans wide tiers. Peer-reviewed PMC/Frontiers/PubMed studies and
+official NASA, NIH/NINDS, and HealthMeasures documents sit alongside an un-refereed 2023 OSF preprint (MQ 11 ), a
+university OER chapter 3 , clinician and community blogs 4 , a commercial vendor blog 2 , a juvenile-justice advocacy
+report 56 , an encyclopedia/UX layer 22 , a weaker socio-psychological essay 50 , and a non-peer-reviewed Scribd UX
+document 47 . Energy-pacing evidence remains small and mostly observational in ME/CFS 2 , limited in Long COVID 3 , and
+untested for neurodivergent burnout 4 ; several PMC excerpts also lack visible publication dates, limiting vintage
+precision. Demographic, communication, and cultural skew limit generalizability. The Autistic immersion sample (
+PMC11447391 6 ) included 24 employed adults (46% women, 75% White European, 13% White other, 67% holding a university
+degree, 92% relying on traditional spoken language), leaving transfer unknown for non-speaking or AAC users, people with
+intellectual disabilities, and diverse cultural/racial groups. Medical CDS studies skew pediatric and cross-sectional,
+though racial composition varies across individual cohorts 5 . Cross-cultural recognition experiments indicate North
+Americans recall more autobiographical/object detail than East Asians across multiple memory decisions, cautioning
+against generalizing Western self-report assumptions ( PMC8136163 59 ). Recall bias, reactivity, and instrument length
+further separate formal tools from hard-day diaries. Recalling affect over hours or days favors peak intensity and
+recency, whereas weeks-long recall leans on self-concept heuristics—such as extraversion inflating recalled high-arousal
+positive ("happy") and muting low-arousal positive ("calm") states ( PMC11705513 60 ). Retrospective reports also
+overestimate both positive and negative affect
+
+--- PDF page 16 ---
+(Semantic Scholar abstract 61 ), reflect "effort after meaning" and question-wording effects ( ResearchGate/Stone 62 ;
+Catalogue of Bias 63 ), and underreport stigmatized experiences 63 . Momentary prompts lower memory load yet risk
+reactivity 62 and painful interruption during monotropic focus 13 ; single momentary ratings also lack reliability as
+clinical-trial outcomes 62 . Finally, reviewed tools span 1–47 items (or 6 subscales plus 15 pairwise comparisons for
+weighted NASA-TLX), PROMIS digital reuse requires HealthMeasures approval 28 , and none of these vocabularies were
+validated as ultra-low-tap optional Android diary prompts. Implications for Optional Recording in Guna Every
+recommendation below is an inference translating documented findings into optional, private, low-burden
+recording—explicitly excluding gamification, medical advice, sensor acquisition, and automated analysis methods. Design
+Choice (Inference) Documented Basis Optional Pattern for Guna Trade-Off / Open Risk Progressive, skippable entry
+High-effort data entry drives skipping and abandonment; many users drop self-tracking within 3–6 months, trading
+completeness for lower effort ( Epstein et al., 2015 51 ; Meyer et al., 2019 64 ). Layer 0: save blank/timestamp or skip
+completely. Layer 1: 1 optional plain tag (or own word). Layer 2: expandable nuance chips only on easier moments. Uneven
+entries across days—deliberately favoring low strain over uniform records 64 . Separate, combinable tags Flow vs.
+perseveration 6 , worry-held tunnels 13 , effort paradox 25 , valence vs. arousal 29 , and fatigue vs. apathy 33 break
+single-axis labels. Allow 1–2 short, independent chips if wanted (e.g., enjoyed it + hard to stop ; wanted to + couldn't
+start ; calm vs. flat vs. wired ), avoiding forced umbrella terms. Exposing too many chips at once risks choice/visual
+overload; keep extras tucked away. Momentary, "Right now" Anchor optional Momentary tags
+
+--- PDF page 17 ---
+cause-neutral wording reporting reduces cognitive load versus averaging days 62 and limits peak-end/self-conc ept drift
+60 ; PROMIS embeds " because I am tired " 35 . prompts to "right now" (or undated), drop forced "because…" clauses, and
+omit clinical/functioning tiers and "fully well" anchors 2 . miss delayed exhaustion unless the user chooses to add a
+note later. Optional context & body-cue chips WHO ICF separates capacity from environment 42 ; noise/light pain,
+interruptions, and missed hunger/sleep drive lived friction 6 . Offer neutral, optional context tags ( loud/bright ,
+interrupted , quiet alone , skipped food/water , no time pressure , low-stim rest ) beside state words. Must stay
+skippable so context words never feel like a symptom checklist. Private storage & guilt-free pausing Privacy concerns
+prompt skipping; suspending tracking differs from life change 51 ; obligation breeds guilt while documentary tracking
+lowers pressure 52 . Keep entries private/local, avoid consistency wording or intrusive nudges that interrupt focus 13 ,
+and allow a neutral "pausing notes" marker distinct from a hard day. Fewer prompts mean users who want a documentary
+record may simply forget to log. User-owned words & licensing hygiene Language is performative and framing shifts affect
+41 ; cultural memory differs 59 ; colors conflict ( 4 vs. 46 ); PROMIS digital reuse needs approval 28 . Write original
+plain defaults (avoid copying PROMIS items without HealthMeasures approval), let users rename or hide tags ( spoons ,
+brain fog , shutdown ) to match personal/cultural dialect, and avoid Custom labels prevent standardized cross-user
+comparison—an appropriate trade-off for a private diary.
+
+--- PDF page 18 ---
+fixed judgmental colors. Overall, the reviewed evidence points toward restraint: for days when even a few taps feel
+hard, an optional diary serves better by offering small, combinable, non-judgmental, cause-neutral words —separating joy
+from control, slowness from initiation, low arousal from distress, hypersensitivity from missed body cues, solitude from
+loneliness, and silence from failure—than by compressing lived states into clinical multi-item scales, moralized labels,
+or demanding daily forms. Works cited 1. Frontiers | “No Way Out Except From External Intervention”,
+https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.63159 6/full 2. Energy envelope: how to find
+your baseline for pacing - Welltory, https://welltory.com/blog/energy-envelope 3. Physiotherapy for People Experiencing
+Long COVID, https://oercollective.caul.edu.au/enabling-optimising-recovery-covid-19/chapter/p
+hysiotherapy-and-long-covid/ 4. Pacing Systems for ADHD and Autism: Breaking the Boom-and-Bust,
+https://neurodivergentinsights.com/how-to-use-pacing-systems/ 5. Cognitive disengagement syndrome (sluggish cognitive
+tempo) and, https://pmc.ncbi.nlm.nih.gov/articles/PMC10940202/ 6. “In a State of Flow”: A Qualitative Examination of
+Autistic Adults, https://pmc.ncbi.nlm.nih.gov/articles/PMC11447391/ 7. Hyperfocus: the forgotten frontier of attention -
+PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC7851038/ 8. Attention Deficit/Hyperactivity Disorder (ADHD)-Related
+Strengths in, https://pmc.ncbi.nlm.nih.gov/articles/PMC13538910/ 9. Attention deficit hyperactivity disorder -
+Wikipedia, https://en.wikipedia.org/wiki/Attention_deficit_hyperactivity_disorder 10. Hyperfocus or flow? Attentional
+strengths in autism spectrum disorder, https://pmc.ncbi.nlm.nih.gov/articles/PMC9579965/ 11. 'I fit the category of the
+box, it just doesn't describe me well ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12803452/ 12. Monotropism
+Questionnaire: Take It and Understand Your Results,
+https://autisticrealms.com/monotropism-questionnaire-inner-autistic-adhd-expe riences/ 13. Monotropism: the attention
+tunnel theory of autism, explained for adults, https://jmstruijk.com/blog/monotropism/ 14. Fergus Murray - Google
+Scholar, https://scholar.google.pt/citations?user=MkGz8LYAAAAJ&hl=fil 15. Whole-Brain Deactivations Precede Uninduced
+Mind-Blanking,
+
+--- PDF page 19 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10552942/ 16. Examining the effects of probe frequency, response options, and,
+https://colab.ws/articles/10.3758%252Fs13428-019-01212-6 17. Report of a Work Group on Sluggish Cognitive Tempo - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9943858/ 18. Characteristics of Sluggish Cognitive Tempo among adults with
+ADHD, https://pmc.ncbi.nlm.nih.gov/articles/PMC11747905/ 19. Cognitive Disengagement Syndrome: History, Assessment, and,
+https://www.peacehumanistic.com/blog/cognitive-disengagement-syndrome-his tory-assessment-and-diagnostic-implications
+20. NASA-TLX Task Load Index, https://www.nasa.gov/wp-content/uploads/2026/03/nasa-tlx-v1-0-searchable-tex
+t-and-forms.pdf?emrc=6a0d42f3d9525 21. NASA Task Load Index - AHRQ Digital Healthcare Research,
+https://digital.ahrq.gov/health-it-tools-and-resources/evaluation-resources/workfl
+ow-assessment-health-it-toolkit/all-workflow-tools/nasa-task-load-index 22. NASA-TLX - Wikipedia,
+https://en.wikipedia.org/wiki/NASA-TLX 23. The six NASA-TLX subscales - Koji,
+https://www.koji.so/visuals/nasa-tlx-six-subscales 24. nasa-tlx | Home - ReVISit,
+https://revisit.dev/docs/v2.3.2/libraries/nasa-tlx/ 25. The Role of Mental Effort and Its Link to Task Performance -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12049591/ 26. PROMIS Cognitive Function Item Banks - React App - NIH,
+https://cde-fe.ninds.nih.gov/ninds/noc-report/F3114/PROMIS%20Cognitive%20Fu nction%20Item%20Banks 27. PROMIS® -
+HealthMeasures, https://healthmeasures.net/promis-basics/ 28. User Manual and Scoring Instructions PROMIS FATIGUE,
+https://healthmeasures.net/wp-content/uploads/2026/11/PROMIS-Fatigue-User- Manual-and-Scoring-Instructions_06Nov2026.pdf
+29. The circumplex model of affect: An integrative approach to ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC2367156/ 30. Regulation of positive emotions: Measurement and individual,
+https://centaur.reading.ac.uk/69518/1/21023656_Bower_thesis.pdf 31. The Multidimensional Fatigue Inventory (MFI)
+psychometric qualities, https://pubmed.ncbi.nlm.nih.gov/7636775/ 32. Psychometric properties of the multidimensional
+fatigue inventory in, https://www.rjdnmd.org/index.php/RJDNMD/article/download/2117/1071 33. Associations, overlaps and
+dissociations between apathy and fatigue, https://pmc.ncbi.nlm.nih.gov/articles/PMC9072543/ 34. FATIGUE MEASURE
+DIFFERENCES - HealthMeasures, https://healthmeasures.net/wp-content/uploads/2026/11/PROMIS-Fatigue-Measu
+re-Differences_09Nov2026.pdf 35. PROMISR Fatigue - 50 - HealthMeasures,
+https://healthmeasures.net/wp-content/uploads/2026/06/1.-Fatigue_2.pdf 36. Autistic Burnout on Reddit: A Sisyphean
+Struggle with Daily Tasks,
+
+--- PDF page 20 ---
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13346148/ 37. Processes Associated with the Development of Depression in ... -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC12692341/ 38. The Sentinel Phenotype: a theoretical bioenergetic and ... -
+Frontiers, https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2026.1785 088/full 39. THE LIVED
+EXPERIENCES OF AUTISTIC COLLEGE STUDENTS, https://minds.wisc.edu/bitstreams/2d53b4f1-702f-40d3-b28c-4dea027af8cb/do
+wnload 40. Definitions of Solitude in Everyday Life - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC10637102/ 41.
+Reappraisal helps lonely people experience solitude more positively, https://pmc.ncbi.nlm.nih.gov/articles/PMC11705512/
+42. the world health organization international classification of,
+https://springer-ip6-d10.mpstechnologies.com/binary/sgrworks/f040ff55a984fa2
+7/05481fdf156b3c70fd5cf6c10b6217a5937872e310e4a5a4c80e2af6737664f2/978 0826162434_0002.pdf 43. Functional Assessment for
+Adults with Disabilities (2019) - limbic-cenc,
+https://www.limbic-cenc.org/wp-content/uploads/NAS-2019-Functional-Assessm ent-Adults-wDisabilties.pdf 44. Functionality
+Review of Mobile Apps for the Tracking and Self, https://mhealth.jmir.org/2026/1/e84755 45. Post-Acute Sequelae of
+COVID-19 (PASC) - MedSLP Collective, https://medslpcollective.com/wp-content/uploads/2022/04/Collective-Post-Acut
+e-Sequelae-of-COVID.pdf 46. Home4Health Training Program - ABD-ONG,
+https://abd.ong/wp-content/uploads/2026/09/ENG_TP.pdf 47. Mustrd E, D, I Framework | Attention Deficit Hyperactivity
+Disorder, https://www.scribd.com/document/1020440855/Mustrd-E-D-I-Framework 48. Hyperfocus - Wikipedia,
+https://en.wikipedia.org/wiki/Hyperfocus 49. (PDF) Living “in the zone”: hyperfocus in adult ADHD - ResearchGate,
+https://www.researchgate.net/publication/327943818_Living_in_the_zone_hyperfo cus_in_adult_ADHD 50. (PDF) Evaluative
+Study on Consequences of Cognitive and Sensory,
+https://www.researchgate.net/publication/332933881_Evaluative_Study_on_Conse
+quences_of_Cognitive_and_Sensory_Overload_A_Socio_-_Psychological_Perspec tive 51. A Lived Informatics Model of Personal
+Informatics - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 52. Understanding and Designing for Life
+after Personal Informatics, https://depstein.net/assets/pubs/depstein_chi16c.pdf 53. Avoiding Ableist Language:
+Suggestions for Autism Researchers, https://pmc.ncbi.nlm.nih.gov/articles/PMC8992888/ 54. Anti-ableism and scientific
+accuracy in autism research - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC10514488/
+
+--- PDF page 21 ---
+55. Autism‐related language preferences of English‐speaking ... - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10946540/ 56. Creating a Trauma-Informed Juvenile Legal System for Youth with,
+https://www.defendyouthrights.org/wp-content/uploads/Creating-a-Trauma-Infor
+med-Juvenile-Legal-System-for-Youth-with-Disabilities-11.9.26.pdf 57. Mind over Matter: Testing the Efficacy of an
+Online Randomized, https://www.mdpi.com/1660-4601/17/13/4842 58. Personal Tracking as Lived Informatics - John Rooksby,
+https://johnrooksby.org/papers/livedinformatics.pdf 59. Cross-Cultural Differences in Memory Specificity - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC8136163/ 60. Misremembering Solitude: The Role of Personality and Cultural
+Self, https://pmc.ncbi.nlm.nih.gov/articles/PMC11705513/ 61. [PDF] Exploring Affect Recall Bias and the Impact of Mild
+Depressive, https://www.semanticscholar.org/paper/Exploring-Affect-Recall-Bias-and-the-Im
+pact-of-Mild-Colombo-Suso%E2%80%90Ribera/7b0974afabfa5ceeafabbd270fb 272985ad07e58 62. Recall biases and cognitive
+errors in retrospective self reports, https://www.researchgate.net/publication/247348866_Recall_biases_and_cognitiv
+e_errors_in_retrospective_self_reports_A_call_for_momentary_assessments 63. Recall bias | Catalog of Bias - The
+Catalogue of Bias, https://catalogofbias.org/biases/recall-bias/ 64. Characteristics and challenges of very long-term
+self-tracking for, https://depstein.net/assets/pubs/jmeyer_health20.pdf

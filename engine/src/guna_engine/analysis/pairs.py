@@ -31,7 +31,7 @@ from ..coverage import InputReport, MissingInput, UsedInput
 from ..exposures import MEASURE, SET_WINDOW, exposures
 from ..incompatibility import DERIVED_TAGS, _names, _plate, check_sittings
 from ..items import load_items
-from ..quality_ledger import _eaten
+from ..quality_ledger import _eaten, _is_exact_food
 from ..rules import Rule, load_rules
 from ..store import Store, StoreView
 from .claims import (
@@ -168,7 +168,8 @@ def _phase_at(phases: Sequence[tuple[datetime, float]], at: datetime) -> float |
 def _state_at(sets: Sequence[Any], at: datetime) -> str:
     """The state frozen on the newest set offered in the 24 hours before ``at``, else ``none``."""
     near = [s for s in sets if s.offered_at <= at and at - s.offered_at <= SET_WINDOW]
-    return max(near, key=lambda s: s.offered_at).record["state"] if near else "none"
+    newest = max(near, key=lambda s: s.offered_at, default=None)
+    return "none" if newest is None else newest.record["state"] or "none"
 
 
 def _phases(view: StoreView, now: datetime) -> list[tuple[datetime, float]]:
@@ -179,10 +180,14 @@ def _phases(view: StoreView, now: datetime) -> list[tuple[datetime, float]]:
     ]
 
 
-def _meal_outcomes(view: StoreView) -> dict[str, list[str]]:
-    """The readable after-meal effects of each food entry id."""
+def _meal_outcomes(view: StoreView, now: datetime) -> dict[str, list[str]]:
+    """The readable after-meal effects of each live valid food entry id up to ``now``."""
+    valid_meals = {e.entry_id for e in view.current("food", None, now) if _is_exact_food(e)}
     found: dict[str, list[str]] = {}
-    for rating in view.current("food_after"):
+    for rating in view.current("food_after", None, now):
+        meal_id = rating.payload.get("meal")
+        if not isinstance(meal_id, str) or meal_id not in valid_meals:
+            continue
         effects = rating.payload.get("effects")
         if not isinstance(effects, list):
             continue
@@ -190,7 +195,7 @@ def _meal_outcomes(view: StoreView) -> dict[str, list[str]]:
             meal_heavy(effects)
         except ValueError:
             continue
-        found.setdefault(str(rating.payload.get("meal")), []).extend(effects)
+        found.setdefault(meal_id, []).extend(effects)
     return found
 
 
@@ -219,8 +224,8 @@ def _sittings(view: StoreView, now: datetime) -> list[_Sitting]:
         for r in load_items("items_ca_su_27")
     ]
     dishes = view.profile_items("dishes")
-    meals = {e.entry_id: e for e in view.current("food", None, now)}
-    effects = _meal_outcomes(view)
+    meals = {e.entry_id: e for e in view.current("food", None, now) if _is_exact_food(e)}
+    effects = _meal_outcomes(view, now)
     phases = _phases(view, now)
     sets = view.offered_sets()
     found = []
@@ -308,13 +313,17 @@ def _food_pairs(sittings: Sequence[_Sitting]) -> list[tuple[str, str]]:
     return [(p["a"], p["b"]) for p in co_occurring_pairs(s.foods for s in sittings)]
 
 
-def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
+def _measure_results(view: StoreView, now: datetime) -> tuple[list[dict[str, Any]], int]:
     """Each eligible measure pair on each sign target of the following day."""
     zone = local_zone(view, now)
     tz = getattr(zone, "key", "UTC")
     done: dict[Any, dict[str, float]] = {}
     state: dict[Any, str] = {}
+    span_measure_days: set[Any] = set()
     for row in exposures(view, now - timedelta(days=MEASURE_DAYS), now, tz).rows:
+        if row.from_span:
+            span_measure_days.add(row.day)
+            continue
         if row.kind != MEASURE or row.item_id is None or row.dose is None:
             continue
         done.setdefault(row.day, {})[row.item_id] = float(row.dose > 0)
@@ -322,7 +331,7 @@ def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
             state[row.day] = row.state_at_offer
     pairs = co_occurring_pairs([i for i, v in day.items() if v] for day in done.values())
     if not pairs:
-        return []
+        return [], len(span_measure_days)
     phases = _phases(view, now)
     found = []
     for tgt in (t for t in TARGETS if t.dosha):
@@ -352,7 +361,7 @@ def _measure_results(view: StoreView, now: datetime) -> list[dict[str, Any]]:
                     **fit_pair(units, binary=False),
                 }
             )
-    return found
+    return found, len(span_measure_days)
 
 
 def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
@@ -384,7 +393,7 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
         }
         for a, b in _food_pairs(sittings)
     ]
-    measures = _measure_results(view, now)
+    measures, span_measure_days = _measure_results(view, now)
     results += measures
 
     rated = sum(s.outcome is not None for s in sittings)
@@ -397,6 +406,8 @@ def pair_effects(view: StoreView, now: datetime) -> dict[str, Any]:
         missing.append(MissingInput("food_after", "not_logged", share))
     if measures:
         used.append(UsedInput("measure_log", [], 0.0))
+    if span_measure_days:
+        missing.append(MissingInput("exposures", "span_no_time", 24.0 * span_measure_days))
     if any(s.phase is None for s in sittings):
         missing.append(MissingInput("phase_rating", "not_logged", 0.0))
     confidence = rated / len(sittings) if sittings else 0.0
@@ -411,11 +422,38 @@ def _part(units: Sequence[PairUnit]) -> dict[str, Any]:
         "estimate": fit["estimate"],
         "low80": fit["low80"],
         "high80": fit["high80"],
+        "p": interval_p(fit["estimate"], fit["low80"], fit["high80"]),
     }
+
+
+def interval_p(estimate: float | None, low80: float | None, high80: float | None) -> float | None:
+    """Two-sided p-value of an estimate whose 80% interval is normal (ours, for the BH step).
+
+    The standard error is the interval's half-width over z(0.90). Unknown parts give ``None``
+    (ADR-003); an interval of zero width gives ``0.0`` for a non-zero estimate, else ``1.0``.
+    """
+    if estimate is None or low80 is None or high80 is None:
+        return None
+    se = (high80 - low80) / (2 * statistics.NormalDist().inv_cdf(0.9))
+    if se <= 0:
+        return 1.0 if estimate == 0 else 0.0
+    return 2 * (1 - statistics.NormalDist().cdf(abs(estimate) / se))
 
 
 def record_pair_claims(store: Store, now: datetime) -> dict[str, str]:
     """Write the next version of every food pair claim and return ``{claim_id: state}``.
+
+    The evidence is :func:`pair_claim_evidence`'s. The monthly check (``analysis.monthly``)
+    writes these versions itself, with the BH flag; this writes them alone.
+    """
+    return {
+        cid: record_evidence(store, cid, evidence)
+        for cid, evidence in pair_claim_evidence(store, now).items()
+    }
+
+
+def pair_claim_evidence(store: Store, now: datetime) -> dict[str, dict[str, Any]]:
+    """The evidence of every food pair claim, by claim id, registering new learned pairs.
 
     For the monthly check (ADR-006 §7). Classical rules are registered by
     ``claims.register_claims``; a learned food pair is registered the first time it is eligible,
@@ -453,12 +491,10 @@ def record_pair_claims(store: Store, now: datetime) -> dict[str, str]:
         if cid.startswith("pair:") and "+" in cid and cid not in units:
             units[cid] = _food_units(sittings, *cid.removeprefix("pair:").split("+"))
 
-    states = {}
-    for cid, rows in units.items():
-        since = registered[cid]
-        evidence = {
-            "prospective": _part([u for u in rows if u.at >= since]),
-            "retrospective": _part([u for u in rows if u.at < since]),
+    return {
+        cid: {
+            "prospective": _part([u for u in rows if u.at >= registered[cid]]),
+            "retrospective": _part([u for u in rows if u.at < registered[cid]]),
         }
-        states[cid] = record_evidence(store, cid, evidence)
-    return states
+        for cid, rows in units.items()
+    }

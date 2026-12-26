@@ -9,6 +9,12 @@
         android:name="android.permission.FOREGROUND_SERVICE"
         tools:node="remove" />
 
+    <!-- WorkManager also declares ACCESS_NETWORK_STATE. No work request uses a network
+         constraint, so drop it too (hard rule 1). -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
     <!-- Health Connect: read-only, each one optional (issues #34 and #26). -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
@@ -19,6 +25,9 @@
     <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- Quick recording: one quiet notification he turns on himself; never a reminder. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Phone signals: each one optional (issue #27). Counts and minutes only, never content. -->
     <uses-permission
@@ -44,14 +53,19 @@
         android:fullBackupContent="@xml/backup_rules"
         android:label="Guna"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Long-press shortcuts on the launcher icon; each only opens a form (xml/shortcuts.xml). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- Health Connect asks for this when the person taps "privacy policy" in the permission dialog. -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
@@ -69,6 +83,22 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- The quick-recording buttons; only this app's own PendingIntents reach it. -->
+        <receiver
+            android:name=".quick.QuickMarkReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".widget.GunaWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/guna_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

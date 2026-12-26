@@ -654,6 +654,12 @@
       "offered_in": [
         "low_depletion"
       ],
+      "offered_via_channel": {
+        "vata": [
+          "rising",
+          "high"
+        ]
+      },
       "mechanism": "touch",
       "evidence": [
         "classical_text_only"
@@ -1193,7 +1199,9 @@
         "classical_text_only"
       ],
       "sense_kind": "add",
-      "note": "The classical use is for Pitta (rising, high). Also counts as outdoor time."
+      "note": "The classical use is for Pitta (rising, high). Also counts as outdoor time.",
+      "note_mapping": "ours",
+      "competing": "Vāta can also drive highs (ADR-012)"
     },
     {
       "item": {
@@ -1534,6 +1542,12 @@
       "offered_in": [
         "low_depletion"
       ],
+      "offered_via_channel": {
+        "vata": [
+          "rising",
+          "high"
+        ]
+      },
       "mechanism": "touch",
       "evidence": [
         "classical_text_only"
@@ -2130,7 +2144,19 @@
         "english": "Steering the senses away from what agitates and toward what settles",
         "sanskrit": "sattvāvajaya",
         "item_class": "measure",
-        "properties": {},
+        "properties": {
+          "guna_action": {
+            "source": "Ca. Sū. 11.54, as recorded in mahagunas.json guna_actions (sattvavajaya)",
+            "mapping": "classical",
+            "action": "sattvavajaya",
+            "acts_on": {
+              "rajas": "decrease",
+              "tamas": "decrease"
+            },
+            "acts_on_mapping": "ours",
+            "note": "The text defines the therapy; which guṇa it lowers is our reading. Informational only (#376); nothing reads it yet."
+          }
+        },
         "dominant_property": null,
         "operation": null,
         "fade": {
@@ -2170,7 +2196,18 @@
         "id": "opposite_emotion",
         "english": "Meeting a state with its opposite: grief with joy, fear with assurance, anger with calm",
         "item_class": "measure",
-        "properties": {},
+        "properties": {
+          "guna_action": {
+            "source": "Ours (ADR-012 §6): mahagunas.json guna_actions (opposite_emotions), named in Ca. Ci. 9, verse not yet checked",
+            "mapping": "ours",
+            "action": "opposite_emotions",
+            "acts_on": {
+              "rajas": "decrease"
+            },
+            "acts_on_mapping": "ours",
+            "note": "Informational only (#376); nothing reads it yet."
+          }
+        },
         "dominant_property": null,
         "operation": null,
         "fade": {

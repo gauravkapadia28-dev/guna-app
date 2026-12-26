@@ -44,6 +44,8 @@ ALLOWED_ON = {
     "guna": ITEM_CLASSES,
     "prabhava": ITEM_CLASSES,
     "dosha_action": ("measure", "action", "environment"),
+    #: Informational only (#376): the guṇa action of mahagunas.json that names this item.
+    "guna_action": ("measure", "action", "environment"),
 }
 REQUIRED = (
     "id",
@@ -281,6 +283,14 @@ def _property_problems(where: str, prop: str, value: object) -> list[str]:
         problems += _list_problems(where, f"{prop}.actions", value.get("actions"), push)
         if prop == "prabhava" and not _text(value.get("note")):
             problems.append(f"{where}: prabhava needs a note naming the exception")
+    elif prop == "guna_action":
+        acts = value.get("acts_on")
+        if not isinstance(acts, dict) or not acts or set(acts) - {"sattva", "rajas", "tamas"}:
+            problems.append(f"{where}: guna_action acts_on names sattva, rajas or tamas")
+        elif any(direction not in ("increase", "decrease") for direction in acts.values()):
+            problems.append(f"{where}: guna_action acts_on says increase or decrease")
+        if value.get("acts_on_mapping", "ours") not in ("classical", "ours"):
+            problems.append(f"{where}: guna_action acts_on_mapping must be classical or ours")
     return problems
 
 

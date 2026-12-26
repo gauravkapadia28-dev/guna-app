@@ -29,7 +29,14 @@
           "min": 0,
           "max": 3
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "mood",
+          "energy"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "phase_rating",
@@ -78,6 +85,43 @@
           "name": "nap",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "wake_bouts",
+          "type": "interval_list",
+          "required": false,
+          "max_items": 40,
+          "help": "Times you were awake during this sleep."
+        },
+        {
+          "name": "session",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep this restedness rating is about.",
+          "local_only": true
+        },
+        {
+          "name": "split_from",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep record this one was split from.",
+          "local_only": true
+        },
+        {
+          "name": "joined_into",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "sleep"
+          ],
+          "help": "The sleep record this one was joined into.",
+          "local_only": true
         }
       ]
     },
@@ -113,8 +157,55 @@
             "moderate",
             "vigorous"
           ]
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 600
+        },
+        {
+          "name": "distance_km",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 1000,
+          "help": "Distance in kilometres.",
+          "local_only": true
+        },
+        {
+          "name": "felt_after",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "refreshed",
+            "same",
+            "tired",
+            "sore"
+          ],
+          "help": "How you felt afterwards.",
+          "local_only": true
+        },
+        {
+          "name": "sets",
+          "type": "set_list",
+          "required": false,
+          "max_items": 100,
+          "help": "What you did, set by set. Fill in only what you know.",
+          "local_only": true
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "minutes",
+      "manual": {
+        "optional": [
+          "intensity"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "food",
@@ -268,8 +359,40 @@
           "required": false,
           "min": 0,
           "max": 3
+        },
+        {
+          "name": "item_keys",
+          "type": "string_list",
+          "required": false,
+          "help": "Stable meal-local keys, one per item in the same order (for example K1, K2)."
+        },
+        {
+          "name": "variations",
+          "type": "variations",
+          "required": false,
+          "help": "What differed this time, keyed by an item key or given for the whole meal.",
+          "dimensions": [
+            "pungency"
+          ],
+          "comparisons": [
+            "less",
+            "usual",
+            "more"
+          ],
+          "absolutes": [
+            "spicy"
+          ],
+          "scopes": [
+            "item",
+            "meal"
+          ],
+          "max_items": 40
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": null
     },
     {
       "id": "food_after",
@@ -280,7 +403,10 @@
         {
           "name": "meal",
           "type": "entry_ref",
-          "required": true
+          "required": true,
+          "ref_kinds": [
+            "food"
+          ]
         },
         {
           "name": "effects",
@@ -324,8 +450,42 @@
           "name": "urge_held",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "attempt",
+          "type": "bool",
+          "required": false,
+          "help": "Tried, but nothing passed.",
+          "local_only": true
+        },
+        {
+          "name": "bristol_2",
+          "type": "int",
+          "required": false,
+          "min": 1,
+          "max": 7,
+          "help": "A second form in the same movement.",
+          "local_only": true
+        },
+        {
+          "name": "after",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "better",
+            "same",
+            "worse"
+          ],
+          "help": "How it felt afterwards.",
+          "local_only": true
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "bristol"
+        ],
+        "min_fields": 1
+      }
     },
     {
       "id": "sexual_activity",
@@ -370,6 +530,17 @@
           ]
         },
         {
+          "name": "stomach",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "empty",
+            "light",
+            "full"
+          ],
+          "help": "How full the stomach was when it was taken"
+        },
+        {
           "name": "amount",
           "type": "number",
           "required": false,
@@ -380,8 +551,66 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "volume_ml",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 5000
+        },
+        {
+          "name": "abv_percent",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "name": "form",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "joint_pure",
+            "joint_mixed",
+            "vape",
+            "edible",
+            "other"
+          ]
+        },
+        {
+          "name": "share",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 10
+        },
+        {
+          "name": "strength",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "max": 1000,
+          "help": "Only if you know it, for example from the label.",
+          "local_only": true
+        },
+        {
+          "name": "strength_unit",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "percent",
+            "mg_each",
+            "mg_per_ml",
+            "mg_per_g"
+          ],
+          "local_only": true
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "amount"
     },
     {
       "id": "medicine_dose",
@@ -405,6 +634,24 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "taken",
+          "type": "bool",
+          "required": false
+        },
+        {
+          "name": "skip_reason",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "planned_break",
+            "around_substance",
+            "forgot",
+            "ran_out",
+            "side_effects",
+            "other"
+          ]
         }
       ]
     },
@@ -596,6 +843,49 @@
           "name": "crying_release",
           "type": "bool",
           "required": false
+        },
+        {
+          "name": "racing",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "How fast your mind is running. 0 is calm."
+        },
+        {
+          "name": "racing_object",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "about_something",
+            "about_nothing",
+            "unsure"
+          ],
+          "help": "Is it running at something (wanting, comparing, irritated by someone) or at nothing in particular?"
+        },
+        {
+          "name": "wanting",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Wanting more, comparing, restless pursuit."
+        },
+        {
+          "name": "irritation",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Irritated or angry at something."
+        },
+        {
+          "name": "inertia",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Can't get going; dull or unwilling."
         }
       ]
     },
@@ -604,7 +894,19 @@
       "label": "Laughed in conversation",
       "drafts_from": [],
       "min_fields": 0,
-      "fields": []
+      "fields": [
+        {
+          "name": "context",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "conversation",
+            "watching_reading",
+            "alone_thinking",
+            "other"
+          ]
+        }
+      ]
     },
     {
       "id": "fresh_air",
@@ -629,13 +931,24 @@
           "min": 0,
           "max": 1440
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "minutes",
+      "manual": {
+        "optional": [
+          "source"
+        ],
+        "min_fields": 0
+      }
     },
     {
       "id": "ac_fan",
       "label": "AC or fan",
       "drafts_from": [],
       "min_fields": 0,
+      "interval": true,
       "fields": [
         {
           "name": "device",
@@ -652,6 +965,71 @@
           "required": false,
           "min": 16,
           "max": 30
+        },
+        {
+          "name": "use",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "steady",
+            "on_and_off"
+          ],
+          "help": "On and off means the running time is not known.",
+          "local_only": true
+        },
+        {
+          "name": "felt",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "too_cool",
+            "comfortable",
+            "too_warm"
+          ],
+          "help": "How it felt, whatever the setting.",
+          "local_only": true
+        }
+      ],
+      "span_modes": [
+        "holds"
+      ],
+      "span_amount_field": null
+    },
+    {
+      "id": "daylight",
+      "label": "Daylight",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "minutes_outdoors",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "name": "morning_light",
+          "type": "bool",
+          "required": false,
+          "help": "Outdoor daylight within 2 h of waking"
+        },
+        {
+          "name": "room_daylight",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "none",
+            "dim",
+            "bright"
+          ]
+        },
+        {
+          "name": "through_glass",
+          "type": "bool",
+          "required": false,
+          "help": "The light came through a window.",
+          "local_only": true
         }
       ]
     },
@@ -672,7 +1050,8 @@
           "required": true,
           "values": [
             "done",
-            "not_done"
+            "not_done",
+            "skipped"
           ]
         },
         {
@@ -686,8 +1065,22 @@
           "name": "unit",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "exercise_entry",
+          "type": "entry_ref",
+          "required": false,
+          "ref_kinds": [
+            "exercise"
+          ],
+          "help": "The recorded walk or exercise that was this practice.",
+          "local_only": true
         }
-      ]
+      ],
+      "span_modes": [
+        "typical"
+      ],
+      "span_amount_field": "amount"
     },
     {
       "id": "season_mark",
@@ -711,6 +1104,89 @@
       ]
     },
     {
+      "id": "company",
+      "label": "Company",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "with",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other",
+            "colleagues",
+            "strangers"
+          ]
+        },
+        {
+          "name": "minutes",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "name": "wanted",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "company",
+            "solitude",
+            "either"
+          ],
+          "help": "What you wanted, whoever was there.",
+          "local_only": true
+        }
+      ]
+    },
+    {
+      "id": "effect_check",
+      "label": "How strongly now",
+      "drafts_from": [],
+      "min_fields": 2,
+      "fields": [
+        {
+          "name": "exposure",
+          "type": "entry_ref",
+          "required": true,
+          "ref_kinds": [
+            "substance",
+            "measure_log",
+            "food",
+            "exercise",
+            "medicine_dose"
+          ]
+        },
+        {
+          "name": "mind",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Mood lift, clarity, altered thinking. 0 is not at all."
+        },
+        {
+          "name": "body",
+          "type": "int",
+          "required": false,
+          "min": 0,
+          "max": 3,
+          "help": "Body and coordination. 0 is not at all."
+        },
+        {
+          "name": "wearing_off",
+          "type": "bool",
+          "required": false
+        }
+      ]
+    },
+    {
       "id": "stay",
       "label": "Away (land type)",
       "drafts_from": [],
@@ -726,8 +1202,27 @@
             "marshy",
             "mixed"
           ]
+        },
+        {
+          "name": "company",
+          "type": "enum",
+          "required": false,
+          "values": [
+            "alone",
+            "family",
+            "partner",
+            "friends",
+            "housemates",
+            "other"
+          ]
         }
-      ]
+      ],
+      "manual": {
+        "optional": [
+          "land"
+        ],
+        "min_fields": 0
+      }
     },
     {
       "id": "note",
@@ -738,6 +1233,70 @@
         {
           "name": "text",
           "type": "string",
+          "required": true
+        }
+      ],
+      "span_modes": [
+        "holds"
+      ],
+      "span_amount_field": null
+    },
+    {
+      "id": "hunch",
+      "label": "A hunch",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "target",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "phase_turn_down",
+            "phase_turn_up",
+            "other_sign"
+          ],
+          "help": "What you expect."
+        },
+        {
+          "name": "confidence",
+          "type": "int",
+          "required": true,
+          "min": 0,
+          "max": 100,
+          "help": "How sure you are that it happens by the check date."
+        },
+        {
+          "name": "check_by",
+          "type": "date",
+          "required": true,
+          "min_days_after": 1,
+          "max_days_after": 60
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "hunch_outcome",
+      "label": "How a hunch turned out",
+      "drafts_from": [],
+      "min_fields": 0,
+      "fields": [
+        {
+          "name": "hunch",
+          "type": "entry_ref",
+          "required": true,
+          "ref_kinds": [
+            "hunch"
+          ]
+        },
+        {
+          "name": "happened",
+          "type": "bool",
           "required": true
         }
       ]

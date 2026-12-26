@@ -5,7 +5,14 @@ import app.guna.tracker.analysis.runAnalysisOnOpen
 import app.guna.tracker.analysis.scheduleAnalysis
 import app.guna.tracker.backup.BackupManager
 import app.guna.tracker.backup.BackupPreferences
+import app.guna.tracker.backup.scheduleBackup
 import app.guna.tracker.debug.CrashLog
+import app.guna.tracker.entry.PendingDiaryActionStore
+import app.guna.tracker.entry.PrefsPendingDiaryActionStore
+import app.guna.tracker.entry.PrefsUnsavedDraftStore
+import app.guna.tracker.entry.UnsavedDraftStore
+import app.guna.tracker.ui.DisplayPreferences
+import app.guna.tracker.ui.PreferenceDisplayStore
 import app.guna.tracker.engine.Engine
 import app.guna.tracker.engine.EngineClient
 import app.guna.tracker.engine.StartupState
@@ -13,9 +20,13 @@ import app.guna.tracker.engine.newEngineDispatcher
 import app.guna.tracker.engine.startEngine
 import app.guna.tracker.health.HealthCollector
 import app.guna.tracker.health.HealthConnectSource
-import app.guna.tracker.health.PreferenceTokenStore
+import app.guna.tracker.health.PreferenceProvenanceStore
 import app.guna.tracker.health.Signal
 import app.guna.tracker.health.SignalStatus
+import app.guna.tracker.intake.IntakeSettings
+import app.guna.tracker.intake.IntakeTransport
+import app.guna.tracker.intake.NoIntakeTransport
+import app.guna.tracker.intake.PrefsIntakeSettings
 import app.guna.tracker.phone.AndroidPhoneSource
 import app.guna.tracker.phone.BEAT_APP_OPEN
 import app.guna.tracker.phone.BEAT_COLLECTOR
@@ -24,6 +35,13 @@ import app.guna.tracker.phone.PreferenceWatermark
 import app.guna.tracker.phone.heartbeat
 import app.guna.tracker.phone.rewind
 import app.guna.tracker.phone.scheduleCollector
+import app.guna.tracker.quick.QUICK_PREFS
+import app.guna.tracker.quick.QuickMarkStore
+import app.guna.tracker.quick.QuickNotification
+import app.guna.tracker.quick.repostQuickNotification
+import app.guna.tracker.sleep.PreferenceWakeBoutSettings
+import app.guna.tracker.sleep.WakeBoutSettings
+import app.guna.tracker.widget.GunaWidget
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
@@ -43,8 +61,28 @@ open class GunaApp : Application() {
     /** Use only after [startup] has given [StartupState.Ready]. */
     open val engine: Engine by lazy { EngineClient(newEngineDispatcher(), ::callBridge) }
 
+    private val healthSyncStore: PreferenceProvenanceStore by lazy { PreferenceProvenanceStore(this) }
+
     private val healthCollector: HealthCollector by lazy {
-        HealthCollector(HealthConnectSource(this), engine, PreferenceTokenStore(this))
+        HealthCollector(
+            source = HealthConnectSource(this),
+            engine = engine,
+            tokens = healthSyncStore,
+            syncEnabled = { displayPreferences.hcSyncEnabled.value },
+            sourcePriority = { displayPreferences.hcSourcePriority.value },
+            onOriginsDiscovered = { displayPreferences.addHcDiscoveredOrigins(it) },
+            provenance = healthSyncStore,
+        )
+    }
+
+    val displayPreferences: DisplayPreferences by lazy { PreferenceDisplayStore(this) }
+
+    /** Device-local unsaved editor drafts, excluded from backup/export/DB (`W1-6`). */
+    val unsavedDraftStore: UnsavedDraftStore by lazy { PrefsUnsavedDraftStore(this) }
+
+    /** Device-local pending diary action receipts/IDs, excluded from backup/export/DB (ADR-014 §2). */
+    val pendingDiaryActionStore: PendingDiaryActionStore by lazy {
+        PrefsPendingDiaryActionStore(this)
     }
 
     private val phoneCollector: PhoneCollector by lazy {
@@ -52,6 +90,20 @@ open class GunaApp : Application() {
     }
 
     val backupPreferences: BackupPreferences by lazy { BackupPreferences(this) }
+
+    /** AI intake capability switch; off by default, no text or response persisted. */
+    val intakeSettings: IntakeSettings by lazy { PrefsIntakeSettings(this) }
+
+    /** Production stays local-only; tests may inject a synthetic fake transport. */
+    open val intakeTransport: IntakeTransport = NoIntakeTransport()
+
+    /** How phone signals are grouped into wake bouts (ADR-009). */
+    val wakeBoutSettings: WakeBoutSettings by lazy { PreferenceWakeBoutSettings(this) }
+
+    /** Times kept from the notification, not yet entries. */
+    val quickMarks: QuickMarkStore by lazy {
+        QuickMarkStore(getSharedPreferences(QUICK_PREFS, MODE_PRIVATE))
+    }
 
     val backups: BackupManager by lazy {
         BackupManager(
@@ -94,6 +146,7 @@ open class GunaApp : Application() {
     protected open fun scheduleBackgroundWork() {
         scheduleCollector(this)
         scheduleAnalysis(this)
+        scheduleBackup(this, backupPreferences.schedule)
     }
 
     /** Reads Health Connect once; null if the engine or the run failed. */
@@ -130,8 +183,12 @@ open class GunaApp : Application() {
      */
     open fun appOpened() {
         val at = Instant.now()
+        repostQuickNotification(quickMarks, QuickNotification(this))
         scope.launch {
-            if (startup.await() is StartupState.Ready) heartbeat(engine, BEAT_APP_OPEN, at)
+            if (startup.await() is StartupState.Ready) {
+                heartbeat(engine, BEAT_APP_OPEN, at)
+                GunaWidget.syncFromEngine(this@GunaApp, engine)
+            }
             collect()
             runAnalysisOnOpen(this@GunaApp)
         }
@@ -143,11 +200,11 @@ open class GunaApp : Application() {
         return "${info.longVersionCode}:${info.lastUpdateTime}"
     }
 
-    // A restored database is older than what the collectors have read: read again. Records
-    // already stored are recognised by their external_ref.
+    // A restored database is older than what the collectors have read: clear cached provenance
+    // and cursors so everything reconciles cleanly. Records already stored are recognised by
+    // their external_ref.
     private fun rereadSources() {
-        val tokens = PreferenceTokenStore(this)
-        Signal.entries.forEach { tokens.set(it, null) }
+        healthSyncStore.clearAll()
         PreferenceWatermark(this).rewind()
     }
 

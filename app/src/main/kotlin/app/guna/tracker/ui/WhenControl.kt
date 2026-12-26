@@ -22,19 +22,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import app.guna.tracker.entry.DEFAULT_ROLLOVER_HOUR
 import app.guna.tracker.entry.DayPart
 import app.guna.tracker.entry.WhenChoice
+import app.guna.tracker.entry.choiceLogicalDate
 import app.guna.tracker.entry.humanise
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
  * The "when" of an entry. [unchanged] describes the stored time when editing, else it is null.
  * [reference] is where the pickers start. [interval] is what "From – to" starts with, for
- * kinds that take one.
+ * kinds that take one. [dateOnly] offers a day without a time, for meals.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -44,14 +47,26 @@ fun WhenControl(
     unchanged: String?,
     error: String?,
     interval: WhenChoice.Interval? = null,
+    dayRange: WhenChoice.DayRange? = null,
+    span: WhenChoice.Span? = null,
+    rolloverHour: Int = DEFAULT_ROLLOVER_HOUR,
+    dateOnly: Boolean = false,
     onChange: (WhenChoice) -> Unit,
 ) {
+    if (dayRange != null) {
+        DayRangeControl(choice as? WhenChoice.DayRange ?: dayRange, error, onChange)
+        return
+    }
     val start = reference ?: LocalDateTime.now()
+    val nowInstant = Instant.now()
+    val zone = ZoneId.systemDefault()
     val date = when (choice) {
         is WhenChoice.Exact -> choice.at.toLocalDate()
         is WhenChoice.Around -> choice.at.toLocalDate()
         is WhenChoice.Part -> choice.date
         is WhenChoice.Interval -> choice.endDate
+        is WhenChoice.Span -> choice.to
+        is WhenChoice.DateOnly -> choice.date
         else -> start.toLocalDate()
     }
     val time = when (choice) {
@@ -63,12 +78,35 @@ fun WhenControl(
     var pickTime by rememberSaveable { mutableStateOf(false) }
     var pickFrom by rememberSaveable { mutableStateOf(false) }
     var pickTo by rememberSaveable { mutableStateOf(false) }
+    val resolvedDay = choiceLogicalDate(choice, zone, nowInstant, rolloverHour)
+    val nearMidnight = when (choice) {
+        is WhenChoice.Exact -> choice.at.hour <= rolloverHour
+        is WhenChoice.Around -> choice.at.hour <= rolloverHour
+        WhenChoice.Now -> start.hour <= rolloverHour
+        else -> false
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("When", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (unchanged == null) {
                 Chip("Now", choice == WhenChoice.Now) { onChange(WhenChoice.Now) }
+                Chip("15m ago", false) {
+                    onChange(WhenChoice.Around(start.minusMinutes(15)))
+                }
+                Chip("1h ago", false) {
+                    onChange(WhenChoice.Around(start.minusHours(1)))
+                }
+                Chip("Yesterday", false) {
+                    val yesterday = start.toLocalDate().minusDays(1)
+                    onChange(
+                        if (dateOnly) {
+                            WhenChoice.DateOnly(yesterday)
+                        } else {
+                            WhenChoice.Part(yesterday, DayPart.EVENING)
+                        },
+                    )
+                }
             } else {
                 Chip("Keep $unchanged", choice == WhenChoice.Unchanged) { onChange(WhenChoice.Unchanged) }
             }
@@ -83,6 +121,37 @@ fun WhenControl(
             }
             Chip("Part of day", choice is WhenChoice.Part) {
                 onChange(WhenChoice.Part(date, DayPart.MORNING))
+            }
+            if (dateOnly) {
+                Chip("Date only", choice is WhenChoice.DateOnly) {
+                    if (choice !is WhenChoice.DateOnly) onChange(WhenChoice.DateOnly(date))
+                }
+            }
+            if (span != null) {
+                Chip("Over several days", choice is WhenChoice.Span) {
+                    if (choice !is WhenChoice.Span) onChange(span)
+                }
+            }
+        }
+        if (nearMidnight && resolvedDay != null) {
+            Text(
+                "Saves to day $resolvedDay (rollover ${"%02d:00".format(rolloverHour)})",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (choice is WhenChoice.DateOnly) {
+            OutlinedButton(onClick = { pickDate = true }) { Text(date.toString()) }
+            Text(
+                "Saved for this day, with no time. You can add the time later.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (choice is WhenChoice.Span) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { pickFrom = true }) { Text("From ${choice.from}") }
+                OutlinedButton(onClick = { pickTo = true }) { Text("To ${choice.to}") }
             }
         }
         if (choice is WhenChoice.Exact || choice is WhenChoice.Around || choice is WhenChoice.Part) {
@@ -123,6 +192,7 @@ fun WhenControl(
         is WhenChoice.Around -> WhenChoice.Around(newDate.atTime(time))
         is WhenChoice.Part -> choice.copy(date = newDate)
         is WhenChoice.Interval -> choice.copy(endDate = newDate)
+        is WhenChoice.DateOnly -> choice.copy(date = newDate)
         else -> choice
     }
     if (pickDate) {
@@ -144,6 +214,56 @@ fun WhenControl(
     }
     if (choice is WhenChoice.Interval && pickTo) {
         PickTime(choice.to ?: time, { pickTo = false }) { onChange(choice.copy(to = it)) }
+    }
+    if (choice is WhenChoice.Span && pickFrom) {
+        PickDate(choice.from, { pickFrom = false }) { onChange(choice.copy(from = it)) }
+    }
+    if (choice is WhenChoice.Span && pickTo) {
+        PickDate(choice.to, { pickTo = false }) { onChange(choice.copy(to = it)) }
+    }
+}
+
+/** The day-range control of a stay: two dates, each with an optional part of day. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DayRangeControl(
+    range: WhenChoice.DayRange,
+    error: String?,
+    onChange: (WhenChoice) -> Unit,
+) {
+    var pickFrom by rememberSaveable { mutableStateOf(false) }
+    var pickTo by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("When", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { pickFrom = true }) { Text("From ${range.startDate}") }
+            OutlinedButton(onClick = { pickTo = true }) { Text("To ${range.endDate}") }
+        }
+        Text("Arrived", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("Not sure", range.arrival == null) { onChange(range.copy(arrival = null)) }
+            DayPart.entries.forEach { part ->
+                Chip(humanise(part.name.lowercase()), range.arrival == part) {
+                    onChange(range.copy(arrival = part))
+                }
+            }
+        }
+        Text("Left", style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Chip("Not sure", range.departure == null) { onChange(range.copy(departure = null)) }
+            DayPart.entries.forEach { part ->
+                Chip(humanise(part.name.lowercase()), range.departure == part) {
+                    onChange(range.copy(departure = part))
+                }
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
+    if (pickFrom) {
+        PickDate(range.startDate, { pickFrom = false }) { onChange(range.copy(startDate = it)) }
+    }
+    if (pickTo) {
+        PickDate(range.endDate, { pickTo = false }) { onChange(range.copy(endDate = it)) }
     }
 }
 

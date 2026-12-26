@@ -1,5 +1,6 @@
 """Option sets and the purity check (#112). Synthetic data only."""
 
+import json
 import sqlite3
 from datetime import UTC, datetime, timedelta
 
@@ -192,3 +193,12 @@ def test_an_offered_set_is_frozen(tmp_path):
         store.offered_set("none")
     assert "offered_sets" in store.dump_tables()
     store.close()
+
+
+def test_no_option_set_suggests_skipping_a_medicine():
+    """Hard rule 5: nothing offered may suggest skipping or changing a medicine, so no
+    set names a skip reason (the skip fields record what he did, they never feed a menu)."""
+    for measure in load_measures().measures:
+        for state in measure.offered_in:
+            text = json.dumps(build_set(measure.id, state=state).to_json())
+            assert "skip_reason" not in text

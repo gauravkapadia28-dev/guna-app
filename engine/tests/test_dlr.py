@@ -239,3 +239,43 @@ def test_method_forecasts_from_logged_data():
     assert got.distribution["type"] == "gaussian"
     assert got.distribution["sigma"] > 0
     assert got.window_start < got.window_end
+
+
+def test_span_row_weight_changes_the_fit(monkeypatch):
+    """Day-scale DLR uses each span row's weight (ADR-008 §5)."""
+    import guna_engine.exposures as exposures_module
+
+    tgt = target("signs.kapha.next_day")
+    rng = random.Random(7)
+    day0 = datetime(2030, 1, 1, tzinfo=UTC)
+    origin = day0 + timedelta(days=63, hours=6)
+    with closing(Store(":memory:", clock=lambda: origin)) as store:
+        for week in range(9):
+            start = day0 + timedelta(days=7 * week)
+            store.record(
+                "measure_log",
+                {
+                    "measure_id": "abhyanga",
+                    "status": "done",
+                    "span": {"mode": "typical", "days_off": week % 7},
+                },
+                (start, start + timedelta(days=7)),
+                "day_span",
+                "manual",
+                "UTC",
+            )
+            for i in range(7):
+                at = start + timedelta(days=i, hours=14)
+                store.record(
+                    "body_signs",
+                    {"heaviness": min(3, (7 - week % 7) // 3 + rng.choice((0, 1)))},
+                    at,
+                    "exact",
+                    "manual",
+                    "UTC",
+                )
+        got = {}
+        for weight in (0.5, 1.0):
+            monkeypatch.setattr(exposures_module, "SPAN_WEIGHT", weight)
+            got[weight] = DLR.forecast(store, origin, tgt).distribution
+    assert got[0.5] != got[1.0]

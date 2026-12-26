@@ -12,11 +12,26 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from .logical_day import DEFAULT_ROLLOVER_HOUR, validate_rollover_hour
 from .store import Store, StoreView
 
 SECTION = "settings"
 SOURCE_PREFERENCE = "source_preference"
 HOME_LAND = "home_land"
+ROLLOVER_HOUR = "rollover_hour"
+HOME_TILES = "home_tiles"
+DEFAULT_PINNED_KINDS: tuple[str, ...] = (
+    "food",
+    "sleep",
+    "bowel",
+    "medicine_dose",
+    "exercise",
+    "substance",
+)
+ROLLOVER_HOUR_HELP = (
+    "Late-night check-ins before this hour (00:00–05:00) count for the previous day, "
+    "so logging after midnight is not treated as backfilled."
+)
 #: Value -> label, in the order the screen shows them.
 SOURCE_PREFERENCES: Mapping[str, str] = {
     "both_by_data": "Both, ranked by your data",
@@ -95,3 +110,59 @@ def set_home_land(store: Store, land: str) -> None:
     if land not in LAND_TYPES:
         raise ValueError(f"home_land must be one of {', '.join(LAND_TYPES)}")
     store.put_profile_item(SECTION, HOME_LAND, {"value": land})
+
+
+def rollover_hour(view: StoreView) -> int:
+    """The configured day-rollover hour (0..5), defaulting to 3 AM."""
+    history = view.profile_history(SECTION, ROLLOVER_HOUR)
+    value = history[-1].get("value") if history else None
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 5:
+        return value
+    return DEFAULT_ROLLOVER_HOUR
+
+
+def set_rollover_hour(store: Store, hour: int) -> None:
+    """Save the day-rollover hour (0..5). Append-only versioned profile item."""
+    store.put_profile_item(SECTION, ROLLOVER_HOUR, {"value": validate_rollover_hour(hour)})
+
+
+def _clean_kind_list(value: object, field: str) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(k, str) and k.strip() for k in value):
+        raise ValueError(f"{field} must be a list of non-empty strings")
+    return list(dict.fromkeys(k.strip() for k in value))
+
+
+def home_tiles(view: StoreView) -> dict[str, list[str]]:
+    """Pinned, hidden, and optional ordered home tile kinds; unset returns defaults."""
+    history = view.profile_history(SECTION, HOME_TILES)
+    if not history:
+        return {"pinned": list(DEFAULT_PINNED_KINDS), "hidden": []}
+    latest = history[-1]
+    raw_pinned = latest.get("pinned", list(DEFAULT_PINNED_KINDS))
+    raw_hidden = latest.get("hidden", [])
+    raw_order = latest.get("order", [])
+    pinned = [k for k in raw_pinned if isinstance(k, str) and k]
+    hidden = [k for k in raw_hidden if isinstance(k, str) and k]
+    order = [k for k in raw_order if isinstance(k, str) and k]
+    out: dict[str, list[str]] = {"pinned": pinned, "hidden": hidden}
+    if order:
+        out["order"] = order
+    return out
+
+
+def set_home_tiles(
+    store: Store,
+    pinned: list[str],
+    hidden: list[str],
+    order: list[str] | None = None,
+) -> dict[str, list[str]]:
+    """Save pinned, hidden, and optional ordered entry kinds. Never deletes historical entries."""
+    clean_pinned = _clean_kind_list(pinned, "pinned")
+    clean_hidden = [k for k in _clean_kind_list(hidden, "hidden") if k not in clean_pinned]
+    existing_order = home_tiles(store).get("order", [])
+    clean_order = existing_order if order is None else _clean_kind_list(order, "order")
+    data: dict[str, list[str]] = {"pinned": clean_pinned, "hidden": clean_hidden}
+    if clean_order:
+        data["order"] = clean_order
+    store.put_profile_item(SECTION, HOME_TILES, data)
+    return data

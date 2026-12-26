@@ -1,0 +1,310 @@
+P02a Diary Activity Record Distinctions.pdf
+
+--- PDF page 1 ---
+Distinguishing Habits, Catalogue Actions, and Independent Activities in Guna Software tools, open data standards, and
+personal-informatics research do not use a single rule to separate a named personal habit , a catalogue action , and an
+independently recorded activity . Instead, documented systems divide them across four operational boundaries: what
+carries persistent identity (a recurring rule, a reusable vocabulary term, or a standalone episode), whether renaming or
+retiring a definition alters past entries, how silence or partial effort is encoded, and whether origin metadata is
+recorded. For Guna —a private Android diary for days when even a few taps feel difficult—those boundaries determine
+whether the stored record matches what the user believes was recorded . Fewer taps lower immediate effort, but pack more
+unstated meaning into each tap, letting one modest gesture silently bind an entry to a recurring expectation, a mutable
+label, or an overwritten sibling record. Two scope caveats apply. First, no public specification, source repository, or
+app listing for Guna as a private low-tap Android diary was found; public matches for "Guna" point to Vedic Guna Milan
+matchmaking apps such as Astrology & Panchanga Calendar 1, a Sublime Text theme3, and Malay/Indonesian localization
+strings 4. Second, because empirical studies rarely isolate ultra-low-tap diaries on difficult days, every section
+separates documented practice from inference applied to Guna. Consistent with the brief, this report avoids
+gamification, medical advice, sensor acquisition, and analysis methods; provenance labels referencing device-recorded
+entries appear strictly as metadata categories, not capture or analysis techniques. Comparing the Three Record Models
+Ambiguity begins when one interface gesture—tapping a label or button—writes into structurally different data objects.
+The table below contrasts the three models using documented implementations and explicitly labels inferences for Guna.
+Dimension Named Personal Habit Catalogue Action Independently Recorded Activity Documented vs. Inference Core unit A
+recurring personal rule paired with per-date state cells (expected, A reusable type, tag, or template drawn from a
+default, shared, or user-curated A standalone, timestamped episode or entry with its own lifecycle and optional
+Documented across Loop Habit Tracker 6, RFC 5545 7, SKOS 8, Nomie 6 9, Health
+
+--- PDF page 2 ---
+performed, skipped, or no data) vocabulary context Connect 10, and W3C PROV-DM 11 Representative examples Loop Habit
+Tracker (Entry.kt states) 6; Daylio's goal feature 13; RFC 5545 recurring VEVENT/VTO DO 14 SKOS skos:Concept 8; Nomie
+Trackers (#hashtag) 9; Daylio activities 13 and moods 15; ActivityStreams 2.0 types 16; food databases 17 Health Connect
+Metadata and ExerciseSessio nRecord 18; Nomie Log 9; standalone RFC 5545 VJOURNAL/V EVENT 7; Open mHealth header/body
+points 20 Documented in linked sources; Open mHealth flags its sleep, activity, and metadata schemas as superseded by
+IEEE 1752.1 22 Identity mechanism Series ID (UID) plus slot key (RECURRENC E-ID or date stamp) and schedule frequency
+Concept URI decoupled from display labels (prefLabel/altL abel), or parsed tag text Unique record id, optional
+clientRecordId + clientRecordVe rsion, creation/modifi cation timestamps Documented in RFC 5545 §3.8.4.4 14, SKOS 23,
+Nomie 6 9, and Health Connect 10 Origin / provenance Usually minimal (manual toggle; external writes such as Tasker in
+Loop 12) Identifies which scheme or category defines the label, not who logged one instance Explicit metadata header
+separating manual entry, user-initiated session, device-recorde d, or unknown origin Documented in Health Connect
+Metadata 18, Open mHealth 20, and PROV-O 25 Rename or Schedule edits (THISANDFUT Daylio documents Episode keeps its own
+Documented for RFC
+
+--- PDF page 3 ---
+retire impact URE) risk shifting series; archiving stops prompts while keeping prior records mood replace/merge 1 5 and
+activity renaming 13; older forum posts report failed rename-merge s 26 and medication deletion erasing history 27
+snapshot fields; upsert by clientRecordId can overwrite an existing sibling 5545 14, Health Connect 10, and Daylio 13;
+user-reported in r/Daylio 26 and r/BearableApp 2 7 Silence or partial attempt Explicit state codes (UNKNOWN, SKIP, NO,
+YES_AUTO, EXDATE) or blank cells No state of its own unless attached to an instance; unlogged items never appear Omitted
+record, DRAFT / NEEDS-ACTIO N status, TentativeAccep t, or Undo class Documented in Loop Entry.kt 6, RFC 5545 7, and
+ActivityStreams 2.0 16 Core belief trap Blank silence reads as an unmet expectation rather than "nothing recorded"
+Choosing a catalogue item feels lighter than writing, yet couples the note to a definition that may shift Logging an
+episode feels additive, yet may silently collide with or replace a synced record Inference for Guna grounded in the
+documented behaviors above and Cordeiro et al. (2015) 30 Tracing One Walk Across All Three Models Picture a low-energy
+evening: someone steps outside intending a short walk, turns back after one block, and either taps the phone once on
+return or remembers the next morning. Nothing inherent in the walk assigns it to one category. The same walk can appear
+under all three models, each storing a subtly different statement. Model Illustrative Record Link to Other Walks If Cut
+Short or Logged Next User Belief vs. Stored Reality
+
+--- PDF page 4 ---
+Morning (Inference) Named personal habit ("Evening walk") Per-date slot in a recurring schedule (e.g., Loop YES_MANUAL =
+2, NO = 0, SKIP = 3, UNKNOWN = -1 6; or RFC 5545 instance keyed by UID + original RECURRENC E-ID 14) Belongs to the
+recurring series; distinguished from other walks only by its scheduled slot Turning back early lacks nuance in a binary
+slot; tapping the next morning lands on the wrong day unless manually shifted Believes: "A short walk counted." Stored:
+either a full YES (erasing brevity), NO/SKIP (erasing effort), or a date mismatch Catalogue action (e.g., "Walking" /
+#walk) Reusable button or controlled label inside an entry (modeled on Nomie 6 parsing #hashtag tokens from log.note 9,
+or a Daylio activity label 13) Shares one label or URI with every past and future walk—from a five-minute step outside
+to a long outing Easy to tap the next morning with no duration, though choosing among fine-grained labels adds friction
+Believes: "I named the kind of thing I did." Stored: conflates very different outings under one reusable term whose
+future edits remain entangled Independently recorded activity (Standalone episode) Discrete event with start/end window,
+time zone, optional note, and Metadata provenance ( Health Connect RECORDING_ METHOD_MA Separate unique id (plus
+optional clientRecordId 1 0 or plannedExercis eSessionId 19); distinct even if repeated the same evening Captures the
+actual shorter window if ended early, or stands as a next-day manual note without altering a schedule; sync may lag via
+Believes: "I saved a receipt for that one walk." Stored: may appear twice if another app also logs it, or silently
+overwrite if clientRecordId collides 10
+
+--- PDF page 5 ---
+NUAL_ENTRY, ACTIVELY_RE CORDED, AUTOMATICA LLY_RECORD ED, or UNKNOWN 18; Nomie Log 9) WorkManager 1 0 Documented systems
+often bridge these layers—sometimes cleanly, sometimes invisibly. The Kotlin constructor signature quoted in a December
+2025 Stack Overflow report for Android Health Connect's ExerciseSessionRecord includes an optional
+plannedExerciseSessionId field 19, showing an explicit boundary between an executed episode and the plan it may fulfill.
+An earlier Nomie repository likewise separates tracker interaction styles—tick (single tap) versus timer (tap to start,
+tap to stop), alongside value, range, and meta 31—demonstrating that even one catalogue label behaves differently
+depending on whether it logs an instant or a duration. In everyday use, Rooksby et al. (CHI 2014) observed in interviews
+that people do not maintain tidy silos; they interweave overlapping trackers across goal-driven and documentary styles
+32. In Guna (inference), logging one evening walk into all three layers without showing how they relate risks
+triple-counting a single outing—or wiping an episode when the user retires a habit expecting only future prompts to
+stop. Where Records and User Beliefs Diverge Under low-tap conditions, structural mistakes rarely surface when the tap
+occurs. They appear weeks later across three recurring fault lines. Unclear Identifiers Documented practice. Ambiguity
+multiplies when display text, numeric export codes, and internal keys share one surface. In Loop Habit Tracker
+discussion #1157 , users inspecting Checkmarks.csv misread numeric exports: one guessed 0 meant "marked done and then
+unmarked," and another could not tell -1 from 0 until maintainer iSoron pasted Entry.kt constants (SKIP = 3, YES_MANUAL
+= 2, YES_AUTO = 1, NO = 0, UNKNOWN = -1) 6. Nomie 6 embeds tracker keys directly inside free-text notes as #hashtag
+strings parsed in real time 9, merging visible prose and structured key. In an older r/Daylio thread (labeled five years
+old), a user who renamed two activities to the same name and icon expecting them to merge reported ending up with two
+separate activities sharing one name 26. Even formal specifications complicate identity: RFC 5545 §3.8.4.4 anchors
+RECURRENCE-ID to the original DTSTART—so a Friday item moved to Thursday keeps Friday's timestamp as its instance key
+14—while a May 2026 developer blog on RFC 5545 flags missing UID properties as a common real-world .ics pitfall 28.
+Translating PARTICIPANT and VALARM components from iCalendar to JSCalendar in an IETF Internet-Draft (draft-16)
+introduces JSID keys or derived UUIDv5 identifiers alongside UID 34. By contrast, SKOS separates concept URIs from
+mutable prefLabel/altLabel text 8, IFLA LRM distinguishes nomen (names, identifiers, access points) from the entity
+named 35, and Health
+
+--- PDF page 6 ---
+Connect separates platform id from app-supplied clientRecordId and clientRecordVersion 10. As the W3C PROV-SEM Note
+formalizes, two distinct identifiers may denote either the same object or different ones 36. Inference for Guna. Using a
+visible name, calendar date, or bare export code as an identifier invites quiet confusion—especially if a user keeps
+both a habit and a tag labeled "Walk," taps after midnight, or opens an exported file months later. Hidden stable IDs
+paired with plain wording (never unexplained integers like 0 vs. -1) protect the user's grasp of what each record names.
+Shared Histories Documented practice. Edits, defaults, sync paths, and backups collide whenever records share one
+mutable history. Daylio's official FAQ documents renaming activities 13 and replacing/merging moods before archiving,
+deleting, or keeping them 15; however, older r/Daylio threads (labeled five to seven years old) describe friction when
+new default activities overlapped custom ones, leaving users facing manual edits or backing up before trying a "Replace"
+option 26. In older r/BearableApp threads (labeled six years old), commenters stated that deleting a discontinued
+medication erased past history, hiding it or changing dosage left prior entries intact, and renaming behavior was
+unclear 27; a separate post (labeled two years old) noted frustration driving a user to wipe all data "3rd time today (4
+times yesterday)" to start fresh 38. Calendar specs face the same mutation hazard: RFC 5545 defines RANGE=THISANDFUTURE,
+yet interoperability issues noted in a 2012 Stack Overflow answer (citing CalConnect Interop, October 2010) 39 echo the
+RFC's own note advising apps to truncate complex series (COUNT/UNTIL) and create new recurring components instead 14.
+Across integrated stores, Health Connect's insertRecords upserts—overwriting any record matching the same
+clientRecordId—and supports deferred WorkManager sync 10. In Nomie's plugin API, onNote skips "silenced" saves,
+including API writes, plugin writes, and edited entries 41. A GitHub gist summarizing event sourcing separates an
+append-only event log from current derived state 42, while ActivityStreams 2.0 provides formerType and deleted
+properties43. Migration adds further risk: Loop issue #211 (November 2016) records a backup from v1.6 beta crashing
+import on v1.5.6—prompting the user to try Android's Clear Data—while studies of separate health-portal views observe
+that parties looking at different representations are not "on the same page" 44. Finally, Elsden et al. (CHI 2017
+workshop) note that tracking takes place across shared homes, devices, and relationships, raising questions about who
+may challenge or correct shared records 46. Inference for Guna. A private diary should assume labels evolve, routines
+pause, phones change, and duplicate taps happen. Treating edits as retroactive rewrites breaks the diary expectation
+that yesterday stays as it was entered. Label snapshots at entry time, series splitting, hide-instead-of-delete
+defaults, and explicit import mismatch warnings prevent housekeeping from silently rewriting history—or pushing a tired
+user to wipe everything and restart. Incomplete Attempts Documented practice. Rigid tracking states struggle to hold
+hesitation, partial effort, or
+
+--- PDF page 7 ---
+deliberate rest. Loop Habit Tracker's five-value model (YES_MANUAL, YES_AUTO, NO, UNKNOWN, SKIP) distinguishes "not
+expected," "skipped," and "no data" 6, yet a reply in discussion #96 noted that, prior to a Loop 2.0 fix (aa288ac),
+recording a lapse required toggling the checkmark twice 47. RFC 5545 and its IANA registry offer NEEDS-ACTION (VTODO),
+DRAFT (VJOURNAL), EXDATE, and PERCENT-COMPLETE 7; ActivityStreams 2.0 defines TentativeAccept and lists Undo in its 2015
+Working Draft 16. Empirical HCI research highlights the cost of friction. In CHI 2015 food-journaling research surveying
+257 people 49, Cordeiro et al. found that among 141 respondents with prior journaling experience, 94 had stopped (median
+2–3 months; 48% using paper), 54% of respondents reported missing an entry because they forgot, and participant SP132
+exemplified "negative nudges" ( "I just avoided eating things that were hard to log" )—findings expanded with 5,526
+forum posts in a companion CHI 2015 paper 30. Epstein et al. (2015) added lapsing and resumption to personal-informatics
+models, framing stopping as normal rather than failure 51. Kim et al.'s OmniTrack (2017) documented people uninstalling
+apps over too many mandatory fields and appropriating messaging apps instead 54. Pushing beyond missed targets, an
+autoethnography of Long COVID frames "doing less" as an intentional pacing practice rather than an incomplete failure
+55. Inference for Guna. On a day when even a few taps feel difficult, one blank cell silently collapses four distinct
+realities: did not try , started and stopped , did it but could not log , and chose to rest . Requiring repeated taps to
+mark a skip—or mandatory fields to save a note—adds friction precisely when capacity is lowest, risking Cordeiro et
+al.'s negative nudge against small, partial actions. What the User Believes Was Recorded The technical record and the
+user's memory drift apart whenever terse controls conceal state rules. Interviewing 15 long-term users of self-tracking
+tools, Elsden, Kirk, and Durrant (2016) found that historical logs become meaningful digital possessions only through
+"rhetorical data-work" —reconstructing personal stories from sparse traces—and cautioned designers against assuming more
+or "better" data speaks for itself or automatically resurfacing sensitive past records (citing controversies around 2014
+social-media "Year in Review" highlights) 56. Separately, a qualitative study across chronic-condition groups on MDPI
+noted that seeing all available data all the time caused extra stress for some participants, favoring user control over
+visibility 58. This points to a low-tap illusion (inference). Trimming taps reduces physical effort without reducing
+semantic weight; each surviving tap absorbs decisions about identity, linkage, overwrite behavior, and completion
+status. If deferred saving ( WorkManager 10), silent edits ( Nomie onNote 41), or incompatible backups (Loop #21145)
+occur out of sight, the user leaves believing one simple thing was saved while storage holds another. For Guna,
+confidence rests less on detailed fields than on one quiet, immediate confirmation of what changed and an effortless
+undo. Looking Beyond Walks and Habit Apps The tension between a recurring rule , a catalogue concept , and a standalone
+occurrence
+
+--- PDF page 8 ---
+extends well beyond walking and habit trackers. Domain Documented Mechanism & Source Lesson for Guna (Inference)
+Bibliographic & vocabulary models IFLA LRM (2017 draft) separates Work, Expression, Manifestation, and Item (noting
+opposition to strict disjointness) plus nomen 35; SKOS decouples Concept from prefLabel/altLabel 23 Treat a habit or
+action template as a stable concept and each diary entry as an individual item without forcing artificial exclusivity
+when entries straddle both Notes & sync reconciliation notes-exporter v1.7.1 (released 27 Nov 2026) tracks Apple Notes
+via manifest.json, orphan/mismatch checks, and .conflict.md sidecars 60; Nomie 6 mixes @person, +context, and #tag in
+free text 9 Surface import or edit conflicts as side-by-side drafts instead of overwriting silently; allow plain text
+beside optional tags Large catalogues vs. light capture Food databases span roughly 8,500 (DietCam) to 40,000 items (My
+Meal Mate) in academic apps versus 18 million claimed by MyFitnessPal developers, with crowdsourced entries questioned
+by experts 17; prior studies cited by Cordeiro et al. (2015) estimate 20%–50% calorie-entry inaccuracy from lookup and
+portion friction 49, while a Utrecht student thesis citing Cordeiro et al. notes automation may weaken Large prebuilt
+action catalogues multiply lookup fatigue and mismatch; a tiny user-chosen set plus optional brief text or photo keeps
+entry light and faithful to intent
+
+--- PDF page 9 ---
+mindfulness 61 Discontinued items & low-tech parity Older r/BearableApp posts contrast hiding vs. deleting discontinued
+medications 27; Long COVID autoethnography frames reduced activity as pacing 55; a Baguio City, Philippines study (n=33,
+p=0.23) found no statistically significant gain from an app over a paper pamphlet 62 Preserve historical snapshots of
+retired items regardless of topic; treat quiet, paper-like simplicity or choosing not to log as valid outcomes
+Provenance & lifecycle vocabularies W3C PROV-DM / PROV-O distinguishes Entity, Activity, Agent, wasRevisionOf, and
+invalidated 11; ActivityStreams 2.0 provides TentativeAccept, Undo, formerType, and deleted 16; Open mHealth separates
+header provenance from body (superseded by IEEE 1752.1) 20 Separate lightweight metadata ( how/when an entry arrived)
+from entry content, keeping revisions and retractions traceable rather than erasing them Limitations of the Evidence
+Several constraints limit how firmly these findings apply. No public specification or codebase exists for Guna, making
+every Guna-specific conclusion an inference from adjacent tools, standards, and studies rather than an audit. Source
+authority and vintage vary widely: RFC 5545, SKOS, PROV-DM/PROV-SEM, ActivityStreams 2.0, Loop's Entry.kt, Nomie's
+repositories, and Health Connect docs are primary specifications or code, whereas Daylio merging/overlap reports 26 and
+Bearable delete/hide/rename accounts27 rely on community Reddit threads labeled two to seven years old that may not
+reflect current app versions. Similarly, Loop issue #211 dates to 2016 45, the CalConnect Interop citation comes via a
+2012 Stack Overflow post39, the Health Connect Kotlin constructor issue is one December 2025 community thread 19, the
+JSCalendar mapping is an IETF Internet-Draft 34, the automation/mindfulness point draws from a student thesis citing
+Cordeiro et al. (2015b) 61, and Open mHealth flags its sleep, activity, and metadata schemas as superseded by IEEE
+1752.1 22. Empirical HCI studies also carry scope bounds. Rooksby et al. (2014), Epstein et al. (2015),
+
+--- PDF page 10 ---
+Cordeiro et al. (2015), Kim et al. (2017), and Elsden et al. (2016) examine broader self-tracking, food, or activity
+contexts with no ground-truth check on unlogged events 30, and the Baguio City comparison (n=33) is a small
+quasi-experimental convenience sample 62. No controlled study reviewed here directly tests how people distinguish habits
+, catalogue actions , and independent activities inside ultra-low-tap private diary apps. Implications for Optional
+Recording in Guna Every row below is an inference synthesized from the documented precedents and limitations
+above—excluding gamification, medical advice, sensor acquisition, and analysis methods. Design Implication (Inference)
+User Belief It Protects Documented Precedent Trade-Off to Manage Keep habits, catalogue terms, and standalone entries
+structurally distinct, with strictly optional links "Noting this one moment doesn't bind me to a recurring rule or skew
+a category." plannedExerciseSe ssionId 19; IFLA LRM Work vs. Item 59; PROV-SEM Entity vs. Activity 36 Modest schema
+complexity; keep cross-linking hidden unless requested Decouple hidden stable IDs from mutable labels; export plain
+wording plus entry-time snapshots "Renaming 'Walk' to 'Short stroll' won't scramble or erase past days." SKOS Concept
+vs. prefLabel 8; Loop CSV confusion 6; r/Daylio duplicate names 26 Larger exports; pairing stable IDs with snapshot
+labels keeps files human-readable Treat silence as unrecorded , never unmet ; offer single-tap partial/rest/undo options
+behind gentle disclosure "Leaving a blank day—or stopping after one block—doesn't record a failure." Loop UNKNOWN/SKIP
+vs. double-tap lapse 47; ActivityStreams TentativeAccept/Un do 16; Epstein lapsing 51; "doing less" 55 Too many state
+buttons overwhelm; expose one neutral default tap and keep modifiers optional Retire definitions by hiding and splitting
+series instead of deleting or mutating "Tidying today's list leaves yesterday's diary intact." RFC 5545
+truncate-and-split 14; older r/BearableApp hide vs. delete Archived lists accumulate; tuck retired items out of daily
+view while
+
+--- PDF page 11 ---
+past snapshots reports 27; ActivityStreams formerType 43 keeping them searchable Show one brief, non-intrusive line
+confirming what was saved, its origin, and whether it added or replaced a record "I know whether my tap created a note,
+updated an older entry, or stayed pending." Health Connect Metadata & upsert overwrite 10; Nomie silenced edits 41;
+notes-exporter sidecars 60 Verbose confirmations feel noisy; keep it to one quiet inline notice with instant Undo (e.g.,
+"Saved as note · today · Undo" ) Keep every field optional, support leaving no entry at all, and make look-backs opt-in
+"On hard days, one word—or nothing—is acceptable, and old days won't resurface unasked." OmniTrack mandatory-field
+drop-off 54; Cordeiro et al. negative nudges 30; Elsden et al. sensitive resurfacing 56; MDPI visibility stress 58
+Sparse entries yield less structured recall later; prioritize trust and calm ownership over completeness Optional
+recording serves difficult days best when every tap carries one transparent meaning , silence stays neutral, and past
+entries remain faithful to what the user meant to keep—never quiet side effects of a hidden schema. Works cited 1. APK
+Download for Android - Astrology & Panchanga Calendar, https://iexamcenter-calendar-weather.en.aptoide.com/app 2. Best
+Kundli Matching Apps 2027: Kundli Milan & Gun Milan - AskSoma, https://asksoma.ai/compare/best/best-kundli-matching-apps
+3. awesome-stars/README.md at master - GitHub, https://github.com/petermac-/awesome-stars/blob/master/README.md 4.
+Signal-Android/app/src/main/res/values-ms/strings.xml at ... - GitHub,
+https://github.com/signalapp/Signal-Android/blob/master/app/src/main/res/values- ms/strings.xml 5. Diff -
+platform/frameworks/base - Git at Google, https://android.googlesource.com/platform/frameworks/base/+/73f511e471d11ce6
+50a574e9e67ee30b56d1ba4e%5E2..73f511e471d11ce650a574e9e67ee30b56d1 ba4e/ 6. Checkmarks.csv, meanings of the values in
+the 2nd Column · iSoron, https://github.com/iSoron/uhabits/discussions/1157
+
+--- PDF page 12 ---
+7. iCalendar Specification (RFC5545) · ical-org/ical.net Wiki - GitHub,
+https://github.com/ical-org/ical.net/wiki/iCalendar-Specification-(RFC5545) 8. SKOS Simple Knowledge Organization System
+Reference - W3C, https://www.w3.org/TR/skos-reference/ 9. open-nomie/nomie6-oss: Opensource version of Nomie 6 - GitHub,
+https://github.com/open-nomie/nomie6-oss 10. Write data | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/write-data 11. PROV-DM: The PROV Data Model - W3C,
+https://www.w3.org/TR/prov-dm/ 12. GitHub - iSoron/uhabits: Loop Habit Tracker, a mobile app for,
+https://github.com/isoron/uhabits 13. Set up and track goals in Daylio – Knowledge Base,
+https://daylio.net/faq/docs/daylio-faq/tutorials/setting-up-goals/ 14. 3.8.4.4. Recurrence ID - iCalendar.org,
+https://icalendar.org/iCalendar-RFC-5545/3-8-4-4-recurrence-id.html 15. Create and manage moods – Knowledge Base -
+Daylio, https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/ 16. Activity Vocabulary - W3C,
+https://www.w3.org/TR/activitystreams-vocabulary/ 17. Rethinking the Use of Mobile Apps for Dietary Assessment in ... -
+PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7333076/ 18. Metadata requirements | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/metadata 19. Unable to create an ExerciseSessionRecord
+to store in Health, https://stackoverflow.com/questions/79836701/unable-to-create-an-exercisesessio
+nrecord-to-store-in-health-connect 20. GitHub - openmhealth/shimmer: An application for reading health,
+https://github.com/openmhealth/shimmer 21. GitHub - openmhealth/omh-dsu-ri: An application for storing mobile,
+https://github.com/openmhealth/omh-dsu-ri 22. A repository of Open mHealth schemas. - GitHub,
+https://github.com/openmhealth/schemas 23. SKOS: Simple Knowledge Organisation for the Web - ePubs,
+https://epubs.stfc.ac.uk/manifestation/1621/skos- 24. openmhealth/OMH-on-FHIR: Open mHealth Schema mapping to,
+https://github.com/openmhealth/OMH-on-FHIR 25. PROV-O OWL - W3C, https://www.w3.org/ns/prov-o.owl 26. Possible to merge
+previous activities? : r/Daylio - Reddit, https://www.reddit.com/r/Daylio/comments/q98wm8/possible_to_merge_previous_
+activities/ 27. If you remove a med that you no longer take will it erase your history,
+https://www.reddit.com/r/BearableApp/comments/oa8867/if_you_remove_a_med_ that_you_no_longer_take_will/ 28. RFC 5545
+Explained: Inside the iCalendar Specification - ICS Viewer, https://icsviewer.com/blog/icalendar-rfc5545-explained/ 29.
+Activity Vocabulary - W3C,
+
+--- PDF page 13 ---
+https://www.w3.org/TR/2015/WD-activitystreams-vocabulary-20150722/ 30. Exploring Opportunities for Lightweight
+Photo-Based Capture, https://homes.cs.washington.edu/~jfogarty/publications/chi2015-decaf.pdf 31. leokhoa/nomie: Nomie -
+Mood + Life Tracker - GitHub, https://github.com/leokhoa/nomie 32. Personal Tracking as Lived Informatics - John
+Rooksby, https://johnrooksby.org/papers/livedinformatics.pdf 33. A lived informatics model of personal informatics -
+Semantic Scholar, https://www.semanticscholar.org/paper/A-lived-informatics-model-of-personal-infor
+matics-Epstein-Ping/95a186d42b161c401ffc7d9ce47167e2510abb04 34. JSCalendar: Converting from and to iCalendar - IETF,
+https://www.ietf.org/archive/id/draft-ietf-calext-jscalendar-icalendar-16.html 35. IFLA Library Reference Model -
+Wikipedia, https://en.wikipedia.org/wiki/IFLA_Library_Reference_Model 36. Semantics of the PROV Data Model - W3C,
+https://www.w3.org/TR/prov-sem/prov-sem.pdf 37. Move old activity to a new one : r/Daylio - Reddit,
+https://www.reddit.com/r/Daylio/comments/gnhd5q/move_old_activity_to_a_new_o ne/ 38. So frustrated : r/BearableApp -
+Reddit, https://www.reddit.com/r/BearableApp/comments/1fauvyb/so_frustrated/ 39. RECURRENCE-ID in iCalendar (RFC 5545) -
+Stack Overflow, https://stackoverflow.com/questions/11456406/recurrence-id-in-icalendar-rfc-5545 40. Recurring Calendar
+Events: RRULE Explained - Nylas CLI, https://cli.nylas.com/guides/recurring-calendar-events-api 41. GitHub -
+open-nomie/plugins: Plugins for Nomie 6, https://github.com/open-nomie/plugins 42. The Many Meanings of Event-Driven
+Architecture - Martin Fowler, https://gist.github.com/xpepper/36beda855540b0c1dde6c4c417dafec9 43. ActivityStreams 2.0
+Terms - W3C, https://www.w3.org/ns/activitystreams 44. 'Pushed' self-tracking using digital technologies for chronic
+health, https://pmc.ncbi.nlm.nih.gov/articles/PMC6001233/ 45. Cant import full backup #211 - iSoron/uhabits - GitHub,
+https://github.com/iSoron/uhabits/issues/211 46. Quantified Data & Social Relationships - John Rooksby,
+http://johnrooksby.org/papers/CHI2017_elsden.pdf 47. Distinguish between"not checked" and "not entered" #96 - GitHub,
+https://github.com/iSoron/uhabits/discussions/96 48. iCalendar Element Registries,
+https://www.iana.org/assignments/icalendar 49. (PDF) Rethinking the Mobile Food Journal - ResearchGate,
+https://www.researchgate.net/publication/300726237_Rethinking_the_Mobile_Foo d_Journal 50. Barriers and Negative Nudges:
+Exploring Challenges in Food, https://homes.cs.washington.edu/~jfogarty/publications/chi2015-barriersandnegati
+venudges.pdf
+
+--- PDF page 14 ---
+51. A Lived Informatics Model of Personal Informatics - PubMed, https://pubmed.ncbi.nlm.nih.gov/40959606/ 52. The Lived
+Informatics Model - Data Skeptic, https://dataskeptic.com/blog/episodes/2026/the-lived-informatics-model 53. A Lived
+Informatics Model of Personal Informatics | Request PDF,
+https://www.researchgate.net/publication/280082213_A_Lived_Informatics_Model _of_Personal_Informatics 54. OmniTrack: A
+Flexible Self-Tracking Approach Leveraging Semi,
+https://www.microsoft.com/en-us/research/wp-content/uploads/2017/07/OmniTrac k-UbiComp2017.pdf 55. (PDF) Self-Tracking
+to Do Less: An Autoethnography of Long COVID,
+https://www.researchgate.net/publication/370203007_Self-Tracking_to_Do_Less_
+An_Autoethnography_of_Long_COVID_That_Informs_the_Design_of_Pacing_Tec hnologies 56. (PDF) A Quantified Past: Toward
+Design for Remembering With, https://www.researchgate.net/publication/282899567_A_Quantified_Past_Toward_
+Design_for_Remembering_With_Personal_Informatics 57. A Quantified Past: Toward design for remembering with personal,
+https://www.research.ed.ac.uk/en/publications/a-quantified-past-toward-design-for- remembering-with-personal-inf/ 58.
+Tracking Chronic Diseases via Mobile Health Applications - MDPI, https://www.mdpi.com/2227-9032/13/24/3272 59. IFLA
+Library Reference Model, https://www.ifla.org/files/assets/cataloguing/frbr-lrm/ifla_lrm_2017-03.pdf 60. GitHub -
+storizzi/notes-exporter: Export Apple Notes to html, plain, https://github.com/storizzi/notes-exporter 61. Investigating
+reflective food tracking and the effect of domain,
+https://studenttheses.uu.nl/bitstreams/19edd434-253e-431f-ae9a-673eba2b502d/ download 62. Health Storylines Mobile
+Application and Self-management among, https://pmc.ncbi.nlm.nih.gov/articles/PMC13199793/

@@ -38,4 +38,6 @@ fun FormInput.withMedicine(medicine: Medicine): FormInput =
         withText("medicine_id", medicine.id)
             .withText("amount", medicine.amount.orEmpty())
             .withText("unit", medicine.unit.orEmpty())
+            .withValue("taken", null)
+            .withValue("skip_reason", null)
     }

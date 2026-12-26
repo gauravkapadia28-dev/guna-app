@@ -1,0 +1,197 @@
+E02b Cross-Domain Workout Diary Comparison.pdf
+
+--- PDF page 1 ---
+Cross-Domain Workout Diaries: Implications for Low-Friction Recording in Guna Documented practice across endurance,
+strength and team sport, yoga, mixed-modality training, and adjacent disciplines (hiking, climbing, martial arts, dance,
+and meditation) shows that practitioners rarely treat a session as one uniform block of time or effort. Instead, their
+logs separate named segments , shifts in perceived or prescribed effort , distinct clocks (wall-clock elapsed span
+versus running timer versus active periods), intentional versus unplanned pauses , and non-binary endings such as time
+caps, turnarounds, or shortened sessions 1. A single session summary collapses these distinctions—often flattening quiet
+practice into inactivity, recovery into idle time, or self-protective stopping into failure. The first two sections
+below report documented practice drawn from platform documentation, peer-reviewed studies, training manuals, and
+practitioner guides. The final two sections explicitly separate limitations in that evidence from inferences for
+optional, private, low-friction recording in Guna on days when even a few taps feel difficult. Cross-Domain Comparison
+of Diary Practices The table compares how established diaries and logs represent five structural elements across the
+four requested domains and five adjacent practices that expose concepts absent from conventional fitness summaries.
+Domain Distinct Segment s Effort Changes Active vs. Elapsed Time Pauses & Transitio ns Stopping Early / Partial Primary
+Direct Sources Enduran ce (running, rowing) Warm-up, main set (steady, tempo, intervals), cool-dow n; rowing uses fixed
+or variable intervals (e.g., Work vs. recovery pace or stroke rate; retrospec tive session RPE (0–10) for whole-se ssion
+Separate s elapsed time (start to finish), timer time (unpause d recording ), and Stoplights , coffee/ph oto breaks,
+manual pauses, recovery jogs, and Concept2 "Undefine d Rest" DNF ("did not finish") or aborted final reps; Concept2
+saves through the last complete d interval; coaching Strava Help , Garmin Forum , Concept2 PM5 , OpenAthl ete , Endogust
+o 1
+
+--- PDF page 2 ---
+500m/1:0 0r, v prefix for variable) 6 . demand 6. moving time ; Strava uses elapsed time for races and timed segments 1.
+for off-erg circuits 1. advice frames three tiers (perfect / satisfacto ry / sufficient) 7. Sport (strength, team)
+Strength: per-set rows (exercise, load, reps, tempo). Team: warm-up, skill drills, small-sid ed games, scrimmag e,
+cool-dow n 14. Strength: per-set RPE / RIR (reps in reserve; e.g., RPE 8 = 2 RIR). Team: session RPE × duration;
+youth-bas ketball research found average and peak drill demands diverged across drill types 14. Less emphasis on moving
+time; Strava defaults weight training to elapsed time 1. Strength logs record set-level rest in seconds separatel y 14.
+Planned rest between sets (60 s to 5+ min) vs. unplanne d delays; debriefs and wait time between drills 14. TrainingP
+eaks compares planned vs. complete d sets (crossed- out values; red = exercise not complete d); missed RIR signals
+holding or reducing work 14. Strive (blog) , TrainingP eaks , PMC813 9347 , Biol Sport 2023 14 Yoga Sequenc e of poses
+(by breath count, Arrival ("before" ) vs. "after" pair; Strava defaults yoga to elapsed time 1. Silence, prop setup,
+transition s, and Teacher handouts explicitly permit brief trials Yogateket (blog) , George Watts , Hilite
+
+--- PDF page 3 ---
+hold time, and side), breathwo rk, and Savasan a as a distinct closing segment 2 2. breath steadines s or breath-ho
+lding used as a qualitativ e cue for excessive effort; body-loca tion notes 25. Savasan a is timed stillness treated as
+part of the practice , not idle rest 23. noted external distractio ns (e.g., phone notificatio ns) 23. and "leave room
+to stop earlier" without requiring calm or completio n 27. Savasan a , iPad Planner Hub 23 Mixed Workout s (CrossFit,
+HYROX) Typed sections (warm-up , strength, metcon, accessor y, cool-dow n) with distinct result types: For Time, AMRAP,
+EMOM, Load, Reps/Ro unds, Other, For quality , None 3. Scaling tiers ( Rx , Rx+ , Scaled , Adapted for injury vs. level)
+plus optional RPE per block or session 3. Tracks clock against a time cap ; EMOM embeds rest inside each minute. HYROX
+allows manual total time to override the sum of splits 3. Built-in work/rest intervals and HYROX roxzone transition time
+between runs and stations 3. Time-cap endings vary by platform: PRzilla marks capped WODs as finished; DietaGo excludes
+capped runs from benchma rk best-time histories 2 8. Thril Docs , DietaGo , CrossAda pt , PRzilla App Store 3 Hiking
+(beyond) Approach , climbs/de scents, Terrain, pack weight, gradient, Planning standards display moving Schedule d
+breaks (e.g., 5–15 Planned turnarou nd time ("not a HikeHeav en , WTA Trip Report ,
+
+--- PDF page 4 ---
+checkpoi nts, summit/p ass, return leg 31. and pace profile rather than flat speed alone 4. time + breaks = total
+elapsed time for daylight or transport deadlines 2. min/h), snacks, hut stops, map checks 4. defeat but part of the
+plan") and bailing out on a trail junction 4. Xfoil Fastpacki ng 4 Climbing (beyond) Project (route or problem) as
+primary unit rather than date; repeated attempts across sessions 3 4. Grade, hold type, skin/cond itions, hangboar d
+edge depth and added weight, perceived exertion per set 34. Session span vs. hang/rest timers; warm-up and cool-dow n
+climbs are often omitted from detailed logs 34. Multi-min ute rests between attempts/ sets; rest days for skin recovery
+3 4. High point (last hold controlled , not just touched), hangs/fall s vs. clean send 34. ProjectBe ta (concept) ,
+r/climbhar der Log Notes 34 Martial Arts (beyond) Fixed core entry plus session-k ind block (striking/f orms, throwing,
+grappling/ sparring) 5 . "Intensit y chosen / intensity fought" ; weekly label (light/stea dy/hard) read from the body
+line , not class label 5. Duration secondar y to round counts, role balance (throwing vs. falling), and sequence timing
+5. Rest between rounds; sitting out a round flagged as a safety line 5. Explicit short low-ener gy entry (~1 min, 5
+short phrases, omit session block, no pride backfilling ) 5. Mat Manual Cross-Art System 5 Dance Warm-up, Marking
+Rehearsa Teaching Explicit Pembee
+
+--- PDF page 5 ---
+(beyond) technique , across-th e-floor, combinati on/chore ography (in 8-counts) , cool-dow n 36. (scaled-d own movemen
+t for rehearsal /learning) vs. full out 37. l span blends teaching stops, watching other groups, and live passes 36.
+pauses between 8-count chunks create known memory seams 39. permissio n to take breaks or sit out; side-mark ing keeps
+participati on active 37. Dance Plans , Dance Insight , PMC795 0321 36 Meditatio n (beyond) Reset (5 min), awarenes s
+(15 min), deep (30 min), optionally split by interval bells 40. Restlessn ess, wanderin g, sleepines s, or escalatin g
+distress (noted separatel y from ordinary fidgeting) 41. Timer duration logged alongside subjectiv e quality; stillness
+is the entire session 40. External interrupti ons, posture shifts, walking or reclined alternativ es 40. Stopping early
+or switching anchors treated as adjustme nt; one experienc ed participan t in a 2024 study cautioned against critical
+post-sit journaling 42. Kohru Timer Guide , Quiet Mind Lab , MDPI 2024 40 Common Concepts vs. What One Session Summary
+Loses Across all nine domains, documented practice converges on four distinctions that a single session summary card
+routinely erases: 1. Three distinct clocks—plus active stillness. Endurance tools distinguish elapsed time (wall-clock
+span), timer time (unpaused recording), and moving time (active movement) 1. A blog discussing Strava sync notes that
+prioritizing moving time can underrepresent the
+
+--- PDF page 6 ---
+effort of beginners or casual participants whose sessions include breathers or mixed standing work 45. Meanwhile, yoga,
+meditation, and dance show that minimal movement does not equal idle rest : Savasana is a core timed segment 23,
+watching or marking a dance phrase is active rehearsal 38, and HYROX's roxzone is effortful transition rather than pause
+28. 2. Effort as a trajectory rather than an average. Session RPE condenses a workout into one 0–10 number; Foster's
+protocol asks for that rating about 30 minutes afterward specifically so the last effort does not dominate memory 9.
+While useful across modalities, one number drops the internal shape preserved elsewhere: early-versus-late quality
+shifts in martial arts 5, set-level proximity to technical failure (RIR) in strength14, the gap between intensity chosen
+and intensity fought in sparring 5, and the before-to-after state shift emphasized in yoga journals 25. Similarly, a
+2023 study in youth basketball found that average and peak external drill demands moved in opposite directions depending
+on drill format and player involvement 20. 3. Heterogeneous pauses and transitions. A summary card treats stopped time
+uniformly, yet diaries differentiate planned recovery (between intervals or heavy sets) 6, undefined or self-paced
+transitions (Concept2 off-erg circuits, HYROX roxzone) 8, safety or situational stops (sitting out a round, stopping at
+traffic or discomfort) 1, and external interruptions (phone notifications, family responsibilities) 26. 4. Non-binary
+endings and unscored work. Summary screens typically imply a binary "completed / not completed" status. In practice,
+logs represent partial completion with context : stopping at a time cap 28, turning around on schedule or bailing out on
+a hike32, recording a climbing high point 34, performing a scaled or adapted version3, logging a block for quality or
+none (notes only) 3, or writing a sufficient or short entry on low-energy days 5. Limitations of the Evidence Three
+boundaries govern how strongly these findings can be stated. First, peer-reviewed literature directly supports session
+RPE 9, self-tracking lapses and abandonment49, dance marking 38, and drill-intensity structure20; however, much of the
+concrete logging notation for yoga, CrossFit/HYROX, hiking, climbing, martial arts, and dance comes from vendor
+documentation, app store listings, coaching blogs, manuals, a concept page (ProjectBeta), and community forums 3. Those
+sources document conventions and design choices rather than tested adherence or ease-of-use outcomes. Second, no
+peer-reviewed study in the reviewed literature directly compares workout diary schemas for low-energy days when even a
+few taps feel difficult . Third, platform documentation confirms that different apps apply incompatible rules for pauses
+and time-capped endings 1, so summary durations and completion flags cannot be treated as interchangeable across tools.
+Implications for Optional Recording in Guna The design recommendations below are inferences , distinct from the
+documented practices
+
+--- PDF page 7 ---
+above. They synthesize the cross-domain patterns with lived-informatics research showing that people routinely lapse
+through forgetting, upkeep burden, skipping, and suspending —where suspending tracking is distinct from suspending the
+activity itself 49—and often abandon tools due to manual entry burden, privacy/sharing concerns, or discomfort when a
+log highlights perceived shortcomings 50. ● Default to elapsed span; make pauses and segments optional. Because elapsed
+time is the clock most consistently applicable across endurance, yoga, meditation, strength, and mixed formats 1, a
+minimal entry requires no pause tracking. When a user wants more detail, allow optional named blocks (e.g., "warm-up,"
+"main," "rest/stillness," or free text) without requiring durations, splits, or counts—mirroring CrossFit's For quality
+and None result types 3. ● Treat stillness, scaling, and reduced effort as valid states rather than missing data.
+Separate interruption/pause from intentional quiet or rest (e.g., Savasana, sitting out a round, recovery), and keep
+scaled or lower-output sessions distinct from zero effort—analogous to dance marking 37 and CrossFit scaled/adapted
+tags3. ● Provide neutral, non-binary ending labels. Let entries close cleanly as complete , shortened / stopped early ,
+planned stop / time cap , or unmarked , with an optional brief note for context. Avoid deficit styling or red/failure
+cues for incomplete or paused entries, which can drive the discomfort-related abandonment documented in self-tracking
+studies 21. ● Make the "floor" entry first-class without backfilling pressure. Following the Mat Manual's explicit
+short-entry rule 5 and DBT's 3-minute diary cap51, treat a one-tap or single-phrase entry as complete rather than
+deficient. If retrospective notes are added later, keep the original timestamp distinct so overnight edits remain
+transparent without pressuring users to fill them in 5. ● Leave unlogged days neutral. Because skipping or suspending
+tracking is normal and differs from stopping the activity 49, avoid treating blank days as missed or broken, and apply
+no catch-up prompts. ● Keep effort capture optional, coarse, and moment-aware. If a user chooses to record effort, allow
+one rough whole-session note (e.g., light / steady / hard, as in cross-art journals 5), or a brief "before → after"
+pair25, or a single line noting where effort shifted—never mandating both session and segment ratings, and leaving no
+rating equally acceptable 44. Works cited 1. Moving Time, Speed, and Pace Calculations | Strava Help Center,
+https://support.strava.com/en-us/articles/15401804-moving-time-speed-and-pace- calculations 2. Moving time vs elapsed
+time on Strava and Garmin - TimedRoute, https://timedroute.com/blog/moving-time-vs-elapsed-time 3. Sections and
+movements | Thril Knowledge Base,
+
+--- PDF page 8 ---
+https://docs.thril.fi/en/businesses/crossfit/sections 4. Hiking Time Calculator: How Long Will Your Hike Take? -
+HikeHeaven, https://hikeheaven.com/tools/hiking-time-calculator 5. Cross-Art Training Journal System - Mat Manual,
+https://matmanual.com/guides/free-06-cross-art-training-journal-system/ 6. How to Structure a Running Workout Session -
+EndoGusto, https://endogusto.com/blog/running-workout-structure/ 7. How To Use Your PM5 - Concept2,
+https://www.concept2.com/support/monitors/pm5/how-to-use 8. Different Rowing Machine Exercises: Distance, Time,
+Intervals, https://thanksamillionchallenge.com/blog/different-rowing-machine-exercises-dista nce-time-intervals/ 9.
+Session-RPE Method for Training Load Monitoring - PMC - NIH, https://pmc.ncbi.nlm.nih.gov/articles/PMC5673663/ 10.
+Session RPE: definition, formula, example - OpenAthlete, https://openathlete.org/learn/session-rpe 11. Difference
+between "time," "moving time" and "elapsed time"?,
+https://forums.garmin.com/apps-software/mobile-apps-web/f/garmin-connect-web/
+64445/difference-between-time-moving-time-and-elapsed-time 12. Running Terms: 85 Words Every Runner Should Know,
+https://marathonhandbook.com/running-terms/ 13. Perfectionism in Road Running: Psychological Strategies for,
+https://ctyeh.com/articles/5050?lang=en 14. Strength Training Workout Log: How to Track Progress,
+https://strive-workout.com/2026/11/07/strength-training-workout-log/ 15. How to Read a Workout Program: Sets, Reps,
+Tempo, RIR, https://virtusapp.ai/blog/how-to-read-a-workout-program/ 16. 2 Hour Volleyball Practice Plan -
+Kic.kdheks.gov, https://kic.kdheks.gov/fetch.php/TcDBga/700048/2_hour_volleyball-practice_plan. pdf 17. An Evaluation of
+Training Load Measures for Drills in Women's,
+https://journals.humankinetics.com/downloadpdf/journals/ijspp/16/6/article-p841.p df 18. The RPE Scale and Reps in
+Reserve (RIR), https://www.epicertification.com/the-rpe-scale-and-reps-in-reserve-rir/ 19. Training load, recovery and
+game performance in semiprofessional, https://pmc.ncbi.nlm.nih.gov/articles/PMC8139347/ 20. Average and peak intensities
+of basketball training drills - Termedia, https://www.termedia.pl/doi_ft/10.5114/biolsport.2023.119291 21. Reviewing
+Your Athletes' Logged Strength Sessions, https://help.trainingpeaks.com/hc/en-us/articles/27972623640333-Reviewing-Your
+-Athletes-Logged-Strength-Sessions 22. Yoga Sequence Builder: Free Online Flow Builder - Yoga Journaling,
+https://membership.yoga-journaling.com/yoga-sequence-builder/ 23. Savasana Script | Free, 10 min - Hilite,
+
+--- PDF page 9 ---
+https://www.hellohilite.com/create/scripts/savasana-script 24. Vinyasa Flow Yoga Sequence: 60-Minute Class Template,
+https://www.yoga-sequencing.com/sequences/vinyasa-flow-yoga-sequence 25. How to Start a Yoga Journal: What to Write and
+a Template - Yogateket, https://yogateket.com/blog/yoga-journal-how-to-start-with-one 26. Yoga Journal Ideas: 25 Prompts
++ 5 Top iPad Journals, https://ipadplannerhub.com/yoga-journal-ideas/ 27. 6 Free Yoga Breathing Handouts | Word &
+LibreOffice, https://georgewatts.org/2013/10/19/free-yoga-class-handouts-6-yoga-breathing-ex ercises/ 28. CrossFit WOD
+and HYROX log - DietaGo, https://dietago.com/en/funciones/entrenamiento-crossfit-hyrox 29. Workout tracker and log for
+functional fitness - CrossAdapt, https://www.crossadapt.app/athletes 30. PRzilla - WOD & Fitness Log - App Store -
+Apple, https://apps.apple.com/ci/app/przilla-wod-fitness-log/id6758307458?l=en-GB 31. MOUNTIME,
+https://mountime.thkstraznice.cz/ 32. Silent Swamp Loop - Washington Trails Association,
+https://www.wta.org/go-hiking/hikes/silent-swamp 33. Fastpacking Guide: Pack Weight, Gear List, Food and Training,
+https://www.xfoil.shop/en/post/fastpacking-guide-1 34. Writing journal/notebook : r/climbharder - Reddit,
+https://www.reddit.com/r/climbharder/comments/eiuyds/writing_journalnotebook/ 35. Climbing logbook app | ProjectBeta -
+Askwright, https://askwright.tools/ideas/climblog/ 36. Dance Lesson Plans: Free Printable Templates by Age & Style,
+https://www.pembee.app/blog/dance-lesson-plans 37. Elements of Dance: Movement, Space, Body Artistic ... - Thrillshare,
+https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/1042/E
+psd/0149648a-bc17-49f6-8b23-d2dffdc25c4f/Dance_-_Grades_6-8.pdf?dispositio n=inline 38. A Practice-Inspired Mindset for
+Researching the ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC7950321/ 39. 8 Tips for Picking Up Choreography
+Quickly - Dance Insight, https://dance-insight.com/picking-up-choreography/ 40. Best Online Meditation Timer: Boost
+Focus & Peace 2026 - Kohru, https://www.kohruapp.com/blog/online-meditation-timer 41. A Busy Person's Guide: Create the
+Ultimate Meditation Routine, https://www.artofliving.org/us-en/blog/meditation/beginners-guide/meditation-routin e 42.
+Restless During Meditation? Why You Can't Sit Still (And What to Do),
+https://thequietmindlab.com/restless-during-meditation/ 43. Meditation Journal vs Regular Journal - StillMind,
+https://getstillmind.com/blog/meditation-journal-vs-regular-journal/ 44. Technology and Meditation: Exploring the
+Challenges and Benefits,
+
+--- PDF page 10 ---
+https://www.mdpi.com/2414-4088/8/2/9 45. How to Change Moving Time to Match Elapsed Time - GpxFix,
+https://www.gpxfix.eu/how-to-change-moving-time 46. Session RPE: how to calculate training load - Tletify,
+https://www.tletify.com/en/srpe-session-rpe/ 47. How To Use RPE And RIR In Training - Reshape,
+https://www.reshapeapp.ai/blog/how-to-use-rpe-and-rir-in-training 48. Training as a Parent with Coach Kate Marden - Team
+RunRun, https://teamrunrun.com/blog/page/38/ 49. A Lived Informatics Model of Personal Informatics - PMC - NIH,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12435389/ 50. Beyond Abandonment to Next Steps: Understanding and Designing,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074/ 51. 5 DBT Documentation Templates to Track Emotion Dysregulation,
+https://naturalistico.com/en/learn/blog/5-dbt-documentation-templates-to-track-em otion-dysregulation

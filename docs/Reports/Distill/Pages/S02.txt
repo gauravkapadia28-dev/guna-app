@@ -1,0 +1,330 @@
+S02 Recognizing One Night Across Records.pdf
+
+--- PDF page 1 ---
+Recognising One Night Across Subjective Ratings and Imported Android Sleep Records No single documented rule for
+recognising "one night" reliably preserves the link between a personal diary rating and an imported Android sleep record
+when sessions arrive late, naps share the same day, or users log minimally on hard days. Across official platform
+documentation, open schemas, and sleep-diary protocols, five documented approaches exist—wake-date keys, fixed clock
+rollovers, "main sleep" flags, gap-merge/split thresholds, and date-free time intervals—and each trades off simplicity
+against misattribution or silent overwrites 1 . For Guna, the strongest design—an inference assembled from those
+documented building blocks rather than an empirically tested standard—is to store subjective ratings and imported
+SleepSessionRecord entries as separate events keyed by unique identifiers and time intervals, treat calendar dates
+strictly as a display lens, and make linking optional and provisional 3 . Throughout this brief, documented practice
+(directly stated in specifications, peer-reviewed papers, open schemas, developer posts, vendor blogs, or forums) is
+explicitly separated from inference (extrapolated failure modes and Guna design implications). Full Health Connect
+aggregate-data and experiences/sleep pages covering internal overlap-resolution rules were unavailable for review—only
+brief excerpts could be inspected—and several platform rollover heuristics rely on secondary blogs or forum threads
+rather than audited primary specs 6 . Sensor research, wearable staging algorithms, device-validation studies, medical
+advice, and gamification are excluded. Comparison of Ways to Recognise One Night Sleep systems conflate two distinct
+jobs: giving a sleep session a record identity and assigning it to a display day 5 . In Android Health Connect,
+available documentation for SleepSessionRecord lists startTime, endTime, startZoneOffset, endZoneOffset, stages,
+optional title and notes, and Metadata (id, dataOrigin, lastModifiedTime, optional clientRecordId and
+clientRecordVersion, and a mandatory recording method as of Jetpack SDK 1.1.0-alpha12, highlighted in the March 12, 2025
+beta announcement) 4 . No isMainSleep or nap field appears in the available Health Connect documentation, so an Android
+diary must choose its own grouping rule 4 . Model Documented practice and direct sources Naps and split sleep
+(documented vs inferred) Late-record and rating-pairing behaviour (inference) Tap burden and key limitation
+
+--- PDF page 2 ---
+1. Wake-date / end-date key Fitbit Web API v1 (deprecated in favour of v1.2) defines dateOfSleep as the date a sleep
+ends 1 . The Sahha vendor blog states Garmin wake-dates sleep summaries while keeping daily activity midnight-to-mi
+dnight 6 . A community contributor on a Samsung forum thread describes wake-date placement in Samsung Health 16 .
+Documented: Two sleeps ending on the same date share a key—e.g., an 8 PM–6 AM sleep and an 8 PM–9 PM nap both land on
+Day 2 (forum report) 16 , or two Garmin sleeps before midnight share calendarDate (Sahha blog) 6 . Inferred:
+Single-row-per -date stores either overwrite one entry or sum them inaccurately 6 . Late imports resolve to the right
+wake date only if keyed on endTime rather than sync time. Date-only ratings collide whenever a night and a nap share a
+wake date. Low tap burden; high silent-misattrib ution risk on multi-sleep days or pre-midnight splits. 2. Fixed
+rollover window The Sahha blog cites Oura's 18:00 cutoff (sleep after 18:00 counts toward the next morning) 6 . One
+circadian-rese arch protocol plots 12:00-to-12:00 days 17 . Developer Documented: Sahha notes Oura's 18:00 rule places a
+17:00 nap and a 19:00 nap on different days 6 . Inferred: Fixed cutoffs split or misplace irregular naps, late bedtimes,
+and daytime sleep near the boundary; Handles late arrivals only when bucketed by record timestamps, not ingestion time.
+Two events inside the same rollover window still collide without session IDs. Low tap burden for regular schedules;
+brittle for shift work, late nights, and travel. Multi-block logging adds effort 21 .
+
+--- PDF page 3 ---
+examples use 18:00–18:00 HealthKit buckets 18 , an 18:00–10:00 query window 19 , an open-source project's ~04:00
+rollover 20 , and Bearable's four fixed blocks (PRE/AM/MID/P M) 21 . narrow morning windows omit afternoon naps
+entirely. 3. Longest / "main sleep" flag Fitbit v1 and deprecated MyDataHelps Fitbit docs expose isMainSleep (main sleep
+vs nap) 1 . A Slicelytics API comparison and Go exporter list Oura v2 type values long_sleep, sleep, late_nap, rest, and
+deleted, alongside day 2 ; Oura Nap Detection docs state naps cannot be manually adjusted 24 . A Documented: A
+Slicelytics raw-payload analysis notes Oura treats long_sleep and rest or late_nap as legitimately overlapping 26 .
+Inferred: Duration ranking tolerates daytime main sleep better than clock-hour rules 25 , but blurs balanced split
+sleeps. Race-condition risk: if a nap arrives before a delayed main sleep, duration ranking temporarily promotes the
+nap, attaching a night rating—or leaving a nap rating stranded—until recomputed. Low tap burden when reliable flags
+exist, but Health Connect documentation reviewed here exposes no isMainSleep field 4 .
+
+--- PDF page 4 ---
+Vitra blog picks main sleep by label/length rather than clock hour 25 . 4. Gap-merge / split clustering The Sahha blog
+cites Fitbit's rule splitting logs when awake >1 hour and merging gaps <1 hour 6 (echoed cautiously by a user on a
+Google Health forum thread recalling Fitbit's past 1-hour merge window 27 ). Apple HealthKit docs state stage samples do
+not overlap one another 28 , and a developer blog (heykipp.io) explains that invariant holds per writer, requiring span
+merging across apps 29 . Documented: Sahha reports a >1-hour nighttime awakening splits one night into two Fitbit logs
+sharing dateOfSleep 6 . Inferred: Aggressive merging absorbs early naps into main sleep; tight splitting breaks rough
+nights into multiple fragments. Late-arriving records can retroactively merge two sessions (invalidating whichever
+rating pointed to one half) or split a night whose single rating expects one unit. No extra taps; risk of shifting
+session boundaries that clash with a user's memory of "one rough night." 5. Date-free interval entity Open mHealth
+total-sleep-tim e (deprecated June 18, 2026 Documented: Intervals represent overlapping Late arrivals, updates
+(UpsertionCha nge), and Storage takes zero taps; display still requires a
+
+--- PDF page 5 ---
+in favour of IEEE 1752.1 ) restricts effective_time_ frame to a time interval, not a calendar date 5 . Health Connect
+SleepSessionR ecord stores startTime, endTime, both zone offsets, and metadata id, clientRecordId, and clientRecordVe
+rsion 4 . Datler docs state the "Day Boundary" belongs to the drawing alone 8 . sessions, daytime sleep, naps, and
+cross-midnight spans without overwriting 4 . Inferred: An interval does not classify "nap" versus "night"—groupi ng
+belongs to a separate query or display layer 8 . removals (DeletionChan ge) resolve by record id without shifting dates
+14 . Does not by itself bind a subjective rating to an interval. pairing rule so ratings do not float detached. 6.
+Independent events + optional explicit link (inferred hybrid) Documented components: The Consensus Sleep Diary (CSD)
+captures subjective quality separately and leaves missed days blank 3 ; Choe et al. (2015) note sleep quality can only
+be tracked Inferred: Store each sleep interval and each rating as separate typed rows joined by a nullable link table.
+Split fragments can link many-to-one to one subjective rating without altering Inferred: Late records arrive without
+overwriting existing ratings. Pairing begins provisional or unlinked and resolves only via optional user confirmation—
+never silently replacing a 4/5 Target of 1 optional tap to save a standalone rating; requires quiet UI discipline so
+optional linking never nags.
+
+--- PDF page 6 ---
+manually 33 ; an IJHCI (2022) review describes data augmentation via user annotation 34 ; Health Connect sync docs
+provide unique id tracking and change feeds 31 . imported Health Connect records. with a 1/5. Trace: 4/5 Night, 1/5 Nap,
+and a Late Sleep Record Documented sync mechanics behind this trace: A Samsung Health developer blog documents that
+watch-to-phone transfer and Health Connect sync can be delayed depending on processor availability, and advises querying
+the previous day as well because overnight sessions start before midnight 35 . A third-party integration guide
+(nirmitee.io) notes Health Connect has no push channel (apps read on a schedule or on foreground resume) and that
+DeletionChange delivers only the Health Connect id 14 . Official docs specify a 30-day default read window without
+READ_HEALTH_DATA_HISTORY, 30-day Changes-token expiry, and upsert via insertRecords when clientRecordId matches and
+clientRecordVersion is higher 31 . Separately, CSD instructions place morning ratings within one hour of rising and
+separate daytime naps from the prior night's sleep 3 . Illustrative hypothetical scenario (not sourced data; fixed local
+timezone offset): ● Day 1, 23:30 → Day 2, 06:30 (Night A, 7 h): At Day 2, 07:00 , the user taps 4/5 in Guna. No Health
+Connect sleep record exists yet for Day 2 because Night A's sync is delayed. ● Day 2, 15:00 → 16:00 (Nap B, 1 h; 8 h 30
+min after Night A ended): Nap B syncs promptly at Day 2, 16:10 ; at Day 2, 16:15 , the user taps 1/5 . ● Day 2, 19:40
+(or Day 3, 08:15): Night A finally arrives via getChanges (UpsertionChange, lastModifiedTime = Day 2, 19:40). Later, a
+boundary edit (analogous to Oura's bedtime_edit in Slicelytics' comparison 2 , arriving in Health Connect as an
+UpsertionChange 31 ) shortens its awake window, or an erroneous record disappears (DeletionChange 31 ). Model State at
+Day 2, 16:15 (before Night A arrives) State after Night A arrives late (Day 2, 19:40) Key failure mode or variant edge
+(inference)
+
+--- PDF page 7 ---
+Wake-date key 4/5 , 1/5 , and Nap B all key to Day 2. Either 1/5 overwrites 4/5 , or both sit unkeyed under Day 2. Night
+A also lands on Day 2 (by endTime), leaving two sessions and two ratings on one date key. Last-write-wins attaches 1/5
+to Night A (7 h), erasing 4/5 . Keying mistakenly on sync time shifts Night A to Day 3 if it arrives the next morning.
+Fixed rollover (18:00) Night A's 4/5 (07:00), Nap B (15:00–16:00), and 1/5 (16:15) all fall inside the Day 1 18:00 → Day
+2 18:00 bucket. Night A (Day 1, 23:30 start) lands inside the same Day 1 18:00 → Day 2 18:00 bucket—still colliding with
+Nap B and 1/5 . Shifting to a midnight startTime rule puts Night A on Day 1 (separating it from its Day 2 07:00 rating),
+while an 18:00–10:00 morning window 19 omits Nap B altogether. If Nap B shifts to 19:00–19:45, an 18:00 boundary pushes
+it into Day 3's bucket alongside the next night 6 . Main-sleep flag / length Because Nap B is temporarily the sole
+record on Day 2, duration ranking promotes Nap B as "main" and pairs 4/5 with it (or replaces it with 1/5 ). Night A
+displaces Nap B as "main" (7 h > 1 h). Without stored record IDs, 1/5 can stick to "main" or 4/5 flickers between
+sessions. Health Connect supplies no documented isMainSleep 4 . A late Night A (e.g., 02:30–09:00) also fools
+clock-based nap heuristics 25 . Gap-merge / split Gap between Night A and Nap B (8 h 30 min) is invisible until Night A
+arrives. Once imported, the 8 h 30 min gap keeps Night A and Nap B cleanly separate. Variant: A 70-minute awakening
+inside Night A (03:00–04:10)
+
+--- PDF page 8 ---
+splits a 7 h night under a 1 h threshold into 3 h 30 min + 2 h 20 min—both ending on Day 2 6 —obscuring which fragment
+owns 4/5 . A 70-minute awakening straddling midnight (23:45–00:55) puts the first fragment on Day 1. Independent events
++ optional link (inferred) 4/5 saves independently (rated_at = 07:00, linked_record_id = null, optional tag last sleep).
+1/5 saves separately (rated_at = 16:15, optional tag nap), never overwriting 4/5 . Night A imports under its unique
+Health Connect id and dataOrigin using startTime/endTime/ zoneOffsets—never lastModifiedTime as sleep time 4 . Both
+ratings remain intact; an optional, skippable prompt offers 4/5 ↔ Night A and 1/5 ↔ Nap B. Variant (edit/delete): An
+UpsertionChange refreshes Night A's times without mutating 4/5 2 . A DeletionChange marks the imported record removed
+(by stored id) while keeping 4/5 intact as the user's lived entry 4 . Delayed sync therefore triggers two distinct bugs:
+temporal confusion (mistaking lastModifiedTime or ingestion time for sleep timing) and state overwrite (mutating an
+existing rating when a longer or newer record appears). How People Tell Which Rating, Times and Awakenings Belong
+Together Documented practice: Even without imported data, diary research shows people routinely disagree on which night
+a question refers to and what counts as an awakening. The Consensus Sleep Diary (Carney et al., 2012) instructs diarists
+to write the morning's date, complete items within one hour of rising, avoid clock-watching, and give best estimates 3 .
+A clinical guide citing Carney et al. (updated November 27, 2026) notes that some people are still unsure whether
+
+--- PDF page 9 ---
+prompts mean the night just past or the night ahead 38 . In CSD focus groups, 50% of participants wanted an option to
+fill some items at night, 33% did not, and 17% wanted evening completion solely for daytime items (naps, energy, mood);
+separate two-sided diary instructions assigned daytime items such as napping to bedtime and prior-night sleep to the
+next morning 3 . Definitions of "awakenings" diverge just as sharply across diaries and platforms. CSD-Core separates
+sleep-onset latency (item 3), count and total duration of intra-sleep awakenings excluding the final awakening (items
+4–5, wake after sleep onset), and lingering in bed between final awakening and rising (items 6–7, terminal WASO) 3 . By
+contrast, Fitbit v1 sums minutesToFallAsleep + minutesAsleep + minutesAwake + minutesAfterWakeup into timeInBed 1 ;
+Health Connect defines 8 distinct stage types including AWAKE ("within a sleep cycle, not during the day"),
+AWAKE_IN_BED, and OUT_OF_BED 4 ; and Apple HealthKit notes Watch-recorded awake samples appear only between two sleep
+samples 28 . Meaning and presentation compound those definitional gaps. Choe et al. (2015) observe that subjective sleep
+quality can only be tracked manually 33 , and the IJHCI (2022) data-sensemaking review reports that self-trackers
+routinely annotate imported data with lived context and disengage when displays conflict with self-perception or rely on
+technical jargon such as "anomaly" or "correlation" 34 . A paper on making sense of sleep tracking similarly notes that
+displaying changes alone rarely helps people interpret what they mean in their own lives 40 . Unconstrained inputs also
+introduce unit errors: NSRR snapshot documentation flags self-reported first- and second-nap durations where most
+respondents likely entered minutes while others entered hours 41 . Finally, multi-app aggregation obscures provenance.
+Users choose which apps feed Health Connect totals and their priority order 10 , yet the heykipp.io blog warns that
+Apple Health's priority ordering can hide duplicate writes that downstream apps still sum 29 . In one personal diary
+blog , the author advises recording duration, continuity, timing, and restfulness separately rather than collapsing them
+into one number, leaving unremembered parts marked "unknown" 44 . On the Samsung forum thread , a user asks how to enter
+two sleep times manually when the dial accepts only one (receiving 5 likes) 16 . Inference: People reconcile a rating,
+start/end times, and awakenings through lived narrative anchors ("waking up today," "that bad afternoon nap," a brief
+note)—not UTC instants or database keys. Presenting a bare count like "3 awakenings" beside a 4/5 rating without naming
+the source app, recording method, and whether start/end linger time is counted leaves users unable to tell memory apart
+from definition drift, splitting, or duplication. Beyond the Example: Edge Cases That Break Naive Pairing Edge case
+Documented evidence and source Inferred impact on pairing
+
+--- PDF page 10 ---
+Split sleep & pre-midnight segments Sahha cites Fitbit's >1 h awake split rule 6 ; an anecdotal Reddit post describes a
+pre-midnight segment credited to the prior day 45 . Slicelytics notes Oura payloads legitimately overlap long_sleep with
+rest or late_nap 26 . A broken night yields two or more records where the user recalls one night; a pre-midnight
+fragment can land on yesterday's rating while dawn lands on today's. Shift work, daytime sleep & >24 h awake CSD defines
+"day" flexibly as when a person chooses or must be awake 3 . A Stack Overflow reply (Rob Napier) flags night shifts,
+16:00–19:00 + 03:00–07:00 splits, and >24 h awake 18 . A Vitra blog and AfterShift App Store listing treat daytime/split
+sleep as first-class 25 . Any hardcoded "night = 22:00–08:00" assumption misclassifies shift sleep, illness-driven
+daytime rest, and long wake spells; bedtime-consistency metrics also lose meaning 25 . Travel, DST & missing zone
+offsets Health Connect stores separate startZoneOffset and endZoneOffset 4 ; MyDataHelps exports flag upload-derived
+offsets (StartZoneOffsetSetAtUplo ad, EndZoneOffsetSetAtUpload ) 12 . Sahha notes optional HealthKit timezones, a
+developer's analysis of their own Fitbit export that stored local clock instead of UTC (recovering timezone for ~82% of
+nights via a second file), and red-eye/DST gaps 6 . "Start hour > end hour means yesterday" arithmetic (cited by Sahha
+for Samsung 6 ) fails on double-midnight spans, DST transitions, and edited naps; missing offsets erase local morning vs
+evening context. Cross-midnight activity Sahha cites Garmin pairing Displaying "Tuesday's sleep"
+
+--- PDF page 11 ---
+vs sleep midnight-to-midnight daily summaries with wake-dated sleep 6 . beside "Tuesday's notes" aligns Monday night
+with Tuesday daytime—requiring explicit wording ("night into Tue" vs "Tue daytime"). Multi-writer overlap & priority
+shifts Users reorder Health Connect priority and add/remove contributing apps 10 ; write docs instruct apps not to write
+back data read from Health Connect 32 . heykipp.io reports new Apple Health writers jump to top priority 29 . Installing
+another sleep app can alter which duplicate surfaces or double totals if summed—detaching a rating from the record the
+user originally saw. Post-hoc edits, rejections & deletions Slicelytics' Oura v2 comparison shows bedtime_edit altering
+bedtime_start, awake_time, and latency while keeping total_sleep_duration constant, rejected naps becoming rest, deleted
+sleeps becoming deleted, and failed webhooks stopping retries after ~1 hour 2 . Health Connect notes deleting a session
+does not delete associated data 4 . A linked record can shrink, switch type, or disappear later. Cascading deletes would
+destroy the user's diary rating; silently keeping stale copies misleads. Permission limits, token expiry & gaps Without
+READ_HEALTH_DATA_HIST ORY, Health Connect reads 30 days prior to grant 36 ; Changes tokens expire after 30 days 14 .
+Users may revoke access or schedule auto-delete 13 . Android Returning after a >30-day pause expires the token; fallback
+re-reads duplicate imported records unless deduped by id / clientRecordId 31 . (Note: nirmitee.io flags unpublished
+Google Play
+
+--- PDF page 12 ---
+permission guidelines mandate graceful degradation without blocking or nagging 47 . review times for health permissions
+14 .) Outside overnight logs, Sleep as Android's nap documentation models naps as countdown timers from 1 minute to 10
+hours distinct from fixed-clock alarms 48 —a UX cue that users conceptually separate short rest from overnight sleep.
+Evidence and Method Limitations Four limitations bound confidence in these findings. First, the full official Health
+Connect aggregate-data and experiences/sleep specification pages were unavailable for inspection, leaving exact internal
+overlap-resolution rules and any unpublished nap guidance unverified beyond priority controls, metadata definitions, and
+sync APIs 4 . Second, several vendor-specific heuristics—Oura's 18:00 boundary and webhook/API behaviours, Fitbit's
+1-hour split/merge rule and local-clock export finding, Garmin's double-sleep example, Samsung's start > end clock rule,
+Apple Health multi-writer priority, and Health Connect's no-push caveat—come from secondary blogs (sahha.ai,
+slicelytics.com, heykipp.io, nirmitee.io, vitrahealth.app) or forum threads (Reddit, Samsung Community, Google Health)
+rather than primary audited specs 2 . Third, APIs and schemas shift rapidly: Fitbit Web API v1 and MyDataHelps Fitbit
+endpoints are deprecated 1 ; Google Fit APIs closed to new developers on May 1, 2024 (with nirmitee.io citing
+end-of-2026 shutdown) 14 ; Slicelytics reports Oura deprecated personal access tokens in December 2025 2 ; and Open
+mHealth total-sleep-time was superseded by IEEE 1752.1 on June 18, 2026 5 . Fourth, no reviewed HCI study directly tests
+ultra-low-tap, optional pairing between subjective ratings and Health Connect records on low-energy days. Related
+studies warn against overinterpreting sparse logs: Choe et al. (2015) report users can infer incorrect causal
+relationships from observational tracking 33 , and an ambulatory-assessment methods paper notes (citing simulations by
+Berkhout, Schuurman, and Hamaker) that stable day-boundary modeling across differing sampling frequencies typically
+requires 100 or more days per individual 50 . Implications for Optional Recording in Guna Personal-informatics research
+frames lapses as ordinary lived practice rather than failure. Epstein et al. (2015) identify four lapse
+modes—forgetting, upkeep burden, skipping, and suspending 7 —and their CHI 2016 study (193 surveyed, 12 interviewed)
+documents abandonment tied to collection hassle and post-lapse guilt, including guilt after a change in life
+circumstances (5.9% of lapsed physical-activity trackers and 5.4% of lapsed finance trackers) 52 . CHI 2019 work on
+"Accountable and Expressive Gaps" advocates designing for micro-level gaps rather than trying to eliminate them 54 .
+Ancker et al. (2015) note personal data carries heavy emotional weight alongside everyday "illness work" 55 , and a
+qualitative patient-generated-data study archived on Oxford's ORA repository flags ambiguity in
+
+--- PDF page 13 ---
+subjective ratings and unclear meaning of missing data 56 . Design area Documented principle Inferred implication for
+Guna (no gamification) Core capture flow CSD leaves missed days blank 3 ; Bearable warns multi-block tracking adds
+effort 21 ; SleepTight reported higher diary adherence in its FS condition (92%, M = 25.89, SD = 2.71) than AS (73%, M =
+20.42, SD = 7.18, p = .03; abbreviations unexpanded in the available excerpt) and noted home/lock-screen widgets offered
+shortcuts 33 . Allow one optional tap (e.g., 4/5 from a quiet home-screen widget shortcut) to save a standalone rating
+stamped with rated_at and optional night / nap / unset context. Never require choosing a date, duration, or Health
+Connect session first. Identity & storage schema Open mHealth / IEEE 1752.1 uses intervals 5 ; Health Connect supplies
+id, dataOrigin, clientRecordId, clientRecordVersion, lastModifiedTime, and dual zone offsets 4 ; Datler separates
+display boundaries from ownership 8 . Keep imported records and ratings in separate tables linked by a nullable
+many-to-many join (rating_id ↔ hc_record_id). Store startZoneOffset/endZoneO ffset and lastModifiedTime apart from sleep
+start/end. Never write imported data back to Health Connect 32 . Late arrivals, edits & deletes Samsung Health syncs
+with delays 35 ; Health Connect DeletionChange supplies only id 14 ; Slicelytics' Oura analysis shows edits and
+deletions of counted sleeps 2 . Hold unmatched ratings calmly as "unlinked." When a late session arrives, never
+overwrite an existing rating (e.g., 4/5 with 1/5). Offer optional, reversible one-tap linking later—or leave entries
+adjacent with zero cleanup required. On DeletionChange, soft-mark
+
+--- PDF page 14 ---
+the imported session removed and keep the diary rating intact. Awakenings & wording CSD splits intra-sleep awakenings
+from linger time 3 ; Health Connect splits AWAKE, AWAKE_IN_BED, and OUT_OF_BED 12 ; NSRR shows unit ambiguity 41 ; IJHCI
+(2022) warns against jargon 34 . Display plain source labels ("Imported from X," "Manual," "Edited," "Unknown") instead
+of technical jargon. Keep intra-sleep awake time visually distinct from pre-sleep and post-wake time in bed, and require
+explicit units (min vs hr) on any optional manual duration field. Gaps, permissions & privacy Gaps are normal and
+expressive 54 ; CSD leaves missed days blank 3 ; Android guidelines mandate graceful degradation 47 ; Health Connect
+limits default history to 30 days and expires Changes tokens after 30 days 31 . Make Health Connect entirely optional,
+degrade silently if denied or revoked, and recover expired 30-day tokens via deduped re-reads from the last stored
+timestamp 31 . Treat missing ratings and unlinked nights neutrally—no backfill nagging or completion counts 52 , and no
+causal claims over sparse logs 33 . Works cited 1. Sleep Logs Version 1 (Deprecated) - Fitbit,
+https://dev.fitbit.com/build/reference/web-api/sleep-v1/ 2. Oura API v2 Sleep Response: Example & What Updates Change,
+https://slicelytics.com/use-cases/compare-oura-api-responses 3. The Consensus Sleep Diary: Standardizing Prospective
+Sleep Self, https://drcolleencarney.com/wp-content/uploads/2013/05/CSD.pdf 4. Track sleep sessions | Android health &
+fitness, https://developer.android.com/health-and-fitness/health-connect/features/sleep- sessions 5. Total sleep time -
+Open mHealth,
+
+--- PDF page 15 ---
+https://www.openmhealth.org/schemas/omh_total-sleep-time/ 6. Which Day Does Last Night's Sleep Belong To? Sleep Date
+Rules, https://sahha.ai/blog/which-day-does-sleep-belong-to/ 7. Lived Informatics in Self-Tracking | PDF | Motivation -
+Scribd, https://www.scribd.com/document/932129388/Epstein-Et-Al-A-Lived-Informatics -Model-of-Personal-Informatics-2015
+8. Time of Day, https://docs.datler.ca/primitives/Time-of-Day 9. Develop Sleep Experiences with Health Connect,
+https://developer.android.com/health-and-fitness/health-connect/experiences/sle ep 10. Read aggregated data | Android
+health & fitness, https://developer.android.com/health-and-fitness/health-connect/aggregate-dat a 11. Metadata
+requirements | Android health & fitness, https://developer.android.com/health-and-fitness/health-connect/metadata 12.
+Health Connect Sleep Records Export Format, https://support.mydatahelps.org/health-connect-sleep-records-export-format
+13. Health Connect Jetpack SDK is now in beta and new feature updates,
+https://android-developers.googleblog.com/2025/03/health-connect-jetpack-sdk -now-in-beta.html 14. Health Connect API
+Integration Guide 2026: Android - Nirmitee.io, https://nirmitee.io/blog/google-health-connect-api-integration-guide/ 15.
+android-35/android/health/connect/datatypes/SleepSessionRecord,
+https://android.googlesource.com/platform/prebuilts/fullsdk/sources/+/refs/heads
+/androidx-tvprovider-release/android-35/android/health/connect/datatypes/Sleep SessionRecord.java 16. Posting two sleep
+times in a single 24 hour day?, https://community.samsung.com/us/conversations/samsung-apps-and-services/P
+osting-two-sleep-times-in-a-single-24-hour-day/us_2548007 17. Late evening room light and sleep restriction reduces the
+ability of, https://pmc.ncbi.nlm.nih.gov/articles/PMC13031836/ 18. Sleep Tracking and Analysis with Apple Healthkit -
+Stack Overflow, https://stackoverflow.com/questions/72900815/sleep-tracking-and-analysis-with -apple-healthkit 19.
+Retrieving Sleep Data with HealthKit in Swift | by Nathan Woolmore,
+https://medium.com/@nathan.woolmore/retrieving-sleep-data-with-healthkit-in- swift-e81829f4a726 20. GitHub -
+ParthJadhav/noop: Continuity mirror for the recovered, https://github.com/ParthJadhav/noop 21. Support - Bearable app,
+https://bearable.app/support-archive/ 22. Fitbit API (Deprecated) - MyDataHelps™ Developer Center,
+https://developer.mydatahelps.org/api/fitbit.html 23. ouraring package -
+github.com/tetsuya28/ouraring-exporter/ouraring, https://pkg.go.dev/github.com/tetsuya28/ouraring-exporter/ouraring 24.
+Nap Detection - Oura Member Care,
+
+--- PDF page 16 ---
+https://support.ouraring.com/hc/en-us/articles/1500009653181-Nap-Detection 25. Shift work: what it does to your body,
+and what your tracker gets wrong, https://vitrahealth.app/blog/shift-work-and-your-sleep-data 26. Open Wearables Raw
+Payloads: See What Changed - Slicelytics, https://slicelytics.com/use-cases/open-wearables-raw-payloads 27. Sleep time
+in Google Health is incorrect., https://support.google.com/googlehealth/thread/435413634?hl=en&msgid=44413 9954 28.
+HKCategoryValueSleepAnalysis | Apple Developer Documentation,
+https://developer.apple.com/documentation/healthkit/hkcategoryvaluesleepanaly sis 29. Why Apple Health says you slept 15
+hours - Kipp, https://www.heykipp.io/signal/apple-health-says-you-slept-15-hours 30. Open mHealth Schemas for Dart 1.0:
+Now With IEEE 1752.1, https://carp.dk/open-mhealth-schemas-1-0/ 31. Synchronize data | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/sync-data 32. Write data | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/write-data 33. SleepTight: Low-burden, Self-monitoring
+Technology for Capturing, http://faculty.washington.edu/jkientz/papers/Choe-SleepTight-UbiComp2015.pdf 34. Data
+Sensemaking in Self-Tracking: Towards a New Generation of,
+https://ris.utwente.nl/ws/files/280650133/2022_IJHCI_Data_Sensemaking_in_Self_ Tracking.pdf 35. Managing Sleep Data with
+Samsung Health and Health Connect, https://developer.samsung.com/health/blog/en/managing-sleep-data-with-samsu
+ng-health-and-health-connect 36. Read raw data | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/read-data 37. Build a complete integration with Health
+Connect, https://developer.android.com/codelabs/health-connect 38. Sleep Diary Template for CBT-I With a Completed Week,
+https://library.sentio.org/blogs/blog/sleep-diary-template 39. Psychometric Properties of the Consensus Sleep Diary in
+Those, https://www.researchgate.net/publication/303593292_Psychometric_Properties_
+of_the_Consensus_Sleep_Diary_in_Those_With_Insomnia_Disorder 40. Making Sense of Sleep Sensors: How Sleep Sensing
+Technologies, https://www.researchgate.net/publication/316705910_Making_Sense_of_Sleep_Se
+nsors_How_Sleep_Sensing_Technologies_Support_and_Undermine_Sleep_Health 41. M_NAP_ONE_DURATION - SNAPSHOT Variables -
+Sleep Data, https://sleepdata.org/datasets/snapshot/variables/m_nap_one_duration 42. M_NAP_TWO_DURATION - SNAPSHOT
+Variables - Sleep Data, https://sleepdata.org/datasets/snapshot/variables/m_nap_two_duration 43. Manage your Health
+Connect data - Android Help, https://support.google.com/android/answer/12990553?hl=en-TO&ref_topic=12203
+
+--- PDF page 17 ---
+284 44. How to Measure Sleep Quality: A Runner's Guide to Recording,
+https://note.com/fair_sorrel9909/n/n10b6b8e79040?hl=en 45. Sleep interruptions attribute partial sleep to the wrong day
+: r/fitbit, https://www.reddit.com/r/fitbit/comments/1r8203n/sleep_interruptions_attribute_ partial_sleep_to/ 46.
+AfterShift: Sleep & Shift Work యాప్ - App Store,
+https://apps.apple.com/in/app/aftershift-sleep-shift-work/id6757163182?l=te 47. Request runtime permissions | Privacy -
+Android Developers, https://developer.android.com/training/permissions/requesting 48. Naps • Sleep as Android Docs,
+https://sleep.urbandroid.org/docs/alarms/naps.html 49. Fit migration guide | Android health & fitness,
+https://developer.android.com/health-and-fitness/health-connect/migration/fit 50. How to Model Ambulatory Assessments
+Measured at Different, https://www.researchgate.net/publication/395419740_How_to_Model_Ambulator
+y_Assessments_Measured_at_Different_Frequencies_An_N_1_Approach 51. A Lived Informatics Model of Personal Informatics -
+PubMed, https://pubmed.ncbi.nlm.nih.gov/40959606/ 52. Understanding and Designing for Life after Personal Informatics,
+https://depstein.net/assets/pubs/depstein_chi16c.pdf 53. Understanding and Designing for Life after Personal
+Informatics, https://www.researchgate.net/publication/289504761_Beyond_Abandonment_to_
+Next_Steps_Understanding_and_Designing_for_Life_after_Personal_Informatics_T ool_Use 54. Towards a Typology of
+Self-Tracking Gaps - Library, http://library.usc.edu.ph/ACM/CHI2019/2exabs/LBW2515.pdf 55. Personal Data Tracking and
+Patients With Multiple Chronic Conditions, https://www.researchgate.net/publication/281195637_You_Get_Reminded_You're_
+a_Sick_Person_Personal_Data_Tracking_and_Patients_With_Multiple_Chronic_Con ditions 56. Common Barriers to the Use of
+Patient-Generated Data Across, https://ora.ox.ac.uk/objects/uuid:3c46840b-dea8-453c-84be-6ec895af954f/files/
+m98581cdad3e131016ee19a8553e1ca42

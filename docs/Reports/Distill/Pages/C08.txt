@@ -1,0 +1,499 @@
+C08 Charaka Samhita Practices Textual Analysis.pdf
+
+--- PDF page 1 ---
+Study Diary: Ordinary Practices, Deliberate Measures, and Translation Ambiguity in the Carakasa ṃ hitā This private
+study log traces how the Carakasa ṃ hitā depicts ordinary everyday practices alongside deliberate, goal-directed
+measures, drawing on verifiable Sanskrit passages, classical commentary, and modern Indological scholarship. Its purpose
+is strictly philological and historical rather than clinical: distinguishing accounts of actions already performed from
+normative advice , restrictions , and evaluative assessments , while measuring how much conceptual structure is lost
+when classical Sanskrit terms are compressed into modern everyday English activity labels. Throughout these notes,
+primary text ( mūla ), classical commentary ( ṭ īkā ), and modern interpretation are kept explicitly separated, textual
+and access uncertainties are flagged where verification is incomplete, and no medical, dietary, or treatment advice is
+offered or recorded . A targeted survey across eight chapters of the Sūtrasthāna , Vimānasthāna , and Śārīrasthāna
+reveals a pronounced grammatical asymmetry in how human activity is represented. Across the daily-regimen and dietetic
+chapters examined here, the Carakasa ṃ hitā operates overwhelmingly in prescriptive, restrictive, and evaluative
+registers—anchored in optative verbs ( vidhiliṅ ), graded negated optatives, and functional definitions—whereas
+verifiable accounts of actions already performed surface mainly in specialized textual pockets: pedagogical frame
+narratives, cosmological etiologies of human excess, mythic disease narratives, and ethnographic observations of
+regional eating habits 1 . Equally striking, translating classical terms into familiar English tags such as "exercise,"
+"smoking," "massage," "sleep," or "hygiene" routinely strips away Sanskrit distinctions of intentionality, ritual-moral
+obligation, and relational balance—a narrowing that becomes clearest when reading the mūla directly beside Cakrapā ṇ
+idatta's eleventh-century Āyurvedadīpikā commentary 1 . Textual Architecture, Editions, and Uncertainty Boundaries
+Reading the Carakasa ṃ hitā accurately in a study diary requires tracking its layered authorship, because the received
+text is not a single historical voice. As summarized by Philipp A. Maas drawing on G. Jan Meulenbeld's History of Indian
+Medical Literature , the treatise derives from an older Agniveśatantra , with the core Caraka compilation dated roughly
+between 100 BCE and 200 CE 7 . Later, a redactor named D ṛḍ habala explicitly claimed at the close of the Cikitsāsthāna
+and Siddhisthāna to have supplied seventeen missing chapters of the Cikitsāsthāna —and, as summarized in secondary
+overviews, the entirety of the Kalpasthāna and Siddhisthāna (often placed around the sixth century CE in encyclopedic
+summaries, though exact dating is not independently verified in the Maas excerpts consulted here) 7 . Maas's
+manuscript-transmission studies further show that the text underwent thorough revision at least once even after
+
+--- PDF page 2 ---
+D ṛḍ habala's supposedly final redaction 11 . Because the chapters examined below belong to the Sūtrasthāna ,
+Vimānasthāna , and Śārīrasthāna , they generally sit within the earlier Caraka stratum rather than D ṛḍ habala's
+wholesale chapter additions, yet localized interpolations and post-D ṛḍ habala scribal variation remain an ongoing
+philological caveat 7 . A second structural uncertainty involves verse numbering and manuscript readings. Contemporary
+Indological scholarship—including the Vienna Carakasa ṃ hitā critical edition project led by Karin Preisendanz with
+Philipp Maas, Dominik Wujastyk, Cristina Pecchia, Vitus Angermeier, and Ernst Prets—uses Vaidya Jādavjī Trikamjī
+Ācārya's 1941 edition (published with Cakrapā ṇ idatta's Āyurvedadīpikā ) as the standard numbering benchmark 11 .
+Popular English translations and student editions (such as R. K. Sharma and Vaidya Bhagwan Dash, or P. V. Sharma) and
+surviving manuscripts frequently diverge in verse numbering or retain extra lines treated as interpolations 7 . Even a
+single-word manuscript variant can alter how an ordinary habit is reported: in a Brill critical apparatus for
+Vimānasthāna 1, the critical reading describing residents of Saurāṣ ṭ ra eating salt with milk ( te'pi aśnanti payasāpi
+lava ṇ am ) contrasts with manuscript C1 ( te hi payasāpi saha lava ṇ am aśnanti , "for they eat salt even together with
+milk") and manuscript Bo8 ( te hi payasāpi sadā lava ṇ am aśnanti , "for they always eat salt even with milk") 6 .
+Resource / Edition Textual Layer Provided Direct Reference Link Verification Scope & Caveats in This Diary Caraka Sa ṃ
+hitā Online (New Edition Wiki) Devanagari mūla , IAST/ITRANS, English translation, modern editorial tables Sūtrasthāna
+Index / Vimānasthāna Index 20 Primary source for most verbatim mūla excerpts below; several long chapters truncate
+Sanskrit prose or verses in online views (flagged per case) 1 . Sanskrit Wikibooks ( Āyurvedadīpikā ) Verbatim Sanskrit
+mūla , padaccheda , anvaya , and Cakrapā ṇ idatta's commentary Sūtrasthāna 7.31–35 8 Community-maintai ned wiki
+transcription providing full Sanskrit mūla and Āyurvedadīpikā for vyāyāma , including bracketed extra lines; print
+
+--- PDF page 3 ---
+cross-check noted for archival certainty 8 . NIIMH e-Samhita ( e-Caraka ) Digital mūla , vyākhyā (commentary), and pā ṭ
+habheda (variants) by CCRAS NIIMH e-Caraka Portal 23 Authoritative Indian institutional reference cataloged here for
+future full-commentary verification 23 . GRETIL & SARIT E-Texts Machine-readable Sanskrit text ( Carakasa ṃ hitā TEI-XML
+/ UTF-8) GRETIL Caraka / SARIT Caraka XML 27 GRETIL hosts selected parts with Āyurvedadīpikā (input by Oliver Hellwig);
+direct full-file extraction was unavailable during this session, so both are logged as cross-check repositories 27 .
+Vienna Critical Edition & Indological Scholarship Manuscript apparatus, redaction history, ethical and cultural analysis
+Vienna Materials / Brill Apparatus / Maas (HASP) / D. Wujastyk (OUP) 6 Grounds the separation between eleventh-century
+commentary (Cakrapā ṇ idatta of Bengal, dated c. 1075 CE in scholarly notes or 1066 CE in encyclopedic summaries) and
+modern historical interpretation 7 . WisdomLib English Translation Complete English translation portal Sūtrasthāna Index
+/ Soma–Dakṣa Myth 3 Helpful for narrative comparison; lacks inline Sanskrit mūla and omits the section/chapter
+
+--- PDF page 4 ---
+header in the accessed myth page, requiring print verification 3 . Mapping Discourse Modes: Performed Actions vs.
+Advice, Restrictions, and Assessments When reading the Carakasa ṃ hitā as evidence of ordinary life, the primary
+analytical error is collapsing every mention of a familiar habit into a single undifferentiated "recommendation."
+Sanskrit morphology in the treatise cleanly distinguishes four discourse modes: 1. Accounts of an Action Already
+Performed : Signaled by past participles ( ktavatu or kta , e.g., uddh ṛ tāni , samyagvihitāni , samyagavacāritāni ,
+uktavān ), past-tense narrative verbs ( abravīt , uvāca ha ), or present-indicative ethnographic reports describing what
+specific regional populations actually consume ( aśnanti , "they eat") 4 . 2. Advice (Prescriptions) : Signaled by
+optative verbs ( vidhiliṅ , e.g., syāt , ācaret , samācaret , upasp ṛ śet , aśnīyāt , bhuñjīta ), imperatives (
+uddharadhvam ), gerundives ( veditavyam ), or passive prescriptive declarations ( upadiśyate , "is advised") 1 . 3.
+Restrictions (Prohibitions) : Signaled by negated optatives calibrated by lexical force—ranging from absolute
+prohibition ( na jātu khādet , "should never eat"; naivopayojayet , "should not consume at all"; na vegān dhārayet ,
+"should not suppress") to anti-habitual cautions ( nābhyaset , "should not make habitual"; na śīlayet , "should not
+regularly indulge") and threshold restrictions ( nocitān api seveta ... atimātrayā , "should not indulge excessively
+even if accustomed") 2 . 4. Assessments (Definitions, Etiologies, and Evaluations) : Signaled by copular definitions (
+sm ṛ tam , ucyate , saṅkhyātā ), diagnostic or causal forecasts ( bhavati , syāl liṅgam , upajāyate , jāyate ), and
+taxonomic value judgments ( bhūtadhātrī vs. aghasya mūlam ; anāturā ḥ vs. sadāturā ḥ ) 4 . Mapping these four modes
+across eight curated textual loci from the Sūtrasthāna and Vimānasthāna (complemented later in these notes by the
+philosophical account of agency in Śārīrasthāna 1) exposes the treatise's structural bias toward prescription and
+evaluation over empirical reporting.
+
+--- PDF page 5 ---
+This pattern explains why treating the Carakasa ṃ hitā as a direct descriptive diary of everyday ancient Indian behavior
+is risky. When an ordinary practice—eating warm meals, sleeping at night, laughing, speaking, walking, or carrying an
+umbrella—enters the text, it is nearly always
+
+--- PDF page 6 ---
+filtered through a normative or evaluative lens (advising, restricting, or diagnosing its humoral impact) rather than
+recorded as a neutral case history of actual conduct 1 . Beyond the formulaic opening refrain of every chapter ( iti ha
+smāha bhagavān ātreya ḥ , "thus spoke the revered Ātreya") 2 , accounts of actions already performed serve specialized
+functions: staging teacher–disciple dialogue ( Sūtrasthāna 22.3–5; Vimānasthāna 3.3–5) 4 , narrating the cosmic origin
+of human excess and disease ( Vimānasthāna 3.24–27) 5 , or illustrating regional habituation ( sātmya ) through observed
+local foodways ( Vimānasthāna 1) 6 . Close Readings: Ordinary Practices and Deliberate Measures Each entry below
+partitions primary Sanskrit text ( mūla ), classical commentary ( ṭ īkā ), and modern interpretation, concluding with an
+explicit audit of discourse modes and verification gaps. Case 1: Measured Eating, Smoke Inhalation, and Daily Grooming
+(Sūtrasthāna 5, Mātrāśitīya Adhyāya) Direct Source Link: Caraka Sa ṃ hitā Online — Mātrāśitīya Adhyāya (Sūtrasthāna Ch.
+5) 2 . Primary Text ( Mūla ): The chapter converts the ordinary act of eating into a calibrated, deliberate measure
+governed by digestive capacity ( agni ): मात्राशी स्यात् | आहारमात्रा पुनर  नबलापेिक्षणी ||३|| mātrāśī syāt | āhāramātrā
+punar agnibalāpekṣi ṇ ī ||3|| (Working literal gloss: "One should be a measured eater; the measure of food, in turn,
+depends on the strength of digestive fire.") 2 Verse 4 pairs this prescription with an assessment criterion rather than
+a fixed weight: yāvaddhy asyāśanam aśitam anupahatya prak ṛ ti ṃ yathākāla ṃ jarā ṃ gacchati tāvad asya mātrāpramā ṇ a ṃ
+veditavya ṃ bhavati ("as much eaten food as undergoes digestion in due time without disturbing one's natural
+constitution is to be known as one's standard of measure") 2 . Verses 5–7 then evaluate inherently light dietary items (
+śāli , ṣaṣ ṭ ika , mudga , lāva , kapiñjala , e ṇ a , śaśa , śarabha , śambara —characterized by vāyu and agni
+qualities) against inherently heavy items ( piṣ ṭ a flour preparations, ikṣu sugarcane and kṣīra milk derivatives, tila
+, māṣa , and ānūpa / audaka marsh/aquatic meats—characterized by p ṛ thvī and soma qualities), advising ( upadiśyate )
+one-third or half satiation ( tribhāgasauhityam ardhasauhitya ṃ vā ) for heavy items and cautioning against excess
+satiation ( nātisauhityam ) even for light ones 2 . (Note: the consulted online excerpt for vv. 3–11 supplied verbatim
+Sanskrit and transliteration without an accompanying English translation, so lexical glosses here represent direct
+working translations of the quoted Sanskrit.) Verses 9–11 then introduce finely graded restrictions on ordinary dietary
+habits: गुरु  पष्टमयं तस्मात्तण्डुलान् पृथुकान प | न जातु भुक्तवान् खादेन्मात्रां खादेद्बुभुिक्षतः ||९|| वल्लूरं
+शुष्कशाका न शालूका न िबसा न च | नाभ्यसेद्गौरवान्मांसं कृ शं नैवोपयोजयेत् ||१०|| कू  च कांश्च  कलाटांश्च शौकरं गव्यमा हषे
+| मत्स्यान् द ध च माषांश्च यवकांश्च न शीलयेत् ||११|| 2 Four distinct levels of prohibition appear across three verses:
+one who has already eaten should never ( na jātu khādet ) eat heavy flour preparations, rice grains ( ta ṇḍ ula ), or
+flattened
+
+--- PDF page 7 ---
+rice ( p ṛ thuka ), though a hungry person may eat them in measure (v. 9); one should not make habitual ( nābhyaset )
+vallūra (dried meat), dried leafy greens ( śuṣkaśāka ), śālūka , and bisa due to heaviness, and should not consume at
+all ( naivopayojayet ) emaciated meat ( mā ṃ sa ṃ k ṛ śam , v. 10); and one should not regularly indulge in ( na śīlayet
+) kūrcikā , kilā ṭ a , śaukara (pork), gavya (beef), māhiṣa (buffalo), matsya (fish), dadhi (curd), māṣa (black gram),
+and yavaka (v. 11) 2 . Later in the chapter, the focus shifts to deliberate daily procedures. Verses 20–33 detail
+tripartite smoke inhalation ( dhūmapāna ) : daily/habitual ( prāyogika , vv. 20–24, described in English translation in
+the online excerpt as bestowing comfort), unctuous ( snaihika , vv. 25–26: vasāgh ṛ tamadhūcchiṣ ṭ air ... varti ṃ
+madhurakai ḥ k ṛ tvā snaihikī ṃ dhūmam ācaret —forming a wick with fat, ghee, beeswax, and sweet drugs), and
+head-cleansing ( vairecanika , vv. 26–27: naming śvetā , jyotiṣmatī , haritāla , mana ḥ śilā , and aromatics led by
+aguru and patra ), followed by an evaluative catalogue of head-and-neck conditions held to subside through dhūmapāna
+(vv. 27–33) 2 . (Historical-artifact reminder: this passage is logged solely for philological study and never as a
+practical regimen.) Finally, summary verses 108–110 confirm that the chapter also prescribes tooth-stick chewing (
+bhakṣayed dantapavanam , v. 108), head oil, ear oil, body and foot oiling ( abhyaṅga , pādābhyaṅga ), cleansing (
+aṅgamārjana ), bathing ( snāna ), clean garments, fragrances, and wearing gems (vv. 109–110) 2 . Classical Commentary (
+Āyurvedadīpikā ): Verbatim Sanskrit commentary from Cakrapā ṇ idatta on Sūtrasthāna 5 was not directly accessible in the
+primary excerpts consulted here. Secondary student study notes reference Cakrapā ṇ idatta on sauvīrāñjana and daily
+oiling—often citing the well-known maxim abhyaṅgam ācaren nityam from parallel Ayurvedic literature alongside classroom
+summaries of Cakrapā ṇ i 36 ; because those materials are non-primary revision sheets, any specific Āyurvedadīpikā gloss
+on Sūtrasthāna 5 is flagged as unverified pending direct print consultation of Yadavji Trikamji (1941) 15 . Modern
+Interpretation: Modern Ayurvedic curricula and portals classify Mātrāśitīya inside the Svastha Catuṣka (tetrad on health
+preservation) as the foundational template for dinacaryā ("daily regimen") and dietary quantification 20 . Contemporary
+portals routinely render dantapavana as "tooth brushing," abhyaṅga as "therapeutic massage," and dhūmapāna as "smoke
+inhalation" or "medicated smoking" 2 . Discourse-Mode Audit & Verification Gaps: Aside from the stock narrative frame (
+iti ha smāha bhagavān ātreya ḥ , v. 2), the verified portions of Sūtrasthāna 5 contain no accounts of actions already
+performed; they combine advice (vv. 3, 7, 9b, 25–26), graded restrictions (vv. 9a, 10–11), and assessments (vv. 4–6, 8,
+27–33) 2 . Notably, the online chapter view omitted the full Sanskrit verses for dantadhāvana , abhyaṅga , and snāna in
+the chapter body, leaving only their summary recapitulation in vv. 108–110 verified verbatim in Sanskrit here 2 . Case
+2: Natural Urges, Deliberate Restraint, and Calibrated Exertion (Sūtrasthāna 7, Navegāndhāra ṇ īya Adhyāya) Direct
+Source Links: Caraka Sa ṃ hitā Online — Navegāndhāra ṇ īya Adhyāya (Sūtrasthāna Ch. 7) 34 ; Sanskrit Wikibooks —
+Sūtrasthāna 7.31–35 with Āyurvedadīpikā 8 ; Philipp Maas — Humoral Constitutions (citing Sū. 7.39–40) 11 .
+
+--- PDF page 8 ---
+This chapter forms the analytical anchor of this diary because it juxtaposes ordinary involuntary bodily impulses ,
+deliberate ethical restraint , and intentional physical exertion ( vyāyāma ) —and because verbatim Sanskrit mūla paired
+with Cakrapā ṇ idatta's Āyurvedadīpikā is available for verses 31–35 8 . Primary Text ( Mūla ): Verses 3–4 begin with a
+categorical restriction forbidding the suppression of thirteen ordinary physiological urges ( adhāra ṇ īya vega ): न
+वेगान् धारयेद्धीमाञ्जातान् मूत्रपुरीषयोः | न रेतसो न वातस्य न छ ा ः क्षवथोन  च ||३|| नोद्गारस्य न जृम्भाया न वेगान्
+क्षु त्पपासयोः | न बाष्पस्य न  नद्राया  नःश्वासस्य श्रमेण च ||४|| na vegān dhārayed dhīmāñ jātān mūtrapurīṣayo ḥ | na
+retaso na vātasya na chardyā ḥ kṣavathor na ca ||3|| nodgārasya na j ṛ mbhāyā na vegān kṣutpipāsayo ḥ | na bāṣpasya na
+nidrāyā ni ḥ śvāsasya śrame ṇ a ca ||4|| 34 Verses 6–15 alternate between symptom assessments resulting from suppressing
+specific urges ( syāl liṅga ṃ mūtranigrahe , v. 6; purīṣe syād vidhārite , v. 8; bhavet pratihate śukre , v. 10; syur
+vātanigrahāt , v. 12; chardinigrahajā gadā ḥ , v. 14) and historical counter-measures presented as advice ( kuryāt ,
+hitam , śastam , śasyate ) 34 . In direct counterpoint, verses 26–30 prescribe the deliberate restraint ( dhārayed vegān
+/ vidhārayet ) of rash and unwholesome impulses of mind, speech, and body ( dhāra ṇ īya vega ) for one desiring
+well-being in this world and after death ( pretya ceha ca , v. 26): nine psychological urges ( lobha , śoka , bhaya ,
+krodha , māna , nairlajjya , īrṣyā , atirāga , abhidhyā , v. 27), five verbal urges (harsh, excessive, backbiting,
+untrue, and untimely speech, v. 28), and any bodily impulse involving harm to others ( parapī ḍ ayā ), illustrated by
+excessive intimate indulgence ( strībhoga ), theft ( steya ), and violence ( hi ṃ sā , followed by -ādyā , "etc.", v.
+29) 34 . Immediately following these two poles, verses 31–35 define and bound deliberate bodily exertion ( dehavyāyāma )
+and six activities prone to excess: शरीरचेष्टा या चेष्टा स्थैया था  बलव ध नी | देहव्यायामसङ्ख्याता मात्रया तां समाचरेत्
+||३१|| लाघवं कम साम य  स्थैय  दुःखस हष्णुता | दोषक्षयोऽ  नवृिद्धश्च व्यायामादुपजायते ||३२|| श्रमः क्लमः क्षयस्तृष्णा
+रक्त पत्तं प्रतामकः | अ तव्यायामतः कासो ज्वरश्छ द श्च जायते ||३३|| व्यायामहास्यभाष्याध्वग्राम्यधम प्रजागरान् | नोिचतान प
+सेवेत बुिद्धमान तमात्रया ||३४|| एतानेवं वधांश्चान्यान् योऽ तमात्रं  नषेवते | गजं  संह इवाकष न् सहसा स  वनश्य त ||३५|| 8
+Later in the chapter, verses 39–40 offer a foundational evaluative assessment of humoral constitutions ( dehaprak ṛ ti
+): people born with balanced humors ( samapittānilakaphā ḥ ) are judged non-diseased ( anāturā ḥ ), whereas single-humor
+constitutions ( vātalā ḥ , pittalā ḥ , śleṣmalā ḥ ) are assessed as perpetually vulnerable ( sadāturā ḥ ) 11 . Plotting
+the exact enumerations of Sūtrasthāna 7 side by side highlights how the chapter balances involuntary release, ethical
+restraint, and calibrated measure.
+
+--- PDF page 9 ---
+
+
+--- PDF page 10 ---
+Classical Commentary ( Āyurvedadīpikā — Verified via Sanskrit Wikibooks on vv. 31–35): Cakrapā ṇ idatta's commentary on
+Sūtrasthāna 7.31–35 demonstrates how much conceptual narrowing occurs between the bare mūla and classical exegesis 8 .
+First, he explains the chapter's architecture: having treated non-suppressible urges ( avidhāryaprav ṛ tti ) and
+suppressible rash urges ( vidhāryaprav ṛ tti ), Caraka introduces vyāyāma as a middle category of dual status (
+vidhārya-avidhāryaprav ṛ ttim )—neither completely suppressed nor pursued without limit 8 . Parsing dehavyāyāma , he
+specifies that "body" ( deha ) excludes manovyāyāma ("mental exertion such as brooding/thinking," cintanādi ). Even more
+decisively, he resolves the sandhi yā ceṣ ṭ ā as yā ca iṣ ṭ ā ("and which is desired/intentional," abhipretā ),
+concluding: etena bhārahara ṇ ādi aniṣ ṭ ā kāryavaśāt kriyamā ṇ ā ceṣ ṭ ā nirasyate, caṅkrama ṇ arūpā tu kriyā prāpyate
+("by this, undesired effort performed out of necessity—such as carrying loads—is excluded, whereas activity in the form
+of gentle walking [ caṅkrama ṇ a ] is included") 8 . He defines mātrayā functionally as an "unharmful measure" (
+anapāyiparimā ṇ ena )—precisely enough to yield lightness without triggering fatigue or dizziness—and cross-quotes
+Suśruta Cikitsāsthāna 24 on non-distressing walking 8 . On verses 32–35, Cakrapā ṇ idatta sharpens both clinical
+vocabulary and rhetorical intent. He notes that doṣakṣaya primarily denotes phlegm reduction ( śleṣmakṣaya ), or
+tri-humoral reduction mediated through agni ; he glosses klama specifically as mental-sensory lassitude (
+mana-indriyaglāni ḥ ), kṣaya as tissue depletion ( dhātukṣaya ), and pratāmaka as a distinct subtype of dyspnea (
+śvāsaviśeṣa ḥ ) 8 . Asked why verse 34 prohibits excessive vyāyāma a second time, he offers two complementary readings:
+either to extend the exact same śrama / klama hazards to excessive speech, laughter, walking ( adhvagamanam ), conjugal
+intimacy (explicitly glossing grāmyadharma ḥ as maithunam ), and night-waking, or to clarify that verse 33 forbade
+excess for the unaccustomed whereas verse 34 forbids excess even for the habituated ( ucitān api abhyastān api ) 8 . On
+verse 35, he expands eva ṃ vidhān ("suchlike") to heavy load-carrying and lifting stones out of pride ( gurubhārahara ṇ
+adarpaśilācālanādi ), and explains the simile of a lion dragging an elephant ( gaja ṃ si ṃ ha ivākarṣan ) through two
+traditions: a small-bodied lion fatally provoking vāta through disproportionate exertion, or the mythical eight-legged
+aṣ ṭ āpada lion perishing from the decay of an elephant slung onto its back 8 . Modern Interpretation & Textual
+Uncertainty: Modern translations routinely compress vyāyāma into "physical exercise" 34 , whereas Indological research
+by Philipp Maas points out an internal doctrinal tension in verses 39–40: classifying single-humor constitutions as
+perpetually susceptible ( sadāturā ḥ ) here and in Vimānasthāna 6.13 reflects a different strategy from Vimānasthāna
+8.95–100, which integrates them into a ranked sevenfold typology 11 . Additionally, the Sanskrit Wikibooks transcription
+of Sūtrasthāna 7.31–35 preserves bracketed extra verses after v. 33 (listing sweat, increased breathing, lightness, and
+chest sensation as vyāyāmalakṣa ṇ a ) and after v. 35 (listing groups who should avoid vyāyāma : varjayeyur vyāyāmam )
+that lack sequential verse numbering and receive no Āyurvedadīpikā commentary in that excerpt—a concrete reminder of
+manuscript interpolation and edition divergence 8 . Case 3: Right Conduct, Hygiene, and Social-Ritual Etiquette
+(Sūtrasthāna 8, Indriyopakrama ṇ īya Adhyāya)
+
+--- PDF page 11 ---
+Direct Source Links: Caraka Sa ṃ hitā Online — Indriyopakrama ṇ īya Adhyāya (Sūtrasthāna Ch. 8) 1 ; Dagmar Wujastyk —
+Well-Mannered Medicine (OUP) 30 ; Philipp Maas — Cultural Identity of Early Classical Ayurveda (HASP) 10 . Primary Text
+( Mūla ): In the sadv ṛ tta ("good/right conduct") section of Sūtrasthāna 8, ordinary bodily upkeep, Brahmanical
+domestic ritual, civic bearing, and interpersonal morality appear inside a single unbroken syntactic chain of optatives
+and agent nouns: द्वौ कालावुपस्पृशेत्, मलायनेष्वभीक्ष्णं पादयोश्च वैमल्यमादध्यात्,  त्रःपक्षस्य के शश्मश्रुलोमनखान्
+संहारयेत्,  नत्यमनुपहतवासाः सुमनाः सुग न्धः स्यात्, साधुवेशः, प्रिसद्धके शः, मूध श्रोत्र ्र्राणपादतैल नत्यः, धूमपः,
+पूवा िभभाषी, सुमुखः, दुग ष्वभ्युपपत्ता, होता, यष्टा, दाता, चतुष्पथानां नमस्कता , बलीनामुपहता , अ तथीनां पूजकः,  पतृभ्यः
+ पण्डदः ... छत्री दण्डी मौली सोपानत्को युगमात्रदृ  वचरेत् 1 Within one continuous sentence, the mūla advises touching
+water/ablution twice ( dvau kālāv upasp ṛ śet ), frequent cleansing of bodily orifices and feet, trimming head hair,
+beard, body hair, and nails three times per fortnight ( tri ḥ pakṣasya ), wearing undamaged garments and fragrances,
+combing hair, daily oiling of head, ears, nostrils, and feet ( mūrdhaśrotraghrā ṇ apādatailanitya ḥ ), inhaling smoke (
+dhūmapa ḥ ), speaking pleasantly first, aiding those in distress, performing Vedic fire-offerings and sacrifices ( hotā
+, yaṣ ṭ ā ), honoring crossroads ( catuṣpathānā ṃ namaskartā ), offering bali and ancestral pi ṇḍ a , and walking abroad
+with an umbrella, staff, turban, and footwear while keeping one's gaze within one yoke-length ( chatrī da ṇḍ ī maulī
+sopānatko yugamātrad ṛ g vicaret ) 1 . The following social-conduct clauses (numbered [25]–[26] in the online English
+translation) pivot into restrictions : not deviating from approved social practices, not walking at night or in
+inappropriate places, not eating, studying, engaging in intimate relations, or sleeping at dawn or dusk, avoiding
+alcohol, gambling, and prostitutes, not beating cows with sticks, not insulting Brahmins, elders, preceptors, or the
+king, not acting in a fit of anger or rejoicing, and neither trusting everyone nor suspecting everyone 1 . Classical
+Commentary ( Āyurvedadīpikā ): Verbatim Sanskrit commentary from Cakrapā ṇ idatta on the sadv ṛ tta passage was not
+directly accessible in the excerpts consulted for this diary. Secondary Indological studies confirm that Cakrapā ṇ
+idatta comments on sadv ṛ tta norms (for instance, elucidating equanimity/indifference) and reinforces the treatise's
+Brahmanical alignment—going so far elsewhere in his commentary as to identify Ayurveda directly with the Atharvaveda 10
+. Modern Interpretation: Dagmar Wujastyk ( Well-Mannered Medicine , 2012, Ch. 4) frames sadv ṛ tta within classical
+Indian medical ethics and etiquette, observing that these lists are written from a distinct social vantage point fusing
+personal hygiene, sensory discipline, and moral decorum 17 . Philipp Maas similarly notes that the Carakasa ṃ hitā
+weaves Vedic-Brahmanical rituals and socio-political ideology into its medical framework even though Dharmaśāstra texts
+such as the Mānavadharmaśāstra and Vasiṣ ṭ hadharmasūtra expressed sharp ambivalence toward physicians' ritual status 10
+. By contrast, modern Ayurvedic web portals partition this single braided list into contemporary lifestyle and corporate
+headings such as "Code of conduct at work-place," "Codes for maintaining good psyche in society," and "Sadvritta for
+positive health" 1 . Discourse-Mode Audit & Verification Gaps: The sadv ṛ tta passages consist entirely of advice
+
+--- PDF page 12 ---
+and restrictions (set inside a chapter whose opening half provides sensory-cognitive assessments via indriya
+pañca-pañcaka , v. 3) 1 . While the online page supplies the Sanskrit prose block quoted above and English paragraph
+numbers [25]–[26], exact Yadavji Trikamji prose-unit numbers for the opening sadv ṛ tta Sanskrit lines were omitted in
+the online view and remain flagged for print verification 1 . Case 4: Sleep, Daytime Napping, and Six Deliberate
+Interventions (Sūtrasthāna 21 & 22) Direct Source Links: Caraka Sa ṃ hitā Online — Aṣ ṭ auninditīya Adhyāya (Sūtrasthāna
+Ch. 21) 9 ; Caraka Sa ṃ hitā Online — Laṅghanab ṛṃ ha ṇ īya Adhyāya (Sūtrasthāna Ch. 22) 4 . Primary Text ( Mūla ) —
+Sūtrasthāna 21 ( Nidrā ): In Aṣ ṭ auninditīya , ordinary sleep undergoes a sevenfold etiological and moral assessment
+(vv. 58–59): तमोभवा श्लेष्मसमुद्भवा च मनःशरीरश्रमसम्भवा च | आगन्तुकी व्याध्यनुव त नी च रा त्रस्वभावप्रभवा च  नद्रा
+||५८|| रा त्रस्वभावप्रभवा मता या तां भूतधात्रीं प्रवद न्त तज्ज्ञाः | तमोभवामाहुरघस्य मूलं शेषाः पुनव्या  धषु  न द श न्त
+||५९|| tamobhavā śleṣmasamudbhavā ca mana ḥ śarīraśramasambhavā ca | āgantukī vyādhyanuvartinī ca rātrisvabhāvaprabhavā
+ca nidrā ||58|| rātrisvabhāvaprabhavā matā yā tā ṃ bhūtadhātrī ṃ pravadanti tajjñā ḥ | tamobhavām āhur aghasya mūla ṃ
+śeṣā ḥ punar vyādhiṣu nirdiśanti ||59|| 9 Only sleep arising from the nature of night ( rātrisvabhāvaprabhavā ) is
+hailed as bhūtadhātrī ("that which nurses living beings"); sleep born of tamas is judged aghasya mūlam ("the root of
+evil/sinful acts"), while the remaining five forms—born of phlegm, mental exertion, bodily exertion (the compound mana ḥ
+śarīraśramasambhavā counted as two), exogenous factors, or disease sequelae—are assigned to the domain of illness (
+vyādhiṣu ) 9 . Immediately preceding this taxonomy, verses 55–57 list deliberate measures said to counter excessive
+sleep ( nidrāprasaṅgam ahita ṃ vārayanti )—body and head purgation, emesis, fear, worry, anger, dhūma , vyāyāma ,
+bloodletting, fasting ( upavāsa ), an uncomfortable bed ( asukhā śayyā ), nobility of sattva , and overcoming tamas —and
+immediately assess these same factors, alongside work ( kāryam ), time/age ( kāla ḥ ), disease, constitution, and vāyu ,
+as causes of sleeplessness ( nidrānāśasya hetava ḥ ) 9 . Earlier verses (vv. 35–36, 39–51, available primarily in
+English summary in the online excerpt, with v. 36's opening nidrāyatta ṃ sukha ṃ du ḥ kha ṃ puṣ ṭ i ḥ kārśyam...
+verified in Devanagari) state that happiness, misery, nourishment, emaciation, knowledge, and life depend on proper and
+improper sleep (v. 36), restrict daytime sleep ( divāsvapna ) for healthy persons outside summer (vv. 39–50), and assess
+daytime sleep as unctuous ( snigdhata ) versus insomnia as rough ( rūkṣata , v. 51) 9 . Primary Text ( Mūla ) —
+Sūtrasthāna 22 ( Ṣa ḍ vidha Upakrama ): Chapter 22 opens with a concise performed-action narrative frame (vv. 3–9):
+Ātreya prompts his six foremost disciples led by Agniveśa while they are engaged in austerity and self-study ( tapa ḥ
+svādhyāyaniratān ... uktavān paricodayan ); Agniveśa responds ( uvāca ha ) by asking not only for definitions of the six
+deliberate therapeutic measures— laṅghana (lightening), b ṛṃ ha ṇ a (nourishing), rūkṣa ṇ a (drying), snehana
+(oleating), svedana (fomenting/sweating), and stambhana (arresting)—but specifically for the assessment criteria
+distinguishing properly performed, unperformed, and excessively performed execution ( k ṛ tāk ṛ tātiv ṛ ttānā ṃ
+
+--- PDF page 13 ---
+lakṣa ṇ am , v. 8) 4 . Ātreya replies with purely functional definitions (vv. 9–11): whatever creates lightness in the
+body is known as laṅghana ( yat kiñcil lāghavakara ṃ dehe tal laṅghana ṃ sm ṛ tam , v. 9)—a broad rubric later
+enumerated in the chapter to include fourfold purification, thirst, wind, and sun exposure ( catuṣprakārā sa ṃ śuddhi ḥ
+pipāsā mārutātapau , exact verse number unverified in the excerpt) 4 . Classical Commentary & Modern Interpretation:
+Verbatim Āyurvedadīpikā commentary on Sūtrasthāna 21–22 was not accessed here and remains flagged for print
+cross-checking. Modern secondary writings pair nidrā with food and regulated conduct as the three pillars of life (
+Sūtrasthāna 11.35) 45 , while popular wellness summaries frequently equate divāsvapna rules with circadian sleep hygiene
+and laṅghana narrowly with caloric fasting—obscuring how the mūla pairs upavāsa with uncomfortable beds, emotional
+provocation, and wind/sun exposure inside a humoral-qualitative system 4 . Case 5: Performed Actions, Cosmological
+Decline, and Regional Habits (Vimānasthāna 1 & 3; Śārīrasthāna 1) Direct Source Links: Caraka Sa ṃ hitā Online —
+Janapadodhvansanīya Vimāna (Vimānasthāna Ch. 3) 5 ; Caraka Sa ṃ hitā Online — Rasa Vimāna (Vimānasthāna Ch. 1) 22 ;
+Brill Critical Apparatus — Vimānasthāna 1 6 ; Caraka Sa ṃ hitā Online — Katidhāpuruṣa Śārīra (Śārīrasthāna Ch. 1) 35 ;
+WisdomLib — Primogenesis of Rājayakṣma 3 . This cluster supplies the clearest verifiable accounts of actions already
+performed in the surveyed corpus, placed alongside abstract frameworks of dietetics and agency. Primary Text ( Mūla ) —
+Completed Deliberate Measure ( Vimānasthāna 3.3–5): The chapter opens with a grounded, localized past-tense scene: in
+the Pañcāla territory at the capital Kāmpilya, in the final month of summer, Punarvasu Ātreya—surrounded by his
+disciples—was strolling in the woods along the bank of the Gaṅgā ( gaṅgātīre vanavicāram anuvicaran ) and addressed
+Agniveśa (v. 3) 5 . Pointing to abnormal seasonal and celestial signs, Ātreya issues urgent imperative advice to harvest
+medicinal herbs before the earth loses its potency ( uddharadhva ṃ saumya! bhaiṣajyāni , v. 4) 5 . In verse 5, Agniveśa
+reports that this deliberate preemptive measure has already been performed : एवं वा दनं भगवन्तमात्रेयम  नवेश उवाच-
+उद्धृता न खलु भगवन्! भैषज्या न, सम्य  व हता न, सम्यगवचा रता न च ... ||५|| eva ṃ vādina ṃ bhagavantam ātreyam agniveśa
+uvāca — uddh ṛ tāni khalu bhagavan! bhaiṣajyāni, samyagvihitāni, samyagavacāritāni ca ... ||5|| ("To the revered Ātreya
+speaking thus, Agniveśa said: 'Indeed, Lord, the medicinal substances have been harvested, properly prepared, and
+properly administered...'") 5 Primary Text ( Mūla ) — Cosmological & Mythic Past Actions ( Vimānasthāna 3.24–28; Soma
+Myth): Later in the same chapter (vv. 24–28), Ātreya narrates a past-tense etiology explaining how ordinary human excess
+began: after an initial K ṛ tayuga of vitality and self-restraint, affluent people over-indulged in food, acquiring
+bodily heaviness, which led sequentially to fatigue, laziness, accumulation (hoarding), attachment, and greed—ushering
+in malice, falsehood, cruelty, disease, and the stepwise quarter-by-quarter diminution of dharma and lifespan in
+Tretāyuga ( yuge yuge dharmapāda ḥ krame ṇ ānena hīyate , v. 25) 5 . (Verification flag: the online
+
+--- PDF page 14 ---
+edition truncates the Sanskrit prose of v. 24, supplying the overeating-to-hoarding chain only in English while
+providing transliterated Sanskrit for vv. 25–28 5 .) A parallel mythic account of performed action appears in the
+treatise's origin tale of rājayakṣma (consumption), where the Moon ( Soma ) becomes excessively attached to Rohi ṇ ī,
+neglects his physical well-being and his other twenty-seven wives, incurs Dakṣa's curse, seeks forgiveness alongside the
+gods, and receives restoration from the Aśvins 3 . (Verification flag: the WisdomLib English excerpt confirms verses
+3–12 of that narrative, but omits its exact Sthāna and Adhyāya header, leaving its chapter citation unverified pending
+print consultation 3 .) Primary Text ( Mūla ) — Ethnographic Habits vs. Analytical Dietetics ( Vimānasthāna 1): Rasa
+Vimāna pairs evaluative assessment —the eightfold dietary analysis ( aṣ ṭ a āhāravidhiviśeṣāyatana , with vv. 22.1–5
+verified verbatim in Sanskrit: prak ṛ ti nature, kara ṇ a processing/transformation, sa ṃ yoga combination, rāśi
+quantity split into whole-meal sarvagraha and item-by-item parigraha , and deśa habitat/regional habituation deśasātmya
+; factors 6–8, kāla , upayogasa ṃ sthā , and upayoktā , are listed in the chapter table without printed Sanskrit verses)
+22 —with nine prescriptive and restrictive meal rules ( āhāravidhividhāna , listed in transliteration without printed
+verse numbers in the online excerpt): eat warm ( uṣ ṇ am ), unctuous ( snigdham ), measured ( mātrāvat ), after
+digestion ( jīr ṇ e ), compatible ( vīryāviruddham ), in a congenial setting ( iṣ ṭ e deśe ), neither too fast (
+nātidrutam ) nor too slowly ( nātivilambitam ), and without talking or laughing, with focused attention ( ajalpan ahasan
+tanmanā bhuñjīta ) 22 . Alongside these norms stand empirical accounts of habitual regional practices : the Brill
+critical apparatus documents the Sanskrit clause on Saurāṣ ṭ ra residents eating salt even with milk ( te'pi aśnanti
+payasāpi lava ṇ am , with variants saha and sadā ) 6 . Secondary reference summaries (such as Wikipedia's overview
+citing Bhavana and Shreevathsa) list further regional eating habits recorded in the treatise—meat among Bāhlīka,
+Pahlava, Cīna, Śūlika, Yavana, and Śaka peoples; fish in Prācya; milk in Sindhu; thin gruel ( peyā ) in Dakṣi ṇ a;
+mantha in North/West; and barley, wheat, and dairy in Madhya Deśa—corroborating Dominik Wujastyk's observation (2003, p.
+42) that at least one redactor knew the diets and habits of diverse foreign peoples 7 . (Verification flag: the online
+Rasa Vimāna page omitted the Sanskrit text of this regional-diet passage, so those regional attributions rely on the
+Brill apparatus and secondary scholarship 6 .) Primary Text ( Mūla ) — Agency Underlying Deliberate Action (
+Śārīrasthāna 1.21, 37–39): Complementing these dietary and narrative chapters, Katidhāpuruṣa Śārīra supplies the
+treatise's philosophical assessment of how deliberate action arises at all. Verse 21 defines the functions of the mind (
+manas ) as directing/restraining the senses ( indriyābhigraha ḥ ), restraining itself ( svasya nigraha ḥ ), reasoning (
+ūha ), and deliberation ( vicāra ), after which discerning intellect ( buddhi ) operates 35 . Verses 37–39 establish
+that karma , its fruit, knowledge, delusion, pleasure, and sorrow inhere in the embodied person ( rāśipuruṣa /
+karmapuruṣa ), without whom there would be neither doer ( kartā ) nor knower ( boddhā ) 35 . Classical Commentary &
+Modern Interpretation: As analyzed in recent Indological scholarship on agency in the Carakasa ṃ hitā , Cakrapā ṇ
+idatta's commentary on the three human pursuits ( eṣa ṇ ā in Sūtrasthāna 11: life-breath, material wealth, and
+well-being in the world beyond) asserts that pursuing these deliberate goals defines a puruṣa as distinct from
+
+--- PDF page 15 ---
+animals 31 . Meanwhile, modern Ayurvedic portals extensively reinterpret Janapadodhvansanīya ( Vimānasthāna 3) by
+mapping classical vitiation signs of air, water, and region ( atiparusha , asātmya gandha , dhūma , siktā ) directly
+onto contemporary climate change, industrial particulate matter, and chemical soil contamination 46 —a clear
+illustration of modern ecological projection layered onto a classical medical text. Assessing Translation Ambiguity:
+From Classical Sanskrit to Everyday Activity Labels The sharpest conceptual trap when logging Carakasa ṃ hitā practices
+in a personal diary is assigning familiar English everyday activity labels to Sanskrit words whose classical boundaries
+divide human experience along completely different axes of intention, ritual decorum, and humoral conditionality.
+Tracing four verified terms across primary text, classical commentary, and modern usage illustrates how semantic breadth
+narrows at each interpretive step. Sanskrit Term & Verified Locus Classical Scope (Mūla + Ṭ īkā Common Everyday Label
+Ambiguity & Distortion Introduced by
+
+--- PDF page 16 ---
+Where Verified) Label vyāyāma / dehavyāyāma ( Sū. 7.31–35 ) 8 Mūla : Desired bodily movement aimed at stability and
+strength, practiced in measure. Āyurvedadīpikā : Excludes mental brooding ( manovyāyāma ) and forced occupational labor
+( bhārahara ṇ a ); includes gentle purposeful walking ( caṅkrama ṇ a ) 8 . "Exercise" / "Workout" Modern "workout"
+implies intense athletic exertion and often excludes gentle walking, whereas broad "physical activity" pulls back in
+involuntary toil that Cakrapā ṇ idatta explicitly rejected 8 . dhūmapāna ( Sū. 5.20–33 ; Sū. 8 ) 1 Literally
+"smoke-drinking": three medicated daily ( prāyogika ), unctuous ( vasā / gh ṛ ta / madhū cchiṣ ṭ a ), and head-cleansing
+( śvetā , jyotiṣmatī , haritāla , mana ḥ śilā , aguru ) smoke-inhalation regimens 2 . "Smoking" Conflates an ancient
+tripartite inhalation regimen with modern recreational smoking; even "herbal smoking" masks the pharmacological
+distinction across the three subtypes 2 . abhyaṅga / tailanitya ( Sū. 5.109–110 ; Sū. 8 ) 1 Routine topical
+oiling/anointing of head, ears, nostrils, body, and feet ( mūrdhaśrotraghrā ṇ apādatailanitya ḥ , pādābhyaṅga ) 1 .
+"Massage" Modern "massage" suggests muscular bodywork performed by a therapist in a spa or clinic, whereas the Sanskrit
+primary sense centers on daily self-anointing
+
+--- PDF page 17 ---
+with oil 1 . sadv ṛ tta ( Sū. 8 ) 1 Braided personal grooming, orifice cleansing, daily oiling, dhūma , Vedic oblations
+( hotā , yaṣ ṭ ā ), ancestor offerings, crossroads reverence, walking posture/accoutrem ents, and socio-moral restraint
+1 . "Hygiene" / "Etiquette" / "Ethics" "Hygiene" erases Vedic ritual and virtue ethics; "ethics" erases grooming,
+footwear, and twilight restrictions; "workplace conduct" imports anachronistic modern corporate categories 1 . nidrā &
+divāsvapna ( Sū. 21.35–62 ) 9 Seven distinct etiologies separating natural nighttime bhūtadhātrī from tamobhavā ("root
+of evil") and five somatic/pathologic al forms; daytime sleep seasonally restricted outside summer 9 . "Sleep" /
+"Napping" Secular "sleep" erases the moral weight assigned to tamobhavā sleep; calling divāsvapna "power napping" hides
+its humoral classification as unctuous ( snigdha ) and seasonally restricted 9 . laṅghana & upavāsa ( Sū. 22.4, 9 ; Sū.
+21.56 ) 4 Laṅghana = anything producing bodily lightness ( lāghavakaram ), a multi-modal framework encompassing fourfold
+purification, thirst, wind, and sun exposure alongside upavāsa (abstention from "Fasting" / "Dieting" Collapses a
+multi-modal lightening category into caloric restriction alone, obscuring that upavāsa is only one component of laṅghana
+4 .
+
+--- PDF page 18 ---
+food) 4 . grāmyadharma ( Sū. 7.34 ) 8 Literally "village custom / worldly dharma"; explicitly glossed by Cakrapā ṇ
+idatta as maithunam (conjugal intimacy) 8 . "Sex" A literal rendering ("village custom") hides the referent completely,
+whereas a blunt modern label erases the ascetic-householde r cultural register embedded in calling intimate life a
+"village dharma" 8 . upasp ṛ śet ( Sū. 8 ) 1 Literally "should touch [water]" twice ( dvau kālāv upasp ṛ śet ) 1 ; spans
+ritual ablution/water-touc hing as well as bodily washing. "Showering" / "Washing" Strips away the ritual purification
+register and obscures whether full bathing or ritual rinsing is intended without direct commentary 1 . mātrā & dhātu (
+Sū. 5.3–4 ; Vi. 1.22.4 ) 2 Mātrā = relational digestive capacity ( agnibalāpekṣi ṇ ī ), assessed both as total meal (
+sarvagraha ) and per item ( parigraha ). Dhātu = dynamic sustaining constituents (including balanced doṣas ) 2 .
+"Portion size" / "Body tissues" Converts relational, fluid physiological processes into fixed volumetric quantities or
+bounded anatomical tissues—a translation hazard explicitly highlighted in modern Indological scholarship 31 . Three
+recurring mechanisms generate these translation distortions. First, everyday English activity tags routinely collapse
+intentionality and agency . As Cakrapā ṇ idatta's exegesis of Sūtrasthāna 7.31 demonstrates, hauling a heavy load out of
+occupational necessity ( kāryavaśāt ) and taking a calibrated walk ( caṅkrama ṇ a ) for bodily stability look alike
+under the English umbrella "physical activity," yet are separated in Sanskrit by a single adjective ( iṣ ṭ ā ,
+
+--- PDF page 19 ---
+"desired/intentional") 8 . Second, modern labels secularize braided ritual, moral, and somatic domains . Contemporary
+readers instinctively sort daily routines into separate silos—hygiene, religion, civic manners, and health. In
+Sūtrasthāna 8, trimming nails three times a fortnight, oiling the nostrils, saluting crossroads, offering pi ṇḍ a to
+ancestors, and walking with a yoke-length gaze sit inside the exact same grammatical sentence because the treatise
+treats sensory regulation, cosmic-social propriety, and bodily stability as an integrated continuum 1 . Applying a
+single secular English tag imposes a partition the primary text does not recognize. Third, everyday tags reify
+relational scales into static norms . Whether calibrating food quantity ( mātrā , Sū. 5.4), exertion thresholds (
+mātrayā , Sū. 7.31), or constitutional baselines ( prak ṛ ti , Sū. 7.39–40), the Carakasa ṃ hitā defines "proper"
+dynamically—by downstream digestive, sensory, and seasonal outcomes rather than fixed external quotas 2 . Translating
+those sliding scales into static tags ("healthy portion," "moderate workout," "good sleep") obscures the treatise's
+situational epistemology. Personal Diary Ledger: Open Uncertainties and Verification Checklist To keep this private
+study notebook philologically rigorous, the following open gaps remain queued for future print-edition cross-checking: ●
+Direct Print Audit of Yadavji Trikamji (1941) & Āyurvedadīpikā : Verbatim Sanskrit commentary was directly verified here
+only for Sūtrasthāna 7.31–35 (via a community Wikibooks transcription requiring archival print verification) 8 ,
+alongside scholarly quotations on Vimānasthāna 8.10, Sūtrasthāna 11, and the Atharvaveda identification 10 . Future
+notes should verify Cakrapā ṇ idatta's exact Sanskrit glosses directly against Yadavji Trikamji (1941) or NIIMH e-Caraka
+15 for Sūtrasthāna 5 ( dantapavana , abhyaṅga , snāna ), Sūtrasthāna 8 ( dvau kālau , sadv ṛ tta prose numbering),
+Sūtrasthāna 21 ( divāsvapna vv. 35–51), and Vimānasthāna 1 & 3. ● Truncated Sanskrit Passages in Online Views: Verify
+the full Sanskrit prose of Vimānasthāna 3.24 (the K ṛ tayuga overeating-to-hoarding sequence) 5 , the full Sanskrit
+verses for āhāravidhividhāna and the regional-diet ethnography in Vimānasthāna 1 6 , the exact verse number of the
+catuṣprakārā sa ṃ śuddhi ḥ line in Sūtrasthāna 22 4 , and the exact Sthāna and Adhyāya locus of the Soma–Dakṣa
+rājayakṣma myth accessed via WisdomLib 3 . ● Interpolated Lines and Manuscript Variants: Cross-check the two
+unnumbered/bracketed vyāyāma verses attached to Sūtrasthāna 7.33 and 7.35 on Sanskrit Wikibooks against critical
+editions 8 , and continue consulting Vienna Carakasa ṃ hitā critical edition publications for Vimānasthāna manuscript
+variants affecting habitual-action verbs 6 . ● Non-Clinical Study Boundary: Every regimen, restriction, and historical
+formulation cited above—including dhūmapāna lists, dietary prohibitions, divāsvapna rules, and vyāyāma bounds—is logged
+solely for private historical and philological study, with no
+
+--- PDF page 20 ---
+clinical or treatment advice intended. Works cited 1. Indriyopakramaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Indriyopakramaniya_Adhyaya 2. Matrashiteeya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Matrashiteeya_Adhyaya 3. The therapeutics of Consumption
+(raja-yakshma-cikitsa) [Chapter 8], https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc108303 7.html
+4. Langhanabrimhaniya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Langhanabrimhaniya_Adhyaya
+5. Janapadodhvansaniya Vimana - Charak Samhita, https://carakasamhitaonline.com/index.php/Janapadodhvansaniya_Vimana 6.
+Chapter 6 A New Translation of Carakasa ṃ hitā, Vimānasthāna ... - Brill,
+https://brill.com/display/book/edcoll/9789004438224/BP000008.xml 7. Charaka Samhita - Wikipedia,
+https://en.wikipedia.org/wiki/Charaka_Samhita 8. https://sa.wikibooks.org/wiki/%E0%A5%A9%E0%A5%A7...%E0%A5%A9%E0%A5% AB
+9. Ashtauninditiya Adhyaya - Charak Samhita, https://www.carakasamhitaonline.com/index.php/Ashtauninditiya_Adhyaya 10.
+The Religious Orientation and Cultural Identity of Early Classical,
+https://hasp.ub.uni-heidelberg.de/catalog/view/1386/2395/110473 11. (PDF) Humoral Constitutions in the Carakasa ṃ hitā -
+ResearchGate, https://www.researchgate.net/publication/344784505_Humoral_Constitutions_in_ the_Carakasamhita 12.
+Reconceptualizing puruṣa within the Sā ṃ khya-kārikā,
+https://etheses.whiterose.ac.uk/id/eprint/36480/1/Reconceptualizing%20puru%E1
+%B9%A3a%20within%20the%20S%C4%81%E1%B9%83khya-k%C4%81rik%C4%8 1.pdf 13. Two Rationalizations of Medicine: Āyurveda and
+the Hippocratic, https://www.reddit.com/r/IndicKnowledgeSystems/comments/1ukbtms/two_ratio
+nalizations_of_medicine_%C4%81yurveda_and_the/ 14. On what became of the Carakasa ṃ hitā after D ṛḍ habala's revision,
+https://scispace.com/pdf/on-what-became-of-the-carakasamhita-after-drdhabal a-s-1876nqscm0.pdf 15. A Conceptual And
+Clinical Review Of Asthi Dhatu And Asthivaha, https://ijcrt.org/fulltext.php?paper=IJCRT2601663 16. The Carakasa ṃ hita
+- Philosophy and Medicine in Early Classical India,
+https://istb-staticsites.univie.ac.at/caraka/materials/170/index.html 17. The Doctor, the Patient, and Their
+Interaction, https://hasp.ub.uni-heidelberg.de/catalog/view/1386/2395/110475 18. South Asian Culture and Philosophy
+Studies | PDF | Sanskrit - Scribd, https://www.scribd.com/document/736209603/Suhdayasahita-a-Compendium-o
+
+--- PDF page 21 ---
+f-Studies 19. BAMS Second professional Books - Medical Notes Store,
+https://medicanotesxerox.in/bams-second-year-books.html 20. Sutra Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Sutra_Sthana 21. Vimana Sthana - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Vimana_Sthana 22.
+https://www.carakasamhitaonline.com/index.php/Rasa_Vimana 23. Charak Samhita Online Edition- A step towards
+globalization ... - PMC, https://pmc.ncbi.nlm.nih.gov/articles/PMC11782805/ 24. Samhita Adhyayan-3 - (AyUG-SA3) - NCISM,
+https://ncismindia.org/7.%20NCISM_IIIBAMS_AyUG-SA3.pdf 25. Caraka Samhita User Manual | PDF | Web Server - Scribd,
+https://www.scribd.com/document/464680128/usermanual 26. e-Samhita - National Institute of Indian Medical Heritage,
+http://niimh.res.in/ebooks/madhavanidana/?mod=home&con=pf 27. Agnivesa: Carakasamhita - GRETIL,
+https://gretil.sub.uni-goettingen.de/gretil/1_sanskr/6_sastra/7_ayur/caraka_u.htm 28. KAKEN — 研 究 課 題 を さ が す | 2023 年 度
+実 績 報 告 書 (KAKENHI, https://kaken.nii.ac.jp/ja/report/KAKENHI-PROJECT-18K00068/18K000682023jiss eki/ 29. GRETIL -
+Göttingen Register of Electronic Texts in Indian Languages, https://gretil.sub.uni-goettingen.de/ 30. To Care or Not to
+Care | Well-Mannered Medicine: Medical Ethics, https://academic.oup.com/book/2252/chapter/142343558 31. Self,
+Well-being, and Agency in the Caraka Sa ṃ hitā - ResearchGate,
+https://www.researchgate.net/publication/385890453_Self_Well-being_and_Agen cy_in_the_Caraka_Samhita 32. Nepalese
+Suśrutasa ṃ hitā Translation Draft | PDF - Scribd, https://www.scribd.com/document/905507886/Incremental-SS-Translation
+33. Sutrasthana (Sutra Sthana) — General Principles,
+https://www.wisdomlib.org/hinduism/book/charaka-samhita-english/d/doc627510. html 34. Naveganadharaniya Adhyaya - Charak
+Samhita, https://www.carakasamhitaonline.com/index.php?title=Naveganadharaniya_Adhy aya 35. Katidhapurusha Sharira -
+Charak Samhita, https://www.carakasamhitaonline.com/index.php/Katidhapurusha_Sharira 36. Dinacharya Complete Notes-6 |
+PDF | Ayurveda | Yoga - Scribd, https://www.scribd.com/document/1065012854/Dinacharya-Complete-Notes-6 37.
+ayuscholar_oneshot_revision_p, https://www.scribd.com/document/1092227515/ayuscholar-oneshot-revision-part 1-pdf 38.
+INTRODUCTION to Panchkarma and ayurvedic procedure 1.pptx,
+https://www.slideshare.net/slideshow/introduction-to-panchkarma-and-ayurvedi
+
+--- PDF page 22 ---
+c-procedure-1-pptx/286000438 39. Full text of "Astanga-hrdaya" - Internet Archive,
+https://archive.org/stream/dli.ernet.326125/326125-Astanga-hrdaya_djvu.txt 40. Adhyaya(chapters) - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Adhyaya(chapters) 41. 7th Semester (Honors) - Cooch Behar Panchanan Barma
+University, https://cbpbu.ac.in/userfiles/file/2026/Syllabus/Sep/Philosophy%20(2).pdf 42. Mātrāśitīya Adhyāya (Charaka
+Samhita, Sūtrasthāna 5), https://nighantu.ageayurveda.com/text/charaka-samhita/sutrasthana/5/ 43. Visages du dharma -
+Dharma and the Physicians. Ethic Reflections, https://books.openedition.org/editionsehess/63165?lang=en 44.
+Talk:Indriyopakramaniya Adhyaya - Charak Samhita,
+https://www.carakasamhitaonline.com/index.php/Talk:Indriyopakramaniya_Adhya ya 45. The Pañcakośa Model and the Concept
+of Health in Ayurveda and, https://hitaya.org/the-pancakosa-model-and-the-concept-of-health-in-ayurved a-and-yoga/ 46.
+Janapadodhvansa (Concept of epidemic or pandemics), https://www.carakasamhitaonline.com/index.php?title=Janapadodhvansa
+47. (PDF) Ayurvedic treatises of the classical period on the importance,
+https://www.researchgate.net/publication/335631647_Ayurvedic_treatises_of_the
+_classical_period_on_the_importance_of_physical_exercises 48. The Indian System of Human Marks - Brill,
+https://brill.com/downloadpdf/display/title/31956.pdf

@@ -19,6 +19,14 @@ class ConflictError(StoreError):
     """The request clashes with the entry's current state."""
 
 
+class DiaryConflictError(ConflictError):
+    """A conflict on a guarded diary write, carrying structured bridge ``detail``."""
+
+    def __init__(self, message: str, detail: dict[str, object] | None = None) -> None:
+        super().__init__(message)
+        self.detail = detail
+
+
 def fmt(moment: datetime) -> str:
     """Canonical, lexically sortable UTC text for an aware datetime."""
     if moment.tzinfo is None or moment.utcoffset() is None:

@@ -141,7 +141,8 @@ def habit(
     meals = [e for e in _window(view, "food", now, window_days) if item_id in _foods(e, dishes)]
     used = [e for e in logs if counts_as_done(e)] + meals
     done_days = {_day(e) for e in used}
-    skip_days = {_day(e) for e in logs if not counts_as_done(e)} - done_days
+    # Explicit "skipped" (rest/travel/reserve) is unknown, never "not_done" (ADR-003).
+    skip_days = {_day(e) for e in logs if e.payload.get("status") == "not_done"} - done_days
     known = bool(used or skip_days)
     level = min(len(done_days) / window_days, 1.0) if known else None
     established: bool | None = None
@@ -182,7 +183,13 @@ def taste_habit(
     days. Foods outside the catalogue have unknown taste, so the range is a lower bound.
     """
     catalogue = {i.id: i for i in (items or load_items("items_ca_su_27"))}
-    meals = _window(view, "food", now, window_days)
+    meals = [
+        m
+        for m in _window(view, "food", now, window_days)
+        if isinstance(m.payload.get("items"), list)
+        and m.payload["items"]
+        and all(isinstance(x, str) and x.strip() for x in m.payload["items"])
+    ]
     dishes = view.profile_items("dishes")
     days: dict[str, set[date]] = {}
     unknown = 0
@@ -342,15 +349,14 @@ def place(
     def land_on(day: date) -> str | None:
         at = min(datetime(day.year, day.month, day.day, _PLACE_HOUR, tzinfo=zone), now)
         found = _stay_covering(stays, at)
-        if found is not None and found.payload.get("land"):
-            return found.payload["land"]
-        return home
+        # Away on land he didn't name: unknown, never the land at home.
+        return home if found is None else found.payload.get("land")
 
     lands = [land_on(first + timedelta(days=n)) for n in range(window_days)]
     now_stay = _stay_covering(stays, now)
     if now_stay is not None and now_stay.payload.get("land"):
         land, source = now_stay.payload["land"], PLACE_STAY
-    elif home:
+    elif home and now_stay is None:
         land, source = home, PLACE_HOME
     else:
         land, source = None, None

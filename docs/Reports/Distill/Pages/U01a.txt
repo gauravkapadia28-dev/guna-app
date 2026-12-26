@@ -1,0 +1,191 @@
+U01a Low-Effort Diary Optional Recording.pdf
+
+--- PDF page 1 ---
+Optional Recording in Android Diary Apps: Benchmark and Implications for Guna Among Android diary, journaling, and
+logging apps with accessible public documentation, no single app explicitly documents full, permanent blankness across
+all three Guna scenarios (a meal without portion, a walk without effort, and a symptom without severity) while
+guaranteeing local-only privacy. Existing partial-entry models split into three patterns: photo- or text-first direct
+capture ( AteMate , Capsidian ), decoupled occurrence or activity logging ( Daylio , Simple Time Tracker , Track & Graph
+), and draft-and-review staging ( FitHelix , Anfold ), where incomplete inputs sit in an unconfirmed state until the
+user approves them. A central gap across vendor marketing and open-source docs is that blank-field save behavior is
+rarely specified : documentation seldom clarifies whether an omitted field stays truly null, blocks saving, or silently
+fills with a placeholder such as 0 or a baseline scale rating. Throughout this report, Documented marks behavior stated
+in retrieved official pages, store listings, support docs, or GitHub repositories, while Inferred and Undocumented flag
+extrapolations or unverified gaps. Concise Comparison of Android Diary and Logging Apps App & Direct Source Storage &
+Privacy Meal Without Portion Walk Without Effort Sympto m Without Severity Fragmen t vs. Draft Shortest Path & Hidden
+Defaults AteMate (formerly Ate / YouAte) — Blog , Features , 3.1 Notes , Terms , Privacy Docume nted: Account required
+(18+); no ads; Smart Features toggle turns off AI processin g (note: Docume nted: Photo-fir st; explicitly states no
+database search, weighing, or guessing at portions; Docume nted: Moveme nt is one of five pillars with optional notes 1
+. Undocu mented: Whether a walk Undocu mented: Symptom logging without severity is not describe d in retrieved docs.
+Docume nted: Direct capture— snapping a photo complete s the entry with no draft gate 5 . Docume nted: Snap photo → done
+(notes, mood, hunger optional); location off by default 4 . Undocu
+
+--- PDF page 2 ---
+some features are iOS-only) 1 . notes and calories optional 1 . saves with no photo or note. mented: Exact tap count.
+FitHelix — Google Play Docume nted: Account required; encrypte d in transit; may share personal info and health/fit ness
+data with third parties 7 . Docume nted: Meal photo becomes an editable draft to review food and portion before saving;
+incomple te nutrition shows what is known rather than treating missing values as zero 7 . Docume nted: Walks are framed
+as workouts 7 . Effort-fre e logging is undocu mented . Undocu mented: Symptom logging is not listed. Docume nted:
+Explicit draft state before save 7 . Docume nted: Photo, 1-tap past meal, or copy past day → review draft → save 7 .
+Undocu mented: Keeping a draft indefinitel y. Anfold — Official Site Docume nted: Account- based; cloud/AI processin g 8
+. Docume nted: Plain text requires no category, database search, or weighing Docume nted: Plain text stages a draft
+listing workout type, time, and effort 8 . Docume nted: Check-in s score energy, mood, body, and focus from 1 to 5 8 .
+Docume nted: Strict split—dra fts have no calories yet and offer Accept / Docume nted: Type sentence → review draft →
+Accept 8 . Defaulte d in draft:
+
+--- PDF page 3 ---
+to start, but stages a draft pending approval 8 . Freeform symptom without severity undocu mented . Discard 8 . Proposed
+ingredien ts/amoun ts and workout type, time, and effort appear before confirmat ion 8 . Daylio — Official Site , Moods
+FAQ , Notes FAQ Docume nted: Does not send entries to develope r servers; PIN/biom etric lock; optional user cloud
+backup 9 . Inferred: Possible as a custom activity tag; portion not required 9 . Inferred: Possible as a custom activity
+tag; effort not required 9 . Inferred: Possible as a custom activity tag; severity not required 9 . Undocu mented: No
+draft state describe d; entries save directly 9 . Docume nted: Two taps—pic k mood (five default moods) and activities;
+notes, photos, and voice memos optional 9 . Inferred constrai nt: Mood selection appears to anchor each entry. Bearable
+— Support Archive , Health Docume nted: Health tracking app (full Docume nted: Lists food diary and custom Docume nted:
+Supports custom factors 11 . Docume nted: Symptom s section tracks Undocu mented: No draft state documen Docume nted:
+Open Symptom s → pick
+
+--- PDF page 4 ---
+Tracker storage architect ure not in retrieved snippets). factors 11 . Portion requirem ent undocu mented . Effort
+requirem ent undocu mented . severity scores ; frequenc y, duration, or 0–10 scales use Custom Health Measure ments 12 .
+Omitting severity is undocu mented 12 . ted in retrieved support pages 12 . item/grou p; optional Symptom Note 12 .
+Default severity setting is undocu mented 12 . Guava — Symptom s Guide , FAQ Docume nted: Health and records app (full
+storage architect ure not in retrieved snippets). Docume nted: Meals can be entered without photos using tags (e.g.,
+"gluten," "dairy") 13 . Docume nted: Custom lifestyle factors supporte d (e.g., arbitrary activity labels) 13 . Docume
+nted: FAQ states you " can add its severity, tags, notes, and photos" 14 . Permane nt blank severity is undocu mented .
+Undocu mented: No draft state documen ted. Docume nted: Home tab → "sympto ms" button (or lifestyle factor) 13 .
+Defaults undocu mented . Track & Graph — GitHub , Issue #6 , Releases , Docume nted: Local-onl y; GPL-3.0; Inferred:
+User-defi ned tracker could log Inferred: User-defi ned tracker could log Inferred: User-defi ned tracker could Undocu
+mented: No draft state describe Docume nted: Add-data -point dialog
+
+--- PDF page 5 ---
+v10.2.0 nothing stored online by app or third-part y libraries; optional App Lock (v10.2.0+) 15 . occurren ce/note
+without portion 15 . occurren ce without effort 15 . omit severity if configure d without a numeric scale 17 . d; adding
+a data point commits immediat ely with haptic feedback 17 . (Glance app-widg et depende ncies present in source) 17 .
+Default risk: A comment on Issue #6 notes numeric inputs can default to 0 if zeros are desired 18 ; a communi ty report
+noted confusion over a default vs. 1 20 . Simple Time Tracker — GitHub README , Releases Docume nted: Local-onl y
+database; GPL-3.0; no external account 21 . Not designed as a meal diary ( Inferred : label-only interval possible).
+Docume nted: Manual activity switching via shortcut or widget logs time without effort fields 21 . Not designed for
+symptom s ( Inferred : interval/t ag only). Docume nted: Active timer (feature_r unning_re cords) is distinct from
+complete d records (feature_r ecords), Docume nted: Home-sc reen widget, shortcut, or notificati on control; comment ,
+tag, and category
+
+--- PDF page 6 ---
+though both represent real activity 21 . selectors live in separate modules 2 1 . Capsidia n (for Obsidian ) — Google
+Play Docume nted: Quick-ca pture compani on for a local Obsidian vault 24 . Inferred: Free-text note accepts any meal
+fragment without portion. Inferred: Free-text note accepts any walk fragment without effort. Inferred: Free-text note
+accepts any symptom fragment without severity. Inferred: Saves directly as plain text/note with no draft-to- confirme d
+gate. Docume nted: Home-sc reen widget quick capture 24 . Trade-of f: No schema defaults, no structure d fields. (Two
+smaller open-source references— Loop Habit Tracker and medication-tracker —are excluded from the table because retrieved
+text provides only single-line clues, discussed below.) Which Details Can Be Left Blank Indefinitely? Optionality in the
+retrieved documentation falls into two distinct tiers: fields explicitly designed to stay blank forever , and fields
+that are merely deferred or undocumented . Documented permanently optional details are clearest in journaling-first and
+modular tools. In AteMate , written notes, mood, hunger cues, database searches, weighing, portion estimates, and
+calorie/macro display can remain unused indefinitely; turning off Smart Features disables AI processing while leaving
+the journal usable 2 . Location capture in AteMate is also off by default and never required 4 . In Daylio , written
+notes, photos, and voice memos are optional indefinitely 9 . In Guava , meal photos can be skipped in favor of tags, and
+symptom tags, notes, and photos are framed as add-ons 13 . In medication-tracker , symptom notes are explicitly
+described as "optional notes" alongside severity (mild / moderate / severe) 25 . Structurally, Simple Time Tracker
+isolates comments, tags, and categories in separate feature modules, keeping them detached from starting or stopping a
+record 21 . In FitHelix , incomplete nutrition sub-values are explicitly preserved as known-only rather than coerced to
+zero 7 . Inferred and undocumented gaps cluster around symptom severity and mood anchors. None of the dedicated symptom
+trackers in the retrieved sources ( Bearable , Guava ,
+
+--- PDF page 7 ---
+medication-tracker ) conclusively document that a symptom record can be saved and left indefinitely with a null severity
+score. Bearable's support archive defines the Symptoms section as tracking changes in severity score and explicitly does
+not address logging without severity or optional fields 12 . Likewise, Daylio does not state whether an activity tag
+such as "walk" or "headache" can be saved without first selecting one of the five default moods 9 . Recorded Fragment
+vs. Draft The distinction between a successfully recorded fragment and a pending draft is the sharpest behavioral divide
+across these apps. Dimension Recorded Fragment (AteMate, Daylio, Simple Time Tracker) Pending Draft (FitHelix, Anfold)
+Commitment Saved directly into the timeline on minimal input 5 . Held in an editable pre-save state awaiting user
+confirmation ( Accept / Discard or review) 7 . Meaning of Missing Fields Omitted portion, effort, or note simply does
+not exist; the event still counts as logged 4 . Missing numbers await review or calculation; Anfold drafts explicitly
+"have no calories yet" 8 . Cognitive Load When Tired Lower—no second confirmation pass or lingering "unfinished" queue.
+Higher—requires reviewing and approving before the entry joins the day view 7 . Primary Risk Sparse entries if the user
+never adds detail later (acceptable for a diary; weaker for totals). Abandonment in draft state, losing the log—or
+approving auto-populated assumptions without noticing 8 . This contrast is explicit in Anfold , which stages plain-text
+descriptions as drafts with Accept and Discard controls 8 , and in FitHelix , which turns a meal photo into an editable
+draft so users "check the food and the portion before anything is saved" 7 . For a tired user, a draft implies
+unfinished work; a recorded fragment honors the partial entry as complete on arrival. Shortest Path and Hidden Defaults
+for a Tired User Documented shortest paths range from a single home-screen tap to a multi-step draft loop. At the
+low-friction end, Simple Time Tracker toggles a local activity record from a home-screen
+
+--- PDF page 8 ---
+widget, shortcut, or notification control without opening comment, tag, or category selectors 21 , and Capsidian
+provides a home-screen widget for quick-capturing raw text into an Obsidian vault 24 . AteMate states that snapping a
+meal photo completes the entry with notes, mood, and hunger optional and location off by default 4 . Daylio documents a
+two-tap entry flow—pick a mood (five default moods kept deliberately small to keep the flow "simple and speedy") and an
+activity—with no typing required 9 . At the higher-friction end, FitHelix lets users repeat a frequent past meal in one
+tap or take a photo into an editable draft before saving 7 , while Anfold accepts a plain-language sentence, generates a
+draft with pre-filled assumptions, and requires tapping Accept 8 . Three hidden-default or silent-coercion risks emerge
+from the evidence. First, in Track & Graph , a comment on Issue #6 notes that users who want zeros recorded can
+configure a numeric input's default value to 0 18 , and an earlier community post reflects confusion when a default
+value behaved differently from an expected 1 20 ; pre-filling 0 risks making an unmeasured symptom or effort look like
+"none" instead of "not entered." Second, in Anfold , drafts automatically populate a meal's ingredients and amounts or a
+workout's type, time, and effort prior to acceptance 8 , which a fatigued user can accidentally ratify. Third, scale
+anchoring introduces indirect defaults: Bearable 's primary Symptoms view centers on severity scores 12 —even though
+users note symptoms can change in ways not captured by time or severity alone 26 —and Daylio 's two-tap flow appears (
+Inferred ) to anchor entries on mood even when the user only wants to note a walk or symptom 9 . Beyond Meals, Walks,
+and Symptoms Stepping outside those three examples reveals how general-purpose Android loggers handle sparse human
+states. Simple Time Tracker treats any event ("rest," "walk," "nap") as a named button with detached optional metadata,
+showing that a timestamped occurrence can stand alone without intensity or quantity fields 21 . In Loop Habit Tracker ,
+Discussion #96 references a three-state model—Pass (checked), Fail (unchecked), and skip—illustrating the value of
+separating explicitly skipped from did not occur (though full thread details on blank/unknown vs. 0 in measurable habits
+could not be accessed 27 ). Capsidian / Obsidian eliminates required fields altogether by dropping structured schemas in
+favor of free-text capture into a local vault 24 , at the cost of no built-in field structure. Finally, Guava
+generalizes beyond health nouns by allowing arbitrary custom lifestyle factors (such as "shopping" or "watching TV") 13
+, and Daylio supports custom activity labels and emojis for wordless daily logging 9 . Evidence Limitations Several
+technical details remain unverifiable from public documentation. Full text for Bearable's secondary symptom-optionality
+guides 12 , Loop Habit Tracker Discussion #96 27 , and Track & Graph Issue #6 18 could not be retrieved, preventing
+confirmation of exact database nullability. In addition, vendor pages for AteMate, FitHelix, Anfold, Guava, and Daylio
+describe happy-path flows in marketing prose rather than exact form-validation rules, required-field indicators, tap
+counts, or offline persistence of partial entries. Privacy architecture is also unevenly documented: open-source tools (
+Track & Graph , Simple Time Tracker ) and Daylio
+
+--- PDF page 9 ---
+explicitly describe local-only storage 9 , whereas retrieved snippets for Bearable and Guava do not provide complete
+local-versus-cloud specifications. Implications for Optional Recording in Guna Grounded in the documented practices and
+gaps above, five design choices directly address Guna's goal of low-effort, private Android logging: 1. Make the
+fragment a first-class saved state, not a draft. Recording "meal," "walk," or "headache" alone should immediately
+produce a complete, quiet, timestamped entry—never a pending draft badge or Accept / Discard gate as in FitHelix and
+Anfold 7 . If Guna ever holds half-typed text as a draft, keep drafts visually distinct from saved fragments. 2. Store
+omitted fields as true null—never silent defaults. Adopt FitHelix's principle of keeping incomplete records visibly
+incomplete rather than coercing missing values to 0 7 . Avoid pre-selecting a default severity, effort, portion, or mood
+(the failure modes associated with Track & Graph numeric defaults 18 and Anfold's auto-populated drafts 8 ). 3. Decouple
+every entry type from mandatory anchors. Unlike Daylio's mood-anchored flow 9 or Bearable's severity-centric Symptoms
+view 12 , allow a walk without mood or effort, a symptom without severity, and a meal without photo or portion—each on
+its own standalone shortest path. 4. Distinguish "not entered" from "none" and "skipped." Borrow the state-separation
+principle noted in Loop Habit Tracker 27 : leaving severity blank must remain distinct from explicitly logging "none" or
+"mild." 5. Put the shortest path on the home screen with local-only storage. Pair Simple Time Tracker's and Capsidian's
+widget/shortcut ergonomics 23 with Track & Graph's and Simple Time Tracker's local-only, no-account privacy posture and
+optional app lock 15 . On low-energy days, one tap records the fact, nothing demands finishing later, and nothing leaves
+the device. Works cited 1. AteMate Features: AI Coach, Photo Journal, Five Pillars, https://www.atemate.com/features 2.
+What's new in AteMate 3.1, https://help.atemate.com/en/articles/17224131-what-s-new-in-atemate-3-1 3. Food Journal with
+an AI Coach | Find your Healthy - AteMate, https://www.atemate.com/terms 4. Food Journal with an AI Coach | Find your
+Healthy - AteMate, https://www.atemate.com/privacy 5. Best Food Diary & Journaling App 2026: No Calorie Counting.,
+https://www.atemate.com/blog/best-food-journaling-app 6. AteMate: Food Journal with an AI Coach | Find your Healthy,
+https://www.atemate.com/ 7. FitHelix: AI Calorie Tracker - Apps on Google Play,
+
+--- PDF page 10 ---
+https://play.google.com/store/apps/details?id=app.nourai.android&hl=en_US 8. Anfold: AI food and training journal for
+iPhone and Android, https://anfold.app/ 9. Daylio - Journal, Diary and Mood Tracker, https://daylio.net/ 10. Create and
+manage moods - Daylio FAQ, https://daylio.net/faq/docs/daylio-faq/tutorials/create-and-manage-moods/ 11. Health Tracker
+- Bearable app, https://bearable.app/health-tracker/ 12. https://bearable.app/support-archive/page/5/ 13. How To Use
+Guava To Discover More About Your Symptoms, https://guavahealth.com/article/how-to-use-guava-to-discover-more-about-you
+r-symptoms 14. Is Guava Right For Me? FAQ, https://guavahealth.com/is-guava-right-for-me-faq 15. GitHub -
+SamAmco/track-and-graph: An android app for tracking, https://github.com/SamAmco/track-and-graph 16. Track & Graph
+download | SourceForge.net, https://sourceforge.net/projects/track-graph.mirror/ 17. Track & Graph - Browse /v10.2.0 at
+SourceForge.net, https://sourceforge.net/projects/track-graph.mirror/files/v10.2.0/ 18. Tasker plugin #6 -
+SamAmco/track-and-graph - GitHub, https://github.com/SamAmco/track-and-graph/issues/6 19. [451651649] - Issue Tracker -
+Google, https://issuetracker.google.com/issues/451651649?authuser=0&hl=es-419 20. [Dev] I created a new free open source
+self awareness app called, https://www.reddit.com/r/androidapps/comments/e8c6cw/dev_i_created_a_new_f
+ree_open_source_self/ 21. Android-SimpleTimeTracker/README.md at dev - Razeeman - GitHub,
+https://github.com/Razeeman/Android-SimpleTimeTracker/blob/dev/README.md 22. How to track time per project? Looking for
+ideas/tools : r/neovim, https://www.reddit.com/r/neovim/comments/1lfk2x3/how_to_track_time_per_proj ect_looking_for/ 23.
+Releases · Razeeman/Android-SimpleTimeTracker - GitHub, https://github.com/Razeeman/Android-SimpleTimeTracker/releases
+24. Capsidian – Apps on Google Play, https://play.google.com/store/apps/details?id=com.devindie.keepsidian&hl=en_IN 25.
+GitHub - PanagiotisKaraliolios/medication-tracker: A mobile, https://github.com/PanagiotisKaraliolios/medication-tracker
+26. Notes for Symptoms widget? : r/BearableApp - Reddit,
+https://www.reddit.com/r/BearableApp/comments/h8uxwl/notes_for_symptoms_ widget/ 27. Distinguish between"not checked"
+and "not entered" #96 - GitHub, https://github.com/iSoron/uhabits/discussions/96

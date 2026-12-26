@@ -1,0 +1,339 @@
+R02 Reflective vs Prediction Diary Practices.pdf
+
+--- PDF page 1 ---
+Reflective Journals vs. Prediction Diaries for Low-Effort Suspicion Recording For recording a vague suspicion and later
+revisiting what happened on days when even a few taps feel difficult, reflective journals and prediction diaries fail in
+opposite directions. Reflective journals tolerate ambiguity, informal wording without probabilities, and shifting
+meaning over time 1 , yet they offer no structural safeguard against softening or rationalizing what was originally
+expected once an outcome arrives 4 . Prediction diaries guard against hindsight by locking a specific claim before the
+outcome is known 7 , yet their standard conventions—fixed check dates, tightly specified wording, confidence
+percentages, and binary closure—conflict with open-ended suspicions and low-energy recording 7 . Neither model,
+unmodified, fits Guna , treated here solely as the stated premise of a private, minimal-tap Android diary because public
+listings reviewed show no app matching that description. Looking beyond those two formats clarifies how to keep what
+helps and drop what burdens. Several adjacent practices—qualitative fieldnotes with analytic memos, naturalist
+(Grinnell-style) field journals, and slip-boxes—separate raw initial observation or source notes from later
+interpretation 9 . Others—decision journals, rapid-logged bullet notes, autobiographical memory diaries, and
+lived-informatics research—show how brief, uneven, or intermittent records remain useful without mandatory deadlines,
+probabilities, or continuous upkeep 6 . Throughout this report, documented practice (what peer-reviewed studies,
+academic guides, vendor documentation, or practitioner blogs report) is explicitly separated from inference (design
+implications extrapolated to Guna). Formal scoring, testing protocols, gamification, medical advice, sensor acquisition,
+and automated analysis methods are excluded. Core Comparison Across Traditions Sources span unequal evidentiary
+tiers—peer-reviewed psychology and human-computer interaction (HCI) research, university pedagogy, vendor documentation,
+and personal blogs or forums—so the table attributes each documented practice accordingly before separating inference
+for Guna. Tradition Documented practice (recording & revisiting) Primary limitation Inference for Guna (optional
+suspicion use) Reflective journals Peer-reviewed and academic guides record experience before, during, or Ineffective
+reflection can rationalize existing views 5 ; in formal Suits later optional revisiting and unquantified hunches, but
+needs
+
+--- PDF page 2 ---
+after events across feelings and meaning, welcoming prose or non-prose forms and "more questions than answers";
+revisiting earlier notes surfaces changed understanding 1 . education, prospective audience and grading inhibit candor
+18 . an unedited first note to avoid retroactive smoothing. Prediction diaries Practitioner guidance ( Forthpen ) and
+hobbyist platforms (PredictionBook, Fatebook) log specific, time-bound claims sealed before outcomes are known, adding
+check dates and later outcome labels; one forum user highlights private personal tracking as the primary use case 7 .
+Geared toward confidence percentages and explicit outcome checking; forum contributors disagree on whether writing
+specific claims is burdensome 22 , and fast interfaces like Fatebook still emphasize resolution and probabilities 7 .
+Keep only the immutable, timestamped first note ("seal the hunch"); omit check dates, confidence percentages, and
+mandatory closure. Decision journals Farnam Street and secondary summaries capture context, assumptions, expected
+outcomes, time of day, and physical or mental state (e.g., tired), reviewed around six months Built for consequential
+choices; multi-prompt templates add friction when energy is depleted 6 . Borrow optional lightweight state cues (e.g.,
+"tired") and non-judgmental outcome framing; drop multi-part questionnaires.
+
+--- PDF page 3 ---
+later to separate process from "bad breaks" 6 . Fieldnotes, analytic memos & naturalist journals Qualitative methods
+textbooks separate observational facts from interpretive analytic memos 9 . Grinnell-based guides value mundane details
+whose future relevance is unknown and split field notes from interpretive sections 10 ; nature educators (Laws & Lygren,
+cited in a safari blog) separate description from identification, alongside simple prompts like "I notice, I wonder, it
+reminds me of" 11 . Same-day transcription from pocket notes into a full journal requires extra effort 10 . Strongest
+match for informal observation without probabilities : let a quick descriptive trace stand alone until—or unless—the
+writer adds interpretation. Rapid logging & migration Official Bullet Journal docs use short, typically single-sentence
+bullets—grouping facts, ideas, thoughts, and observations under notes (–)—and migration , allowing stale items to be
+struck out rather Oriented toward productivity and tasks; striking out discards rather than preserves an earlier belief
+unchanged 15 . Borrow single-sentence brevity and explicit permission to drop stale suspicions so old notes never become
+backlog debt.
+
+--- PDF page 4 ---
+than rewritten 15 . Slip-boxes & digital gardens Practitioner blogs distinguish temporary fleeting notes from durable
+notes (labels need not be mutually exclusive), advise keeping disagreements visible instead of forcing tidy summaries 12
+, and—in digital gardens—treat notes as "never finished" and continually revised 31 . Unvisited notes risk becoming what
+Ahrens calls a "graveyard for thoughts" (secondary wiki citation) 32 ; manual linking takes effort 12 , and
+revising-in-place erases original wording 31 . Borrow side-by-side disagreement without overwriting earlier text; avoid
+manual link maintenance. Autobiographical diaries & lived informatics Single-person memory studies record minimal
+who/what/where/w hen cues or uneven diary entries ranging widely in length 16 . Lived-informatics research documents
+intermittent tracking, documentary logging without behavior-change goals, and four lapse types 13 . N=1 memory studies
+are not universal rules 36 ; lived-informatics samples tracked activity, finances, and location rather than suspicions
+13 . Confirms that sparse, irregular notes still hold value and treats lapses as ordinary rather than failures 13 . Four
+Friction Points for Recording a Suspicion Uncertain deadlines. Practitioner prediction-diary guides expect every entry
+to carry a check
+
+--- PDF page 5 ---
+date 7 , and secondary summaries of Farnam Street recommend reviewing decisions after roughly six months 23 . Yet even
+among engaged hobbyists, a non-peer-reviewed LessWrong analysis of PredictionBook (launched 2008) notes that many early
+entries remained unresolved when later ones were logged 20 , and a Fatebook commenter asks for sub-day, hour-scale
+resolution reminders that date fields handle poorly 8 . Reflective journals carry no intrinsic outcome deadline, though
+educational adaptations impose instructor-set schedules 17 , such as weekly semester entries 37 . Autobiographical-time
+research reinforces how slippery dates are: in a Cambridge academic chapter , Thompson et al. (1988) reported direct
+recall of exact calendar dates for only about 10% of diary events, while Brown, Rips, and Shevell (1985) found
+better-remembered events were dated as more recent than less accessible ones 38 . Inference for Guna: Real suspicions
+rarely obey fixed clocks. An automatic creation timestamp anchors when the suspicion existed without forcing an
+artificial deadline or generating overdue clutter. Partial outcomes. Forthpen allows "partly" as an outcome label but
+warns not to let it become "a place to hide misses" 7 . Decision-journal guidance separates decision quality from
+outcome, explicitly acknowledging "bad breaks" 24 , while reflective writing routinely ends with open questions rather
+than verdicts 1 . Two additional practices expand the non-binary toolkit: Bullet Journal migration treats fading
+relevance as a clean exit 15 , and a CHI 2026 autoethnography of harassment-log design tracks coarse evolving statuses (
+normal, restricted, removed ) over time without retaining raw distressing message text (note that it relied on automated
+metadata logging, which Guna avoids) 39 . Inference for Guna: Everyday suspicions often end ambiguously or simply stop
+mattering. Optional non-binary states—for example, still open , mixed , shifted , or let go —leave room for partial
+resolution without pretending closure occurred. Changed interpretations. A reflective-writing book notes that "Past
+facts cannot be changed, but the interpretation we give them can" 2 . Peer-reviewed guidance in European Political
+Science encourages revisiting earlier notes to spot prior misconceptions, yet cautions against expecting changed
+understanding in every entry, lest writers artificially downplay their initial view (citing Ernst & Ernst, 2005) 17 .
+The University of Edinburgh's Reflection Toolkit review similarly flags the risk of rationalizing existing practice 5 .
+Across more than 800 papers reviewed by Roese and Vohs (2012) , hindsight bias spans three levels— memory distortion ("I
+said it would happen"), inevitability ("It had to happen"), and foreseeability ("I knew it would happen")—driven by
+recollection, knowledge updating, and sensemaking 4 . As a behavioural-design consultancy blog illustrates, once an
+event fails, ambiguous "green signals" vanish from memory while isolated "red flags" look obvious 41 . A 2024 forensic
+vignette study found significant hindsight bias in novice undergraduates (not experts), notes prior findings that
+introspection alone fails against bias blind spots (Zappala et al., 2018), and highlights "consider-the-opposite"
+prompts used before a decision as best practice (Larrick, 2004; Griffith, 2019)—though that evidence comes from
+controlled pre-decision vignettes, not exhausted personal diaries 42 . Inference for Guna: Locking the initial wording
+and attaching any later reading as a separately dated note makes then versus now visible without rewriting history or
+pressuring the writer to find a new takeaway. Informal observations without probabilities. Prediction-diary and
+decision-journal guides
+
+--- PDF page 6 ---
+argue that vague wording creates "wiggle room" to reinterpret claims after the fact 6 , though Forthpen notes beginners
+can start with yes/no instead of percentages 7 . A critical book review of Superforecasting by Klaus Solberg Søilen
+highlights the tension in pairing percentage anchors (e.g., 75% as "probable," 50% as "chances about even") with
+qualitative human-behavior situations containing hard-to-measure variables 43 . Reflective practice accepts unquantified
+cues—such as a UK training guide noting "Something felt off" — can't explain why 44 —while Grinnell (1908), quoted on a
+North Cascades Institute blog , observes, "You can't tell in advance which observations will prove valuable. Do record
+them all!" 28 . Natural-length diary entries also vary enormously: a 24-year single-person diary study records entries
+spanning 18 to 2,730 words (mean 217.25 words) 16 . Inference for Guna: On low-tap days, requesting a probability adds
+friction and manufactures false precision; plain words (with optional who/what/where or state cues) preserve the
+observation more honestly. Friction point Reflective journals (documented) Prediction diaries (documented) Adjacent
+practices (documented) Inference for Guna Uncertain deadlines No intrinsic outcome clock; course schedules impose timing
+17 . Requires a check date; unresolved entries still accumulate 7 . Decision logs pick arbitrary horizons (~6 months);
+migration drops stale items 15 . Auto-timestam p only; no required check date. Partial outcomes Holds ambiguity and open
+questions 1 . Permits "partly" with warning against hiding misses 7 . "Bad breaks" decoupling; coarse evolving statuses
+25 . Optional non-binary labels ( open, mixed, shifted, let go ). Changed interpretation s Encourages revisiting
+misconception s; risks rationalization or forced shifts 5 . Seals initial wording against edits 7 . Separate fact vs.
+memo; visible disagreements 9 . Immutable original note + separately dated follow-up notes. No Native medium: Flags
+vague terms as Naturalist description-fir Never ask for numbers;
+
+--- PDF page 7 ---
+probabilities subjective prose, feelings, sketches 1 . "wiggle room" ; percentages optional only as a starter step 6 .
+st cues, - bullets, who/what/whe re cards 11 . accept brief plain-language traces. Deliberate Comparisons vs. Incidental
+Experiences How a recorded suspicion re-enters awareness splits between deliberate comparison and incidental experience
+. Documented research supports deliberate lookup across structured review practices and short-term fatigue windows,
+whereas incidental revisiting is less thoroughly studied and carries clear privacy-and-distress trade-offs. Feature
+Deliberate comparison Incidental experience Trigger & agency Writer-initiated lookup, scheduled review (monthly or
+~6-month), or explicit opening of a saved entry 7 . Unplanned encounter while browsing, writing a new entry, or
+receiving a light manual prompt/resurfaced text from one's own archive 45 . Documented contexts Prediction/decision
+reviews 7 ; academic revisiting 17 ; short-term immediate, in-between, and cumulative windows aiding memory under
+caregiver fatigue ( 2025 baby-tracking HCI study ) 46 ; user-initiated memory archives (DM-1.1) and deliberate "digital
+vaults" ( CHI 2026 Reminiscence Review ) 45 . Prompt-based archive resurfacing such as Pensieve (DM-1.2/DM-1.3, setting
+aside passive-sensing tools in that review) 45 ; external life cues triggering autobiographical recall 48 . Separately,
+lived-informatics work notes tracking can hold value even without active review 14 . Potential value for suspicions
+Counters selective memory by surfacing quiet or unremarkable hunches that otherwise fade 7 . Near-zero effort on hard
+days; lets meaning surface organically when later events clarify an entry instead of on a fixed schedule 31 .
+
+--- PDF page 8 ---
+Documented risks Heavy during everyday disruptions 50 ; invites premature reframing before events settle or forces
+shifts that were not there 17 . Risks unexpectedly surfacing painful or unresolved entries in unrelated moments 45 ;
+everyday recall can feel complete while overlooking forgotten routine episodes 48 . Evidence status Explicitly modeled
+across educational, prediction, decision, and short-term tracking studies 7 . Partially covered in reminiscence reviews
+45 ; evidence gap: the 2025 caregiver-tracking study did not study incidental reflection 46 , and no reviewed study
+compares both modes directly on personal suspicions. Recent HCI work highlights why deliberate opening matters for
+sensitive suspicions. The CHI 2026 Reminiscence Review observes that reminiscence tools skew toward positive nostalgia
+and often neglect uncomfortable or ambivalent memories; to prevent accidental exposure, it recommends contained "digital
+vaults" requiring intentional, higher-friction opening, alongside abstraction or distance to soften raw artifacts 45 .
+That parallels the CHI 2026 harassment autoethnography , which kept abusive text out of routine logs so reviewing
+wouldn't trigger repeat exposure 39 . Similarly, a 2026 qualitative preprint on adapting gratitude journaling during
+hardship found that when situations feel unresolved or overwhelming, immediate positive reframing feels forced; writing
+initially provides a "bounded place outside the self" ( "Writing it down makes me let go of it" ), with reinterpretation
+arriving only later for some participants—while another participant noted that venting alone could leave anger stuck
+without direction 49 . Inference for Guna: Routine lists should keep raw sensitive suspicions tucked behind a deliberate
+tap rather than pushing them uninvited, leaving room both to set a note down without reframing and to revisit it only
+when chosen. Limitations of the Evidence First, no public documentation describes Guna. Searches for "Guna" in Android
+diary contexts returned unrelated listings: Vedic calendar/astrology apps referencing Guna Milan (e.g., Muhurtha ) 51 ,
+Malay/Indonesian/Hindi phrases using guna to mean "use" or "times" 52 , and an unrelated Android mood-tracking app by
+developer GunaSekar ( Mood Tracker AI – EmoExpo ) 58 . Everything labeled as an implication below is therefore inference
+from the user's stated premise. Second, no primary study reviewed tests private, unscored suspicion diaries. Edinburgh's
+
+--- PDF page 9 ---
+review stresses that subjective accounts of reflection are abundant while quantitative evidence remains limited 5 .
+Educational reflection studies involve graded student writing shaped by audience awareness 18 . Hobbyist
+prediction-diary data reflects public reputation platforms where updating is heavily skewed: in one non-peer-reviewed
+LessWrong dataset of 9,230 PredictionBook updates, 34% (3,141) came from a single user and 51% (4,710) from the top
+three 20 . Practitioner sources— Forthpen (vendor guide, updated December 12, 2026), Farnam Street , Bullet Journal ,
+and Zettelkasten blogs—document craft conventions rather than controlled comparisons 6 . In the LessWrong "prediction
+sources" thread, contributors even disagree on basic friction: one finds defining predictions time-consuming, while
+another disputes that view 22 . Third, memory and HCI studies carry tight generalizability limits. Wagenaar's (1986)
+6-year study (described as 2,400 events in the peer-reviewed abstract 33 , and broken down as 2,402—1,605 main plus 797
+control—in a secondary blog 34 ), the 24-year diary study (2,691 recorded notes noted in a related-paper abstract 33 ;
+2,542 entries included in correlation tables 16 ), and the 40-year study 48 are all N=1 self-studies that cannot
+establish universal forgetting timelines 36 ; even intense events can shed major details over decades 36 . The 2025
+baby-tracking HCI study focused on infant caregivers and did not examine incidental reflection, logging gaps, or
+abandonment 46 . Mobile low-constraint diary work on Echo (Isaacs et al., CHI 2013) appears here only through secondary
+references 59 and is absent from the CHI 2026 reminiscence review 45 . Fourth, recording tools themselves can add
+emotional load. In a CHI 2026 study of everyday disruptions to health and wellbeing goals , 146 of 149 participants
+(97.9%, as reported in the study) reported at least one disruption in the previous two days (653 total); while those
+goals were not diaries, the finding illustrates how frequently ordinary life interrupts continuous tracking 50 . Systems
+that ignore breaks or use streak mechanics can trigger guilt, shame, failure, or stress 61 . Conversely, keeping raw
+text forever does not itself curb rumination if a writer re-reads it without distance 49 . Implications for Optional
+Recording All items below are inferences extrapolated from the documented practices and limitations above for a private,
+low-tap, unscored, non-gamified, non-medical, sensor-free, automation-free Android diary: Optional element (inference)
+Practical behavior Documented basis borrowed When skipped or left unused Immutable one-line capture Save a timestamped
+hunch in plain text that cannot be Sealing rule 7 ; fact-vs.-memo and description-first separation 9 . A single phrase
+stands complete on its own 16 .
+
+--- PDF page 10 ---
+accidentally edited over; add later thoughts only as separate dated notes underneath. Zero required metadata Keep
+context ( who/what/where ), physical-state cues ( "tired" ), and optional reminders behind optional fields; never ask
+for probabilities. Decision-journal state cues 6 ; Wagenaar cue cards 34 ; plain-language capture 44 . Saves in minimum
+taps with only text and timestamp. Non-binary status tags Allow coarse, optional labels such as open , mixed , shifted ,
+or let go when revisiting. Ambiguity tolerance 1 ; graceful drop/migration 15 ; coarse evolving statuses 39 . Unresolved
+entries remain quietly open with no overdue flag. Lapse-neutral home state Zero streaks, catch-up prompts, backlog
+counts, or gap warnings; returning after weeks mirrors returning after an hour. Four lapse modes ( forgetting, upkeep,
+skipping, suspending ) 13 ; disruption prevalence 50 ; streak/gap guilt 61 . Silence produces no penalty, prompt, or
+record-keeping debt. Deliberate-by-def ault viewing No unsolicited flashbacks or notification previews of raw suspicion
+text; show date or short label before expanding full wording. "Digital vaults" and distancing 45 ; omitting distressing
+text from routine logs 39 . Sensitive entries stay out of sight until intentionally opened. Hidden optional Tuck a
+skippable Consider-the-oppo Writer can drop a
+
+--- PDF page 11 ---
+question prompt (e.g., "What else could fit?" or "Did the facts shift, or my reading?" ) behind an optional tap during
+revisiting, never inline during exhausted capture. site principle 42 ; fixed facts vs. changing interpretation 2 . note
+as release only, with no forced reframing 17 . Local, user-authored archive Store entries strictly locally with no
+external feeds, sensors, automated resurfacing, or AI-generated reconstruction of sparse notes. Demand for private
+personal logs 21 ; user-authored archive agency 45 . Sparse entries remain faithfully sparse and private. Taken
+together, the practical minimum for Guna is not a trimmed-down prediction tracker or an open blank journal, but an
+append-only notebook with deliberate doors : effortless to drop a single informal suspicion into on a hard day, honest
+about preserving what was written then beside whatever looks different now , and completely quiet whenever the writer
+chooses not to look back. Direct Source Links Domain Source & type Direct link Contribution used Reflective journals
+Boud (2001), New Directions for Adult and Continuing Education (academic record / essay PDF) 3 ERIC EJ630506 / Deakin
+repo Anticipation/action/ afterward reflection; audience & assessment inhibitors Reflective journals University of
+Edinburgh, Reflection Toolkit review (2018, Edinburgh PDF Limited quantitative evidence; risk of rationalizing practice
+
+--- PDF page 12 ---
+academic review) 5 Reflective journals European Political Science (peer-reviewed) 17 Cambridge Core Revisiting
+misconceptions; not forcing conceptual change Reflective writing Academic book PDF 2 , course guide 1 , & GP training
+guide 44 TESL-EJ PDF / Bradford VTS Fixed facts vs. changing interpretation; "something felt off" Prediction diaries
+Forthpen guide (Dec 12, 2026, vendor/practitioner guide) 7 Forthpen Sealed entries, check dates, "partly" caveat,
+optional starter numbers Prediction forums LessWrong posts & community analysis (non-peer-reviewe d) 8 Fatebook /
+Horizon data / Privacy / Sources Unresolved lags, 9,230-update skew, privacy demand, effort debate Forecasting critique
+Søilen review of Superforecasting (academic book review) 43 ResearchGate PDF Verbal uncertainty anchors vs. complex
+human behavior Decision journals Farnam Street & secondary summaries (practitioner blogs) 6 FS template / Anatomy /
+Laera summary / Acendify Tiredness/state cues, "wiggle room," "bad breaks," ~6-month review Hindsight bias Roese & Vohs
+(2012), Perspectives on Psychological Science (peer-reviewed) 4 & blog 41 Review PDF / PubMed / SUE blog Three hindsight
+levels & inputs; "green signals" illustration
+
+--- PDF page 13 ---
+Debiasing Forensic vignette study (2024, peer-reviewed) 42 Taylor & Francis Pre-decision "consider-the-oppo site" &
+introspection limits Fieldnotes & Grinnell Cal State textbook 9 , naturalist blog 28 , YouTube guide 10 , safari blog 11
+Cal State Pressbooks / North Cascades / Safari Guy Fact vs. analytic memo; separate interpretive section;
+observation-first cues Notes & migration Bullet Journal official docs (vendor) 15 & Zettelkasten blogs/wiki 12 Bullet
+Journal / CanvasPerch / Annote / Wiki Single-sentence notes, migration/dropping, visible disagreements Memory diaries
+Wagenaar (1986) 33 , 24-yr PMC study 16 , 40-yr study 48 , Cambridge chapter 38 Semantic Scholar / PMC 24-yr / Cambridge
+PDF Cue cards, length variance (18–2,730 words), ~10% exact-date recall HCI & lapses Epstein et al. (UbiComp 2015) 13 ,
+2025 baby-tracking study 46 , CHI 2026 disruptions 50 Lived Informatics PDF / jlouie CHI 2025 / Disruptions CHI 2026
+Four lapse modes, short-term windows, 97.9% disruption rate Sensitive revisiting CHI 2026 Reminiscence Review 45 , CHI
+2026 autoethnography 39 , 2026 preprint 49 Reminiscence PDF / Luo CHI 2026 PDF / arXiv preprint Digital vaults, omitting
+raw text, release before reframing Guilt & Guna check Design Society streaks paper 61 , 2026 guilt paper 62 , unrelated
+"Guna" apps 51 Design Society / T&F 2026 / Muhurtha / EmoExpo Streak/gap guilt; verifying no public listing for stated
+Guna diary
+
+--- PDF page 14 ---
+Works cited 1. Reflective Writing | PDF - Scribd, https://www.scribd.com/document/1072796684/Reflective-Writing 2.
+Reflective Writing: A Way to Lifelong Teacher Learning - TESL-EJ, https://tesl-ej.org/books/reflective_writing.pdf 3.
+AMiner - Using journal writing to enhance reflective practice,
+https://static.aminer.org/pdf/PDF/000/244/712/using_technology_to_enhance_cre ative_actions_in_decision_making.pdf 4.
+Science Perspectives on Psychological, https://carlsonschool.umn.edu/sites/carlsonschool.umn.edu/files/2026-01/vohs-et
+-al-2012-hindsight-bias.pdf 5. Literature review,
+https://edwebcontent.ed.ac.uk/sites/default/files/atoms/files/reflection_literature_r eview.pdf 6. Decision Journal:
+Template and Example Included, https://fs.blog/decision-journal/ 7. Prediction journal: track your calls and accuracy ·
+Forthpen, https://forthpen.com/guide-prediction-journal.html 8. Introducing Fatebook: the fastest way to make and track
+predictions, https://www.lesswrong.com/posts/yS3d46m23wRKDQobt/introducing-fatebook-t he-fastest-way-to-make-and-track
+9. Participant Observation and Fieldnotes in Developmental Research,
+https://pressbooks.calstate.edu/qualmethods/chapter/chapter-6-participant-obse
+rvation-and-fieldnotes-in-developmental-research/ 10. Nature Journaling 101 - YouTube,
+https://www.youtube.com/watch?v=3GHOd11p870 11. The Field Journal: Its History, and How to Keep One on Safari,
+https://thesafariguy.co.za/field-journal-safari-history-how-to/ 12. Zettelkasten: the method, note types and how to
+start - Canvas Perch, https://canvasperch.com/blog/zettelkasten 13. A Lived Informatics Model of Personal Informatics -
+Daniel Epstein, https://depstein.net/assets/pubs/depstein_ubi15.pdf 14. Personal Informatics and Goal-Directed
+Self-Tracking - Sean Munson, https://www.smunson.com/portfolio/projects/personalinformatics/ 15. How to Bullet Journal,
+https://bulletjournal.com/pages/how-to-bullet-journal 16. Investigating My Memory for the Past 24 Years - PMC,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC10798175/ 17. Using reflective journals to improve learning through reflection
+and, https://www.cambridge.org/core/journals/european-political-science/article/using
+-reflective-journals-to-improve-learning-through-reflection-and-conceptual-ch ange/57BB50B90DF313E1F7DAF7B14C2CBDDA 18.
+Using Journal Writing To Enhance Reflective Practice. - ERIC, https://eric.ed.gov/?id=EJ630506 19. Using journal writing
+to enhance reflective practice - ResearchGate,
+https://www.researchgate.net/publication/305061226_Using_journal_writing_to_e
+
+--- PDF page 15 ---
+nhance_reflective_practice 20. Data on forecasting accuracy across different time horizons and,
+https://www.lesswrong.com/posts/bXBfccjkNkc4nhLdR/data-on-forecasting-acc uracy-across-different-time-horizons 21. What
+are good alternatives to Predictionbook for personal prediction,
+https://www.lesswrong.com/posts/fnnyNPDFRBnBydepz/what-are-good-alternati ves-to-predictionbook-for-personal 22.
+Prediction Sources - LessWrong, https://www.lesswrong.com/posts/LigE97GmxQZvoEFQ8/prediction-sources 23. Decision
+Journal Template: Fields, Example and Review Habit, https://acendify.ai/blogpost?slug=decision-journal-template 24. The
+Anatomy of a Great Decision - FS Blog, https://fs.blog/decision-anatomy/ 25. Creating a Decision Journal - Farnam Street
+- Læra, https://laera.org/blog/fsblog-decision-journal 26. Understanding and Diagnosing Problems - FS Blog,
+https://fs.blog/understanding-and-diagnosing-problems/ 27. Memo writing as a way of being a researcher - QualPage,
+https://qualpage.com/2017/04/14/memo-writing-as-a-way-of-being-a-researche r/ 28. The Field Journal of a Naturalist:
+Grinnell Journaling in the North, https://blog.ncascades.org/naturalist-notes/the-field-journal-of-a-naturalist-grin
+nell-journaling-in-the-north-cascades/ 29. What is the Bullet Journal Method?,
+https://bulletjournal.com/blogs/faq/what-is-the-bullet-journal-method 30. How to Start a Bullet Journal for Beginners,
+https://bulletjournal.com/blogs/faq/how-to-start-a-bullet-journal-for-beginners 31. How to Take Smart Notes - Annote - A
+Tool for Thought, https://annote.com/docs/how-to-take-smart-notes/ 32. Ideas of connected ideas - YY Ahn,
+https://yyahn.com/wiki/Ideas-of-connected-ideas/ 33. A study of autobiographical memory over six years - Semantic
+Scholar, https://www.semanticscholar.org/paper/My-memory%3A-A-study-of-autobiogra
+phical-memory-over-Wagenaar/ba79f08b3d0fc8ea563756bacfca99cc2ce3d71f 34. How accurate is your memory of your own life? -
+Pluto Bloom, https://plutobloom.com/en/blog/how-accurate-is-your-memory-of-your-own-life 35. Lived Informatics in
+Self-Tracking | PDF | Motivation - Scribd, https://www.scribd.com/document/932129388/Epstein-Et-Al-A-Lived-Informatics
+-Model-of-Personal-Informatics-2015 36. Trauma and memory. What does Wagenaar's research tell us about,
+https://adwokatkardynia.pl/en/artykuly/trauma-pamiec-wagenaar-zeznania-swiad kow/ 37. Reflective writing | PDF -
+Slideshare, https://www.slideshare.net/slideshow/reflective-writing-42612064/42612064 38. Time in autobiographical
+memory, https://resolve.cambridge.org/core/services/aop-cambridge-core/content/view/5
+
+--- PDF page 16 ---
+825EC83CC042E4BAE3737387A06062C/9780511527913c5_p129-156_CBO.pdf/ti me_in_autobiographical_memory.pdf 39. An adventure
+in developing personalized content moderation, https://cseweb.ucsd.edu/~ppannuto/pubs/luo2026harassment.pdf 40.
+Hindsight Bias - PubMed, https://pubmed.ncbi.nlm.nih.gov/26168501/ 41. Hindsight bias at work: why you always think you
+saw it coming, https://www.suebehaviouraldesign.com/en/blog/hindsight-bias-at-work/ 42. Hindsight Bias in Forensic
+Mental Health Novices and Experts, https://www.tandfonline.com/doi/full/10.1080/24732850.2024.2396991 43. Book review:
+Superforecasting: The art and science of prediction,
+https://www.researchgate.net/publication/338807759_Book_review_Superforecas
+ting_The_art_and_science_of_prediction_Crown_Publishers_New_York_NY_Tetloc k_E_Philip_Gardner_Dan_2015 44. Understanding
+Reflection - Bradford VTS, https://www.bradfordvts.co.uk/teaching-learning/reflection/ 45.
+https://www.mingmingfan.com/papers/CHI26-ReminiscenceReview.pdf 46. https://depstein.net/assets/pubs/jlouie_chi25.pdf
+47. Denoting Diary Events by Squeezing, https://ubicomp.org/ubicomp2014/proceedings/ubicomp_adjunct/demos/p219-ch
+ong.pdf 48. (PDF) Autobiographical memory after 40 years - ResearchGate,
+https://www.researchgate.net/publication/340068719_Autobiographical_memory _after_40_years 49. Tracing the Evolution of
+Gratitude Practices and Technology Needs, https://arxiv.org/html/2609.21853v1 50. Everyday Disruptions to Goals:
+Implications for Wellbeing Technology, http://eagapie.com/pubs/chi2026-disruptions-to-goals.pdf 51. Muhurtha: Vedic
+Panchang - Apps on Google Play, https://play.google.com/store/apps/details?id=app.muhurtha.android 52. Custom Journal:
+Diari & Jurnal - Aplikasi di Google Play, https://play.google.com/store/apps/details?id=com.jerrysha.custommorningjourna
+l&hl=id 53. Maine ek Smart Diary App banayi hai jo aapko apna AI companion,
+https://www.reddit.com/r/digitaljournaling/comments/18a785n/i_created_a_smart _diary_app_that_allows_you_to/?tl=hi-latn
+54. Cara Guna Penly App Sebagai Digital Planner Aesthetic (Siap,
+https://www.lemon8-app.com/@ajwg/7301221151471141377?region=my 55. Aplikasi Terbaik untuk Digital Journaling - Lemon8
+App, https://www.lemon8-app.com/experience/aplikasi-journal-digital?region=id 56. Idea Instagram Story Aesthetic Guna
+Calendar Diary (Step by Step), https://www.lemon8-app.com/@ijatisshi/7252714485490762242?region=my 57. Alternatif
+terbaik Self-care untuk Android, https://self-care.id.uptodown.com/android/alternatif 58. Mood Tracker AI – EmoExpo -
+Free App for Android - AppBrain, https://www.appbrain.com/app/mood-tracker-ai-emoexpo/com.guna.emoxpo
+
+--- PDF page 17 ---
+59. ReflectPal: Exploring Self-Reflection on Collaborative ... - HAL-Inria,
+https://inria.hal.science/hal-04215485v1/document 60. Flexible Minimalist Self-Tracking to Support Individual
+Reflection, https://oro.open.ac.uk/97309/8/97309final.pdf 61. understanding the impact of dark patterns in mindfulness
+applications, https://www.cambridge.org/core/journals/proceedings-of-the-design-society/arti
+cle/mindfulness-and-the-unseen-understanding-the-impact-of-dark-patterns-in
+-mindfulness-applications/C238118AB4D1185F1967826A0267348A 62. Full article: 'It meant something about who I am': what
+the lived, https://www.tandfonline.com/doi/full/10.1080/0144929X.2026.2711023 63. Exploring the Effectiveness of
+Time-lapse Screen Record, https://vtechworks.lib.vt.edu/server/api/core/bitstreams/e2ef86f6-009a-4ce7-aa7
+d-89782266e731/content 64. Reflective Journaling: A Pragmatic Guide to Learning More,
+https://www.apragmaticmind.com/blog/reflective-journaling 65. Using journal writing to enhance reflective practice -
+Deakin University, https://dro.deakin.edu.au/articles/journal_contribution/Using_journal_writing_to_e
+nhance_reflective_practice/20691949

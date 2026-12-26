@@ -1,0 +1,392 @@
+T02 Diary Observation State Semantics.pdf
+
+--- PDF page 1 ---
+Recording Absence and Uncertainty in Low-Effort Diaries: Semantic Comparison and Design Implications for Guna In a diary
+built for days when even a few taps feel difficult, unanswered , unknown , not applicable , explicitly absent , zero ,
+and uncertain encode six distinct statements about a day rather than interchangeable kinds of blankness. Observation
+standards, relational database theory, archiving rules, and survey methodology explicitly separate them, yet common
+mobile UI patterns—yes-only chips, untouched centred scales, prefilled defaults, and destructive clear buttons—along
+with flat exports routinely collapse them into one another 1 . Keeping capture effortless without falsifying what
+happened requires decoupling a minimal interface from an honest underlying state model . Two evidentiary boundaries
+apply throughout. No public specification or repository exists in the available record for a private low-tap Android
+diary named Guna (aside from an unrelated Play Store mood app carrying "guna" in its developer and package name 6 ), so
+Guna is treated strictly as the target design context. In addition, no direct empirical study evaluates these exact six
+states inside voluntary, zero-audience personal diaries. Accordingly, this brief explicitly separates Documented
+practice (published standards, peer-reviewed research, platform docs, and open app specifications) from Inference (how
+those principles transfer to optional recording in Guna). Six-State Semantic Comparison The table below contrasts what
+each state asserts, its Documented equivalents across observation, data, and diary-app standards, and its Inferred role
+and failure mode inside Guna. State Core Assertion Documented Equivalents & Definitions Guna Diary Example (Inference)
+Primary Collapse Risk Unanswered No substantive entry was supplied; leaves open why (skipped, declined, not prompted,
+dismissed, FHIR R4 DataAbsentR eason: not-asked, asked-decline d (both nested under unknown), Closing Guna on a depleted
+evening without tapping anything. Treated as explicitly absent ("nothing happened"), zero, or neutral midpoint.
+
+--- PDF page 2 ---
+forgot, interrupted, or not yet entered). not-performed 1 . HL7 v3 NullFlavor: NI (default exceptional value, no reason
+given), NASK (not asked; under UNK), NP (retired, message-only) 2 . openEHR RM 1.1.0: 271|no information| 8 . Surveys /
+Archives: no answer , refusal (answer held, not communicated ), break-off 9 . Loop Habit Tracker: UNKNOWN = -1 (no data
+for timestamp) 12 . Unknown A proper value applies (or is expected to exist), but the recorder cannot determine
+it—temporarily or permanently. FHIR R4: unknown (expected to exist, not known), asked-unknow n, temp-unknow n (may
+become known later) 1 . HL7 v3: UNK Opening Guna two days later and genuinely not remembering how you slept. Collapsed
+with unanswered (never attempted) or dumped onto a scale midpoint 17 .
+
+--- PDF page 3 ---
+(applicable, not known), ASKU, NAV (temporarily unavailable, expected later), NAVU (unavailable, future expectation
+unspecified) 2 . openEHR: 253|unknown| 8 . Codd (1986): A-mark ( missing but applicable ) 15 . Surveys: don't know (DK)
+10 . Not applicable No proper value can meaningfully exist for this item or day. FHIR R4: not-applicable (e.g., last
+menstrual period for a male) 1 . HL7 v3: NA 2 . openEHR: 273|not applicable| 8 . Codd (1986): I-mark ( missing and
+inapplicable ) 15 . SDMX / Archiving: not applicable data (missing as expected) 19 . AAPOR: not eligible units excluded
+from Commute-stre ss prompt on a holiday or day spent at home. Merged with SQL's single NULL 15 or recorded as no / 0.
+
+--- PDF page 4 ---
+eligible denominators 2 2 . Loop: SKIP = 3 (not applicable for timestamp) 12 . Explicitly absent Substantive negative
+assertion : the item was considered and confirmed not present or not performed. SNOMED CT (SwEC): Finding context =
+Known absent (e.g., 161922009 | No cough (situation) |), distinct from failure to check 25 . FHIR R4 Observation: placed
+in value[x] (e.g., coded "not detected" or boolean valueBoolean), not dataAbsentRe ason (invariant obs-6) 28 . Loop: NO
+= 0 (expected, not performed) 12 . Deliberately tapping "No" on "Headache today?" Conflated with leaving a yes-only chip
+unticked 4 or clearing a prior entry. Zero Substantive quantitative value of magnitude 0; the attribute applies, was
+evaluated, and measured JSON (RFC 8259, via practitioner guides): typed number 0, distinct from null, "", false, and
+omitted Entering 0 minutes outdoors or 0 awakenings. Collapsed to blank by truthy checks (e.g., val || '') 3 , or
+repurposed as a missing sentinel 9 .
+
+--- PDF page 5 ---
+none. keys 3 . SDMX / Archiving: numeric 0 must never share a code with missing or not applicable 9 . HL7 v3: TRC (
+trace : > 0, too small to quantify) separates tiny presence from exact zero 2 . Uncertain A tentative, ambiguous, mixed,
+or partially known assertion —so me signal exists, unlike pure lack of knowledge. SNOMED CT (SwEC): Finding context =
+uncertain (possible) / suspected 25 . FHIR R4 Observation: value-set codes such as "inconclusive" 28 . Surveys: distinct
+from true neutral ( "neither" ), though midpoints often absorb "undecided" , "it depends" , or uncertainty 17 . Sensing
+"maybe tense, maybe just tired—not sure if that counts as anxious." Forced into binary yes/no or hidden inside a
+"neutral" scale centre 17 . Two Documented structural boundaries explain why these six states cannot share a single
+blank marker. First, standards separate value assertions from absence-of-value metadata : FHIR R4 enforces mutual
+exclusion (obs-6: dataAbsentReason is allowed only when value[x] is absent) 28 ; SNOMED CT's Situation with Explicit
+Context (SwEC) attaches explicit finding context
+
+--- PDF page 6 ---
+rather than relying on context-free findings 25 ; and a 1991 SIGMOD Record relational proposal separates actual input
+(AT), applicable missing (AM), and inapplicable (NA) in a companion logical-status table 36 . Second, applicable vs.
+inapplicable missingness are logically distinct: Codd (1986) showed that A-mark = I-mark evaluates to FALSE 15 , yet SQL
+kept a single NULL marker 15 . Even mature standards collide or blur edges: the abbreviation NA means not applicable in
+HL7 v3 and survey design 2 yet no answer in some social-science archiving guidance 9 ; FHIR R4 nests not-asked and
+asked-declined under unknown 1 ; Loop Habit Tracker folds both unanswered and unknown into UNKNOWN = -1 12 ; and the
+Trial-Use C-CDA on FHIR ConceptMap v2.0.0 warns that FHIR unknown better maps to the wider HL7 v3 NI rather than UNK,
+because CDA UNK asserts a value is applicable 13 . Three adjacent Documented states also matter in personal diaries:
+masked / withheld (FHIR masked, openEHR 272|masked|, HL7 v3 MSK—information exists but is hidden for privacy, though
+both FHIR and v3 warn that the marker itself discloses existence) 1 , unencodable / narrative-only (FHIR as-text, HL7 v3
+OTH / UNC—real content that preset categories cannot encode) 1 , and trace (HL7 v3 TRC, greater than zero yet
+unquantifiable) 2 . Inference: In Guna, these correspond to "happened, prefer not to record it here," "none of these
+tags fit," and "barely there, not quite zero." How Four Common Diary Patterns Alter Meaning Interface Pattern Documented
+Finding Meaning-Shift Example (Inference for Guna) Yes-only chips (check-all-that-apply) Across 16 experimental
+comparisons, Smyth et al. (2006) found yes/no per item produced higher endorsements than check-all (15/16 significant;
+16th p = .054; e.g., mean 5.0 vs. 4.1 options, t = −18.57, p = .000, 91% of options endorsed more often in yes/no) and
+took at least 45% longer (2.5× on average) 4 . Blank cannot be read as "does not apply" 30 . Leaving "Argument" unticked
+could mean no argument (explicitly absent), barely scanned chips (unanswered), saw nobody today (not applicable), or
+unsure whether a cold silence counted (uncertain). Untouched centred scales Under certain conditions, a slider's initial
+handle position biases answers Leaving a calm–tense slider untouched at 50 records "balanced/neutral" when
+
+--- PDF page 7 ---
+toward the starting point (reviewed in Social Science Computer Review 39(4), noting Toepoel & Funke 2018 found left-side
+placement biased left while midpoint performed better than left) and mobile dragging conflicts with scrolling (Funke
+2016) 5 . An ambulatory-assessment preprint omitted starting handles and ticks to avoid distortion 38 , and an Android
+study in rural Uttar Pradesh required an explicit touch even to submit its 0% default 39 . Survey midpoints often act as
+a "hidden don't know" 17 . the user actually skipped the scale (unanswered) or could not tell how they felt (unknown).
+Prefilled "calm" Jachimowicz et al. (2019) meta-analyzed 58 opt-out vs. opt-in default studies ( n = 73,675), finding a
+substantial effect (d = 0.68, 95% CI [0.53, 0.83], p < .001; 0.63–0.68 SDs / +27.24 percentage points for binary
+outcomes) 40 . Defaults were stronger when operating via endorsement or endowment ; ease was not a significant moderator
+(b = −0.05, SE = 0.15, p = 0.75) 40 . Endorsement strengthens when the designer is seen as trustworthy (Brown & Krishna
+2004, cited in 43 ). Saving an entry without touching mood logs an affirmative "calm"—turning low-energy silence
+(unanswered) into a positive claim and signaling "calm is expected" on a hard day.
+
+--- PDF page 8 ---
+Clearing an old answer FHIR R4 ObservationStatus distinguishes amended, corrected, cancelled (not started/completed),
+and entered-in-error (withdrawn; never should have existed, flagged as a modifier; if real-world activity occurred, use
+cancelled instead) 28 , while the FHIR lifecycle and draft correction IG keep changes traceable via Provenance rather
+than silent deletion 45 . In Loop Habit Tracker's forum, a user misguessed 0 meant "checked then unchecked" rather than
+NO 12 . Tapping "Clear" on yesterday's "Restless" overwrites the record with blank/null, erasing whether the user meant
+accidental tap (entered-in-error), actually calm (corrected), don't remember now (unknown), or prefer not to keep it
+(masked). Important trade-offs sit inside each pattern. Switching yes-only chips to mandatory yes/no pairs introduces
+friction and does not erase response quirks: Smyth et al. (2006) still saw a small share treat yes/no items as check-all
+(mean 3.47% on behavior/fact items vs. 1.58% on opinion items; one-sided t = −1.55, p = .067) and noted acquiescence can
+inflate "yes" 30 ; Smyth, Christian, & Dillman (2008) later replicated higher endorsement comparing telephone
+forced-choice vs. web check-all (4.44 vs. 3.87 options, t = 6.39, p ≤ .000) while finding telephone and web
+forced-choice comparable (p ≤ .606) 48 . Inference: Forcing yes/no taps on every optional chip would undermine Guna's
+low-effort premise; keeping chips yes-only while defining unticked as unanswered (never "no") is more faithful. Even an
+intentionally touched centred scale carries noise. In a mobile visual analogue scale (VAS) study ( Collabra , Vol. 11,
+Issue 1), participants asked to select 31 on a 0–100 scale (dragging permitted while holding down, no retry) landed
+exactly on 31 only 59.0% of the time (87.0% within 30–32; SD = 3.28, range [11, 93]); 82.19% (0–100) and 88.89% (−50 to
++50) marked the nominal midpoint (50 and 0, ±5) as neutral, with deviations correlating with person-specific means (r =
+.71–.73), and prior test-retest work found shifts up to 8 points attributable to measurement error alone (Dejonckheere
+et al. 2022, cited in 50 ). Inference: A centred tap is a rough, person-relative anchor, not an exact neutral zero.
+Likewise, form guidelines deliberately carve out exceptions to pre-selected defaults. Nielsen Norman Group (NN/g)
+recommends pre-selecting a radio button in most forms, except where "the power of suggestion, user expectations, [or]
+safety nets" argue against it 51 . Because tracking hard days can already trigger discomfort or guilt (Epstein et al.
+2016 52 ), prefilling "calm" triggers all three exceptions. NN/g also advises avoiding prominent Reset/Clear buttons
+
+--- PDF page 9 ---
+because accidental erasure outweighs starting over 53 . Beyond Those Four Patterns: Additional Meaning Shifts The table
+below collects Documented UI, serialization, and behavioral mechanisms outside the four queried examples that silently
+rewrite diary meaning. Mechanism Documented Evidence Silent Meaning Shift (Inference for Guna) Placeholders mistaken for
+entries NN/g eye-tracking research finds users' eyes are drawn to empty fields and some users mistake placeholder text
+for prefilled default data and skip the field 54 . Example text like "0" or "Quiet day" inside a box looks already
+logged, masking unanswered. Dash (—) & accessibility mismatch Jetpack Compose TriStateCheckbox renders Indeterminate as
+a dash 55 ; Loop Habit Tracker renders SKIP ( not applicable ) as a dash 56 ; WAI-ARIA uses aria-checked="mixed" and
+range attributes aria-valuenow / aria-valuetext 57 . One dash glyph implies mixed , N/A , or unknown . Without Compose
+stateDescription 58 and honest range semantics, assistive tech may announce an untouched control as "50" or "Off".
+Auto-populated vs. manual entries Loop's Entry.kt separates YES_AUTO = 1 (not performed, not expected due to schedule)
+from YES_MANUAL = 2 (user performed) 12 , rendered as unfilled vs. filled checkmarks 56 . System-filled placeholders
+look like user-confirmed events, especially after export. Skip-tempting flow & option order Scrolling surveys permit
+quiet skips and yielded higher nonsubstantive responses than paging Putting follow-up fields strictly behind "Yes"
+rewards tired users for tapping "No", converting
+
+--- PDF page 10 ---
+(Wilcoxon p < .001); Peytchev et al. also found limited evidence that visible skip paths (e.g., "No" bypassing 9 items)
+tempt effort-saving answers 59 . ABS Standards (2023) document primacy effects in self-administered lists, advise No/Yes
+order to curb acquiescence, and vary not applicable placement (top vs. end) by question confidence 60 . unanswered into
+false explicitly absent; top-row chips attract disproportionate low-effort taps. Export flattening & backup timing
+Practitioner guides citing RFC 8259 / RFC 4180 note JSON separates omitted keys, null, "", "null", false, and 0 (without
+assigning semantic meaning), whereas RFC 4180 CSV lacks types or portable null markers, collapsing omitted/null/"" into
+blank cells; JS record.note || '' collapses false and 0 3 . Third-party daylio-csv-parser converts activity tags to
+binary 1/0 63 ; Loop-Habit-Analysis README documents only 2 and 0 (omitting -1, 1, 3) 64 ; third-party Daylio import
+guides report CSV drops custom mood groups (rows skipped or kept as text) and backups taken immediately after an entry
+can miss it until restart 65 . Nuanced diary states vanish in spreadsheets: unanswered, unknown, and N/A merge into
+blanks; untagged items become 0; dropped custom moods or un-flushed backups impersonate skipped days. Prompt dismissal &
+In a MobileHCI '22 Adjunct Swiping away a gentle diary
+
+--- PDF page 11 ---
+selection bias Android study ( n = 17; 26,462 received, 10,764 removed, 5,679 rated notifications), 72% of rated
+notifications were opened; among dismissed ones, 39% were rated valuable, 14% overwhelming, 13% irrelevant, 11% bad
+timing, 11% ads, and 8% missing info (~4% other) 67 . Comparing EMA ( n = 1,174) with time diaries ( n = 1,113), a
+population-based study found moment selection bias (EMA overestimated moments alone) 68 . prompt does not imply "nothing
+happened" or "not applicable" ; silence disproportionately coincides with overwhelmed, busy, or low-energy moments.
+Episodic non-use & recall drift Epstein et al. (2015) catalogued four lapsing types: forgetting , upkeep , skipping ,
+and suspending 69 . Gorm & Shklovski documented intentional "lazy days" and impulsive emotional skipping as control 69 .
+End-of-day paper pain diaries lose detail on intensity, onset, and duration (Eastwood et al., cited in 71 ).
+Back-filling yesterday's entry blurs event time with entry time (separated in FHIR by effective[x] vs. issued 29 ); late
+blanks often reflect memory limits (unknown), not absence. Limitations The primary constraint is domain transfer .
+Findings on check-all vs. yes/no 4 , midpoints 17 , scrolling/skipping 59 , and forced answering 16 come from external
+web, phone, or paper surveys rather than private diaries. Jachimowicz et al. (2019) meta-analyze consumer,
+environmental, and policy defaults with substantial heterogeneity, including null effects and two negative effects 40 .
+Mobile notification and elicitation studies are small or adjacent ( n = 17 Android users with bundled/silent
+notifications unrated 67 ; rural expectations elicitation 39 ), and in a zero-audience diary, interviewer-related social
+desirability disappears even though fatigue, self-judgment, and privacy worries persist 52 .
+
+--- PDF page 12 ---
+A second limitation is contested guidance and standards mismatch . Institutional schemas (FHIR, HL7 v3, SNOMED CT,
+openEHR, Codd, SDMX, AAPOR) assume interoperability or population denominators far heavier than a low-tap personal
+screen. Survey literature is also mixed on whether explicit Don't Know / Prefer Not to Answer buttons improve quality or
+increase omissions and satisficing (review in a 2021 Taylor & Francis online experiment,
+doi:10.1080/13645579.2021.1929714 16 ); forced answering, by contrast, is more consistently tied to drop-outs,
+reactance, and measurement error 16 . Finally, source authority and vintage vary : FHIR R4 (ObservationStatus normative;
+DataAbsentReason informative / ANSI-approved) 1 , Codd (1986) 15 , and peer-reviewed studies carry stronger weight than
+Trial-Use maps (C-CDA v2.0.0) 13 , draft/ballot artifacts (correction IG; FHIR 6.0.0-ballot5) 45 , an OSF preprint 38 ,
+educational explainers 24 , practitioner CSV/JSON guides 3 , and third-party app importer docs 65 . Implications for
+Optional Recording in Guna Every recommendation below is an Inference tailored to optional, low-tap recording in
+Guna—keeping the default screen almost bare while storing truthful state, with no gamification, clinical guidance, or
+passive capture. Design Principle (Inference) Low-Tap Capture UI Underlying State Stored Misinterpretation Prevented
+Make silence first-class Open every optional prompt unselected; never auto-commit "calm" or a midpoint on save.
+unanswered (omitted field or explicit state) Stops effort-saving silence from impersonating "calm" or "neutral". Require
+touch to commit scales & zero Show sliders with no handle until tapped (omit decorative ticks) or require a deliberate
+touch to confirm 0 38 . Label endpoints plainly. Untouched → unanswered; tapped 0 → zero (0); tapped centre → neutral
+(0–100 scale example) Prevents starting handle position and tactile imprecision from faking neutral or zero ratings.
+Keep yes-only chips honest Phrase chips truthfully ( "Tap anything that showed up — unticked stays Unticked → unanswered
+(never 0 or "no"); explicit "No" → explicit_absent Avoids the check-all fallacy without adding tap burden 4 .
+
+--- PDF page 13 ---
+blank" ). Reserve explicit "No" / tri-state toggles only for items where confirmed absence genuinely matters to the
+user. Separate off-scale states quietly Offer optional, low-prominence off-scale actions ( "Not sure" , "Doesn't apply"
+, "Skip" , or short note "Hard to name" ). Because Guna is voluntary rather than a response-rate survey, the satisficing
+concern from survey literature 16 matters less than preserving honest meaning. uncertain, not_applicable, unknown /
+temp_unknown, as_text Keeps uncertainty and inapplicability off the "neutral" midpoint 18 and preserves unencodable
+moments 1 . Eliminate tap-penalty branching Never hide follow-up prompts strictly behind "Yes"; allow saving partially
+completed entries at any moment 16 . Independent per-field state Removes the incentive to tap fake "No" to skip later
+screens 59 . Distinguish edit, clear, and retract Tuck removal behind low-prominence controls with Undo 53 . Offer plain
+options: "Change answer" vs. "Remove (tapped by mistake)" amended / corrected vs. entered_in_error / withdrawn vs.
+masked Preserves prior intent instead of overwriting history with ambiguous blanks 36 .
+
+--- PDF page 14 ---
+(optionally "Hide" ). Ship an explicit export contract Persist typed state locally (e.g., JSON or companion status
+columns modeled on the 1991 logical-status table 36 ). For CSV exports, pair each field with <field>_state 3 , avoid
+"NA" ambiguity, and keep event_date separate from recorded_at 29 . Typed value or explicit state (unanswered, unknown,
+not_applicable, explicit_absent, zero, uncertain, masked, as_text, entered_in_error) Stops RFC 4180 flattening, || ''
+bugs 3 , and lost custom labels 65 . Align Android accessibility semantics Override Compose stateDescription 58 (e.g.,
+"Not answered", "Skipped", "No"), avoid bare dashes without labels, and do not surface a fabricated "50" value on
+untouched sliders. Matches accessibility tree to stored state Gives TalkBack users the same epistemic honesty as sighted
+users. Protect hard days from friction Permit zero-tap non-entry (or a single optional "Rough day — leave blank"), keep
+labels outside inputs 54 , and avoid nagging follow-ups. unanswered (or explicit declined / not_performed only if
+tapped) Honors episodic non-use and "lazy days" 69 without adding guilt or burden 52 . A minimal diary screen does not
+need nine buttons. The practical synthesis for Guna is asymmetric clarity : show almost nothing by default (unselected
+controls, plain labels, instant save), place rarer semantic states (Not sure, Doesn't apply, Remove mistake) one quiet
+tap away in a secondary sheet, and reserve full semantic precision for the storage schema, accessibility labels, and
+export format . That way, when someone opens Guna on a difficult
+
+--- PDF page 15 ---
+day and leaves everything untouched—or taps one chip and closes it—the diary faithfully remembers what was said without
+inventing what was silent . Direct Source Links Source (Vintage / Status) Type Direct Link HL7 FHIR R4 DataAbsentReason
+(v4.0.1, Informative / ANSI) 1 Standard https://hl7.org/fhir/R4/codes ystem-data-absent-reason. html HL7 FHIR R4
+Observation (obs-6, effective[x], issued) 29 Standard https://hl7.org/fhir/R4/obser vation.html HL7 FHIR R4
+ObservationStatus (v4.0.0+, Normative) 44 Standard http://hl7.org/fhir/R4/codesy stem-observation-status.ht ml FHIR
+Correction IG (Draft) & Provenance (6.0.0-ballot5) 45 Draft / Ballot https://build.fhir.org/ig/John Moehrke/correction/
+HL7 FHIR Provenance (6.0.0-ballot5) 47 Ballot Spec https://hl7.org/fhir/6.0.0-ball ot5/provenance.html HL7 v3 NullFlavor
+(NI, UNK, NA, TRC, NP) 2 Standard https://terminology.hl7.org/ CodeSystem-v3-NullFlavor. html C-CDA on FHIR
+DataAbsentReason→NullFl avor (v2.0.0, Trial-Use) 37 Trial-Use Map https://hl7.org/fhir/us/ccda/e n/ConceptMap-FC-DataAb
+sentReasonNullFlavor.html openEHR RM 1.1.0 data_structures (null_flavour) 8 Standard https://specifications.opene
+hr.org/releases/RM/Release -1.1.0/data_structures.html SNOMED CT SwEC Defining Attributes 25 Standard
+https://docs.snomed.org/sn omed-ct-specifications/sno
+
+--- PDF page 16 ---
+med-ct-editorial-guide/rea dme/authoring/domain-spe cific-modeling/situation-wit h-explicit-context/situation-
+with-explicit-context-defini ng-attributes Codd (1986), SIGMOD Record 15(4) (A-mark vs. I-mark) 15 Theory / Journal
+https://sigmodrecord.org/p ublications/sigmodRecord/8 612/pdfs/16301.16303.pdf Companion Logical Status Table (1991),
+SIGMOD Record 36 Theory / Journal https://sigmodrecord.org/p ublications/sigmodRecord/9 109/pdfs/126482.126486.pd f SDMX
+VTL 1.0 (2015) 20 Standard https://sdmx.org/wp-conten t/uploads/VTL1_2015_part1_ general_final.pdf Czech Social Science
+Data Archive (NA = No answer, zero sentinel) 9 Archiving Guide https://archiv.soc.cas.cz/en/ prace-s-daty-2/manageme
+nt-data-during-research-pr ocessho-projektu Smyth et al. (2006), Public Opinion Quarterly 70(1) 4 Peer-reviewed
+https://digitalcommons.unl. edu/context/sociologyfacpu b/article/1684/viewcontent/ Smyth_2006_POQ_Compar
+ing_check_all__DC_VERSIO N.pdf Smyth, Christian, & Dillman (2008), POQ 72 48 Peer-reviewed https://digitalcommons.unl.
+edu/cgi/viewcontent.cgi?art icle=1679&context=sociolog yfacpub Nadler, Weston, & Voyles (2015), J. Gen. Psychol. 142(2)
+72 Peer-reviewed https://pubmed.ncbi.nlm.nih .gov/25832738/
+
+--- PDF page 17 ---
+Jachimowicz et al. (2019), Behavioural Public Policy 3(2) 42 Meta-analysis https://www.cambridge.org
+/core/journals/behavioural- public-policy/article/when-a nd-why-defaults-influence- decisions-a-metaanalysis-o
+f-default-effects/67AF6972 CFB52698A60B6BD94B70C 2C0 Online Questionnaire Nonresponse Experiment (2021) 16 Peer-reviewed
+https://www.tandfonline.co m/doi/full/10.1080/13645579 .2021.1929714 AAPOR Standard Definitions (10th ed. 2023) 74 Prof.
+Standard https://aapor.org/standards- and-ethics/standard-definit ions/ ABS Forms Design Standards (2023) 60 Gov.
+Standard https://www.abs.gov.au/stat istics/standards/abs-forms- design-standards/2023/gen eral-forms-design-principle
+s-question-structure Peytchev et al., Paging vs. Scrolling Web Surveys 59 Peer-reviewed https://scispace.com/pdf/w
+eb-survey-design-paging-v ersus-scrolling-40fkarrz7f.p df Social Science Computer Review 39(4) (slider handle bias) 5
+Peer-reviewed (Excerpt) https://www.researchgate.n et/publication/336382186_Sl ider_Bars_in_Multi-Device_ Web_Surveys
+Ambulatory Assessment Slider vs. Likert 38 Preprint https://osf.io/download/6972 25d034cfdfd4c336bcaf/ Android
+Touchscreen Slider Study, Uttar Pradesh ( PLOS ONE ) 39 Peer-reviewed https://journals.plos.org/plo
+sone/article?id=10.1371/jour nal.pone.0207484
+
+--- PDF page 18 ---
+Mobile VAS Accuracy & Consistency ( Collabra , 11/1) 50 Peer-reviewed https://online.ucpress.edu/c
+ollabra/article/11/1/142735/2 12591/Accuracy-and-Consis tency-of-Visual-Analog-Sca les NN/g Placeholders in Form Fields
+54 UX Research https://www.nngroup.com/a rticles/form-design-placeh olders/ NN/g Best Practices for Web Form Design
+(Reset/Clear) 53 UX Research https://www.nngroup.com/a rticles/web-form-design/ Android Compose Semantics
+(stateDescription) 58 Platform Docs https://developer.android.co m/develop/ui/compose/acc essibility/semantics Android
+Compose Checkboxes (TriStateCheckbox) 55 Platform Docs https://developer.android.co m/develop/ui/compose/com
+ponents/checkbox WAI-ARIA 1.0 States & Properties 57 Web Standard https://www.w3.org/TR/wai- aria-1.0/states_and_propert
+ies Loop Habit Tracker Entry.kt Discussion #1157 12 Maintainer Doc https://github.com/iSoron/u habits/discussions/1157
+Loop Habit Tracker FAQ #689 (dash / unfilled checks) 56 Maintainer Doc https://github.com/iSoron/u
+habits/discussions/689 Loop-Habit-Analysis README 64 3rd-party Repo https://github.com/AdamGe orgeCode/Loop-Habit-Anal
+ysis daylio-csv-parser Usage Docs 63 3rd-party Repo https://github.com/Michael Currin/daylio-csv-parser/bl
+ob/master/docs/usage.md
+
+--- PDF page 19 ---
+PrivacyNotes Daylio Import Guide 65 3rd-party Vendor Doc https://privacynotes.app/hel p/import/daylio Happiness Today
+Daylio Import Guide 66 3rd-party Vendor Doc https://happinesstodayapp. com/import/daylio/ JSON Missing / null / Empty in
+CSV 3 Practitioner Guide https://jsontocsvtool.com/g uides/json-null-missing-em pty-csv Epstein et al. (2016) Beyond
+Abandonment 52 Peer-reviewed https://pmc.ncbi.nlm.nih.go v/articles/PMC5428074/ Gorm & Shklovski, Episodic Use ( New
+Media & Society ) 69 Peer-reviewed https://researcher.itu.dk/ws/ files/84821610/Episodic_Use _New_Media_and_Society.p df
+Dismissed Android Notifications (MobileHCI '22 Adjunct) 67 Peer-reviewed https://www.researchgate.n
+et/publication/364023013_A n_Experience_Sampling_Stu dy_to_Evaluate_Why_Users_ Dismiss_Smartphone_Notifi cations EMA vs.
+Time Diary Selection Bias (PMC13095234) 68 Peer-reviewed https://pmc.ncbi.nlm.nih.go v/articles/PMC13095234/ Works cited
+1. Codesystem-data-absent-reason - FHIR v4.0.1 - HL7.org, https://hl7.org/fhir/R4/codesystem-data-absent-reason.html 2.
+NullFlavor - HL7 Terminology (THO) v7.5.0, https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html 3. Keep Missing,
+Null and Empty JSON Fields Distinct in CSV, https://jsontocsvtool.com/guides/json-null-missing-empty-csv 4. Comparing
+Check-All and Forced-Choice Question Formats in Web,
+https://digitalcommons.unl.edu/context/sociologyfacpub/article/1684/viewcontent
+/Smyth_2006_POQ_Comparing_check_all__DC_VERSION.pdf 5. (PDF) Slider Bars in Multi-Device Web Surveys - ResearchGate,
+https://www.researchgate.net/publication/336382186_Slider_Bars_in_Multi-Device
+
+--- PDF page 20 ---
+_Web_Surveys 6. Mood Tracker AI – EmoExpo – Apps on Google Play,
+https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_GB 7. Mood Tracker AI – EmoExpo – Apps on Google
+Play, https://play.google.com/store/apps/details?id=com.guna.emoxpo&hl=en_IN 8. Data Structures Information Model -
+openEHR Specifications, https://specifications.openehr.org/releases/RM/Release-1.1.0/data_structures.html 9. Manage Data
+during the Research Process, https://archiv.soc.cas.cz/en/prace-s-daty-2/management-data-during-research-p
+rocessho-projektu 10. Item Nonresponse in the European Social Survey,
+https://kb.osu.edu/server/api/core/bitstreams/3952f5e3-f3a4-5946-94db-90860d afd5a7/content 11. Standard Definitions |
+AAPOR, https://aapor.org/wp-content/uploads/2022/11/Standard-Definitions20169theditio nfinal.pdf 12. Checkmarks.csv,
+meanings of the values in the 2nd Column · iSoron, https://github.com/iSoron/uhabits/discussions/1157 13. ConceptMap:
+FHIR Data Absent Reason to C-CDA NullFlavor,
+http://build.fhir.org/ig/HL7/ccda-on-fhir/branches/master/en/ConceptMap-FC-Dat aAbsentReasonNullFlavor.html 14.
+HL7.TERMINOLOGY\NoInformation - FHIR v4.0.1, https://terminology.hl7.org/1.0.0/ValueSet-v3-NoInformation.html 15.
+Missing Information (Applicable and Inapplicable) in Relational,
+https://sigmodrecord.org/publications/sigmodRecord/8612/pdfs/16301.16303.pdf 16. Assessing the effect of questionnaire
+design on unit and item, https://www.tandfonline.com/doi/full/10.1080/13645579.2021.1929714 17. The Use and
+Interpretation of Mid-Points in Items on Questionnaires,
+https://www.researchgate.net/publication/274402253_Stuck_in_the_Middle_The_
+Use_and_Interpretation_of_Mid-Points_in_Items_on_Questionnaires 18. Midpoint Use in Likert Scale Surveys | PDF - Scribd,
+https://www.scribd.com/document/827136287/chyung2017 19. SDMX STANDARDS: SECTION 6 TECHNICAL NOTES Version 3.1,
+https://sdmx.org/wp-content/uploads/SDMX_3-1-0_SECTION_6_FINAL.pdf 20. VTL Syntax - SDMX.org,
+https://sdmx.org/wp-content/uploads/VTL1_2015_part1_general_final.pdf 21. 7. Completing metadata - Guide for Data
+Archivists documentation, https://guide-for-data-archivists.readthedocs.io/en/latest/completeMetadata.htm l 22.
+Indicator “Non-response rate”, https://dataquality.qihs.uni-greifswald.de/PDQC_DQ_2_1_2_2.html 23. How to Calculate
+Survey Response Rate: AAPOR Formula - Lensym, https://lensym.com/blog/how-to-calculate-survey-response-rate 24.
+Understand NULL and missingness in relational data (conceptual),
+https://www.varsitytutors.com/learner/subjects/sql/lessons/null-and-missingness
+
+--- PDF page 21 ---
+25. Situation with Explicit Context Defining Attributes,
+https://docs.snomed.org/snomed-ct-specifications/snomed-ct-editorial-guide/re
+adme/authoring/domain-specific-modeling/situation-with-explicit-context/situati
+on-with-explicit-context-defining-attributes 26. Situation with Explicit Context | Specifications SNOMED CT Editorial,
+https://docs.snomed.org/snomed-ct-specifications/snomed-ct-editorial-guide/re
+adme/authoring/domain-specific-modeling/situation-with-explicit-context 27. Clinical Findings with Explicit Context |
+Implementation Guides, https://docs.snomed.org/implementation-guides/context-representation-implem
+entation-guide/4-snomed-ct-and-context/4.1-clinical-findings-with-explicit-cont ext 28. Observation - FHIR v4.0.1,
+https://hl7.org/fhir/R4/observation-definitions.html 29. Observation - FHIR v4.0.1 - HL7.org,
+https://hl7.org/fhir/R4/observation.html 30. (PDF) Comparing Check-All and Forced-Choice Question Formats,
+https://www.researchgate.net/publication/30971260_Comparing_Check-All_and_ Forced-Choice_Question_Formats_in_Web_Surveys
+31. JSON vs. CSV: Key Differences and When to Use Each - Proxidize, https://proxidize.com/blog/json-vs-csv/ 32.
+Evidence-Based Survey Design: The Use of a Midpoint on the Likert, https://core.ac.uk/download/pdf/147014152.pdf 33.
+Determine Usage Of A Midpoint In The Likert Scale,
+https://trainingmag.com/determine-usage-of-a-midpoint-in-the-likert-scale/ 34. Situation with Explicit Context Modeling
+| Specifications SNOMED, https://docs.snomed.org/snomed-ct-specifications/snomed-ct-editorial-guide/re
+adme/authoring/domain-specific-modeling/situation-with-explicit-context/situati on-with-explicit-context-modeling 35.
+SNOMED CT and Context | Implementation Guides Context,
+https://docs.snomed.org/implementation-guides/context-representation-implem entation-guide/4-snomed-ct-and-context 36.
+Handling Missing Data by Using Stored Truth Values,
+https://sigmodrecord.org/publications/sigmodRecord/9109/pdfs/126482.126486.p df 37. ConceptMap: FHIR Data Absent Reason
+to C-CDA NullFlavor, https://hl7.org/fhir/us/ccda/en/ConceptMap-FC-DataAbsentReasonNullFlavor.html 38. slider vs. likert
+scales - OSF, https://osf.io/download/697225d034cfdfd4c336bcaf/ 39. Touching beliefs: Using touchscreen technology to
+elicit subjective, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0207484 40. When and why defaults
+influence decisions: a meta-analysis of, https://www.researchgate.net/publication/330600525_When_and_why_defaults_i
+nfluence_decisions_a_meta-analysis_of_default_effects 41. When and why defaults influence decisions: a meta-analysis of,
+https://www.cambridge.org/core/services/aop-cambridge-core/content/view/67A
+F6972CFB52698A60B6BD94B70C2C0/S2398063X1800043Xa.pdf/div-class-title-
+when-and-why-defaults-influence-decisions-a-meta-analysis-of-default-effects -div.pdf
+
+--- PDF page 22 ---
+42. When and why defaults influence decisions: a meta-analysis of,
+https://www.cambridge.org/core/journals/behavioural-public-policy/article/when-
+and-why-defaults-influence-decisions-a-metaanalysis-of-default-effects/67AF69 72CFB52698A60B6BD94B70C2C0 43. Influence
+of Choosing Versus Rejecting Frame on Default Effects, https://pmc.ncbi.nlm.nih.gov/articles/PMC11612645/ 44.
+Codesystem-observation-status - FHIR v4.0.1, http://hl7.org/fhir/R4/codesystem-observation-status.html 45. Home - John
+Moehrke Correction Example v0.1.0 - FHIR specification, https://build.fhir.org/ig/JohnMoehrke/correction/ 46. Lifecycle
+- FHIR v5.0.0 - HL7.org, https://www.hl7.org/fhir/lifecycle.html 47. Provenance - FHIR v6.0.0-ballot5,
+https://hl7.org/fhir/6.0.0-ballot5/provenance.html 48. Does “Yes or No” on the Telephone Mean the Same as “Check-All,
+https://digitalcommons.unl.edu/cgi/viewcontent.cgi?article=1679&context=sociolo gyfacpub 49. Does “Yes or No” on the
+Telephone Mean the Same as “Check-All, https://www.researchgate.net/publication/228198078_Does_Yes_or_No_on_the_Te
+lephone_Mean_the_Same_as_Check-All-That-Apply_on_the_Web 50. Accuracy and Consistency of Visual Analog Scales in
+Ecological, https://online.ucpress.edu/collabra/article/11/1/142735/212591/Accuracy-and-Cons
+istency-of-Visual-Analog-Scales 51. forms Articles, Videos, Reports, and Training Courses - NN/G,
+https://www.nngroup.com/topic/forms/?page=2 52. Beyond Abandonment to Next Steps: Understanding and Designing,
+https://pmc.ncbi.nlm.nih.gov/articles/PMC5428074/ 53. Website Forms Usability: Top 10 Recommendations - NN/G,
+https://www.nngroup.com/articles/web-form-design/ 54. Placeholders in Form Fields Are Harmful - NN/G,
+https://www.nngroup.com/articles/form-design-placeholders/ 55. Checkbox | Jetpack Compose - Android Developers,
+https://developer.android.com/develop/ui/compose/components/checkbox 56. Frequently Asked Questions · iSoron uhabits ·
+Discussion #689, https://github.com/iSoron/uhabits/discussions/689 57. 6. Supported States and Properties - W3C,
+https://www.w3.org/TR/wai-aria-1.0/states_and_properties 58. Semantics | Jetpack Compose - Android Developers,
+https://developer.android.com/develop/ui/compose/accessibility/semantics 59. Web Survey Design Paging versus Scrolling -
+SciSpace, https://scispace.com/pdf/web-survey-design-paging-versus-scrolling-40fkarrz7f. pdf 60. General forms design
+principles: Question structure, https://www.abs.gov.au/statistics/standards/abs-forms-design-standards/2023/g
+eneral-forms-design-principles-question-structure 61. CSV vs JSON for Web Scraping: Choose the Right Output,
+
+--- PDF page 23 ---
+https://www.browseract.com/blog/csv-vs-json-for-web-scraping 62. JSON to CSV Converter: CSV, XML and YAML to JSON |
+QAble, https://www.qable.io/utilities/json-to-csv 63. daylio-csv-parser/docs/usage.md at master - GitHub,
+https://github.com/MichaelCurrin/daylio-csv-parser/blob/master/docs/usage.md 64. Loop Habit Tracker Data Analysis -
+GitHub, https://github.com/AdamGeorgeCode/Loop-Habit-Analysis 65. How to export your Daylio backup - PrivacyNotes,
+https://privacynotes.app/help/import/daylio 66. Switching from Daylio? Import your mood history - Happiness Today,
+https://happinesstodayapp.com/import/daylio/ 67. An Experience Sampling Study to Evaluate Why Users Dismiss,
+https://www.researchgate.net/publication/364023013_An_Experience_Sampling_
+Study_to_Evaluate_Why_Users_Dismiss_Smartphone_Notifications 68. Comparing Ecological Momentary Assessments and Time
+Diary, https://pmc.ncbi.nlm.nih.gov/articles/PMC13095234/ 69. Episodic use: Practices of care in self-tracking - ITU
+Researcher Portal, https://researcher.itu.dk/ws/files/84821610/Episodic_Use_New_Media_and_Societ y.pdf 70. Mental Health
+Self-Tracking Preferences of Young Adults With, https://formative.jmir.org/2023/1/e48152 71. Personal informatics in
+chronic illness management - InK@SMU, https://ink.library.smu.edu.sg/cgi/viewcontent.cgi?article=8998&context=sis_resea
+rch 72. the use and interpretation of mid-points in items on questionnaires, https://pubmed.ncbi.nlm.nih.gov/25832738/
+73. Types of Survey Scales: Choosing the Right Response Format, https://explonia.com/blog/types-of-survey-scales/ 74.
+Standard Definitions - AAPOR, https://aapor.org/standards-and-ethics/standard-definitions/

@@ -10,7 +10,7 @@ import pytest
 from guna_engine import bridge
 from guna_engine.bridge import handle
 from guna_engine.measures import STATES
-from guna_engine.state_now import state_now
+from guna_engine.state_now import candidate_doshas, state_now
 from guna_engine.store import Store
 
 NOW = datetime(2020, 3, 10, 18, 0, tzinfo=UTC)
@@ -136,6 +136,84 @@ def test_day_follows_the_entry_zone(store):
 def test_future_rating_is_ignored(store):
     rate(store, 3, hours=2)
     assert state_now(store, NOW).band == "unknown"
+
+
+def pitta_signs(store):
+    record(store, "body_signs", {"thermal": 3, "thirst": 2}, NOW - timedelta(hours=2))
+
+
+def test_high_without_guna_signs_is_not_fixed_to_pitta(store):
+    history(store, 3, [3])
+    reading = state_now(store, NOW)
+    assert reading.band == "high"
+    assert reading.candidate_doshas == ["vata", "pitta"]
+    assert reading.guna["candidates"] == []
+    assert reading.guna["thresholds_mapping"] == "ours"
+
+
+def test_high_with_pitta_signs_puts_pitta_first(store):
+    history(store, 3, [3])
+    pitta_signs(store)
+    reading = state_now(store, NOW)
+    assert reading.guna["candidates"] == ["pitta"]
+    assert reading.candidate_doshas == ["pitta", "vata"]
+
+
+def test_rising_follows_the_same_rule(store):
+    history(store, 1, [-1, -1])
+    pitta_signs(store)
+    reading = state_now(store, NOW)
+    assert (reading.band, reading.candidate_doshas) == ("rising", ["pitta", "vata"])
+
+
+def test_low_starts_with_vata(store):
+    rate(store, -2)
+    reading = state_now(store, NOW)
+    assert (reading.band, reading.candidate_doshas) == ("low", ["vata"])
+    pitta_signs(store)
+    assert state_now(store, NOW).candidate_doshas == ["vata", "pitta"]
+
+
+def test_other_bands_take_the_guna_candidates(store):
+    history(store, 0, [0, 1])
+    assert state_now(store, NOW).candidate_doshas == []
+    pitta_signs(store)
+    assert state_now(store, NOW).candidate_doshas == ["pitta"]
+
+
+def test_unknown_band_still_carries_the_reading(store):
+    reading = state_now(store, NOW)
+    assert reading.guna["label"] == "unknown"
+    assert reading.candidate_doshas == []
+
+
+def test_candidate_doshas_orders_by_the_reading():
+    assert candidate_doshas("high", ["kapha", "pitta"]) == [
+        "pitta",
+        "vata",
+    ]  # kapha is not a high candidate
+    assert candidate_doshas("high", ["vata", "pitta"]) == ["vata", "pitta"]
+    assert candidate_doshas("high", ["pitta", "vata"]) == ["pitta", "vata"]
+    assert candidate_doshas("low", ["kapha", "vata"]) == ["vata", "kapha"]
+    assert candidate_doshas("sliding", ["kapha"]) == ["kapha"]
+
+
+def test_guna_report_is_merged_once_per_signal(store):
+    history(store, 3, [3])
+    pitta_signs(store)
+    report = state_now(store, NOW).input_report
+    used = [u.signal for u in report.used]
+    assert "body_signs" in used and "phase_rating" in used
+    assert len(used) == len(set(used))
+    missing = [m.signal for m in report.missing]
+    assert len(missing) == len(set(missing))
+
+
+def test_to_json_carries_both_fields(store):
+    history(store, 3, [3])
+    data = json.loads(json.dumps(state_now(store, NOW).to_json()))
+    assert data["candidate_doshas"] == ["vata", "pitta"]
+    assert "channels" in data["guna"]
 
 
 def test_naive_now_is_refused(store):

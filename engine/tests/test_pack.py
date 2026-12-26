@@ -259,3 +259,224 @@ def test_changed_medicine_effect_makes_version_two(store: Store) -> None:
         "direction": "down",
         "size": "large",
     }
+
+
+def with_baseline(state: str = "manda") -> dict[str, Any]:
+    data = example()
+    data["baseline"] = {"agni": {"state": state}}
+    return data
+
+
+def with_low_doshas(doshas: list[str] | None = None) -> dict[str, Any]:
+    data = example()
+    data["baseline"] = {"low_doshas": {"doshas": ["kapha"] if doshas is None else doshas}}
+    return data
+
+
+def test_baseline_agni_is_stored_and_read(store: Store) -> None:
+    result = import_pack(store, with_baseline("manda"))
+    assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    assert pack.baseline_agni(store) == "manda"
+    assert store.profile_items("baseline") == [{"state": "manda"}]
+
+
+def test_baseline_agni_is_none_without_the_section(store: Store) -> None:
+    import_pack(store, example())
+    assert pack.baseline_agni(store) is None
+
+
+def test_baseline_agni_versions_on_change(store: Store) -> None:
+    import_pack(store, with_baseline("manda"))
+    assert import_pack(store, with_baseline("sama"))["by_section"]["baseline"]["updated"] == 1
+    assert pack.baseline_agni(store) == "sama"
+    assert [v["state"] for v in store.profile_history("baseline", "agni")] == ["manda", "sama"]
+
+
+def test_baseline_low_doshas_is_stored_and_read(store: Store) -> None:
+    result = import_pack(store, with_low_doshas())
+    assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    assert pack.baseline_low_doshas(store) == ["kapha"]
+    assert pack.baseline_agni(store) is None
+    assert store.profile_items("baseline") == [{"doshas": ["kapha"]}]
+
+
+def test_baseline_low_doshas_is_empty_without_the_section(store: Store) -> None:
+    import_pack(store, example())
+    assert pack.baseline_low_doshas(store) == []
+
+
+def test_baseline_low_doshas_versions_on_change(store: Store) -> None:
+    import_pack(store, with_low_doshas(["kapha"]))
+    changed = with_low_doshas(["vata", "pitta"])
+    assert import_pack(store, changed)["by_section"]["baseline"]["updated"] == 1
+    assert pack.baseline_low_doshas(store) == ["vata", "pitta"]
+    assert [v["doshas"] for v in store.profile_history("baseline", "low_doshas")] == [
+        ["kapha"],
+        ["vata", "pitta"],
+    ]
+
+
+def test_baseline_agni_and_low_doshas_coexist(store: Store) -> None:
+    data = example()
+    data["baseline"] = {
+        "agni": {"state": "manda"},
+        "low_doshas": {"doshas": ["kapha"]},
+    }
+    import_pack(store, data)
+    assert pack.baseline_agni(store) == "manda"
+    assert pack.baseline_low_doshas(store) == ["kapha"]
+
+
+@pytest.mark.parametrize(
+    ("baseline", "path"),
+    [
+        ({"agni": {"state": "wild"}}, "baseline.agni.state"),
+        ({"pitta": {"state": "manda"}}, "baseline.pitta"),
+        ({"agni": {}}, "baseline.agni.state"),
+        ({"agni": {"state": "manda", "extra": 1}}, "baseline.agni.extra"),
+        ({"agni": "manda"}, "baseline.agni"),
+        ({"low_doshas": {"doshas": ["kapha", "kapha"]}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": []}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": ["kapha", "unknown"]}}, "baseline.low_doshas.doshas[1]"),
+        ({"low_doshas": {"doshas": ["kapha", 1]}}, "baseline.low_doshas.doshas[1]"),
+        ({"low_doshas": {}}, "baseline.low_doshas.doshas"),
+        ({"low_doshas": {"doshas": ["kapha"], "extra": 1}}, "baseline.low_doshas.extra"),
+        ({"low_doshas": "kapha"}, "baseline.low_doshas"),
+    ],
+)
+def test_invalid_baseline_imports_nothing(
+    store: Store, baseline: dict[str, Any], path: str
+) -> None:
+    data = example()
+    data["baseline"] = baseline
+    with pytest.raises(PackError) as caught:
+        import_pack(store, data)
+    assert caught.value.path == path
+    assert counts(store) == (0, 0)
+
+
+def test_bridge_pack_import_with_baseline(tmp_path: Path) -> None:
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
+        result = call("pack.import", {"pack": with_baseline("tikshna")})["result"]
+        assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store = None
+        bridge._engine.path = None
+
+
+def test_bridge_pack_import_with_low_doshas(tmp_path: Path) -> None:
+    try:
+        assert call("engine.open", {"path": str(tmp_path / "guna.db")})["ok"]
+        result = call("pack.import", {"pack": with_low_doshas()})["result"]
+        assert result["by_section"]["baseline"] == {"added": 1, "updated": 0, "unchanged": 0}
+    finally:
+        if bridge._engine.store is not None:
+            bridge._engine.store.close()
+        bridge._engine.store = None
+        bridge._engine.path = None
+
+
+# -- medicines edited in the app ---------------------------------------------------
+
+
+def _medicine(**extra: Any) -> dict[str, Any]:
+    """A synthetic medicine record; the names and numbers mean nothing."""
+    record: dict[str, Any] = {"id": "test-a", "name": "Synthetic A", "classes": ["other"]}
+    record.update(extra)
+    return record
+
+
+def _seed(store: Store, record: dict[str, Any]) -> dict[str, Any]:
+    """A medicine already in the profile, as an earlier import or add left it."""
+    store.put_profile_item("medicines", record["id"], record)
+    return record
+
+
+def test_app_add_mints_an_id_and_stores_only_what_was_sent(store: Store) -> None:
+    result = pack.save_medicine(
+        store,
+        {
+            "name": "Synthetic B",
+            "classes": ["supplement"],
+            "doses": [{"amount": 2, "unit": "tablet"}],
+        },
+    )
+    assert result["outcome"] == "added"
+    minted = result["medicine"]["id"]
+    assert minted.startswith("med-") and len(minted) == 16
+    assert result["medicine"] == {
+        "id": minted,
+        "name": "Synthetic B",
+        "classes": ["supplement"],
+        "doses": [{"amount": 2, "unit": "tablet"}],
+    }
+    assert store.profile_items("medicines") == [result["medicine"]]
+
+
+def test_app_edit_keeps_history_and_reports_unchanged(store: Store) -> None:
+    first = _seed(store, _medicine())
+    edited = {**first, "name": "Synthetic A2", "started": "2030-01-05"}
+    assert pack.save_medicine(store, edited)["outcome"] == "updated"
+    assert pack.save_medicine(store, edited)["outcome"] == "unchanged"
+    history = store.profile_history("medicines", "test-a")
+    assert history == [first, edited]
+    assert store.profile_items("medicines") == [edited]
+
+
+def test_app_edit_of_an_unknown_id_is_refused(store: Store) -> None:
+    with pytest.raises(PackError, match="^id: is not a medicine"):
+        pack.save_medicine(store, _medicine(id="test-missing"))
+    assert store.profile_items("medicines") == []
+
+
+def test_app_save_refuses_a_bad_record_before_writing(store: Store) -> None:
+    bad_curve = _medicine(curve={"onset_min": 30, "peak_min": 10, "duration_min": 60})
+    with pytest.raises(PackError, match="^curve: needs"):
+        pack.save_medicine(store, bad_curve)
+    with pytest.raises(PackError, match="^ended: is before started"):
+        pack.save_medicine(store, _medicine(started="2030-02-01", ended="2030-01-01"))
+    with pytest.raises(PackError, match="^classes: needs at least 1"):
+        pack.save_medicine(store, _medicine(classes=[]))
+    with pytest.raises(PackError, match="^dose_extra: is not a known field"):
+        pack.save_medicine(store, _medicine(dose_extra=1))
+    assert counts(store) == (0, 0)
+
+
+def test_stop_sets_ended_and_keeps_the_record(store: Store) -> None:
+    _seed(store, _medicine(started="2030-01-01"))
+    result = pack.stop_medicine(store, "test-a", "2030-03-01")
+    assert result["outcome"] == "updated"
+    assert result["medicine"] == _medicine(started="2030-01-01", ended="2030-03-01")
+    assert len(store.profile_history("medicines", "test-a")) == 2
+
+
+def test_stop_refuses_an_end_before_the_start(store: Store) -> None:
+    _seed(store, _medicine(started="2030-01-01"))
+    with pytest.raises(PackError, match="^ended: is before started"):
+        pack.stop_medicine(store, "test-a", "2029-12-31")
+    with pytest.raises(PackError, match="^id: is not a medicine"):
+        pack.stop_medicine(store, "test-zz", "2030-01-02")
+
+
+def test_a_reimport_of_an_older_file_keeps_the_app_edit(store: Store) -> None:
+    data = example()
+    import_pack(store, data)
+    medicine = data["medicines"][0]
+    pack.save_medicine(store, {**medicine, "name": "Edited in app"})
+    pack.stop_medicine(store, medicine["id"], "2030-03-01")
+    outcome = import_pack(store, data)
+    assert outcome["by_section"]["medicines"]["updated"] == 0
+    latest = store.profile_items("medicines")[0]
+    assert (latest["name"], latest["ended"]) == ("Edited in app", "2030-03-01")
+
+
+def test_a_file_with_a_new_value_still_updates_a_medicine(store: Store) -> None:
+    data = example()
+    import_pack(store, data)
+    data["medicines"][0]["name"] = "Changed in file"
+    outcome = import_pack(store, data)
+    assert outcome["by_section"]["medicines"]["updated"] == 1
+    assert store.profile_items("medicines")[0]["name"] == "Changed in file"

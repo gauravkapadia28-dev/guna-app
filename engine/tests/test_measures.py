@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -11,8 +12,10 @@ import pytest
 from guna_engine.measures import (
     STATES,
     SUPERNATURAL,
+    Catalogue,
     load_measures,
     offerable,
+    resolve_channels,
     validate_measures,
 )
 
@@ -130,6 +133,100 @@ def test_by_id_raises_for_an_unknown_measure(catalogue) -> None:
         catalogue.by_id("crystal_healing")
 
 
+# --- The channel route (#376, ADR-012 §6) --------------------------------------------------
+
+
+@pytest.mark.parametrize("measure_id", ["abhyanga", "head_foot_oil"])
+def test_vata_measures_reach_highs_only_through_the_channel(catalogue, measure_id: str) -> None:
+    measure = catalogue.by_id(measure_id)
+    assert measure.offered_via_channel == {"vata": frozenset({"rising", "high"})}
+    for state in ("rising", "high"):
+        assert not offerable(measure, state)
+        assert not offerable(measure, state, [])
+        assert offerable(measure, state, ["vata"])
+        assert offerable(measure, state, ["pitta", "vata"])
+        assert not offerable(measure, state, ["pitta"])
+        assert not offerable(measure, state, ["kapha"])
+    assert offerable(measure, "low_depletion")
+
+
+def test_a_measure_without_a_route_is_unchanged_by_channels(catalogue) -> None:
+    measure = catalogue.by_id("midday_daylight")
+    assert measure.offered_via_channel == {}
+    for channels in (None, [], ["vata"], ["pitta"], ["kapha"]):
+        assert not offerable(measure, "high", channels)
+
+
+@pytest.mark.parametrize("gate", ["G2", "G3"])
+def test_a_gated_measure_with_a_channel_route_is_never_offerable(catalogue, gate: str) -> None:
+    # A synthetic entry: the route is there, the gate still says never.
+    routed = replace(
+        catalogue.by_id("abhyanga"),
+        gate=gate,
+        offered_in=frozenset(),
+        offered_via_channel={"vata": frozenset({"rising", "high"})},
+    )
+    for state in STATES:
+        for channels in (None, [], ["vata"], ["vata", "pitta", "kapha"]):
+            assert not offerable(routed, state, channels), (gate, state, channels)
+
+
+def test_the_validator_refuses_a_channel_route_on_a_gated_measure() -> None:
+    data = copy.deepcopy(_raw())
+    _entry(data, "abhyanga").update(gate="G2", offered_in=[])
+    problems = validate_measures(data)
+    assert any("offered_via_channel stays empty" in p for p in problems), problems
+
+
+def test_resolve_channels_opens_the_route_for_this_reading_only(catalogue) -> None:
+    resolved = resolve_channels(catalogue, "high", ["vata"])
+    abhyanga = resolved.by_id("abhyanga")
+    assert abhyanga.offered_in == {"low_depletion", "high"}
+    assert abhyanga.data["offered_in"] == ["high", "low_depletion"]
+    assert abhyanga.gate == catalogue.by_id("abhyanga").gate
+    assert abhyanga.item == catalogue.by_id("abhyanga").item
+    assert "abhyanga" in {m.id for m in resolved.offered_for("high")}
+    # The stored catalogue is untouched.
+    assert catalogue.by_id("abhyanga").offered_in == frozenset({"low_depletion"})
+    assert "abhyanga" not in {m.id for m in catalogue.offered_for("high")}
+
+
+def test_resolve_channels_changes_nothing_without_a_matching_channel(catalogue) -> None:
+    assert resolve_channels(catalogue, "high", ["pitta"]) is catalogue
+    assert resolve_channels(catalogue, "high", []) is catalogue
+    assert resolve_channels(catalogue, None, ["vata"]) is catalogue
+
+
+def test_resolve_channels_never_opens_a_gated_measure(catalogue) -> None:
+    gated = replace(
+        catalogue.by_id("abhyanga"),
+        gate="G3",
+        offered_in=frozenset(),
+        offered_via_channel={"vata": frozenset({"high"})},
+    )
+    resolved = resolve_channels(Catalogue("synthetic test catalogue", (gated,)), "high", ["vata"])
+    assert resolved.by_id("abhyanga").offered_in == frozenset()
+    assert resolved.offered_for("high") == ()
+
+
+def test_resolve_channels_refuses_an_unknown_state(catalogue) -> None:
+    with pytest.raises(ValueError, match="unknown state"):
+        resolve_channels(catalogue, "manic", ["vata"])
+
+
+def test_measures_named_in_guna_actions_carry_the_property(catalogue) -> None:
+    for measure_id, action in (
+        ("sattvavajaya", "sattvavajaya"),
+        ("opposite_emotion", "opposite_emotions"),
+    ):
+        prop = catalogue.by_id(measure_id).item["properties"]["guna_action"]
+        assert prop["action"] == action
+        assert prop["acts_on"]
+        assert prop["mapping"] in ("classical", "ours")
+        assert prop["acts_on_mapping"] in ("classical", "ours")
+        assert prop["source"].strip()
+
+
 # --- validate_measures refuses broken content ---------------------------------------------
 
 
@@ -147,7 +244,7 @@ def _entry(data: dict, measure_id: str) -> dict:
             lambda d: _entry(d, "abhyanga")["item"]["properties"].update(
                 rasa={"source": "x", "mapping": "ours", "tastes": []}
             ),
-            "only guna, dosha_action or prabhava",
+            "carries only",
         ),
         (lambda d: _entry(d, "gardens")["item"].update(english="Wearing a gem"), "supernatural"),
         (lambda d: _entry(d, "midday_daylight").pop("watch_days"), "7-day watch"),
@@ -161,6 +258,18 @@ def _entry(data: dict, measure_id: str) -> dict:
         (lambda d: _entry(d, "gardens")["item"].update(item_class="food"), "item_class"),
         (lambda d: _entry(d, "gardens")["item"]["fade"]["effect"].update(low_hours=1), "median/4"),
         (lambda d: _entry(d, "gardens")["item"]["sources"].append({"study": "x"}), "https url"),
+        (
+            lambda d: _entry(d, "abhyanga").update(offered_via_channel={"agni": ["high"]}),
+            "names vata, pitta or kapha",
+        ),
+        (
+            lambda d: _entry(d, "abhyanga").update(offered_via_channel={"vata": ["manic"]}),
+            "must list known states",
+        ),
+        (
+            lambda d: _entry(d, "abhyanga").update(offered_via_channel={"vata": ["high", "high"]}),
+            "repeats a state",
+        ),
         (lambda d: d["measures"].append(copy.deepcopy(d["measures"][0])), "duplicate id"),
     ],
 )
