@@ -19,7 +19,7 @@ Guna should learn from experience, explain what changed and revise its conclusio
 
 | ID | State | One conversation | Suggested lead |
 |---|---|---|---|
-| D01 | Draft | What should Guna help me understand about myself, and how will I recognise a useful answer? [Preserved notes](docs/intelligence-and-day-review.md) | Owner + Astra High |
+| D01 | Agreed | [My current state and why](docs/d01-my-reading.md), then guidance grounded in the Charaka Samhita for **now, today and tomorrow**. An optional survey can refine the analysis. Agreement covers direction and order. Survey design and implementation remain open. [Earlier notes](docs/intelligence-and-day-review.md) | Owner + Astra High |
 | D02 | Open | What remains useful after days or weeks without manual entries? Compare watch coverage, patchy coverage and no new evidence. Show the last reliable finding and its age, with no invented current state. | Duet Opus High |
 | D03 | Open | How should Guna handle sustained daily use, then a long gap, then a return without a catch-up burden? U01a, U07 | Astra High |
 | D04 | Open | Can someone rely on one surface alone? Cover notification-only, lock widget only, home widget only, watch-assisted and phone-only days. Distinguish actions that require unlocking. | Astra High |
@@ -41,7 +41,7 @@ The engine already estimates state, compares days, scores forecasts and checks c
 | I07 | Audit | What changes after correcting yesterday? Trace recalculation, later scores, slower model updates and what a person sees while waiting. [Monthly checks](engine/docs/monthly.md) | Web Opus High |
 | I08 | Open | How should a finding show competing explanations, comparable days, exclusions, contrary examples and the difference between association and cause? R01, R02, R03b | Astra High |
 | I09 | Audit | Can Guna show that it changed its mind? Compare predictions against a simple personal baseline on the same days, including unanswered cases and changes in routine. | Duet Opus High |
-| I10 | Open | Which optional clarification would materially improve a finding? Keep it inside a user-opened review, allow Unsure and avoid leading the answer. S06, U06 | Astra High |
+| I10 | Open | [Optional survey](docs/d01-my-reading.md#optional-survey). Which answer can change a specific finding, and how will Guna show the difference? Keep it inside a user-opened review, allow Unsure and Skip, and avoid leading the answer. S06, U06 | Astra High |
 | I11 | Audit | Do the existing personal comparisons, hunches, option sets and safety restrictions work together? Keep shortcuts separate from suggested actions. [Menu behaviour](engine/docs/menu.md) | Web Opus High |
 | I12 | Audit | How well does analysis run after weeks of delayed data on a phone with limited battery, storage or time? Check recovery, freshness and responsiveness. | Web Sonnet High |
 | I13 | Open | Which cases must pass before changing the engine? Include no data, watch only, dense manual data, late corrections, source changes and records missing mainly on difficult days. | Duet Opus High |
@@ -52,7 +52,7 @@ The engine already estimates state, compares days, scores forecasts and checks c
 
 | ID | State | One conversation | Suggested lead |
 |---|---|---|---|
-| UI01 | Open | **Understand** (A). What changed, how reliable is it, and what is worth examining? Include no fresh evidence, disagreement and a direct path to the underlying records. R01, R03b | Owner + Astra High |
+| UI01 | Open | **Understand** (A). How should [the D01 reading](docs/d01-my-reading.md) show current state and reasons first, then guidance for now, today and tomorrow? Include no fresh evidence, disagreement and a direct path to the underlying records. R01, R03b | Owner + Astra High |
 | UI02 | Draft | **Review day** (B). Rebuild today or another day around a neutral timeline, watch proposals and unfinished work. Keep interpretations behind a deliberate reveal. T04a, T05a, M02b | Owner + Astra High |
 | UI03 | Open | **For now** (C, working name). What should be shown first during a quiet week, a review session or a day with new evidence? Explain why, allow override and avoid priming self-report. | Owner + Astra High |
 | UI04 | Open | Tabs and Settings. Choose the opening tab, compare remembering the last tab, retain each tab’s position and let a notification or widget open its exact destination. Reconcile existing Home, Pulse, Patterns and More. | Owner + Astra High |
