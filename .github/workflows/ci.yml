@@ -15,6 +15,40 @@ permissions:
   issues: write
 
 jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Build and test watch trial
+        run: |
+          echo '893cd5d6564db0f304bf511a555c1d65ca6bccc8475fc979ff1d71d50680344c  wear/libs/samsung-health-sensor-api-1.4.1.aar' | sha256sum -c -
+          gradle --no-daemon :wear:assembleDebug :wear:testDebugUnitTest
+      - name: Check watch APK permissions
+        run: |
+          set -eo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=wear/build/outputs/apk/debug/wear-debug.apk
+          perms=$("$bt/aapt2" dump permissions "$apk")
+          echo "$perms"
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' <<<"$perms"; then
+            echo "Watch trial must stay offline."
+            exit 1
+          fi
+          grep -Fq 'android.permission.BODY_SENSORS' <<<"$perms"
+          grep -Fq 'android.permission.FOREGROUND_SERVICE_HEALTH' <<<"$perms"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guna-watch-trial
+          path: wear/build/outputs/apk/debug/wear-debug.apk
+          retention-days: 7
+
   detect:
     runs-on: ubuntu-latest
     outputs:
