@@ -10,6 +10,26 @@ Three scheduled Claude runs (Haiku every hour, Sonnet every 2 hours, Opus every 
 - Queue protocol, labels and stages: [docs/queue.md](docs/queue.md)
 - Design: the Claude Doc "Self-Correcting Guṇa–Doṣa Tracker on Android: Feasibility Study" (https://claude.ai/artifact/VRyWstr5B9YWBWL9xExgfE)
 
+## Short-lived branches
+
+Use one branch per task and one pull request per branch. Start from the latest
+`main`, even when continuing work from a previous pull request.
+
+```sh
+git fetch --prune origin
+git switch -c codex/123-short-description --no-track origin/main
+```
+
+Replace the example with your lane, issue number and a short description.
+Run the relevant tests, commit the changes and push with `git push -u origin HEAD`.
+Open a pull request into `main` and wait for CI and review before merging.
+
+After merging, let GitHub delete the source branch or use **Delete branch**
+on the merged pull request. Run `git fetch --prune origin` to clear stale
+remote references. Check for unpushed commits before removing a local branch.
+Keep automation and deliberately retained reference branches separate from
+this cleanup.
+
 ## Steering
 
 - **Add or change work:** open an issue from the Task template, or edit one. Give it a `lane:` label and `status:ready`.
