@@ -121,6 +121,32 @@ def test_cold_counts_toward_vata_not_pitta(store: Store) -> None:
     assert piece(reading, "pitta.heat")["value"] == 0.0
 
 
+@pytest.mark.parametrize(
+    ("payload", "missing"),
+    [
+        ({"gas": True}, "bowel.bristol"),
+        ({"gas": False}, "bowel.bristol"),
+        ({"bristol": 6}, "bowel.gas"),
+    ],
+)
+def test_one_bowel_field_counts_once(store: Store, payload: dict[str, Any], missing: str) -> None:
+    log(store, "bowel", **payload)
+    reading = guna_reading(store, AT)
+    assert reading.label == "unknown"
+    assert reading.input_report.basis == "prior"
+    assert [
+        (m.signal, m.reason) for m in reading.input_report.missing if m.signal.startswith("bowel.")
+    ] == [(missing, "not_logged")]
+
+
+def test_bowel_fields_can_come_from_separate_entries(store: Store) -> None:
+    log(store, "bowel", 2, gas=False)
+    log(store, "bowel", bristol=6)
+    reading = guna_reading(store, AT)
+    assert reading.label == "pitta"
+    assert not any(m.signal.startswith("bowel.") for m in reading.input_report.missing)
+
+
 def test_bowel_pieces(store: Store) -> None:
     log(store, "bowel", bristol=6)
     reading = guna_reading(store, AT)
