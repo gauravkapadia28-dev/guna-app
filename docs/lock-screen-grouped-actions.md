@@ -25,9 +25,23 @@ The labels illustrate one configuration. In the unlocked editor an intensity can
 
 **Navigation.** Pinned shortcuts enter the same flow at a deeper node. The first concrete type creates a draft with the time and zone of that tap. Every detail updates that draft before redraw. Merely browsing groups creates nothing. Back moves up without clearing answers. A replacement choice updates the relevant field only. If it would invalidate dependent answers, defer reconciliation to the unlocked editor. Selecting another type parks the first draft and starts a separate one. Later returns home. No Save, Later or Keep tap is needed to preserve unfinished work. No standalone time marks.
 
+## Which actions appear
+
+The table is a rehearsal example. The notification is a shortlist. Each group resolves to a complete in-app picker, independent of which shortcuts fit. A type may belong to several groups. For example, Body can offer Exercise, Symptom, Bowel and other relevant records. Exercise under Body and Activity uses the same editor, type ID and validation.
+
+Settings → Quick recording → Choose actions offers three modes, with an unlocked preview of each group.
+
+- **Fixed** uses a curated order of broadly useful actions that the user can edit. It needs no history.
+- **Learned** ranks eligible recording shortcuts from local usage. Fall back to the fixed order with sparse data.
+- **Mixed** keeps pinned choices in their exact positions and fills remaining places from learned choices. Proposed default is one fixed slot and one adaptive slot. If all slots are pinned, explain that no slot can adapt.
+
+These settings apply to Home and group shortlists. Groups stays accessible. The [quick-recording plan](quick-recording-plan.md) defines learning, privacy and resets. Freeze button meanings during navigation. Never reorder a posted card under a finger. Use stable neutral slots only for fixed mappings. Adaptive choices need understandable, explicitly approved labels. Otherwise keep adaptation inside the unlocked picker.
+
+**More choices without paging.** Tapping the main area on Body opens the full Body picker after unlock, even if the two visible actions are Symptom and Bowel. At a selected type, open its editor with all options for the current field, including those omitted from the card. Carry the current draft ID and all selections. Test Exercise reached from both groups, hidden choices, changed rankings and no history.
+
 ## Configuration and privacy
 
-- Settings → Quick recording provides two pinned routes, ordered groups, ordered choices and a rehearsal preview. Previews use synthetic data. No entry or real draft can result. Capture shortcuts never infer values from recent history.
+- Settings → Quick recording provides two shortcut slots, ordered groups, the mode selector and a rehearsal preview. Previews use synthetic data. No entry or real draft can result. Capture shortcuts never infer field values from recent history.
 - Start with neutral slots. Allow approved static labels per route after showing exactly what a bystander could infer. Dynamic summaries, medicine names, doses, personal text, intimate details and measured values stay private. With neutral labels, require unlock to review if the selection cannot be understood reliably.
 - Keep locked capture and locked confirmation as separate explicit permissions. Default to authenticated Save. Permit direct locked Save only for individually enabled, low-sensitivity, fully specified routes that pass ordinary validation. A person with the phone could otherwise insert false data. Always require authentication for sensitive records, edits to confirmed records and deletion. Use [action authentication](https://developer.android.com/reference/android/app/Notification.Action.Builder#setAuthenticationRequired(boolean)) where available and recheck authentication when handling the action. On older devices route protected actions through the unlocked editor.
 - Preserve the silent, local-only channel and swipe-to-pause behaviour. No new reminders, boot receiver, alarms, service or watch mirroring. Dismissal, disabling and reboot invalidate routing tokens only. On resume offer pending records privately. Existing time-only marks remain available for completion or intentional deletion.
