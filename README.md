@@ -2,6 +2,8 @@
 
 A private, self-correcting guṇa–doṣa tracker for Android. It logs what you report and what the phone senses, estimates your state, offers small menus of corrective measures, and learns from what you actually do. All data stays on the phone.
 
+[Guna conversation tracker](TRACKER.md) lists open product questions, proposed features, audits, device trials and existing research. Each ID covers one discussion.
+
 ## How it gets built
 
 Three scheduled Claude runs (Haiku every hour, Sonnet every 2 hours, Opus every 3 hours) work this repo's issues as a queue. Opus plans from the design doc, writes the issues, reviews the risky PRs and audits merges. Sonnet and Haiku take the issues labelled for their lane. Each run does at most one issue; a run with nothing to do ends at once.
