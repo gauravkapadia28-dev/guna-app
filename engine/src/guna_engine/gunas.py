@@ -233,7 +233,7 @@ def guna_reading(view: StoreView, at: datetime) -> GunaReading:
     """Weigh rajas, tamas and the body channels from the 24 hours before ``at`` (ADR-012 §3-4).
 
     A classical prior under test, not a diagnosis. A piece with nothing to read it from is
-    unknown, never zero (ADR-003); fewer than two known pieces gives ``unknown``.
+    unknown, never zero (ADR-003). Fewer than two known fields gives ``unknown``.
     """
     if at.tzinfo is None or at.utcoffset() is None:
         raise ValueError("at must be timezone-aware")
@@ -252,7 +252,10 @@ def guna_reading(view: StoreView, at: datetime) -> GunaReading:
 
     known = [p for p in pieces if p.value is not None]
     # A field two pieces share (slow_start, thermal) counts once toward the minimum.
-    known_fields = {f for p in known for f in p.fields}
+    # A piece can also be known from just one of its fields (Bristol or gas).
+    fields = dict.fromkeys(f for p in pieces for f in p.fields)
+    missing_fields = [f for f in fields if not _logged(window, f)]
+    known_fields = {f for p in known for f in p.fields}.difference(missing_fields)
     label = (
         "unknown"
         if len(known_fields) < t.min_known_pieces
@@ -266,11 +269,6 @@ def guna_reading(view: StoreView, at: datetime) -> GunaReading:
     }
 
     used_kinds = sorted({f.split(".")[0] for p in known for f in p.fields}, key=INPUT_KINDS.index)
-    missing_fields = list(
-        dict.fromkeys(
-            f for p in pieces if p.value is None for f in p.fields if not _logged(window, f)
-        )
-    )
     report = InputReport.build(
         {kind: coverage(view, kind, start, at, []) for kind in used_kinds},
         {kind: sorted({e.source for e in window[kind]}) for kind in used_kinds},

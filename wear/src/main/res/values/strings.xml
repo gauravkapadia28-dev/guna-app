@@ -1,0 +1,3 @@
+<resources>
+    <string name="sensor_permission">Allow body sensors in Settings to start.</string>
+</resources>

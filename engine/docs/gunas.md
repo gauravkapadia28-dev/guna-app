@@ -14,13 +14,15 @@ Each piece is 0 to 1; a piece is unknown (`value: null`, `known: false`) when it
 
 - Rajas: `mind.wanting` / 3; `mind.irritation` / 3; `mind.racing` / 3 only when `racing_object` is `about_something`.
 - Tamas: `mind.inertia` / 3; `low_signs.fog` / 3; `low_signs.slow_start` / 3.
-- Vāta: `body_signs.dryness` / 3; `-thermal` / 3 when thermal is -1 or lower (else 0 when thermal is known); 1 if any bowel entry has Bristol 2 or lower, or `gas` (else 0 when a bowel entry exists); 1 if a sleep has 2 or more awakenings (`awakenings`, else the count of `wake_bouts`; else 0 when a sleep has a count); `racing` / 3 when `racing_object` is `about_nothing`.
-- Pitta: `thermal` / 3 when thermal is 1 or higher (else 0 when known); `body_signs.thirst` / 3; 1 if a bowel entry has Bristol 6 or higher (else 0 when one exists).
+- Vāta: `body_signs.dryness` / 3; `-thermal` / 3 when thermal is -1 or lower (else 0 when thermal is known); 1 if any bowel entry has Bristol 2 or lower, or `gas: true` (otherwise 0 if either field was logged); 1 if a sleep has 2 or more awakenings (`awakenings`, else the count of `wake_bouts`; else 0 when a sleep has a count); `racing` / 3 when `racing_object` is `about_nothing`.
+- Pitta: `thermal` / 3 when thermal is 1 or higher (else 0 when known); `body_signs.thirst` / 3; 1 if a bowel entry has Bristol 6 or higher (otherwise 0 if Bristol was logged).
 - Kapha: `body_signs.heaviness` / 3; `low_signs.slow_start` / 3.
 
 A score is the mean of its known pieces, or `null` with none, never 0.
 
 ## Label
+
+Bristol and gas each count once when logged anywhere in the window, even on separate entries. An explicit `gas: false` counts. An attempt alone contributes neither field.
 
 In this order:
 
