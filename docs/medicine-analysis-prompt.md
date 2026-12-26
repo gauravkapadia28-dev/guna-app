@@ -23,6 +23,7 @@ These are shape examples only. Do not copy example findings. Include coverage on
 Use one finding per endpoint. kind must be effect, joint_effect, exposure_change or timing. For exposure_change set target to the affected component ID. For timing set target to the studied component. Otherwise target is null.
 signal must be sleepiness, sleep_duration, sleep_latency, appetite, heart_rate, hrv, energy, anxiety, mood, thirst, dryness, heaviness, thermal, bowel or null. Use null when no exact mapping exists. Do not infer a proxy. direction is up, down, mixed or unknown. Do not estimate effect size.
 endpoint is effect_onset, effect_peak, effect_duration, concentration_peak, half_life or null. minutes is [lower,upper] in minutes only for a directly reported endpoint, otherwise null. Never derive duration from half-life. gap_minutes is null unless a studied two-component interval is explicit, then [lower,upper] in minutes from the first ID to the second in the finding. Never turn study timing into suggested timing.
+Check whether coadministration changes half-life or produces persistent effects through active metabolites or enzyme activity. Distinguish isolated and combined half-life in conditions. Never use a fixed number of half-lives or a studied gap to exclude an interaction.
 State study context, strength, repeated use and limits in conditions. Free text is for verification only. Use source IDs on every finding. Omit unsupported findings. If a source date is unavailable use null. Return empty findings and sources if nothing can be verified.
 ```
 
