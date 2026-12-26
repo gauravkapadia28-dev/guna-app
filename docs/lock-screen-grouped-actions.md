@@ -1,55 +1,48 @@
 # Grouped recording from the lock screen
 
-Pre-release plan 2. Refines the [earlier exploration](lock-screen-recording-plan.md) for the next phone trial. Preserve [ADR-017](adr/017-quick-recording-notification.md) until the expanded controls pass the trial and the privacy rules are updated. No new app code in this plan.
+Pre-release plan 2. Complete eligible records from the persistent card. Open the relevant app screen at any depth by tapping the card. Every unfinished record follows the [app-wide draft rules](draft-retention.md). This supersedes the Mark, Fill now and Keep proposals in the [earlier exploration](lock-screen-recording-plan.md). [ADR-017](adr/017-quick-recording-notification.md) still describes the installed version.
 
-## Proposed interaction
+## Interaction
 
-Use one silent notification. Change its actions in place. The notification body always opens Guna after unlock. Design for at most three visible actions, with a fallback if One UI collapses the card. Android decides where the notification is shown. Do not promise lock-screen-only visibility or uninterrupted availability. See [Android notifications](https://developer.android.com/develop/ui/compose/notifications) and [authenticated actions](https://developer.android.com/reference/android/app/Notification.Action.Builder#setAuthenticationRequired(boolean)).
+One silent notification, updated in place. The main tap target belongs to the current selection. Use Android's [content intent](https://developer.android.com/reference/android/app/Notification.Builder#setContentIntent(android.app.PendingIntent)) with a direct immutable activity PendingIntent. Android controls the expansion arrow and system header. Test the tappable area on One UI. Never depend on intercepting a system control.
 
-| Card | Buttons | Effect |
+| Current page | Example buttons | Tapping the card after unlock |
 |---|---|---|
-| Home | A · B · Groups | Two pinned types and the group picker. Hide unassigned slots. No standalone time mark. |
-| Groups, page 1 | 1 · 2 · More | Two preferred groups, then the second page. |
-| Groups, page 2 | 3 · 4 · Home | Two further groups and an exit. Hide empty slots. |
-| Inside group | A · B · Back | Choose one of two actions or return to its page. |
-| After selecting a type | Fill now · Keep · Back | Fill now opens this exact form after unlock. Keep saves the type and time for later. Back returns without saving. |
-| After Keep | Fill now · Undo · Home | Fill now resumes this exact capture. Undo targets only this capture. |
-| Storage unavailable | Fill now · Back | Never save an anonymous time as a fallback. |
+| Home | Water · Meal · Groups | Recording picker with Resume drafts |
+| Groups | Food · Body · More | Group picker at the same page |
+| More groups | Activity · Environment · Home | Group picker at the same page |
+| Body | Symptom · Bowel · Back | Body picker |
+| Symptom | Headache · Other · Back | Symptom editor with time filled |
+| Headache | Mild · Moderate · More | Same editor with headache selected |
+| More intensity choices | Severe · Unspecified · Back | Same editor with severity still unset unless previously chosen |
+| Valid draft | Save · Add detail · Back | Exact editor with all selections |
+| Incomplete draft | Continue · Later · Back | Exact editor at first missing required field |
+| Saved | Again · Groups · Home | Saved record detail |
 
-**Example configuration shown inside the unlocked app**
+The labels illustrate one configuration. In the unlocked editor an intensity can be left unknown whenever the catalogue permits. “Unspecified” never means zero. Show Save only after ordinary validation succeeds. The symptom example depends on the later symptom schema. Never fabricate a symptom field or substitute another kind to make the demo work.
 
-| Group | A | B |
-|---|---|---|
-| Food and drink | Meal | Drink |
-| Body | Symptom | Bowel |
-| Activity | Workout | Walk |
-| Surroundings | Outdoors | Indoor conditions |
+**Example.** Groups → Body → Symptom → Headache → Moderate → Save. A tap on the card just after Headache opens the symptom editor with headache filled and no severity selected. After Moderate, it also carries the intensity. Neither path asks for the type twice. Cancelling authentication leaves the draft intact.
 
-Slots are editable and order is manual. The two pinned slots can point directly to any two actions. Show the full mapping in Settings with a live preview and rehearsal mode. Start with neutral slots. Offer short static labels only with explicit disclosure consent after preview. Never derive actions from recent activity. Keep medicine names, doses, intimate details, free text, scores and personal names off the card, including after unlock. Sensitive shortcuts only open a private form. No automatic logging of a dose or practice.
+**Navigation.** Pinned shortcuts enter the same flow at a deeper node. The first concrete type creates a draft with the time and zone of that tap. Every detail updates that draft before redraw. Merely browsing groups creates nothing. Back moves up without clearing answers. A replacement choice updates the relevant field only. If it would invalidate dependent answers, defer reconciliation to the unlocked editor. Selecting another type parks the first draft and starts a separate one. Later returns home. No Save, Later or Keep tap is needed to preserve unfinished work. No standalone time marks.
 
-**Fill now.** Groups → Food and drink → Meal → Fill now → unlock → Meal form. Open directly without Home, Kept times or another picker. Carry the chosen type, any selected details, the time of selecting Meal and its original zone. Make the time editable. Only Save confirms an entry. Cancelling unlock leaves any previously kept capture intact. If an unrelated unsaved form is open, preserve it and offer to resume it later.
+## Configuration and privacy
 
-**Keep.** The same route ending in Keep stores “Meal · 13:02” in the private queue, never just “13:02”. Later Fill now opens that same record. Save consumes it once. Cancelling the form leaves it pending. No diary calculations use partials. Existing anonymous marks from earlier releases stay accessible for completion or discard. Retire the old Mark action and invalidate old notification tokens on upgrade.
+- Settings → Quick recording provides two pinned routes, ordered groups, ordered choices and a rehearsal preview. Previews use synthetic data. No entry or real draft can result. Capture shortcuts never infer values from recent history.
+- Start with neutral slots. Allow approved static labels per route after showing exactly what a bystander could infer. Dynamic summaries, medicine names, doses, personal text, intimate details and measured values stay private. With neutral labels, require unlock to review if the selection cannot be understood reliably.
+- Keep locked capture and locked confirmation as separate explicit permissions. Default to authenticated Save. Permit direct locked Save only for individually enabled, low-sensitivity, fully specified routes that pass ordinary validation. A person with the phone could otherwise insert false data. Always require authentication for sensitive records, edits to confirmed records and deletion. Use [action authentication](https://developer.android.com/reference/android/app/Notification.Action.Builder#setAuthenticationRequired(boolean)) where available and recheck authentication when handling the action. On older devices route protected actions through the unlocked editor.
+- Preserve the silent, local-only channel and swipe-to-pause behaviour. No new reminders, boot receiver, alarms, service or watch mirroring. Dismissal, disabling and reboot invalidate routing tokens only. On resume offer pending records privately. Existing time-only marks remain available for completion or intentional deletion.
 
-## Build sequence
+## Implementation order
 
-1. **Measure the existing phone card.** Run the [test-mark protocol](lock-screen-trial.md) on the actual phone, including paired-watch visibility, screen privacy, unlock cancellation, double tap, swipe dismissal and process death. Record taps, shade closures and whether redrawing preserves expansion. The Samsung watch sensor test answers a different question.
-2. **Prototype with fake captures.** Extend the pure reducer in QuickMarks.kt with page, selected slot, original mark ID, session token and configuration revision. Keep the page transient. Add rendering cases in QuickContent.kt and QuickNotification.kt. Navigation creates no diary data. Make every page escapable. Rehearsal uses test marks only and cannot open a real save path.
-3. **Test two layouts.** Measure taps, unlock prompts and redraws for both paths. Target two presses for pinned type → Fill now and four for Groups → group → type → Fill now. If repeated expansion is required, open Groups as an authenticated bottom sheet with the same choices. Preserve direct pinned routes.
-4. **Ship authenticated routes first.** In Settings add slot assignment, preview and opt-out. Open forms through a direct immutable activity PendingIntent carrying an opaque token. Resolve the route privately after unlocking and checking the token. For actions requiring unlock use authentication on API 31+ and a gated activity on older devices. Recheck lock state at execution. Back or failed authentication never confirms an entry. Offer Fill now and Back only until secure Keep is available.
-5. **Add locked fragments only after storage review.** The existing private file contains anonymous times only. Never put categories in it. Design an encrypted pending-capture store with a unique request ID, original instant/zone, lock origin, opaque action mapping revision and pending status. Resolve the selected action at capture time so reordering cannot relabel history. If the key is unavailable, offer Fill now after authentication. Document backup, deletion and recovery before enabling. Require separate approval for any database migration. On interruption reconcile by immutable ID before retrying.
-6. **Complete and recover.** In Kept times show pending fragments separately from confirmed entries. Save through the ordinary validated form. Consume a pending fragment only after a durable commit with an idempotent receipt. A crash after commit must recover the receipt without a second entry. Undo removes only the targeted pending capture. Never undo a confirmed diary entry from the card.
+1. **Phone trial.** Run the [existing card checks](lock-screen-trial.md) on the installed build. Then prototype a six-tap route with fake data. Measure repeated expansion, tap targets, legibility, time and accidental activation. If One UI repeatedly collapses the card, offer an unlocked sheet at the current depth and retain the deep route where usable.
+2. **Route definitions.** Map each shortcut to the existing record catalogue, allowed field values, sensitivity, required fields and ordinary form route. Use a finite list of reviewed choices, never arbitrary commands. Use two choices plus More or Back, with an exit on the last page. Let a person pin a frequent deep route. Never assume a portion, duration or dose.
+3. **Draft foundation.** Implement encrypted persistence and revision checking first. Keep the existing limit of ten outstanding locked captures. At capacity allow resume and authenticated completion. Block new locked captures without evicting old ones. If storage is inaccessible, explain that the selection could not be saved and require unlock before proceeding.
+4. **Card reducer.** Extend QuickMarks.kt, QuickContent.kt, QuickNotification.kt and QuickMarkReceiver.kt. Model page, path, draft ID and revision, shortcut version and one-use render token. Serialize actions. Reject stale tokens. Commit the new draft revision before showing progress. Resolve old drafts from their stored type and values even after shortcut reordering.
+5. **Handoff.** Give each render its own opaque content intent. Resolve it in MainActivity on cold start and onNewIntent after authentication. Pass only a token through Android. Load the current draft by ID. Preserve other open editors. A stale route must never open another person's or another draft's content. For an expired route offer the private draft list. If already saved, open the matching receipt.
+6. **Confirmation.** Use the normal engine validator and save path with a stable request ID. Show generic success only after a durable commit. Require explicit Save. Again starts a new occurrence with a fresh time and no copied answers. A retry reuses the original ID. Preserve drafts on failure or uncertain results. Never delete from the card.
 
 ## Release checks
 
-- Check every pinned and grouped route on cold and warm starts. A valid selection opens exactly its intended editor. An expired token must ask for a fresh selection. Verify that double taps, cancellation and retry cannot create duplicates or blank time marks.
-
-- Enforce one-use tokens, invalidate actions on disable, reconfigure, dismissal and restart. Recheck at execution. Test simultaneous taps, stale notifications and a tap that races a phone lock.
-- Keep the existing cap of ten unresolved locked captures across anonymous and typed marks. Locked Undo cannot touch unlocked records.
-- Confirm the card stays quiet, local-only and generic. No timestamps, counts, dynamic health text, service, alarm, reboot receiver or automatic reminders. Keep NoPromptApiTest in force. Verify the paired watch independently.
-- Check TalkBack order, large text, short labels, notification permission denied, no usable action buttons, cold start and storage failure. Test changes to shortcuts while old captures remain pending.
-- Success requires no private information exposed by default, no duplicates, no unintended confirmed entries and a usable fallback on the actual device. Record trial findings before selecting the default layout.
-
-## Decisions for the phone trial
-
-Start with neutral slots and compare them with explicitly chosen labels. Default to Fill now after unlock. No new anonymous marks, including on storage failure. The person can opt into locked fragments separately. No direct confirmed saves from the lock screen in this stage.
+- Test handoff at every node, including every More page, cancelled unlock, changed selections, warm and cold launch, screen lock races and concurrent edits.
+- Exercise double taps, late broadcasts, process death before and after commit, two drafts of the same type, storage failure, full capacity, swipe dismissal and shortcut reassignment. No duplicate entries, abandoned drafts lost or guessed fields.
+- Verify TalkBack order, large text, privacy preview, paired watch, generic locked labels and blocked notifications. Update the ADR and NoPromptApiTest alongside implementation. Record device results before enabling locked Save.
