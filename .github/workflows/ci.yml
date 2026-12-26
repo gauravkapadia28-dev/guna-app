@@ -43,11 +43,6 @@ jobs:
           fi
           grep -Fq 'android.permission.BODY_SENSORS' <<<"$perms"
           grep -Fq 'android.permission.FOREGROUND_SERVICE_HEALTH' <<<"$perms"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: guna-watch-trial
-          path: wear/build/outputs/apk/debug/wear-debug.apk
-          retention-days: 7
 
   detect:
     runs-on: ubuntu-latest

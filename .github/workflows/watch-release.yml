@@ -1,0 +1,66 @@
+name: Watch release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch-release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Test and build the watch release
+        run: |
+          set -euo pipefail
+          echo '893cd5d6564db0f304bf511a555c1d65ca6bccc8475fc979ff1d71d50680344c  wear/libs/samsung-health-sensor-api-1.4.1.aar' | sha256sum -c -
+          gradle --no-daemon :wear:testReleaseUnitTest :wear:lintRelease :wear:assembleRelease
+      - name: Sign with the Guna release key
+        env:
+          KEYSTORE_B64: ${{ secrets.GUNA_KEYSTORE_B64 }}
+          GUNA_KEYSTORE_PASSWORD: ${{ secrets.GUNA_KEYSTORE_PASSWORD }}
+          GUNA_KEY_ALIAS: guna-release
+        run: |
+          set -euo pipefail
+          umask 077
+          export GUNA_KEYSTORE="$RUNNER_TEMP/watch-release.p12"
+          trap 'rm -f "$GUNA_KEYSTORE"' EXIT
+          export GUNA_KEYSTORE_PASSWORD="$(tr -d '\r\n' <<<"$GUNA_KEYSTORE_PASSWORD")"
+          base64 -d <<<"$KEYSTORE_B64" > "$GUNA_KEYSTORE"
+          tools/sign-release.sh wear/build/outputs/apk/release/wear-release-unsigned.apk guna-watch-release.apk
+      - name: Verify the signed watch APK
+        run: |
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          apk=guna-watch-release.apk
+          cert=$("$bt/apksigner" verify --print-certs "$apk")
+          if grep -qi '92667e1acd99f8623821d2bbba47ab22d2b4715b52dcf7e1da48dace95c68f69' <<<"$cert"; then
+            echo "Refusing a debug certificate"
+            exit 1
+          fi
+          info=$("$bt/aapt2" dump badging "$apk")
+          if grep -q 'application-debuggable' <<<"$info"; then exit 1; fi
+          grep -Fq "uses-feature: name='android.hardware.type.watch'" <<<"$info"
+          perms=$("$bt/aapt2" dump permissions "$apk")
+          diff -u <(printf '%s\n' BODY_SENSORS FOREGROUND_SERVICE FOREGROUND_SERVICE_HEALTH POST_NOTIFICATIONS) \
+            <(awk -F"'" '/^uses-permission/ {print $2}' <<<"$perms" | sed 's/^android\.permission\.//' | LC_ALL=C sort)
+          sha256sum "$apk" | tee guna-watch-release.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guna-watch-release
+          path: |
+            guna-watch-release.apk
+            guna-watch-release.sha256
+          if-no-files-found: error
+          retention-days: 14

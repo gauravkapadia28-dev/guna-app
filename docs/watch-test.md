@@ -7,9 +7,10 @@ only the latest summary and trial status. There is no phone link.
 
 ## Install on the watch
 
-1. Download the **guna-watch-trial** artifact from a successful CI run
-   and unzip it, or use `wear/build/outputs/apk/debug/wear-debug.apk`
-   from a local build. Install only on a test watch. It shares the
+1. Once the workflow is on `main`, open GitHub Actions → **Watch release**
+   → **Run workflow**, select `main` and run it. Download **guna-watch-release**
+   from the successful run's Artifacts section and unzip it. Use the signed
+   `guna-watch-release.apk`. Install only on a test watch. It shares the
    phone app's package name. Never uninstall the phone app for this test.
 2. On the watch, open Settings → About watch → Software information.
    Tap Software version repeatedly until developer options appear.
@@ -24,7 +25,7 @@ only the latest summary and trial status. There is no phone link.
    ```text
    adb pair WATCH_IP:PAIR_PORT
    adb connect WATCH_IP:CONNECT_PORT
-   adb -s WATCH_IP:CONNECT_PORT install -r wear-debug.apk
+   adb -s WATCH_IP:CONNECT_PORT install -r guna-watch-release.apk
    adb disconnect WATCH_IP:CONNECT_PORT
    ```
 
